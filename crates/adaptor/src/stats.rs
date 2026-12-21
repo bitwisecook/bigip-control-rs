@@ -18,13 +18,15 @@
 //! source and the values. The same device state through each driver gives
 //! the same samples.
 
+pub mod rest;
+
 use std::collections::BTreeMap;
 use std::fmt;
 use std::net::IpAddr;
-use std::sync::OnceLock;
+use std::sync::{Arc, OnceLock};
 use std::time::SystemTime;
 
-use bigip_call::{Advice, Call, Class, Problem};
+use bigip_call::{Advice, Call, Class, Delivery, Problem};
 use bigip_driver_rest::{RestDriver, rest_name};
 use bigip_driver_tmctl::{Query, TmctlDriver};
 use bigip_driver_tmsh::TmshDriver;
@@ -61,6 +63,71 @@ impl Driver {
             Self::Tmsh => "tmsh",
             Self::Tmctl => "tmctl",
             Self::Tmstat => "tmstat",
+        }
+    }
+}
+
+/// One selectable route for the statistics facet.
+#[derive(Clone)]
+pub enum Route {
+    /// Statistics from a configuration codec over the same driver.
+    Codec(Arc<dyn crate::Source>),
+    /// A statistics-only route through a qualified device shell.
+    Tmctl {
+        /// The shell and the native table reader.
+        driver: Arc<TmctlDriver<Arc<dyn ShellCarrier>>>,
+        /// The role reader of the login that carries the command.
+        access: Option<crate::appliance::AccessReader>,
+    },
+}
+
+impl fmt::Debug for Route {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Codec(_) => f.write_str("codec statistics"),
+            Self::Tmctl { .. } => f.write_str("tmctl statistics"),
+        }
+    }
+}
+
+impl Route {
+    pub(crate) fn read(
+        &self,
+        call: &Call,
+        view: &View,
+        kind: &Kind,
+    ) -> Result<Option<Joined>, Problem> {
+        match self {
+            Self::Codec(source) => source.read_statistics(call, view, kind),
+            Self::Tmctl { driver, access } => {
+                if !supports(Driver::Tmctl, kind) {
+                    return Ok(None);
+                }
+                let account = access.as_ref().map(|read| read(call)).transpose()?;
+                if !account.is_some_and(|access| {
+                    access
+                        .grants
+                        .shell_statistics_driver(Driver::Tmctl.as_str())
+                }) {
+                    let mut problem = Problem::new(
+                        Class::Denied,
+                        "bigip.access.utility",
+                        "tmctl requires a device-wide shell grant from its own connection",
+                    )
+                    .delivered(Delivery::NotSent);
+                    problem.retry = Advice::Never;
+                    return Err(problem);
+                }
+                read_tmctl(
+                    call,
+                    driver.as_ref(),
+                    None,
+                    view,
+                    kind,
+                    &Reading::live(Driver::Tmctl),
+                )
+                .map(Some)
+            }
         }
     }
 }
@@ -419,12 +486,14 @@ pub struct Epoch(pub Box<str>);
 /// The values of the statistics of one object, at one time of the device.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Sample {
+    /// The authority of the configuration view that supplied the object's identity.
+    pub authority: Box<str>,
     /// The object.
     pub object: ObjectRef,
-    /// The time that the device gave, not the time of the read.
-    pub time: SystemTime,
-    /// The epoch of the counters.
-    pub epoch: Epoch,
+    /// The time the device reported, when available.
+    pub time: Option<SystemTime>,
+    /// The counter epoch, when established by the source.
+    pub epoch: Option<Epoch>,
     /// The source.
     pub source: SourceId,
     /// The values, by statistic. A number is an integer in the unit of the
@@ -433,6 +502,19 @@ pub struct Sample {
 }
 
 impl Sample {
+    /// The reported time as signed nanoseconds from the Unix epoch.
+    #[must_use]
+    pub fn time_unix_ns(&self) -> Option<i128> {
+        let time = self.time?;
+        let nanos = |duration: std::time::Duration| {
+            i128::from(duration.as_secs()) * 1_000_000_000 + i128::from(duration.subsec_nanos())
+        };
+        Some(match time.duration_since(SystemTime::UNIX_EPOCH) {
+            Ok(duration) => nanos(duration),
+            Err(before) => -nanos(before.duration()),
+        })
+    }
+
     /// The number of a statistic.
     #[must_use]
     pub fn number(&self, statistic: &StatId) -> Option<u64> {
@@ -447,7 +529,12 @@ impl Sample {
     #[must_use]
     pub fn increase(&self, before: &Self, counter: &StatId) -> Option<u64> {
         let sort = statistics().get(counter)?.sort;
-        if sort != Sort::Counter || self.object != before.object || self.epoch != before.epoch {
+        if sort != Sort::Counter
+            || self.authority != before.authority
+            || self.object != before.object
+            || self.epoch.is_none()
+            || self.epoch != before.epoch
+        {
             return None;
         }
         self.number(counter)?.checked_sub(before.number(counter)?)
@@ -460,10 +547,21 @@ impl Sample {
 pub struct Reading {
     /// The source.
     pub source: SourceId,
-    /// The time that the device gave.
-    pub time: SystemTime,
-    /// The epoch of the counters.
-    pub epoch: Epoch,
+    /// The time the device reported, when available.
+    pub time: Option<SystemTime>,
+    /// The counter epoch, when established by the source.
+    pub epoch: Option<Epoch>,
+}
+
+impl Reading {
+    /// Source information for a live route that has no qualified clock or epoch.
+    pub(crate) fn live(driver: Driver) -> Self {
+        Self {
+            source: SourceId(driver.as_str().into()),
+            time: None,
+            epoch: None,
+        }
+    }
 }
 
 /// One row of a driver, as native names and text values.
@@ -564,7 +662,91 @@ pub struct Joined {
     pub refused: Vec<Refused>,
 }
 
-fn unsupported(message: String) -> Problem {
+/// A statistics read associated with the view used to resolve its object keys.
+#[derive(Clone, Debug)]
+pub struct Facet {
+    view: View,
+    samples: BTreeMap<ObjectRef, Vec<Sample>>,
+    unjoined: Vec<Unjoined>,
+    refused: Vec<Refused>,
+}
+
+impl Facet {
+    pub(crate) fn new(view: &View, joined: Joined) -> Self {
+        let mut samples: BTreeMap<ObjectRef, Vec<Sample>> = BTreeMap::new();
+        for sample in joined.samples {
+            samples
+                .entry(sample.object.clone())
+                .or_default()
+                .push(sample);
+        }
+        Self {
+            view: view.clone(),
+            samples,
+            unjoined: joined.unjoined,
+            refused: joined.refused,
+        }
+    }
+
+    /// Reads the tmctl table for `kind` and joins it to the supplied view.
+    ///
+    /// # Errors
+    /// The driver refused the read or the catalogue does not describe its rows.
+    pub fn from_tmctl<C: ShellCarrier>(
+        call: &Call,
+        driver: &TmctlDriver<C>,
+        directory: Option<&str>,
+        view: &View,
+        kind: &Kind,
+        reading: &Reading,
+    ) -> Result<Self, Problem> {
+        read_tmctl(call, driver, directory, view, kind, reading).map(|rows| Self::new(view, rows))
+    }
+
+    /// Joins the merged table of saved tmstat segments to the supplied view.
+    ///
+    /// # Errors
+    /// A segment was invalid or its merge rules disagreed with the catalogue.
+    pub fn from_tmstat(
+        segments: &[Segment],
+        view: &View,
+        kind: &Kind,
+        reading: &Reading,
+    ) -> Result<Self, Problem> {
+        read_tmstat(segments, view, kind, reading).map(|rows| Self::new(view, rows))
+    }
+
+    /// The configuration view used to resolve the rows.
+    #[must_use]
+    pub const fn view(&self) -> &View {
+        &self.view
+    }
+
+    /// The samples attributed to this object, including separate rows such as iRule events.
+    #[must_use]
+    pub fn samples(&self, object: &ObjectRef) -> &[Sample] {
+        self.samples.get(object).map_or(&[], Vec::as_slice)
+    }
+
+    /// Every joined sample in object-key order, preserving rows of each object.
+    pub fn all_samples(&self) -> impl Iterator<Item = &Sample> {
+        self.samples.values().flatten()
+    }
+
+    /// Rows with missing or ambiguous object identity.
+    #[must_use]
+    pub fn unjoined(&self) -> &[Unjoined] {
+        &self.unjoined
+    }
+
+    /// Fields rejected by the catalogue's encoding and conversion rules.
+    #[must_use]
+    pub fn refused(&self) -> &[Refused] {
+        &self.refused
+    }
+}
+
+pub(crate) fn unsupported(message: String) -> Problem {
     let mut problem = Problem::new(Class::Unsupported, "bigip.stats.unsupported", message);
     problem.retry = Advice::Never;
     problem
@@ -657,6 +839,7 @@ pub fn join(
             }
         }
         joined.samples.push(Sample {
+            authority: view.authority().into(),
             object: object.clone(),
             time: reading.time,
             epoch: reading.epoch.clone(),
@@ -798,6 +981,17 @@ fn rows_or_unsupported(kind: &Kind) -> Result<&'static RowsOf, Problem> {
         .ok_or_else(|| unsupported(format!("the catalogue has no statistics of {kind}")))
 }
 
+pub(crate) fn supports(driver: Driver, kind: &Kind) -> bool {
+    statistics().rows_of(kind).is_some_and(|rows| {
+        rows.keys.contains_key(&driver)
+            && match driver {
+                Driver::Rest => rows.rest_route.is_some(),
+                Driver::Tmsh => rows.tmsh_command.is_some(),
+                Driver::Tmctl | Driver::Tmstat => rows.table.is_some(),
+            }
+    })
+}
+
 /// Reads the statistics of a kind through iControl REST, for the objects of
 /// a view.
 ///
@@ -892,6 +1086,7 @@ pub fn read_tmctl<C: ShellCarrier>(
     query.directory = directory.map(Into::into);
     let rows = driver.table(call, &query)?;
     join(view, kind, &NativeRows::from_tmctl(&rows), reading)
+        .map_err(|problem| problem.delivered(Delivery::Answered))
 }
 
 /// Joins the statistics of a kind in segments that the tmstat driver read,

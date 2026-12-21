@@ -15,6 +15,5 @@ Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`.
 Pass the driver to [observe](observe.md) or
 [Estate preview_with_drivers](../estate/preview-with-drivers.md).
 
-To write a secret to a device, add the option `-secrets` with a resolver. The adaptor
-method `write_secret` is the only write that this driver sends.
-[Use secrets](../../index.md#use-secrets)
+For a secret field, open the adaptor with a `RestDriver` and a resolver in its providers,
+then use a transaction. [Use secrets](../../index.md#use-secrets)

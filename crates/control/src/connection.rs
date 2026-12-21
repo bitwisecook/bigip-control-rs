@@ -40,7 +40,10 @@ struct Inner {
     /// The exchange without the REST login, for the tmui driver.
     plain: Option<Arc<dyn HttpExchange>>,
     tmsh: Option<Arc<dyn TmshCarrier>>,
+    #[cfg(all(not(target_family = "wasm"), feature = "ssh"))]
+    ssh: Option<Arc<bigip_transport_ssh::Ssh>>,
     shell: Option<Arc<dyn ShellCarrier>>,
+    shell_rest_origin: Option<Connection>,
     files: Option<Arc<dyn FileCarrier>>,
     bytes: Option<Arc<dyn ByteSource>>,
 }
@@ -71,7 +74,10 @@ impl Inner {
             http: None,
             plain: None,
             tmsh: None,
+            #[cfg(all(not(target_family = "wasm"), feature = "ssh"))]
+            ssh: None,
             shell: None,
+            shell_rest_origin: None,
             files: None,
             bytes: None,
         }
@@ -116,7 +122,8 @@ impl Inner {
                 );
                 self.tmsh = Some(ssh.clone());
                 self.shell = Some(ssh.clone());
-                self.files = Some(ssh);
+                self.files = Some(ssh.clone());
+                self.ssh = Some(ssh);
             }
             Base::Other => {}
         }
@@ -238,6 +245,7 @@ impl Connection {
             credentials: https.0.credentials.clone(),
             tmsh: Some(carrier.clone()),
             shell: Some(carrier),
+            shell_rest_origin: Some(https.clone()),
             ..Inner::of("shell over REST")
         }))
     }
@@ -421,6 +429,20 @@ impl Connection {
         self.0.tmsh.clone().ok_or_else(|| self.refuse(what))
     }
 
+    /// The SSH carrier, if this connection uses SSH.
+    #[cfg(all(not(target_family = "wasm"), feature = "ssh"))]
+    #[must_use]
+    pub fn ssh_carrier(&self) -> Option<&Arc<bigip_transport_ssh::Ssh>> {
+        self.0.ssh.as_ref()
+    }
+
+    /// The REST login of a shell-over-REST carrier, for account evidence
+    /// without invoking the shell utility.
+    #[must_use]
+    pub fn shell_rest_origin(&self) -> Option<&Self> {
+        self.0.shell_rest_origin.as_ref()
+    }
+
     pub(crate) fn shell_carrier(&self, what: &str) -> Result<Arc<dyn ShellCarrier>, Problem> {
         self.0.shell.clone().ok_or_else(|| self.refuse(what))
     }
@@ -429,7 +451,7 @@ impl Connection {
         self.0.bytes.clone().ok_or_else(|| self.refuse(what))
     }
 
-    fn file_carrier(&self, what: &str) -> Result<&Arc<dyn FileCarrier>, Problem> {
+    pub(crate) fn file_carrier(&self, what: &str) -> Result<&Arc<dyn FileCarrier>, Problem> {
         self.0.files.as_ref().ok_or_else(|| self.refuse(what))
     }
 }
@@ -465,6 +487,20 @@ impl HttpExchange for Connection {
 impl TmshCarrier for Connection {
     fn run(&self, call: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
         self.tmsh_carrier("tmsh")?.run(call, request)
+    }
+
+    fn protects_replies(&self) -> bool {
+        self.0
+            .tmsh
+            .as_deref()
+            .is_some_and(TmshCarrier::protects_replies)
+    }
+
+    fn software_boot_scope(&self, boot_id: &str, command: &str) -> Option<String> {
+        self.0
+            .tmsh
+            .as_deref()?
+            .software_boot_scope(boot_id, command)
     }
 }
 

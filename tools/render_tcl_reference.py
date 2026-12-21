@@ -98,9 +98,12 @@ def python_read_program(kind, fields, *, ssh):
         "pool": "pool = obj.pool\nprint(pool.path if pool is not None else None)\n",
         "rule_paths": "print([rule.path for rule in obj.rules])\n",
     }
+    driver_class = "TmshDriver" if ssh else "RestDriver"
+    imports = f"Connection, Providers, {driver_class}, adaptor"
+    providers = ', providers=Providers(credentials=lambda authority, account: os.environ["BIGIP_PASSWORD"])'
     return (
-        "import os\nfrom bigip_control import adaptor, transport\n\n"
-        f"appliance = adaptor.Adaptor(driver={python_driver(ssh=ssh)})\n"
+        f"import os\nfrom bigip_control import {imports}\n\n"
+        f"appliance = adaptor.Adaptor(driver={python_driver(ssh=ssh)}{providers})\n"
         f'obj = appliance.{method}("/Common/example")\n'
         + "".join(properties.get(field, f"print(obj.{field})\n") for field in fields.split())
     )
@@ -429,11 +432,17 @@ def render_tmsh(root, page, language):
 
 
 def render_objects(root, page, language):
-    text = (root / "crates/bigip-model/src/lifecycle.rs").read_text()
-    variants = re.findall(r"^    (\w+),$", re.search(r"pub enum Kind \{([^}]+)\}", text).group(1), re.M)
-    kinds = {re.sub(r"(?<!^)(?=[A-Z])", "_", variant).lower() for variant in variants}
-    if kinds != OBJECTS.keys():
-        raise ValueError(f"Update managed object reference for {sorted(kinds ^ OBJECTS.keys())}")
+    projection = (root / "crates/adaptor/src/projection.rs").read_text()
+    managed = re.search(r"^const MANAGED: .*? = \[\n(.*?)^\];", projection, re.M | re.S)
+    if managed is None:
+        raise ValueError("Cannot find managed projection families")
+    families = re.findall(r'\(\s*"([^"]+)",', managed[1])
+    aliases = {"gtm pool *": "dns_pool", "gtm wideip *": "wide_ip"}
+    kinds = {aliases.get(family, family.removeprefix("ltm ").removesuffix(" *")) for family in families}
+    reference_only = {"profile", "firewall_policy", "waf_policy", "dns_server_virtual"}
+    documented = OBJECTS.keys() - reference_only
+    if kinds != documented:
+        raise ValueError(f"Update managed object reference for {sorted(kinds ^ documented)}")
     for kind, (name, authority, fields_description) in OBJECTS.items():
         authority_id = {"LTM": "east", "GTM": "dns", "AFM": "firewall", "Advanced WAF": "waf"}[authority]
         if kind == "pool":
@@ -468,8 +477,9 @@ def render_objects(root, page, language):
                     f"obj = appliance.reference(adaptor.ObjectKind.{kind.upper()}, sys.argv[2])\n"
                     "print(obj.path, obj.id.kind.value)")
                 program = (
-                    "import sys\nfrom bigip_control import adaptor, transport\n\n"
-                    "appliance = adaptor.Adaptor(driver=transport.SCF(sys.argv[1]))\n"
+                    "import sys\nfrom bigip_control import ArchiveDriver, Connection, adaptor\n\n"
+                    "driver = ArchiveDriver(Connection.file(sys.argv[1]))\n"
+                    "appliance = adaptor.Adaptor(driver=driver)\n"
                     + lookup
                 )
                 inputs = "The arguments are the path of the SCF and the full path of the object."

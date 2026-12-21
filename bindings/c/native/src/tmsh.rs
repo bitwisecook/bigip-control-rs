@@ -6,12 +6,12 @@
 use std::ffi::{c_char, c_void};
 
 use bigip_control::{
-    managed::{
-        timeout_from_seconds,
-        tmsh::{Argument, ChangeError, Command, Mode, Output, Query, Verb},
-    },
-    transport::Delivery,
+    Delivery,
+    driver::tmsh::change::{ChangeError, Command, Mode, Verb},
+    driver::tmsh::query::{Argument, Output, Query},
 };
+
+use bigip_control_protocol::adaptor::settings::timeout_from_seconds;
 
 use crate::{
     ffi::{Bytes, Out, OwnedText, Result, array, reply, string, write_view},
@@ -234,7 +234,7 @@ pub unsafe extern "C" fn bigip_session_tmsh(
         let session = session.ok_or("missing managed session")?;
         // SAFETY: the caller has the same obligation.
         let query = unsafe { query.ok_or("missing tmsh query")?.query() }?;
-        Ok(session.reader.tmsh(&query)?.into())
+        Ok(session.reader.read_tmsh(&query)?.into())
     })
 }
 
@@ -250,7 +250,7 @@ pub unsafe extern "C" fn bigip_writer_tmsh(
         let writer = writer.ok_or("missing writer")?;
         // SAFETY: the caller has the same obligation.
         let query = unsafe { query.ok_or("missing tmsh query")?.query() }?;
-        Ok(writer.tmsh().read(&query)?.into())
+        Ok(writer.read(&query)?.into())
     })
 }
 
@@ -368,15 +368,16 @@ fn change<T>(
     limit_seconds: f64,
     delivery: Out<'_, u32>,
     error: Out<'_, OwnedText>,
-    run: impl FnOnce(crate::writer::TmshWriter<'_>) -> Result<T>,
+    run: impl FnOnce(&Writer, crate::writer::TmshWriter<'_>) -> Result<T>,
 ) -> Option<Box<T>> {
     let mut reached = Delivery::NotSent;
     let value = reply(error, "tmsh change failed", || {
-        let mut writer = writer.ok_or("missing writer")?.tmsh();
+        let device = writer.ok_or("missing writer")?;
+        let mut writer = device.tmsh();
         if limit_seconds != 0.0 {
             writer = writer.within(timeout_from_seconds(limit_seconds)?);
         }
-        run(writer).inspect_err(|error| {
+        run(device, writer).inspect_err(|error| {
             if let Some(error) = error.downcast_ref::<ChangeError>() {
                 reached = error.delivery();
             }
@@ -403,7 +404,7 @@ pub unsafe extern "C" fn bigip_tmsh_run(
     delivery: Out<'_, u32>,
     error: Out<'_, OwnedText>,
 ) -> Option<Box<OutputHandle>> {
-    change(writer, limit_seconds, delivery, error, |writer| {
+    change(writer, limit_seconds, delivery, error, |_, writer| {
         // SAFETY: the caller has the same obligation.
         let command = unsafe { command.ok_or("missing tmsh command")?.command() }?;
         let text = writer.run(&command)?;
@@ -431,7 +432,7 @@ pub unsafe extern "C" fn bigip_tmsh_transaction(
     delivery: Out<'_, u32>,
     error: Out<'_, OwnedText>,
 ) -> bool {
-    change(writer, limit_seconds, delivery, error, |writer| {
+    change(writer, limit_seconds, delivery, error, |_, writer| {
         // SAFETY: the caller has the same obligation.
         let commands = unsafe { array(commands, count, "invalid tmsh command array") }?
             .iter()
@@ -454,7 +455,7 @@ pub unsafe extern "C" fn bigip_tmsh_merge(
     delivery: Out<'_, u32>,
     error: Out<'_, OwnedText>,
 ) -> bool {
-    change(writer, limit_seconds, delivery, error, |writer| {
+    change(writer, limit_seconds, delivery, error, |_, writer| {
         // SAFETY: the caller has the same obligation.
         let configuration = std::str::from_utf8(unsafe { configuration.readable() }?)?;
         Ok(writer.merge(configuration, mode(submit)?)?)
@@ -502,7 +503,7 @@ pub unsafe extern "C" fn bigip_tmsh_edit(
     delivery: Out<'_, u32>,
     error: Out<'_, OwnedText>,
 ) -> bool {
-    let result = change(writer, limit_seconds, delivery, error, |writer| {
+    let result = change(writer, limit_seconds, delivery, error, |device, writer| {
         let function = function.ok_or("missing edit function")?;
         let mode = mode(submit)?;
         // SAFETY: the caller has the same obligation.
@@ -510,7 +511,7 @@ pub unsafe extern "C" fn bigip_tmsh_edit(
         let query = Query::list(component.parse()?)
             .named(name)
             .without_defaults();
-        let current = writer.read(&query)?.text;
+        let current = device.read(&query)?.text;
         let mut answer = NewText::default();
         // SAFETY: the caller gave this function and its context for this call.
         if !unsafe { function(context, current.as_bytes().into(), &mut answer) } {

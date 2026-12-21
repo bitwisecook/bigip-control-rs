@@ -1,14 +1,30 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
+//! Bindings for the native REST route catalogue and inspection driver.
+
 use std::collections::BTreeMap;
 
 use serde::Deserialize;
 use serde_json::Value;
 
-use bigip_control::routes::{EndpointPath, bind_catalogued};
+use bigip_control::driver::rest::routes::{EndpointPath, bind_catalogued};
 
 use crate::{Failure, refused_input};
+
+#[cfg(not(target_family = "wasm"))]
+mod native;
+#[cfg(not(target_family = "wasm"))]
+pub(crate) use native::inspect;
+#[cfg(not(target_family = "wasm"))]
+pub use native::inspect_session;
+
+#[cfg(not(target_family = "wasm"))]
+mod sampling;
+#[cfg(not(target_family = "wasm"))]
+pub(crate) use sampling::{connections, timing};
+#[cfg(not(target_family = "wasm"))]
+pub use sampling::{sample_connections, sample_rule_timing};
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]

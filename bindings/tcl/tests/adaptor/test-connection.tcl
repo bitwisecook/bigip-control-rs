@@ -130,19 +130,81 @@ proc ::adaptor_test::a_connection_takes_the_credentials_of_the_providers {} {
         }
         if {[lsearch -index 1 $asked nobody] < 0} {error "the credentials command did not get nobody: $asked"}
 
-        set adaptor [::bigip::Adaptor open [dict create east-a $ops]]
+        # The earlier adaptor filled the shared slot of $https. Use a fresh
+        # connection to check the behavior of a connection without a provider.
+        set fresh [::bigip::Connection https 127.0.0.1:1 ops -verify_tls 0]
+        set freshDriver [::bigip::RestDriver new $fresh]
         try {
-            refused {BIGIP INVALID bigip.credentials.none} {
-                [$adaptor device east-a] load -kind ltm/pool -timeout 10000
+            set adaptor [::bigip::Adaptor open [dict create east-a $freshDriver]]
+            try {
+                refused {BIGIP INVALID bigip.credentials.none} {
+                    [$adaptor device east-a] load -kind ltm/pool -timeout 10000
+                }
+            } finally {
+                $adaptor destroy
             }
         } finally {
-            $adaptor destroy
+            $freshDriver destroy
+            $fresh destroy
         }
         refused {BIGIP INVALID bigip.tcl.argument} {
             ::bigip::Adaptor open [dict create east-a $ops] -providers {password nothing}
         }
     } finally {
         foreach object [list $ops $none $nobody $https] {$object destroy}
+    }
+}
+
+proc ::adaptor_test::statistics_reply {request} {
+    variable statistics_shell_calls
+    switch -- [dict get $request target] {
+        /mgmt/tm/ltm/virtual/~P~service?expandSubcollections=true {
+            same [dict get $request method] GET "configuration method"
+            set body {{"fullPath":"/P/service","generation":9}}
+        }
+        /mgmt/tm/auth/user/stat-reader {
+            same [dict get $request method] GET "role lookup method"
+            set body {{"partitionAccess":[{"name":"all-partitions","role":"admin"}]}}
+        }
+        /mgmt/tm/util/bash {
+            same [dict get $request method] POST "shell method"
+            incr statistics_shell_calls
+            set body {{"kind":"tm:util:bash:runstate","commandResult":"name,clientside.pkts_in,clientside.pkts_out\n/P/service,9007199254740993,bad\n/P/unseen,1,2\n__bigip_shell_status=0\n"}}
+        }
+        default {error "unexpected route [dict get $request target]"}
+    }
+    return [dict create status 200 headers {Content-Type application/json} body $body]
+}
+
+proc ::adaptor_test::statistics_use_a_view_and_the_configured_tmctl_driver {} {
+    variable statistics_shell_calls
+    set statistics_shell_calls 0
+    set exchange [::bigip::Exchange new ::adaptor_test::statistics_reply]
+    set connection [::bigip::Connection exchange $exchange]
+    set login [$connection with_account stat-reader]
+    set shell [::bigip::Connection shell_over_rest $login]
+    set rest [::bigip::RestDriver new $login]
+    set tmctl [::bigip::TmctlDriver new $shell]
+    set adaptor [::bigip::Adaptor open [dict create east-a [list $tmctl $rest] east-b $rest]]
+    try {
+        set device [$adaptor device east-a]
+        set view [$device load -keys [list [$device key ltm/virtual /P/service]]]
+        refused {BIGIP INVALID bigip.tcl.argument} {$device statistics {} ltm/virtual}
+        refused {BIGIP INVALID bigip.key.invalid} {[$adaptor device east-b] statistics $view ltm/virtual}
+        same $statistics_shell_calls 0 "shell waits for a view of the same authority"
+
+        set stats [$device statistics $view ltm/virtual -timeout 10000]
+        set sample [lindex [dict get $stats samples] 0]
+        same [dict get $stats authority] east-a authority
+        same [dict get $sample source] tmctl source
+        same [dict get $sample values ltm/virtual#clientside.pkts-in] 9007199254740993 "exact counter"
+        same [dict get $sample time_unix_ns] null time
+        same [dict get $sample epoch] null epoch
+        same [llength [dict get $stats unjoined]] 1 "unjoined row"
+        same [dict get [lindex [dict get $stats refused] 0] text] bad "rejected value"
+        same $statistics_shell_calls 1 "tmctl shell calls"
+    } finally {
+        foreach object [list $adaptor $tmctl $rest $shell $login $connection $exchange] {$object destroy}
     }
 }
 

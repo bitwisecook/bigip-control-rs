@@ -26,7 +26,7 @@ public struct View: Sendable, Hashable, RandomAccessCollection {
     /// The keys in order.
     public var keys: [Key] { observations.map(\.key) }
 
-    /// The view of the library, for an adoption that names the view.
+    /// The view of the library, for statistics and adoption against this view.
     let native: RetainedView
 
     init(taking view: OpaquePointer) {

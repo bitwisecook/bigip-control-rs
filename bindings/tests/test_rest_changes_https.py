@@ -1,7 +1,7 @@
 # Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 # SPDX-License-Identifier: MIT
 
-"""A client that permits changes sends each kind of change to each route over HTTPS, and a default client sends none."""
+"""The layered REST driver sends each supported HTTP mutation method through loopback HTTPS."""
 
 from functools import partial
 from http import HTTPStatus

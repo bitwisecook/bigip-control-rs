@@ -79,8 +79,13 @@ typedef struct exchange {
 enum {
     OP_OPEN, OP_LOAD, OP_TX_LOAD, OP_QUALIFY, OP_SUBMIT, OP_COMMIT, OP_PREPARE, OP_PREPARED_COMMIT,
     OP_PREPARED_STOP, OP_RUN_STATUS, OP_RUN_OUTCOME, OP_RUN_STOP, OP_REVERT, OP_ADAPTOR_RUN, OP_RECOVER,
-    OP_ADOPT
+    OP_ADOPT, OP_STATISTICS
 };
+
+typedef struct {
+    const bigip_view *view;
+    const char *kind;
+} statistics_input;
 
 /* The input of an adoption. */
 typedef struct {

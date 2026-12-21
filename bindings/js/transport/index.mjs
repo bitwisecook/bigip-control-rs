@@ -7,7 +7,7 @@ import { openEnvelope } from "../errors.mjs";
 import { senders } from "../internal.mjs";
 
 export { Connection } from "./connection.mjs";
-export { ArchiveDriver, RestDriver, TmshDriver, TmuiDriver } from "./transport.mjs";
+export { ArchiveDriver, RestDriver, TmctlDriver, TmshDriver, TmuiDriver } from "./transport.mjs";
 
 /** One iControl REST request for an `Exchange`. `console.log` does not show its body. */
 export class RestRequest {
@@ -110,7 +110,7 @@ function loadNative() {
  * Give `verifiesTls: true` if your function verifies the certificate of the appliance. The library sends a secret only
  * through an exchange that does, because another host could read it.
  *
- * An `Estate` and `Adaptor.applyDeclared` need a driver of the library.
+ * An `Estate` needs a driver of the library.
  * @example
  * const exchange = new Exchange(({ method, target, headers, body }) => fetch(new URL(target, origin), {
  *   method, body, headers: { ...headers, authorization }, redirect: "manual", signal: AbortSignal.timeout(30_000),
@@ -126,7 +126,7 @@ export class Exchange {
   /**
    * @param {RestSender} send Function that sends one request.
    * @param {object} [options] Settings.
-   * @param {SecretSource|null} [options.secrets] Resolver for `Adaptor.writeSecret`.
+   * @param {SecretSource|null} [options.secrets] Resolver for tmsh writer commands.
    * @param {boolean} [options.verifiesTls] True if `send` verifies the certificate of the appliance.
    * @throws {Error} If the package has no native module for this platform.
    */

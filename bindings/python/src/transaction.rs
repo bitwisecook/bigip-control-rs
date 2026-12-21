@@ -57,6 +57,13 @@ macro_rules! draft_methods {
                 Ok($crate::transaction::locked(&self.0)?.request_id().into())
             }
 
+            /// Chooses when the result is audited.
+            fn set_audit(&self, audit: &str) -> PyResult<()> {
+                $crate::transaction::locked(&self.0)?
+                    .set_audit($crate::transaction::audit_policy(audit)?);
+                Ok(())
+            }
+
             /// Accepts the steps of the plan that have no inverse, which
             /// `preview().irreversible` lists. Without this, a commit
             /// refuses them with `bigip.qualify.irreversible`.

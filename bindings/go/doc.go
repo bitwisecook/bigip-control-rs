@@ -29,8 +29,8 @@
 //     cgo, because the bridge cannot hold a session, a transaction or a run.
 //   - adaptor: the Adaptor of a device or an archive. Connect it to follow
 //     virtual servers, pools, monitors and DNS objects. Use Adaptor.Load to read
-//     linked objects into a model.View. Adaptor.WriteSecret sends the value of a
-//     secret to a device, and Adaptor.TmshWriter changes a device through tmsh.
+//     linked objects into a model.View. Adaptor.TmshWriter changes a device through
+//     tmsh. Use adaptor/native for checked field updates.
 //   - estate: the manifest of an estate. Preview changes to many authorities,
 //     or rehearse a deployment on a fixture.
 //   - application: the stages of a release.

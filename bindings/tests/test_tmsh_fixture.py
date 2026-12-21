@@ -59,6 +59,7 @@ def main():
     checks = parser.add_mutually_exclusive_group()
     checks.add_argument("--check-topology-output", dest="check", action="store_const", const=check_topology)
     checks.add_argument("--check-topology-lines", dest="check", action="store_const", const=check_topology_lines)
+    parser.add_argument("--raw-change", action="store_true", help="expect the canonical raw SSH change")
     parser.add_argument("server", type=Path)
     parser.add_argument("command", nargs=argparse.REMAINDER)
     args = parser.parse_args()
@@ -78,6 +79,8 @@ def main():
                 key_type, key_bytes, *_ = key.with_suffix(".pub").read_text().split()
                 trust.write_text(f"[127.0.0.1]:{port} {key_type} {key_bytes}\n", encoding="utf-8")
                 env = dict(os.environ, BIGIP_SSH_FIXTURE_PORT=str(port), BIGIP_SSH_FIXTURE_KNOWN_HOSTS=str(trust))
+                if args.raw_change:
+                    env["BIGIP_SSH_FIXTURE_RAW_CHANGE"] = "1"
                 if args.check:
                     env.update(
                         BIGIP_HOST="127.0.0.1", BIGIP_USERNAME="reader", BIGIP_PASSWORD="fixture",
@@ -92,9 +95,15 @@ def main():
             finally:
                 server.terminate()
                 records, _ = server.communicate(timeout=10)
-        if set(records.splitlines()) != EXPECTED:
+        expected = EXPECTED
+        if args.raw_change:
+            expected = expected | {"tmsh modify ltm pool /Tenant/App/backend description maintained"}
+        if set(records.splitlines()) != expected:
             raise SystemExit(f"unexpected tmsh fixture reads: {records}")
-        print("SSH fixture: all four managed tmsh commands matched")
+        if args.raw_change:
+            print("SSH fixture: four managed reads and one raw change matched")
+        else:
+            print("SSH fixture: all four managed tmsh commands matched")
 
 
 if __name__ == "__main__":

@@ -9,14 +9,13 @@ use std::{env, error::Error, process::ExitCode};
 use bigip_control::driver::archive::ArchiveDriver;
 use bigip_control::transport::Connection;
 use bigip_control::{
-    Call, Read,
+    Call, DraftPreview, Read,
     blocking::{Adaptor, Drivers, Providers},
     driver::rest::RestDriver,
-    ltm,
-    object::{
-        Kind, LinkError, Object, ObjectRef, Reason, Refusal, User, Value, Via, View, graph::Target,
-    },
-    order::{Blocked, Plan, Rules, Setting, Settings, Step, plan},
+    order::{Blocked, Plan, Rules, Setting, Settings, Step},
+};
+use bigip_object::{
+    Kind, LinkError, Object, ObjectRef, Reason, Refusal, User, Value, Via, View, graph::Target,
 };
 
 type Outcome<T = ()> = Result<T, Box<dyn Error>>;
@@ -89,7 +88,9 @@ fn show(view: &View) -> Outcome {
             println!("  description {description}");
         }
         for member in pool.parts() {
-            let destination = ltm::destination(member).ok_or("a member has no address")?;
+            let destination =
+                bigip_adaptor::projection::pool_member_destination(member.view(), member.id())
+                    .ok_or("a member has no address")?;
             println!(
                 "  member {} {destination} {} {}",
                 member.name().unwrap_or_default(),
@@ -167,7 +168,7 @@ fn change(view: &View, remove: bool) -> Outcome<Plan> {
         can_move: &can_move,
         temporary: None,
     };
-    if let Err(Blocked::StillNamed(reviews)) = plan(&draft, &rules) {
+    if let Err(Blocked::StillNamed(reviews)) = draft.preview_with(&rules) {
         let users = reviews.iter().map(|review| review.user.to_string());
         println!(
             "blocked still_named {}",
@@ -182,7 +183,7 @@ fn change(view: &View, remove: bool) -> Outcome<Plan> {
         // A person must first make sure that the policy does not use this pool.
         draft.reviewed(find(view, "ltm policy", "/Shop/paths")?)?;
     }
-    Ok(plan(&draft, &rules)?)
+    Ok(draft.preview_with(&rules)?)
 }
 
 fn report_settings(settings: &Settings) {

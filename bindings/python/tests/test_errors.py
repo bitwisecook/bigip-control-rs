@@ -134,6 +134,21 @@ class FixtureTest(unittest.TestCase):
 class LegacyTest(unittest.TestCase):
     """The deprecated types are types of the hierarchy for one minor version."""
 
+    def test_bridge_change_keeps_the_error_record_and_delivery(self) -> None:
+        from bigip_control._protocol import result
+        from bigip_control.driver.tmsh import ChangeError, Delivery
+
+        with self.assertRaises(ChangeError) as failed:
+            result({"version": 1, "error": {
+                "code": "bigip.read.failed", "class": "unavailable", "delivery": "not-sent",
+                "retry": {"advice": "never"}, "message": "the device did not answer",
+                "native": {"status": 503}, "detail": {"tmsh": {"delivery": "NotSent"}},
+            }})
+        error = failed.exception
+        self.assertEqual(error.code, "bigip.read.failed")
+        self.assertEqual(error.delivery, Delivery.NOT_SENT)
+        self.assertEqual(error.native.status, 503)
+
     def test_each_deprecated_type_is_a_type_of_the_taxonomy(self) -> None:
         from bigip_control.adaptor import DriverError
         from bigip_control.driver.declared import DeclarationError, DeclarationReason
@@ -172,9 +187,6 @@ class LegacyTest(unittest.TestCase):
             SecretReason.INVALID_TOKEN: errors.InvalidError,
             SecretReason.NOT_ALLOWED: errors.DeniedError,
             SecretReason.RESOLVER_FAILED: errors.UnavailableError,
-            SecretReason.REFUSED: errors.RefusedError,
-            SecretReason.UNCERTAIN: errors.InDoubtError,
-            SecretReason.UNCONFIRMED: errors.InDoubtError,
         }
         for reason, kind in cases.items():
             with self.subTest(reason):
@@ -184,6 +196,3 @@ class LegacyTest(unittest.TestCase):
                 self.assertEqual(error.reason, reason)
                 self.assertEqual(error.code, "bigip.secret." + reason.value.replace("_", "-"))
                 self.assertFalse(error.retryable())
-        doubt = SecretError(SecretReason.UNCERTAIN, "a test")
-        self.assertNotIsInstance(doubt, (ConnectionError, OSError, TimeoutError))
-        self.assertEqual(doubt.last_attempt.delivery, "maybe-delivered")

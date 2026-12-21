@@ -16,13 +16,17 @@ from dataclasses import dataclass, field
 from enum import Enum
 from functools import cached_property
 from ipaddress import IPv4Address, IPv6Address
-from typing import Any, ClassVar, Generic, TypeVar, Union, cast, overload
+from typing import TYPE_CHECKING, Any, ClassVar, Generic, TypeVar, Union, cast, overload
 
 from bigip_control.model import addresses
 from bigip_control import errors as _errors
 from bigip_control import transport
 from bigip_control._native import NativeDriverError, ObjectDraft, ObjectView
 from bigip_control.model import ObjectPath
+
+if TYPE_CHECKING:
+    from bigip_control import Providers
+    from bigip_control import View as ObservationView
 
 T = TypeVar("T")
 ObjectT = TypeVar("ObjectT", bound="BigipObject")
@@ -222,6 +226,11 @@ class View(_Source):
         """Whether the whole configuration was read."""
 
     @classmethod
+    def from_observations(cls, view: ObservationView) -> View:
+        """Provide typed objects and drafts for a view loaded by ``device.load``."""
+        return cls(ObjectView.from_observations(view))
+
+    @classmethod
     def load(
         cls,
         driver: transport.Driver,
@@ -230,6 +239,7 @@ class View(_Source):
         authority: str = "default",
         follow: Iterable[str] = (),
         whole: bool = False,
+        providers: Providers | None = None,
     ) -> View:
         """Read all the objects of a kind, and the objects on the ``follow`` paths.
 
@@ -241,21 +251,19 @@ class View(_Source):
         full configuration. A live device cannot prove that an object is unused,
         because the load does not read all the kinds.
         """
-        from bigip_control.estate import _driver
+        from bigip_control import Adaptor, ArchiveDriver, RestDriver, TmshDriver
 
         if isinstance(follow, str):
             raise TypeError("follow must be an iterable of paths")
         follow = [path.replace("_", "-") for path in follow]
+        if isinstance(driver, (RestDriver, TmshDriver)):
+            device = Adaptor.open({authority: driver}, providers).device(authority)
+            return cls.from_observations(device.load(kind, follow=follow, whole=whole))
+        if isinstance(driver, ArchiveDriver):
+            return cls._native(lambda: ObjectView.load_archive(driver, authority, kind, follow, whole, providers))
         if isinstance(driver, transport.Exchange):
             return cls._native(lambda: ObjectView.load_over(driver, authority, kind, follow, whole))
-        request = {
-            "driver": _driver(driver),
-            "authority": authority,
-            "kind": kind,
-            "follow": follow,
-            "whole": whole,
-        }
-        return cls._native(lambda: ObjectView.load(json.dumps(request)))
+        raise TypeError("expected a REST, tmsh, or archive driver")
 
     @classmethod
     def _native(cls, load: Callable[[], ObjectView]) -> View:
@@ -797,7 +805,7 @@ class Draft(_Source):
         """Return the reasons why the result is not valid. The tuple is empty if it is valid."""
         return tuple(map(_refusal, self._state["refusals"]))
 
-    def plan(self, *, move: Iterable[str] = (), temporary: str | None = None) -> Plan:
+    def preview(self, *, move: Iterable[str] = (), temporary: str | None = None) -> Plan:
         """Calculate a safe order for the changes.
 
         ``move`` lists the kinds that the device can rename in place. For an object of
@@ -807,7 +815,7 @@ class Draft(_Source):
         Raises :class:`PlanBlockedError` if there is no safe order.
         """
         allowed = {"move": list(move), "temporary": temporary}
-        return _plan(json.loads(self._native.plan(json.dumps(allowed))))
+        return _plan(json.loads(self._native.preview(json.dumps(allowed))))
 
     def _own(self, target: BigipObject) -> int:
         if not isinstance(target, BigipObject):

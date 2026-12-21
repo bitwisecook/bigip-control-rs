@@ -20,11 +20,12 @@ static const char VERSION[] =
     "{\"entries\":{\"version\":{\"nestedStats\":{\"entries\":{"
     "\"Version\":{\"description\":\"21.1.0.4\"},\"Build\":{\"description\":\"0.0.3\"}}}}}}";
 static const char MACHINE[] = "{\"items\":[{\"selfDevice\":true,\"machineId\":\"lab\"}]}";
-static const char DONE[] = "\\n__tcl_lsp_tmsh_status=ok\\n";
-static const char REFUSED[] = "01020036:3: not found\\n\\n__tcl_lsp_tmsh_status=failed\\n";
-static const char POOL[] =
-    "[api-status-warning] ltm/pool is deprecated\\nltm pool web {\\n    load-balancing-mode round-robin\\n"
-    "    members none\\n}\\n\\n__tcl_lsp_tmsh_status=ok\\n";
+static const char DONE[] = "\\n__bigip_shell_status=0\\n";
+static const char REFUSED[] = "01020036:3: not found\\n\\n__bigip_shell_status=1\\n";
+#define POOL_BODY \
+    "[api-status-warning] ltm/pool is deprecated\\nltm pool web {\\n    load-balancing-mode round-robin\\n" \
+    "    members none\\n}\\n"
+static const char POOL[] = POOL_BODY "\\n__bigip_shell_status=0\\n";
 
 // A device in memory. It keeps the last command, and gives one answer to each.
 typedef struct {
@@ -91,7 +92,9 @@ static void check_reads(const bigip_session *session, const bigip_writer *writer
     const bigip_tmsh_query pool = {.action = BIGIP_TMSH_LIST, .component = "ltm pool", .name = "/Common/web"};
     check_output(bigip_session_tmsh(session, &pool, &error));
     assert(!error && strstr(lab->command, "tmsh -q list ltm pool /Common/web all-properties"));
+    lab->answer = POOL;
     check_output(bigip_writer_tmsh(writer, &pool, &error));
+    lab->answer = POOL;
 
     const bigip_tmsh_argument members[] = {WORD("members")};
     const bigip_tmsh_query state = {.action = BIGIP_TMSH_SHOW, .component = "ltm pool", .pattern = "/Common/w*",

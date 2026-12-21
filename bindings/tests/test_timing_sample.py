@@ -10,14 +10,14 @@ import os
 from pathlib import Path
 import subprocess
 
-from test_rest_fixture import AUTHORIZATION, IDENTITY, Handler, serve_https
+from test_rest_fixture import IDENTITY, TokenHandler, serve_https
 
 DEVICES = "/mgmt/tm/cm/device"
 IDENTIFY = ["/mgmt/tm/sys/version", DEVICES]
 DOCUMENT = Path(__file__).resolve().parents[2] / "fixtures/profiler/rule-timing.json"
 
 
-class TimingHandler(Handler):
+class TimingHandler(TokenHandler):
     argument = "/Common/checkout"
     stats_path = "/mgmt/tm/ltm/rule/~Common~checkout/stats"
     expected_output = "machineId:sdk-fixture 21.1.0 0.0.26\nFIXTURE_WARNING\nHTTP_REQUEST 9007199254740993 0 -\n"
@@ -34,7 +34,7 @@ class TimingHandler(Handler):
 
     def do_GET(self):
         self.requests.append(self.path)
-        if self.headers.get("Authorization") != AUTHORIZATION:
+        if not self.authenticated():
             self.send(HTTPStatus.UNAUTHORIZED)
         elif self.path == DEVICES and self.mode == "peer_change" and self.stats_path in self.requests:
             self.send(HTTPStatus.OK, {"items": [{"selfDevice": True, "machineId": "other-peer"}]})
@@ -42,8 +42,9 @@ class TimingHandler(Handler):
             self.send(HTTPStatus.OK, IDENTITY[self.path])
         elif self.path == self.stats_path:
             if self.mode == "denied":
-                self.send(HTTPStatus.UNAUTHORIZED, {
-                    "code": 401, "message": "user doesn't have access to show ltm rule", "apiError": 1,
+                denied = self.permission_denial()
+                self.send(denied, {
+                    "code": denied, "message": "user doesn't have access to show ltm rule", "apiError": 1,
                 })
             else:
                 body = json.loads(DOCUMENT.read_text(encoding="utf-8"))
@@ -78,7 +79,9 @@ def verify(handler, command, mode, expected_error=None, expected_code=None):
 
 def main(handler=TimingHandler):
     parser = argparse.ArgumentParser(description="Check read-only sampling through loopback HTTPS.")
-    parser.add_argument("--check-codes", action="store_true", help="require the error code at the start of stderr")
+    codes = parser.add_mutually_exclusive_group()
+    codes.add_argument("--check-codes", action="store_true", help="check the codes of direct timing clients")
+    codes.add_argument("--taxonomy-codes", action="store_true", help="check the namespaced codes of bridge clients")
     parser.add_argument("command", nargs=argparse.REMAINDER)
     args = parser.parse_args()
     command = args.command[1:] if args.command[:1] == ["--"] else args.command
@@ -87,8 +90,13 @@ def main(handler=TimingHandler):
     verify(handler, command, "read")
     for mode in handler.extra_modes:
         verify(handler, command, mode)
-    verify(handler, command, "peer_change", "belongs to another device or build", "wrong_device" if args.check_codes else None)
-    verify(handler, command, "denied", "doesn't have access", "denied" if args.check_codes else None)
+    def code(direct, taxonomy):
+        if args.taxonomy_codes:
+            return taxonomy
+        return direct if args.check_codes else None
+
+    verify(handler, command, "peer_change", "belongs to another device or build", code("wrong_device", "bigip.device.identity-changed"))
+    verify(handler, command, "denied", "doesn't have access", code("denied", "bigip.protocol.denied"))
 
 
 if __name__ == "__main__":

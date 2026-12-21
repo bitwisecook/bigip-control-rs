@@ -36,16 +36,11 @@ def same(found, expected)
   raise "expected #{expected.inspect}" unless found == expected
 end
 
-# An adaptor that gives each request to the block, and not to the bridge.
-def adaptor(driver = BigIP::IControlRest, **options, &answer)
-  client = BigIP::Client.new
-  client.define_singleton_method(:invoke, &answer) if answer
-  client.adaptor(driver: driver.new(host: "test.invalid", username: "writer", password: "fixture", **options),
-                 authority: "east")
-end
-
-def write(adaptor, token = BigIP::SecretToken.new("checkout-probe"), field: "password")
-  adaptor.write_secret("ltm monitor http", "/Common/probe", field, token)
+def resolved(resolver, token = BigIP::SecretToken.new("checkout-probe"))
+  value = BigIP.const_get(:SecretRequest).resolve(resolver, token)
+  value.reveal
+ensure
+  value&.clear
 end
 
 client = BigIP::Client.new
@@ -129,69 +124,27 @@ end
 chain = BigIP::ChainSecretResolver.new(pairs, ->(_) { "last" })
 same(%w[equals absent].map { |location| chain.resolve(lookup(location)) }, ["sentinel=one=two", "last"])
 broken = BigIP::KeyValueSecretResolver.new("#{FIXTURES}/secrets/no-name.properties")
-same(reason { write(adaptor(secrets: BigIP::ChainSecretResolver.new(broken, ->(_) { "last" }))) }, :resolver_failed)
-
-# Only the driver gets the value, and it gives it only to one request.
-sent = []
-accept = lambda do |operation, input|
-  sent << [operation, input.fetch(:value)]
-  { "state" => "encrypted" }
-end
+same(reason { resolved(BigIP::ChainSecretResolver.new(broken, ->(_) { "last" })) }, :resolver_failed)
 EXPECTED["environment"].each do |location, variable|
   ENV[variable] = VALUE
   ENV["BIGIP_#{variable}"] = "prefixed"
   token = BigIP::SecretToken.new(location)
-  same(write(adaptor(secrets: BigIP::EnvSecretResolver.new, &accept), token), :encrypted)
-  write(adaptor(secrets: BigIP::EnvSecretResolver.new(prefix: "BIGIP_"), &accept), token)
-  same(sent.pop(2), [["secret_write", VALUE], ["secret_write", "prefixed"]])
+  same(resolved(BigIP::EnvSecretResolver.new, token), VALUE)
+  same(resolved(BigIP::EnvSecretResolver.new(prefix: "BIGIP_"), token), "prefixed")
 ensure
   ENV.delete(variable)
   ENV.delete("BIGIP_#{variable}")
 end
 held = BigIP::SecretValue.new(VALUE)
-ssh = { known_hosts: "/fixture/known_hosts", secrets: ->(_) { held } }
-same(write(adaptor(BigIP::SshDriver, **ssh) { |_, _| { "state" => "not_shown" } }), :not_shown)
+same(resolved(->(_) { held }), VALUE)
 same(held.bytesize, 0)
-same(write(adaptor(secrets: ->(_) { "\u00E9".encode("ISO-8859-1") }, &accept)), :encrypted)
-same(sent.pop, ["secret_write", "\u00E9"])
-
-# An agent is the resolver of a driver, and its errors keep their reasons.
 shop = BigIP::SecretAgent.new(map, vault: ->(found) { "#{found.location} #{found.version}" })
-write(adaptor(secrets: shop.for_application("checkout"), &accept))
-write(adaptor(secrets: shop.for_application("checkout"), &accept),
-      BigIP::SecretToken.new("kv/shop/other", source: "vault-prod", version: "4"))
-same(sent.pop(2).map(&:last), ["kv/shop/probe#password 3", "kv/shop/other 4"])
-same(reason { write(adaptor(secrets: shop.for_application("bank"), &accept)) }, :not_allowed)
-
-# In a chain, the next resolver gets only a secret that the source does not have.
-{
-  [{ vault: ->(_) {} }, "checkout"] => nil, [{ vault: ->(_) {} }, "bank"] => :not_allowed,
-  [{ vault: ->(_) { raise IOError } }, "checkout"] => :resolver_failed, [{}, "checkout"] => :no_resolver
-}.each do |(resolvers, application), expected|
-  source = BigIP::SecretAgent.new(map, resolvers).for_application(application)
-  chained = adaptor(secrets: BigIP::ChainSecretResolver.new(source, ->(_) { "next" }), &accept)
-  expected ? same(reason { write(chained) }, expected) : same(write(chained), :encrypted)
-end
-same(sent.pop, ["secret_write", "next"])
-empty = BigIP::SecretAgent.new(map, vault: ->(_) {})
-same(reason { empty.get("checkout", probe) }, :not_found)
-same(reason { write(adaptor(secrets: empty.for_application("checkout"), &accept)) }, :not_found)
-
-same(reason { write(adaptor(&accept)) }, :no_resolver)
-same(reason { write(adaptor(secrets: ->(_) {}, &accept)) }, :not_found)
-refused(TypeError) { write(adaptor(secrets: ->(_) { VALUE }, &accept), VALUE) }
-never = ->(_) { raise "a driver that cannot write asked for the value" }
-tmsh = BigIP::IControlRest.new(host: "test.invalid", username: "writer", password: "fixture", secrets: never).tmsh
-[client.adaptor(driver: tmsh, authority: "east"), client.archive("absent.scf", format: :scf)].each do |target|
-  refused(ArgumentError) { write(target) }
-end
-same(sent, [])
-
-# The bridge refuses a field that is not for a secret, before it opens a connection.
-unsafe = adaptor(secrets: ->(_) { VALUE })
-same(refused(BigIP::BindingError) { write(unsafe, field: "description") }.code, "invalid_request")
+same(resolved(shop.for_application("checkout")), "kv/shop/probe#password 3")
+same(reason { resolved(shop.for_application("bank")) }, :not_allowed)
+same(reason { resolved(nil) }, :no_resolver)
+same(reason { resolved(->(_) {}) }, :not_found)
 driver = BigIP::IControlRest.new(host: "test.invalid", username: "writer", password: "fixture", secrets: arguments)
-raise "the driver shows its resolver" if [driver, unsafe, chain, shop].any? { |object| /Resolver.*Resolver|sentinel|Proc/.match?(object.inspect) }
+unsafe = client.adaptor(driver: driver, authority: "east")
 
 # Marshal and YAML cannot write a holder of a credential.
 holders = [

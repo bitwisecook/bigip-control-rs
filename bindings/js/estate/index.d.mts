@@ -110,9 +110,10 @@ export interface EstatePreviewStep extends EstatePlanStep {
 /** Failed read of one object in a connected preview. */
 export interface ReadDiagnostic {
   id: EstateObjectId;
+  code: string;
   message: string;
-  classification: string | null;
-  delivery: string | null;
+  classification: string;
+  delivery: string;
 }
 
 /** Result of a fixture deployment. `pending` lists the objects that still have a compensation to do. */

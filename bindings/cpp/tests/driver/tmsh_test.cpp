@@ -31,8 +31,9 @@ struct Device : bigip::Exchange {
 // A merge sends `load sys config merge from-terminal` as tmsh input, which goes to the device in
 // base64. This is the base64 form of its first 33 bytes.
 const std::string MERGE = "bG9hZCBzeXMgY29uZmlnIG1lcmdlIGZyb20tdGVybWlu";
-const std::string DONE = R"(\n__tcl_lsp_tmsh_status=ok\n)";
-const std::string POOL = R"([api-status-warning] ltm/pool is deprecated\nltm pool web {\n    load-balancing-mode round-robin\n    members none\n}\n)" + DONE;
+const std::string DONE = R"(\n__bigip_shell_status=0\n)";
+const std::string POOL_BODY = R"([api-status-warning] ltm/pool is deprecated\nltm pool web {\n    load-balancing-mode round-robin\n    members none\n}\n)";
+const std::string POOL = POOL_BODY + DONE;
 
 template <typename Change>
 bigip::TmshError refused(Change change) {
@@ -60,7 +61,9 @@ int main() {
 
     device->answer = POOL;
     const auto pool = TmshQuery::list("ltm pool").named("/Common/web");
-    for (const auto &output : {session.tmsh(pool), writer.read(pool)}) {
+    const auto session_output = session.tmsh(pool);
+    device->answer = POOL;
+    for (const auto &output : {session_output, writer.read(pool)}) {
         assert(device->got("tmsh -q list ltm pool /Common/web all-properties"));
         assert(output.warnings == std::vector<std::string>{"ltm/pool is deprecated"});
         assert(output.options == std::vector<std::string>{"all-properties"});
@@ -69,6 +72,7 @@ int main() {
         assert(entry.header == "ltm pool web" && entry.name == "/Common/web");
         assert(entry.settings.size() == 2 && entry.settings[1] == std::make_pair(std::string("members"), std::string("none")));
     }
+    device->answer = POOL;
     session.tmsh(TmshQuery::show("ltm pool").matching("/Common/w*").argument("members"));
     assert(device->got("raw field-fmt members"));
     session.tmsh(TmshQuery::list("ltm pool").in_folder("/Common").without_defaults());
@@ -101,7 +105,7 @@ int main() {
     assert(writer.edit("ltm pool", "/Common/web", TmshMode::apply, [](const std::string &text) { return text + "\n"; }));
     assert(device->commands == before + 3 && device->got(MERGE));
 
-    device->answer = R"(01020036:3: not found\n\n__tcl_lsp_tmsh_status=failed\n)";
+    device->answer = R"(01020036:3: not found\n\n__bigip_shell_status=1\n)";
     assert(refused([&] { writer.run(modify); }).delivery() == TmshDelivery::answered);
     assert(refused([&] { writer.edit("ltm pool", "a", TmshMode::apply, [](auto &text) { return text; }); }).delivery() ==
            TmshDelivery::not_sent);

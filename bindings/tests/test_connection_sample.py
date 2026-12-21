@@ -64,13 +64,14 @@ class ConnectionHandler(fixture.TimingHandler):
             super().do_GET()
             return
         self.requests.append(self.path)
-        if self.headers.get("Authorization") != fixture.AUTHORIZATION:
+        if not self.authenticated():
             self.send(HTTPStatus.UNAUTHORIZED)
         elif parse_qs(target.query) != {"options": [f"cs-server-port,{PORT},all-properties"]}:
             self.send(HTTPStatus.BAD_REQUEST, {"message": "unexpected connection filter"})
         elif self.mode == "denied":
-            self.send(HTTPStatus.UNAUTHORIZED, {
-                "code": 401, "message": "user doesn't have access to show sys connection", "apiError": 1,
+            denied = self.permission_denial()
+            self.send(denied, {
+                "code": denied, "message": "user doesn't have access to show sys connection", "apiError": 1,
             })
         else:
             self.send(HTTPStatus.OK, response(self.mode), (("X-F5-Api-Status", "FIXTURE_WARNING"),))

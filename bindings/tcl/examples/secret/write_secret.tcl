@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 
-# Writes a secret to one field of an object, and makes sure that the device encrypted it.
+# Changes a secret field through a checked transaction.
 
 package require bigip::binding 2.0
 
@@ -17,26 +17,54 @@ proc directory_secret {directory lookup} {
     }
 }
 
-if {$argc != 4} {error "usage: write_secret.tcl component object field secret"}
-lassign $argv component path field secret
-set host $::env(BIGIP_HOST)
-set port [expr {[info exists ::env(BIGIP_REST_PORT)] ? $::env(BIGIP_REST_PORT) : 443}]
-set verify [expr {$host ne "127.0.0.1" || ![info exists ::env(BIGIP_REST_TEST_INSECURE)] ||
-    $::env(BIGIP_REST_TEST_INSECURE) ne "1"}]
+proc commit_secret_field {device kind path field token} {
+    set tx [$device transaction]
+    try {
+        $tx secret [$device key $kind $path] $field $token
+        # A previous secret may be unavailable for an inverse.
+        $tx accept_irreversible
+        set outcome [$tx commit]
+        return [$outcome committed]
+    } finally {
+        $tx destroy
+    }
+}
 
-# The secret checkout-probe is in SHOP_CHECKOUT_PROBE, or in a file with that name.
-set secrets [::bigip::ChainSecretResolver \
-    [::bigip::EnvSecretResolver SHOP_] [list directory_secret $::env(SECRETS_DIRECTORY)]]
-set driver [::bigip::IControlRest new [dict create host $host port $port verify_tls $verify \
-    username $::env(BIGIP_USERNAME) password $::env(BIGIP_PASSWORD)] -secrets $secrets]
-set adaptor [::bigip::Adaptor new $driver]
-try {
-    set state [$adaptor write_secret $component $path $field [::bigip::SecretToken new $secret]]
-    puts "$field of $component $path: $state"
-} trap {BIGIP SECRET} {message details} {
-    puts stderr "[lindex [dict get $details -errorcode] 2]: $message"
-    exit 1
-} finally {
-    $adaptor destroy
-    $driver destroy
+proc management_password {authority account} {
+    return $::env(BIGIP_PASSWORD)
+}
+
+proc write_secret_main {kind path field name} {
+    set host $::env(BIGIP_HOST)
+    set port [expr {[info exists ::env(BIGIP_REST_PORT)] ? $::env(BIGIP_REST_PORT) : 443}]
+    # The secret checkout-probe is in SHOP_CHECKOUT_PROBE, or in a file with that name.
+    set secrets [::bigip::ChainSecretResolver \
+        [::bigip::EnvSecretResolver SHOP_] [list directory_secret $::env(SECRETS_DIRECTORY)]]
+    set connection [::bigip::Connection https $host:$port $::env(BIGIP_USERNAME)]
+    set driver [::bigip::RestDriver new $connection]
+    set token [::bigip::SecretToken new $name]
+    try {
+        set adaptor [::bigip::Adaptor open [dict create $host $driver] \
+            -providers [dict create secrets $secrets credentials management_password]]
+        try {
+            set committed [commit_secret_field [$adaptor device $host] $kind $path $field $token]
+            puts "$field of $kind $path: [expr {$committed ? {committed} : {unchanged}}]"
+        } finally {
+            $adaptor destroy
+        }
+    } finally {
+        $token destroy
+        $driver destroy
+        $connection destroy
+    }
+}
+
+if {[file normalize [info script]] eq [file normalize $::argv0]} {
+    if {$::argc != 4} {error "usage: write_secret.tcl kind object field secret"}
+    try {
+        write_secret_main {*}$::argv
+    } trap BIGIP {message details} {
+        puts stderr "[lindex [dict get $details -errorcode] 2]: $message"
+        exit 1
+    }
 }

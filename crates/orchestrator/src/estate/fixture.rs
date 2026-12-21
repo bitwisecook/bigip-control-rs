@@ -7,11 +7,10 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use serde::{Deserialize, Serialize};
 
-use bigip_model::{
-    Report,
-    lifecycle::{Change, CheckedChange, ObjectId, Observation, WriteResult},
-    secret::{SecretMap, SecretToken},
-};
+use bigip_call::Report;
+use bigip_call::secret::{SecretMap, SecretToken};
+use bigip_object::ObjectId;
+use bigip_planner::lifecycle::{Change, CheckedChange, Observation, WriteResult};
 
 use super::{
     Authority, Backend, BackendError, DeployError, Journal, JournalStore, Manifest, Mode, Plan,
@@ -103,7 +102,7 @@ impl Backend for FixtureBackend {
     }
 
     fn write(&mut self, _: &Authority, change: CheckedChange<'_>) -> WriteResult {
-        let Ok(fence) = change.cooperative_fence() else {
+        let Ok(fence) = super::CooperativeFence::for_change(change) else {
             return WriteResult::Refused("fixture baseline has no fence".into());
         };
         if self.values.get(change.object) != Some(change.expected)

@@ -1,0 +1,338 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+//! Group-wide admission and readback for manual `ConfigSync`.
+
+use bigip_adaptor::baseline::ha::{Convergence, GroupStatus, GroupSync};
+use bigip_call::{Call, Class, Delivery, Error, InDoubt, Problem, RunRef};
+use serde::{Deserialize, Serialize};
+
+use crate::{Store, run_id, unsettled_effect};
+
+/// Where a manual push stands. Convergence does not attribute the effect.
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum State {
+    /// A push may have been submitted, including after process interruption.
+    Attempted,
+    /// The device acknowledged the command.
+    Acknowledged,
+    /// The push was conclusively not sent.
+    NotSent,
+    /// Every peer has reported the intended revision.
+    Satisfied,
+}
+
+impl State {
+    /// Whether this record still reserves its peers.
+    #[must_use]
+    pub fn unsettled(self) -> bool {
+        matches!(self, Self::Attempted | Self::Acknowledged)
+    }
+}
+
+/// The durable intent and progress of one manual push.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct Record {
+    /// The journal ID derived from the caller's request ID.
+    pub id: String,
+    /// The reviewed intent and the scope of the reservation.
+    pub intent: GroupSync,
+    /// The most recent durable state.
+    pub state: State,
+    /// Whether the command was acknowledged, independent of convergence.
+    pub acknowledged: bool,
+    /// The verified readback of a satisfied request.
+    pub evidence: Option<Convergence>,
+}
+
+/// The connections used while executing a group. A qualified writer must
+/// be the same endpoint used by its subsequent observations and push.
+pub trait Backend {
+    /// Read one management authority's own group evidence.
+    ///
+    /// # Errors
+    /// The problem of reading the peer.
+    fn observe(&mut self, call: &Call, authority: &str, group: &str) -> Result<GroupStatus, Error>;
+
+    /// Bind a qualified writer to this request without sending a change.
+    ///
+    /// # Errors
+    /// The writer cannot be qualified.
+    fn qualify(&mut self, call: &Call, authority: &str) -> Result<(), Error>;
+
+    /// Send the manual push through the qualified writer.
+    ///
+    /// # Errors
+    /// The problem of the driver, with delivery evidence.
+    fn push(&mut self, call: &Call, group: &str) -> Result<(), Problem>;
+}
+
+/// The request's stable ID in the execution journal.
+#[must_use]
+pub fn id_for(request_id: &str) -> String {
+    format!("sync-{}", &run_id(request_id)[4..])
+}
+
+fn held(run: &str) -> Problem {
+    Problem::new(
+        Class::Conflict,
+        "bigip.lock.held",
+        format!("run {run} still holds a conflicting footprint"),
+    )
+    .operation("execution.gate")
+}
+
+/// Rejects an authority reserved by an unresolved group push.
+///
+/// # Errors
+/// The journal could not be read or a group holds the authority.
+pub fn check_pending(store: &dyn Store, authority: &str) -> Result<(), Problem> {
+    for record in store.config_sync_records()? {
+        if record.state.unsettled() && record.intent.target.peers.contains_key(authority) {
+            return Err(held(&record.id));
+        }
+    }
+    Ok(())
+}
+
+fn in_doubt(record: &Record, cause: Problem) -> Error {
+    Error::InDoubt(Box::new(InDoubt {
+        run: RunRef(record.id.clone()),
+        attempt: record.id.clone(),
+        last_attempt: cause.delivered(Delivery::MaybeDelivered),
+    }))
+}
+
+fn settle(
+    store: &dyn Store,
+    backend: &mut impl Backend,
+    call: &Call,
+    mut record: Record,
+    cause: Option<Problem>,
+) -> Result<Record, Error> {
+    let read = record
+        .intent
+        .target
+        .inspect(|authority, group| backend.observe(call, authority, group));
+    let evidence = read.map_err(|error| {
+        let cause = cause.clone().unwrap_or_else(|| error.problem().clone());
+        in_doubt(&record, cause)
+    })?;
+    if !evidence.converged {
+        return Err(in_doubt(
+            &record,
+            cause.unwrap_or_else(|| {
+                Problem::new(
+                    Class::Unavailable,
+                    "bigip.commit.unknown",
+                    "the ConfigSync revision has not converged on every peer",
+                )
+            }),
+        ));
+    }
+    record.evidence = Some(evidence);
+    record.state = State::Satisfied;
+    store
+        .put_config_sync(&record)
+        .map_err(|error| in_doubt(&record, error))?;
+    Ok(record)
+}
+
+/// Submits a reviewed push at most once and resolves existing attempts by
+/// observation. Execution locks cover the participating authorities in
+/// this journal while admission and submission are in progress.
+///
+/// # Errors
+/// Invalid or changed intent, missing durable exclusion, blocked preview,
+/// failed qualification, or an uncertain submitted push.
+pub fn apply(
+    store: &dyn Store,
+    backend: &mut impl Backend,
+    call: &Call,
+    request_id: &str,
+    intent: &GroupSync,
+    accept_receiving_save: bool,
+) -> Result<Record, Error> {
+    apply_reserved(
+        store,
+        backend,
+        call,
+        request_id,
+        intent,
+        accept_receiving_save,
+        None,
+    )
+}
+
+/// Applies the exact handoff of a decided estate while its group reservation
+/// excludes independent writes.
+///
+/// # Errors
+/// A mismatched handoff or the problem of [`apply`].
+pub fn apply_for_estate(
+    store: &dyn Store,
+    backend: &mut impl Backend,
+    call: &Call,
+    request_id: &str,
+    intent: &GroupSync,
+    estate: &str,
+) -> Result<Record, Error> {
+    crate::estate::check_handoff(store, estate, request_id, intent)?;
+    apply_reserved(store, backend, call, request_id, intent, true, Some(estate))
+}
+
+fn apply_reserved(
+    store: &dyn Store,
+    backend: &mut impl Backend,
+    call: &Call,
+    request_id: &str,
+    intent: &GroupSync,
+    accept_receiving_save: bool,
+    estate: Option<&str>,
+) -> Result<Record, Error> {
+    if request_id.is_empty() || !store.durable() {
+        return Err(Problem::new(
+            Class::Invalid,
+            "bigip.preview.requirements",
+            "a ConfigSync push requires a request ID and a durable journal",
+        )
+        .into());
+    }
+    let id = id_for(request_id);
+    let _request = store.config_sync_lock(call, &id)?.ok_or_else(no_lock)?;
+    // All runs take peers in the same order, irrespective of the writer.
+    let existing = store.get_config_sync(&id)?;
+    if let Some(record) = &existing {
+        if &record.intent != intent {
+            return Err(Problem::new(
+                Class::Conflict,
+                "bigip.request.reused",
+                "the ConfigSync request ID is bound to another reviewed intent",
+            )
+            .into());
+        }
+        match record.state {
+            State::Satisfied => return Ok(record.clone()),
+            // The estate may retry a conclusively unsent command after
+            // checking the same journalled revision and peer baseline again.
+            State::NotSent if estate.is_some() => {}
+            State::NotSent => {
+                return Err(Problem::new(
+                    Class::Stale,
+                    "bigip.preview.changed",
+                    "the previous push was not sent",
+                )
+                .into());
+            }
+            State::Attempted | State::Acknowledged => {}
+        }
+    }
+    let _peers = intent
+        .target
+        .peers
+        .keys()
+        .map(|authority| {
+            store
+                .execution_lock(call, authority, None)?
+                .ok_or_else(no_lock)
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    for authority in intent.target.peers.keys() {
+        crate::estate::check_sync_reserved(store, authority, estate)?;
+    }
+    if let Some(record) = existing.filter(|record| record.state != State::NotSent) {
+        return settle(store, backend, call, record, None);
+    }
+    for authority in intent.target.peers.keys() {
+        check_pending(store, authority)?;
+    }
+    for run in store.all()? {
+        if intent.target.peers.contains_key(&run.authority) && unsettled_effect(&run) {
+            return Err(held(&run.id).into());
+        }
+    }
+
+    submit(store, backend, call, id, intent, accept_receiving_save)
+}
+
+fn no_lock() -> Problem {
+    Problem::new(
+        Class::Unsupported,
+        "bigip.journal.estate",
+        "the journal cannot exclude other ConfigSync participants",
+    )
+}
+
+fn submit(
+    store: &dyn Store,
+    backend: &mut impl Backend,
+    call: &Call,
+    id: String,
+    intent: &GroupSync,
+    accept_receiving_save: bool,
+) -> Result<Record, Error> {
+    let preview = intent.preview(|authority, group| backend.observe(call, authority, group))?;
+    let mut record = Record {
+        id,
+        intent: intent.clone(),
+        state: State::Satisfied,
+        acknowledged: false,
+        evidence: None,
+    };
+    if preview.evidence.converged {
+        record.evidence = Some(preview.evidence);
+        store.put_config_sync(&record)?;
+        return Ok(record);
+    }
+    check_preview(preview.ready())?;
+    if !accept_receiving_save || call.forbids_irreversible() {
+        return Err(Problem::new(
+            Class::Invalid,
+            "bigip.preview.irreversible",
+            "the receiving ConfigSync peers can save their configuration",
+        )
+        .into());
+    }
+    backend.qualify(call, &intent.writer)?;
+    let preview = intent.preview(|authority, group| backend.observe(call, authority, group))?;
+    if preview.evidence.converged {
+        record.evidence = Some(preview.evidence);
+        store.put_config_sync(&record)?;
+        return Ok(record);
+    }
+    check_preview(preview.ready())?;
+    call.check()?;
+
+    record.state = State::Attempted;
+    store.put_config_sync(&record)?;
+    match backend.push(call, &intent.target.group) {
+        Ok(()) => {
+            record.state = State::Acknowledged;
+            record.acknowledged = true;
+            store
+                .put_config_sync(&record)
+                .map_err(|error| in_doubt(&record, error))?;
+            settle(store, backend, call, record, None)
+        }
+        Err(error) if error.delivery == Delivery::NotSent => {
+            record.state = State::NotSent;
+            store
+                .put_config_sync(&record)
+                .map_err(|error| in_doubt(&record, error))?;
+            Err(error.into())
+        }
+        Err(error) => settle(store, backend, call, record, Some(error)),
+    }
+}
+
+fn check_preview(ready: bool) -> Result<(), Problem> {
+    if !ready {
+        return Err(Problem::new(
+            Class::Stale,
+            "bigip.preview.changed",
+            "one or more peers no longer match the reviewed ConfigSync precondition",
+        ));
+    }
+    Ok(())
+}

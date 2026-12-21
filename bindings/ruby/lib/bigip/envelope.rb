@@ -24,23 +24,14 @@ module BigIP
 
     def self.error(fields)
       detail = fields["detail"]
-      if detail&.key?("secret")
-        return SecretError.new(detail.fetch("secret").fetch("reason").to_sym, fields.fetch("message"))
-      end
       if detail&.key?("tmsh")
-        return TmshError.new(legacy_code(fields), fields.fetch("message"), detail.fetch("tmsh").fetch("delivery"))
+        return TmshError.new(fields.fetch("code"), fields.fetch("message"), detail.fetch("tmsh").fetch("delivery"), fields)
       end
       return DeclaredFailure.error(fields) if detail
 
-      BindingError.new(legacy_code(fields), fields.fetch("message"), fields)
+      BindingError.new(fields.fetch("code"), fields.fetch("message"), fields)
     end
     private_class_method :error
-
-    # The code of the protocol; the record also has the code of the taxonomy.
-    def self.legacy_code(fields)
-      fields["legacy_code"] || fields.fetch("code")
-    end
-    private_class_method :legacy_code
   end
   private_constant :Envelope
 end

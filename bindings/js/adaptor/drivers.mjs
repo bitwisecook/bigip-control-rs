@@ -5,7 +5,7 @@
 
 import { asyncInSync, host, isAsyncFunction } from "./call.mjs";
 import { bindingError } from "./errors.mjs";
-import { ArchiveDriver, RestDriver, TmshDriver, TmuiDriver, connectionOf } from "../transport/transport.mjs";
+import { ArchiveDriver, RestDriver, TmctlDriver, TmshDriver, TmuiDriver, connectionOf } from "../transport/transport.mjs";
 
 /**
  * A connection as the native module reads it: `[kind, ...]`. An exchange becomes the function that the native module
@@ -34,8 +34,9 @@ function nativeDriver(driver, sync) {
   if (driver instanceof TmuiDriver) {
     throw new TypeError("a TmuiDriver is the tmui option of a RestDriver or a TmshDriver");
   }
-  if (!(driver instanceof RestDriver || driver instanceof TmshDriver || driver instanceof ArchiveDriver)) {
-    throw new TypeError("a driver is a RestDriver, a TmshDriver or an ArchiveDriver over a Connection");
+  if (!(driver instanceof RestDriver || driver instanceof TmshDriver || driver instanceof TmctlDriver ||
+      driver instanceof ArchiveDriver)) {
+    throw new TypeError("a driver is a RestDriver, TmshDriver, TmctlDriver or ArchiveDriver over a Connection");
   }
   const over = connectionOf(driver);
   if (over === undefined) {

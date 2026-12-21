@@ -153,17 +153,24 @@ impl<C: ShellCarrier> TmctlDriver<C> {
     /// Reads the tables of a query.
     ///
     /// # Errors
-    /// `invalid` for a query that the driver cannot send, or for output that
-    /// is not CSV; the problem of the carrier; a refusal with the error
-    /// output when tmctl exits with an error.
+    /// `invalid` for an invalid query, a missing exit status, or output that
+    /// is not UTF-8 CSV. A nonzero exit status is a refusal. A transport
+    /// problem keeps its delivery.
     pub fn read(&self, call: &Call, query: &Query) -> Result<Vec<Rows>, Problem> {
         let command = query.command()?;
         let reply = self.run(call, &ShellRequest::new(command))?;
-        let text = String::from_utf8_lossy(&reply.stdout);
-        match &query.table {
-            Some(table) => Ok(vec![parse_table(table, &text)?]),
-            None => parse_all(&text),
-        }
+        let text = std::str::from_utf8(&reply.stdout).map_err(|error| {
+            not_csv(
+                query.table.as_deref().unwrap_or("tmctl"),
+                &error.to_string(),
+            )
+            .delivered(Delivery::Answered)
+        })?;
+        let rows = match &query.table {
+            Some(table) => parse_table(table, text).map(|rows| vec![rows]),
+            None => parse_all(text),
+        };
+        rows.map_err(|problem| problem.delivered(Delivery::Answered))
     }
 
     /// Reads one table.
@@ -190,10 +197,19 @@ impl<C: ShellCarrier> TmctlDriver<C> {
         loop {
             call.check()?;
             match self.carrier.run(call, request) {
-                Ok(reply) if reply.exit.is_some_and(|code| code != 0) => {
-                    return Err(native_error(&reply).source("driver:tmctl"));
+                Ok(reply) => {
+                    return match reply.exit {
+                        Some(0) => Ok(reply),
+                        Some(_) => Err(native_error(&reply).source("driver:tmctl")),
+                        None => Err(Problem::new(
+                            Class::Invalid,
+                            "bigip.tmctl.output",
+                            "tmctl did not give a command exit status",
+                        )
+                        .delivered(Delivery::Answered)
+                        .source("driver:tmctl")),
+                    };
                 }
-                Ok(reply) => return Ok(reply),
                 Err(problem) => {
                     if !tries.again(&problem, None) {
                         return Err(tries.fail(problem).source("driver:tmctl"));

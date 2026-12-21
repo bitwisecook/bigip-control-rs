@@ -12,11 +12,11 @@ from unittest.mock import patch
 from bigip_control import estate
 from bigip_control.adaptor import Adaptor, DriverError, ObservationState
 from bigip_control.driver.declared import Declaration, Resource, plan
-from bigip_control.transport import SCF, IControlRest, Exchange
+from bigip_control.transport import Exchange
 from bigip_control.driver.rest import Response
 from bigip_control.secret import (
     ArgumentSecretResolver, ChainSecretResolver, DotEnvSecretResolver, EnvSecretResolver, KeyValueSecretResolver,
-    SecretAgent, SecretError, SecretLookup, SecretMap, SecretReason, SecretState, SecretToken, resolve,
+    SecretAgent, SecretError, SecretLookup, SecretMap, SecretReason, SecretToken, resolve,
 )
 
 VALUE = "sentinel-hunter2"
@@ -190,10 +190,7 @@ class Device(Exchange):
 
     verifies_tls = True  # the device is in this process
 
-    def __init__(self, secrets=lambda lookup: VALUE, shown="$M$ab$sealed"):
-        self.secrets = secrets
-        self.shown = shown
-        self.changes = []
+    def __init__(self):
         self.monitor = {"kind": "tm:ltm:monitor:http:httpstate", "name": "probe", "fullPath": "/Common/probe"}
 
     def send(self, request):
@@ -206,61 +203,14 @@ class Device(Exchange):
             return self.answer(404, {
                 "code": 404, "apiError": 3, "message": "01020036:3: The requested Virtual Server (/Common/absent) was not found.",
             })
-        if request.method == "PATCH":
-            assert VALUE not in repr(request)
-            self.changes.append(json.loads(request.content))
-            self.change()
         return self.answer(200, self.monitor)
-
-    def change(self):
-        self.monitor["password"] = self.shown
 
     @staticmethod
     def answer(status, body):
         return Response(status, (("Content-Type", "application/json"),), json.dumps(body).encode())
 
 
-class WriteTest(unittest.TestCase):
-    def write(self, device, path="/Common/probe", field="password"):
-        return Adaptor(driver=device).write_secret("ltm monitor http", path, field, PROBE)
-
-    def test_only_the_driver_gets_the_value(self):
-        device = Device()
-        self.assertIs(self.write(device), SecretState.ENCRYPTED)
-        self.assertEqual(device.changes, [{"password": VALUE}])
-        self.assertIs(self.write(Device(shown="")), SecretState.NOT_SHOWN)
-
-    def test_each_failure_has_a_reason(self):
-        class Refuses(Device):
-            def change(self):
-                self.send = lambda request: self.answer(400, {"code": 400, "message": f"{VALUE} is not valid"})
-                raise RuntimeError
-
-        for device, options, reason in (
-            (Device(secrets=None), {}, SecretReason.NO_RESOLVER),
-            (Device(secrets=lambda lookup: None), {}, SecretReason.NOT_FOUND),
-            (Device(), {"path": "/Common/absent"}, SecretReason.NOT_WRITTEN),
-            (Device(shown=VALUE), {}, SecretReason.NOT_ENCRYPTED),
-            (Refuses(), {}, SecretReason.UNCERTAIN),
-        ):
-            with self.subTest(reason), self.assertRaises(SecretError) as raised:
-                self.write(device, **options)
-            self.assertIs(raised.exception.reason, reason)
-            self.assertNotIn(VALUE, str(raised.exception))
-        unverified = Device()
-        unverified.verifies_tls = False
-        with self.assertRaises(SecretError) as raised:
-            self.write(unverified)
-        self.assertIs(raised.exception.reason, SecretReason.NOT_WRITTEN)
-        self.assertEqual(unverified.changes, [])
-        with self.assertRaises(DriverError):
-            self.write(Device(), field="description")
-        with self.assertRaises(TypeError):
-            Adaptor(driver=Device()).write_secret("ltm monitor http", "/Common/probe", "password", VALUE)
-        archive = SCF(FIXTURES / "checkout.scf")
-        with self.assertRaises(TypeError):
-            self.write(archive)
-
+class DriverTest(unittest.TestCase):
     def test_a_driver_in_python_reads_and_keeps_its_exception(self):
         adaptor = Adaptor(driver=Device())
         answer = adaptor.rest["/mgmt/tm/sys/version"].get()
@@ -279,45 +229,20 @@ class WriteTest(unittest.TestCase):
         self.assertEqual(raised.exception.delivery, "MaybeDelivered")
         self.assertNotIn(VALUE, str(raised.exception))
 
-    def test_a_driver_does_not_show_its_resolver(self):
-        driver = IControlRest("bigip", "deploy", "password", secrets=EnvSecretResolver())
-        self.assertNotIn("secrets", repr(driver))
-        self.assertEqual(driver, IControlRest("bigip", "deploy", "password"))
-
-    def test_a_credential_is_not_a_field(self):
-        import copy
-        import dataclasses
-        import pickle
-
-        from bigip_control.transport import SSH, TMSH, UCS
-
-        drivers = [
-            IControlRest("bigip", "deploy", VALUE),
-            TMSH(SSH("bigip", "deploy", VALUE, "known_hosts")),
-            UCS("backup.ucs", VALUE),
-        ]
-        for driver in drivers:
-            self.assertNotIn(VALUE, repr(driver))
-            self.assertNotIn(VALUE, repr(dataclasses.asdict(driver)))
-            self.assertEqual(copy.deepcopy(driver), driver)
-            with self.assertRaises(TypeError):
-                pickle.dumps(driver)
-        self.assertEqual(drivers[0].password, VALUE)
-        self.assertEqual(drivers[2].passphrase, VALUE)
-        self.assertEqual(drivers[0], IControlRest("bigip", "deploy", "other"))
-        self.assertEqual(hash(drivers[0]), hash(IControlRest("bigip", "deploy", "other")))
-
 
 class ThreadTest(unittest.TestCase):
     def test_other_threads_continue_during_a_call_to_a_device(self):
         # The server is a thread of this program, and its handler closes each connection.
         # If the call stops the other threads, it gets no answer and ends at its timeout.
+        from bigip_control import Connection, Providers, RestDriver
+
         with TCPServer(("127.0.0.1", 0), BaseRequestHandler) as server:
             Thread(target=server.serve_forever, daemon=True).start()
-            driver = IControlRest("127.0.0.1", "admin", "fixture", port=server.server_address[1], timeout=5)
+            driver = RestDriver(Connection.https(f"127.0.0.1:{server.server_address[1]}", "admin"))
+            providers = Providers(credentials=lambda authority, account: "fixture")
             start = monotonic()
             with self.assertRaises(DriverError):
-                estate.inspect_rest(driver, "GET", "/mgmt/tm/sys/version")
+                estate.inspect_rest(driver, "GET", "/mgmt/tm/sys/version", providers=providers)
             duration = monotonic() - start
             server.shutdown()
         self.assertLess(duration, 4)

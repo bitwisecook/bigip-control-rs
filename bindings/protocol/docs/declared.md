@@ -11,7 +11,6 @@ differently.
 | `declared_applications` | `driver` | The paths of the applications on a device |
 | `declared_application` | `driver` and `application` | One application as it is now, or `null` |
 | `declared_check` | `driver`, `previous` and `desired` | What prevents the plan on a device |
-| `declared_apply` | `driver`, `previous`, `desired` and `only_writer` | The result of the change |
 | `declared_compare` | `declaration` and `response` | The differences between a declaration and a saved response |
 | `declared_rehearse` | `previous`, `desired`, and optionally `current` and `fault` | The result of the change on a device in memory |
 
@@ -19,16 +18,12 @@ differently.
 available in a browser. `declared_rehearse` opens no connection, but needs a native
 library. The other operations use the native REST driver.
 
-A write is possible only on BIG-IP 21.1.0.4, build 0.0.3. On each other build,
-`declared_apply` refuses each plan that needs a request. It returns `deployment_blocked` and sends nothing.
-
 The driver uses `/mgmt/shared/declarative/app-service`. Early builds had the same
 service at a different address, and the driver does not support them.
 
-The device gives no revision for an application, so the driver cannot find a change
-that another program makes after the check. Set `only_writer` to true only if nothing
-else changes the application or its objects until the operation returns. Without it, a
-plan that needs a request is blocked.
+Use the checked workload transaction to submit a declaration. The draft uses
+the observed application as its baseline. Load the baseline and review the
+preview before committing with a durable journal.
 
 ## Declaration
 
@@ -93,8 +88,12 @@ also reports the objects that it made itself, for example a node for a
 pool member. It omits some objects from its answer, for example DNS objects. The
 driver reads such an object by its own path.
 
-A check compares the previous declaration with the device. `ready` is true if
-there is no row in `blockers`.
+The check compares the previous declaration with the device through the workload
+codec. It verifies the management member and running build around the read.
+When an application is listed but its objects cannot be read as a whole, the
+comparison can use the individual objects and marks its coverage incomplete.
+`ready` means the diagnostic has no blockers. Submission still requires
+qualification of the checked workload transaction.
 
 | Reason | Meaning |
 | --- | --- |
@@ -103,8 +102,7 @@ there is no row in `blockers`.
 | `absent` | The plan changes or deletes an application that does not exist. |
 | `missing_partition` | The device would make the `partition`, and keep it after a deletion. |
 | `missing_resource` | The application does not have this `resource` of the previous declaration. |
-| `secret` | This `resource` uses a secret, and the driver cannot get its value. |
-| `other_writers` | The caller did not set `only_writer`. |
+| `secret` | This resource has a protected input that requires a resolver. |
 
 The `comparison` has the objects that are `missing` or `unexpected`, and each
 property that the read did not confirm. The `doubt` of an `unconfirmed` property
@@ -119,11 +117,13 @@ is one of these:
 
 ## Rehearse a change
 
-`declared_rehearse` runs the requests and the checks of a real change on a device in
-memory. `current` is the declaration on that device, if it is not the previous one.
-The fault `refuse` makes the device refuse the change. The fault `lose_response` makes
-the change and loses its response. The device in memory accepts every declaration, so
-a rehearsal does not prove that a BIG-IP device does the same.
+`declared_rehearse` runs workload preflight, unit construction, receipt recording,
+and readback through the Declarative API codec on a device in memory. Give
+`current` to simulate an application that differs from the previous declaration.
+The fault `refuse` leaves the application as it was. The fault `lose_response`
+applies the change and returns an uncertain outcome with the observed application.
+The rehearsal verifies how the client handles those outcomes. Real devices still
+need their own build and workload qualification.
 
 ## Errors
 

@@ -26,7 +26,7 @@ export {
 } from "../adaptor/errors.mjs";
 export { SecretToken } from "../secret/secret.mjs";
 export { Connection } from "../transport/connection.mjs";
-export { ArchiveDriver, RestDriver, TmshDriver, TmuiDriver } from "../transport/transport.mjs";
+export { ArchiveDriver, RestDriver, TmctlDriver, TmshDriver, TmuiDriver } from "../transport/transport.mjs";
 
 /**
  * The adaptor of the sync entry. `Adaptor.open(drivers)` opens it, and `adaptor.device(authority)` gives a device.

@@ -119,3 +119,35 @@ fn an_exit_with_an_error_is_a_refusal_and_a_lost_send_is_sent_again() {
     assert_eq!(error.native.text.as_deref(), Some("no such table"));
     assert_eq!(shell.commands.lock().unwrap().len(), 2);
 }
+
+#[test]
+fn an_unknown_exit_or_invalid_utf8_is_an_answered_error() {
+    let cases = [
+        (
+            ShellReply {
+                exit: None,
+                ..output("name,hits\na,5\n")
+            },
+            "exit status",
+        ),
+        (
+            ShellReply {
+                stdout: b"name,hits\n\xff,5\n".to_vec(),
+                ..output("")
+            },
+            "utf-8",
+        ),
+    ];
+    for (reply, reason) in cases {
+        let driver = TmctlDriver::new(Shell::new(vec![Ok(reply)]));
+        let error = driver
+            .table(&Call::new(), &Query::table("example_stat"))
+            .unwrap_err();
+        assert_eq!(error.code, "bigip.tmctl.output");
+        assert_eq!(error.delivery, Delivery::Answered);
+        assert!(
+            error.message.to_ascii_lowercase().contains(reason),
+            "{error}"
+        );
+    }
+}

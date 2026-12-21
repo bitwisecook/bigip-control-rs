@@ -28,7 +28,7 @@ static bigip::Declaration shop(const std::string &application, const std::string
 
 int main(int argc, char **argv) {
     try {
-        if (argc < 2) throw std::invalid_argument("usage: declared APPLICATION [--apply]");
+        if (argc != 2) throw std::invalid_argument("usage: declared APPLICATION");
         const std::string application(argv[1]);
         const auto host = required("BIGIP_HOST");
         const auto username = required("BIGIP_USERNAME");
@@ -44,12 +44,6 @@ int main(int argc, char **argv) {
         const bigip::RestOptions options{host, username, password, port,
             host == "127.0.0.1" && insecure && std::string_view(insecure) == "1"};
         const bigip::DeclaredPlan plan(shop(application, "before"), shop(application, "after"));
-        if (argc > 2 && std::string_view(argv[2]) == "--apply") {
-            const auto applied = bigip::apply_declared(options, plan, true);
-            std::cout << applied.application << ' ' << static_cast<std::uint32_t>(applied.action) << '\n';
-            return 0;
-        }
-
         const bigip::ReadSession session(options);
         const auto list = session.declared_applications();
         std::cout << list.device.member << ' ' << list.device.version << ' ' << list.device.build << '\n';

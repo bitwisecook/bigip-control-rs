@@ -86,14 +86,9 @@ static napi_value device_adopt(napi_env env, napi_callback_info info) {
         job_free(env, self);
         return NULL;
     }
-    if (!is_nullish(env, args[8])) {
-        handle *view = handle_of(env, args[8], H_VIEW);
-        if (view == NULL || napi_create_reference(env, args[8], 1, &self->view_ref) != napi_ok) {
-            job_free(env, self);
-            return NULL;
-        }
-        ++view->busy;
-        self->view = view;
+    if (!is_nullish(env, args[8]) && !job_view(env, self, args[8])) {
+        job_free(env, self);
+        return NULL;
     }
     return run_job(env, self, sync);
 }

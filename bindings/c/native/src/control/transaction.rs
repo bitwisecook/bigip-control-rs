@@ -7,7 +7,9 @@ use std::ffi::{CString, c_char};
 use std::ptr;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, TryLockError};
 
-use bigip_control::blocking::{self};
+use bigip_control::application::native::{Document, Placement, compile};
+use bigip_control::baseline::ProvisionLevel;
+use bigip_control::blocking;
 use bigip_control::secret::SecretToken;
 use bigip_control::{Call, Class, Desired, Error as CoreError, Problem};
 use serde_json::Value as Json;
@@ -35,6 +37,10 @@ pub struct TransactionHandle {
 }
 
 impl TransactionHandle {
+    pub(super) fn draft(&self) -> Outcome<MutexGuard<'_, blocking::Transaction>> {
+        draft(&self.draft)
+    }
+
     pub(super) fn new(tx: blocking::Transaction) -> Self {
         Self {
             request_id: text(tx.request_id()),
@@ -85,6 +91,16 @@ pub(super) fn edit(
     })
 }
 
+// SAFETY: A non-null pointer must point to a readable C string for the call.
+unsafe fn request_id_of<'a>(input: *const c_char) -> Outcome<Option<&'a str>> {
+    if input.is_null() {
+        Ok(None)
+    } else {
+        // SAFETY: the caller promises a readable string.
+        unsafe { text_in(input, "request ID") }.map(Some)
+    }
+}
+
 /// A transaction on the device. `request_id` can be NULL. No I/O.
 ///
 /// # Safety
@@ -98,14 +114,636 @@ pub unsafe extern "C" fn bigip_device_transaction(
 ) -> u32 {
     status(out, error, || {
         let device = device.ok_or_else(|| invalid("missing device"))?;
-        let request_id = if request_id.is_null() {
-            None
-        } else {
-            // SAFETY: a non-null ID is readable.
-            Some(unsafe { text_in(request_id, "request ID") }?)
+        // SAFETY: a non-null ID is readable for this call.
+        let id = unsafe { request_id_of(request_id) }?;
+        Ok(TransactionHandle::new(device.device.transaction(id)))
+    })
+}
+
+/// Plans one module's device-wide provisioning change. No I/O.
+///
+/// # Safety
+/// The module, level and any non-null request ID are readable C strings.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_device_provisioning(
+    device: Option<&DeviceHandle>,
+    module: *const c_char,
+    level: *const c_char,
+    request_id: *const c_char,
+    out: Out<'_, Option<Box<TransactionHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        let device = device.ok_or_else(|| invalid("missing device"))?;
+        // SAFETY: all non-null text pointers are readable for this call.
+        let (module, level, id) = unsafe {
+            (
+                text_in(module, "module")?,
+                text_in(level, "provisioning level")?,
+                request_id_of(request_id)?,
+            )
+        };
+        let level = ProvisionLevel::parse(level).ok_or_else(|| {
+            invalid("the provisioning level must be none, minimum, nominal or dedicated")
+        })?;
+        Ok(TransactionHandle::new(
+            device.device.provisioning(module, level, id)?,
+        ))
+    })
+}
+
+/// Drafts one management DNS or NTP change from typed settings JSON. No I/O.
+///
+/// # Safety
+/// The settings and any non-null request ID are readable C strings.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_device_network_baseline(
+    device: Option<&DeviceHandle>,
+    settings: *const c_char,
+    request_id: *const c_char,
+    out: Out<'_, Option<Box<TransactionHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        let device = device.ok_or_else(|| invalid("missing device"))?;
+        // SAFETY: all non-null text pointers are readable for this call.
+        let (settings, id) = unsafe {
+            (
+                text_in(settings, "management network settings")?,
+                request_id_of(request_id)?,
+            )
+        };
+        let settings = serde_json::from_str(settings)
+            .map_err(|_| invalid("expected management DNS or NTP settings JSON"))?;
+        Ok(TransactionHandle::new(
+            device.device.network_baseline(&settings, id)?,
+        ))
+    })
+}
+
+/// Drafts installation of a staged ISO on an inactive boot volume. No I/O.
+///
+/// # Safety
+/// The image, digest, volume and any non-null request ID are readable C strings.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_device_software_install(
+    device: Option<&DeviceHandle>,
+    image: *const c_char,
+    sha256: *const c_char,
+    volume: *const c_char,
+    request_id: *const c_char,
+    out: Out<'_, Option<Box<TransactionHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        let device = device.ok_or_else(|| invalid("missing device"))?;
+        // SAFETY: all non-null text pointers are readable for this call.
+        let (image, sha256, volume, id) = unsafe {
+            (
+                text_in(image, "software image")?,
+                text_in(sha256, "software image SHA-256")?,
+                text_in(volume, "boot volume")?,
+                request_id_of(request_id)?,
+            )
         };
         Ok(TransactionHandle::new(
-            device.device.transaction(request_id),
+            device.device.software_install(image, sha256, volume, id)?,
+        ))
+    })
+}
+
+/// Drafts a replacement for an expired management password. No I/O.
+///
+/// The current and replacement tokens must be versioned.
+/// # Safety
+/// The token fields and any non-null request ID are readable.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_device_first_contact_password(
+    device: Option<&DeviceHandle>,
+    current: Option<&crate::secrets::TokenInput>,
+    replacement: Option<&crate::secrets::TokenInput>,
+    request_id: *const c_char,
+    out: Out<'_, Option<Box<TransactionHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        let device = device.ok_or_else(|| invalid("missing device"))?;
+        let current = current.ok_or_else(|| invalid("missing current credential token"))?;
+        let replacement =
+            replacement.ok_or_else(|| invalid("missing replacement credential token"))?;
+        // SAFETY: the caller promises readable token fields and request ID.
+        let (current, replacement, id) = unsafe {
+            (
+                current.token(),
+                replacement.token(),
+                request_id_of(request_id)?,
+            )
+        };
+        let current = current.map_err(|error| invalid(error.to_string()))?;
+        let replacement = replacement.map_err(|error| invalid(error.to_string()))?;
+        Ok(TransactionHandle::new(
+            device
+                .device
+                .first_contact_password(current, replacement, id)?,
+        ))
+    })
+}
+
+/// Plans a Declarative Onboarding deployment from its reviewed JSON and a
+/// versioned reference to the document for the secret provider. No I/O.
+///
+/// # Safety
+/// The JSON, optional request ID and fields of the token are readable.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_device_onboarding(
+    device: Option<&DeviceHandle>,
+    reviewed: *const c_char,
+    token: Option<&crate::secrets::TokenInput>,
+    request_id: *const c_char,
+    out: Out<'_, Option<Box<TransactionHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        let device = device.ok_or_else(|| invalid("missing device"))?;
+        let token = token.ok_or_else(|| invalid("missing DO document reference"))?;
+        // SAFETY: the caller promises readable text and token fields.
+        let (reviewed, token, id) = unsafe {
+            (
+                text_in(reviewed, "reviewed DO declaration")?,
+                token.token(),
+                request_id_of(request_id)?,
+            )
+        };
+        let token = token.map_err(|error| invalid(error.to_string()))?;
+        let reviewed = serde_json::from_str::<Json>(reviewed)
+            .map_err(|_| invalid("expected a JSON Declarative Onboarding declaration"))?;
+        Ok(TransactionHandle::new(
+            device.device.onboarding_deployment(&reviewed, token, id)?,
+        ))
+    })
+}
+
+/// Plans one device extension package install or uninstall. No I/O.
+///
+/// # Safety
+/// The action, exact package identity and any non-null request ID are readable C strings.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_device_extension_package(
+    device: Option<&DeviceHandle>,
+    action: *const c_char,
+    package: *const c_char,
+    request_id: *const c_char,
+    out: Out<'_, Option<Box<TransactionHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    use bigip_control::baseline::extensions::Action;
+    status(out, error, || {
+        let device = device.ok_or_else(|| invalid("missing device"))?;
+        // SAFETY: the caller promises readable text.
+        let (action, package, id) = unsafe {
+            (
+                text_in(action, "package action")?,
+                text_in(package, "package identity")?,
+                request_id_of(request_id)?,
+            )
+        };
+        let action = Action::for_package(action, package)?;
+        Ok(TransactionHandle::new(
+            device.device.extension_package(&action, id),
+        ))
+    })
+}
+
+/// Plans replacement of one exact installed extension RPM. No I/O.
+///
+/// # Safety
+/// The old and new identities and any non-null request ID are readable C strings.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_device_extension_upgrade(
+    device: Option<&DeviceHandle>,
+    previous: *const c_char,
+    replacement: *const c_char,
+    request_id: *const c_char,
+    out: Out<'_, Option<Box<TransactionHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    use bigip_control::baseline::extensions::Action;
+    status(out, error, || {
+        let device = device.ok_or_else(|| invalid("missing device"))?;
+        // SAFETY: the caller promises readable text.
+        let (previous, replacement, id) = unsafe {
+            (
+                text_in(previous, "installed package identity")?,
+                text_in(replacement, "replacement package identity")?,
+                request_id_of(request_id)?,
+            )
+        };
+        let action = Action::upgrade(previous, replacement)?;
+        Ok(TransactionHandle::new(
+            device.device.extension_package(&action, id),
+        ))
+    })
+}
+
+/// Plans an install or upgrade bound to the staged RPM's SHA-256 digest. No I/O.
+///
+/// # Safety
+/// The package and digest are readable C strings. The predecessor and request
+/// ID are either null or readable C strings.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_device_extension_with_digest(
+    device: Option<&DeviceHandle>,
+    package: *const c_char,
+    previous: *const c_char,
+    digest: *const c_char,
+    request_id: *const c_char,
+    out: Out<'_, Option<Box<TransactionHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    use bigip_control::{baseline::extensions::Action, files::Digest};
+    status(out, error, || {
+        let device = device.ok_or_else(|| invalid("missing device"))?;
+        // SAFETY: the caller promises readable text.
+        let (package, previous, digest, id) = unsafe {
+            let previous = if previous.is_null() {
+                None
+            } else {
+                Some(text_in(previous, "installed package identity")?)
+            };
+            (
+                text_in(package, "staged package identity")?,
+                previous,
+                text_in(digest, "package SHA-256 digest")?,
+                request_id_of(request_id)?,
+            )
+        };
+        let action = match previous {
+            Some(previous) => Action::upgrade(previous, package)?,
+            None => Action::for_package("install", package)?,
+        };
+        let digest = Digest::from_hex(digest)?;
+        Ok(TransactionHandle::new(
+            device
+                .device
+                .extension_package_with_digest(&action, &digest, id)?,
+        ))
+    })
+}
+
+/// Drafts an unbound iApps LX block from a reviewed template and protected inputs.
+///
+/// # Safety
+/// Text pointers and token fields are readable. The request ID may be null.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_device_iapps_lx_creation(
+    device: Option<&DeviceHandle>,
+    name: *const c_char,
+    template: *const c_char,
+    generation: u64,
+    inputs: Option<&crate::secrets::TokenInput>,
+    owner: *const c_char,
+    request_id: *const c_char,
+    out: Out<'_, Option<Box<TransactionHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    use bigip_control::application::iapps_lx::{BlockId, ReviewedTemplate};
+    status(out, error, || {
+        let device = device.ok_or_else(|| invalid("missing device"))?;
+        let inputs = inputs.ok_or_else(|| invalid("missing iApps LX input reference"))?;
+        // SAFETY: the caller promises readable text and token fields.
+        let (name, template, owner, id, token) = unsafe {
+            (
+                text_in(name, "iApps LX name")?,
+                text_in(template, "template ID")?,
+                text_in(owner, "owner")?,
+                request_id_of(request_id)?,
+                inputs.token(),
+            )
+        };
+        let reviewed = ReviewedTemplate {
+            id: BlockId::parse(template)?,
+            generation,
+        };
+        Ok(TransactionHandle::new(device.device.iapps_lx_creation(
+            name,
+            &reviewed,
+            token.map_err(|problem| invalid(problem.to_string()))?,
+            owner,
+            id,
+        )?))
+    })
+}
+
+/// Drafts replacement of inputs of an existing iApps LX block.
+///
+/// # Safety
+/// Text pointers and token fields are readable. The request ID may be null.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_device_iapps_lx_input_update(
+    device: Option<&DeviceHandle>,
+    block: *const c_char,
+    inputs: Option<&crate::secrets::TokenInput>,
+    owner: *const c_char,
+    request_id: *const c_char,
+    out: Out<'_, Option<Box<TransactionHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    use bigip_control::application::iapps_lx::BlockId;
+    status(out, error, || {
+        let device = device.ok_or_else(|| invalid("missing device"))?;
+        let inputs = inputs.ok_or_else(|| invalid("missing iApps LX input reference"))?;
+        // SAFETY: the caller promises readable text and token fields.
+        let (block, owner, id, token) = unsafe {
+            (
+                text_in(block, "block ID")?,
+                text_in(owner, "owner")?,
+                request_id_of(request_id)?,
+                inputs.token(),
+            )
+        };
+        Ok(TransactionHandle::new(
+            device.device.iapps_lx_input_update(
+                &BlockId::parse(block)?,
+                token.map_err(|problem| invalid(problem.to_string()))?,
+                owner,
+                id,
+            )?,
+        ))
+    })
+}
+
+/// Plans one checked transition of an existing iApps LX workload.
+///
+/// # Safety
+/// The ID, action, owner and any non-null request ID are readable C strings.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_device_iapps_lx_lifecycle(
+    device: Option<&DeviceHandle>,
+    block_id: *const c_char,
+    action: *const c_char,
+    owner: *const c_char,
+    request_id: *const c_char,
+    out: Out<'_, Option<Box<TransactionHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    use bigip_control::application::iapps_lx::{BlockId, Lifecycle};
+    status(out, error, || {
+        let device = device.ok_or_else(|| invalid("missing device"))?;
+        // SAFETY: the caller promises readable text.
+        let (block, action, owner, id) = unsafe {
+            (
+                text_in(block_id, "block ID")?,
+                text_in(action, "lifecycle action")?,
+                text_in(owner, "owner")?,
+                request_id_of(request_id)?,
+            )
+        };
+        let action = Lifecycle::parse(action)
+            .ok_or_else(|| invalid("the iApps LX action must be activate, deactivate or delete"))?;
+        Ok(TransactionHandle::new(device.device.iapps_lx_lifecycle(
+            &BlockId::parse(block)?,
+            action,
+            owner,
+            id,
+        )?))
+    })
+}
+
+/// Plans creation of a classic iApp from a reviewed template and protected input reference.
+///
+/// # Safety
+/// Text pointers and token fields are readable. The request ID may be null.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_device_iapp_creation(
+    device: Option<&DeviceHandle>,
+    name: *const c_char,
+    template: *const c_char,
+    generation: u64,
+    parameters: Option<&crate::secrets::TokenInput>,
+    owner: *const c_char,
+    request_id: *const c_char,
+    out: Out<'_, Option<Box<TransactionHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    // SAFETY: forwarded caller guarantees for the C text pointers.
+    unsafe {
+        iapp_deployment(
+            device,
+            (name, template, generation, parameters, owner, request_id),
+            out,
+            error,
+            false,
+        )
+    }
+}
+
+/// Plans reconfiguration of a classic iApp from a reviewed template and protected input reference.
+///
+/// # Safety
+/// Text pointers and token fields are readable. The request ID may be null.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_device_iapp_reconfiguration(
+    device: Option<&DeviceHandle>,
+    name: *const c_char,
+    template: *const c_char,
+    generation: u64,
+    parameters: Option<&crate::secrets::TokenInput>,
+    owner: *const c_char,
+    request_id: *const c_char,
+    out: Out<'_, Option<Box<TransactionHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    // SAFETY: forwarded caller guarantees for the C text pointers.
+    unsafe {
+        iapp_deployment(
+            device,
+            (name, template, generation, parameters, owner, request_id),
+            out,
+            error,
+            true,
+        )
+    }
+}
+
+type IappDeploymentInput<'a> = (
+    *const c_char,
+    *const c_char,
+    u64,
+    Option<&'a crate::secrets::TokenInput>,
+    *const c_char,
+    *const c_char,
+);
+
+unsafe fn iapp_deployment(
+    device: Option<&DeviceHandle>,
+    (name, template, generation, parameters, owner, request_id): IappDeploymentInput<'_>,
+    out: Out<'_, Option<Box<TransactionHandle>>>,
+    error: ErrorOut<'_>,
+    reconfigure: bool,
+) -> u32 {
+    use bigip_control::application::iapps::{Name, ReviewedTemplate};
+    status(out, error, || {
+        let device = device.ok_or_else(|| invalid("missing device"))?;
+        let parameters = parameters.ok_or_else(|| invalid("missing iApp parameter reference"))?;
+        // SAFETY: the caller promises readable text and token fields.
+        let (name, template, owner, id, token) = unsafe {
+            (
+                text_in(name, "iApp name")?,
+                text_in(template, "template path")?,
+                text_in(owner, "owner")?,
+                request_id_of(request_id)?,
+                parameters.token(),
+            )
+        };
+        let reviewed = ReviewedTemplate {
+            path: template.into(),
+            generation,
+        };
+        let name = Name::parse(name)?;
+        let token = token.map_err(|error| invalid(error.to_string()))?;
+        let transaction = if reconfigure {
+            device
+                .device
+                .iapp_reconfiguration(&name, &reviewed, token, owner, id)?
+        } else {
+            device
+                .device
+                .iapp_creation(&name, &reviewed, token, owner, id)?
+        };
+        Ok(TransactionHandle::new(transaction))
+    })
+}
+
+/// Plans retirement of one classic iApp service. No I/O.
+///
+/// # Safety
+/// The name, owner and any non-null request ID are readable C strings.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_device_iapp_retirement(
+    device: Option<&DeviceHandle>,
+    name: *const c_char,
+    owner: *const c_char,
+    request_id: *const c_char,
+    out: Out<'_, Option<Box<TransactionHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    use bigip_control::application::iapps::Name;
+    status(out, error, || {
+        let device = device.ok_or_else(|| invalid("missing device"))?;
+        // SAFETY: the caller promises readable text.
+        let (name, owner, id) = unsafe {
+            (
+                text_in(name, "iApp name")?,
+                text_in(owner, "owner")?,
+                request_id_of(request_id)?,
+            )
+        };
+        Ok(TransactionHandle::new(device.device.iapp_retirement(
+            &Name::parse(name)?,
+            owner,
+            id,
+        )?))
+    })
+}
+
+/// Plans a Declarative API workload. No I/O.
+///
+/// # Safety
+/// The document, owner and any non-null request ID are readable C strings.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_device_declared_workload(
+    device: Option<&DeviceHandle>,
+    document: *const c_char,
+    owner: *const c_char,
+    request_id: *const c_char,
+    out: Out<'_, Option<Box<TransactionHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        let device = device.ok_or_else(|| invalid("missing device"))?;
+        // SAFETY: the caller promises readable text.
+        let (document, owner, id) = unsafe {
+            (
+                text_in(document, "Declarative API workload document")?,
+                text_in(owner, "owner")?,
+                request_id_of(request_id)?,
+            )
+        };
+        let declaration = bigip_control::application::declared::Declaration::parse(document)?;
+        Ok(TransactionHandle::new(device.device.declared_workload(
+            &declaration,
+            owner,
+            id,
+        )?))
+    })
+}
+
+/// Plans irreversible retirement of a Declarative API application. No I/O.
+///
+/// # Safety
+/// The path, owner and any non-null request ID are readable C strings.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_device_declared_retirement(
+    device: Option<&DeviceHandle>,
+    path: *const c_char,
+    owner: *const c_char,
+    request_id: *const c_char,
+    out: Out<'_, Option<Box<TransactionHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    use bigip_control::application::declared::ApplicationPath;
+    status(out, error, || {
+        let device = device.ok_or_else(|| invalid("missing device"))?;
+        // SAFETY: the caller promises readable text.
+        let (path, owner, id) = unsafe {
+            (
+                text_in(path, "Declarative API application path")?,
+                text_in(owner, "owner")?,
+                request_id_of(request_id)?,
+            )
+        };
+        let path = path
+            .parse::<ApplicationPath>()
+            .map_err(|error| invalid(error.to_string()))?;
+        Ok(TransactionHandle::new(
+            device.device.declared_retirement(&path, owner, id)?,
+        ))
+    })
+}
+
+/// Plans a native workload document with its role-to-authority placement.
+/// The device binds the document to its authority and owner. No I/O.
+///
+/// # Safety
+/// The document, placement and any non-null request ID are readable C strings.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_device_workload(
+    device: Option<&DeviceHandle>,
+    document: *const c_char,
+    placement: *const c_char,
+    request_id: *const c_char,
+    out: Out<'_, Option<Box<TransactionHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        let device = device.ok_or_else(|| invalid("missing device"))?;
+        // SAFETY: all non-null text pointers are readable for this call.
+        let (document, placement, id) = unsafe {
+            (
+                text_in(document, "native workload document")?,
+                text_in(placement, "placement")?,
+                request_id_of(request_id)?,
+            )
+        };
+        let placement = serde_json::from_str::<Placement>(placement)
+            .map_err(|_| invalid("expected a JSON mapping of workload roles to authorities"))?;
+        let workload = compile(
+            &Document::parse(document)?,
+            device.device.authority(),
+            &placement,
+        )?;
+        Ok(TransactionHandle::new(
+            device.device.workload(&workload, id)?,
         ))
     })
 }

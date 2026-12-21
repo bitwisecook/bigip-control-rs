@@ -7,8 +7,8 @@ DOC_TARGET := $(abspath $(or $(CARGO_TARGET_DIR),target))
 RUST_API := $(DOC_TARGET)/doc/bigip_control.json
 # bigip-control re-exports the other packages, thus the inventory reads all of them.
 # Each package comes after the packages that it uses, because docs-native must keep that order.
-RUST_PACKAGES := bigip-model bigip-profiler bigip-device bigip-estate bigip-orchestrator bigip-journal bigip-secrets bigip-control
-RUST_API_PACKAGES := bigip-object $(RUST_PACKAGES)
+RUST_PACKAGES := bigip-planner bigip-adaptor bigip-profiler bigip-estate bigip-orchestrator bigip-journal bigip-secrets bigip-control
+RUST_API_PACKAGES := bigip-object bigip-driver-rest $(RUST_PACKAGES)
 REST_REQUESTS := $(DOC_TARGET)/rest-request-coverage.json
 REST_HTTPS_REPORTS ?=
 REST_HTTPS_ARGS = $(foreach report,$(REST_HTTPS_REPORTS),--rest-https-requests "$(report)")
@@ -37,7 +37,7 @@ rust-api: setup
 	RUSTC_BOOTSTRAP=1 RUSTDOCFLAGS="-Z unstable-options --output-format json" cargo doc --locked --target-dir "$(DOC_TARGET)" --no-deps --lib --all-features $(addprefix -p ,$(RUST_API_PACKAGES))
 
 rest-request-report: setup
-	BIGIP_REST_REQUEST_REPORT="$(REST_REQUESTS)" cargo test --locked --target-dir "$(DOC_TARGET)" -p bigip-device --all-features --test appliance catalogue_read_requests_reach_the_scripted_transport
+	BIGIP_REST_REQUEST_REPORT="$(REST_REQUESTS)" cargo test --locked --target-dir "$(DOC_TARGET)" -p bigip-driver-rest --test routes catalogue_read_requests_reach_the_scripted_transport
 
 coverage-inventory: rust-api rest-request-report
 	$(PYTHON) tools/binding_coverage.py "$(RUST_API)" --rest-requests "$(REST_REQUESTS)" $(REST_HTTPS_ARGS) --out "$(DIST)/coverage/inventory.json"

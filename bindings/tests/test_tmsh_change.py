@@ -13,9 +13,9 @@ import os
 import re
 import subprocess
 
-from test_rest_fixture import AUTHORIZATION, Handler, serve_https
+from test_rest_fixture import TokenHandler, serve_https
 
-STATUS = "__tcl_lsp_tmsh_status="
+STATUS = "__bigip_shell_status="
 POOL = "[api-status-warning] ltm/pool is deprecated\n" \
        "ltm pool web {\n    load-balancing-mode round-robin\n    members none\n}\n"
 STANZA = "ltm data-group internal /Common/a {\n    type string\n}\n"
@@ -53,8 +53,8 @@ CASES = (
 def decode(arguments):
     """Returns the tmsh command, or the text that the shell gives to tmsh."""
     script = arguments.removeprefix('-c "').removesuffix('"').replace('\\"', '"').replace("\\\\", "\\")
-    command = script.removeprefix("if ").split(" 2>&1; then printf", 1)[0]
-    if found := re.match(r"\{ printf %s '([^']*)' \| base64 -d \| ", command):
+    command = script.removeprefix("( ").rsplit(" ) 2>&1; printf", 1)[0]
+    if found := re.match(r"printf %s '([^']*)' \| base64 -d \| ", command):
         text = b64decode(found.group(1)).decode().removeprefix("cd /\n")
         if merged := re.match(r"load sys config merge from-terminal( verify)?\n", text):
             return ("merge verify " if merged.group(1) else "merge ") + text[merged.end():]
@@ -65,15 +65,16 @@ def decode(arguments):
     return re.sub(r"'([^']*)'", r"\1", command)
 
 
-class Device(Handler):
+class Device(TokenHandler):
     def __init__(self, answer, requests, *args):
         self.answer = answer
         super().__init__(requests, *args)
 
     def do_POST(self):
         payload = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
-        if (self.headers.get("Authorization") != AUTHORIZATION or self.path != "/mgmt/tm/util/bash"
-                or payload.get("command") != "run"):
+        if self.login(payload):
+            return
+        if not self.authenticated() or self.path != "/mgmt/tm/util/bash" or payload.get("command") != "run":
             self.requests.append("unexpected POST")
             self.send(HTTPStatus.BAD_REQUEST)
             return
@@ -86,10 +87,10 @@ def answer_case(command):
     if command == "run util ping":
         return "half an answer"
     if command == "save sys config" or "sys nothing" in command:
-        return f"01020036:3: The requested object was not found.\n\n{STATUS}failed\n"
+        return f"01020036:3: The requested object was not found.\n\n{STATUS}1\n"
     if re.match(r"(cd /Common; )?(list|show) ltm pool", command):
-        return f"{POOL}\n{STATUS}ok\n"
-    return f"done\n{STATUS}ok\n"
+        return f"{POOL}\n{STATUS}0\n"
+    return f"done\n{STATUS}0\n"
 
 
 class Pool:
@@ -101,11 +102,11 @@ class Pool:
     def __call__(self, command):
         if change := re.fullmatch(r"modify ltm pool /Common/web description (\S+)", command):
             if change.group(1) == "refused":
-                return f"01070734:3: Configuration error.\n\n{STATUS}failed\n"
+                return f"01070734:3: Configuration error.\n\n{STATUS}1\n"
             self.description = change.group(1)
         elif command == "list ltm pool /Common/web all-properties":
-            return f"ltm pool web {{\n    description {self.description}\n}}\n\n{STATUS}ok\n"
-        return f"\n{STATUS}ok\n"
+            return f"ltm pool web {{\n    description {self.description}\n}}\n\n{STATUS}0\n"
+        return f"\n{STATUS}0\n"
 
 
 def run(command, answer, *arguments):

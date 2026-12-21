@@ -98,7 +98,7 @@ module BigIP
     # Declaration, or the previous one of the plan. It accepts every declaration, so this
     # does not prove that a BIG-IP device does the same. With the fault :refuse the device
     # refuses the change. With :lose_response it makes the change and its response is lost.
-    # Raises DeclaredApplyError as ReadAdaptor#apply_declared does.
+    # Raises DeclaredApplyError if the rehearsal fails.
     def rehearse_declared(plan, current: nil, fault: nil)
       AppliedDeclaration.new(
         invoke("declared_rehearse", previous: plan.previous&.to_h, desired: plan.desired&.to_h,

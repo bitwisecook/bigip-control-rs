@@ -157,6 +157,60 @@ Otherwise, validation fails and names the component, the slot and the dimension.
 
 If only the consumer has a dimension, all of its instances share the one target. That target must be available to the authority of each consumer.
 
+#### Literal dimensions in a concrete workload
+
+The single-authority compiler in Rust, Ansible and Terraform expands literal
+`values` in version 1 workload documents. A repeated component supplies a
+native path with a `{dimension-name}` placeholder for each dimension needed to
+make the path unique. The compiler rejects duplicate resulting keys. In a
+scalar field, `{dimension: name}` supplies the bound value for catalogue
+validation.
+
+```yaml
+version: 1
+application: checkout
+owner: payments
+dimensions:
+  cohort: {values: [blue, green]}
+components:
+  backend:
+    kind: ltm/pool
+    role: edge
+    for_each: [cohort]
+    name: /Common/checkout-{cohort}
+    spec:
+      description: {dimension: cohort}
+```
+
+With `edge` bound to this authority, this produces two managed pools. A
+reference to `backend` from a component that also repeats on `cohort` selects
+its own cohort. A reference from a component without `cohort` collects both
+pools in the listed order and requires a slot that accepts both. Each instance
+retains a logical identifier such as `backend{cohort=blue}`, independent of its
+native path. Dimension names and values use ASCII letters and digits, underscores,
+dots and hyphens. A document can expand to at most 10,000 component instances.
+
+#### Placing a concrete workload across an estate
+
+Bind each component role to an authority. Rust's `compile_estate` compiles
+one checked workload per authority. A stage selects and orders its authorities
+from those plans. Rust, C, Go and Python expose this through the estate transaction.
+Ansible uses the coordinator through its `workload_stage` module. Terraform's
+`bigipcontrol_workload_stage_preview` data source supplies the approval digest to
+`bigipcontrol_workload_stage`. Apply requires the reviewed participant previews
+to match before any participant prepares.
+The compiler resolves a roleless borrowed object where a local consumer uses it.
+The same native key can appear on different authorities. A catalogue link with a
+remote target is refused in this concrete form. The separate estate traffic plan
+can still use an explicitly configured DNS serving path.
+
+The estate prepares the selected devices before it makes a durable commit
+decision. The participant journal retains the same typed intent, owner and
+creation-claim policy that a single-device workload uses. A recovered switch
+uses that journal to settle the earlier attempt before switching the remaining
+participants. A host can scope recovery to a single stage and bind the journal
+to the compiled intent, switch order, approvals, policy and management endpoints.
+
 ### Shapes
 
 A pack describes the contents of a kind with nine shapes. The core uses these shapes to validate, compare and render values, and to trace references. It has no rules for a specific policy language.

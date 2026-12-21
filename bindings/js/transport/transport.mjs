@@ -59,6 +59,20 @@ export class TmuiDriver {
   [inspectSymbol](depth, options, inspect) { return `TmuiDriver ${inspect(shownSettings(this), options)}`; }
 }
 
+/** The tmctl statistics driver over a shell connection, for `Adaptor.open`. */
+export class TmctlDriver {
+  constructor(connection) {
+    if (!(connection instanceof Connection)) throw new TypeError("a TmctlDriver takes a Connection");
+    connect(this, "tmctl", connection);
+  }
+
+  /** @type {Connection} */
+  get connection() { return connected.get(this).connection; }
+
+  toJSON() { return shownSettings(this); }
+  [inspectSymbol](depth, options, inspect) { return `TmctlDriver ${inspect(shownSettings(this), options)}`; }
+}
+
 /**
  * Read-only driver of an archive (UCS, SCF or QKView). `new ArchiveDriver(connection)` reads a `Connection.file` or a
  * `Connection.bytes` for `Adaptor.open`. `new ArchiveDriver(path, { format, passphrase })` is for the bridge: the
@@ -89,7 +103,7 @@ export class ArchiveDriver {
  * The iControl REST driver. `new RestDriver(connection, { tmui })` is for `Adaptor.open`: the `tmui` option is a
  * `TmuiDriver` of the same device, for the items that only the Configuration utility writes.
  * `new RestDriver({ host, username, password, ... })` is for the bridge: the defaults are port 443, TLS verification
- * and a timeout of 30 seconds, and `secrets` is the resolver for `Adaptor.writeSecret`.
+ * and a timeout of 30 seconds, and `secrets` is the resolver for tmsh writer commands.
  */
 export class RestDriver {
   #secrets = null;

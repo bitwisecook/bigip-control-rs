@@ -11,12 +11,15 @@ use bigip_adaptor::codec::archive::ArchiveCodec;
 use bigip_adaptor::codec::rest::RestCodec;
 use bigip_adaptor::codec::tmsh::TmshCodec;
 use bigip_adaptor::codec::tmui::TmuiCodec;
+use bigip_adaptor::files::FileSession;
 use bigip_adaptor::ordered::{self, Ordered};
-use bigip_adaptor::{Bound, Writes};
+use bigip_adaptor::{Bound, Writes, stats};
 use bigip_call::credential::CredentialProvider;
+use bigip_call::secret::SecretToken;
 use bigip_call::{Class, Error, Problem};
-use bigip_driver_archive::ArchiveDriver;
+use bigip_driver_archive::{ArchiveDriver, Format};
 use bigip_driver_rest::RestDriver;
+use bigip_driver_tmctl::TmctlDriver;
 use bigip_driver_tmsh::TmshDriver;
 
 use super::Providers;
@@ -39,8 +42,14 @@ enum Route {
     Rest(Connection),
     /// tmsh, for reads and writes.
     Tmsh(Connection),
+    /// tmctl, for the statistics facet only.
+    Tmctl(Connection),
     /// An archive, read-only, with an offline authority.
-    Archive(Connection),
+    Archive {
+        connection: Connection,
+        format: Option<Format>,
+        passphrase: Option<SecretToken>,
+    },
 }
 
 impl Route {
@@ -48,15 +57,30 @@ impl Route {
         match self {
             Self::Rest(_) => "rest",
             Self::Tmsh(_) => "tmsh",
-            Self::Archive(_) => "archive",
+            Self::Tmctl(_) => "tmctl",
+            Self::Archive { .. } => "archive",
         }
     }
 
     fn connection(&self) -> &Connection {
         match self {
-            Self::Rest(c) | Self::Tmsh(c) | Self::Archive(c) => c,
+            Self::Rest(c) | Self::Tmsh(c) | Self::Tmctl(c) => c,
+            Self::Archive { connection, .. } => connection,
         }
     }
+}
+
+fn bootstrap_probe(
+    connection: &Connection,
+    authority: &str,
+    providers: &Providers,
+) -> Option<bigip_adaptor::baseline::first_contact::Probe> {
+    Some(bigip_adaptor::baseline::first_contact::Probe::new(
+        connection.account()?,
+        connection.authority().unwrap_or(authority),
+        connection.plain("first contact").ok()?,
+        providers.secrets.clone(),
+    ))
 }
 
 impl Driver {
@@ -67,6 +91,49 @@ impl Driver {
             shell: None,
             tmui: None,
         }
+    }
+
+    /// Read an archive with an optional expected format and a passphrase token.
+    /// The adaptor resolves the token only when an encrypted archive needs it.
+    #[must_use]
+    pub fn archive(
+        driver: &ArchiveDriver<Connection>,
+        format: Option<Format>,
+        passphrase: Option<SecretToken>,
+    ) -> Self {
+        Self::of(Route::Archive {
+            connection: driver.source().clone(),
+            format,
+            passphrase,
+        })
+    }
+
+    /// Bind an archive reader to the protected providers used by the adaptor.
+    ///
+    /// # Errors
+    /// The driver or its connection does not read archive bytes.
+    #[doc(hidden)]
+    pub fn archive_codec(&self, providers: &Providers) -> Result<ArchiveCodec, Problem> {
+        let Route::Archive {
+            connection,
+            format,
+            passphrase,
+        } = &self.route
+        else {
+            return Err(Problem::new(
+                Class::Invalid,
+                "bigip.adaptor.drivers",
+                "the driver does not read archives",
+            ));
+        };
+        let mut codec = ArchiveCodec::new(connection.byte_source("the archive driver")?);
+        if let Some(format) = format {
+            codec = codec.format(*format);
+        }
+        if let (Some(token), Some(resolver)) = (passphrase, &providers.secrets) {
+            codec = codec.passphrase_token(Arc::clone(resolver), token.clone());
+        }
+        Ok(codec)
     }
 
     /// The connection of the driver.
@@ -137,6 +204,47 @@ impl Driver {
         Ok(Some(TmuiCodec::new(driver)))
     }
 
+    fn tmctl_route(&self, authority: &str, connection: &Connection) -> Result<stats::Route, Error> {
+        if self.asm.is_some() || self.shell.is_some() || self.tmui.is_some() {
+            return Err(invalid(format!(
+                "the tmctl driver of {authority} takes its own shell connection"
+            )));
+        }
+        let shell = connection.shell_carrier("the tmctl driver")?;
+        let origin = connection.shell_rest_origin();
+        if let Some(origin) = origin
+            && (connection.account() != origin.account()
+                || connection.authority() != origin.authority())
+        {
+            return Err(invalid(format!(
+                "the tmctl shell of {authority} must keep the account and authority of its REST login"
+            )));
+        }
+        let access = connection.account().and_then(|name| {
+            let account = AccountRef {
+                name: name.into(),
+                authority: authority.into(),
+            };
+            if let Some(origin) = origin {
+                // The utility is itself privileged. Read roles over REST,
+                // before trying any shell command.
+                origin
+                    .http("the access of the tmctl account")
+                    .ok()
+                    .map(|exchange| access::rest_reader(exchange, account))
+            } else {
+                connection
+                    .tmsh_carrier("the access of the tmctl account")
+                    .ok()
+                    .map(|carrier| access::tmsh_reader(carrier, account))
+            }
+        });
+        Ok(stats::Route::Tmctl {
+            driver: Arc::new(TmctlDriver::new(shell)),
+            access,
+        })
+    }
+
     /// The reads and the writes of this driver.
     fn bind(
         &self,
@@ -159,6 +267,10 @@ impl Driver {
                 };
                 let codec = match tmui {
                     Some(tmui) => codec.with_tmui(tmui),
+                    None => codec,
+                };
+                let codec = match bootstrap_probe(connection, authority, providers) {
+                    Some(probe) => codec.with_first_contact(probe),
                     None => codec,
                 };
                 let writes = Writes {
@@ -187,14 +299,18 @@ impl Driver {
                 };
                 (Bound::Codec(codec), Some(writes))
             }
-            Route::Archive(connection) => {
+            Route::Tmctl(_) => {
+                return Err(invalid(format!(
+                    "the tmctl driver of {authority} needs a REST or tmsh configuration driver"
+                )));
+            }
+            Route::Archive { .. } => {
                 if tmui.is_some() {
                     return Err(invalid(format!(
                         "the archive driver of {authority} is read-only, so it takes no tmui driver"
                     )));
                 }
-                let bytes = connection.byte_source("the archive driver")?;
-                (Bound::Codec(Arc::new(ArchiveCodec::new(bytes))), None)
+                (Bound::Codec(Arc::new(self.archive_codec(providers)?)), None)
             }
         })
     }
@@ -215,7 +331,7 @@ impl Driver {
                 .tmsh_carrier("the access of the account")
                 .ok()
                 .map(|carrier| access::tmsh_reader(carrier, account)),
-            Route::Archive(_) => None,
+            Route::Tmctl(_) | Route::Archive { .. } => None,
         }
     }
 }
@@ -239,10 +355,17 @@ impl From<TmshDriver<Connection>> for Driver {
     }
 }
 
+impl From<TmctlDriver<Connection>> for Driver {
+    /// The tmctl driver, for the statistics facet over a device shell.
+    fn from(driver: TmctlDriver<Connection>) -> Self {
+        Self::of(Route::Tmctl(driver.carrier().clone()))
+    }
+}
+
 impl From<ArchiveDriver<Connection>> for Driver {
     /// The archive driver: read-only, with an offline authority.
     fn from(driver: ArchiveDriver<Connection>) -> Self {
-        Self::of(Route::Archive(driver.source().clone()))
+        Self::archive(&driver, None, None)
     }
 }
 
@@ -253,7 +376,8 @@ impl From<ArchiveDriver<Connection>> for Driver {
 /// through the first driver that can carry it; a change that one driver
 /// cannot carry runs as ordered groups, each with its readback. Each driver
 /// keeps the account of its connection; the first account reads the roles of
-/// the session. A list of more than one has only REST and tmsh drivers.
+/// the session. An ordered list can have tmctl alongside REST or tmsh.
+/// tmctl participates only in statistics.
 #[derive(Clone, Debug)]
 pub struct Drivers(Vec<Driver>);
 
@@ -273,10 +397,42 @@ impl Drivers {
 
     /// The reader of the access of the first account.
     pub(super) fn reader(&self, authority: &str) -> Option<AccessReader> {
-        self.0
-            .iter()
-            .find(|d| d.connection().account().is_some())
-            .and_then(|d| d.reader(authority))
+        self.access_driver()
+            .and_then(|driver| driver.reader(authority))
+    }
+
+    fn access_driver(&self) -> Option<&Driver> {
+        self.0.iter().find(|driver| {
+            matches!(driver.route, Route::Rest(_) | Route::Tmsh(_))
+                && driver.connection().account().is_some()
+        })
+    }
+
+    /// Probes the account of the first REST driver using its plain carrier.
+    pub(super) fn first_contact(
+        &self,
+        authority: &str,
+        providers: &Providers,
+    ) -> Option<bigip_adaptor::baseline::first_contact::Probe> {
+        self.0.iter().find_map(|driver| match &driver.route {
+            Route::Rest(connection) => bootstrap_probe(connection, authority, providers),
+            _ => None,
+        })
+    }
+
+    /// File operations use the same driver and login as the role query.
+    pub(super) fn file_session(&self, providers: &Providers) -> Option<FileSession> {
+        let driver = self.access_driver()?;
+        let session = match &driver.route {
+            Route::Rest(connection) => FileSession::rest(connection.http("file transfer").ok()?),
+            Route::Tmsh(connection) => FileSession::tmsh(
+                connection.tmsh_carrier("artefact commands").ok()?,
+                connection.file_carrier("file transfer").ok().cloned(),
+                connection.shell_carrier("file transfer").ok(),
+            ),
+            Route::Tmctl(_) | Route::Archive { .. } => return None,
+        };
+        Some(session.with_secrets(providers.secrets.clone()))
     }
 
     /// The reads and the writes of the drivers.
@@ -290,22 +446,35 @@ impl Drivers {
             [one] => one.bind(authority, providers),
             many => {
                 let mut drivers = Vec::new();
+                let mut statistics = Vec::new();
                 for driver in many {
-                    let name = driver.route.name();
-                    if matches!(driver.route, Route::Archive(_)) {
-                        return Err(invalid(format!(
-                            "a list of drivers of {authority} holds only REST and tmsh drivers"
-                        )));
-                    }
+                    let name = match &driver.route {
+                        Route::Tmctl(connection) => {
+                            statistics.push(driver.tmctl_route(authority, connection)?);
+                            continue;
+                        }
+                        Route::Archive { .. } => {
+                            return Err(invalid(format!(
+                                "an archive must be the only driver of {authority}"
+                            )));
+                        }
+                        route => route.name(),
+                    };
                     let (_, writes) = driver.bind(authority, providers)?;
                     let writes = writes.expect("a REST or tmsh driver writes");
+                    statistics.push(stats::Route::Codec(writes.source.clone()));
                     drivers.push(ordered::Driver {
                         name: name.into(),
                         source: writes.source,
                         transactions: writes.transactions,
                     });
                 }
-                let ordered = Arc::new(Ordered::new(drivers)?);
+                if drivers.is_empty() {
+                    return Err(invalid(format!(
+                        "the tmctl drivers of {authority} need a REST or tmsh configuration driver"
+                    )));
+                }
+                let ordered = Arc::new(Ordered::new(drivers)?.with_statistics_routes(statistics));
                 let writes = Writes {
                     transactions: ordered.clone(),
                     source: ordered.clone(),

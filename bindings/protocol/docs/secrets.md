@@ -61,32 +61,15 @@ client library of the store. It gets a **lookup** and returns the value:
 
 ## Write a secret to a device
 
-`write_secret` changes one field of an object that exists. It needs the component, the
-object, the field and the token, for example `ltm monitor http`, `/Common/probe`,
-`password` and `checkout-probe`.
+Native bindings stage protected fields on a checked device transaction.
+Register the resolver in the transaction's providers and use a durable journal.
+Stage the field with a token, preview the change and explicitly accept any
+irreversible step before committing.
 
-1. It refuses a field that is not for a secret, because the device shows the value of such a
-   field and puts it in its logs.
-2. It reads the object, and makes sure that the same device answers before and after.
-3. It sends the value in one request.
-4. It reads the field again. The device must show text that starts with `$M$`, which it
-   encrypted with its master key.
-
-| State | Meaning |
-| --- | --- |
-| `encrypted` | The device shows encrypted text. |
-| `not_shown` | The device accepted the change, but it does not show the field. An account below Resource Administrator sees only `****`. REST also ignores a field that the object does not have, so examine the name of the field. |
-
-| Driver | How the value goes |
-| --- | --- |
-| iControl REST | In the body of one HTTPS request |
-| tmsh over SSH | On the standard input of tmsh, and never in a command. First, the driver sends the option without a value: this changes nothing, and its error tells if the option exists. tmsh writes the value of an unknown option in clear to the logs of the device. |
-| tmsh over REST | Refused, because the process list of the device would show the value |
-| Archive | Refused |
-
-`write_secret` does not save the configuration. It also does not use a transaction, because
-the device gives the commands of a transaction, with their values, to its user until the
-transaction is deleted.
+The executor uses qualified iControl REST over verified HTTPS. It records the attempt
+before the protected send and checks the field after the device commits. The
+field must show encrypted text with the `$M$` prefix. The journal and preview
+carry the token, and the resolver supplies the value during execution.
 
 ## Serve more than one application
 
@@ -161,15 +144,8 @@ An error about a secret has one of these reasons:
 | `not_allowed` | The `allow` list does not have this application with this location. |
 | `invalid_location` | The location has an empty, `.` or `..` part. |
 | `invalid_token` | The input is not a token. |
-| `not_written` | The driver did not send the change, for example because the object does not exist. |
-| `refused` | The device refused the change. |
-| `uncertain` | The device possibly has the value. Read the object before you write again. |
-| `unconfirmed` | The device accepted the value, but the read after the write failed. |
-| `not_encrypted` | The device shows the value as clear text. Replace the secret at its source. |
-
-The message has the token and the field. It never has the value, or the error of your
-resolver. Most languages give that error separately, as the cause. C and Tcl do not.
-A cause can repeat an answer from the store, so do not write it to a log.
+Checked writes report delivery and verification failures through the native error
+API. Messages and journals omit the value and the underlying resolver error.
 
 The object that holds a value does not show it when you print it or save it as
 JSON. Some languages cannot overwrite text in memory, so use bytes where the language
@@ -182,15 +158,9 @@ has them.
 | `estate_secrets` | `manifest` | The tokens that the agent of each authority must supply |
 | `secret_map` | The TOML text of a map, or its JSON form | The map in its JSON form |
 | `secret_lookup` | `map`, `application` and `tokens` | For each token, a `lookup` or a `refusal` |
-| `secret_write` | `driver`, `target`, `token` and `value` | The `state` |
 
-Each native language has its resolvers in its own process, and gives the value only to
-`secret_write`. The `target` has the fields `component`, `object` and `field`. The `detail`
-of an error has `secret`, with the `reason` and the `delivery`. A program that starts the
-bridge must send this request on the standard input.
-
-The first three operations open no connection, so they are also available in a browser. A
-browser cannot get or write a value, because a page is not a safe place for one.
+These operations open no connection and are available in a browser. The browser
+works with tokens and maps offline.
 
 ## Rehearse with a map
 
@@ -206,7 +176,7 @@ fixture does not call a resolver.
 
 ## Limits
 
-- A deployment of an estate does not write to a device yet. Only `write_secret` does.
+- The protocol rehearsal simulates deployment. Use checked transactions to apply protected field updates.
 - The library has no client for a store.
 
 [Rust](../../../crates/control/docs/index.md#use-secrets) ·

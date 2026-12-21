@@ -5,9 +5,14 @@
 
 use crate::blocking::{self, Place};
 use crate::pool;
+use bigip_adaptor::files::{
+    Fetched, Transfer,
+    artefact::{Artefact, ArtefactRef},
+};
 use bigip_adaptor::{Read, View};
 use bigip_call::{Call, Error};
 use bigip_object::ObjectRef;
+use serde_json::Value as Json;
 use std::sync::{Arc, Mutex};
 
 use super::Transaction;
@@ -17,6 +22,224 @@ use super::Transaction;
 pub struct Device(pub(super) blocking::Device);
 
 impl Device {
+    /// Reads a statistics facet for one kind in this device's loaded view.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::statistics`].
+    pub async fn statistics(
+        &self,
+        call: &Call,
+        view: &View,
+        kind: &str,
+    ) -> Result<bigip_adaptor::stats::Facet, Error> {
+        if self.0.place() == Place::Caller {
+            return self.0.statistics(call, view, kind);
+        }
+        let (device, call, view, kind) =
+            (self.0.clone(), call.clone(), view.clone(), kind.to_owned());
+        pool::run(move || device.statistics(&call, &view, &kind)).await
+    }
+
+    /// Reads the capabilities of the file carrier attached to this device.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::files`].
+    pub async fn files(&self, call: &Call) -> Result<Transfer, Error> {
+        if self.0.place() == Place::Caller {
+            return self.0.files(call);
+        }
+        let (device, call) = (self.0.clone(), call.clone());
+        pool::run(move || device.files(&call)).await
+    }
+
+    /// Makes an artefact and identifies the resulting file by size and digest.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::make_artefact`].
+    pub async fn make_artefact(
+        &self,
+        call: &Call,
+        request: &Artefact,
+        permit_save: bool,
+    ) -> Result<ArtefactRef, Error> {
+        if self.0.place() == Place::Caller {
+            return self.0.make_artefact(call, request, permit_save);
+        }
+        let (device, call, request) = (self.0.clone(), call.clone(), request.clone());
+        pool::run(move || device.make_artefact(&call, &request, permit_save)).await
+    }
+
+    /// Fetches and verifies the bytes of an artefact within the supplied limit.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::fetch_artefact`].
+    pub async fn fetch_artefact(
+        &self,
+        call: &Call,
+        reference: &ArtefactRef,
+        limit: u64,
+    ) -> Result<Fetched, Error> {
+        if self.0.place() == Place::Caller {
+            return self.0.fetch_artefact(call, reference, limit);
+        }
+        let (device, call, reference) = (self.0.clone(), call.clone(), reference.clone());
+        pool::run(move || device.fetch_artefact(&call, &reference, limit)).await
+    }
+
+    /// Fetches a snapshot and makes a read-only archive source from its verified bytes.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::artefact_archive`].
+    pub async fn artefact_archive(
+        &self,
+        call: &Call,
+        reference: &ArtefactRef,
+        limit: u64,
+    ) -> Result<bigip_driver_archive::ArchiveDriver<crate::transport::Connection>, Error> {
+        if self.0.place() == Place::Caller {
+            return self.0.artefact_archive(call, reference, limit);
+        }
+        let (device, call, reference) = (self.0.clone(), call.clone(), reference.clone());
+        pool::run(move || device.artefact_archive(&call, &reference, limit)).await
+    }
+
+    /// Probes the supplied credential for the account of the management connection.
+    /// # Errors
+    /// As [`blocking::Device::first_contact`].
+    pub async fn first_contact(
+        &self,
+        call: &Call,
+        current: &crate::secret::SecretToken,
+    ) -> Result<crate::baseline::first_contact::CredentialState, Error> {
+        if self.0.place() == Place::Caller {
+            return self.0.first_contact(call, current);
+        }
+        let (device, call, current) = (self.0.clone(), call.clone(), current.clone());
+        pool::run(move || device.first_contact(&call, &current)).await
+    }
+
+    /// Drafts an expired management password replacement. No I/O.
+    /// # Errors
+    /// As [`blocking::Device::first_contact_password`].
+    pub fn first_contact_password(
+        &self,
+        current: crate::secret::SecretToken,
+        replacement: crate::secret::SecretToken,
+        request_id: Option<&str>,
+    ) -> Result<super::Transaction, Error> {
+        self.0
+            .first_contact_password(current, replacement, request_id)
+            .map(|tx| Transaction(Arc::new(Mutex::new(tx))))
+    }
+
+    /// Reads local baseline readiness from the device.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::baseline_readiness`].
+    pub async fn baseline_readiness(
+        &self,
+        call: &Call,
+    ) -> Result<crate::baseline::Readiness, Error> {
+        if self.0.place() == Place::Caller {
+            return self.0.baseline_readiness(call);
+        }
+        let (device, call) = (self.0.clone(), call.clone());
+        pool::run(move || device.baseline_readiness(&call)).await
+    }
+
+    /// Reads this endpoint's view of a `ConfigSync` group.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::config_sync_group`].
+    pub async fn config_sync_group(
+        &self,
+        call: &Call,
+        group: &str,
+    ) -> Result<crate::baseline::ha::GroupStatus, Error> {
+        if self.0.place() == Place::Caller {
+            return self.0.config_sync_group(call, group);
+        }
+        let (device, call, group) = (self.0.clone(), call.clone(), group.to_owned());
+        pool::run(move || device.config_sync_group(&call, &group)).await
+    }
+
+    /// Reads the status fields of the running licence report.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::license_status`].
+    pub async fn license_status(
+        &self,
+        call: &Call,
+    ) -> Result<crate::baseline::LicenseStatus, Error> {
+        if self.0.place() == Place::Caller {
+            return self.0.license_status(call);
+        }
+        let (device, call) = (self.0.clone(), call.clone());
+        pool::run(move || device.license_status(&call)).await
+    }
+
+    /// Reads the device's Declarative Onboarding extension and schema range.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::onboarding_extension`].
+    pub async fn onboarding_extension(
+        &self,
+        call: &Call,
+    ) -> Result<crate::baseline::onboarding::Extension, Error> {
+        if self.0.place() == Place::Caller {
+            return self.0.onboarding_extension(call);
+        }
+        let (device, call) = (self.0.clone(), call.clone());
+        pool::run(move || device.onboarding_extension(&call)).await
+    }
+
+    /// Previews device-wide Declarative Onboarding scope and possible restores.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::onboarding_preview`].
+    pub async fn onboarding_preview(
+        &self,
+        call: &Call,
+        desired: &Json,
+    ) -> Result<crate::baseline::onboarding::Preview, Error> {
+        if self.0.place() == Place::Caller {
+            return self.0.onboarding_preview(call, desired);
+        }
+        let (device, call, desired) = (self.0.clone(), call.clone(), desired.clone());
+        pool::run(move || device.onboarding_preview(&call, &desired)).await
+    }
+
+    /// Creates a journalled device transaction for Declarative Onboarding.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::onboarding_deployment`].
+    pub fn onboarding_deployment(
+        &self,
+        reviewed: &Json,
+        document: crate::secret::SecretToken,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        self.0
+            .onboarding_deployment(reviewed, document, request_id)
+            .map(|tx| Transaction(Arc::new(Mutex::new(tx))))
+    }
+
+    /// Reads the result of one DO task on this device.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::onboarding_task`].
+    pub async fn onboarding_task(
+        &self,
+        call: &Call,
+        id: &crate::baseline::onboarding::TaskId,
+    ) -> Result<crate::baseline::onboarding::Task, Error> {
+        if self.0.place() == Place::Caller {
+            return self.0.onboarding_task(call, id);
+        }
+        let (device, call, id) = (self.0.clone(), call.clone(), id.clone());
+        pool::run(move || device.onboarding_task(&call, &id)).await
+    }
+
     /// Loads objects.
     ///
     /// # Errors
@@ -36,6 +259,375 @@ impl Device {
     /// As [`blocking::Device::key`].
     pub fn key(&self, kind: &str, path: &str) -> Result<ObjectRef, Error> {
         self.0.key(kind, path)
+    }
+
+    /// Creates a device transaction for a single module's provisioning level.
+    /// No I/O.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::provisioning`].
+    pub fn provisioning(
+        &self,
+        module: &str,
+        level: crate::baseline::ProvisionLevel,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        self.0
+            .provisioning(module, level, request_id)
+            .map(|tx| Transaction(Arc::new(Mutex::new(tx))))
+    }
+
+    /// Reads management DNS or NTP through its tmsh singleton.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::network_settings`].
+    pub async fn network_settings(
+        &self,
+        call: &Call,
+        service: crate::baseline::network::Service,
+    ) -> Result<crate::baseline::network::Settings, Error> {
+        if self.0.place() == Place::Caller {
+            return self.0.network_settings(call, service);
+        }
+        let (device, call) = (self.0.clone(), call.clone());
+        pool::run(move || device.network_settings(&call, service)).await
+    }
+
+    /// Drafts replacements of the supplied management DNS or NTP lists.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::network_baseline`].
+    pub fn network_baseline(
+        &self,
+        settings: &crate::baseline::network::Settings,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        self.0
+            .network_baseline(settings, request_id)
+            .map(|tx| Transaction(Arc::new(Mutex::new(tx))))
+    }
+
+    /// Reads the staged image and boot volume inventory through tmsh.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::software_inventory`].
+    pub async fn software_inventory(
+        &self,
+        call: &Call,
+    ) -> Result<crate::baseline::software::Inventory, Error> {
+        if self.0.place() == Place::Caller {
+            return self.0.software_inventory(call);
+        }
+        let (device, call) = (self.0.clone(), call.clone());
+        pool::run(move || device.software_inventory(&call)).await
+    }
+
+    /// Checks a boot or rollback without sending a reboot.
+    ///
+    /// # Errors
+    /// The carrier cannot establish the platform or the reviewed transition is stale.
+    pub async fn preview_software_boot(
+        &self,
+        call: &Call,
+        request: &crate::baseline::software_boot::Switch,
+    ) -> Result<crate::baseline::software_boot::Evidence, Error> {
+        if self.0.place() == Place::Caller {
+            return self.0.preview_software_boot(call, request);
+        }
+        let (device, call, request) = (self.0.clone(), call.clone(), request.clone());
+        pool::run(move || device.preview_software_boot(&call, &request)).await
+    }
+
+    /// Drafts a checked boot or rollback using an explicit request identity.
+    #[must_use]
+    pub fn software_boot(
+        &self,
+        request: &crate::baseline::software_boot::Switch,
+        request_id: &str,
+    ) -> Transaction {
+        Transaction(Arc::new(Mutex::new(
+            self.0.software_boot(request, request_id),
+        )))
+    }
+
+    /// Drafts an install of a staged ISO on an inactive volume.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::software_install`].
+    pub fn software_install(
+        &self,
+        image: &str,
+        sha256: &str,
+        volume: &str,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        self.0
+            .software_install(image, sha256, volume, request_id)
+            .map(|tx| Transaction(Arc::new(Mutex::new(tx))))
+    }
+
+    /// Queries the installed iControl LX and iApps LX package inventory.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::extension_packages`].
+    pub async fn extension_packages(
+        &self,
+        call: &Call,
+    ) -> Result<Vec<crate::baseline::extensions::Package>, Error> {
+        if self.0.place() == Place::Caller {
+            return self.0.extension_packages(call);
+        }
+        let (device, call) = (self.0.clone(), call.clone());
+        pool::run(move || device.extension_packages(&call)).await
+    }
+
+    /// Makes a device baseline transaction for a staged or installed LX package.
+    #[must_use]
+    pub fn extension_package(
+        &self,
+        action: &crate::baseline::extensions::Action,
+        request_id: Option<&str>,
+    ) -> Transaction {
+        Transaction(Arc::new(Mutex::new(
+            self.0.extension_package(action, request_id),
+        )))
+    }
+
+    /// Makes an install or upgrade transaction for a staged RPM with a known SHA-256 digest.
+    ///
+    /// # Errors
+    /// A removal action cannot take a staged digest.
+    pub fn extension_package_with_digest(
+        &self,
+        action: &crate::baseline::extensions::Action,
+        digest: &crate::files::Digest,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        let transaction = self
+            .0
+            .extension_package_with_digest(action, digest, request_id)?;
+        Ok(Transaction(Arc::new(Mutex::new(transaction))))
+    }
+
+    /// Reads an iApps LX template or workload block.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::iapps_lx_block`].
+    pub async fn iapps_lx_block(
+        &self,
+        call: &Call,
+        id: &crate::application::iapps_lx::BlockId,
+    ) -> Result<Option<crate::application::iapps_lx::Block>, Error> {
+        if self.0.place() == Place::Caller {
+            return self.0.iapps_lx_block(call, id);
+        }
+        let (device, call, id) = (self.0.clone(), call.clone(), id.clone());
+        pool::run(move || device.iapps_lx_block(&call, &id)).await
+    }
+
+    /// Lists the visible iApps LX templates and workload blocks.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::iapps_lx_blocks`].
+    pub async fn iapps_lx_blocks(
+        &self,
+        call: &Call,
+    ) -> Result<Vec<crate::application::iapps_lx::Block>, Error> {
+        if self.0.place() == Place::Caller {
+            return self.0.iapps_lx_blocks(call);
+        }
+        let (device, call) = (self.0.clone(), call.clone());
+        pool::run(move || device.iapps_lx_blocks(&call)).await
+    }
+
+    /// Drafts creation of an unbound block from a reviewed iApps LX template. No I/O.
+    ///
+    /// # Errors
+    /// As in the blocking device API.
+    pub fn iapps_lx_creation(
+        &self,
+        name: &str,
+        template: &crate::application::iapps_lx::ReviewedTemplate,
+        inputs: crate::secret::SecretToken,
+        owner: &str,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        self.0
+            .iapps_lx_creation(name, template, inputs, owner, request_id)
+            .map(|tx| Transaction(Arc::new(Mutex::new(tx))))
+    }
+
+    /// Drafts replacement of inputs of an existing iApps LX block. No I/O.
+    ///
+    /// # Errors
+    /// As in the blocking device API.
+    pub fn iapps_lx_input_update(
+        &self,
+        id: &crate::application::iapps_lx::BlockId,
+        inputs: crate::secret::SecretToken,
+        owner: &str,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        self.0
+            .iapps_lx_input_update(id, inputs, owner, request_id)
+            .map(|tx| Transaction(Arc::new(Mutex::new(tx))))
+    }
+
+    /// Plans deactivation or deletion of one iApps LX workload block.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::iapps_lx_retirement`].
+    pub fn iapps_lx_retirement(
+        &self,
+        id: &crate::application::iapps_lx::BlockId,
+        retirement: crate::application::iapps_lx::Retirement,
+        owner: &str,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        self.0
+            .iapps_lx_retirement(id, retirement, owner, request_id)
+            .map(|tx| Transaction(Arc::new(Mutex::new(tx))))
+    }
+
+    /// Plans one checked transition of an existing iApps LX workload.
+    ///
+    /// # Errors
+    /// As in the blocking device API.
+    pub fn iapps_lx_lifecycle(
+        &self,
+        id: &crate::application::iapps_lx::BlockId,
+        action: crate::application::iapps_lx::Lifecycle,
+        owner: &str,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        self.0
+            .iapps_lx_lifecycle(id, action, owner, request_id)
+            .map(|tx| Transaction(Arc::new(Mutex::new(tx))))
+    }
+
+    /// Reads the iApp service and its known folder.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::iapp_service`].
+    pub async fn iapp_service(
+        &self,
+        call: &Call,
+        name: &crate::application::iapps::Name,
+    ) -> Result<Option<crate::application::iapps::Service>, Error> {
+        if self.0.place() == Place::Caller {
+            return self.0.iapp_service(call, name);
+        }
+        let (device, call, name) = (self.0.clone(), call.clone(), name.clone());
+        pool::run(move || device.iapp_service(&call, &name)).await
+    }
+
+    /// Reads the generation and prerequisites of an installed iApp template.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::iapp_template`].
+    pub async fn iapp_template(
+        &self,
+        call: &Call,
+        name: &crate::application::iapps::Name,
+    ) -> Result<Option<crate::application::iapps::Template>, Error> {
+        if self.0.place() == Place::Caller {
+            return self.0.iapp_template(call, name);
+        }
+        let (device, call, name) = (self.0.clone(), call.clone(), name.clone());
+        pool::run(move || device.iapp_template(&call, &name)).await
+    }
+
+    /// Creates a checked deployment transaction for a vacant classic iApp service.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::iapp_creation`].
+    pub fn iapp_creation(
+        &self,
+        name: &crate::application::iapps::Name,
+        template: &crate::application::iapps::ReviewedTemplate,
+        parameters: crate::secret::SecretToken,
+        owner: &str,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        self.0
+            .iapp_creation(name, template, parameters, owner, request_id)
+            .map(|tx| Transaction(Arc::new(Mutex::new(tx))))
+    }
+
+    /// Drafts reconfiguration of an existing classic iApp.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::iapp_reconfiguration`].
+    pub fn iapp_reconfiguration(
+        &self,
+        name: &crate::application::iapps::Name,
+        template: &crate::application::iapps::ReviewedTemplate,
+        parameters: crate::secret::SecretToken,
+        owner: &str,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        self.0
+            .iapp_reconfiguration(name, template, parameters, owner, request_id)
+            .map(|tx| Transaction(Arc::new(Mutex::new(tx))))
+    }
+
+    /// Creates an irreversible retirement transaction for a classic iApp.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::iapp_retirement`].
+    pub fn iapp_retirement(
+        &self,
+        name: &crate::application::iapps::Name,
+        owner: &str,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        self.0
+            .iapp_retirement(name, owner, request_id)
+            .map(|tx| Transaction(Arc::new(Mutex::new(tx))))
+    }
+
+    /// Plans a Declarative API workload deployment. No I/O.
+    ///
+    /// # Errors
+    /// Returns the validation error of the blocking device.
+    pub fn declared_workload(
+        &self,
+        declaration: &crate::application::declared::Declaration,
+        owner: &str,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        self.0
+            .declared_workload(declaration, owner, request_id)
+            .map(|tx| Transaction(Arc::new(Mutex::new(tx))))
+    }
+
+    /// Plans retirement of one Declarative API application. No I/O.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::declared_retirement`].
+    pub fn declared_retirement(
+        &self,
+        application: &crate::application::declared::ApplicationPath,
+        owner: &str,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        self.0
+            .declared_retirement(application, owner, request_id)
+            .map(|tx| Transaction(Arc::new(Mutex::new(tx))))
+    }
+
+    /// Makes a checked transaction from a native workload bound to this device.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::workload`].
+    pub fn workload(
+        &self,
+        workload: &crate::application::native::Workload,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        self.0
+            .workload(workload, request_id)
+            .map(|tx| Transaction(Arc::new(Mutex::new(tx))))
     }
 
     /// A transaction. No I/O.

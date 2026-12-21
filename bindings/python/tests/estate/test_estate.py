@@ -2,11 +2,15 @@
 # SPDX-License-Identifier: MIT
 
 import json
+import tarfile
+import tempfile
 from pathlib import Path
 import unittest
 
+from bigip_control import ArchiveDriver, Connection, RestDriver, TmshDriver
 from bigip_control import application, transport, estate
 from bigip_control.adaptor import DriverError, ObjectId, Observation, ObservationState
+from bigip_control.driver.rest import Response
 from bigip_control.model import ObjectPath
 
 ESTATE = Path(__file__).resolve().parents[4] / "fixtures/estate"
@@ -60,20 +64,115 @@ class EstateTests(unittest.TestCase):
             [write.object for write in reversed(result.writes) if write.applied and not write.restoring],
         )
 
-        connections = {"east": transport.SCF(ESTATE / "checkout.scf")}
+        connections = {"east": ArchiveDriver(Connection.file(ESTATE / "checkout.scf"))}
         check = estate.check_deployment(self.manifest, connections)
         self.assertFalse(check.ready)
         self.assertTrue(any("live connection" in blocker.reason for blocker in check.blockers))
         with self.assertRaises(DriverError) as error:
             estate.deploy(self.manifest, connections)
-        self.assertEqual(error.exception.code, "deployment_blocked")
+        self.assertEqual(error.exception.code, "bigip.deploy.blocked")
 
     def test_archive_preview_blocks_unbound_dns_authority(self):
-        result = estate.preview_with_drivers(
-            self.manifest, connections={"east": transport.SCF(ESTATE / "checkout.scf")}
-        )
+        connections = {"east": ArchiveDriver(Connection.file(ESTATE / "checkout.scf"))}
+        result = estate.preview_with_drivers(self.manifest, connections=connections)
         self.assertEqual(len(result["diagnostics"]), 3)
         self.assertEqual(result["steps"][-1]["action"], "blocked")
+        for diagnostic in estate.Estate(self.manifest, connections).preview().diagnostics:
+            self.assertIsInstance(diagnostic, estate.ReadDiagnostic)
+            self.assertEqual(diagnostic.code, "bigip.read.failed")
+            self.assertEqual(diagnostic.classification, "unsupported")
+            self.assertEqual(diagnostic.delivery, "not-sent")
+
+    def test_connected_preview_reads_through_canonical_tmsh_driver(self):
+        stanzas = (ESTATE / "checkout.scf").read_text().split("\n}\n")
+        responses = {text.split(" {", 1)[0].strip(): text for text in stanzas if text.strip()}
+        queries = []
+        self.manifest["authorities"]["east"] = {
+            "kind": "ltm", "writer": "machineId:east-a", "members": ["machineId:east-a"],
+        }
+
+        class Device(transport.Exchange):
+            def send(self, request):
+                if request.target == "/mgmt/tm/sys/version":
+                    body = {"entries": {"version": {"nestedStats": {"entries": {
+                        "Version": {"description": "21.1.0.4"}, "Build": {"description": "0.0.3"},
+                    }}}}}
+                elif request.target == "/mgmt/tm/cm/device":
+                    body = {"items": [{"selfDevice": True, "machineId": "east-a"}]}
+                else:
+                    args = json.loads(request.content)["utilCmdArgs"]
+                    header = next(header for header in responses if header in args)
+                    queries.append(header)
+                    body = {
+                        "kind": "tm:util:bash:runstate", "command": "run",
+                        "commandResult": responses[header] + "\n}\n\n__bigip_shell_status=0\n",
+                    }
+                return Response(200, (("Content-Type", "application/json"),), json.dumps(body).encode())
+
+        shell = Connection.shell_over_rest(Connection.exchange(Device()))
+        result = estate.preview_with_drivers(self.manifest, connections={"east": TmshDriver(shell)})
+        self.assertEqual(len(result["diagnostics"]), 3)
+        self.assertEqual(len(set(queries)), 3)
+        self.assertEqual(result["steps"][-1]["action"], "blocked")
+
+    def test_connected_preview_reads_through_canonical_rest_driver(self):
+        self.manifest["authorities"]["east"] = {
+            "kind": "ltm", "writer": "machineId:east-a", "members": ["machineId:east-a"],
+        }
+        paths = {
+            "/mgmt/tm/ltm/monitor/tcp/~Common~checkout-tcp": {
+                "kind": "tm:ltm:monitor:tcp:tcpstate", "fullPath": "/Common/checkout-tcp",
+                "generation": 4, "interval": 5, "timeout": 16,
+            },
+            "/mgmt/tm/ltm/pool/~Common~checkout-backend": {
+                "kind": "tm:ltm:pool:poolstate", "fullPath": "/Common/checkout-backend",
+                "generation": 5, "monitor": "/Common/checkout-tcp",
+                "membersReference": {"items": [{
+                    "name": "192.0.2.20:8443", "fullPath": "/Common/192.0.2.20:8443",
+                    "address": "192.0.2.20",
+                }]},
+            },
+            "/mgmt/tm/ltm/virtual/~Common~checkout": {
+                "kind": "tm:ltm:virtual:virtualstate", "fullPath": "/Common/checkout",
+                "generation": 6, "destination": "/Common/192.0.2.10:443",
+                "pool": "/Common/checkout-backend",
+            },
+        }
+        requests = []
+
+        class Device(transport.Exchange):
+            def send(self, request):
+                path = request.target.partition("?")[0]
+                if path == "/mgmt/tm/sys/version":
+                    body = {"entries": {"version": {"nestedStats": {"entries": {
+                        "Version": {"description": "21.1.0.4"}, "Build": {"description": "0.0.3"},
+                    }}}}}
+                elif path == "/mgmt/tm/cm/device":
+                    body = {"items": [{"selfDevice": True, "machineId": "east-a"}]}
+                else:
+                    requests.append((request.method, path))
+                    body = paths[path]
+                return Response(200, (("Content-Type", "application/json"),), json.dumps(body).encode())
+
+        driver = RestDriver(Connection.exchange(Device()))
+        result = estate.preview_with_drivers(self.manifest, connections={"east": driver})
+        self.assertCountEqual(requests, [("GET", path) for path in paths])
+        self.assertEqual(len(result["diagnostics"]), 3)
+        self.assertEqual(result["steps"][-1]["action"], "blocked")
+
+    def test_qkview_preview_matches_scf(self):
+        scf = ESTATE / "checkout.scf"
+        expected = estate.preview_with_drivers(
+            self.manifest, connections={"east": ArchiveDriver(Connection.file(scf))}
+        )
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "snapshot.tar.gz"
+            with tarfile.open(path, "w:gz") as archive:
+                archive.add(scf, arcname="config/bigip.conf")
+            driver = ArchiveDriver(Connection.file(path), format="qkview")
+            result = estate.preview_with_drivers(self.manifest, connections={"east": driver})
+        self.assertEqual(result["steps"], expected["steps"])
+        self.assertEqual(result["diagnostics"], expected["diagnostics"])
 
     def test_estate_and_release_have_typed_results(self):
         target = estate.FixtureBackend(observed=self.observed)
@@ -122,6 +221,6 @@ class EstateTests(unittest.TestCase):
         self.assertEqual(ObjectId("east", "ltm/pool", "/Tenant/backend").partition, "Tenant")
 
     def test_native_rest_inspection_rejects_writes_before_connecting(self):
-        driver = transport.IControlRest("test.invalid", "reader", "fixture")
+        driver = RestDriver(Connection.https("test.invalid", "reader"))
         with self.assertRaisesRegex(RuntimeError, "unknown variant"):
             estate.inspect_rest(driver, "POST", "/mgmt/tm/ltm/virtual")

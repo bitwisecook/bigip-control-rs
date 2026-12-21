@@ -62,17 +62,12 @@ else
 end
 
 CLIENT = BigIP::Client.new
-PROBE = BigIP::SecretToken.new("checkout-probe")
 GIVES = ->(_) { SECRET }
 
 # The device is in this process.
 def open(sender, secrets: nil, verifies_tls: true)
   CLIENT.adaptor(driver: BigIP::Exchange.new(sender, secrets: secrets, verifies_tls: verifies_tls),
                  authority: "site")
-end
-
-def write(sender, secrets: GIVES, object: "/Common/probe", field: "password", verifies_tls: true)
-  open(sender, secrets: secrets, verifies_tls: verifies_tls).write_secret("ltm monitor http", object, field, PROBE)
 end
 
 device = Device.new
@@ -129,34 +124,6 @@ same(Array.new(8) { Thread.new { version.get.status } }.map(&:value), [200] * 8)
 GC.stress = true
 same(version.get.status, 200)
 GC.stress = false
-
-# A write sends the value, and does not keep it.
-device = Device.new
-same(write(device), :encrypted)
-same(device.changes, [JSON.generate(password: SECRET)])
-raise "the request shows its body" if device.requests.any? { |request| request.inspect.include?("sentinel") }
-same(device.requests.map(&:body).compact.map(&:bytes).map(&:uniq), [[0]])
-
-lost = Device.new
-lost.before_answer = ->(request) { raise offline if request.body }
-error = fails(BigIP::SecretError) { write(lost) }
-same([error.reason, error.cause], [:uncertain, offline])
-same(lost.requests.map(&:body).compact.map(&:bytes).map(&:uniq), [[0]])
-
-clear = Device.new
-clear.shown = SECRET
-same(fails(BigIP::SecretError) { write(clear) }.reason, :not_encrypted)
-refuses = Device.new
-refuses.before_answer = ->(request) { refuses.status = request.body ? 400 : nil }
-same(fails(BigIP::SecretError) { write(refuses) }.reason, :refused)
-same(fails(BigIP::SecretError) { write(device, secrets: nil) }.reason, :no_resolver)
-same(fails(BigIP::SecretError) { write(device, secrets: ->(_) {}) }.reason, :not_found)
-same(fails(BigIP::SecretError) { write(device, object: "/Common/absent") }.reason, :not_written)
-# A driver that does not say that it verifies the appliance gets no secret.
-same(fails(BigIP::SecretError) { write(device, verifies_tls: false) }.reason, :not_written)
-same(fails(BigIP::BindingError) { write(device, field: "description") }.code, "invalid_request")
-same(device.changes.size, 1)
-same(write(Device.new, secrets: ->(_) { "a\0#{SECRET}" }), :encrypted)
 
 secret_sender = ->(_) { SECRET }
 secret_sender.define_singleton_method(:inspect) { SECRET }

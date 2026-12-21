@@ -1,0 +1,525 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+//! Evidence from the running `ConfigSync` daemon.
+
+use std::collections::{BTreeMap, BTreeSet, btree_map::Entry};
+
+use bigip_call::{Class, Problem};
+use bigip_conf_tree::{tmsh, value::ObjectPath};
+use serde::{Deserialize, Serialize};
+
+/// The capability tuple for the manual device-group push.
+pub const PUSH_ROUTE: &str = "route:tmsh-config-sync:1";
+/// The device-group kind in the capability catalogue.
+pub const PUSH_KIND: &str = "cm/device-group";
+/// The manual push operation in the capability catalogue.
+pub const PUSH_OPERATION: &str = "sync";
+
+/// The codec that can send a manual push on a protected management session.
+/// The execution coordinator owns peer exclusion, admission and recovery.
+pub trait GroupWriter: crate::Source {
+    /// Sends the manual push for one group.
+    ///
+    /// # Errors
+    /// Invalid group, or the problem of the driver, including delivery.
+    fn push(&self, call: &bigip_call::Call, group: &str) -> Result<(), Problem>;
+}
+
+/// The `ConfigSync` revision tuple. The native timestamp is opaque.
+#[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
+pub struct Revision {
+    /// Full path of the device that made the change.
+    pub originator: String,
+    /// Commit identifier in that originator's sequence.
+    pub id: u64,
+    /// Device data identifier reported with this commit.
+    pub device_data_id: u64,
+    /// Native `ConfigSync` timestamp.
+    pub timestamp: u64,
+}
+
+impl Revision {
+    pub(crate) fn known(&self) -> bool {
+        full_name(&self.originator) && self.id != 0 && self.timestamp != 0
+    }
+}
+
+/// One management endpoint's view of a selected `ConfigSync` group.
+#[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
+pub struct GroupStatus {
+    /// Full path of the selected group.
+    pub group: String,
+    /// The endpoint's own device name from running configuration.
+    pub local: String,
+    /// Whether this group automatically propagates configuration changes.
+    pub auto_sync: Option<bool>,
+    /// Whether the group is configured to request a full load for every sync.
+    pub full_load_on_sync: Option<bool>,
+    /// The configured kind of group.
+    pub kind: Option<GroupKind>,
+    /// Commit reported for each member. An uninitialised commit is unknown.
+    pub members: BTreeMap<String, Option<Revision>>,
+}
+
+/// One protected management endpoint's traffic-group membership and state.
+#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
+pub struct TrafficStatus {
+    /// Full path of the traffic group.
+    pub group: String,
+    /// Full device paths and the failover daemon's reported states.
+    pub members: BTreeMap<String, String>,
+}
+
+impl TrafficStatus {
+    /// The active member when it is unique and all other members report standby.
+    #[must_use]
+    pub fn active(&self) -> Option<&str> {
+        let mut active = None;
+        for (name, state) in &self.members {
+            match state.as_str() {
+                "active" if active.is_none() => active = Some(name.as_str()),
+                "standby" => {}
+                _ => return None,
+            }
+        }
+        active
+    }
+}
+
+pub(crate) fn traffic_status(group: &str, text: &str) -> Result<TrafficStatus, Problem> {
+    let report = tmsh::show::field_fmt(text);
+    if !report.complete || report.sections.is_empty() {
+        return Err(incomplete());
+    }
+    let mut members = BTreeMap::new();
+    for section in report.sections {
+        let field = |key| {
+            let mut matching = section.fields.iter().filter(|field| field.path == key);
+            let value = matching.next()?.value.as_str();
+            matching.next().is_none().then_some(value)
+        };
+        let (Some(name), Some(state), Some(reported_group)) = (
+            field("device-name"),
+            field("failover-state"),
+            field("traffic-group"),
+        ) else {
+            return Err(incomplete());
+        };
+        let name = full_path(name);
+        let header = tmsh::words(&section.header);
+        let [module, kind, object] = header.as_slice() else {
+            return Err(incomplete());
+        };
+        let (header_group, header_device) = object.split_once(':').ok_or_else(incomplete)?;
+        if module != "cm"
+            || kind != "traffic-group"
+            || full_path(reported_group) != group
+            || full_path(header_group) != group
+            || full_path(header_device) != name
+            || !full_name(&name)
+            || members.insert(name, state.to_owned()).is_some()
+        {
+            return Err(incomplete());
+        }
+    }
+    Ok(TrafficStatus {
+        group: group.into(),
+        members,
+    })
+}
+
+/// Configured device-group kind recognised by the baseline.
+#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum GroupKind {
+    /// A group that synchronises configuration only.
+    SyncOnly,
+    /// A group that synchronises configuration and can move traffic groups.
+    SyncFailover,
+}
+
+/// A reviewed group and its expected management authorities.
+#[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
+pub struct GroupAudit {
+    /// The full device-group path.
+    pub group: String,
+    /// Management authority to full CM device name.
+    pub peers: BTreeMap<String, String>,
+    /// The exact commit to find on all peers.
+    pub expected: Revision,
+}
+
+/// Evidence collected across the expected group members.
+#[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
+pub struct Convergence {
+    /// The expected commit.
+    pub expected: Revision,
+    /// Reports keyed by independent management authority.
+    pub peers: BTreeMap<String, GroupStatus>,
+    /// Whether every endpoint reported the expected identity, membership and commit.
+    pub converged: bool,
+}
+
+impl GroupAudit {
+    /// Reads each expected member once through its own management authority.
+    /// A matching observation is evidence at read time. It does not fence
+    /// subsequent changes or prove persistence or the serving member.
+    ///
+    /// # Errors
+    /// An invalid audit request or a problem reading any of the authorities.
+    pub fn inspect<E: From<Problem>>(
+        &self,
+        mut read: impl FnMut(&str, &str) -> Result<GroupStatus, E>,
+    ) -> Result<Convergence, E> {
+        let names = self.validate()?;
+        let mut converged = true;
+        let mut peers = BTreeMap::new();
+        for (authority, local) in &self.peers {
+            let status = read(authority, &self.group)?;
+            converged &= status.matches(&self.group, local, &names)
+                && status
+                    .members
+                    .values()
+                    .all(|revision| revision.as_ref() == Some(&self.expected));
+            peers.insert(authority.clone(), status);
+        }
+        Ok(Convergence {
+            expected: self.expected.clone(),
+            peers,
+            converged,
+        })
+    }
+
+    fn validate(&self) -> Result<BTreeSet<&str>, Problem> {
+        validate_group(&self.group)?;
+        let names: BTreeSet<_> = self.peers.values().map(String::as_str).collect();
+        if names.len() < 2
+            || names.len() != self.peers.len()
+            || self.peers.keys().any(String::is_empty)
+            || names.iter().any(|name| !full_name(name))
+            || !self.expected.known()
+            || !names.contains(self.expected.originator.as_str())
+        {
+            return Err(Problem::new(
+                Class::Invalid,
+                "bigip.key.invalid",
+                "a group audit needs distinct peer identities and a known member revision",
+            ));
+        }
+
+        Ok(names)
+    }
+}
+
+impl GroupStatus {
+    fn matches(&self, group: &str, local: &str, names: &BTreeSet<&str>) -> bool {
+        self.group == group
+            && self.local == local
+            && self
+                .members
+                .keys()
+                .map(String::as_str)
+                .eq(names.iter().copied())
+    }
+}
+
+/// A manual push of one reviewed writer revision to its whole group.
+#[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
+pub struct GroupSync {
+    /// The management authority that owns the new revision.
+    pub writer: String,
+    /// The revision previously verified on all peers before staging.
+    pub previous: Revision,
+    /// The group, all peer authorities and the desired writer revision.
+    pub target: GroupAudit,
+}
+
+/// A reason a peer's preview cannot permit submission.
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum SyncBlocker {
+    /// The management endpoint or configured group membership is unexpected.
+    Membership,
+    /// Manual sync with the reviewed load policy cannot be established.
+    GroupPolicy,
+    /// A revision is unknown, unreviewed, stale, or already advancing.
+    Revision,
+}
+
+/// The peer evidence and effects of a reviewed manual push.
+#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
+pub struct SyncPreview {
+    /// The reviewed intent, including its whole-group scope.
+    pub intent: GroupSync,
+    /// The fresh peer observations.
+    pub evidence: Convergence,
+    /// Peer authorities that cannot establish an expected precondition.
+    pub blocked: BTreeMap<String, SyncBlocker>,
+    /// A ready request requires sync of all synchronisable configuration in
+    /// the device group. The receiving peers can save their configuration.
+    pub receiving_peers_can_save: bool,
+}
+
+impl SyncPreview {
+    /// Whether the observed preconditions permit preparing the push.
+    #[must_use]
+    pub fn ready(&self) -> bool {
+        !self.evidence.converged && self.blocked.is_empty()
+    }
+}
+
+impl GroupSync {
+    /// Inspects the required precondition on each expected member. Every
+    /// endpoint must see the writer at the desired revision and every
+    /// other peer at the reviewed prior revision. In particular, a peer
+    /// with its own local changes rejects the push.
+    ///
+    /// The readback is point-in-time evidence. A caller that sends a push
+    /// must keep the group under exclusion and revalidate before submission.
+    ///
+    /// # Errors
+    /// Invalid topology or revision, or the problem of reading a peer.
+    pub fn preview<E: From<Problem>>(
+        &self,
+        read: impl FnMut(&str, &str) -> Result<GroupStatus, E>,
+    ) -> Result<SyncPreview, E> {
+        let names = self.target.validate()?;
+        let expected = &self.target.expected;
+        if self.target.peers.get(&self.writer) != Some(&expected.originator)
+            || !self.previous.known()
+            || !names.contains(self.previous.originator.as_str())
+            || self.previous == *expected
+            || (self.previous.originator == expected.originator
+                && self.previous.device_data_id == expected.device_data_id
+                && self.previous.id >= expected.id)
+        {
+            return Err(Problem::new(
+                Class::Invalid,
+                "bigip.key.invalid",
+                "a sync needs a reviewed predecessor and a new revision from its designated writer",
+            )
+            .into());
+        }
+
+        let evidence = self.target.inspect(read)?;
+        let kind = evidence.peers[&self.writer].kind;
+        let blocked = if evidence.converged {
+            BTreeMap::new()
+        } else {
+            evidence
+                .peers
+                .iter()
+                .filter_map(|(authority, status)| {
+                    let reason = if !status.matches(
+                        &self.target.group,
+                        &self.target.peers[authority],
+                        &names,
+                    ) {
+                        SyncBlocker::Membership
+                    } else if status.auto_sync != Some(false)
+                        || status.full_load_on_sync != Some(false)
+                        || kind.is_none()
+                        || status.kind != kind
+                    {
+                        SyncBlocker::GroupPolicy
+                    } else if !status.members.iter().all(|(name, reported)| {
+                        let required = if name == &expected.originator {
+                            expected
+                        } else {
+                            &self.previous
+                        };
+                        reported.as_ref() == Some(required)
+                    }) {
+                        SyncBlocker::Revision
+                    } else {
+                        return None;
+                    };
+                    Some((authority.clone(), reason))
+                })
+                .collect()
+        };
+        Ok(SyncPreview {
+            intent: self.clone(),
+            receiving_peers_can_save: !evidence.converged,
+            evidence,
+            blocked,
+        })
+    }
+}
+
+fn full_name(name: &str) -> bool {
+    ObjectPath::parse_qualified(name).is_ok()
+}
+
+pub(crate) fn validate_group(group: &str) -> Result<(), Problem> {
+    if !full_name(group) {
+        return Err(Problem::new(
+            Class::Invalid,
+            "bigip.key.invalid",
+            "expected the full path of a ConfigSync group",
+        ));
+    }
+    Ok(())
+}
+
+pub(crate) fn incomplete() -> Problem {
+    Problem::new(
+        Class::Stale,
+        "bigip.preview.incomplete-baseline",
+        "the ConfigSync diagnostic did not report complete member evidence",
+    )
+}
+
+#[derive(Deserialize)]
+struct Report {
+    devices: String,
+    groups: String,
+    rows: Vec<Row>,
+}
+
+#[derive(Deserialize)]
+struct Row {
+    group: String,
+    device: String,
+    revision: Option<Revision>,
+}
+
+fn full_path(name: &str) -> String {
+    if name.starts_with('/') {
+        name.into()
+    } else {
+        format!("/{name}")
+    }
+}
+
+struct Configured {
+    members: BTreeSet<String>,
+    auto_sync: Option<bool>,
+    full_load_on_sync: Option<bool>,
+    kind: Option<GroupKind>,
+}
+
+fn configured_group(text: &str, group: &str) -> Result<Configured, Problem> {
+    let (stanzas, complete) = tmsh::stanzas(text);
+    if !complete {
+        return Err(incomplete());
+    }
+    let mut matched = None;
+    for stanza in stanzas {
+        let header = tmsh::words(&stanza.header);
+        let [module, kind, name] = header.as_slice() else {
+            return Err(incomplete());
+        };
+        if module != "cm" || kind != "device-group" {
+            return Err(incomplete());
+        }
+        if full_path(name) == group && matched.replace(stanza.body).is_some() {
+            return Err(incomplete());
+        }
+    }
+    let mut settings = BTreeMap::new();
+    for setting in tmsh::settings(&matched.ok_or_else(incomplete)?) {
+        if settings.insert(setting.key, setting.value).is_some() {
+            return Err(incomplete());
+        }
+    }
+    let body = settings
+        .get("devices")
+        .and_then(|devices| devices.trim().strip_prefix('{'))
+        .and_then(|value| value.strip_suffix('}'))
+        .ok_or_else(incomplete)?;
+    let (stanzas, complete) = tmsh::stanzas(body);
+    if !complete {
+        return Err(incomplete());
+    }
+    let mut members = BTreeSet::new();
+    for stanza in stanzas {
+        let words = tmsh::words(&stanza.header);
+        let [name] = words.as_slice() else {
+            return Err(incomplete());
+        };
+        let name = full_path(name);
+        if !full_name(&name) || !members.insert(name) {
+            return Err(incomplete());
+        }
+    }
+    Ok(Configured {
+        members,
+        auto_sync: match settings.get("auto-sync").map(String::as_str) {
+            Some("enabled") => Some(true),
+            Some("disabled") => Some(false),
+            _ => None,
+        },
+        full_load_on_sync: match settings.get("full-load-on-sync").map(String::as_str) {
+            Some("true") => Some(true),
+            Some("false") => Some(false),
+            _ => None,
+        },
+        kind: match settings.get("type").map(String::as_str) {
+            Some("sync-only") => Some(GroupKind::SyncOnly),
+            Some("sync-failover") => Some(GroupKind::SyncFailover),
+            _ => None,
+        },
+    })
+}
+
+pub(crate) fn decode(group: &str, bytes: &[u8]) -> Result<GroupStatus, Problem> {
+    let report: Report = serde_json::from_slice(bytes).map_err(|_| incomplete())?;
+    let (stanzas, complete) = tmsh::stanzas(&report.devices);
+    if !complete {
+        return Err(incomplete());
+    }
+    let mut local = None;
+    for stanza in stanzas {
+        let header = tmsh::words(&stanza.header);
+        let [module, kind, name] = header.as_slice() else {
+            return Err(incomplete());
+        };
+        if module != "cm" || kind != "device" {
+            return Err(incomplete());
+        }
+        let name = full_path(name);
+        let settings = tmsh::settings(&stanza.body);
+        let [setting] = settings.as_slice() else {
+            return Err(incomplete());
+        };
+        if !full_name(&name) || setting.key != "self-device" {
+            return Err(incomplete());
+        }
+        match setting.value.as_str() {
+            "true" if local.is_none() => local = Some(name),
+            "false" => {}
+            _ => return Err(incomplete()),
+        }
+    }
+
+    let local = local.ok_or_else(incomplete)?;
+    let mut members = BTreeMap::new();
+    for row in report.rows.into_iter().filter(|row| row.group == group) {
+        if !full_name(&row.device) {
+            return Err(incomplete());
+        }
+        let revision = row.revision.filter(Revision::known);
+        match members.entry(row.device) {
+            Entry::Vacant(slot) => {
+                slot.insert(revision);
+            }
+            // The diagnostic can return copies of one member from both peers.
+            Entry::Occupied(slot) if slot.get() == &revision => {}
+            Entry::Occupied(_) => return Err(incomplete()),
+        }
+    }
+    let configured = configured_group(&report.groups, group)?;
+    if !members.contains_key(&local) || !members.keys().eq(configured.members.iter()) {
+        return Err(incomplete());
+    }
+    Ok(GroupStatus {
+        group: group.into(),
+        local,
+        auto_sync: configured.auto_sync,
+        full_load_on_sync: configured.full_load_on_sync,
+        kind: configured.kind,
+        members,
+    })
+}

@@ -25,7 +25,8 @@ pub mod steps {
     pub const ALL: &[Step] = &[COMMAND];
 }
 use bigip_transport::{
-    HttpExchange, ShellCarrier, ShellReply, ShellRequest, TmshCarrier, TmshReply, TmshRequest,
+    HttpExchange, ShellCarrier, ShellReply, ShellRequest, TmshCarrier, TmshReadCarrier, TmshReply,
+    TmshRequest,
 };
 
 const TRAILER: &str = "__bigip_shell_status=";
@@ -120,8 +121,8 @@ impl<E: HttpExchange> ShellCarrier for ShellOverRest<E> {
                 "the script is too large for the REST utility; use SSH",
             ));
         }
-        // The carrier does not know if the command reads or writes, so it
-        // never sends it again after a possible delivery.
+        // The shell carrier does not classify the command, so it never
+        // sends it again after possible delivery.
         let result = self
             .driver
             .bash(call, &arguments(&script), steps::COMMAND.class)?;
@@ -133,11 +134,14 @@ impl<E: HttpExchange> ShellCarrier for ShellOverRest<E> {
         })
     }
 }
-
 /// tmsh in the shell: the exec form as `tmsh -q -c`, and the input form as
 /// the input of `tmsh -q`. The shell joins the error output, so a warning line
 /// is in the output.
 impl<E: HttpExchange> TmshCarrier for ShellOverRest<E> {
+    fn protects_replies(&self) -> bool {
+        self.driver.exchange().protects_secrets()
+    }
+
     fn run(&self, call: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
         let shell = match (&request.command, &request.input) {
             (Some(command), _) => ShellRequest::new(format!("tmsh -q -c {}", shell_quote(command))),
@@ -155,6 +159,17 @@ impl<E: HttpExchange> TmshCarrier for ShellOverRest<E> {
             ..shell
         };
         let reply = ShellCarrier::run(self, call, &shell)?;
+        Ok(TmshReply {
+            stdout: String::from_utf8_lossy(&reply.stdout).into_owned(),
+            stderr: String::new(),
+            exit: reply.exit,
+        })
+    }
+}
+
+impl<E: HttpExchange> TmshReadCarrier for ShellOverRest<E> {
+    fn read_tmsh(&self, call: &Call, shell_command: &str, _: &str) -> Result<TmshReply, Problem> {
+        let reply = ShellCarrier::run(self, call, &ShellRequest::new(shell_command))?;
         Ok(TmshReply {
             stdout: String::from_utf8_lossy(&reply.stdout).into_owned(),
             stderr: String::new(),

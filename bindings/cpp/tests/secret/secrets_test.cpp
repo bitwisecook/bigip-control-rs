@@ -118,29 +118,6 @@ static void check_resolvers() {
     assert(refused);
 }
 
-// bindings/tests/test_write_secret.py has a device that gets the secret.
-static void check_writer(const bigip::SecretAgent &agent) {
-    const bigip::Writer writer(bigip::SshOptions{"127.0.0.1", "writer", "fixture", "absent", 1},
-                               agent.for_application("checkout"));
-    const auto write = [&](std::string_view field, const bigip::SecretToken &token) {
-        writer.write_secret("ltm monitor http", "/Common/probe", field, token);
-    };
-    assert(reason([&] { write("password", probe); }) == bigip::SecretReason::not_written);
-    assert(reason([&] { write("password", {secret + "!"}); }) == bigip::SecretReason::invalid_token);
-    bool refused = false, closed = false;
-    try {
-        write("description", probe);
-    } catch (const std::invalid_argument &) {
-        refused = true;
-    }
-    try {
-        bigip::Writer(bigip::RestOptions{"127.0.0.1", "writer", "fixture", 1});
-    } catch (const std::runtime_error &error) {
-        closed = std::string(error.what()).find("fixture") == std::string::npos;
-    }
-    assert(refused && closed);
-}
-
 static void check_value() {
     static_assert(!std::is_copy_constructible_v<bigip::SecretValue>);
     static_assert(!std::is_copy_assignable_v<bigip::SecretValue>);
@@ -199,7 +176,6 @@ int main() {
     const auto shop = agent.for_application("checkout");
     assert(bigip::resolve_secret(shop, probe).reveal() == secret);
     assert(reason([&] { bigip::resolve_secret(agent.for_application("bank"), probe); }) == SecretReason::not_allowed);
-    check_writer(agent);
 
     const bigip::SecretAgent absent(map, {{"vault", [](const bigip::SecretLookup &) { return std::nullopt; }}});
     assert(reason([&] { absent.check("checkout", probe); }) == SecretReason::not_found);

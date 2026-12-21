@@ -3,6 +3,8 @@
 
 //! One device and its ownership claims.
 
+use bigip_control::application::native::{Document, Placement, compile};
+use bigip_control::baseline::ProvisionLevel;
 use bigip_control::blocking::{self, Place as CorePlace};
 use bigip_control::{Kind, ObjectRef, Read};
 use pyo3::exceptions::PyValueError;
@@ -11,8 +13,70 @@ use pyo3::prelude::*;
 use crate::call::wait;
 use crate::error::core;
 use crate::key::PyKey;
+use crate::statistics::PyStatistics;
 use crate::transaction::{PyTransaction, audit_policy, shared};
 use crate::view::PyView;
+
+/// Selected fields of the running licence report.
+#[derive(Debug)]
+#[pyclass(frozen, module = "bigip_control._native", name = "LicenseStatus")]
+pub(crate) struct PyLicenseStatus(pub(crate) bigip_control::baseline::LicenseStatus);
+
+#[pymethods]
+impl PyLicenseStatus {
+    #[getter]
+    fn licensed_version(&self) -> Option<&str> {
+        self.0.licensed_version.as_deref()
+    }
+
+    #[getter]
+    fn platform_id(&self) -> Option<&str> {
+        self.0.platform_id.as_deref()
+    }
+
+    #[getter]
+    fn license_end_date(&self) -> Option<&str> {
+        self.0.license_end_date.as_deref()
+    }
+
+    #[getter]
+    fn service_check_date(&self) -> Option<&str> {
+        self.0.service_check_date.as_deref()
+    }
+}
+
+/// The device's local readiness evidence.
+#[derive(Debug)]
+#[pyclass(frozen, module = "bigip_control._native", name = "BaselineReadiness")]
+pub(crate) struct PyBaselineReadiness(pub(crate) bigip_control::baseline::Readiness);
+
+#[pymethods]
+impl PyBaselineReadiness {
+    #[getter]
+    fn mcp_phase(&self) -> Option<&str> {
+        self.0.mcp_phase.as_deref()
+    }
+
+    #[getter]
+    fn config(&self) -> Option<bool> {
+        self.0.config
+    }
+
+    #[getter]
+    fn license(&self) -> Option<bool> {
+        self.0.license
+    }
+
+    #[getter]
+    fn provision(&self) -> Option<bool> {
+        self.0.provision
+    }
+
+    #[getter]
+    fn configuration_ready(&self) -> bool {
+        self.0.configuration_ready()
+    }
+}
 
 /// One device. Every verb for one device is on it.
 #[pyclass(frozen, module = "bigip_control._native", name = "Device")]
@@ -59,6 +123,27 @@ impl PyDevice {
         .map(PyView)
     }
 
+    /// Reads a statistics facet for a kind in the supplied configuration view.
+    #[pyo3(signature = (view, kind, *, timeout = None))]
+    fn statistics(
+        &self,
+        py: Python<'_>,
+        view: &PyView,
+        kind: String,
+        timeout: Option<f64>,
+    ) -> PyResult<PyStatistics> {
+        let (device, view) = (self.0.clone(), view.0.clone());
+        let caller = device.place() == CorePlace::Caller;
+        wait(
+            py,
+            timeout,
+            caller,
+            || None,
+            move |call| device.statistics(call, &view, &kind),
+        )
+        .map(PyStatistics)
+    }
+
     /// A transaction: a draft bound to this device and its journal. No I/O.
     /// With `owner`, it changes objects for that owner; a claim of another
     /// owner is a blocker. Without one, it changes only unclaimed objects.
@@ -77,6 +162,355 @@ impl PyDevice {
         }
         tx.set_audit(audit_policy(audit)?);
         Ok(PyTransaction(shared(tx)))
+    }
+
+    /// Probes the configured management account using a bootstrap credential token.
+    #[pyo3(signature = (current, *, timeout = None))]
+    fn first_contact(
+        &self,
+        py: Python<'_>,
+        current: &Bound<'_, PyAny>,
+        timeout: Option<f64>,
+    ) -> PyResult<(&'static str, u16)> {
+        let token = crate::secret::token_of(current)?;
+        let device = self.0.clone();
+        let caller = device.place() == CorePlace::Caller;
+        wait(
+            py,
+            timeout,
+            caller,
+            || None,
+            move |call| device.first_contact(call, &token),
+        )
+        .map(bigip_control::baseline::first_contact::CredentialState::parts)
+    }
+
+    /// Reads the local MCP phase and readiness flags.
+    #[pyo3(signature = (*, timeout = None))]
+    fn baseline_readiness(
+        &self,
+        py: Python<'_>,
+        timeout: Option<f64>,
+    ) -> PyResult<PyBaselineReadiness> {
+        let device = self.0.clone();
+        let caller = device.place() == CorePlace::Caller;
+        wait(
+            py,
+            timeout,
+            caller,
+            || None,
+            move |call| device.baseline_readiness(call),
+        )
+        .map(PyBaselineReadiness)
+    }
+
+    /// Reads the running licence report through a protected carrier.
+    #[pyo3(signature = (*, timeout = None))]
+    fn license_status(&self, py: Python<'_>, timeout: Option<f64>) -> PyResult<PyLicenseStatus> {
+        let device = self.0.clone();
+        let caller = device.place() == CorePlace::Caller;
+        wait(
+            py,
+            timeout,
+            caller,
+            || None,
+            move |call| device.license_status(call),
+        )
+        .map(PyLicenseStatus)
+    }
+
+    /// Reads this endpoint's view of a `ConfigSync` group.
+    #[pyo3(signature = (group, *, timeout = None))]
+    fn config_sync_group<'py>(
+        &self,
+        py: Python<'py>,
+        group: String,
+        timeout: Option<f64>,
+    ) -> PyResult<Bound<'py, PyAny>> {
+        let device = self.0.clone();
+        let caller = device.place() == CorePlace::Caller;
+        let report = wait(
+            py,
+            timeout,
+            caller,
+            || None,
+            move |call| device.config_sync_group(call, &group),
+        )?;
+        crate::value::py_json(py, &serde_json::json!(report))
+    }
+
+    /// Reads the management DNS or NTP lists through tmsh.
+    #[pyo3(signature = (service, *, timeout = None))]
+    fn network_settings<'py>(
+        &self,
+        py: Python<'py>,
+        service: &str,
+        timeout: Option<f64>,
+    ) -> PyResult<Bound<'py, PyAny>> {
+        let service = network_service(service)?;
+        let device = self.0.clone();
+        let caller = device.place() == CorePlace::Caller;
+        let report = wait(
+            py,
+            timeout,
+            caller,
+            || None,
+            move |call| device.network_settings(call, service),
+        )?;
+        crate::value::py_json(py, &serde_json::json!(report))
+    }
+
+    /// Drafts replacements of the supplied management DNS or NTP lists. No I/O.
+    #[pyo3(signature = (settings, request_id = None))]
+    fn network_baseline(
+        &self,
+        py: Python<'_>,
+        settings: &Bound<'_, PyAny>,
+        request_id: Option<&str>,
+    ) -> PyResult<PyTransaction> {
+        network_baseline(py, &self.0, settings, request_id).map(|tx| PyTransaction(shared(tx)))
+    }
+
+    /// Reads the staged image and boot volume inventory through tmsh.
+    #[pyo3(signature = (*, timeout = None))]
+    fn software_inventory<'py>(
+        &self,
+        py: Python<'py>,
+        timeout: Option<f64>,
+    ) -> PyResult<Bound<'py, PyAny>> {
+        let device = self.0.clone();
+        let caller = device.place() == CorePlace::Caller;
+        let report = wait(
+            py,
+            timeout,
+            caller,
+            || None,
+            move |call| device.software_inventory(call),
+        )?;
+        crate::value::py_json(py, &serde_json::json!(report))
+    }
+
+    /// Drafts installation of a staged ISO on an inactive volume. No I/O.
+    #[pyo3(signature = (image, sha256, volume, request_id = None))]
+    fn software_install(
+        &self,
+        py: Python<'_>,
+        image: &str,
+        sha256: &str,
+        volume: &str,
+        request_id: Option<&str>,
+    ) -> PyResult<PyTransaction> {
+        core(
+            py,
+            self.0.software_install(image, sha256, volume, request_id),
+        )
+        .map(|tx| PyTransaction(shared(tx)))
+    }
+
+    /// Plans a device baseline provisioning change. No I/O.
+    #[pyo3(signature = (module, level, request_id = None))]
+    fn provisioning(
+        &self,
+        py: Python<'_>,
+        module: &str,
+        level: &str,
+        request_id: Option<&str>,
+    ) -> PyResult<PyTransaction> {
+        provisioning(py, &self.0, module, level, request_id).map(|tx| PyTransaction(shared(tx)))
+    }
+
+    /// Drafts an expired management password replacement. No I/O.
+    #[pyo3(signature = (current, replacement, request_id = None))]
+    fn first_contact_password(
+        &self,
+        py: Python<'_>,
+        current: &Bound<'_, PyAny>,
+        replacement: &Bound<'_, PyAny>,
+        request_id: Option<&str>,
+    ) -> PyResult<PyTransaction> {
+        first_contact_password(py, &self.0, current, replacement, request_id)
+            .map(|tx| PyTransaction(shared(tx)))
+    }
+
+    /// Plans a Declarative Onboarding deployment from reviewed JSON and a
+    /// versioned document token. No I/O.
+    #[pyo3(signature = (reviewed, document, request_id = None))]
+    fn onboarding(
+        &self,
+        py: Python<'_>,
+        reviewed: &str,
+        document: &Bound<'_, PyAny>,
+        request_id: Option<&str>,
+    ) -> PyResult<PyTransaction> {
+        onboarding(py, &self.0, reviewed, document, request_id).map(|tx| PyTransaction(shared(tx)))
+    }
+
+    /// Plans a device-scoped install or uninstall of one exact extension RPM.
+    #[pyo3(signature = (action, package, request_id = None, *, sha256 = None))]
+    fn extension_package(
+        &self,
+        py: Python<'_>,
+        action: &str,
+        package: &str,
+        request_id: Option<&str>,
+        sha256: Option<&str>,
+    ) -> PyResult<PyTransaction> {
+        crate::device::extension_package(py, &self.0, action, package, request_id, sha256)
+            .map(|tx| PyTransaction(shared(tx)))
+    }
+
+    /// Plans replacement of one exact installed extension RPM. No I/O.
+    #[pyo3(signature = (previous, replacement, request_id = None, *, sha256 = None))]
+    fn extension_upgrade(
+        &self,
+        py: Python<'_>,
+        previous: &str,
+        replacement: &str,
+        request_id: Option<&str>,
+        sha256: Option<&str>,
+    ) -> PyResult<PyTransaction> {
+        crate::device::extension_upgrade(py, &self.0, previous, replacement, request_id, sha256)
+            .map(|tx| PyTransaction(shared(tx)))
+    }
+
+    /// Drafts an unbound iApps LX block from a reviewed template and protected inputs.
+    #[pyo3(signature = (name, *, template, inputs, owner, request_id = None))]
+    fn iapps_lx_creation(
+        &self,
+        py: Python<'_>,
+        name: &str,
+        template: (&str, u64),
+        inputs: &Bound<'_, PyAny>,
+        owner: &str,
+        request_id: Option<&str>,
+    ) -> PyResult<PyTransaction> {
+        crate::device::iapps_lx_creation(py, &self.0, name, template, inputs, owner, request_id)
+            .map(|tx| PyTransaction(shared(tx)))
+    }
+
+    /// Drafts replacement of an existing iApps LX block's protected inputs.
+    #[pyo3(signature = (block_id, *, inputs, owner, request_id = None))]
+    fn iapps_lx_input_update(
+        &self,
+        py: Python<'_>,
+        block_id: &str,
+        inputs: &Bound<'_, PyAny>,
+        owner: &str,
+        request_id: Option<&str>,
+    ) -> PyResult<PyTransaction> {
+        crate::device::iapps_lx_input_update(py, &self.0, block_id, inputs, owner, request_id)
+            .map(|tx| PyTransaction(shared(tx)))
+    }
+
+    /// Plans activation, deactivation or deletion of one iApps LX workload block.
+    #[pyo3(signature = (block_id, *, action, owner, request_id = None))]
+    fn iapps_lx_lifecycle(
+        &self,
+        py: Python<'_>,
+        block_id: &str,
+        action: &str,
+        owner: &str,
+        request_id: Option<&str>,
+    ) -> PyResult<PyTransaction> {
+        crate::device::iapps_lx_lifecycle(py, &self.0, block_id, action, owner, request_id)
+            .map(|tx| PyTransaction(shared(tx)))
+    }
+
+    /// Plans creation of a classic iApp. The template tuple contains its path and generation.
+    #[pyo3(signature = (name, *, template, parameters, owner, request_id = None))]
+    fn iapp_creation(
+        &self,
+        py: Python<'_>,
+        name: &str,
+        template: (&str, u64),
+        parameters: &Bound<'_, PyAny>,
+        owner: &str,
+        request_id: Option<&str>,
+    ) -> PyResult<PyTransaction> {
+        crate::device::iapp_deployment(
+            py,
+            &self.0,
+            name,
+            (template, parameters),
+            owner,
+            request_id,
+            false,
+        )
+        .map(|tx| PyTransaction(shared(tx)))
+    }
+
+    /// Plans reconfiguration of an existing classic iApp using its reviewed template.
+    #[pyo3(signature = (name, *, template, parameters, owner, request_id = None))]
+    fn iapp_reconfiguration(
+        &self,
+        py: Python<'_>,
+        name: &str,
+        template: (&str, u64),
+        parameters: &Bound<'_, PyAny>,
+        owner: &str,
+        request_id: Option<&str>,
+    ) -> PyResult<PyTransaction> {
+        crate::device::iapp_deployment(
+            py,
+            &self.0,
+            name,
+            (template, parameters),
+            owner,
+            request_id,
+            true,
+        )
+        .map(|tx| PyTransaction(shared(tx)))
+    }
+
+    /// Drafts irreversible retirement of one classic iApp service.
+    #[pyo3(signature = (name, *, owner, request_id = None))]
+    fn iapp_retirement(
+        &self,
+        py: Python<'_>,
+        name: &str,
+        owner: &str,
+        request_id: Option<&str>,
+    ) -> PyResult<PyTransaction> {
+        iapp_retirement(py, &self.0, name, owner, request_id).map(|tx| PyTransaction(shared(tx)))
+    }
+
+    /// Drafts checked retirement of one Declarative API application. No I/O.
+    #[pyo3(signature = (path, *, owner, request_id = None))]
+    fn declared_retirement(
+        &self,
+        py: Python<'_>,
+        path: &str,
+        owner: &str,
+        request_id: Option<&str>,
+    ) -> PyResult<PyTransaction> {
+        crate::device::declared_retirement(py, &self.0, path, owner, request_id)
+            .map(|tx| PyTransaction(shared(tx)))
+    }
+
+    /// Plans a Declarative API workload from JSON. No I/O.
+    #[pyo3(signature = (document, *, owner, request_id = None))]
+    fn declared_workload(
+        &self,
+        py: Python<'_>,
+        document: &str,
+        owner: &str,
+        request_id: Option<&str>,
+    ) -> PyResult<PyTransaction> {
+        crate::device::declared_workload(py, &self.0, document, owner, request_id)
+            .map(|tx| PyTransaction(shared(tx)))
+    }
+
+    /// Plans a native workload in YAML or JSON with explicit role placement.
+    /// The document supplies the workload owner. No I/O.
+    #[pyo3(signature = (document, *, placement = None, request_id = None))]
+    fn workload(
+        &self,
+        py: Python<'_>,
+        document: &str,
+        placement: Option<Placement>,
+        request_id: Option<&str>,
+    ) -> PyResult<PyTransaction> {
+        workload(py, &self.0, document, placement, request_id).map(|tx| PyTransaction(shared(tx)))
     }
 
     /// Records ownership claims of existing objects, with no change to their
@@ -227,6 +661,275 @@ impl PyClaim {
             self.0.owner
         )
     }
+}
+
+pub(crate) fn first_contact_password(
+    py: Python<'_>,
+    device: &blocking::Device,
+    current: &Bound<'_, PyAny>,
+    replacement: &Bound<'_, PyAny>,
+    request_id: Option<&str>,
+) -> PyResult<blocking::Transaction> {
+    let current = crate::secret::token_of(current)?;
+    let replacement = crate::secret::token_of(replacement)?;
+    core(
+        py,
+        device.first_contact_password(current, replacement, request_id),
+    )
+}
+
+pub(crate) fn network_service(
+    service: &str,
+) -> PyResult<bigip_control::baseline::network::Service> {
+    bigip_control::baseline::network::Service::parse(service)
+        .ok_or_else(|| PyValueError::new_err("the network service must be dns or ntp"))
+}
+
+pub(crate) fn network_baseline(
+    py: Python<'_>,
+    device: &blocking::Device,
+    settings: &Bound<'_, PyAny>,
+    request_id: Option<&str>,
+) -> PyResult<blocking::Transaction> {
+    let text: String = py
+        .import("json")?
+        .call_method1("dumps", (settings,))?
+        .extract()?;
+    let settings = serde_json::from_str(&text)
+        .map_err(|_| PyValueError::new_err("expected management DNS or NTP settings"))?;
+    core(py, device.network_baseline(&settings, request_id))
+}
+
+pub(crate) fn provisioning(
+    py: Python<'_>,
+    device: &blocking::Device,
+    module: &str,
+    level: &str,
+    request_id: Option<&str>,
+) -> PyResult<blocking::Transaction> {
+    let level = ProvisionLevel::parse(level).ok_or_else(|| {
+        PyValueError::new_err("the provisioning level must be none, minimum, nominal or dedicated")
+    })?;
+    core(py, device.provisioning(module, level, request_id))
+}
+
+pub(crate) fn onboarding(
+    py: Python<'_>,
+    device: &blocking::Device,
+    reviewed: &str,
+    document: &Bound<'_, PyAny>,
+    request_id: Option<&str>,
+) -> PyResult<blocking::Transaction> {
+    let reviewed = serde_json::from_str(reviewed)
+        .map_err(|_| PyValueError::new_err("expected a JSON Declarative Onboarding declaration"))?;
+    let token = crate::secret::token_of(document)?;
+    core(
+        py,
+        device.onboarding_deployment(&reviewed, token, request_id),
+    )
+}
+
+pub(crate) fn extension_package(
+    py: Python<'_>,
+    device: &blocking::Device,
+    action: &str,
+    package: &str,
+    request_id: Option<&str>,
+    sha256: Option<&str>,
+) -> PyResult<blocking::Transaction> {
+    let action = core(
+        py,
+        bigip_control::baseline::extensions::Action::for_package(action, package)
+            .map_err(Into::into),
+    )?;
+    extension_draft(py, device, &action, request_id, sha256)
+}
+
+pub(crate) fn extension_upgrade(
+    py: Python<'_>,
+    device: &blocking::Device,
+    previous: &str,
+    replacement: &str,
+    request_id: Option<&str>,
+    sha256: Option<&str>,
+) -> PyResult<blocking::Transaction> {
+    let action = core(
+        py,
+        bigip_control::baseline::extensions::Action::upgrade(previous, replacement)
+            .map_err(Into::into),
+    )?;
+    extension_draft(py, device, &action, request_id, sha256)
+}
+
+fn extension_draft(
+    py: Python<'_>,
+    device: &blocking::Device,
+    action: &bigip_control::baseline::extensions::Action,
+    request_id: Option<&str>,
+    sha256: Option<&str>,
+) -> PyResult<blocking::Transaction> {
+    let Some(sha256) = sha256 else {
+        return Ok(device.extension_package(action, request_id));
+    };
+    let digest = core(
+        py,
+        bigip_control::files::Digest::from_hex(sha256).map_err(Into::into),
+    )?;
+    core(
+        py,
+        device.extension_package_with_digest(action, &digest, request_id),
+    )
+}
+
+pub(crate) fn iapps_lx_creation(
+    py: Python<'_>,
+    device: &blocking::Device,
+    name: &str,
+    template: (&str, u64),
+    inputs: &Bound<'_, PyAny>,
+    owner: &str,
+    request_id: Option<&str>,
+) -> PyResult<blocking::Transaction> {
+    use bigip_control::application::iapps_lx::{BlockId, ReviewedTemplate};
+    let id = core(py, BlockId::parse(template.0).map_err(Into::into))?;
+    let template = ReviewedTemplate {
+        id,
+        generation: template.1,
+    };
+    let token = crate::secret::token_of(inputs)?;
+    core(
+        py,
+        device.iapps_lx_creation(name, &template, token, owner, request_id),
+    )
+}
+
+pub(crate) fn iapps_lx_input_update(
+    py: Python<'_>,
+    device: &blocking::Device,
+    block_id: &str,
+    inputs: &Bound<'_, PyAny>,
+    owner: &str,
+    request_id: Option<&str>,
+) -> PyResult<blocking::Transaction> {
+    use bigip_control::application::iapps_lx::BlockId;
+    let id = core(py, BlockId::parse(block_id).map_err(Into::into))?;
+    let token = crate::secret::token_of(inputs)?;
+    core(
+        py,
+        device.iapps_lx_input_update(&id, token, owner, request_id),
+    )
+}
+
+pub(crate) fn iapps_lx_lifecycle(
+    py: Python<'_>,
+    device: &blocking::Device,
+    block_id: &str,
+    action: &str,
+    owner: &str,
+    request_id: Option<&str>,
+) -> PyResult<blocking::Transaction> {
+    use bigip_control::application::iapps_lx::{BlockId, Lifecycle};
+    let id = core(py, BlockId::parse(block_id).map_err(Into::into))?;
+    let action = Lifecycle::parse(action).ok_or_else(|| {
+        PyValueError::new_err("the iApps LX action must be activate, deactivate or delete")
+    })?;
+    core(
+        py,
+        device.iapps_lx_lifecycle(&id, action, owner, request_id),
+    )
+}
+
+pub(crate) fn iapp_deployment(
+    py: Python<'_>,
+    device: &blocking::Device,
+    name: &str,
+    (template, parameters): ((&str, u64), &Bound<'_, PyAny>),
+    owner: &str,
+    request_id: Option<&str>,
+    reconfigure: bool,
+) -> PyResult<blocking::Transaction> {
+    use bigip_control::application::iapps::{Name, ReviewedTemplate};
+    let name = core(py, Name::parse(name).map_err(Into::into))?;
+    let template = ReviewedTemplate {
+        path: template.0.into(),
+        generation: template.1,
+    };
+    let token = crate::secret::token_of(parameters)?;
+    let draft = if reconfigure {
+        device.iapp_reconfiguration(&name, &template, token, owner, request_id)
+    } else {
+        device.iapp_creation(&name, &template, token, owner, request_id)
+    };
+    core(py, draft)
+}
+
+pub(crate) fn iapp_retirement(
+    py: Python<'_>,
+    device: &blocking::Device,
+    name: &str,
+    owner: &str,
+    request_id: Option<&str>,
+) -> PyResult<blocking::Transaction> {
+    let name = core(
+        py,
+        bigip_control::application::iapps::Name::parse(name).map_err(Into::into),
+    )?;
+    core(py, device.iapp_retirement(&name, owner, request_id))
+}
+
+pub(crate) fn declared_retirement(
+    py: Python<'_>,
+    device: &blocking::Device,
+    path: &str,
+    owner: &str,
+    request_id: Option<&str>,
+) -> PyResult<blocking::Transaction> {
+    use bigip_control::application::declared::ApplicationPath;
+    let path = core(
+        py,
+        path.parse::<ApplicationPath>().map_err(|why| {
+            bigip_control::Problem::new(
+                bigip_control::Class::Invalid,
+                "bigip.preview.path",
+                why.to_string(),
+            )
+            .into()
+        }),
+    )?;
+    core(py, device.declared_retirement(&path, owner, request_id))
+}
+
+pub(crate) fn declared_workload(
+    py: Python<'_>,
+    device: &blocking::Device,
+    document: &str,
+    owner: &str,
+    request_id: Option<&str>,
+) -> PyResult<blocking::Transaction> {
+    let declaration = core(
+        py,
+        bigip_control::application::declared::Declaration::parse(document).map_err(Into::into),
+    )?;
+    core(
+        py,
+        device.declared_workload(&declaration, owner, request_id),
+    )
+}
+
+pub(crate) fn workload(
+    py: Python<'_>,
+    device: &blocking::Device,
+    document: &str,
+    placement: Option<Placement>,
+    request_id: Option<&str>,
+) -> PyResult<blocking::Transaction> {
+    let document = core(py, Document::parse(document).map_err(Into::into))?;
+    let placement = placement.unwrap_or_default();
+    let workload = core(
+        py,
+        compile(&document, device.authority(), &placement).map_err(Into::into),
+    )?;
+    core(py, device.workload(&workload, request_id))
 }
 
 /// What a load reads: every object of `kind`, the one named `name`, or the

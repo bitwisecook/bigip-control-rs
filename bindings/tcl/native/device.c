@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-/* The subcommands of a device: keys, loads, transactions and ownership claims. */
+/* The subcommands of a device: keys, loads, statistics, transactions and ownership claims. */
 
 #include "internal.h"
 
@@ -124,6 +124,31 @@ cmd_load(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
 }
 
 int
+cmd_statistics(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    Handle *device = get_handle(interp, state, objv[0], DEVICE);
+    uint32_t limit;
+    if (device == NULL || busy(interp, state) || limit_in(interp, objv[3], &limit) != TCL_OK) {
+        return TCL_ERROR;
+    }
+    Retained *retained;
+    if (retained_in(interp, objv[1], &retained) != TCL_OK || retained == NULL) {
+        return invalid(interp, "statistics takes a view of a load");
+    }
+    Arena arena = {0};
+    const Statistics statistics = {retained->view, arena_text(&arena, state, objv[2])};
+    Wait wait = {.op = OP_STATISTICS, .subject = device->pointer, .argument = &statistics};
+    int status = wait_for(interp, state, &wait, limit);
+    if (status == TCL_OK) {
+        Tcl_SetObjResult(interp, new_text(state, wait.out));
+        bigip_text_free(wait.out);
+    }
+    retained_release(retained);
+    arena_free(&arena);
+    return status;
+}
+
+int
 cmd_transaction(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
 {
     Handle *device = get_handle(interp, state, objv[0], DEVICE);
@@ -135,6 +160,28 @@ cmd_transaction(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
     bigip_error *error = NULL;
     const char *id = Tcl_GetCharLength(objv[1]) > 0 ? arena_text(&arena, state, objv[1]) : NULL;
     bigip_result result = bigip_device_transaction(device->pointer, id, &tx, &error);
+    arena_free(&arena);
+    if (result != BIGIP_SUCCEEDED) {
+        return fail(interp, state, error);
+    }
+    Tcl_SetObjResult(interp, add_handle(state, TRANSACTION, tx, device));
+    return TCL_OK;
+}
+
+int
+cmd_declared_workload(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    Handle *device = get_handle(interp, state, objv[0], DEVICE);
+    if (device == NULL) {
+        return TCL_ERROR;
+    }
+    Arena arena = {0};
+    const char *document = arena_text(&arena, state, objv[1]);
+    const char *owner = arena_text(&arena, state, objv[2]);
+    const char *id = Tcl_GetCharLength(objv[3]) > 0 ? arena_text(&arena, state, objv[3]) : NULL;
+    bigip_transaction *tx = NULL;
+    bigip_error *error = NULL;
+    bigip_result result = bigip_device_declared_workload(device->pointer, document, owner, id, &tx, &error);
     arena_free(&arena);
     if (result != BIGIP_SUCCEEDED) {
         return fail(interp, state, error);

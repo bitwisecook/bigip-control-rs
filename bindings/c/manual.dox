@@ -196,9 +196,11 @@
  * bigip_declared_plan_new() compares two declarations and opens no connection.
  * bigip_session_check_declared() shows what prevents the plan on a device. Free each result with its own function.
  *
- * No driver has a qualified write yet. Thus bigip_apply_declared() has the result
- * BIGIP_READ_BLOCKED, and sends
- * nothing.
+ * Draft changes with bigip_device_declared_workload() and a durable journal.
+ * Load the baseline and review the preview before committing.
+ * Draft retirement with bigip_device_declared_retirement(), giving the full
+ * application path and the explicit owner. Review the preview and call
+ * bigip_transaction_accept_irreversible() before committing the deletion.
  *
  * bigip_declared_compare() compares a declaration with a saved response.
  * bigip_declared_rehearse() runs a plan on a device in memory. The last output of a
@@ -215,15 +217,15 @@
 /**
  * @page c_write_secret_example Write a secret to a device in C
  *
- * Extract the C/C++ SDK and save the program below as write_secret.c. Set BIGIP_HOST,
- * BIGIP_USERNAME and BIGIP_PASSWORD. Set SECRETS_DIRECTORY to a directory with one file for each secret.
+ * Use the SDK examples under c/examples. Set BIGIP_HOST, BIGIP_USERNAME, BIGIP_PASSWORD,
+ * BIGIP_CA_FILE and BIGIP_JOURNAL. Set SECRETS_DIRECTORY to a directory with one file for each secret.
  *
- * bigip_secret_resolver_new() makes a resolver from a function. bigip_secret_resolver_chain() asks it
- * only if the environment does not have the secret. bigip_write_secret() gets the value from the
- * resolver of the writer, sends it, and makes sure that the device encrypted it.
+ * bigip_secret_resolver_chain() tries the directory when the environment has no value.
+ * bigip_providers_set_secrets() registers the resolver for the checked transaction.
+ * The transaction stages a token and verifies encrypted readback after commit.
  *
  * @code{.sh}
- * cc -std=c11 -Iinclude write_secret.c lib/libbigip-control.a -lpthread -ldl -lm -o write_secret
+ * cc -std=c11 -Iinclude c/examples/secret/write_secret.c lib/libbigip-control.a -lcurl -lpthread -ldl -lm -o write_secret
  * ./write_secret "ltm monitor http" /Common/probe password checkout-probe
  * @endcode
  *
@@ -252,15 +254,14 @@
 /**
  * @page c_driver_example Write an iControl REST driver in C
  *
- * Extract the C/C++ SDK and save the program below as driver.c. Set BIGIP_HOST, BIGIP_USERNAME and
- * BIGIP_PASSWORD, and set SHOP_CHECKOUT_PROBE to the secret.
+ * Use the SDK examples under c/examples. Set BIGIP_HOST, BIGIP_USERNAME, BIGIP_PASSWORD,
+ * BIGIP_CA_FILE and BIGIP_JOURNAL, and set SHOP_CHECKOUT_PROBE to the secret.
  *
  * The program sends each request with libcurl. bigip_exchange_new() makes a driver from its
- * function, which gets a request and gives the answer of the device. bigip_session_open_driver() reads
- * a pool with it, and bigip_writer_open_driver() writes a password to a monitor.
+ * callback. The adaptor uses that exchange to read the pool and commit a checked secret transaction.
  *
  * @code{.sh}
- * cc -std=c11 -Iinclude driver.c lib/libbigip-control.a -lcurl -lpthread -ldl -lm -o driver
+ * cc -std=c11 -Iinclude c/examples/transport/driver.c lib/libbigip-control.a -lcurl -lpthread -ldl -lm -o driver
  * ./driver /Common/backend /Common/probe checkout-probe
  * @endcode
  *

@@ -134,6 +134,127 @@ driver wins.
 - `View.Differences()` lists each such field as a `SourceDifference`: `Key`,
   `Field`, `Kept` (or nil), `Source` and `Others`.
 
+## Plan onboarding and workloads
+
+`device.FirstContactPassword(current, replacement, requestID)` drafts an expired management
+password replacement from two versioned tokens. Use a durable journal and
+accept the irreversible step before submitting. Readback tests the replacement
+credential through the same verified connection. Recovery probes the credential
+again without resending the change.
+
+`device.FirstContact(ctx, current)` probes the REST driver's configured account
+with a bootstrap password token. The result gives `active`, `expired`, or
+`unconfirmed`, and the HTTP status. It uses a verified connection. A custom
+exchange must send the prepared Authorization header as supplied.
+
+`device.BaselineReadiness(ctx)` reads the MCP phase and the configuration,
+licensing and provisioning flags through a configured REST or tmsh driver.
+Unknown fields are nil. `ConfigurationReady` requires a running MCP phase
+and an affirmative configuration readiness flag.
+
+`device.LicenseStatus(ctx)` reads the licensed version, platform, end date and
+service-check date through a protected live REST or tmsh carrier. A nil field
+means the device supplied no evidence. The two dates use the device's format.
+
+`device.ConfigSyncGroup(ctx, "/Common/edge")` reads one management
+endpoint's view of the group's membership and revisions through a
+protected tmsh carrier. A nil revision means the device has yet to report
+a known commit for that member.
+
+Use `adaptor.Estate()` to preview a reviewed group push with
+`PreviewConfigSync(ctx, intent)`. After reviewing the group footprint and
+accepting the receiving save, call `ApplyConfigSync` with that intent and a
+stable request ID. Reuse that request after an uncertain result to recover
+by readback. `ConfigSyncStatus` reads the persisted record. The operation
+requires a durable journal and a qualified shared software build.
+
+`estate.WorkloadStage(options)` compiles a native document into an ordered
+stage. Under the `hold` policy, `options.ConfigSync` can attach manual sync
+groups to their writers. List the writer in the stage's authority order and
+give the complete writer and receiver inventory in `Before`. Configure a
+protected tmsh driver for every peer. `AcceptReceivingSave` authorizes the
+receiver to persist changes and `TrafficGroup` identifies the floating group
+for the active-member readiness check.
+
+`stage.Preview(ctx)` returns the prior peer evidence with the participant plans
+and the workload approval for `CommitApproved`. `stage.PreviewConfigSync(ctx)`
+reads just the prior group evidence. A
+reopened stage with the same options can `Recover` by readback after an
+uncertain push. `Status` and `Recover` report the captured revision, peer
+evidence and serving member under the ConfigSync participant's label.
+
+`device.NetworkSettings(ctx, service)` reads the management DNS or NTP lists
+through tmsh. `device.NetworkBaseline(settingsJSON, requestID)` drafts list
+replacements. The JSON names the service and the ordered lists to manage.
+Omitted lists stay unmanaged and an empty list clears the field.
+
+`device.SoftwareInventory(ctx)` reads staged ISO images and boot volume status
+through tmsh. `device.SoftwareInstall(image, sha256, volume, requestID)` drafts
+installation on an inactive volume. Applying it requires a qualified route
+and a durable journal. Booting the target volume is a separate operation.
+
+`device.Provisioning(module, level, requestID)` drafts one device provisioning
+change. `device.Onboarding(reviewedJSON, documentToken, requestID)` drafts
+Declarative Onboarding from the reviewed scope. The versioned token supplies
+the document at submission.
+
+`device.ExtensionPackage(action, packageName, requestID)` drafts a device
+extension install or uninstall of one exact RPM identity without `.rpm`.
+
+`device.ExtensionUpgrade(previous, replacement, requestID)` drafts an
+explicit replacement from the reviewed installed identity to a staged RPM of
+the same name and architecture.
+
+Use `device.ExtensionWithDigest(packageName, previous, sha256, requestID)`
+to submit an install or upgrade. Give an empty `previous` for install. The
+device reads the staged RPM digest before the package task is sent.
+
+`device.Workload(document, placement, requestID)` compiles a native YAML or
+JSON workload. Placement maps roles to authorities. The document supplies the
+owner and declares which resources the workload only reads.
+
+`device.DeclaredWorkload(document, owner, requestID)` drafts a Declarative
+API workload from JSON. The baseline determines whether the draft creates or
+replaces the application. Use a stable request ID and a durable journal for
+recovery. Load the baseline and review the preview before committing. Inspect
+`outcome.Committed()` and `outcome.Run()` after the call. Protected inputs
+require a separate resolver path.
+
+`device.DeclaredRetirement(path, owner, requestID)` drafts retirement of one
+Declarative API application. Give the full path, such as `/Common/shop`,
+and the explicit owner. Load the baseline, review the preview, and call
+`tx.AcceptIrreversible()` before committing the deletion.
+
+`device.IAppCreation(name, template, generation, parameters, owner, requestID)`
+drafts creation of a classic iApp. The parameter reference is versioned. The
+driver resolves its JSON only at submission, after checking the reviewed
+template generation.
+
+`device.IAppReconfiguration(name, template, generation, parameters, owner, requestID)`
+reruns the reviewed template of an existing service with versioned inputs.
+Readback identifies the acknowledged service generation and gives partial audit evidence.
+
+`device.IAppRetirement(name, owner, requestID)` drafts irreversible
+retirement of the named service. The preview includes the service's folder.
+
+`device.IAppsLXCreation(name, templateID, generation, inputs, owner, requestID)`
+drafts a new unbound block. The versioned reference supplies a JSON mapping
+of input IDs to values. The run outcome audit identifies the block UUID from
+the acknowledgement after the readback confirms the new instance.
+
+`device.IAppsLXInputUpdate(blockID, inputs, owner, requestID)` drafts a
+replacement of the input mapping. The resolver supplies the complete mapping
+from input IDs to values at qualified submission.
+
+`device.IAppsLXLifecycle(blockID, action, owner, requestID)` drafts activation,
+deactivation or deletion of an existing iApps LX workload block. Plan
+deletion after deactivation has been acknowledged and the block is unbound.
+
+Each method returns a draft without I/O. Load and preview it before qualifying
+or submitting through the transaction methods below.
+`adaptor.RunForRequest(ctx, requestID)` finds the admitted run by its request ID after a restart.
+
+
 ## Change a device
 
 ```go
@@ -158,6 +279,7 @@ reverted, err := outcome.Revert(ctx)
 | `Prepare` | Yes | Locks, runs each step before the switch, and returns a `Prepared` |
 | `SetHoldLimit` | No | Sets how long a prepared transaction waits for the program |
 | `SetOwner` | No | Changes objects for an owner. A claim of another owner is a blocker. |
+| `SetAudit` | No | Audits on recovery by default, or after every commit with `always`. |
 | `Run` | No | The run, from admission |
 | `AcceptIrreversible`, `ForbidIrreversible` | No | Accepts or refuses the steps that have no inverse |
 | `AcceptOrdered` | No | Accepts a plan that runs as ordered groups |
@@ -338,12 +460,23 @@ case bigip.Retryable(err):
 - An unsupported error also matches `errors.ErrUnsupported`, and a cancelled error
   also matches `context.Canceled`.
 
+## Read device statistics
+
+`Device.Statistics(ctx, view, kind)` returns samples joined to the loaded view
+and diagnostics for unmatched rows and refused values. The object reference
+retains its parent when it has one. Values use the same integer and text
+types as observations. `TimeUnixNS` and `Epoch` are nil when unknown.
+A `TmctlDriver` can participate in the driver order alongside REST or tmsh.
+
 ## Older names
 
 | Older name | The one way |
 |---|---|
 | `model.Draft.Plan` | `model.Draft.Preview` offline, or `Transaction.Preview` |
 
-The older name stays for one minor version, with a `Deprecated` comment.
+`model.Draft.ResultView` gives the projected view, including edits that fail
+validation. `model.Draft.Preview` gives ordered steps or the reason they are
+blocked. Both work offline with an archive-backed view.
+
 `adaptor.New` stays without a deprecation: it is the bridge form of the older
 adaptor calls.

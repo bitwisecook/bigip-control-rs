@@ -5,18 +5,28 @@
 
 use std::sync::Arc;
 
+use bigip_call::secret::{SecretLookup, SecretToken};
 use bigip_call::{Call, Class, Problem};
-use bigip_driver_archive::{ConfigSet, Format, PassphraseProvider};
-use bigip_object::Input;
+use bigip_driver_archive::{ConfigSet, Format, PassphraseProvider, UcsError};
+use bigip_object::{Input, ObjectId, View};
+use bigip_secrets::{SecretResolver, SecretValue};
 use bigip_transport::ByteSource;
 
-use crate::{Batch, DeviceIdentity, Reach, ReadPlan, Source};
+use crate::{
+    Batch, Bound, DeviceIdentity, Reach, Read, ReadPlan, Source,
+    projection::{self, Fields, Options, Projected, Revision},
+};
 
 /// The archive codec over one byte source.
 pub struct ArchiveCodec {
     bytes: Arc<dyn ByteSource>,
     format: Option<Format>,
-    passphrase: Option<String>,
+    passphrase: Option<Passphrase>,
+}
+
+enum Passphrase {
+    Value(SecretValue),
+    Token(Arc<dyn SecretResolver>, SecretToken),
 }
 
 impl std::fmt::Debug for ArchiveCodec {
@@ -49,8 +59,57 @@ impl ArchiveCodec {
     /// The passphrase of an encrypted UCS.
     #[must_use]
     pub fn passphrase(mut self, passphrase: &str) -> Self {
-        self.passphrase = Some(passphrase.to_owned());
+        self.passphrase = Some(Passphrase::Value(passphrase.to_owned().into()));
         self
+    }
+
+    /// Resolve a protected passphrase only when opening an encrypted archive.
+    #[must_use]
+    pub fn passphrase_token(
+        mut self,
+        resolver: Arc<dyn SecretResolver>,
+        token: SecretToken,
+    ) -> Self {
+        self.passphrase = Some(Passphrase::Token(resolver, token));
+        self
+    }
+
+    fn open(&self, call: &Call) -> Result<ConfigSet, Problem> {
+        let give = || {
+            let from_value = |secret: &SecretValue| {
+                secret
+                    .reveal_text()
+                    .map(str::to_owned)
+                    .map_err(|_| UcsError("archive passphrase is not UTF-8".into()))
+            };
+            let check = || {
+                call.check()
+                    .map_err(|_| UcsError("archive read cancelled".into()))
+            };
+            match &self.passphrase {
+                Some(Passphrase::Value(secret)) => from_value(secret),
+                Some(Passphrase::Token(resolver, token)) => {
+                    check()?;
+                    let secret = resolver
+                        .resolve(&SecretLookup::from(token))
+                        .map_err(|_| UcsError("archive passphrase resolver failed".into()))?
+                        .ok_or_else(|| UcsError("archive passphrase is unavailable".into()))?;
+                    check()?;
+                    from_value(&secret)
+                }
+                None => Err(UcsError("archive passphrase is unavailable".into())),
+            }
+        };
+        let open = bigip_driver_archive::Open {
+            format: self.format,
+            passphrase: self
+                .passphrase
+                .is_some()
+                .then_some(&give as &PassphraseProvider<'_>),
+        };
+        let result = bigip_driver_archive::open(call, self.bytes.as_ref(), open);
+        call.check()?;
+        Ok(result?.set)
     }
 }
 
@@ -64,17 +123,7 @@ impl Source for ArchiveCodec {
     }
 
     fn read(&self, call: &Call, plan: &ReadPlan) -> Result<Batch, Problem> {
-        let passphrase = self.passphrase.clone();
-        let give = move || Ok(passphrase.clone().unwrap_or_default());
-        let open = bigip_driver_archive::Open {
-            format: self.format,
-            passphrase: self
-                .passphrase
-                .is_some()
-                .then_some(&give as &PassphraseProvider<'_>),
-        };
-        let opened = bigip_driver_archive::open(call, self.bytes.as_ref(), open)?;
-        Ok(read_set(&opened.set, plan))
+        Ok(read_set(&self.open(call)?, plan))
     }
 }
 
@@ -93,6 +142,69 @@ impl Source for OpenedArchive {
 
     fn read(&self, _call: &Call, plan: &ReadPlan) -> Result<Batch, Problem> {
         Ok(read_set(&self.0, plan))
+    }
+}
+
+/// Managed projections from one opened archive, with the original archive digest.
+#[derive(Debug)]
+pub struct ManagedArchive {
+    view: View,
+    options: Options,
+}
+
+impl ManagedArchive {
+    /// Opens one archive and builds its view.
+    /// # Errors
+    /// The archive or its configuration could not be read.
+    pub fn open(call: &Call, codec: &ArchiveCodec) -> Result<Self, Problem> {
+        Self::from_set(call, codec.open(call)?)
+    }
+
+    /// Builds a view of an archive that the caller already opened.
+    /// # Errors
+    /// The archive configuration could not be loaded.
+    pub fn from_set(call: &Call, set: ConfigSet) -> Result<Self, Problem> {
+        let options = Options {
+            revision: Revision::Fixed(format!("archive:{}", set.sha256)),
+            implicit_empty_rules: set.format != Format::Qkview,
+        };
+        let source = Bound::Codec(Arc::new(OpenedArchive(set)));
+        let view = crate::load(call, "archive", &source, &Read::kind("ltm virtual"))?;
+        Ok(Self { view, options })
+    }
+
+    /// The canonical view of this archive.
+    #[must_use]
+    pub fn view(&self) -> &View {
+        &self.view
+    }
+
+    /// Returns only the requested managed fields.
+    /// # Errors
+    /// The projection names the same property more than once.
+    pub fn observe(
+        &self,
+        id: &ObjectId,
+        requested: &serde_json::Value,
+    ) -> Result<Projected, Problem> {
+        let Some(fields) = Fields::new(id.kind(), requested).map_err(|error| {
+            Problem::new(
+                Class::Invalid,
+                "bigip.transport.request",
+                format!("invalid projection: {error}"),
+            )
+        })?
+        else {
+            return Ok(Projected::Unknown);
+        };
+        Ok(fields.project(self.native(id, fields.native())))
+    }
+
+    /// Projects the native field names from the view.
+    #[doc(hidden)]
+    #[must_use]
+    pub fn native(&self, id: &ObjectId, fields: &serde_json::Value) -> Projected {
+        projection::observe_in(&self.view, id, fields, &self.options)
     }
 }
 

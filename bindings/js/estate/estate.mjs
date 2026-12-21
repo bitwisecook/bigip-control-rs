@@ -91,8 +91,8 @@ export class Estate {
       const result = this.client._request("estate_preview_drivers", this._input());
       return {
         steps: result.steps.map(estateStep),
-        diagnostics: result.diagnostics.map(({ id, message, class: classification, delivery }) => ({
-          id: new EstateObjectId(id), message, classification, delivery,
+        diagnostics: result.diagnostics.map(({ id, code, message, class: classification, delivery }) => ({
+          id: new EstateObjectId(id), code, message, classification, delivery,
         })),
       };
     }

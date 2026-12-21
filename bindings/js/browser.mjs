@@ -1,9 +1,15 @@
 // SPDX-License-Identifier: MIT
 
 import { ManagementClient } from "./client.mjs";
+import { statisticsFacet } from "./adaptor/statistics.mjs";
 
 export { Declaration } from "./driver/declared.mjs";
 export { SecretError, SecretMap, SecretToken } from "./secret/secret.mjs";
+
+/** Reads a statistics facet from saved tmstat segments and a retained WebAssembly view. */
+export function readSavedStatistics(view, kind, segments) {
+  return statisticsFacet(view.statistics(kind, segments));
+}
 
 const driverCapabilities = Object.freeze({
   archive: "read-only",
@@ -17,11 +23,13 @@ export class BrowserBindingError extends Error {
    * @param {string} code Protocol error code.
    * @param {string} message Reason for the rejection.
    * @param {import("./driver/index.mjs").DeclarationFailure|null} [detail] Fields of the error of a declaration.
+   * @param {object|null} [record] The error record from WebAssembly.
    */
-  constructor(code, message, detail = null) {
+  constructor(code, message, detail = null, record = null) {
     super(message);
     this.code = code;
     this.detail = detail;
+    this.record = record;
   }
 }
 
@@ -38,7 +46,7 @@ export function createBrowserClient(invoke) {
       throw new Error("Invalid BIG-IP response envelope");
     }
     if (Object.hasOwn(response, "error")) {
-      throw new BrowserBindingError(response.error.legacy_code ?? response.error.code, response.error.message, response.error.detail);
+      throw new BrowserBindingError(response.error.code, response.error.message, response.error.detail, response.error);
     }
     return response.result;
   });

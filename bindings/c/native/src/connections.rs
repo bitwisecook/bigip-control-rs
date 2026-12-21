@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: MIT
 
 use bigip_control::{
-    managed::{Connection, ConnectionQuery, ConnectionSample, Endpoint, LegCounters},
     profile::Counter,
+    stats::rest::{Connection, ConnectionSample, Endpoint, LegCounters},
 };
+
+use bigip_control_protocol::driver::rest::sample_connections;
 
 use crate::{
     endpoint::ip_octets,
@@ -126,7 +128,7 @@ pub extern "C" fn bigip_session_sample_connections(
         status,
         error,
         "connection sample read failed",
-        |reader| Ok(reader.connection_sample(ConnectionQuery { listener_port })?),
+        |reader| Ok(sample_connections(reader, listener_port)?),
     )
 }
 

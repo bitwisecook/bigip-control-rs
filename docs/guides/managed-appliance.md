@@ -1,6 +1,6 @@
 # Managed appliance and drivers
 
-[Stack manual](README.md) · [tmsh reference](https://clouddocs.f5.com/cli/tmsh-reference/latest/) · [Managed API](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/managed/index.html) · [Appliance API](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/appliance/index.html)
+[Stack manual](README.md) · [tmsh reference](https://clouddocs.f5.com/cli/tmsh-reference/latest/) · [Projections](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/projection/index.html) · [Device API](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/blocking/struct.Device.html)
 
 Read one configuration authority through its designated writer. The managed
 layer translates native names and result shapes into a common observation,
@@ -11,15 +11,14 @@ planned state with the observed state.
 
 | Driver | Usage | Coverage |
 | --- | --- | --- |
-| iControl REST | `Appliance::connect(Api::new(transport))` | iRule source and ordered attachments with the device identity, log and profiling reads, and connection statistics. Qualified estate projections for rule source and virtual server attachments. |
-| tmsh | `ReadSession::open(SshConnection { … })` | Reads a qualified rule, virtual server, pool or TCP monitor over SSH, or with `RestConnection { tmsh: true, … }`. The decoder accepts only output with exactly one stanza that matches the requested kind and path. In Rust, it also [reads and changes any component](#use-any-tmsh-component). |
-| Archive | `ArchiveDriver::open(path, format, passphrase)` | Reads captured projections, inventory and provenance. Archive observations are historical. |
+| iControl REST | `driver::rest::RestDriver` over an HTTPS connection | Reads device identity and configuration. The REST statistics facet samples iRule timing and listener connections against the pinned member and build. |
+| tmsh | `driver::tmsh::TmshDriver` over SSH or shell over REST | Reads a qualified rule, virtual server, pool or monitor. A named object read checks that the result matches the requested kind and path. Rust also provides [queries for any component](#use-any-tmsh-component). |
+| Archive | `driver::archive::ArchiveDriver` over a byte source | Reads captured configuration and its provenance. Archive observations are historical. |
 | Fixture | A scripted transport or typed read driver | Replays exact responses. It runs the error, recovery and change planning paths offline. |
 
-`ReadDriver::observe` takes the writer, the object identity and the requested
-projection. `ReadError` keeps the REST classification and delivery where they
-exist. If a caller must have the read failure of each object, use
-`Plan::preview_readers`.
+Open the driver with `Adaptor::open` and select its authority with
+`adaptor.device`. Call `device.load` with the object keys or kinds to retain
+the observations, coverage and read diagnostics in a view.
 
 Missing fields, unsupported kinds and unqualified absence can give an unknown
 observation. If the plan must have a complete live observation, an unknown
@@ -27,10 +26,10 @@ observation blocks it.
 
 ## Names and structured reads
 
-Rust callers give `ReadSession::observe` a key and the managed names of the
-fields. The observation keeps confirmed values, verified absence and unknown
-properties. The same interface takes an SSH, REST or archive session. Each
-driver sets which properties it can find.
+Rust callers give `Device::load` a `Read` that selects objects by key or kind.
+The view keeps confirmed values, verified absence and unknown properties.
+The same interface works with SSH, REST and archive drivers. Each driver
+reports which fields it could read.
 [Rust SSH walkthrough](../../crates/control/docs/index.md#read-managed-objects-over-ssh)
 
 The managed names `source` and `rule_paths` map to `apiAnonymous` and `rules`
@@ -47,14 +46,14 @@ threshold and the specific monitor paths. Do not reduce an expression to a
 Boolean.
 [Monitor policy example](../../bindings/protocol/docs/monitor-policy.md)
 
-`ConnectionDriver` returns a `ConnectionTable` for a listener port. Each row
+`stats::rest::RestSamples::connections` returns a `ConnectionTable` for a listener port. Each row
 separates the client, the listener, the possible device address and the
 origin. It keeps the receive and send counters on the correct leg. Endpoints
 or counters that are absent stay optional.
 
 These fields describe the connection state. An analysis of latency must have
 observations with their own times.
-[Connection model](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/managed/struct.Connection.html)
+[Connection model](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/stats/rest/struct.Connection.html)
 
 ## Read an object or stats
 
@@ -77,17 +76,20 @@ requests. The device credentials must have permission to use the REST utility.
 All native bindings have this interface, and the examples here are in Rust. The
 [tmsh page](../../bindings/protocol/docs/tmsh.md) gives the names in each language. A `Query` runs `list`, `show` or `help`
 for any component, and has no list of permitted names. A component that the
-software, licence or platform of the device does not have gives
-`ReadError::TmshRefused` with the message of tmsh.
+software, licence or platform of the device does not have returns the native
+tmsh message in the error.
 
 ```rust,ignore
-use bigip_control::managed::tmsh::Query;
+use bigip_control::{Call, driver::tmsh::query::Query};
 
-let pools = session.tmsh(&Query::list("ltm pool".parse()?))?;
+let call = Call::new();
+let pools = Query::list("ltm pool".parse()?).run(&call, &carrier)?;
 for pool in pools.entries.unwrap_or_default() {
     println!("{:?}", pool.name);
 }
-let state = session.tmsh(&Query::show("ltm pool".parse()?).named("/Common/checkout"))?;
+let state = Query::show("ltm pool".parse()?)
+    .named("/Common/checkout")
+    .run(&call, &carrier)?;
 ```
 
 - Without `named`, the query reads the objects in all folders.
@@ -106,9 +108,10 @@ A `Writer` changes the device. **Only the role of the account limits it.** A rea
 session has no `Writer`, so a program must make one explicitly.
 
 ```rust,ignore
-use bigip_control::managed::tmsh::{Command, Mode, Verb, Writer};
+use bigip_control::driver::tmsh::change::{Command, Mode, Verb, Writer};
+use bigip_control_protocol::driver::tmsh::SshWriter;
 
-let writer = Writer::new(ssh_connection);
+let writer = Writer::new(SshWriter::new(ssh_connection));
 let change = Command::new(Verb::Modify, "ltm pool".parse()?)
     .named("/Common/checkout")
     .argument("description")
@@ -121,15 +124,13 @@ writer.transaction(&[change], Mode::Validate)?;
 | `run` | Sends one command. |
 | `transaction` | Sends commands that the device applies together or not at all. |
 | `merge` | Merges configuration text, for example an iRule. |
-| `edit` | Gives the text of one object to your function, and merges the text that it returns. This is the `edit` command of tmsh. |
-| `read` | Runs a `Query` through the same connection. |
 
 - `Mode::Validate` checks a transaction or a merge, and changes nothing.
 - No function saves the configuration, unless you send `save sys config`.
 - The writer sends each change one time. `ChangeError::delivery` tells if the device
   got it. After `MaybeDelivered`, read the object before you send the change again.
-- A `Writer` over HTTPS must have an `Api` whose `Client` has `Access::ReadWrite`.
-  See [methods and delivery](transport.md).
+- An HTTPS writer uses the protocol’s `RestWriter`. It verifies the pinned member
+  and software build before it sends a change.
 - The process list of the device shows the arguments of a command. Thus a command
   with the value of a known secret field goes to tmsh as input over SSH, and the
   driver refuses it over REST. A merge with a secret must go over SSH, with an
@@ -137,7 +138,7 @@ writer.transaction(&[change], Mode::Validate)?;
 - `Command::named` refuses a pattern. To change more than one object, use
   `matching`, and read the objects with the same pattern first.
   tmsh reports success also if it finds no object.
-- `edit` and `merge` add and change settings. To remove a member of a list, run a
+- `merge` adds and changes settings. To remove a member of a list, run a
   `modify` with `delete` or `replace-all-with`.
 - The driver refuses `from-editor` and `prompt-for-password`, because tmsh then waits
   for a person.
@@ -147,8 +148,11 @@ writer.transaction(&[change], Mode::Validate)?;
 ## Commands, artefacts and qualification
 
 The appliance layer owns job intent, deadlines, readback and artefact
-receipts. UCS collection has a range-download path and a cleanup status. Each
-native collection and deletion operation has its own gate.
+receipts. Use `Device::files` with `Artefact::Ucs` to make and fetch a verified
+archive. UCS creation requires permission to save the running configuration.
+`Fetched::write_private` writes the verified download to a new local file
+with owner-only permissions on Unix. Device file removal is a separate
+qualified operation.
 
 The read of an SCF, UCS or QKView file that exists is a separate read-only
 operation. Live PCAP collection and the managed start and stop of the profiler

@@ -66,16 +66,18 @@ pub mod steps {
 pub mod access;
 pub mod appliance;
 pub mod audit;
+pub mod baseline;
 pub mod codec;
 pub mod content;
 pub mod copy;
 pub mod cycle;
-pub mod declared;
 pub mod files;
 pub mod lock;
 pub mod ordered;
 pub mod port;
 pub mod preview;
+#[doc(hidden)]
+pub mod projection;
 pub mod stats;
 pub mod tls;
 
@@ -85,7 +87,7 @@ pub(crate) const EXISTS_ID: &str = "01020066";
 pub(crate) const MISSING_ID: &str = "01020036";
 
 pub use appliance::{Appliance, Capability, Writes};
-pub use preview::{Preview, UnitPreview, stored_digest};
+pub use preview::{CreationClaims, Preview, UnitPreview, stored_digest};
 
 /// The kind of a pool, in catalogue form.
 pub const POOL: &str = "ltm/pool";
@@ -182,6 +184,70 @@ pub trait Source: Send + Sync {
     /// The problem of the driver.
     fn identity(&self, call: &Call) -> Result<DeviceIdentity, Problem>;
 
+    /// Reads the device baseline readiness, if the source supports it.
+    ///
+    /// # Errors
+    /// The problem of the driver.
+    fn baseline_readiness(&self, _call: &Call) -> Result<Option<baseline::Readiness>, Problem> {
+        Ok(None)
+    }
+
+    /// Reads the running licence report, if the source supports it.
+    ///
+    /// # Errors
+    /// The problem of the driver, without any native licence material.
+    fn license_status(&self, _call: &Call) -> Result<Option<baseline::LicenseStatus>, Problem> {
+        Ok(None)
+    }
+
+    /// Reads the selected `ConfigSync` group from the running device.
+    ///
+    /// # Errors
+    /// The problem of the driver, or incomplete member evidence.
+    fn config_sync_group(
+        &self,
+        _call: &Call,
+        _group: &str,
+    ) -> Result<Option<baseline::ha::GroupStatus>, Problem> {
+        Ok(None)
+    }
+
+    /// Reads the traffic group's failover state through a protected session.
+    ///
+    /// # Errors
+    /// The problem of the driver, or an incomplete reply.
+    fn traffic_group(
+        &self,
+        _call: &Call,
+        _group: &str,
+    ) -> Result<Option<baseline::ha::TrafficStatus>, Problem> {
+        Ok(None)
+    }
+
+    /// The selected codec for a protected manual `ConfigSync` push.
+    fn config_sync_writer(&self) -> Option<&dyn baseline::ha::GroupWriter> {
+        None
+    }
+
+    /// The Declarative Onboarding codec, if the source can reach the service.
+    fn onboarding(&self) -> Option<&dyn baseline::onboarding::OnboardingSource> {
+        None
+    }
+
+    /// Reads a statistics facet for the view, or returns `None` before any
+    /// exchange if the driver has no catalogue route for the kind.
+    ///
+    /// # Errors
+    /// The problem of the statistics driver or row decoder.
+    fn read_statistics(
+        &self,
+        _call: &Call,
+        _view: &View,
+        _kind: &Kind,
+    ) -> Result<Option<stats::Joined>, Problem> {
+        Ok(None)
+    }
+
     /// Reads the plan.
     ///
     /// # Errors
@@ -242,12 +308,63 @@ pub fn classify(problem: &mut Problem) {
     }
 }
 
-/// The schema of the adaptor, from the catalogue: the reviewed fields of the
-/// reviewed kinds, and the captured fields of every other catalogued kind.
+/// The schema of the adaptor, with the catalogue and the internal DO
+/// and iApps evidence used to qualify engine transactions.
 #[must_use]
 pub fn schema() -> &'static Schema {
     static SCHEMA: OnceLock<Schema> = OnceLock::new();
-    SCHEMA.get_or_init(|| catalogue().schema())
+    SCHEMA.get_or_init(|| {
+        use bigip_object::{Field, KindSchema};
+        use bigip_planner::baseline::network;
+        use bigip_planner::baseline::onboarding::{KIND, STATE};
+
+        let catalogue = catalogue().schema();
+        // This kind is a journal key for an engine, rather than a native
+        // object offered by the generated workload models.
+        let onboarding = KindSchema::new(KIND).field(Field::new(STATE, Form::Text));
+        let iapps = [
+            bigip_planner::iapps::SERVICE,
+            bigip_planner::iapps::TEMPLATE,
+        ]
+        .map(|kind| {
+            KindSchema::new(kind).field(Field::new(bigip_planner::iapps::STATE, Form::Text))
+        });
+        let extensions = KindSchema::new(bigip_planner::baseline::extensions::KIND).field(
+            Field::new(bigip_planner::baseline::extensions::STATE, Form::Text),
+        );
+        let lx_block = KindSchema::new(bigip_application::iapps_lx::KIND)
+            .field(Field::new(bigip_application::iapps_lx::STATE, Form::Text));
+        let software = KindSchema::new(bigip_planner::baseline::software::KIND).field(Field::new(
+            bigip_planner::baseline::software::STATE,
+            Form::Text,
+        ));
+        let software_boot = KindSchema::new(bigip_planner::baseline::software_boot::KIND).field(
+            Field::new(bigip_planner::baseline::software_boot::STATE, Form::Text),
+        );
+        let network = [network::Service::Dns, network::Service::Ntp]
+            .into_iter()
+            .flat_map(network::Service::fields)
+            .fold(KindSchema::new(network::KIND), |schema, field| {
+                schema.field(Field::new(field, Form::Text))
+            });
+        let mut schema = Schema::new(
+            catalogue
+                .kinds()
+                .cloned()
+                .chain([
+                    onboarding,
+                    extensions,
+                    lx_block,
+                    software,
+                    software_boot,
+                    network,
+                ])
+                .chain(iapps),
+        );
+        schema.supplied = catalogue.supplied;
+        schema.digest = catalogue.digest;
+        schema
+    })
 }
 
 /// The field that holds the code of a kind with code, such as an iRule.
@@ -373,6 +490,31 @@ fn compare(
     }
 }
 
+/// The native ownership marker, whether the codec gave a word or tmsh
+/// preserved it in the input's uncatalogued settings.
+fn retain_application_service(input: &Input, observation: &mut Observation) {
+    let marker = bigip_planner::iapps::OWNER;
+    let owner = input
+        .words
+        .get(marker)
+        .map(AsRef::as_ref)
+        .into_iter()
+        .chain(
+            input
+                .lists
+                .get(marker)
+                .into_iter()
+                .flatten()
+                .map(|value| bigip_conf_tree::tmsh::unquote(value)),
+        )
+        .find(|owner| !matches!(*owner, "" | "none"));
+    if let Some(owner) = owner {
+        observation
+            .fields
+            .insert(marker.into(), FieldState::explicit(Value::from(owner)));
+    }
+}
+
 /// The observation of one native record and its parts.
 fn observe(
     authority: &str,
@@ -382,6 +524,7 @@ fn observe(
     provenance: &Provenance,
 ) -> Observation {
     let mut observation = Observation::present(authority, key.clone(), provenance.clone());
+    retain_application_service(input, &mut observation);
     let Some(known) = schema.get(&input.kind) else {
         return observation;
     };
@@ -635,8 +778,8 @@ fn check_fields(
             (Some(_), None) => true,
             (Some(field), Some(value)) => fits(&field.form, value),
             (None, value) => {
-                &**name == CODE
-                    && known.code.is_some()
+                (&**name == bigip_planner::iapps::OWNER
+                    || (&**name == CODE && known.code.is_some()))
                     && value.is_none_or(|value| matches!(value, Value::Text(_)))
             }
         };

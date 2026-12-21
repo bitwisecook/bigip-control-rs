@@ -49,6 +49,16 @@ public final class Device {
      */
     public View load(Key... keys) { return load(LoadOptions.keys(List.of(keys))); }
 
+    /**
+     * Reads statistics joined to a loaded view of this device.
+     *
+     * @param view view returned by a load of this device
+     * @param kind catalogue kind, such as {@code ltm/virtual}
+     * @return the JSON facet with exact numeric values and diagnostics for unmatched or refused rows
+     * @throws IllegalArgumentException if the view was constructed without a native load
+     */
+    public String statistics(View view, String kind) { return NativeCall.await(device.statistics(view, kind)); }
+
     /** {@return a new transaction with a new request ID. No I/O} */
     public Transaction transaction() { return new Transaction(device, device.open(null)); }
 
@@ -105,6 +115,18 @@ public final class Device {
      */
     public List<Claim> relinquish(List<Key> keys, String owner, String actor, String approval) {
         return device.relinquish(keys, owner, actor, approval);
+    }
+
+    /**
+     * Drafts a Declarative API workload from JSON. No I/O.
+     *
+     * @param document the desired declaration
+     * @param owner the workload owner
+     * @param requestId the durable request ID, or null to allocate one
+     * @return the workload transaction
+     */
+    public Transaction declaredWorkload(String document, String owner, String requestId) {
+        return new Transaction(device, device.declaredNative(document, owner, requestId));
     }
 
     /**

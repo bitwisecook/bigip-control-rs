@@ -1,0 +1,537 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+use std::collections::{BTreeMap, BTreeSet};
+
+use bigip_call::{Problem, secret};
+use bigip_object::{Field, Form, Kind, ObjectRef, Schema, Value};
+use bigip_planner::{Desired, Edit, FieldPath};
+
+use super::{
+    Document, Json, Management, Placement, References, Resource, Workload,
+    dimensions::{Instance, Instances, expand},
+    invalid,
+};
+
+pub(super) fn compile(
+    document: &Document,
+    schema: &Schema,
+    authority: &str,
+    placement: &Placement,
+) -> Result<Workload, Problem> {
+    if authority.trim().is_empty() {
+        return Err(invalid("a workload needs a nonempty authority"));
+    }
+    let inputs = Inputs::new(document, schema, placement)?;
+    if inputs.authorities.iter().any(|placed| *placed != authority) {
+        return Err(invalid(format!(
+            "the workload has components placed outside {authority}"
+        )));
+    }
+    compile_on(document, schema, authority, &inputs, true)
+}
+
+pub(super) fn compile_estate(
+    document: &Document,
+    schema: &Schema,
+    placement: &Placement,
+) -> Result<BTreeMap<String, Workload>, Problem> {
+    let inputs = Inputs::new(document, schema, placement)?;
+    if inputs.authorities.is_empty() {
+        return Err(invalid("an estate workload needs a placed component"));
+    }
+    inputs
+        .authorities
+        .iter()
+        .map(|&authority| {
+            compile_on(document, schema, authority, &inputs, false)
+                .map(|workload| (authority.into(), workload))
+        })
+        .collect()
+}
+
+struct Inputs<'a> {
+    instances: Instances<'a>,
+    keys: BTreeMap<String, ObjectRef>,
+    authorities: BTreeSet<&'a str>,
+    locations: BTreeMap<&'a str, Option<&'a str>>,
+}
+
+impl<'a> Inputs<'a> {
+    fn new(
+        document: &'a Document,
+        schema: &Schema,
+        placement: &'a Placement,
+    ) -> Result<Self, Problem> {
+        if document.version != 1
+            || document.application.trim().is_empty()
+            || document.owner.trim().is_empty()
+            || document.components.is_empty()
+        {
+            return Err(invalid(
+                "a version 1 workload needs an application, an owner and components",
+            ));
+        }
+        let instances = expand(document)?;
+        let mut keys = BTreeMap::new();
+        let mut authorities = BTreeSet::new();
+        let mut locations = BTreeMap::new();
+        for (&name, family) in &instances {
+            if name.trim().is_empty() {
+                return Err(invalid("every component needs a name"));
+            }
+            let component = &document.components[name];
+            let authority = match &component.role {
+                Some(role) => Some(
+                    placement
+                        .get(role)
+                        .map(String::as_str)
+                        .filter(|authority| !authority.trim().is_empty())
+                        .ok_or_else(|| {
+                            invalid(format!("component {name} has no role binding for {role}"))
+                        })?,
+                ),
+                None if component.management != Management::Managed => None,
+                None => {
+                    return Err(invalid(format!(
+                        "managed component {name} needs a placed role"
+                    )));
+                }
+            };
+            authorities.extend(authority);
+            locations.insert(name, authority);
+            for instance in family {
+                keys.insert(instance.id.clone(), key_of(instance, schema)?);
+            }
+        }
+        Ok(Self {
+            instances,
+            keys,
+            authorities,
+            locations,
+        })
+    }
+}
+
+fn compile_on(
+    document: &Document,
+    schema: &Schema,
+    authority: &str,
+    inputs: &Inputs<'_>,
+    include_all_borrowed: bool,
+) -> Result<Workload, Problem> {
+    let mut components = BTreeMap::new();
+    let mut borrowed = BTreeSet::new();
+    for (&name, family) in &inputs.instances {
+        let placed = inputs.locations[name];
+        if placed != Some(authority) && !(placed.is_none() && include_all_borrowed) {
+            continue;
+        }
+        for instance in family {
+            let (edits, requires) = compile_component(schema, instance, inputs, authority)?;
+            borrowed.extend(requires.iter().cloned());
+            components.insert(instance.id.clone(), (instance, edits, requires));
+        }
+    }
+    if !include_all_borrowed {
+        for (&name, family) in &inputs.instances {
+            if inputs.locations[name].is_none() {
+                for instance in family
+                    .iter()
+                    .filter(|instance| borrowed.contains(&instance.id))
+                {
+                    let edits = vec![Edit::RequirePresent {
+                        key: inputs.keys[&instance.id].clone(),
+                    }];
+                    components.insert(instance.id.clone(), (instance, edits, BTreeSet::new()));
+                }
+            }
+        }
+    }
+    let mut distinct = BTreeSet::new();
+    for name in components.keys() {
+        let key = &inputs.keys[name];
+        if !distinct.insert(key) {
+            return Err(invalid(format!(
+                "multiple components use {key} on {authority}"
+            )));
+        }
+    }
+    let order = dependency_order(&components)?;
+    let mut resources = Vec::new();
+    let mut dimensions = BTreeMap::new();
+    let mut edits = Vec::new();
+    for name in order {
+        let (instance, component_edits, requires) =
+            components.remove(&name).expect("ordered component");
+        let key = inputs.keys[&name].clone();
+        dimensions.insert(name.clone(), instance.bindings.clone());
+        resources.push(Resource {
+            component: name,
+            role: instance.component.role.clone(),
+            key,
+            managed: instance.component.management == Management::Managed,
+            requires: requires.into_iter().collect(),
+        });
+        edits.extend(component_edits);
+    }
+    Ok(Workload {
+        application: document.application.clone(),
+        owner: document.owner.clone(),
+        authority: authority.into(),
+        resources,
+        dimensions,
+        edits,
+    })
+}
+
+fn key_of(instance: &Instance<'_>, schema: &Schema) -> Result<ObjectRef, Problem> {
+    let name = &instance.id;
+    let component = instance.component;
+    let kind = Kind::new(&component.kind);
+    let managed = component.management == Management::Managed;
+    if schema.get(&kind).is_none() || kind.path().ends_with('*') {
+        return Err(invalid(format!("component {name} needs a catalogue kind")));
+    }
+    if !full_path(&instance.native_name) {
+        return Err(invalid(format!(
+            "component {name} needs an explicit native partition path"
+        )));
+    }
+    if !managed && (!component.spec.is_empty() || !component.uses.is_empty()) {
+        return Err(invalid(format!(
+            "read-only component {name} cannot declare writes"
+        )));
+    }
+    if managed && baseline_kind(&kind.path()) {
+        return Err(invalid(format!(
+            "component {name} must borrow its device baseline resource"
+        )));
+    }
+    if managed
+        && matches!(
+            kind.path().as_str(),
+            "sys/app-service" | bigip_planner::iapps::SERVICE | bigip_planner::iapps::TEMPLATE
+        )
+    {
+        return Err(invalid(format!(
+            "component {name} requires its application engine"
+        )));
+    }
+    if managed && kind.path() == crate::iapps_lx::KIND {
+        return Err(invalid(format!(
+            "component {name} requires its iApps LX workload codec"
+        )));
+    }
+    Ok(ObjectRef::new(kind, &instance.native_name))
+}
+
+fn full_path(path: &str) -> bool {
+    let Some(path) = path.strip_prefix('/') else {
+        return false;
+    };
+    path.contains('/')
+        && path.split('/').all(|part| {
+            !matches!(part, "" | "." | "..")
+                && part
+                    .bytes()
+                    .all(|byte| byte.is_ascii_alphanumeric() || b"_.-:".contains(&byte))
+        })
+}
+
+fn baseline_kind(kind: &str) -> bool {
+    kind.starts_with("cm/")
+        || kind.starts_with("auth/")
+        || kind.starts_with("sys/management-")
+        || kind == bigip_planner::baseline::extensions::KIND
+        || kind == bigip_planner::baseline::software::KIND
+        || kind == bigip_planner::baseline::network::KIND
+        || [
+            "sys/provision",
+            bigip_planner::baseline::first_contact::KIND,
+            "sys/declarative-onboarding",
+            "sys/license",
+            "sys/global-settings",
+            "sys/failover",
+            "sys/software",
+            "sys/dns",
+            "sys/ntp",
+            "net/interface",
+            "net/trunk",
+            "net/vlan",
+            "net/vlan-group",
+            "net/self",
+            "net/route-domain",
+            "net/route",
+        ]
+        .iter()
+        .any(|base| {
+            kind == *base
+                || kind
+                    .strip_prefix(base)
+                    .is_some_and(|part| part.starts_with('/'))
+        })
+}
+
+type Dependencies = BTreeSet<String>;
+type Compiled<'a> = (&'a Instance<'a>, Vec<Edit>, Dependencies);
+
+fn compile_component(
+    schema: &Schema,
+    instance: &Instance<'_>,
+    inputs: &Inputs<'_>,
+    authority: &str,
+) -> Result<(Vec<Edit>, Dependencies), Problem> {
+    let name = &instance.id;
+    let component = instance.component;
+    let key = &inputs.keys[name];
+    if component.management != Management::Managed {
+        return Ok((
+            vec![Edit::RequirePresent { key: key.clone() }],
+            BTreeSet::new(),
+        ));
+    }
+    let known = schema.get(&key.kind).expect("validated catalogue kind");
+    let field = |name: &str| {
+        known
+            .get(name)
+            .filter(|field| !field.device)
+            .ok_or_else(|| invalid(format!("{key} has no writable catalogue field {name}")))
+    };
+    let secrets = secret::tokens(&serde_json::to_value(&component.spec).expect("JSON spec"))
+        .map_err(|_| {
+            invalid(format!(
+                "component {name} has an invalid secret field or token"
+            ))
+        })?;
+    let mut links = Links {
+        consumer: instance,
+        inputs,
+        authority,
+        dependencies: BTreeSet::new(),
+    };
+    let mut desired = BTreeMap::new();
+    let mut secret_edits = Vec::new();
+    for (name, value) in &component.spec {
+        let field = field(name)?;
+        if let Some((_, token)) = secrets.iter().find(|(pointer, _)| {
+            pointer == &format!("/{}", name.replace('~', "~0").replace('/', "~1"))
+        }) {
+            if !secret::is_secret_field(name) {
+                return Err(invalid(format!(
+                    "{key}.{name} requires a content artefact codec"
+                )));
+            }
+            secret_edits.push(Edit::Secret {
+                key: key.clone(),
+                path: FieldPath::new([name.as_str()]),
+                token: token.clone(),
+                recorded: None,
+            });
+            continue;
+        }
+        desired.insert(name.as_str().into(), spec_value(field, value, &mut links)?);
+    }
+    for (name, references) in &component.uses {
+        if component.spec.contains_key(name) {
+            return Err(invalid(format!(
+                "{key}.{name} is set in both spec and uses"
+            )));
+        }
+        let field = field(name)?;
+        let targets = match references {
+            References::One(target) => std::slice::from_ref(target),
+            References::Many(targets) => targets.as_slice(),
+        };
+        desired.insert(
+            name.as_str().into(),
+            links.resolve(field, targets.iter().map(String::as_str))?,
+        );
+    }
+    let mut edits = vec![Edit::Converge {
+        key: key.clone(),
+        managed: desired.keys().cloned().collect(),
+        desired,
+    }];
+    edits.extend(secret_edits);
+    Ok((edits, links.dependencies))
+}
+
+fn spec_value(field: &Field, value: &Json, links: &mut Links<'_>) -> Result<Desired, Problem> {
+    if secret::is_secret_field(&field.name) {
+        return Err(invalid(format!("{} requires a secret token", field.name)));
+    }
+    let resolved;
+    let value = if let Some(dimension) = expression(value, "dimension") {
+        let bound = links.consumer.bindings.get(dimension).ok_or_else(|| {
+            invalid(format!(
+                "component {} field {} uses unbound dimension {dimension}",
+                links.consumer.id, field.name
+            ))
+        })?;
+        resolved = Json::String(bound.clone());
+        &resolved
+    } else {
+        value
+    };
+    if value.is_null() && !matches!(field.form, Form::Parts(_)) {
+        return Ok(Desired::Null);
+    }
+    if let Some(reference) = reference(value) {
+        return links.resolve(field, [reference]);
+    }
+    if matches!(field.form, Form::Links(_))
+        && let Some(values) = value.as_array()
+    {
+        let references = values
+            .iter()
+            .map(reference)
+            .collect::<Option<Vec<_>>>()
+            .ok_or_else(|| invalid(format!("{} requires component references", field.name)))?;
+        return links.resolve(field, references);
+    }
+    let candidate = match value {
+        Json::String(text)
+            if field
+                .keywords
+                .iter()
+                .any(|keyword| keyword.as_ref() == text) =>
+        {
+            return Ok(Desired::Value(Value::from(text.as_str())));
+        }
+        Json::String(text) => field.form.read(text),
+        Json::Number(number) => Value::Integer(
+            number
+                .as_i64()
+                .ok_or_else(|| invalid(format!("{} needs a whole number", field.name)))?,
+        ),
+        Json::Bool(flag) => Value::Flag(*flag),
+        _ => {
+            return Err(invalid(format!(
+                "{} has no scalar catalogue value in this document",
+                field.name
+            )));
+        }
+    };
+    if !field.form.accepts(&candidate) {
+        return Err(invalid(format!(
+            "{} has the wrong type or needs a component reference",
+            field.name
+        )));
+    }
+    Ok(Desired::Value(candidate))
+}
+
+fn reference(value: &Json) -> Option<&str> {
+    expression(value, "ref")
+}
+
+fn expression<'a>(value: &'a Json, operator: &str) -> Option<&'a str> {
+    let map = value.as_object()?;
+    if map.len() != 1 {
+        return None;
+    }
+    map.get(operator)?.as_str()
+}
+
+struct Links<'a> {
+    consumer: &'a Instance<'a>,
+    inputs: &'a Inputs<'a>,
+    authority: &'a str,
+    dependencies: Dependencies,
+}
+
+impl Links<'_> {
+    fn resolve<'a>(
+        &mut self,
+        field: &Field,
+        targets: impl IntoIterator<Item = &'a str>,
+    ) -> Result<Desired, Problem> {
+        if !matches!(field.form, Form::Link(_) | Form::Links(_)) {
+            return Err(invalid(format!(
+                "{} has no catalogue link slot",
+                field.name
+            )));
+        }
+        let mut values = Vec::new();
+        let mut selected = Vec::new();
+        for name in targets {
+            let candidates = self.inputs.instances.get(name).ok_or_else(|| {
+                invalid(format!("{} refers to unknown component {name}", field.name))
+            })?;
+            if let Some(remote) = self.inputs.locations[name]
+                && remote != self.authority
+            {
+                return Err(invalid(format!(
+                    "component {} slot {} on {} cannot link to {name} on {remote}",
+                    self.consumer.id, field.name, self.authority
+                )));
+            }
+            let first = selected.len();
+            for candidate in candidates
+                .iter()
+                .filter(|target| target.aligned_with(self.consumer))
+            {
+                let key = &self.inputs.keys[&candidate.id];
+                if !field.form.targets().iter().any(|kind| key.kind.is(kind)) {
+                    return Err(invalid(format!(
+                        "component {} has the wrong kind for {}",
+                        candidate.id, field.name
+                    )));
+                }
+                selected.push(candidate.id.as_str());
+                values.push(Value::from(key.name.as_deref().expect("named component")));
+            }
+            if selected.len() == first {
+                return Err(invalid(format!(
+                    "component {} slot {} has no aligned instance of {name}",
+                    self.consumer.id, field.name
+                )));
+            }
+        }
+        self.dependencies
+            .extend(selected.iter().map(|name| (*name).into()));
+        match field.form {
+            Form::Links(_) => Ok(Desired::Value(Value::List(values))),
+            _ if values.len() == 1 => Ok(Desired::Value(values.remove(0))),
+            _ => Err(invalid(format!(
+                "component {} slot {} needs exactly one component, collected [{}]",
+                self.consumer.id,
+                field.name,
+                selected.join(", ")
+            ))),
+        }
+    }
+}
+
+fn dependency_order(components: &BTreeMap<String, Compiled<'_>>) -> Result<Vec<String>, Problem> {
+    let mut consumers: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
+    let mut remaining = BTreeMap::new();
+    for (name, (_, _, requires)) in components {
+        remaining.insert(name.as_str(), requires.len());
+        for dependency in requires {
+            consumers.entry(dependency).or_default().push(name);
+        }
+    }
+    let mut ready: BTreeSet<_> = remaining
+        .iter()
+        .filter_map(|(&name, &count)| (count == 0).then_some(name))
+        .collect();
+    let mut order = Vec::new();
+    while let Some(name) = ready.pop_first() {
+        order.push(name.to_owned());
+        for consumer in consumers.get(name).into_iter().flatten() {
+            let count = remaining.get_mut(consumer).expect("known component");
+            *count -= 1;
+            if *count == 0 {
+                ready.insert(consumer);
+            }
+        }
+    }
+    if order.len() != components.len() {
+        return Err(invalid(
+            "native workload component references contain a cycle",
+        ));
+    }
+    Ok(order)
+}

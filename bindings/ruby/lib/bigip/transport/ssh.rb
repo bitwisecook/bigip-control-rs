@@ -9,7 +9,7 @@ module BigIP
 
     # known_hosts is the path of an OpenSSH known-hosts file. The driver records the key
     # of a new host. It refuses a host if the key is different from the recorded key. The
-    # secrets are the resolver for ReadAdaptor#write_secret, as in IControlRest.
+    # secrets are the legacy connection resolver, as in IControlRest.
     def initialize(host:, username:, password:, known_hosts:, port: 22, secrets: nil)
       unless port.is_a?(Integer) && port.between?(1, 65_535)
         raise ArgumentError, "SSH port must be between 1 and 65535"

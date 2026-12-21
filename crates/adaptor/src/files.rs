@@ -17,14 +17,133 @@ use base64::Engine as _;
 use bigip_call::{Advice, Call, Class, Delivery, Problem};
 use bigip_driver_rest::RestDriver;
 use bigip_object::catalogue::{Catalogue, Part, Record};
-use bigip_transport::{FileCarrier, HttpExchange, ShellCarrier, ShellRequest};
+use bigip_transport::{FileCarrier, HttpExchange, ShellCarrier, ShellRequest, TmshCarrier};
+use bigip_transport_shell_over_rest::ShellOverRest;
 use sha2::{Digest as _, Sha256};
 
 use crate::access::Access;
 
 pub mod artefact;
 #[cfg(not(target_family = "wasm"))]
+mod local;
+#[cfg(not(target_family = "wasm"))]
 pub mod serve;
+#[cfg(all(feature = "ssh", not(target_family = "wasm")))]
+pub mod ssh_collection;
+
+/// The carriers of one authenticated device connection, before role qualification.
+#[derive(Clone)]
+pub struct FileSession {
+    rest: Option<Arc<dyn HttpExchange>>,
+    sftp: Option<Arc<dyn FileCarrier>>,
+    shell: Option<Arc<dyn ShellCarrier>>,
+    tmsh: Arc<dyn TmshCarrier>,
+    secrets: Option<Arc<dyn bigip_secrets::SecretResolver>>,
+}
+
+impl fmt::Debug for FileSession {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("FileSession")
+            .field("rest", &self.rest.is_some())
+            .field("sftp", &self.sftp.is_some())
+            .field("shell", &self.shell.is_some())
+            .finish_non_exhaustive()
+    }
+}
+
+impl FileSession {
+    /// Builds file and utility carriers over the same REST login.
+    #[must_use]
+    pub fn rest(exchange: Arc<dyn HttpExchange>) -> Self {
+        let shell = Arc::new(ShellOverRest::new(
+            RestDriver::new(Arc::clone(&exchange)).with_classifier(crate::classify),
+        ));
+        Self {
+            rest: Some(exchange),
+            sftp: None,
+            shell: Some(shell.clone()),
+            tmsh: shell,
+            secrets: None,
+        }
+    }
+
+    /// Builds the file session from the tmsh, SFTP and shell carriers of one login.
+    #[must_use]
+    pub fn tmsh(
+        tmsh: Arc<dyn TmshCarrier>,
+        sftp: Option<Arc<dyn FileCarrier>>,
+        shell: Option<Arc<dyn ShellCarrier>>,
+    ) -> Self {
+        Self {
+            rest: None,
+            sftp,
+            shell,
+            tmsh,
+            secrets: None,
+        }
+    }
+
+    /// Supplies the resolver for protected snapshot passphrases.
+    #[must_use]
+    pub fn with_secrets(mut self, secrets: Option<Arc<dyn bigip_secrets::SecretResolver>>) -> Self {
+        self.secrets = secrets;
+        self
+    }
+
+    pub(crate) fn transfer(&self, access: &Access) -> Transfer {
+        Transfer {
+            rest: self.rest.as_ref().map(|exchange| {
+                RestDriver::new(Arc::clone(exchange)).with_classifier(crate::classify)
+            }),
+            sftp: self.sftp.clone(),
+            shell: self.shell.clone(),
+            partition_only: access.grants.partition_only(),
+            areas: vec![],
+        }
+        .with_access(access)
+    }
+
+    pub(crate) fn make(
+        &self,
+        call: &Call,
+        request: &artefact::Artefact,
+        access: &Access,
+        permit_save: bool,
+    ) -> Result<artefact::ArtefactRef, Problem> {
+        let transfer = self.transfer(access);
+        if let Some(exchange) = &self.rest
+            && let artefact::Artefact::Ucs {
+                name,
+                passphrase: Some(token),
+            } = request
+        {
+            let mut driver = RestDriver::new(Arc::clone(exchange)).with_classifier(crate::classify);
+            if let Some(resolver) = &self.secrets {
+                driver = driver.with_secrets(Arc::clone(resolver));
+            }
+            let (made, identity) =
+                artefact::make_with(call, request, &transfer, access, permit_save, |_| {
+                    driver.carries_secrets()?;
+                    let identity = driver.appliance_identity(call)?;
+                    driver.save_encrypted_ucs(call, name.as_str(), token)?;
+                    Ok(identity)
+                })?;
+            driver
+                .verify_appliance(call, &identity, name.as_str())
+                .map_err(|error| never(error.delivered(Delivery::Answered)))?;
+            return Ok(made);
+        }
+        artefact::make(
+            call,
+            request,
+            Arc::clone(&self.tmsh),
+            &transfer,
+            access,
+            self.secrets.as_deref(),
+            permit_save,
+        )
+    }
+}
 
 /// The size of a part through REST.
 const REST_PART: usize = 1024 * 1024;
@@ -590,6 +709,18 @@ impl Transfer {
         })
     }
 
+    fn checked_area(&self, file: &DeviceFile) -> Result<&AreaCapability, FileError> {
+        let area = self.area(&file.area)?;
+        if file.path.as_ref() != format!("{}/{}", area.path, file.name.as_str()) {
+            return Err(never(Problem::new(
+                Class::Invalid,
+                "bigip.file.area",
+                "the file path does not match its catalogue area and name",
+            )));
+        }
+        Ok(area)
+    }
+
     /// The first area that a reader of a file accepts for this session and
     /// that a carrier of this session can write. `None` when there is none:
     /// then only a URL or a field can carry the content.
@@ -639,17 +770,25 @@ impl Transfer {
         let Some(shell) = self.shell() else {
             return Ok(None);
         };
+        Self::shell_digest(&**shell, call, &file.path).map(Some)
+    }
+
+    pub(crate) fn shell_digest(
+        shell: &dyn ShellCarrier,
+        call: &Call,
+        path: &str,
+    ) -> Result<Digest, FileError> {
         let out = Self::run_shell(
-            &**shell,
+            shell,
             call,
-            &ShellRequest::new(format!("sha256sum -- {}", quote(&file.path))),
+            &ShellRequest::new(format!("sha256sum -- {}", quote(path))),
         )?;
         let hex = out.split_whitespace().next().unwrap_or_default();
-        Digest::from_hex(hex).map(Some).map_err(|_| {
+        Digest::from_hex(hex).map_err(|_| {
             Problem::new(
                 Class::Integrity,
                 "bigip.file.digest",
-                format!("the device gave no digest of {}", file.path),
+                format!("the device gave no digest of {path}"),
             )
             .delivered(Delivery::Answered)
         })
@@ -791,8 +930,17 @@ impl Transfer {
                     let part = base64::engine::general_purpose::STANDARD
                         .decode(text.trim())
                         .map_err(|_| short(file))?;
-                    if part.is_empty() {
+                    let expected = (size - out.len() as u64).min(SHELL_PART as u64);
+                    if (part.len() as u64) < expected {
                         return Err(short(file));
+                    }
+                    if part.len() as u64 > expected {
+                        return Err(Problem::new(
+                            Class::Integrity,
+                            "bigip.file.range",
+                            format!("{} gave more bytes than its reported size", file.path),
+                        )
+                        .delivered(Delivery::Answered));
                     }
                     out.extend_from_slice(&part);
                     index += 1;
@@ -804,6 +952,7 @@ impl Transfer {
     }
 
     fn delete(&self, call: &Call, file: &DeviceFile) -> Result<(), FileError> {
+        self.checked_area(file)?;
         if let Some(sftp) = &self.sftp
             && self.areas.iter().any(|a| a.write.contains(&Carrier::Sftp))
         {
@@ -920,7 +1069,7 @@ impl FileTransfer for Transfer {
 
     fn download(&self, call: &Call, file: &DeviceFile, limit: u64) -> Result<Fetched, FileError> {
         let carrier = *self
-            .area(&file.area)?
+            .checked_area(file)?
             .read
             .first()
             .ok_or_else(|| no_carrier(file, "read"))?;
@@ -941,7 +1090,10 @@ impl Transfer {
     /// # Errors
     /// `not-found` for no file; a problem of the carrier.
     pub fn describe(&self, call: &Call, file: &DeviceFile) -> Result<(u64, Digest), FileError> {
-        if let Some(shell) = self.shell() {
+        let area = self.checked_area(file)?;
+        if area.read.contains(&Carrier::Shell)
+            && let Some(shell) = self.shell()
+        {
             let path = quote(&file.path);
             let out = Self::run_shell(
                 &**shell,

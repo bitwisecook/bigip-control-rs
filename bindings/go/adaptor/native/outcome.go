@@ -54,6 +54,20 @@ func (outcome *Outcome) Attempt() string {
 	return goText(C.bigip_outcome_attempt((*C.bigip_outcome)(ptr)))
 }
 
+// Audit returns the durable readback evidence as JSON, or nil when there is no audit.
+func (outcome *Outcome) Audit() []byte {
+	ptr, ok := outcome.h.use()
+	if !ok {
+		return nil
+	}
+	defer outcome.h.done()
+	value := goText(C.bigip_outcome_audit((*C.bigip_outcome)(ptr)))
+	if value == "" {
+		return nil
+	}
+	return []byte(value)
+}
+
 // Run returns the run of the outcome, or nil after Close.
 func (outcome *Outcome) Run() *Run {
 	ptr, ok := outcome.h.use()

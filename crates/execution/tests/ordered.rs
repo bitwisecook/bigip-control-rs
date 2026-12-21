@@ -227,6 +227,7 @@ fn a_change_that_no_driver_carries_alone_runs_as_ordered_groups() {
     let commits = device.state().commits;
     let record = executor.drive(&call, &run).unwrap();
     assert_eq!(record.state, RunState::Committed, "{record:#?}");
+    assert!(record.readback.is_some());
     // A lock on each key keeps the footprint of the plan apart from other
     // writers between the groups; then one native transaction for each
     // group. The switch gives up the locks.
@@ -255,6 +256,18 @@ fn a_change_that_no_driver_carries_alone_runs_as_ordered_groups() {
         .position(|(m, p)| m == "PATCH" && p.contains("/mgmt/tm/ltm/monitor/http"))
         .expect("the monitor went through REST");
     assert!(tmsh < rest, "{log:?}");
+    assert!(
+        log[tmsh + 1..rest]
+            .iter()
+            .any(|(m, c)| m == "TMSH" && c.contains("list ltm pool") && c.contains("checkout")),
+        "tmsh pool readback must precede the REST write: {log:?}"
+    );
+    assert!(
+        log[rest + 1..]
+            .iter()
+            .any(|(m, p)| { m == "GET" && p.contains("/mgmt/tm/ltm/monitor/http/~P~probe") }),
+        "the REST monitor write must have a readback: {log:?}"
+    );
 }
 
 #[test]

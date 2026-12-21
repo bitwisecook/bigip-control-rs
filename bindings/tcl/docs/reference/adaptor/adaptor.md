@@ -39,9 +39,9 @@ try {
 | Object | Methods |
 |---|---|
 | `::bigip::Connection https\|ssh\|shell_over_rest\|asm_shell\|file\|bytes\|fixture\|exchange ...` | `with_account account` |
-| `::bigip::RestDriver new connection ?-tmui t?`, `::bigip::TmshDriver new connection ?-tmui t? ?-asm c? ?-shell c?`, `::bigip::ArchiveDriver new connection`, `::bigip::TmuiDriver new connection` | none |
+| `::bigip::RestDriver new connection ?-tmui t?`, `::bigip::TmshDriver new connection ?-tmui t? ?-asm c? ?-shell c?`, `::bigip::TmctlDriver new shell`, `::bigip::ArchiveDriver new connection`, `::bigip::TmuiDriver new connection` | none |
 | `::bigip::Adaptor open drivers ?-providers p?` | `device authority`, `run id`, `recover` |
-| Device | `authority`, `key kind path`, `load`, `transaction ?-request-id id? ?-owner owner?`, `restore stored`, `adopt keys`, `claims keys`, `relinquish keys` |
+| Device | `authority`, `key kind path`, `load`, `statistics view kind ?-timeout ms?`, `transaction ?-request-id id? ?-owner owner?`, `restore stored`, `adopt keys`, `claims keys`, `relinquish keys` |
 | Transaction | `set`, `clear`, `pending`, `add`, `delete`, `activation`, `converge`, `secret`, `stored`, `load`, `preview`, `check`, `accept_irreversible`, `forbid_irreversible`, `accept_ordered`, `qualify`, `submit`, `commit`, `prepare`, `set_hold_limit seconds`, `run`, `request_id` |
 | Prepared | `run`, `preview`, `commit ?-timeout ms?`, `stop` |
 | Run | `id`, `status`, `outcome ?-timeout ms?`, `stop` |
@@ -56,12 +56,12 @@ try {
   tmsh of the fixture) and `exchange exchange`. The exchange has the contract of
   [`Exchange`](../../index.md#write-an-exchange-in-tcl). A connection holds no password,
   and a driver keeps its own copy of it.
-- **Drivers.** A dictionary from an authority to a `RestDriver`, a `TmshDriver` or an
-  `ArchiveDriver`, or to a list of them in order, such as `[list $tmsh $rest]`. A read uses
+- **Drivers.** A dictionary from an authority to an `ArchiveDriver`, a live configuration driver,
+  or a list of live drivers in order, such as `[list $tmsh $rest]`. A configuration read uses
   the next driver only when the one before it did not send. A write goes through the first
   driver that carries the whole change. When no driver does, it runs as ordered groups.
-  More than one driver for an authority must all be REST or tmsh drivers: another driver
-  gives `bigip.adaptor.drivers`. An archive is read-only. A `TmuiDriver` is only the
+  A live list may contain `RestDriver`, `TmshDriver` and `TmctlDriver`. An archive is read-only.
+  A `TmuiDriver` is only the
   `-tmui` option of a REST or tmsh driver.
 - **Providers.** A dictionary. `journal` is a folder for a durable journal. Without it,
   the journal is in memory. `secrets` is a resolver, as in
@@ -122,6 +122,16 @@ try {
   up the locks and gives the status. A second `commit` or `stop` gives
   `bigip.prepare.done`.
 
+## Device statistics
+
+`$device statistics $view ltm/virtual -timeout 10000` joins live statistics to a view loaded
+from that device. It uses Tcllib's `json` package and returns a dictionary with `authority`,
+`samples`, `unjoined` rows and `refused` fields. Each sample has the full object key, source,
+and exact values by statistic ID. An unknown `time_unix_ns` or `epoch` is `null`.
+
+Use `::bigip::TmctlDriver new $shell` alongside a REST or tmsh configuration driver to put
+tmctl in the statistics driver order.
+
 ## Waits and callbacks
 
 `load`, `adopt`, `relinquish`, `qualify`, `submit`, `commit`, `prepare`, the `commit` of a
@@ -179,8 +189,3 @@ so a change of its item `/P/portal_ent` with another change makes a switch. `$la
 gives the number of lock and token data groups.
 [bindings/tcl/tests/adaptor/test-adaptor.tcl](../../../tests/adaptor/test-adaptor.tcl)
 runs the tests that show each call.
-
-## Older names
-
-`$adaptor write_secret` writes a warning and goes in the next minor version. Use
-`$tx secret key path token`.

@@ -44,7 +44,7 @@ struct SecretToken {
     }
 };
 
-/** Why a secret is not available, or why it is not on the device. */
+/** Why a secret is not available. */
 enum class SecretReason : std::uint32_t {
     unknown_secret = BIGIP_SECRET_UNKNOWN, /**< The map has no secret with this name. */
     unknown_source = BIGIP_SECRET_UNKNOWN_SOURCE, /**< The map has no source with this name. */
@@ -55,11 +55,6 @@ enum class SecretReason : std::uint32_t {
     not_found = BIGIP_SECRET_NOT_FOUND, /**< The resolver does not have the secret. */
     resolver_failed = BIGIP_SECRET_RESOLVER_FAILED, /**< The resolver threw an exception. */
     invalid_value = BIGIP_SECRET_INVALID_VALUE, /**< The value is empty, is not text or starts with `$M$`. */
-    not_written = BIGIP_SECRET_NOT_WRITTEN, /**< The writer did not send the change. */
-    refused = BIGIP_SECRET_REFUSED, /**< The device refused the change. */
-    uncertain = BIGIP_SECRET_UNCERTAIN, /**< The device possibly has the value. Read the object before you write again. */
-    unconfirmed = BIGIP_SECRET_UNCONFIRMED, /**< The device accepted the value, but the read after the write failed. */
-    not_encrypted = BIGIP_SECRET_NOT_ENCRYPTED /**< The device shows the clear text. Replace the secret at its source. */
 };
 
 /** Returns the name of a reason, such as `not_allowed`. */
@@ -69,7 +64,7 @@ inline std::string_view reason_name(SecretReason reason) noexcept {
 }
 
 /**
- * A secret is not available or is not on the device. If a resolver threw an exception, use
+ * A secret is not available. If a resolver threw an exception, use
  * std::rethrow_if_nested() to get it. The message does not have its text, because a resolver can
  * repeat a part of the answer from the store. Do not write that exception to a log.
  */
@@ -402,16 +397,6 @@ inline SecretValue resolve_secret(const SecretSource &source, const SecretToken 
         return bigip_secret_resolver_get(source.resolver_.get(), native.get(), reason, error);
     }));
 }
-
-/** How a device shows a field after the write. */
-enum class SecretState : std::uint32_t {
-    encrypted = BIGIP_SECRET_STATE_ENCRYPTED, /**< The device shows text that it encrypted with its master key. */
-    /**
-     * The device accepted the change, but it does not show the field. REST also ignores a field that
-     * the object does not have, so examine the name of the field.
-     */
-    not_shown = BIGIP_SECRET_STATE_NOT_SHOWN
-};
 
 /**
  * Says where an agent gets each secret, and which application can use it. You maintain the map on

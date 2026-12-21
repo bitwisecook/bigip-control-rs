@@ -6,7 +6,7 @@ package io.github.bitwisecook.bigip.secret;
 import java.util.Locale;
 
 /**
- * A secret is not available or is not on the device.
+ * A secret is not available.
  *
  * <p>If the resolver failed, {@link #getCause()} is its exception. The message does not include the
  * text of the cause, because a resolver can repeat a part of the answer from the store. Thus do not
@@ -15,7 +15,7 @@ import java.util.Locale;
 public final class SecretException extends RuntimeException {
     private static final long serialVersionUID = 1L;
 
-    /** Why the secret is not available, or why it is not on the device. */
+    /** Why the secret is not available. */
     public enum Reason {
         /** The map has no secret with this name. */ UNKNOWN_SECRET,
         /** The map has no source with this name. */ UNKNOWN_SOURCE,
@@ -29,12 +29,7 @@ public final class SecretException extends RuntimeException {
          * The value is empty, is not UTF-8 text or starts with {@code $M$}. BIG-IP reads empty text as
          * no password, and {@code $M$} as a value that it encrypted.
          */
-        INVALID_VALUE,
-        /** The driver did not send the change, for example because the object does not exist. */ NOT_WRITTEN,
-        /** The device refused the change. */ REFUSED,
-        /** The device possibly has the value. Read the object before you write again. */ UNCERTAIN,
-        /** The device accepted the value, but the read after the write failed. */ UNCONFIRMED,
-        /** The device shows the value as clear text. Replace the secret at its source. */ NOT_ENCRYPTED;
+        INVALID_VALUE;
 
         /**
          * Returns the reason that the native library names. Only the packages of this binding use it.

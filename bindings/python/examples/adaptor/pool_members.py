@@ -3,20 +3,23 @@
 import argparse
 from os import environ
 
+from bigip_control import Connection, Providers, RestDriver
 from bigip_control.adaptor import Adaptor
-from bigip_control.transport import IControlRest
 
 parser = argparse.ArgumentParser(description="Read configured BIG-IP pool members")
 parser.add_argument("pool", help="Qualified pool path")
 parser.add_argument("--with-monitor", action="store_true", help="Read membership and monitor policy together")
 args = parser.parse_args()
 host = environ["BIGIP_HOST"]
-driver = IControlRest(
-    host, environ["BIGIP_USERNAME"], environ["BIGIP_PASSWORD"],
-    port=int(environ.get("BIGIP_REST_PORT", "443")),
+port = int(environ.get("BIGIP_REST_PORT", "443"))
+authority = f"[{host}]:{port}" if ":" in host and not host.startswith("[") else f"{host}:{port}"
+connection = Connection.https(
+    authority, environ["BIGIP_USERNAME"],
     verify_tls=not (host == "127.0.0.1" and environ.get("BIGIP_REST_TEST_INSECURE") == "1"),
 )
-pool = Adaptor(driver=driver).pool(args.pool)
+driver = RestDriver(connection)
+providers = Providers(credentials=lambda authority, account: environ["BIGIP_PASSWORD"])
+pool = Adaptor(driver=driver, providers=providers).pool(args.pool)
 configuration = pool.read_configuration() if args.with_monitor else None
 members = configuration.members if configuration is not None else pool.members
 for member in members:

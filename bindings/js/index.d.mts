@@ -28,7 +28,7 @@ export interface Options {
 
 /** The library rejected an operation. A process or JSON failure is an ordinary Error. */
 export class BindingError extends Error {
-  /** The code of the protocol, such as `driver_error`. Deprecated: read `record.code` and `record.class`. */
+  /** The namespaced code of the taxonomy, such as `bigip.read.failed`. */
   readonly code: string;
   /** Fields of the error, or null. Only the operations on declared applications give them. */
   readonly detail: DeclaredFailure | null;

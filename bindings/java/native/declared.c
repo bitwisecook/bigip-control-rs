@@ -394,35 +394,3 @@ JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_driver_Declared_00024
     release(&input);
     return result;
 }
-
-JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_driver_Declared_00024Native_apply(
-    JNIEnv *env, jclass type, jbyteArray host, jbyteArray username, jbyteArray password, jint port,
-    jboolean verify, jobjectArray previous, jobjectArray desired, jboolean only_writer
-) {
-    const bigip_declared_plan *plan = make_plan(env, type, previous, desired);
-    if (plan == NULL) return NULL;
-    char *address = jni_copy_text(env, host);
-    char *account = address == NULL ? NULL : jni_copy_text(env, username);
-    char *secret = account == NULL ? NULL : jni_copy_text(env, password);
-    jobject result = NULL;
-    if (secret != NULL) {
-        const bigip_rest_options options = {address, account, secret, (uint16_t)port, !verify};
-        bigip_read_status status;
-        char *error = NULL;
-        const bigip_declared_failure *failure = NULL;
-        const bigip_declared_result *applied = bigip_apply_declared(
-            &options, plan, only_writer, &status, &error, &failure);
-        /* The compiler cannot remove a volatile write. */
-        for (volatile char *byte = secret; *byte != '\0'; ++byte) *byte = '\0';
-        if (applied == NULL) {
-            fail_declared(env, type, status, error, failure);
-        } else {
-            result = finish_change(env, applied);
-        }
-    }
-    free(secret);
-    free(account);
-    free(address);
-    bigip_declared_plan_free(plan);
-    return result;
-}

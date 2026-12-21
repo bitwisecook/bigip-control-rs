@@ -144,12 +144,11 @@ An error about a secret has a [reason](../../bindings/protocol/docs/secrets.md#r
 | `unknown_secret`, `unknown_source`, `invalid_location`, `invalid_token`, `invalid_value` | `InvalidError` |
 | `not_allowed` | `DeniedError` |
 | `resolver_failed` | `UnavailableError`. The error of the resolver is the native cause only in the same process. |
-| `not_written` | The cause of `NotCommitted`, such as `NotFoundError` |
-| `refused` | `RefusedError` |
-| `uncertain`, `unconfirmed` | `InDoubtError`. A read of the field resolves it. The write is never sent again before that read. |
-| `not_encrypted` | `IntegrityError` |
 
-The field `code` keeps the reason, with hyphens, such as `bigip.secret.not-allowed`.
+Resolver codes use the reason with hyphens, such as `bigip.secret.not-allowed`.
+Checked writes report device refusal, uncertain delivery and verification failure
+through the transaction's error or outcome. A cleartext readback is an integrity
+failure with code `bigip.secret.not-encrypted`.
 
 ### Native form in each language
 
@@ -391,8 +390,8 @@ The protocol carries the full error, not only a code and a message:
 ```
 
 - Each binding makes its native error from this record. No binding decides a class from a code or a message.
-- The current protocol codes, such as `edit_refused`, `deployment_blocked` and `driver_error`, map to codes of the taxonomy. They stay for one minor version.
-- The `Class` of `bigip-model`, which has `Rejected`, `Busy` and `Unrecognised`, maps to `refused`, `exhausted` and `internal`.
+- The bridge uses codes of the taxonomy, such as `bigip.edit.refused`, `bigip.deploy.blocked` and `bigip.read.failed`.
+- The binding protocol projects `refused`, `exhausted` and `internal` as `Rejected`, `Busy` and `Unrecognised` for SDK error details.
 
 ## Tests
 

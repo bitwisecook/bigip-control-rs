@@ -71,5 +71,18 @@ test("connected estate checks return typed blockers and preserve the write guard
   const result = estate.check();
   assert.equal(result.ready, false);
   assert.ok(result.blockers.some(({ id }) => id?.path?.name === "checkout.example.net"));
-  assert.throws(() => estate.deploy(), { code: "deployment_blocked" });
+  assert.throws(() => estate.deploy(), { code: "bigip.deploy.blocked" });
+});
+
+test("connected preview retains the shared read diagnostic", { skip: !bridge }, () => {
+  const scenario = fixture("fixtures/estate/checkout-rehearsal.json");
+  const archive = new ArchiveDriver(fileURLToPath(new URL("fixtures/estate/checkout.scf", root)));
+  const { diagnostics } = client.estate(manifest(scenario.manifest), { drivers: { east: archive } }).preview();
+  assert.equal(diagnostics.length, 3);
+  for (const diagnostic of diagnostics) {
+    assert.ok(diagnostic.id instanceof EstateObjectId);
+    assert.equal(diagnostic.code, "bigip.read.failed");
+    assert.equal(diagnostic.classification, "unsupported");
+    assert.equal(diagnostic.delivery, "not-sent");
+  }
 });

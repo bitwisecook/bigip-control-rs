@@ -10,10 +10,8 @@
 
 The Java binding has two parts. `Adaptor`, `Endpoint`, `Archive`, `ReadSession`,
 `TmshWriter`, `RuleTiming`, `Estate` and `Application` use a native library in your process.
-`Client` and `ReadSession.writeSecret` send requests of the binding protocol to the
-bigip-control-bridge program.
-
-For these two, put bigip-control-bridge on PATH. The binding needs Java 21 or newer,
+`Client` sends requests to the bigip-control-bridge program. Put the bridge on PATH
+when using `Client`. The binding needs Java 21 or newer,
 because the front door uses virtual threads. To make the manual, use JDK 21
 or newer. From the binding folder, run
 `javadoc --snippet-path examples -d api $(find src -name '*.java')`.
@@ -39,7 +37,7 @@ folders with the same names.
 |---|---|
 | `io.github.bitwisecook.bigip` | `Client`, which sends requests to bigip-control-bridge |
 | `io.github.bitwisecook.bigip.transport` | `Connection`, the transport to one authority. `Exchange`, `AsyncExchange`, `RestRequest` and `RestResponse`, for the HTTP client that you write, and `FixtureDevice` for tests |
-| `io.github.bitwisecook.bigip.driver` | `Driver`, `RestDriver`, `TmshDriver`, `ArchiveDriver` and `TmuiDriver`. Also `Tmsh`, `TmshWriter` and `Declared` |
+| `io.github.bitwisecook.bigip.driver` | `Driver`, `RestDriver`, `TmshDriver`, `TmctlDriver`, `ArchiveDriver` and `TmuiDriver`. Also `Tmsh`, `TmshWriter` and `Declared` |
 | `io.github.bitwisecook.bigip.model` | `Endpoint`, `ObjectIdentity` and `ObjectPath`, and the base of the generated classes: `BigipObject`, `TypedObject`, `Edit`, `PartsEdit`, `Access` and `Catalogue` |
 | `io.github.bitwisecook.bigip.model.ltm` and one package for each other module | The generated classes of the catalogue, such as `Pool` and `PoolEdit` |
 | `io.github.bitwisecook.bigip.adaptor` | The front door: `Adaptor`, `AsyncAdaptor`, `Device`, `Transaction`, `Prepared`, `Run`, `Outcome`, `View` and `Providers`. Also `ReadSession`, `Archive` and `Estate` |
@@ -85,7 +83,11 @@ try (var adaptor = Adaptor.open(Map.of("east-a", new RestDriver(https)), provide
   `withAccount(account)` gives a copy for another account.
 - **Drivers.** `RestDriver` and `TmshDriver` read and write. `ArchiveDriver` reads a
   UCS, SCF or QKView. `TmuiDriver` is only an option: `withTmui` of a REST or tmsh
-  driver.
+  driver. Add `new TmctlDriver(shell)` alongside REST or tmsh to read statistics over a shell.
+- **Statistics.** `device.statistics(view, "ltm/virtual")` reads against a view loaded from
+  that device. `AsyncDevice.statistics` returns a `BigipFuture<String>`. Both give JSON with
+  the full object keys, exact numeric values, and diagnostics for unmatched rows and refused
+  fields. Unknown time or counter epoch is `null`. Use a JSON parser that keeps integer precision.
 - **Records.** A `View` holds `Observation` records. A `Field` has a `FieldState` and
   an optional `Value`, which is a sealed interface. A view does no I/O, and more
   than one thread can use it.
@@ -108,8 +110,8 @@ try (var adaptor = Adaptor.open(Map.of("east-a", new RestDriver(https)), provide
   with `bigip.call.irreversible`. An outcome has the same two calls for its revert.
 - **More than one driver.** A list, such as
   `List.of(new TmshDriver(ssh), new RestDriver(https))`, reaches one device through
-  each driver in order. A list takes only REST and tmsh drivers: else `Adaptor.open`
-  throws `InvalidException` with `bigip.adaptor.drivers`. A read uses the next driver only when the one before
+  each driver in order. A live list may contain REST and tmsh drivers and tmctl for statistics.
+  A configuration read uses the next driver only when the one before
   it did not send. A write goes through the first driver that carries the whole
   change. When no driver carries it, it runs as ordered groups, each in its own
   native transaction: `preview().groups()` lists them, and submit, commit and prepare
@@ -210,7 +212,6 @@ These names stay for one minor version, and the compiler gives a warning.
 | Old name | New name |
 |---|---|
 | `ReadSession.openSsh`, `openRest` and `openTmshOverRest`, with checked exceptions | `Adaptor.open` with a driver for each authority, and the unchecked `BigipException` |
-| `ReadSession.writeSecret` | `Transaction.secret`, with the resolver of `Providers.secrets` |
 
 ## API reference
 
@@ -302,8 +303,8 @@ class path and its JNI library on `java.library.path`. Give the example the path
 an application, such as `/Common/shop`.
 
 `Declared.plan` opens no connection. The properties of an object are JSON text.
-A write is possible only on BIG-IP 21.1.0.4, build 0.0.3. On each other build, `Declared.apply` throws a
-`Declared.RequestException` with the failure `DEPLOYMENT_BLOCKED` and sends nothing.
+Draft changes with `Device.declaredWorkload` and a durable journal.
+Load the baseline and review the preview before committing.
 
 `Declared.compare` compares a declaration with a saved response. `Declared.rehearse`
 runs a plan on a device in memory. A `Declared.DeclarationException` has the reason,
@@ -315,15 +316,19 @@ and a `Declared.ApplyException` has the outcome.
 
 ## Use secrets
 
-Give the session a resolver. A plan and the code around it have only a `SecretToken`,
-and the session gets the value immediately before it sends the change. The example
-writes a password to a monitor, and makes sure that the device encrypted it.
+Supply a durable journal and a resolver with `Providers.journal(journal).secrets(resolver)`.
+Add the write to a transaction using `Transaction.secret` and explicitly call
+`acceptIrreversible` before applying the checked plan. The resolver gets the value
+immediately before the write. The example verifies that the device stored a sealed
+password for the monitor.
 
-Put the SDK jar on the class path, its JNI library on `java.library.path` and
-`bigip-control-bridge` on PATH. Set `BIGIP_HOST`, `BIGIP_USERNAME` and
-`BIGIP_PASSWORD`. Set `SECRETS_DIRECTORY` to a directory that has the secret in a file
-with the name `checkout-probe`, or set `SHOP_CHECKOUT_PROBE` to the secret. Run
-`BigipWriteSecret "ltm monitor http" /Common/probe password checkout-probe`.
+Put the SDK jar on the class path and its JNI library on `java.library.path`. Compile
+`BigipDriver.java` alongside `BigipWriteSecret.java`. Set `BIGIP_HOST`, `BIGIP_USERNAME`,
+`BIGIP_PASSWORD` and `BIGIP_JOURNAL`. When the BIG-IP certificate uses a private CA,
+set `BIGIP_CA_FILE` to its PEM certificate. Set `SECRETS_DIRECTORY` to the directory
+where the resolver looks for a file named `checkout-probe`. Set `SHOP_CHECKOUT_PROBE`
+to resolve the secret from the environment before checking that directory.
+Run `BigipWriteSecret "ltm monitor http" /Common/probe password checkout-probe`.
 
 <!-- example: source bindings/java/examples/secret/BigipWriteSecret.java -->
 
@@ -343,12 +348,12 @@ record VaultSecretResolver(VaultVersionedKeyValueOperations vault) implements Se
     }
 }
 
-var session = ReadSession.openRest(host, user, password, 443, true, new VaultSecretResolver(vault));
+var providers = Providers.journal(journal).secrets(new VaultSecretResolver(vault));
 ```
 
 An agent that serves more than one application also has a map of names and
 permissions. `SecretAgent` takes a resolver for each kind of source in the map, and
-`forApplication` returns the resolver for a session. The next example makes sure that
+`forApplication` returns the resolver for a transaction. The next example makes sure that
 an agent can supply the secrets of a plan. It shows the size of each value, or the
 reason for a refusal.
 
@@ -356,10 +361,10 @@ Give the example the path of a map and the path of a manifest.
 
 <!-- example: source bindings/java/examples/secret/BigipSecrets.java -->
 
-The resolvers run in Java. `writeSecret` sends the value to the bridge on its standard
-input, and then closes the `SecretValue`, which clears its array. If you call
-`SecretAgent.get`, open the value in a `try` statement. Java cannot clear a `String`. A
-refusal is a `SecretException` with a `reason`.
+The resolvers run in Java. The transaction closes the resolved `SecretValue` and clears
+its array. If you call `SecretAgent.get` directly, open the value in a `try` statement.
+Java cannot clear a `String`. A refusal from the agent is a `SecretException` with a
+`reason`.
 
 [Java API reference](../../../java-api/io/github/bitwisecook/bigip/secret/SecretResolver.html) · [Rules and limits](../../protocol/docs/secrets.md)
 
@@ -393,21 +398,21 @@ makes the requests, checks the responses and puts the value of each secret in th
 request.
 
 The example uses the HTTP client of the JDK. It reads a pool and writes a password to a
-monitor. Set `BIGIP_HOST`, `BIGIP_USERNAME`, `BIGIP_PASSWORD` and `SHOP_CHECKOUT_PROBE`.
-Run `BigipDriver /Common/backend /Common/probe checkout-probe`.
+monitor. Set `BIGIP_HOST`, `BIGIP_USERNAME`, `BIGIP_PASSWORD`, `BIGIP_JOURNAL` and
+`SHOP_CHECKOUT_PROBE`. Set `BIGIP_CA_FILE` when the device uses a private CA. Run `BigipDriver /Common/backend /Common/probe checkout-probe`.
 
 <!-- example: source bindings/java/examples/transport/BigipDriver.java -->
 
-`ReadSession.open` accepts the exchange, and a resolver if the session writes
-secrets. Such a session does not use `bigip-control-bridge`. For the adaptor, give
-the exchange to `Connection.exchange`, and the connection to a `RestDriver`.
+For reads, pass the exchange to `ReadSession.open`. For checked transactions, pass
+the exchange to `Connection.exchange` and the connection to a `RestDriver`. Supply
+the resolver with `Providers.secrets` when opening the adaptor.
 
 - Send each request one time, with a time limit, and do not follow a redirect.
 - If `send` throws an exception, the session reports that the result is not known. The
   exception is the cause, and its text is not in the message.
 - Do not log the body of a request, because it can contain a secret. The library
   overwrites the array of the body when `send` returns.
-- `Declared.apply` and the operations of an estate that change a device need the
+- The legacy operations of an estate that change a device need the
   connection settings of the library, and do not accept your exchange.
 
 [Java API reference](../../../java-api/io/github/bitwisecook/bigip/transport/Exchange.html)

@@ -1,0 +1,194 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+//! The concrete, placed form of a native application document.
+
+mod compile;
+mod dimensions;
+
+use std::collections::BTreeMap;
+use std::fmt;
+
+use bigip_call::{Class, Problem};
+use bigip_object::{ObjectRef, Schema};
+use bigip_planner::Edit;
+use serde::Deserialize;
+use serde_json::Value as Json;
+
+/// A native workload document with explicitly named components.
+#[derive(Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Document {
+    version: u32,
+    application: String,
+    owner: String,
+    #[serde(default)]
+    dimensions: BTreeMap<String, Dimension>,
+    components: BTreeMap<String, Component>,
+}
+
+impl fmt::Debug for Document {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("Document")
+            .field("version", &self.version)
+            .field("application", &self.application)
+            .field("owner", &self.owner)
+            .field("dimensions", &self.dimensions.keys().collect::<Vec<_>>())
+            .field("components", &self.components.keys().collect::<Vec<_>>())
+            .finish()
+    }
+}
+
+#[derive(Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Dimension {
+    values: Vec<String>,
+}
+
+#[derive(Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Component {
+    kind: String,
+    role: Option<String>,
+    name: String,
+    #[serde(default)]
+    for_each: Vec<String>,
+    #[serde(default)]
+    management: Management,
+    #[serde(default)]
+    spec: BTreeMap<String, Json>,
+    #[serde(default)]
+    uses: BTreeMap<String, References>,
+}
+
+#[derive(Clone, Copy, Debug, Default, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "kebab-case")]
+enum Management {
+    #[default]
+    Managed,
+    Borrowed,
+    ObserveOnly,
+    StaticReference,
+}
+
+#[derive(Clone, Deserialize)]
+#[serde(untagged)]
+enum References {
+    One(String),
+    Many(Vec<String>),
+}
+
+/// The role bindings chosen by the estate or by the caller.
+pub type Placement = BTreeMap<String, String>;
+
+/// A component's resolved position and its dependencies.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Resource {
+    /// The component instance identifier, including any dimension bindings.
+    pub component: String,
+    /// The role that resolved to this authority, when specified.
+    pub role: Option<String>,
+    /// The native object key on the authority.
+    pub key: ObjectRef,
+    /// Whether this application writes the resource.
+    pub managed: bool,
+    /// The provider instance identifiers after dimension alignment.
+    pub requires: Vec<String>,
+}
+
+/// The ordered resources and semantic edits of one authority.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Workload {
+    application: String,
+    owner: String,
+    authority: String,
+    resources: Vec<Resource>,
+    dimensions: BTreeMap<String, dimensions::Bindings>,
+    edits: Vec<Edit>,
+}
+
+impl Workload {
+    /// The application identifier.
+    #[must_use]
+    pub fn application(&self) -> &str {
+        &self.application
+    }
+
+    /// The owner identity checked by the device transaction.
+    #[must_use]
+    pub fn owner(&self) -> &str {
+        &self.owner
+    }
+
+    /// The authority selected by placement.
+    #[must_use]
+    pub fn authority(&self) -> &str {
+        &self.authority
+    }
+
+    /// Resources in dependency order. The transaction reads these before applying.
+    #[must_use]
+    pub fn resources(&self) -> &[Resource] {
+        &self.resources
+    }
+
+    /// Literal dimension values for a resource's component instance identifier.
+    #[must_use]
+    pub fn dimensions(&self, component: &str) -> Option<&BTreeMap<String, String>> {
+        self.dimensions.get(component)
+    }
+
+    /// Edits for the checked planner, including read-only dependencies.
+    #[must_use]
+    pub fn edits(&self) -> &[Edit] {
+        &self.edits
+    }
+}
+
+impl Document {
+    /// Reads a versioned native application document in YAML or JSON.
+    ///
+    /// # Errors
+    /// The input is malformed or uses an unsupported element of the document.
+    pub fn parse(text: &str) -> Result<Self, Problem> {
+        serde_yaml_ng::from_str(text).map_err(|error| {
+            let location = error.location().map_or_else(String::new, |location| {
+                format!(" at line {}, column {}", location.line(), location.column())
+            });
+            invalid(format!("invalid native workload document{location}"))
+        })
+    }
+
+    /// Resolves catalogue fields and references, and compiles the resources
+    /// of the document into a checked device transaction's input.
+    ///
+    /// # Errors
+    /// Placement, fields, references, dependencies or the version are invalid.
+    pub fn compile(
+        &self,
+        schema: &Schema,
+        authority: &str,
+        placement: &Placement,
+    ) -> Result<Workload, Problem> {
+        compile::compile(self, schema, authority, placement)
+    }
+
+    /// Compiles one checked workload per authority named by the document's role bindings.
+    ///
+    /// Roleless borrowed resources are resolved on each authority that references them.
+    /// Catalogue links in the concrete form require both ends on the same authority.
+    ///
+    /// # Errors
+    /// The document has invalid placement, native keys, fields or dependencies.
+    pub fn compile_estate(
+        &self,
+        schema: &Schema,
+        placement: &Placement,
+    ) -> Result<BTreeMap<String, Workload>, Problem> {
+        compile::compile_estate(self, schema, placement)
+    }
+}
+
+fn invalid(message: impl Into<String>) -> Problem {
+    Problem::new(Class::Invalid, "bigip.preview.path", message)
+}

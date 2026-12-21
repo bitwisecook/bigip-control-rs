@@ -202,9 +202,9 @@ foreach {name fields} {
     Projection {writer ? observation Observation}
     MonitorPolicy {mode - minimum - monitors -}
     MonitorTiming {revision - interval - timeout -}
-    EstatePreview {steps {list PlannedChange} diagnostics {list ReadFailure}}
+    EstatePreview {steps {list PlannedChange} diagnostics {list ReadDiagnostic}}
     PlannedChange {id ObjectId requires {list ObjectId} activation - action - reason ?}
-    ReadFailure {id ObjectId message - class ? delivery ?}
+    ReadDiagnostic {id ObjectId code - message - class - delivery -}
     DeploymentBlocker {id ObjectId reason -}
     DeploymentCheck {ready - blockers {list DeploymentBlocker}}
     FixtureWrite {object ObjectId restoring - applied -}

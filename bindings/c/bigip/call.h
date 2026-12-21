@@ -30,8 +30,7 @@ typedef struct {
 
 /**
  * Result of a timing, connection or application read from a device.
- * BIGIP_READ_UNAUTHENTICATED means that the password of the account has expired. Only
- * bigip_apply_declared() has the result BIGIP_READ_BLOCKED. The same type name also holds the
+ * BIGIP_READ_UNAUTHENTICATED means that the password of the account has expired. The same type name also holds the
  * state of an observation, which has its own BIGIP_READ_* constants.
  */
 typedef uint32_t bigip_read_status;

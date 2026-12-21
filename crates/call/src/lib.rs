@@ -10,15 +10,29 @@
 
 pub mod clock;
 pub mod credential;
+mod identity;
+mod report;
 pub mod retry;
 pub mod secret;
 
+pub use identity::DeviceIdentity;
+pub use report::Report;
 pub use retry::{Breaker, RetryPolicy, Retrying, Try};
 
 use std::fmt;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
+
+/// Checks the standard hyphenated spelling of a UUID.
+#[must_use]
+pub fn is_uuid(text: &str) -> bool {
+    text.len() == 36
+        && text.bytes().enumerate().all(|(offset, byte)| match offset {
+            8 | 13 | 18 | 23 => byte == b'-',
+            _ => byte.is_ascii_hexdigit(),
+        })
+}
 
 /// The budget of one call: a deadline, a cancellation and the policy of
 /// second tries.

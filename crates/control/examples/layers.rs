@@ -6,23 +6,24 @@
 
 use std::{collections::BTreeMap, error::Error, path::Path};
 
-use bigip_archive_input::PassphraseOptions;
+use bigip_adaptor::{
+    codec::{archive::ManagedArchive, rest::ManagedReads, tmsh::managed_read},
+    projection::{MonitorPolicy, Projected},
+};
 use bigip_control::{
-    api::Api,
-    appliance::Appliance,
+    Call, ObjectId, Problem,
     application::{GateDecision, Release, Rollout},
-    archive::{ArchiveDriver, Format},
+    driver::{
+        archive::{self, Format, Open},
+        rest::RestDriver,
+    },
     estate::{
         Authority, Backend, BackendError, Journal, JournalStore, Manifest, Mode, Plan, PlanStep,
-    },
-    http::{Method, Request, Response},
-    lifecycle::{Change, CheckedChange, ObjectId, Observation, WriteResult},
-    managed::{
-        ConnectionDriver, ConnectionQuery, MonitorPolicy, ReadDriver, ReadError, TmshDriver,
-        TmshList, TmshTransport,
+        lifecycle::{Change, CheckedChange, Observation, WriteResult},
     },
     profile::{RecordOrder, ReplayScope, disassemble, replay},
-    transport::{self, Transport},
+    stats::rest::{ConnectionQuery, RestSamples},
+    transport::{HttpExchange, HttpReply, HttpRequest, TmshReadCarrier, TmshReply},
 };
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -38,10 +39,9 @@ const VIRTUAL: &str = "/Common/checkout";
 
 struct RecordedRest;
 
-impl Transport for RecordedRest {
-    fn send(&self, request: Request<Vec<u8>>) -> Result<Response<Vec<u8>>, transport::Error> {
-        assert_eq!(request.method(), Method::GET);
-        let body = match request.uri().path() {
+impl RecordedRest {
+    fn body(path: &str, query: Option<&str>) -> Value {
+        match path {
             "/mgmt/tm/ltm/virtual/~Common~checkout" => {
                 json!({"kind": "tm:ltm:virtual:virtualstate", "fullPath": VIRTUAL,
                        "generation": 7, "rules": ["/Common/example"]})
@@ -51,16 +51,29 @@ impl Transport for RecordedRest {
             }}}}}),
             "/mgmt/tm/cm/device" => json!({"items": [{"selfDevice": true, "machineId": "east-a"}]}),
             CONNECTION_STATS => {
-                assert_eq!(
-                    request.uri().query(),
-                    Some("options=cs-server-port,19960,all-properties")
-                );
+                assert_eq!(query, Some("options=cs-server-port,19960,all-properties"));
                 recorded_stats("tm:sys:connection:connectionstats")
             }
             RULE_STATS => recorded_stats("tm:ltm:rule:rulestats"),
             path => unreachable!("no recorded response for {path}"),
-        };
-        Ok(Response::new(body.to_string().into_bytes()))
+        }
+    }
+}
+
+impl HttpExchange for RecordedRest {
+    fn exchange(&self, _: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
+        assert_eq!(request.method, "GET");
+        let (path, query) = request
+            .path
+            .split_once('?')
+            .map_or((request.path.as_str(), None), |(path, query)| {
+                (path, Some(query))
+            });
+        Ok(HttpReply {
+            status: 200,
+            headers: Vec::new(),
+            body: Self::body(path, query).to_string().into_bytes(),
+        })
     }
 }
 
@@ -74,53 +87,61 @@ fn recorded_stats(kind: &str) -> Value {
 
 struct RecordedTmsh;
 
-impl TmshTransport for RecordedTmsh {
-    fn list(&self, request: &TmshList) -> Result<String, ReadError> {
-        assert_eq!(
-            request.shell_command(),
-            "tmsh list ltm virtual /Common/checkout"
-        );
-        Ok("ltm virtual /Common/checkout {\n rules { /Common/example }\n}\n".into())
+impl TmshReadCarrier for RecordedTmsh {
+    fn read_tmsh(&self, _: &Call, shell: &str, _: &str) -> Result<TmshReply, Problem> {
+        assert_eq!(shell, "tmsh -q list ltm virtual /Common/checkout");
+        Ok(TmshReply {
+            stdout: "ltm virtual /Common/checkout {\n rules { /Common/example }\n}\n".into(),
+            exit: Some(0),
+            ..TmshReply::default()
+        })
     }
 }
 
 fn read_appliance_layers() -> Result<(), Box<dyn Error>> {
-    let request = Request::get("/mgmt/tm/ltm/virtual/~Common~checkout").body(Vec::new())?;
-    let exchange = RecordedRest.send(request)?;
-    assert_eq!(exchange.status(), 200);
-
-    let api = Api::new(RecordedRest);
-    let appliance = Appliance::connect(api)?;
-    let attachments = appliance.attachments(VIRTUAL)?;
-    assert_eq!(attachments.value(), &["/Common/example"]);
-    assert_eq!(attachments.generation(), Some(7));
-
-    let connections = appliance.api().connection_table(ConnectionQuery {
-        listener_port: 19960,
-    })?;
-    for row in connections.connections {
+    let call = Call::new();
+    let response =
+        RestDriver::new(RecordedRest).get(&call, "/mgmt/tm/ltm/virtual/~Common~checkout")?;
+    assert_eq!(response["fullPath"], VIRTUAL);
+    let samples = RestSamples::connect(&call, RecordedRest)?;
+    let connections = samples.connections(
+        &call,
+        ConnectionQuery {
+            listener_port: 19960,
+        },
+    )?;
+    for row in connections.table.connections {
         println!(
             "client {:?}, listener {:?}, origin {:?}",
             row.client, row.listener, row.origin
         );
     }
-    let timing = appliance.profile_timing("/Common/checkout_rule")?;
+    let timing = samples.rule_timing(&call, &"/Common/checkout_rule".parse()?)?;
     for event in timing.timing.events {
         println!("{} timing executions: {:?}", event.event, event.executions);
     }
 
     let object = ObjectId::new("east", "ltm/virtual", VIRTUAL);
-    let tmsh = TmshDriver::new("east-a".into(), RecordedTmsh);
     let projection = json!({"rule_paths": null});
-    let read = tmsh.observe("east-a", &object, &projection)?;
-    let archive = ArchiveDriver::open(
-        &Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/checkout.scf"),
-        Format::Scf,
-        &PassphraseOptions::default(),
+    let rest = ManagedReads::connect(&call, RecordedRest)?;
+    let live = rest.observe(&call, Some("machineId:east-a"), &object, &projection)?;
+    assert!(matches!(live, Projected::Present { ref revision, .. } if revision.ends_with(":7")));
+    let read = managed_read(&call, &RecordedTmsh, &object, &projection)?;
+    let source = bigip_control::transport::file::File::new(
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/checkout.scf"),
+    );
+    let archive = archive::open(
+        &call,
+        &source,
+        Open {
+            format: Some(Format::Scf),
+            passphrase: None,
+        },
     )?;
-    let historical = ReadDriver::observe(&archive, "east-a", &object, &projection)?;
-    for observation in [read, historical] {
-        assert!(matches!(observation, Observation::Present { value, .. }
+    let archive = ManagedArchive::from_set(&call, archive.set)?;
+    let historical = archive.observe(&object, &projection)?;
+    for observation in [live, read, historical] {
+        assert!(matches!(observation, Projected::Present { value, .. }
             if value["rule_paths"] == json!(["/Common/example"])));
     }
 
@@ -138,7 +159,10 @@ fn read_appliance_layers() -> Result<(), Box<dyn Error>> {
         change: Change::Ensure(&desired),
     };
     assert!(change.operations().is_some());
-    println!("checked fence: {}", change.cooperative_fence()?.name());
+    println!(
+        "checked fence: {}",
+        bigip_control::estate::CooperativeFence::for_change(change)?.name()
+    );
     let monitor = "min 1 of { /Common/tcp /Common/https }".parse::<MonitorPolicy>()?;
     assert_eq!(monitor.projection()["minimum"], 1);
     Ok(())

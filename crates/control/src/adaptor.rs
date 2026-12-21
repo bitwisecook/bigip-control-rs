@@ -5,11 +5,13 @@
 //! return types differ. Calls with no I/O are sync in both forms.
 
 mod device;
+mod estate;
 mod prepared;
 mod run;
 mod transaction;
 
 pub use device::Device;
+pub use estate::{Estate, EstateTransaction, PreparedEstate};
 pub use prepared::Prepared;
 pub use run::Run;
 pub use transaction::Transaction;

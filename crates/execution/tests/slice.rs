@@ -480,3 +480,216 @@ fn rest_and_tmsh_derive_the_same_fence_for_one_baseline() {
     assert!(matches!(outcome, Outcome::Committed { .. }), "{outcome:?}");
     assert_ne!(fence(&call), before);
 }
+
+#[test]
+fn an_unsettled_device_run_holds_its_footprint_after_reopening_the_journal() {
+    use bigip_adaptor::Preview;
+    use bigip_execution::{AttemptRecord, FileStore, Store};
+
+    let device = device();
+    let appliance = appliance(&device);
+    let call = Call::new();
+    let view = appliance.load(&call, &[pool(POOL)]).unwrap();
+    let edits = [ratio(5)];
+    let ordinary = appliance
+        .qualify(&call, &appliance.preview(&view, &edits), &edits)
+        .unwrap();
+    let memory = MemoryStore::default();
+    let executor = Executor::new(&memory, &appliance);
+    for route in [
+        bigip_adaptor::codec::tmsh::PROVISION_ROUTE,
+        "route:rest-onboarding:1",
+        "route:rest-extension-package:1",
+    ] {
+        let mut unit = ordinary.units_for_execution()[0].clone();
+        unit.route = route.into();
+        let refused = executor
+            .admit("device-wide", &Preview::from_units(vec![unit]), &edits)
+            .unwrap_err();
+        assert_eq!(refused.code, "bigip.qualify.capability", "{route}");
+    }
+    let mut device_unit = ordinary.units_for_execution()[0].clone();
+    device_unit.route = bigip_adaptor::codec::tmsh::PROVISION_ROUTE.into();
+    let device_wide = Preview::from_units(vec![device_unit]);
+    let directory =
+        std::env::temp_dir().join(format!("bigip-slice-device-gate-{}", std::process::id()));
+    std::fs::create_dir(&directory).unwrap();
+
+    let (writer, competing) = {
+        let journal = FileStore::open(&directory).unwrap();
+        let executor = Executor::new(&journal, &appliance);
+        let writer = executor.admit("device-wide", &device_wide, &edits).unwrap();
+        let competing = executor.admit("ordinary", &ordinary, &edits).unwrap();
+
+        // Simulate process death after the possible submission was recorded,
+        // before the final disposition could be written.
+        let mut record = executor.status(&writer).unwrap();
+        record.attempts.push(AttemptRecord {
+            id: format!("{}.1", record.id),
+            unit: record.units[0].clone(),
+            receipt: Some(
+                Receipt::Single {
+                    step: 1,
+                    sent: true,
+                }
+                .to_json(),
+            ),
+            revoked: false,
+            index: 0,
+        });
+        journal.put(&record).unwrap();
+        (writer, competing)
+    };
+
+    let journal = FileStore::open(&directory).unwrap();
+    let executor = Executor::new(&journal, &appliance);
+    let before = device.state().log.len();
+    let blocked = executor.drive(&call, &competing).unwrap_err();
+    assert_eq!(blocked.code, "bigip.lock.held");
+    assert!(blocked.message.contains(&writer.0));
+    assert_eq!(device.state().log.len(), before);
+    assert_eq!(executor.status(&competing).unwrap().attempts.len(), 0);
+
+    // Re-admission with the same request must keep the original attempt.
+    assert_eq!(
+        executor
+            .admit("device-wide", &device_wide, &edits)
+            .unwrap()
+            .0,
+        writer.0
+    );
+    let mut settled = executor.status(&writer).unwrap();
+    assert_eq!(settled.attempts.len(), 1);
+    settled.state = RunState::Satisfied;
+    journal.put(&settled).unwrap();
+
+    assert_eq!(
+        executor.drive(&call, &competing).unwrap().state,
+        RunState::Committed
+    );
+    assert_eq!(device.ratio(POOL, WEB1), Some(5));
+
+    // A distinct journal cannot see the durable reservation, even when both
+    // executors use the same authority and the same request ID.
+    settled.state = RunState::InDoubt;
+    journal.put(&settled).unwrap();
+    let foreign_journal = FileStore::open(&directory.join("independent")).unwrap();
+    let foreign = Executor::new(&foreign_journal, &appliance);
+    let view = appliance.load(&call, &[pool(POOL)]).unwrap();
+    let edits = [ratio(6)];
+    let preview = appliance
+        .qualify(&call, &appliance.preview(&view, &edits), &edits)
+        .unwrap();
+    let competing = foreign.admit("device-wide", &preview, &edits).unwrap();
+    assert_eq!(competing.0, writer.0);
+    assert_eq!(
+        foreign.drive(&call, &competing).unwrap().state,
+        RunState::Committed
+    );
+    assert_eq!(device.ratio(POOL, WEB1), Some(6));
+    std::fs::remove_dir_all(&directory).unwrap();
+}
+
+#[test]
+fn an_unsettled_group_push_blocks_ordinary_device_execution() {
+    use bigip_adaptor::baseline::ha::{GroupAudit, GroupSync, Revision};
+    use bigip_execution::{
+        FileStore, Store,
+        config_sync::{Record, State, id_for},
+    };
+
+    let device = device();
+    let appliance = appliance(&device);
+    let call = Call::new();
+    let view = appliance.load(&call, &[pool(POOL)]).unwrap();
+    let edits = [ratio(5)];
+    let preview = appliance
+        .qualify(&call, &appliance.preview(&view, &edits), &edits)
+        .unwrap();
+    let directory =
+        std::env::temp_dir().join(format!("bigip-slice-config-sync-{}", std::process::id()));
+    let store = FileStore::open(&directory).unwrap();
+    let executor = Executor::new(&store, &appliance);
+    let run = executor.admit("ordinary", &preview, &edits).unwrap();
+    let revision = |id| Revision {
+        originator: "/Common/writer".into(),
+        id,
+        device_data_id: 1,
+        timestamp: id,
+    };
+    let mut group = Record {
+        id: id_for("push"),
+        intent: GroupSync {
+            writer: "writer".into(),
+            previous: revision(1),
+            target: GroupAudit {
+                group: "/Common/pair".into(),
+                peers: std::collections::BTreeMap::from([
+                    ("writer".into(), "/Common/writer".into()),
+                    (appliance.authority().into(), "/Common/receiver".into()),
+                ]),
+                expected: revision(2),
+            },
+        },
+        state: State::Attempted,
+        acknowledged: false,
+        evidence: None,
+    };
+    store.put_config_sync(&group).unwrap();
+    let before = device.state().log.len();
+    let error = executor.drive(&call, &run).unwrap_err();
+    assert_eq!(error.code, "bigip.lock.held");
+    assert_eq!(device.state().log.len(), before);
+
+    group.state = State::NotSent;
+    store.put_config_sync(&group).unwrap();
+    assert_eq!(
+        executor.drive(&call, &run).unwrap().state,
+        RunState::Committed
+    );
+    std::fs::remove_dir_all(directory).unwrap();
+}
+
+#[test]
+fn concurrent_admissions_do_not_replace_a_run_with_another_preview() {
+    use bigip_execution::FileStore;
+    use std::sync::Barrier;
+
+    let appliance = appliance(&device());
+    let call = Call::new();
+    let view = appliance.load(&call, &[pool(POOL)]).unwrap();
+    let directory = std::env::temp_dir().join(format!("bigip-slice-admit-{}", std::process::id()));
+    std::fs::create_dir(&directory).unwrap();
+    let start = Barrier::new(2);
+    std::thread::scope(|scope| {
+        let admit = |value| {
+            let journal = FileStore::open(&directory).unwrap();
+            let executor = Executor::new(&journal, &appliance);
+            let edits = [ratio(value)];
+            let preview = appliance
+                .qualify(&Call::new(), &appliance.preview(&view, &edits), &edits)
+                .unwrap();
+            start.wait();
+            executor
+                .admit("competing-request", &preview, &edits)
+                .map(|run| (run, preview.digest()))
+        };
+        let left = scope.spawn(move || admit(5));
+        let right = scope.spawn(move || admit(7));
+        let (winner, refused) = match (left.join().unwrap(), right.join().unwrap()) {
+            (Ok(winner), Err(refused)) | (Err(refused), Ok(winner)) => (winner, refused),
+            (left, right) => panic!("expected one admission, got {left:?} and {right:?}"),
+        };
+        assert_eq!(refused.code, "bigip.request.reused");
+        let (run, digest) = winner;
+        let journal = FileStore::open(&directory).unwrap();
+        assert_eq!(
+            Executor::new(&journal, &appliance)
+                .status(&run)
+                .unwrap()
+                .digest,
+            digest
+        );
+    });
+    std::fs::remove_dir_all(&directory).unwrap();
+}

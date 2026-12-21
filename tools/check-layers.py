@@ -5,10 +5,8 @@
 """Checks that each package depends only on the layers below it.
 
 The layers and the exceptions come from docs/design/layers.md. An arrow that
-points up or sideways fails. A driver must not depend on the model. The two
-packages that go away, bigip-device and bigip-model, are allowed only on the
-edges listed here, so their use can only shrink. The parser of the text reader
-is internal: code here reads tmsh text through `bigip_conf_tree::tmsh` only.
+points up or sideways fails. A driver must not depend on the model. Code reads tmsh
+text through the public `bigip_conf_tree::tmsh` interface.
 
 Usage: python3 tools/check-layers.py
 """
@@ -66,9 +64,8 @@ RANKS: dict[str, int] = {
     "bigip-driver-tmui": 4,
     # Packages that use another driver: the iControl REST driver.
     "bigip-transport-shell-over-rest": 5,
-    "bigip-driver-declared": 5,
     # Above the drivers.
-    "bigip-planner": 6,
+    "bigip-planner": 5,
     "bigip-application": 6,
     "bigip-estate": 6,
     "bigip-adaptor": 7,
@@ -89,29 +86,6 @@ RANKS: dict[str, int] = {
 
 DRIVERS = {name for name in RANKS if name.startswith("bigip-driver-")}
 
-# The packages that go away, and each edge that still uses them.
-LEGACY = {"bigip-device", "bigip-model"}
-LEGACY_EDGES = {
-    ("bigip-control", "bigip-device"),
-    ("bigip-control", "bigip-model"),
-    ("bigip-device", "bigip-adaptor"),
-    ("bigip-device", "bigip-archive"),
-    ("bigip-device", "bigip-archive-input"),
-    ("bigip-device", "bigip-conf-tree"),
-    ("bigip-device", "bigip-driver-declared"),
-    ("bigip-device", "bigip-model"),
-    ("bigip-device", "bigip-profiler"),
-    ("bigip-device", "bigip-secrets"),
-    ("bigip-device", "bigip-transport-https"),
-    ("bigip-device", "bigip-transport-ssh"),
-    ("bigip-model", "bigip-call"),
-    ("bigip-model", "bigip-conf-tree"),
-    ("bigip-model", "bigip-object"),
-    ("bigip-orchestrator", "bigip-model"),
-    ("bigip-profiler", "bigip-model"),
-}
-
-
 def packages() -> list[dict]:
     out = subprocess.run(
         ["cargo", "metadata", "--format-version", "1", "--no-deps"],
@@ -125,10 +99,6 @@ def packages() -> list[dict]:
 def check(edges: list[tuple[str, str]]) -> list[str]:
     errors = []
     for source, target in edges:
-        if source in LEGACY or target in LEGACY:
-            if (source, target) not in LEGACY_EDGES:
-                errors.append(f"{source} -> {target}: a new use of a package that goes away")
-            continue
         if source not in RANKS:
             errors.append(f"{source}: no layer; add it to RANKS")
             continue
@@ -150,16 +120,12 @@ def main() -> int:
             if dependency["kind"] == "dev" or not dependency["name"].startswith("bigip-"):
                 continue
             edges.append((package["name"], dependency["name"]))
-    stale = sorted(LEGACY_EDGES - set(edges))
     errors = check(edges) + internal_uses()
     for error in errors:
         print(f"error: {error}")
-    for source, target in stale:
-        print(f"error: {source} -> {target} is gone; remove it from LEGACY_EDGES")
-    if errors or stale:
+    if errors:
         return 1
-    legacy = sum(1 for edge in edges if edge in LEGACY_EDGES)
-    print(f"ok: {len(edges)} edges, {legacy} of them to packages that go away")
+    print(f"ok: {len(edges)} edges")
     return 0
 
 

@@ -20,7 +20,7 @@ test("a declared plan shows its changes and can go back", { skip: !bridge }, () 
   assert.equal(client.planDeclared({ previous: shop("after") }).action, "delete");
   assert.equal(client.planDeclared({ previous: shop("after"), desired: shop("after") }).action, "unchanged");
   for (const pair of [{}, { previous: shop("after"), desired: shop("after", "/Common/other") }]) {
-    assert.throws(() => client.planDeclared(pair), { code: "invalid_request" });
+    assert.throws(() => client.planDeclared(pair), { code: "bigip.protocol.invalid-request" });
   }
 });
 
@@ -30,7 +30,7 @@ test("a saved response is compared with a declaration", { skip: !bridge }, () =>
   const { application, comparison } = client.compareDeclared(shop("after"), response);
   assert.equal(application.resources[0].path.name, "web");
   assert.equal(comparison.unconfirmed[0].doubt, "different");
-  assert.throws(() => client.compareDeclared(shop("after", "/Common/other"), response), { code: "invalid_request" });
+  assert.throws(() => client.compareDeclared(shop("after", "/Common/other"), response), { code: "bigip.protocol.invalid-request" });
 });
 
 test("a rehearsal runs each action and gives each failure its fields", { skip: !bridge }, () => {

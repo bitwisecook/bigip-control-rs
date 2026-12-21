@@ -22,8 +22,7 @@ fn view() -> View {
 
 fn at(view: &View, kind: &str, name: &str) -> usize {
     let mut objects = view.objects();
-    let is_it =
-        |o: &bigip_control::object::Object<'_>| o.kind().as_str() == kind && o.name() == Some(name);
+    let is_it = |o: &bigip_object::Object<'_>| o.kind().as_str() == kind && o.name() == Some(name);
     objects.find(is_it).unwrap().id().index()
 }
 
@@ -54,8 +53,8 @@ fn changes(view: &View) -> Vec<Json> {
 }
 
 fn run(view: &View, edits: &[Json]) -> Result<Json, Failure> {
-    let plan = json!({"move": ["ltm node"], "temporary": ".tmp"});
-    draft(json!({"view": ViewMessage::new(view), "edits": edits, "plan": plan}))
+    let preview = json!({"move": ["ltm node"], "temporary": ".tmp"});
+    draft(json!({"view": ViewMessage::new(view), "edits": edits, "preview": preview}))
 }
 
 #[test]
@@ -79,12 +78,17 @@ fn the_shared_changes_give_the_expected_steps() {
     let state = run(&view, &changes(&view)).unwrap();
     assert_eq!(state["refusals"], json!([]));
     assert_eq!(
-        state["plan"],
+        state["preview"],
         serde_json::from_str::<Json>(EXPECTED).unwrap()
     );
     // The draft renames only the node, and the name of the member follows it.
     let member = at(&view, "ltm pool members", "/Common/web1:8443").to_string();
-    assert_eq!(state["changed"][member]["name"], "/Common/web1-a:8443");
+    let member = &state["changed"][member];
+    assert_eq!(member["name"], "/Common/web1-a:8443");
+    assert_eq!(
+        member["destination"],
+        json!({"ip": "10.3.29.10", "port": 8443})
+    );
     assert_eq!(
         state["removed"],
         json!([at(&view, "ltm pool", "/Shop/images")])
@@ -96,7 +100,7 @@ fn an_old_name_in_code_stops_the_plan() {
     let view = view();
     let mut edits = changes(&view);
     edits.pop();
-    let blocked = &run(&view, &edits).unwrap()["plan"]["blocked"];
+    let blocked = &run(&view, &edits).unwrap()["preview"]["blocked"];
     assert_eq!(blocked["reason"], "still_named");
     assert_eq!(blocked["objects"][0]["name"], "/Shop/route");
 }
@@ -113,7 +117,7 @@ fn a_native_draft_gives_the_same_answer() {
         temporary: None,
     };
     assert_eq!(
-        draft.plan(&allowed),
+        draft.preview(&allowed),
         serde_json::from_str::<Json>(EXPECTED).unwrap()
     );
 }
@@ -135,7 +139,7 @@ fn a_refused_result_says_what_is_in_the_way() {
         "/Shop/blue"
     );
     assert_eq!(refusals[1]["users"][0]["object"]["name"], "/Shop/paths");
-    assert_eq!(state["plan"]["blocked"]["reason"], "refused");
+    assert_eq!(state["preview"]["blocked"]["reason"], "refused");
 }
 
 #[test]

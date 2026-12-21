@@ -94,6 +94,12 @@ func TestEstateRehearsalAndReadOnlyDrivers(t *testing.T) {
 		preview.Steps[5].Action != estate.Blocked {
 		t.Fatalf("connected preview = %+v, %v", preview, err)
 	}
+	for _, diagnostic := range preview.Diagnostics {
+		if diagnostic.Code != "bigip.read.failed" || diagnostic.Class == nil || *diagnostic.Class != "unsupported" ||
+			diagnostic.Delivery == nil || *diagnostic.Delivery != "not-sent" {
+			t.Fatalf("read diagnostic = %+v", diagnostic)
+		}
+	}
 }
 
 func TestTypedOperationsWithBridge(t *testing.T) {

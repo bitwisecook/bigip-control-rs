@@ -26,6 +26,7 @@
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
 
+use bigip_call::secret::is_secret_field;
 use bigip_control_generator::{Access, Field, Form, Interface, Kind};
 
 use crate::hosts::{self, Scope};
@@ -129,6 +130,8 @@ pub(crate) struct Attribute {
     pub(crate) name: String,
     /// The catalogue field, or `None` for the key of a part.
     pub(crate) field: Option<Box<str>>,
+    /// The catalogue form of an attribute that has a field.
+    pub(crate) form: Option<Form>,
     /// The type.
     pub(crate) ty: Type,
     /// Whether the configuration gives it.
@@ -200,6 +203,7 @@ fn block(
         out.attributes.push(Attribute {
             name: names.add("the key", "name".into())?,
             field: None,
+            form: None,
             ty: Type::String,
             presence: if computed {
                 Presence::Computed
@@ -212,6 +216,11 @@ fn block(
         });
     }
     for field in &kind.fields {
+        // These values belong to the secret resolver. Terraform persists
+        // ordinary attribute values in its plan and state.
+        if is_secret_field(&field.id) {
+            continue;
+        }
         let name = names.add(&field.id, hosts::field(&field.id, reserved))?;
         let computed = computed || !field.editable();
         if field.form == Form::Parts {
@@ -273,6 +282,7 @@ fn attribute(
     Attribute {
         name,
         field: Some(field.id.clone()),
+        form: Some(field.form),
         ty,
         presence,
         requires_replace: field.replace_only && !computed,
@@ -472,8 +482,14 @@ fn render_blocks(out: &mut String, imports: &mut Imports, block: &Block) {
 /// The field of each attribute and block of a block, as Go.
 fn render_fields(out: &mut String, block: &Block) {
     for attribute in &block.attributes {
-        if let Some(field) = &attribute.field {
-            let _ = writeln!(out, "{}: {{ID: {}}},", quote(&attribute.name), quote(field));
+        if let (Some(field), Some(form)) = (&attribute.field, attribute.form) {
+            let _ = writeln!(
+                out,
+                "{}: {{ID: {}, Form: {}}},",
+                quote(&attribute.name),
+                quote(field),
+                quote(form.as_str())
+            );
         }
     }
     for nested in &block.blocks {
@@ -552,7 +568,7 @@ pub(crate) fn files(interface: &Interface) -> Result<crate::Files, String> {
         "// Package schema holds the schema of each resource, from the catalogue.\npackage schema\n\nimport {}\n\n\
          // Catalogue is the digest of the catalogue that the schemas come from.\nconst Catalogue = {}\n\n\
          // Field is the catalogue field of an attribute or a block. A block also\n// has its part kind and the field of each attribute of a part.\n\
-         type Field struct {{\nID string\nKind string\nParts map[string]Field\n}}\n\n\
+         type Field struct {{\nID string\nForm string\nKind string\nParts map[string]Field\n}}\n\n\
          // Resource is one kind that the provider manages.\ntype Resource struct {{\nKind string\nName string\nSchema func() schema.Schema\nFields map[string]Field\n}}\n\n\
          // Resources are the resources, in the order of their kinds.\nvar Resources = []Resource{{\n{registry}}}\n",
         quote(SCHEMA),

@@ -63,8 +63,8 @@ pub enum EstateGuarantee {
         /// The serving paths.
         paths: Vec<String>,
     },
-    /// No traffic switch: one outcome for all devices, and between the
-    /// first switch and the last, traffic can see both versions.
+    /// Traffic can see both versions while participants switch or a
+    /// device group converges.
     MixedVersions {
         /// The order of the switches.
         order: Vec<String>,
@@ -156,30 +156,27 @@ impl EstateTransaction {
             .collect()
     }
 
-    /// Adds the traffic switch of each serving path after the devices,
-    /// once each device changes only the idle cohort. Gives the names of
-    /// the paths.
-    pub(super) fn add_traffic(
-        &mut self,
+    /// Drafts the traffic switches that run after the device participants.
+    pub(super) fn plan_traffic(
+        &self,
         call: &Call,
         previews: &[(String, Preview)],
-    ) -> Result<Vec<String>, Error> {
+    ) -> Result<Vec<(String, Transaction)>, Error> {
         let plans = self.cohorts(call)?;
-        check_idle(&plans, previews)?;
-        let switches = plans
-            .iter()
+        check_idle(&plans, previews, &self.sync_groups)?;
+        plans
+            .into_iter()
             .map(|plan| {
-                switch(
+                let tx = switch(
                     &self.estate.adaptor,
                     &self.release,
                     &self.stage.name,
-                    plan,
+                    &plan,
                     call,
-                )
+                )?;
+                Ok((plan.path, tx))
             })
-            .collect::<Result<Vec<_>, Error>>()?;
-        self.transactions.extend(switches);
-        Ok(plans.into_iter().map(|plan| plan.path).collect())
+            .collect()
     }
 
     /// The guarantee of the transaction: atomic for traffic when the
@@ -187,10 +184,25 @@ impl EstateTransaction {
     /// stage. No I/O.
     #[must_use]
     pub fn guarantee(&self) -> EstateGuarantee {
-        if self.estate.paths.is_empty() {
-            EstateGuarantee::MixedVersions {
-                order: self.stage.devices.clone(),
-            }
+        if self.estate.paths.is_empty() || !self.sync_groups.is_empty() {
+            let order = self
+                .stage
+                .devices
+                .iter()
+                .map(|authority| {
+                    self.sync_groups.get(authority).map_or_else(
+                        || authority.clone(),
+                        |group| format!("sync:{authority}:{}", group.before.group),
+                    )
+                })
+                .chain(
+                    self.estate
+                        .paths
+                        .iter()
+                        .map(|path| format!("traffic:{}", path.name)),
+                )
+                .collect();
+            EstateGuarantee::MixedVersions { order }
         } else {
             EstateGuarantee::AtomicForTraffic {
                 paths: self.estate.paths.iter().map(|p| p.name.clone()).collect(),
@@ -201,7 +213,11 @@ impl EstateTransaction {
 
 /// Refuses a change of a virtual server that a live cohort uses: it would
 /// reach traffic before the commit point.
-fn check_idle(plans: &[TrafficPlan], previews: &[(String, Preview)]) -> Result<(), Error> {
+fn check_idle(
+    plans: &[TrafficPlan],
+    previews: &[(String, Preview)],
+    groups: &std::collections::BTreeMap<String, bigip_execution::estate::SyncParticipant>,
+) -> Result<(), Error> {
     let mut live = Vec::new();
     for (authority, preview) in previews {
         for difference in &preview.differences {
@@ -209,11 +225,13 @@ fn check_idle(plans: &[TrafficPlan], previews: &[(String, Preview)]) -> Result<(
             let name = key.name.as_deref().unwrap_or_default();
             for plan in plans {
                 if key.kind.path() == "ltm/virtual"
-                    && plan
-                        .live
-                        .listeners
-                        .iter()
-                        .any(|(a, v)| a == authority && v == name)
+                    && plan.live.listeners.iter().any(|(a, v)| {
+                        v == name
+                            && (a == authority
+                                || groups
+                                    .get(authority)
+                                    .is_some_and(|group| group.before.peers.contains_key(a)))
+                    })
                 {
                     live.push(format!("{name} on {authority} ({})", plan.path));
                 }

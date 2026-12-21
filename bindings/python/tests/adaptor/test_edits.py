@@ -3,10 +3,13 @@
 
 """The edits of a transaction from Python: clear, pending, converge, secret and stored previews."""
 
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
 
-from bigip_control import Adaptor, BigipError, Pending, Connection, RestDriver, Providers, StaleError, pool
+from bigip_control import Adaptor, BigipError, InDoubtError, Pending, Connection, RestDriver, Providers, StaleError, pool
 from bigip_control.secret import SecretLookup, SecretToken, SecretValue
+from bigip_control.transport import Request, Response
 from bigip_control.transport.fixture import FixtureDevice
 
 POOL = "/P/checkout"
@@ -160,6 +163,76 @@ class EditsTest(unittest.TestCase):
         with self.assertRaises(BigipError) as raised:
             first.revert()
         self.assertEqual(raised.exception.code, "bigip.revert.irreversible")
+
+    def test_an_unresolved_secret_does_not_change_the_monitor(self) -> None:
+        device = fixture().verified()
+        device.add_monitor(PROBE, 5)
+        store = Store()
+        adaptor = Adaptor.open(
+            {"east-a": RestDriver(Connection.exchange(device))}, providers=Providers.in_memory().secrets(store)
+        )
+        east = adaptor.device("east-a")
+        tx = east.transaction()
+        tx.secret(east.key("ltm/monitor/http", PROBE), ["password"], SecretToken("absent"))
+        tx.accept_irreversible()
+        with self.assertRaises(BigipError) as raised:
+            tx.commit()
+        self.assertEqual(raised.exception.code, "bigip.secret.not-found")
+        self.assertEqual(store.asked, ["absent"])
+        self.assertFalse(device.has_password(PROBE))
+
+    def test_an_exchange_refusal_keeps_the_secret_out_of_the_exception(self) -> None:
+        device = fixture().verified()
+        device.add_monitor(PROBE, 5)
+        received = []
+
+        class Exchange:
+            verifies_tls = True
+
+            def send(self, request: Request) -> Response:
+                if request.method == "PATCH" and request.target == "/mgmt/tm/ltm/monitor/http/~P~probe":
+                    received.append((request.content, repr(request)))
+                    return Response(400, (), b'{"code":400,"message":"invalid password dummy-one"}')
+                return device.send(request)
+
+        adaptor = Adaptor.open(
+            {"east-a": RestDriver(Connection.exchange(Exchange()))}, providers=Providers.in_memory().secrets(Store())
+        )
+        east = adaptor.device("east-a")
+        tx = east.transaction()
+        tx.secret(east.key("ltm/monitor/http", PROBE), ["password"], SecretToken("probe-v1"))
+        tx.accept_irreversible()
+        with self.assertRaises(BigipError) as raised:
+            tx.commit()
+        self.assertEqual(raised.exception.code, "bigip.rest.400")
+        [(content, shown)] = received
+        self.assertIn(b"dummy-one", content)
+        self.assertNotIn("dummy-one", shown)
+        self.assertNotIn("dummy-one", str(raised.exception))
+        self.assertFalse(device.has_password(PROBE))
+
+    def test_a_lost_secret_commit_reply_recovers_without_resolving_again(self) -> None:
+        device = fixture().verified()
+        device.add_monitor(PROBE, 5)
+        store = Store()
+        with TemporaryDirectory() as journal:
+            drivers = {"east-a": RestDriver(Connection.exchange(device))}
+            adaptor = Adaptor.open(drivers, providers=Providers.journal(journal).secrets(store))
+            east = adaptor.device("east-a")
+            tx = east.transaction()
+            tx.secret(east.key("ltm/monitor/http", PROBE), ["password"], SecretToken("probe-v1"))
+            tx.accept_irreversible()
+            device.fault("PATCH", "/mgmt/tm/transaction/", True)
+            with self.assertRaises(InDoubtError) as raised:
+                tx.commit()
+            self.assertTrue(device.has_password(PROBE))
+            resumed = Adaptor.open(drivers, providers=Providers.journal(journal))
+            self.assertTrue(resumed.run(raised.exception.run.id).outcome().committed)
+            self.assertEqual(store.asked, ["probe-v1"])
+            self.assertEqual(device.commits, 1)
+            for record in Path(journal).rglob("*"):
+                if record.is_file():
+                    self.assertNotIn(b"dummy-one", record.read_bytes())
 
     def test_a_secret_field_takes_only_a_token(self) -> None:
         adaptor = Adaptor.open({"east-a": RestDriver(Connection.exchange(fixture()))})

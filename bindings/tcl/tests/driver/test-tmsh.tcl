@@ -38,7 +38,7 @@ $device tmsh {component {ltm pool} folder /Common without_defaults true}
 set help [$device tmsh {action help component {ltm pool}}]
 same [dict get $help text] done
 same [dict exists $help entries] 0
-refused {BIGIP driver_error} 01020036:3 {$device tmsh {component {sys nothing} name a}}
+refused {BIGIP bigip.tmsh.error} 01020036:3 {$device tmsh {component {sys nothing} name a}}
 check_pool [$device tmsh $pool]
 
 foreach verb {cp create delete generate install load modify mv publish reset-stats restart revoke run save send-mail
@@ -83,7 +83,7 @@ proc device {request} {
         default {
             if {[incr ::changes] > 1} {error "offline"}
             set body {{"kind":"tm:util:bash:runstate","command":"run",
-                "commandResult":"done\n__tcl_lsp_tmsh_status=ok\n"}}
+                "commandResult":"done\n__bigip_shell_status=0\n"}}
         }
     }
     return [dict create status 200 headers {Content-Type application/json} body $body]

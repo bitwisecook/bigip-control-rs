@@ -3,9 +3,11 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use bigip_model::{Report, lifecycle::Observation, secret::SecretToken};
+use bigip_call::Report;
+use bigip_call::secret::{SecretMap, SecretToken};
+use bigip_orchestrator::estate::lifecycle::Observation;
 use bigip_orchestrator::estate::{
-    DeployError, Journal, Manifest, Mode, Plan, Router, VirtualTransaction,
+    DeployError, Journal, Manifest, Mode, Plan, Router, VirtualTransaction, fixture::Rehearsal,
 };
 use serde_json::{Value, json};
 
@@ -121,4 +123,64 @@ fn an_observation_with_a_value_does_not_go_into_the_journal() {
     let saved = String::from_utf8(store.saved.unwrap()).unwrap();
     assert!(!saved.contains(VALUE), "{saved}");
     assert_eq!(backend.writes.len(), 0);
+}
+
+fn rehearsal(token: &Value, agents: &Value) -> Rehearsal {
+    let mut document: Value = serde_json::from_str(include_str!(
+        "../../../../fixtures/estate/checkout-rehearsal.json"
+    ))
+    .unwrap();
+    let objects = document["manifest"]["objects"].as_array_mut().unwrap();
+    let object = objects
+        .iter_mut()
+        .find(|object| object["id"]["kind"] == "ltm/virtual")
+        .unwrap();
+    object["desired"]["password"] = token.clone();
+    document["agents"] = agents.clone();
+    serde_json::from_value(document).unwrap()
+}
+
+#[test]
+fn a_rehearsal_asks_the_map_of_each_agent() {
+    let map = r#"
+        [sources.vault-prod]
+        kind = "vault"
+        allow = [{ application = "checkout", locations = ["kv/shop/*"] }]
+
+        [secrets.checkout-probe]
+        source = "vault-prod"
+        secret = "kv/shop/probe#password"
+        version = "3"
+    "#
+    .parse::<SecretMap>()
+    .unwrap();
+    let known = json!({"secret": "checkout-probe"});
+    let unknown = json!({"secret": "other"});
+    let agents = json!({"east": map});
+    let blockers = |token: &Value, agents: &Value| -> Vec<String> {
+        rehearsal(token, agents)
+            .check()
+            .unwrap()
+            .iter()
+            .map(|error| Report::new(error).to_string())
+            .collect()
+    };
+    assert_eq!(blockers(&known, &agents), [""; 0]);
+    assert_eq!(blockers(&unknown, &Value::Null), [""; 0]);
+    let refused = blockers(&unknown, &agents);
+    assert!(
+        refused[0].ends_with("the secret map has no secret other"),
+        "{refused:?}"
+    );
+    let missing = blockers(&known, &json!({}));
+    assert!(
+        missing[0].ends_with("east has no secret map for checkout-probe"),
+        "{missing:?}"
+    );
+
+    let result = rehearsal(&unknown, &agents).run().unwrap();
+    assert!(
+        result.writes.is_empty(),
+        "a refusal must come before the first write"
+    );
 }

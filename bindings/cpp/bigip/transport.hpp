@@ -343,23 +343,6 @@ public:
         open([&](char **error) { return bigip_writer_open_ssh(&native, resolver(secrets), error); });
     }
 
-    /**
-     * @anchor write_secret_cpp
-     * Writes a secret to one field of an object that exists, and makes sure that the device encrypted
-     * it. The writer gets the value from its resolver immediately before it sends the change. This does
-     * not save the configuration.
-     * @param component Type of the object in tmsh, such as `ltm monitor http`.
-     * @param object Full path of the object, such as `/Common/probe`.
-     * @param field Name of the field in REST or in tmsh, such as `password`.
-     * @param token Secret. Do not put the value in it.
-     * @throws SecretError If the value is not available or is not on the device.
-     * @throws std::invalid_argument If the field is not for a secret, or another argument is not correct.
-     * @deprecated Use a secret field of a transaction: Transaction::secret(). This name goes in the next minor version.
-     */
-    [[deprecated("use a secret field of a transaction: bigip::Transaction::secret")]]
-    SecretState write_secret(std::string_view component, std::string_view object, std::string_view field,
-                             const SecretToken &token) const;
-
 private:
     friend class TmshWriter;
 

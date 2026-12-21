@@ -8,12 +8,14 @@
 //!
 //! | Modules | Package |
 //! |---|---|
-//! | [`object`], [`ltm`], [`order`], [`lifecycle`], [`observe`] | `bigip-model` |
-//! | `api`, `appliance`, [`archive`], `backup`, [`declared`], `load`, [`managed`], `objects`, [`routes`], `ssh`, [`tls`], `transport` | `bigip-device` |
+//! | [`order`], [`estate::lifecycle`] | `bigip-planner` |
+//! | [`application::declared`] | `bigip-application` for documents and `bigip-adaptor` for the workload codec |
+//! | [`files`], [`stats`], [`tls`] | `bigip-adaptor` |
+//! | [`transport`] | `bigip-transport`, implementation packages and the compatibility REST client |
 //! | [`profile`] | `bigip-profiler` |
 //! | [`application`], [`estate`] | `bigip-orchestrator`, which exports `bigip-estate` again |
 //! | `journal` | `bigip-journal` |
-//! | [`secret`] | `bigip-model` for the tokens, `bigip-secrets` for the values and `bigip-device` for the writes |
+//! | [`secret`] | `bigip-call` for tokens, `bigip-secrets` for values |
 //!
 //! [`Report`] gives an error and all its causes as one line.
 //!
@@ -25,9 +27,9 @@
 //! [`blocking`], with the same names. [`Error`] is the one taxonomy, and
 //! [`Error::retryable`] is the one retry question.
 //!
-//! A browser build contains only the modules that are links in this table. The
-//! `ssh` module is present only with the `ssh` feature, and `journal` only on
-//! Unix.
+//! The browser build omits native connection implementations and the offline
+//! Declarative API rehearsal. The `ssh` module requires the `ssh` feature, and
+//! `journal` is available on Unix.
 
 mod adaptor;
 pub mod blocking;
@@ -37,6 +39,25 @@ mod pool;
 pub mod record;
 
 pub use bigip_adaptor::{ObservationSource, Preview, Read, UnitPreview, View};
+
+/// Device baseline observations and desired provisioning levels.
+pub mod baseline {
+    pub use bigip_adaptor::baseline::{LicenseStatus, Readiness};
+    /// Installed iControl LX and iApps LX packages on the device.
+    pub mod extensions {
+        pub use bigip_planner::baseline::extensions::{Action, Package, PackageId, Upgrade};
+    }
+    /// Declarative Onboarding evidence for the device baseline.
+    pub mod onboarding {
+        pub use bigip_adaptor::baseline::onboarding::{
+            Entry, Extension, Footprint, History, Preview, Task, TaskId, TaskState,
+        };
+    }
+    pub use bigip_adaptor::baseline::{first_contact, ha};
+    pub use bigip_planner::baseline::ProvisionLevel;
+    pub use bigip_planner::baseline::network;
+    pub use bigip_planner::baseline::{software, software_boot};
+}
 pub use bigip_call::clock;
 /// The password of an account at each login: the function of the program, and
 /// the slot of each connection that holds it.
@@ -44,15 +65,25 @@ pub mod credential {
     #[doc(inline)]
     pub use bigip_call::credential::{CredentialProvider, CredentialSlot, Password};
 }
-pub use adaptor::{Adaptor, Device, Prepared, Run, Transaction};
-pub use bigip_call::{Advice, Call, Class, Delivery, Error, InDoubt, Problem, Result, RunRef};
+pub use adaptor::{
+    Adaptor, Device, Estate, EstateTransaction, Prepared, PreparedEstate, Run, Transaction,
+};
+pub use bigip_call::{
+    Advice, Call, Class, Delivery, DeviceIdentity, Error, InDoubt, Problem, Report, Result,
+    RetryClass, RunRef,
+};
 pub use bigip_execution::AuditPolicy;
 pub use bigip_object::{
-    FieldState, Kind, ObjectRef, Observation, Origin, Presence, Provenance, SourceDifference,
-    UnreadReason, Value,
+    FieldState, Kind, ObjectId, ObjectRef, Observation, Origin, Presence, Provenance,
+    SourceDifference, UnreadReason, Value,
 };
-pub use bigip_planner::{Activation, Change, Desired, Edit, FieldPath, Proposed, Requirement};
-pub use blocking::Adoption;
+pub use bigip_planner::{
+    Activation, Change, Desired, Edit, FieldPath, Operation, Proposed, Requirement,
+};
+pub use blocking::{
+    Adoption, Cohort, EstateGuarantee, EstateState, EstateStatus, Phase, ReleasePolicy, Rule,
+    ServingPath, Stage, TrafficPlan,
+};
 
 /// The key of a pool, such as `/Payments/checkout`.
 #[must_use]
@@ -61,13 +92,9 @@ pub fn pool(path: &str) -> ObjectRef {
 }
 
 /// The transports: the interface of each one, and a module for each
-/// implementation. The HTTPS client of the older REST layer is here until that
-/// layer moves to the REST driver.
+/// implementation.
 pub mod transport {
     pub use crate::connection::Connection;
-    #[cfg(not(target_family = "wasm"))]
-    #[doc(inline)]
-    pub use bigip_device::transport::*;
     #[doc(inline)]
     pub use bigip_transport::*;
 
@@ -157,17 +184,14 @@ pub mod driver {
 /// Files and artefacts: `FileTransfer` over the native file calls of REST,
 /// SFTP and the device shell, source URLs, and UCS, SCF, qkview and capture.
 pub use bigip_adaptor::files;
+/// Observations projected from native BIG-IP values.
+#[doc(inline)]
+pub use bigip_adaptor::projection;
+/// Statistics facets, typed samples and catalogue identities.
+pub use bigip_adaptor::stats;
 pub use bigip_adaptor::tls;
 #[cfg(not(target_family = "wasm"))]
-pub use bigip_device::http;
-#[cfg(all(not(target_family = "wasm"), feature = "ssh"))]
-#[doc(inline)]
-pub use bigip_device::ssh;
-#[cfg(not(target_family = "wasm"))]
-#[doc(inline)]
-pub use bigip_device::{api, appliance, backup};
-#[doc(inline)]
-pub use bigip_device::{archive, declared, managed, routes};
+pub use http;
 /// The encrypted local journal, and the coordinator session that uses it.
 #[cfg(unix)]
 pub mod journal {
@@ -183,10 +207,54 @@ pub mod journal {
     #[doc(inline)]
     pub use bigip_orchestrator::estate::DurableJournal;
 }
+pub use bigip_planner::order::{self, DraftPreview};
+/// Workload documents and release planning.
+pub mod application {
+    /// Native workload documents and their checked device placement.
+    pub mod native {
+        pub use bigip_application::native::{Document, Placement, Resource, Workload};
+
+        /// Compiles a native workload for one device using the built-in catalogue.
+        ///
+        /// # Errors
+        /// As [`Document::compile`].
+        pub fn compile(
+            document: &Document,
+            authority: &str,
+            placement: &Placement,
+        ) -> Result<Workload, crate::Problem> {
+            document.compile(bigip_adaptor::schema(), authority, placement)
+        }
+
+        /// Compiles a native workload into per-authority device plans.
+        ///
+        /// # Errors
+        /// The document has invalid placement, native keys, fields or dependencies.
+        pub fn compile_estate(
+            document: &Document,
+            placement: &Placement,
+        ) -> Result<std::collections::BTreeMap<String, Workload>, crate::Problem> {
+            document.compile_estate(bigip_adaptor::schema(), placement)
+        }
+    }
+    /// Declarative API workload documents and their offline rehearsal.
+    pub mod declared {
+        pub use bigip_adaptor::codec::declared::{
+            Action, ApplicationRead, Applications, Blocker, Change, Check, Comparison, Doubt,
+            ObservedApplication, ObservedResource, Plan, PlanError, ResourceAction, Unconfirmed,
+        };
+        #[cfg(not(target_family = "wasm"))]
+        pub use bigip_adaptor::codec::declared::{Applied, ApplyError, Fault, Rehearsal};
+        pub use bigip_application::declared::*;
+    }
+
+    pub use bigip_application::{iapps, iapps_lx};
+    pub use bigip_orchestrator::application::{
+        Error, GateDecision, Ingress, Progress, Release, Rollout, Stage, Strategy,
+    };
+}
 #[doc(inline)]
-pub use bigip_model::{Report, lifecycle, ltm, object, observe, order};
-#[doc(inline)]
-pub use bigip_orchestrator::{application, estate};
+pub use bigip_orchestrator::estate;
 #[doc(inline)]
 pub use bigip_profiler as profile;
 
@@ -203,9 +271,6 @@ pub mod secret {
         FormatError, MapError, Problem, Refusal, SecretLookup, SecretMap, SecretToken, Secrets,
         TokenError, find, is_secret_field, problem, tokens,
     };
-    #[cfg(not(target_family = "wasm"))]
-    #[doc(inline)]
-    pub use bigip_device::secrets::{SecretField, SecretFieldError, SecretState, SecretWriteError};
     #[cfg(not(target_family = "wasm"))]
     #[doc(inline)]
     pub use bigip_secrets::{

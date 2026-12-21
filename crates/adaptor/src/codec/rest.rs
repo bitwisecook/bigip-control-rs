@@ -22,22 +22,33 @@ use serde_json::{Value as Json, json};
 
 mod access_copy;
 mod cycle;
+mod managed;
 mod reply;
 
 pub use cycle::{ACCESS_APPLY_ROUTE, WAF_BULK_ROUTE, access_apply_unit, waf_bulk_unit};
+pub use managed::ManagedReads;
 pub use reply::{ReplyError, read_object};
 
 /// The REST path of an object.
 pub(crate) fn object_path(key: &ObjectRef) -> String {
     let name = key.name.as_deref().unwrap_or_default();
-    format!("/mgmt/tm/{}/{}", key.kind.path(), rest_name(name))
+    let relative = if key.kind.path() == bigip_planner::baseline::PROVISION {
+        name.trim_start_matches('/')
+    } else {
+        name
+    };
+    format!("/mgmt/tm/{}/{}", key.kind.path(), rest_name(relative))
 }
 
+use super::{extensions, iapps, iapps_lx, onboarding};
+use crate::baseline::first_contact::{self, Probe};
 use crate::port::{
     ChangeSet, Fence, Guarantee, Need, Outcome, Proof, QueueReceipt, Receipt, Recorder, Step,
     Transactions, Unit, expect, fence_name, next_check, operation_name,
 };
 use crate::{Batch, DeviceIdentity, Native, POOL, ReadPlan, Source};
+use bigip_planner::baseline::first_contact as bootstrap;
+use bigip_planner::baseline::onboarding as onboarding_plan;
 
 /// The route of a whole-pool write through a fenced REST transaction.
 pub const ROUTE: &str = "route:ltm-pool-replace:1";
@@ -53,8 +64,9 @@ const EXISTS: &str = crate::EXISTS_ID;
 /// The REST codec over one exchange.
 #[derive(Debug)]
 pub struct RestCodec<E> {
-    driver: Arc<RestDriver<E>>,
+    pub(super) driver: Arc<RestDriver<E>>,
     tmui: Option<crate::codec::tmui::TmuiCodec>,
+    first_contact: Option<Probe>,
 }
 
 impl<E> Clone for RestCodec<E> {
@@ -62,6 +74,7 @@ impl<E> Clone for RestCodec<E> {
         Self {
             driver: Arc::clone(&self.driver),
             tmui: self.tmui.clone(),
+            first_contact: self.first_contact.clone(),
         }
     }
 }
@@ -80,7 +93,15 @@ impl<E: HttpExchange> RestCodec<E> {
         Self {
             driver: Arc::new(RestDriver::new(exchange).with_classifier(crate::classify)),
             tmui: None,
+            first_contact: None,
         }
+    }
+
+    /// Attaches the plain connection for the expired-password route.
+    #[must_use]
+    pub fn with_first_contact(mut self, probe: Probe) -> Self {
+        self.first_contact = Some(probe);
+        self
     }
 
     /// The codec with the tmui driver of the same device, for the items that
@@ -114,12 +135,13 @@ impl<E: HttpExchange> RestCodec<E> {
                     .with_secrets(resolver),
             ),
             tmui: None,
+            first_contact: None,
         }
     }
 
     /// The codec of the Declarative API over the same session.
-    fn declared(&self) -> crate::declared::DeclaredCodec<&E> {
-        crate::declared::DeclaredCodec::new(self.driver.exchange())
+    fn declared(&self) -> crate::codec::declared::DeclaredCodec<&E> {
+        crate::codec::declared::DeclaredCodec::new(self.driver.exchange())
     }
 
     /// The driver.
@@ -315,7 +337,91 @@ pub fn native(kind: &bigip_object::Kind, reply: &Json) -> Result<Native, Problem
     Ok(Native { input, revision })
 }
 
+// These reads describe one local system. Use its singleton row and ignore
+// the link's authority because the link is never followed.
+fn local_statistics<'a>(reply: &'a Json, row: &str) -> Option<&'a Json> {
+    let entries = reply["entries"].as_object()?;
+    let (link, value) = entries.iter().next()?;
+    let path = link.split_once('?').map_or(link.as_str(), |(path, _)| path);
+    (entries.len() == 1 && path.ends_with(row)).then(|| &value["nestedStats"]["entries"])
+}
+
 impl<E: HttpExchange> Source for RestCodec<E> {
+    fn onboarding(&self) -> Option<&dyn crate::baseline::onboarding::OnboardingSource> {
+        Some(self)
+    }
+
+    fn license_status(
+        &self,
+        call: &Call,
+    ) -> Result<Option<crate::baseline::LicenseStatus>, Problem> {
+        use crate::baseline::license;
+
+        if !self.driver.exchange().protects_secrets() {
+            return Err(license::needs_protected_reply());
+        }
+        match self.driver.get(call, license::PATH) {
+            Ok(reply) => Ok(Some(license::from_rest(local_statistics(
+                &reply,
+                "/mgmt/tm/sys/license/0",
+            )))),
+            Err(error) if error.class == Class::NotFound && error.native.status == Some(404) => {
+                Ok(None)
+            }
+            Err(error) => Err(license::read_error(&error)),
+        }
+    }
+
+    fn baseline_readiness(
+        &self,
+        call: &Call,
+    ) -> Result<Option<crate::baseline::Readiness>, Problem> {
+        let get = |path| match self.driver.get(call, path) {
+            Ok(reply) => Ok(Some(reply)),
+            Err(problem)
+                if problem.class == Class::NotFound && problem.native.status == Some(404) =>
+            {
+                Ok(None)
+            }
+            Err(problem) => Err(problem),
+        };
+        let Some(mcp) = get("/mgmt/tm/sys/mcp-state")? else {
+            return Ok(None);
+        };
+        let Some(ready) = get("/mgmt/tm/sys/ready")? else {
+            return Ok(None);
+        };
+        let phase = local_statistics(&mcp, "/mgmt/tm/sys/mcp-state/0")
+            .and_then(|stats| stats["phase"]["description"].as_str())
+            .filter(|phase| !phase.is_empty());
+        let flags = local_statistics(&ready, "/mgmt/tm/sys/ready/0");
+        let flag = |name: &str| match flags.and_then(|stats| stats[name]["description"].as_str()) {
+            Some("yes") => Some(true),
+            Some("no") => Some(false),
+            _ => None,
+        };
+        Ok(Some(crate::baseline::Readiness {
+            mcp_phase: phase.map(str::to_owned),
+            config: flag("configReady"),
+            license: flag("licenseReady"),
+            provision: flag("provisionReady"),
+        }))
+    }
+
+    fn read_statistics(
+        &self,
+        call: &Call,
+        view: &crate::View,
+        kind: &Kind,
+    ) -> Result<Option<crate::stats::Joined>, Problem> {
+        use crate::stats::{self, Driver, Reading};
+        let route = Driver::Rest;
+        if !stats::supports(route, kind) {
+            return Ok(None);
+        }
+        stats::read_rest(call, &self.driver, view, kind, &Reading::live(route)).map(Some)
+    }
+
     fn identity(&self, call: &Call) -> Result<DeviceIdentity, Problem> {
         let reply = self.driver.get(call, "/mgmt/tm/sys/version")?;
         let entries = reply["entries"]
@@ -355,62 +461,18 @@ impl<E: HttpExchange> Source for RestCodec<E> {
         for key in plan
             .names
             .iter()
-            .filter(|k| !crate::codec::tmui::is_tmui(&k.kind))
+            .filter(|key| !crate::codec::tmui::is_tmui(&key.kind))
         {
-            // A declared application is read through the Declarative API of
-            // the same session.
-            if key.kind == Kind::new(crate::declared::KIND) {
-                self.declared()
-                    .read_into(call, key, &mut batch)
-                    .map_err(|problem| problem.operation("adaptor.load"))?;
-                continue;
-            }
-            // A WAF policy is read through the WAF service of the same
-            // session.
-            if crate::codec::asm::is_waf(&key.kind) {
-                self.asm()
-                    .read_into(call, key, &mut batch)
-                    .map_err(|problem| problem.operation("adaptor.load"))?;
-                continue;
-            }
-            match self.driver.get(
-                call,
-                &format!("{}?expandSubcollections=true", Self::object_path(key)),
-            ) {
-                Ok(reply) => {
-                    self.activation(call, key, &reply, &mut batch);
-                    batch.inputs.push(native(&key.kind, &reply)?);
-                }
-                Err(problem) if problem.class == Class::NotFound => batch.absent.push(key.clone()),
-                Err(problem) => return Err(problem.operation("adaptor.load")),
-            }
+            self.read_key(call, key, &mut batch)
+                .map_err(|problem| problem.operation("adaptor.load"))?;
         }
         for kind in plan
             .kinds
             .iter()
-            .filter(|k| !crate::codec::tmui::is_tmui(k))
+            .filter(|kind| !crate::codec::tmui::is_tmui(kind))
         {
-            if crate::codec::asm::is_waf(kind) {
-                if kind.as_str() == "asm policy" {
-                    self.asm()
-                        .read_all(call, kind, &mut batch)
-                        .map_err(|problem| problem.operation("adaptor.load"))?;
-                }
-                continue;
-            }
-            let kinds = match kind.as_str().strip_suffix(" *") {
-                Some(family) => self.family(call, family)?,
-                None => vec![kind.clone()],
-            };
-            for kind in kinds {
-                for item in self.collection(call, &kind)? {
-                    if let Some(name) = item["fullPath"].as_str() {
-                        let key = ObjectRef::new(kind.clone(), name);
-                        self.activation(call, &key, &item, &mut batch);
-                    }
-                    batch.inputs.push(native(&kind, &item)?);
-                }
-            }
+            self.read_kind(call, kind, &plan.names, &mut batch)
+                .map_err(|problem| problem.operation("adaptor.load"))?;
         }
         Ok(batch)
     }
@@ -424,6 +486,113 @@ fn unreadable(what: String) -> Problem {
 }
 
 impl<E: HttpExchange> RestCodec<E> {
+    fn read_key(&self, call: &Call, key: &ObjectRef, batch: &mut Batch) -> Result<(), Problem> {
+        match key.kind.path().as_str() {
+            crate::codec::declared::KIND => return self.declared().read_into(call, key, batch),
+            bigip_planner::iapps::SERVICE | bigip_planner::iapps::TEMPLATE => {
+                return self.iapp_read_into(call, key, batch);
+            }
+            bigip_application::iapps_lx::KIND => return self.lx_block_into(call, key, batch),
+            bigip_planner::baseline::extensions::KIND => {
+                return self.extensions_read_into(call, key, batch);
+            }
+            onboarding_plan::KIND => return self.onboarding_read(call, key, batch),
+            bigip_planner::baseline::network::KIND => {
+                return Err(Problem::new(
+                    Class::Unsupported,
+                    "bigip.connection.carrier",
+                    "management network lists require the explicit tmsh singleton fields",
+                ));
+            }
+            bigip_planner::baseline::software_boot::KIND => {
+                return Err(Problem::new(
+                    Class::Unsupported,
+                    "bigip.connection.carrier",
+                    "software boot preview requires protected tmsh boot-volume and platform evidence",
+                ));
+            }
+            bigip_planner::baseline::software::KIND => {
+                return Err(Problem::new(
+                    Class::Unsupported,
+                    "bigip.connection.carrier",
+                    "software installation requires tmsh boot-volume evidence",
+                ));
+            }
+            _ if crate::codec::asm::is_waf(&key.kind) => {
+                return self.asm().read_into(call, key, batch);
+            }
+            _ => {}
+        }
+        match self.driver.get(
+            call,
+            &format!("{}?expandSubcollections=true", Self::object_path(key)),
+        ) {
+            Ok(reply) => {
+                self.activation(call, key, &reply, batch);
+                batch.inputs.push(native(&key.kind, &reply)?);
+            }
+            Err(problem) if problem.class == Class::NotFound => batch.absent.push(key.clone()),
+            Err(problem) => return Err(problem),
+        }
+        Ok(())
+    }
+
+    fn read_kind(
+        &self,
+        call: &Call,
+        kind: &Kind,
+        named: &[ObjectRef],
+        batch: &mut Batch,
+    ) -> Result<(), Problem> {
+        let path = kind.path();
+        match path.as_str() {
+            bigip_planner::iapps::SERVICE | bigip_planner::iapps::TEMPLATE => {
+                for item in self.collection(call, kind)? {
+                    let name = item["fullPath"]
+                        .as_str()
+                        .ok_or_else(|| unreadable("an iApps resource has no full path".into()))?;
+                    batch
+                        .inputs
+                        .push(iapps::native(&ObjectRef::new(kind.clone(), name), &item)?);
+                }
+                return Ok(());
+            }
+            bigip_application::iapps_lx::KIND => return self.lx_blocks_into(call, batch),
+            bigip_planner::baseline::extensions::KIND | onboarding_plan::KIND => {
+                let key = if path == onboarding_plan::KIND {
+                    onboarding_plan::key()
+                } else {
+                    bigip_planner::baseline::extensions::key()
+                };
+                if !named.contains(&key) {
+                    self.read_key(call, &key, batch)?;
+                }
+                return Ok(());
+            }
+            _ if crate::codec::asm::is_waf(kind) => {
+                if kind.as_str() == "asm policy" {
+                    self.asm().read_all(call, kind, batch)?;
+                }
+                return Ok(());
+            }
+            _ => {}
+        }
+        let kinds = match kind.as_str().strip_suffix(" *") {
+            Some(family) => self.family(call, family)?,
+            None => vec![kind.clone()],
+        };
+        for kind in kinds {
+            for item in self.collection(call, &kind)? {
+                if let Some(name) = item["fullPath"].as_str() {
+                    let key = ObjectRef::new(kind.clone(), name);
+                    self.activation(call, &key, &item, batch);
+                }
+                batch.inputs.push(native(&kind, &item)?);
+            }
+        }
+        Ok(())
+    }
+
     /// Adds the activation of an owner of an apply cycle to the batch. A
     /// statistic that cannot be read leaves the marker unknown.
     fn activation(&self, call: &Call, key: &ObjectRef, reply: &Json, batch: &mut Batch) {
@@ -893,6 +1062,17 @@ fn projection_digest(object: &Observation, ops: &[&Operation]) -> String {
 /// `invalid` for an operation on an object without a baseline, and
 /// `unsupported` for a change that no route carries.
 pub fn units(change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
+    if change
+        .operations
+        .iter()
+        .any(|op| op.target.kind.path() == bigip_planner::baseline::PROVISION)
+    {
+        return Err(Problem::new(
+            Class::Unsupported,
+            "bigip.units.driver",
+            "provisioning changes use the native tmsh route",
+        ));
+    }
     let mut owners: Vec<&ObjectRef> = Vec::new();
     for op in &change.operations {
         if !owners.contains(&op.owner()) {
@@ -1278,11 +1458,18 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
     }
 
     fn owns(&self, unit: &Unit) -> bool {
+        if unit.route == bootstrap::ROUTE {
+            return self.first_contact.is_some();
+        }
         let routes = [
             OBJECT_ROUTE,
             ROUTE,
             MEMBER_ROUTE,
-            crate::declared::ROUTE,
+            crate::codec::declared::ROUTE,
+            onboarding::ROUTE,
+            extensions::ROUTE,
+            iapps::ROUTE,
+            iapps_lx::ROUTE,
             WAF_BULK_ROUTE,
             ACCESS_APPLY_ROUTE,
             crate::copy::WAF_COPY_ROUTE,
@@ -1298,6 +1485,13 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
     }
 
     fn units(&self, change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
+        if change
+            .operations
+            .iter()
+            .any(|op| op.target.kind.path() == bootstrap::KIND)
+        {
+            return first_contact::units(change);
+        }
         if let Some(op) = change
             .operations
             .iter()
@@ -1313,10 +1507,24 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
             ));
         }
         let (tmui, rest) = split(change, |key| crate::codec::tmui::is_tmui(&key.kind));
-        let (declared, rest) = split(&rest, |key| key.kind == Kind::new(crate::declared::KIND));
+        let (declared, rest) = split(&rest, |key| {
+            key.kind == Kind::new(crate::codec::declared::KIND)
+        });
+        let (baseline, rest) = split(&rest, |key| key.kind.path() == onboarding_plan::KIND);
+        let (iapp, rest) = split(&rest, |key| iapps::is_iapp_kind(&key.kind));
+        let (lx_blocks, rest) = split(&rest, |key| {
+            key.kind.path() == bigip_application::iapps_lx::KIND
+        });
+        let (packages, rest) = split(&rest, |key| {
+            key.kind.path() == bigip_planner::baseline::extensions::KIND
+        });
         let (waf, rest) = split(&rest, |key| crate::codec::asm::is_waf(&key.kind));
         let mut out = units(&rest)?;
-        out.extend(crate::declared::units(&declared)?);
+        out.extend(onboarding::unit(&baseline)?);
+        out.extend(iapps::unit(&iapp)?);
+        out.extend(iapps_lx::unit(&lx_blocks)?);
+        out.extend(extensions::unit(&packages)?);
+        out.extend(crate::codec::declared::units(&declared)?);
         out.extend(crate::codec::asm::units(&waf)?);
         if self.tmui.is_none() {
             crate::codec::tmui::refuse(&tmui)?;
@@ -1333,12 +1541,25 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
         attempt: &str,
         recorder: &dyn Recorder,
     ) -> Outcome {
+        if unit.route == bootstrap::ROUTE {
+            return self.first_contact.as_ref().map_or_else(
+                || Outcome::NotCommitted {
+                    proof: Proof::NotSent,
+                    cause: first_contact::unsupported(),
+                },
+                |probe| probe.submit(call, unit, attempt, recorder),
+            );
+        }
         if let (true, Some(tmui)) = (crate::codec::tmui::owns(unit), &self.tmui) {
             return tmui.submit(call, unit, attempt, recorder, self);
         }
         let transaction = !matches!(
             unit.route.as_str(),
-            crate::declared::ROUTE
+            crate::codec::declared::ROUTE
+                | onboarding::ROUTE
+                | extensions::ROUTE
+                | iapps::ROUTE
+                | iapps_lx::ROUTE
                 | WAF_BULK_ROUTE
                 | ACCESS_APPLY_ROUTE
                 | crate::copy::WAF_COPY_ROUTE
@@ -1348,7 +1569,11 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
             return refused;
         }
         match unit.route.as_str() {
-            crate::declared::ROUTE => self.declared().submit(call, unit, attempt, recorder),
+            crate::codec::declared::ROUTE => self.declared().submit(call, unit, attempt, recorder),
+            onboarding::ROUTE => self.onboarding_submit(call, unit, attempt, recorder),
+            iapps::ROUTE => self.iapp_submit(call, unit, attempt, recorder),
+            iapps_lx::ROUTE => self.lx_submit(call, unit, attempt, recorder),
+            extensions::ROUTE => self.extension_submit(call, unit, attempt, recorder),
             WAF_BULK_ROUTE => self.asm().submit(call, unit, attempt, recorder),
             crate::copy::WAF_COPY_ROUTE => self.asm().stage_copy(call, unit, attempt),
             crate::copy::access::ACCESS_COPY_ROUTE => self.stage_access_copy(call, unit, attempt),
@@ -1365,13 +1590,27 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
         attempt: &str,
         receipt: Option<&Receipt>,
     ) -> Outcome {
+        if unit.route == bootstrap::ROUTE {
+            return self.first_contact.as_ref().map_or_else(
+                || Outcome::InDoubt {
+                    receipt: receipt.cloned(),
+                    next_check: next_check(),
+                    cause: first_contact::unsupported(),
+                },
+                |probe| probe.resolve(call, unit, attempt, receipt),
+            );
+        }
         if let (true, Some(tmui)) = (crate::codec::tmui::owns(unit), &self.tmui) {
             return tmui.resolve(call, unit, attempt, receipt, self, &|call| {
                 self.request_limit(call)
             });
         }
         match unit.route.as_str() {
-            crate::declared::ROUTE => self.declared().resolve(call, unit, attempt, receipt),
+            crate::codec::declared::ROUTE => self.declared().resolve(call, unit, attempt, receipt),
+            onboarding::ROUTE => self.onboarding_resolve(call, unit, attempt, receipt),
+            iapps::ROUTE => self.iapp_resolve(call, unit, attempt, receipt),
+            iapps_lx::ROUTE => self.lx_resolve(call, unit, attempt, receipt),
+            extensions::ROUTE => self.extension_resolve(call, unit, attempt, receipt),
             WAF_BULK_ROUTE => self.asm().resolve(call, unit, attempt, receipt),
             crate::copy::WAF_COPY_ROUTE => {
                 self.asm()
@@ -1539,6 +1778,9 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
     }
 
     fn release(&self, call: &Call, unit: &Unit) -> Result<(), Problem> {
+        if unit.route == bootstrap::ROUTE {
+            return Ok(());
+        }
         // The old copies go after the window. A copy that stays is one that
         // no traffic uses, so the release goes on.
         if matches!(

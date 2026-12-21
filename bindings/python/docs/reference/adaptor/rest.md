@@ -1,14 +1,14 @@
-# Python IControlRest driver
+# Python REST driver
 
 [Python adaptor](index.md) · [REST method reference](../../../../../reference/python/rest/index.html)
 
 ```python
-transport.IControlRest(host, username, password, port=443, verify_tls=True, timeout=30.0)
+driver = RestDriver(Connection.https(authority, account))
+providers = Providers(credentials=credentials)
 ```
 
-The adaptor connects through HTTPS and reads the device identity at construction.
-`timeout` is in seconds. If you use this driver for an estate authority, the writer of
-the authority must be the identity of the device.
+The credentials function receives the authority and account when the REST driver
+logs in. For an estate authority, use the device identity as its writer.
 
 [Observe a projection](observe.md) · [Preview an estate with drivers](../estate/preview-with-drivers.md)
 

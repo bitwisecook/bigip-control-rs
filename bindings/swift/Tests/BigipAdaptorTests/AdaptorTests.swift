@@ -81,6 +81,49 @@ final class Counter: Sendable {
 }
 
 @Suite struct AdaptorTests {
+    @Test func statisticsJoinTmctlRowsToTheLoadedView() async throws {
+        let shellCalls = Counter()
+        let connection = try Connection.exchange { request in
+            let body: String
+            switch request.target {
+            case "/mgmt/tm/ltm/virtual/~P~service?expandSubcollections=true":
+                #expect(request.method == "GET")
+                body = #"{"fullPath":"/P/service","generation":9}"#
+            case "/mgmt/tm/auth/user/stat-reader":
+                #expect(request.method == "GET")
+                body = #"{"partitionAccess":[{"name":"all-partitions","role":"admin"}]}"#
+            case "/mgmt/tm/util/bash":
+                #expect(request.method == "POST")
+                shellCalls.value.add(1, ordering: .relaxed)
+                body = #"{"kind":"tm:util:bash:runstate","commandResult":"name,clientside.pkts_in,clientside.pkts_out\n/P/service,9007199254740993,bad\n/P/unseen,1,2\n__bigip_shell_status=0\n"}"#
+            default:
+                Issue.record("Unexpected route \(request.target)")
+                return Response(status: 404)
+            }
+            return Response(status: 200, headers: [Header("Content-Type", "application/json")], body: Array(body.utf8))
+        }.withAccount("stat-reader")
+        let rest = try RestDriver(connection)
+        let tmctl = try TmctlDriver(.shellOverRest(connection))
+        let adaptor = try await Adaptor.open(["east-a": [tmctl, rest] as [Driver], "east-b": rest])
+        let device = try adaptor.device("east-a")
+        let other = try adaptor.device("east-b")
+        let kind = "ltm/virtual"
+        let view = try await device.load(keys: [try device.key(kind: kind, path: "/P/service")])
+
+        #expect(await code { _ = try await other.statistics(view, kind: kind) } == "bigip.key.invalid")
+        #expect(shellCalls.value.load(ordering: .relaxed) == 0)
+
+        let facet = try await device.statistics(view, kind: kind)
+        let sample = try #require(facet.samples.first)
+        #expect(facet.authority == "east-a" && facet.samples.count == 1)
+        #expect(sample.object.kind == kind && sample.object.name == "/P/service" && sample.object.parent == nil)
+        #expect(sample.source == "tmctl")
+        #expect(sample.values["\(kind)#clientside.pkts-in"] == .integer(9_007_199_254_740_993))
+        #expect(sample.timeUnixNanoseconds == nil && sample.epoch == nil)
+        #expect(facet.unjoined.count == 1 && facet.refused.first?.text == "bad")
+        #expect(shellCalls.value.load(ordering: .relaxed) == 1)
+    }
+
     @Test func aLoadGivesATypedView() async throws {
         let lab = try fixture()
         let adaptor = try await openFixture(lab)
@@ -121,6 +164,13 @@ final class Counter: Sendable {
         let adaptor = try await openFixture(lab)
         let device = try adaptor.device("east-a")
         let key = try device.key(kind: "ltm/pool", path: pool)
+        let draft = try device.declaredWorkload(
+            """
+            {"partition":"P","name":"shop","resources":[
+              {"kind":"tm:ltm:pool","properties":{"name":"web"}}
+            ]}
+            """, owner: "payments", requestID: "shop")
+        #expect(draft.requestID == "shop")
         let tx = try device.transaction(requestID: "change-1")
         #expect(tx.requestID == "change-1")
         try tx.edit {

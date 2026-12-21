@@ -5,7 +5,6 @@ package io.github.bitwisecook.bigip.driver;
 
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -504,40 +503,6 @@ public final class Declared {
     }
 
     /**
-     * Checks a plan, sends its request, and compares the result with the declaration. A
-     * {@link io.github.bitwisecook.bigip.adaptor.ReadSession ReadSession} can only read, so this method makes its own
-     * connection.
-     *
-     * <p>No driver supplies a qualified write yet. Thus a plan that needs a request always fails with
-     * {@link Failure#DEPLOYMENT_BLOCKED}, and sends nothing.
-     *
-     * @param host management address or DNS name
-     * @param username BIG-IP account
-     * @param password account password
-     * @param port HTTPS port, from 1 to 65535
-     * @param verifyTls false disables the validation of the server certificate
-     * @param plan plan to apply
-     * @param onlyWriter true only if nothing else changes the application or its objects until this method
-     *     returns; a plan that needs a request is blocked without it
-     * @return the change that the device accepted
-     * @throws ApplyException if the check refuses the plan or the change fails
-     * @throws RequestException if the connection fails
-     */
-    public static Applied apply(String host, String username, String password, int port, boolean verifyTls,
-                                Plan plan, boolean onlyWriter) throws RequestException {
-        if (port < 1 || port > 65535) throw new IllegalArgumentException("Invalid HTTPS port");
-        byte[] address = NativeText.encode(host, "host");
-        byte[] account = NativeText.encode(username, "username");
-        byte[] secret = NativeText.encode(password, "password");
-        try {
-            return applied(Native.apply(
-                address, account, secret, port, verifyTls, plan.before(), plan.after(), onlyWriter));
-        } finally {
-            Arrays.fill(secret, (byte) 0);
-        }
-    }
-
-    /**
      * Reads the applications through a native session. Only the packages of this binding use it.
      *
      * @param session native session
@@ -639,8 +604,6 @@ public final class Declared {
         private static native NativeResult read(long session, byte[] application) throws RequestException;
         private static native NativeResult check(long session, byte[][] previous, byte[][] desired)
             throws RequestException;
-        private static native NativeResult apply(byte[] host, byte[] username, byte[] password, int port,
-            boolean verifyTls, byte[][] previous, byte[][] desired, boolean onlyWriter) throws RequestException;
 
         private static void fail(byte[] message) {
             throw new IllegalArgumentException(

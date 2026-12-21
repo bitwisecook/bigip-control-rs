@@ -191,9 +191,8 @@
  * bigip::DeclaredPlan compares two declarations and opens no connection.
  * bigip::ReadSession::check_declared() shows what prevents the plan on a device. The results own their data.
  *
- * No driver has a qualified write yet. Thus bigip::apply_declared() throws a
- * bigip::DeclaredError with the code BIGIP_READ_BLOCKED, and sends
- * nothing.
+ * Draft changes with bigip::Device::declared_workload() and a durable journal.
+ * Load the baseline and review the preview before committing.
  *
  * bigip::compare_declared() compares a declaration with a saved response.
  * bigip::rehearse_declared() runs a plan on a device in memory. A
@@ -211,15 +210,15 @@
 /**
  * @page cpp_write_secret_example Write a secret to a device in C++
  *
- * Extract the C/C++ SDK and save the program below as write_secret.cpp. Set BIGIP_HOST,
- * BIGIP_USERNAME and BIGIP_PASSWORD. Set SECRETS_DIRECTORY to a directory with one file for each secret.
+ * Use the SDK examples under cpp/examples. Set BIGIP_HOST, BIGIP_USERNAME, BIGIP_PASSWORD and
+ * BIGIP_JOURNAL. Set BIGIP_CA_FILE for a private CA and SECRETS_DIRECTORY to a
+ * directory with one file for each secret.
  *
- * The program has its own bigip::SecretResolver. A bigip::ChainSecretResolver asks it only if the
- * environment does not have the secret. bigip::Writer::write_secret() gets the value from the resolver
- * of the writer, sends it, and makes sure that the device encrypted it.
+ * A bigip::ChainSecretResolver checks the environment before reading the directory.
+ * The checked transaction verifies that the device protects the secret.
  *
  * @code{.sh}
- * c++ -std=c++17 -Iinclude write_secret.cpp lib/libbigip-control.a -lpthread -ldl -lm -o write_secret
+ * c++ -std=c++17 -Iinclude cpp/examples/secret/write_secret.cpp lib/libbigip-control.a -lcurl -lpthread -ldl -lm -o write_secret
  * ./write_secret "ltm monitor http" /Common/probe password checkout-probe
  * @endcode
  *
@@ -248,15 +247,15 @@
 /**
  * @page cpp_driver_example Write an iControl REST driver in C++
  *
- * Extract the C/C++ SDK and save the program below as driver.cpp. Set BIGIP_HOST, BIGIP_USERNAME and
- * BIGIP_PASSWORD, and set SHOP_CHECKOUT_PROBE to the secret.
+ * Use the SDK examples under cpp/examples.
+ * Set BIGIP_HOST, BIGIP_USERNAME, BIGIP_PASSWORD, BIGIP_JOURNAL and
+ * SHOP_CHECKOUT_PROBE. Set BIGIP_CA_FILE for a private CA.
  *
- * The program sends each request with libcurl. Its subclass of bigip::Exchange gets a request and
- * returns the answer of the device. bigip::ReadSession reads a pool with it, and bigip::Writer writes a
- * password to a monitor.
+ * The subclass of bigip::Exchange sends each request with libcurl.
+ * The program reads a pool and writes a monitor password through a checked transaction.
  *
  * @code{.sh}
- * c++ -std=c++17 -Iinclude driver.cpp lib/libbigip-control.a -lcurl -lpthread -ldl -lm -o driver
+ * c++ -std=c++17 -Iinclude cpp/examples/transport/driver.cpp lib/libbigip-control.a -lcurl -lpthread -ldl -lm -o driver
  * ./driver /Common/backend /Common/probe checkout-probe
  * @endcode
  *

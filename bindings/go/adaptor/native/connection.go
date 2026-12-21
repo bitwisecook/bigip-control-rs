@@ -190,7 +190,7 @@ func (connection *Connection) Close() error {
 	return nil
 }
 
-// Driver is a driver for an adaptor: a [RestDriver], a [TmshDriver] or an
+// Driver is a driver for an adaptor: a [RestDriver], a [TmshDriver], a [TmctlDriver] or an
 // [ArchiveDriver].
 type Driver interface {
 	// make makes the driver of the library. The caller frees it.
@@ -203,7 +203,7 @@ type Driver interface {
 // change. When no driver carries it alone, it runs as ordered groups, which
 // need [Transaction.AcceptOrdered]. When two drivers give a field differently,
 // the first driver wins. More than one driver for an authority must all be
-// REST or tmsh drivers: another list is the error bigip.adaptor.drivers.
+// REST or tmsh configuration drivers, with optional tmctl statistics drivers.
 type Drivers map[string][]Driver
 
 // RestDriver is the iControl REST driver over a connection, for reads and
@@ -225,6 +225,11 @@ type TmshDriver struct {
 	ASM *Connection
 	// Shell is a shell of the same device, for ZoneRunner, or nil.
 	Shell *Connection
+}
+
+// TmctlDriver reads statistics through a shell connection.
+type TmctlDriver struct {
+	Connection *Connection
 }
 
 // ArchiveDriver is the archive driver (UCS, SCF or QKView) over a connection,
@@ -337,6 +342,12 @@ func (driver TmshDriver) make(authority string) (*C.bigip_driver, error) {
 		return nil, err
 	}
 	return made, nil
+}
+
+func (driver TmctlDriver) make(authority string) (*C.bigip_driver, error) {
+	return makeDriver(driver.Connection, "tmctl driver of "+authority, func(c *C.bigip_connection, out **C.bigip_driver, problem **C.bigip_error) C.bigip_result {
+		return C.bigip_driver_tmctl(c, out, problem)
+	})
 }
 
 func (driver ArchiveDriver) make(authority string) (*C.bigip_driver, error) {

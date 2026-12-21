@@ -68,6 +68,23 @@ static napi_value device_load(napi_env env, napi_callback_info info) {
     return run_job(env, self, sync);
 }
 
+/* deviceStatistics(sync, call, device, view, kind) gives the facet as tagged JSON. */
+static napi_value device_statistics(napi_env env, napi_callback_info info) {
+    ARGS(5)
+    bool sync;
+    wait_call *call;
+    if (!form_of(env, args, &sync, &call)) return NULL;
+    job *self = new_job(env, OP_STATISTICS, args[2], H_DEVICE);
+    if (self == NULL) return NULL;
+    self->call = wait_call_retain(call);
+    self->statistics_kind = text_arg(env, args[4], &self->texts);
+    if (self->statistics_kind == NULL || !job_view(env, self, args[3])) {
+        job_free(env, self);
+        return NULL;
+    }
+    return run_job(env, self, sync);
+}
+
 /* deviceKey(device, kind, path) gives [kind, name]. */
 static napi_value device_key(napi_env env, napi_callback_info info) {
     ARGS(3)
@@ -114,6 +131,26 @@ static napi_value device_transaction(napi_env env, napi_callback_info info) {
     bigip_transaction *tx = NULL;
     bigip_error *error = NULL;
     const bigip_result result = bigip_device_transaction(device->ptr, id, &tx, &error);
+    arena_free(&texts);
+    return result == BIGIP_SUCCEEDED ? pair(env, NULL, transaction_value(env, tx)) : failed(env, error);
+}
+
+/* deviceDeclaredWorkload(device, document, owner, requestId|null) gives [handle, requestId]. */
+static napi_value device_declared_workload(napi_env env, napi_callback_info info) {
+    ARGS(4)
+    arena texts = {0};
+    bool ok = false;
+    handle *device = handle_of(env, args[0], H_DEVICE);
+    char *document = device != NULL ? text_arg(env, args[1], &texts) : NULL;
+    char *owner = document != NULL ? text_arg(env, args[2], &texts) : NULL;
+    char *id = owner != NULL ? optional_text(env, args[3], &texts, &ok) : NULL;
+    if (!ok) {
+        arena_free(&texts);
+        return NULL;
+    }
+    bigip_transaction *tx = NULL;
+    bigip_error *error = NULL;
+    const bigip_result result = bigip_device_declared_workload(device->ptr, document, owner, id, &tx, &error);
     arena_free(&texts);
     return result == BIGIP_SUCCEEDED ? pair(env, NULL, transaction_value(env, tx)) : failed(env, error);
 }

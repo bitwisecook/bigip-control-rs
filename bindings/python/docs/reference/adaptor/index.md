@@ -3,8 +3,138 @@
 [Python manual](../../index.md) · [Adaptor quick start](../../adaptor.md)
 
 - [Adaptor.observe](observe.md)
-- [IControlRest](rest.md)
+- [REST driver](rest.md)
 - [estate.inspect_rest](rest.md#inspect-a-catalogued-route)
-- [SSH and TMSH](ssh.md)
+- [tmsh driver](ssh.md)
 - [SCF, UCS and QKView](archive.md)
 - [Managed object reference](../../../../../reference/python/objects/index.html)
+
+## Plan onboarding and workloads
+
+`device.first_contact_password(current, replacement, request_id)` drafts an expired management
+password replacement from two versioned tokens. Use a durable journal and
+accept the irreversible step before submitting. Readback tests the replacement
+credential through the same verified connection. Recovery probes the credential
+again without resending the change.
+
+`device.first_contact(current)` probes the REST driver's configured account
+with a bootstrap password token. Await it on an `AsyncDevice`. The result holds
+`active`, `expired`, or `unconfirmed`, and the HTTP status. It uses a verified
+connection. A custom exchange must send the prepared Authorization header as
+supplied.
+
+`device.baseline_readiness()` reads the local MCP phase and the configuration,
+licensing and provisioning flags. Await it on an `AsyncDevice`. Unknown values
+are `None`. `configuration_ready` requires a running MCP phase and an affirmative
+configuration readiness flag.
+
+`device.license_status()` reads the licensed version, platform, end date and
+service-check date through a protected live REST or tmsh carrier. Await it on
+an `AsyncDevice`. Missing fields are `None` and the dates use the device's
+format.
+
+`device.network_settings("dns")` or `device.network_settings("ntp")` reads the
+running management lists. Await it on an `AsyncDevice`.
+`device.network_baseline({"service": "dns", "search": ["example.net"]})` drafts
+replacements of the supplied lists. An empty list clears the field. Omitted
+lists stay unmanaged.
+
+`device.config_sync_group("/Common/edge")` reads one management endpoint's
+view of a ConfigSync group through a protected tmsh carrier. To audit a known
+commit across the group, pass its revision and an authority-to-device mapping
+to `Estate.audit_config_sync(group, peers, expected)`. Each endpoint must
+report the expected local device, group membership and revision.
+
+`Estate.preview_config_sync(intent)` reviews a manual group push. The
+intent contains `writer`, `previous` and `target`. The target supplies
+`group`, the authority-to-device mapping in `peers`, and the writer commit
+in `expected`. Apply with `Estate.apply_config_sync(request_id, intent,
+accept_receiving_save=True)` after reviewing the preview. The push uses a
+durable journal and a qualified software build. On an uncertain result,
+call again with the same request ID and intent to observe convergence.
+`Estate.config_sync_status(request_id)` reads the persisted record.
+
+For an estate stage, set `tx.policy = "hold"` and attach the group to its
+writer with `tx.sync_group(writer, before, accept_receiving_save=True)`.
+The `before` map contains the group path, the peer authority-to-device map,
+and the reviewed prior revision in `expected`. Supply `traffic_group` for
+a sync-failover group. `tx.preview_sync_groups()` reads the prior group
+evidence. The estate reserves the whole group through its shared journal,
+and the later traffic switch waits for peer convergence and serving
+readiness. Use `Estate.recover()` after an interrupted release and inspect
+`Estate.status(id).config_sync` for the group's recorded evidence.
+
+`device.software_inventory()` reads staged ISO images and boot volume status
+through tmsh. Await it on an `AsyncDevice`.
+`device.software_install(image, sha256, volume, request_id)` drafts an install
+on the inactive volume. Use a qualified route and durable journal to apply.
+Booting the target volume is a separate operation.
+
+`device.provisioning(module, level, request_id)` drafts a device provisioning
+change. `device.onboarding(reviewed, document, request_id)` takes reviewed DO
+JSON and a versioned `SecretToken` for the document.
+
+`device.extension_package(action, package, request_id=...)` drafts
+`install` or `uninstall` for a device extension RPM by its exact identity
+without `.rpm`.
+
+`device.extension_upgrade(previous, replacement, request_id=...)` drafts
+replacement of the reviewed installed identity with a staged RPM of the
+same name and architecture.
+
+Give the `sha256` keyword argument for an install or upgrade that will be
+submitted. The device reads the staged RPM digest before the package task is
+sent.
+
+`device.workload(document, placement=roles, request_id=...)` compiles a native
+YAML or JSON workload for the device. The document supplies the owner and the
+resources to manage or read. Placement maps roles to authorities.
+
+`device.declared_workload(document, owner=owner, request_id=...)` drafts
+a Declarative API workload from JSON. Its application path comes from the
+declaration and the baseline determines whether to create or replace it. Open
+the adaptor with a durable journal and supply a stable request ID for
+recovery. Call `tx.load()` and review `tx.preview()` before `tx.commit()`.
+Inspect `outcome.committed` and `outcome.run` after the call. The same flow
+is available with `AsyncDevice` and awaited load and commit methods.
+
+`device.declared_retirement("/P/shop", owner=owner, request_id=...)` drafts
+retirement of one Declarative API application. Load and review the transaction
+preview, then call `tx.accept_irreversible()` before committing. The same
+method returns an async transaction on `AsyncDevice`.
+
+`device.iapp_creation(name, template=(path, generation), parameters=token,
+owner=owner)` drafts creation of a classic iApp from a reviewed template and
+a versioned parameter reference.
+
+`device.iapp_reconfiguration(name, template=(path, generation), parameters=token,
+owner=owner)` reruns the reviewed template of an existing service. Readback
+identifies the acknowledged service generation and gives partial audit evidence.
+
+`device.iapp_retirement(name, owner=owner, request_id=...)` drafts
+irreversible retirement of the named service. The preview includes its folder.
+
+`device.iapps_lx_creation(name, template=(uuid, generation), inputs=token,
+owner=owner)` drafts a new unbound block. The versioned input reference
+supplies a mapping from input IDs to values. The acknowledged UUID is
+available in the run outcome audit after confirmation.
+
+`device.iapps_lx_input_update(block_id, inputs=token, owner=owner)` drafts
+replacement of the protected inputs of an existing block. The versioned
+reference supplies the complete input mapping at qualified submission.
+
+`device.iapps_lx_lifecycle(block_id, action="activate", owner=owner)` drafts
+one transition of an existing iApps LX workload. The recognized actions are
+`activate`, `deactivate` and `delete`.
+
+The sync and async device methods both make drafts without I/O. Their
+transactions use the usual load, preview, qualification and recovery methods.
+
+## Read device statistics
+
+Call `device.statistics(view, kind)` or await the same method on an async
+device. The result keeps the view, samples by object key, and diagnostics
+for unmatched rows and refused fields. A sample with unknown timing or
+counter epoch gives `None` for those properties. Include a
+`TmctlDriver` over a shell connection alongside REST or tmsh to allow tmctl
+in the ordered selection.

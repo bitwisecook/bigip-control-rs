@@ -54,9 +54,12 @@ class Handler(BaseHTTPRequestHandler):
         if payload:
             self.wfile.write(payload)
 
+    def authenticated(self):
+        return self.headers.get("Authorization") == AUTHORIZATION
+
     def do_GET(self):
         target = urlsplit(self.path)
-        if self.headers.get("Authorization") != AUTHORIZATION:
+        if not self.authenticated():
             self.send(HTTPStatus.UNAUTHORIZED)
             return
         if target.path in IDENTITY:
@@ -74,7 +77,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send(HTTPStatus.BAD_REQUEST, {"message": "unexpected fixture GET"})
 
     def do_HEAD(self):
-        if self.headers.get("Authorization") != AUTHORIZATION:
+        if not self.authenticated():
             self.send(HTTPStatus.UNAUTHORIZED)
         elif self.path in {COLLECTION, INSTANCE}:
             self.requests.append(("HEAD", self.path))
@@ -83,7 +86,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send(HTTPStatus.BAD_REQUEST)
 
     def do_OPTIONS(self):
-        if self.headers.get("Authorization") != AUTHORIZATION:
+        if not self.authenticated():
             self.send(HTTPStatus.UNAUTHORIZED)
         elif self.path in {COLLECTION, INSTANCE}:
             self.requests.append(("OPTIONS", self.path))
@@ -107,14 +110,44 @@ def check_native_output(output):
         raise SystemExit(f"unexpected native REST output: {output!r}")
 
 
+
+class TokenHandler(Handler):
+    """Serve the identity and token login used by the canonical REST connections."""
+
+    def authenticated(self):
+        return super().authenticated() or self.headers.get("X-F5-Auth-Token") == "tmsh-fixture"
+
+    def permission_denial(self):
+        if self.headers.get("X-F5-Auth-Token") == "tmsh-fixture":
+            return HTTPStatus.FORBIDDEN
+        return HTTPStatus.UNAUTHORIZED
+
+    def login(self, payload):
+        if self.path != "/mgmt/shared/authn/login":
+            return False
+        if payload == {"username": "reader", "password": "fixture", "loginProviderName": "tmos"}:
+            self.send(HTTPStatus.OK, {"token": {
+                "token": "tmsh-fixture", "timeout": 1200, "kind": "shared:authz:tokens:authtokenitemstate",
+            }})
+        else:
+            self.send(HTTPStatus.UNAUTHORIZED)
+        return True
+
+    def do_POST(self):
+        payload = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        if not self.login(payload):
+            self.send(HTTPStatus.BAD_REQUEST)
+
+
 @contextmanager
-def serve_https(handler):
+def serve_https(handler, *, with_cert=False):
     with TemporaryDirectory() as work:
         cert = Path(work) / "cert.pem"
         key = Path(work) / "key.pem"
         subprocess.run(["openssl", "req", "-x509", "-newkey", "ec",
                         "-pkeyopt", "ec_paramgen_curve:prime256v1", "-nodes", "-days", "1",
-                        "-subj", "/CN=localhost", "-keyout", key, "-out", cert],
+                        "-subj", "/CN=localhost", "-addext", "subjectAltName=DNS:localhost,IP:127.0.0.1",
+                        "-keyout", key, "-out", cert],
                        check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
         context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         context.minimum_version = ssl.TLSVersion.TLSv1_2
@@ -124,7 +157,7 @@ def serve_https(handler):
             thread = Thread(target=server.serve_forever)
             thread.start()
             try:
-                yield server.server_port
+                yield (server.server_port, cert) if with_cert else server.server_port
             finally:
                 server.shutdown()
                 thread.join()
@@ -139,7 +172,7 @@ def main():
     if not command:
         parser.error("supply the fixture client command")
     requests = []
-    with serve_https(partial(Handler, requests)) as port:
+    with serve_https(partial(TokenHandler, requests)) as port:
         env = dict(os.environ, BIGIP_REST_FIXTURE_PORT=str(port))
         if args.native:
             env.update(BIGIP_HOST="127.0.0.1", BIGIP_USERNAME="reader", BIGIP_PASSWORD="fixture",

@@ -42,9 +42,8 @@ const (
 // the driver uses 443 for REST and 22 for SSH. If TimeoutSeconds is zero, the
 // limit of a REST read is 30 seconds.
 //
-// Secrets gets the value of a SecretToken immediately before
-// adaptor.Adaptor.WriteSecret sends it. It is for a device, and not for an
-// archive.
+// Secrets supplies tokens for the compatibility tmsh writer. Checked
+// transactions use the resolver in adaptor/native.Providers.
 //
 // Transport sends the REST requests of the library in this process. Then Host
 // and Port are only for the URL, and the other connection fields have no effect.
@@ -137,8 +136,7 @@ func TMSHOverREST(driver ReadDriver) (ReadDriver, error) {
 //
 //	import _ "github.com/bitwisecook/bigip-control-rs/bindings/go/transport/native"
 //
-// The transport adds the credentials, and validates the certificate. Set
-// TransportVerifiesTLS to send a secret through it:
+// The transport adds the credentials and validates the certificate:
 //
 //	type account struct {
 //		username, password string
@@ -152,7 +150,6 @@ func TMSHOverREST(driver ReadDriver) (ReadDriver, error) {
 //	}
 //
 //	driver := transport.RESTOver("bigip.example", account{username, password, http.DefaultTransport})
-//	driver.TransportVerifiesTLS = true
 //
 // A request has the context of the call. Its body can contain the value of a
 // secret, so do not log it. The library overwrites the body when the transport
@@ -162,8 +159,7 @@ func TMSHOverREST(driver ReadDriver) (ReadDriver, error) {
 // call then wraps the error of the transport, but does not include its text. Use
 // [errors.As] to get a [bigip.APIError] or a [secret.SecretError].
 //
-// The preview and the deployment of an estate, and adaptor.Adaptor.ApplyDeclared,
-// need a driver without a transport.
+// The preview and the deployment of an estate need a driver without a transport.
 func RESTOver(host string, transport http.RoundTripper) ReadDriver {
 	return ReadDriver{Kind: RESTDriver, Host: host, Transport: transport}
 }

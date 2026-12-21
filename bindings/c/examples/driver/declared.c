@@ -42,20 +42,6 @@ static const bigip_declared_plan *plan_shop(const char *application, char **erro
     return bigip_declared_plan_new(&previous, &desired, error, NULL);
 }
 
-static int apply(const bigip_rest_options *options, const bigip_declared_plan *plan) {
-    char *error = NULL;
-    bigip_read_status status;
-    const bigip_declared_result *result = bigip_apply_declared(options, plan, true, &status, &error, NULL);
-    if (!result) return fail(status, error);
-    bigip_declared_result_view view;
-    if (bigip_declared_result_info(result, &view)) {
-        print_text(view.application);
-        printf(" %u\n", (unsigned int)view.action);
-    }
-    bigip_declared_result_free(result);
-    return EXIT_SUCCESS;
-}
-
 static int print_applications(const bigip_session *session) {
     char *error = NULL;
     bigip_read_status status;
@@ -134,7 +120,7 @@ int main(int argc, char **argv) {
     const char *host = getenv("BIGIP_HOST");
     const char *username = getenv("BIGIP_USERNAME");
     const char *password = getenv("BIGIP_PASSWORD");
-    if (argc < 2 || !host || !username || !password) {
+    if (argc != 2 || !host || !username || !password) {
         fputs("supply BIGIP_HOST, BIGIP_USERNAME, BIGIP_PASSWORD and the path of the application\n", stderr);
         return EXIT_FAILURE;
     }
@@ -147,18 +133,14 @@ int main(int argc, char **argv) {
     const bigip_declared_plan *plan = plan_shop(argv[1], &error);
     if (!plan) return fail(BIGIP_READ_DRIVER_ERROR, error);
     int result;
-    if (argc > 2 && strcmp(argv[2], "--apply") == 0) {
-        result = apply(&options, plan);
+    const bigip_session *session = bigip_session_open_rest(&options, &error);
+    if (session) {
+        result = print_applications(session);
+        if (result == EXIT_SUCCESS) result = print_objects(session, argv[1]);
+        if (result == EXIT_SUCCESS) result = print_check(session, plan);
+        bigip_session_free(session);
     } else {
-        const bigip_session *session = bigip_session_open_rest(&options, &error);
-        if (session) {
-            result = print_applications(session);
-            if (result == EXIT_SUCCESS) result = print_objects(session, argv[1]);
-            if (result == EXIT_SUCCESS) result = print_check(session, plan);
-            bigip_session_free(session);
-        } else {
-            result = fail(BIGIP_READ_DRIVER_ERROR, error);
-        }
+        result = fail(BIGIP_READ_DRIVER_ERROR, error);
     }
     bigip_declared_plan_free(plan);
     return result;

@@ -37,11 +37,8 @@ func TestTransportNeedsTheNativeLibrary(t *testing.T) {
 	}
 	pool, _ := site.Pool("/Common/web")
 	_, observed := pool.Members(ctx)
-	_, written := site.WriteSecret(ctx, "ltm monitor http", "/Common/probe", "password", secret.SecretToken{Secret: "probe"})
-	for _, err := range []error{observed, written} {
-		if err == nil || !strings.Contains(err.Error(), "requires cgo, and an import of") {
-			t.Errorf("expected the necessary import, got %v", err)
-		}
+	if observed == nil || !strings.Contains(observed.Error(), "requires cgo, and an import of") {
+		t.Errorf("expected the necessary import, got %v", observed)
 	}
 
 	_, err := estate.PreviewEstateWithDrivers(ctx, bigip.Client{Executable: "must-not-start"}, estate.ConnectedEstateInput{

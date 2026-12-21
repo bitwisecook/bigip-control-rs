@@ -12,6 +12,15 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value as Json;
 use sha2::{Digest as _, Sha256};
 
+/// The run whose native transaction creates this ownership claim.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Creation {
+    /// The run that reserves or created the object.
+    pub run: String,
+    /// True until the journal can attribute a successful create to the run.
+    pub pending: bool,
+}
+
 /// An ownership claim of one object.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Claim {
@@ -33,9 +42,46 @@ pub struct Claim {
     pub approval: String,
     /// Seconds since 1970 of the adoption.
     pub at: u64,
+    /// The creation receipt for automatically managed objects.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub creation: Option<Creation>,
 }
 
 impl Claim {
+    /// The run that still reserves this name, when its create is unresolved.
+    #[must_use]
+    pub fn pending_run(&self) -> Option<&str> {
+        self.creation
+            .as_ref()
+            .filter(|creation| creation.pending)
+            .map(|creation| creation.run.as_str())
+    }
+
+    /// Checks the owner and any pending reservation of the object.
+    /// # Errors
+    /// The object is claimed by another owner, or reserved by a different run.
+    pub fn check(
+        &self,
+        key: &ObjectRef,
+        owner: Option<&str>,
+        run: Option<&str>,
+    ) -> Result<(), Problem> {
+        if let Some(pending) = self.pending_run()
+            && Some(pending) != run
+        {
+            return Err(Problem::new(
+                Class::Conflict,
+                "bigip.ownership.active",
+                format!("run {pending} reserves {key} for creation"),
+            )
+            .target(key.to_string()));
+        }
+        if owner != Some(self.owner.as_str()) {
+            return Err(claimed_by_other(key, self, owner));
+        }
+        Ok(())
+    }
+
     /// The key of the object.
     #[must_use]
     pub fn object(&self) -> Option<ObjectRef> {

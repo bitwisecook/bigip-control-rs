@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: MIT
 
-// Writes a secret to one field of an object, and makes sure that the device encrypted it.
+// Writes a protected field through a checked transaction and durable journal.
 
-#include "c/bigip.h"
+#include "checked_write.h"
+#include "../transport/curl_exchange.h"
 
 #include <errno.h>
 #include <stdio.h>
@@ -12,8 +13,10 @@
 // Reads a secret that another program, such as Vault Agent, writes to a file. The context is the
 // path of the directory.
 static bool directory_secret(void *context, const bigip_secret_lookup *lookup, bigip_secret_answer *answer) {
+    const char *name = lookup->location;
+    if (!name || !*name || strchr(name, '/') || strcmp(name, ".") == 0 || strcmp(name, "..") == 0) return false;
     char path[4096];
-    int size = snprintf(path, sizeof path, "%s/%s", (const char *)context, lookup->location);
+    int size = snprintf(path, sizeof path, "%s/%s", (const char *)context, name);
     if (size < 0 || (size_t)size >= sizeof path) return false;
     FILE *file = fopen(path, "rb");
     if (!file) return errno == ENOENT; // without a value, this directory does not have the secret
@@ -73,27 +76,49 @@ int main(int argc, char **argv) {
     long port = port_text ? strtol(port_text, &end, 10) : 443;
     if (port < 1 || port > UINT16_MAX || (port_text && *end)) return fail("BIGIP_REST_PORT", NULL);
     const char *host = required_env("BIGIP_HOST");
-    const char *insecure = getenv("BIGIP_REST_TEST_INSECURE");
-    const bigip_rest_options options = {
-        .host = host, .username = required_env("BIGIP_USERNAME"), .password = required_env("BIGIP_PASSWORD"),
-        .port = (uint16_t)port,
-        .insecure = strcmp(host, "127.0.0.1") == 0 && insecure && strcmp(insecure, "1") == 0,
+    const char *account = required_env("BIGIP_USERNAME");
+    const char *journal = required_env("BIGIP_JOURNAL");
+    char authority[1024], kind[256];
+    int length = snprintf(authority, sizeof authority, "%s%s%s:%ld",
+                          strchr(host, ':') && host[0] != '[' ? "[" : "", host,
+                          strchr(host, ':') && host[0] != '[' ? "]" : "", port);
+    if (length < 1 || (size_t)length >= sizeof authority) return fail("invalid authority", NULL);
+    size_t kind_size = strlen(argv[1]);
+    if (kind_size == 0 || kind_size >= sizeof kind) return fail("invalid component", NULL);
+    for (size_t i = 0; i <= kind_size; ++i) kind[i] = argv[1][i] == ' ' ? '/' : argv[1][i];
+
+    device endpoint = {
+        .host = host, .port = port, .username = account, .password = required_env("BIGIP_PASSWORD"),
+        .ca_file = getenv("BIGIP_CA_FILE"),
     };
+    const char *directory = required_env("SECRETS_DIRECTORY");
+    if (curl_global_init(CURL_GLOBAL_DEFAULT) != CURLE_OK) return fail("libcurl", NULL);
 
     char *error = NULL;
-    const bigip_secret_resolver *secrets = shop_secrets(required_env("SECRETS_DIRECTORY"), &error);
-    if (!secrets) return fail("secrets", error);
-    const bigip_writer *writer = bigip_writer_open_rest(&options, secrets, &error);
-    bigip_secret_resolver_free(secrets); // the writer shares it
-    if (!writer) return fail("connection", error);
+    const bigip_secret_resolver *secrets = shop_secrets(directory, &error);
+    const bigip_exchange *driver = secrets ? bigip_exchange_new(curl_driver, &endpoint, NULL, &error) : NULL;
+    if (!driver) {
+        bigip_secret_resolver_free(secrets);
+        curl_global_cleanup();
+        return fail("connection", error);
+    }
 
-    const bigip_secret_field field = {.component = argv[1], .object = argv[2], .field = argv[3]};
-    const bigip_secret_token token = {.secret = argv[4]};
-    bigip_secret_reason reason;
-    bigip_secret_state state = bigip_write_secret(writer, &field, &token, &reason, &error);
-    bigip_writer_free(writer);
-    if (!state) return fail(bigip_secret_reason_name(reason), error);
-    printf("%s of %s %s: %s\n", field.field, field.component, field.object,
-           state == BIGIP_SECRET_STATE_ENCRYPTED ? "encrypted" : "not_shown");
-    return EXIT_SUCCESS;
+    bigip_exchange_set_verifies_tls(driver, true);
+    bigip_connection *connection = NULL;
+    bigip_connection *authenticated = NULL;
+    bigip_error *problem = NULL;
+    int status = EXIT_FAILURE;
+    if (bigip_connection_exchange(driver, &connection, &problem) == BIGIP_SUCCEEDED &&
+        bigip_connection_with_account(connection, account, &authenticated, &problem) == BIGIP_SUCCEEDED) {
+        status = checked_write(authenticated, secrets, authority, journal, kind, argv[1], argv[2], argv[3], argv[4]);
+    } else {
+        fprintf(stderr, "connection: %s\n", bigip_error_message(problem));
+    }
+    bigip_error_free(problem);
+    bigip_connection_free(authenticated);
+    bigip_connection_free(connection);
+    bigip_exchange_free(driver);
+    bigip_secret_resolver_free(secrets);
+    curl_global_cleanup();
+    return status;
 }

@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
 
 use bigip_control::{
+    ObjectId,
     application::Release,
     estate::{Allocation, WeightedTarget},
-    lifecycle::ObjectId,
 };
 
 use crate::{

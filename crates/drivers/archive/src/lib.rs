@@ -14,9 +14,26 @@ use bigip_call::{Call, Class, Problem};
 use bigip_transport::ByteSource;
 
 pub use bigip_archive::{
-    PassphraseProvider,
+    PassphraseProvider, UcsError,
     open::{ConfigSet, File, Format, Scope},
 };
+
+/// Parses the explicit format name used by the archive bindings.
+///
+/// # Errors
+/// The name does not identify a supported archive format.
+pub fn parse_format(name: &str) -> Result<Format, Problem> {
+    match name {
+        "scf" => Ok(Format::Scf),
+        "ucs" => Ok(Format::Ucs),
+        "qkview" => Ok(Format::Qkview),
+        _ => Err(Problem::new(
+            Class::Invalid,
+            "bigip.archive.format",
+            "an archive format is scf, ucs or qkview",
+        )),
+    }
+}
 
 /// The files of one archive, and the name of its source.
 #[derive(Clone, Debug, PartialEq, Eq)]

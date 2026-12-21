@@ -9,7 +9,7 @@ use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::time::{Duration, SystemTime};
 
-use bigip_call::{Call, Class, Problem};
+use bigip_call::{Call, Class, DeviceIdentity, Problem};
 use bigip_object::{FieldState, Kind, ObjectRef, Observation, Origin, Presence, Value};
 use bigip_planner::{Change, Operation};
 use serde_json::{Map, Value as Json, json};
@@ -307,6 +307,35 @@ pub struct Unit {
 }
 
 impl Unit {
+    /// Whether this unit needs exclusive access to the appliance while it runs.
+    #[must_use]
+    pub fn device_wide(&self) -> bool {
+        self.needs_durable_onboarding_receipt()
+            || self.each().any(|unit| {
+                matches!(
+                    unit.route.as_str(),
+                    crate::codec::iapps::ROUTE | crate::codec::iapps_lx::ROUTE
+                )
+            })
+    }
+
+    /// Whether a device onboarding action needs a journal that survives the executor.
+    #[must_use]
+    pub fn needs_durable_onboarding_receipt(&self) -> bool {
+        self.each().any(|unit| {
+            matches!(
+                unit.route.as_str(),
+                crate::codec::tmsh::PROVISION_ROUTE
+                    | bigip_planner::baseline::first_contact::ROUTE
+                    | bigip_planner::baseline::software::ROUTE
+                    | bigip_planner::baseline::software_boot::ROUTE
+                    | bigip_planner::baseline::network::ROUTE
+                    | crate::codec::onboarding::ROUTE
+                    | crate::codec::extensions::ROUTE
+            )
+        })
+    }
+
     /// The partition of the unit.
     #[must_use]
     pub fn partition(&self) -> &str {
@@ -398,7 +427,7 @@ impl Unit {
             !matches!(
                 unit.route.as_str(),
                 crate::codec::asm::ROUTE
-                    | crate::declared::ROUTE
+                    | crate::codec::declared::ROUTE
                     | crate::codec::rest::ACCESS_APPLY_ROUTE
             ) && unit.guarantee != Guarantee::PerStep
                 && !unit.steps.iter().any(|s| {
@@ -859,6 +888,73 @@ pub enum Receipt {
         /// True once the request was sent, or possibly sent.
         sent: bool,
     },
+    /// A possibly submitted Declarative API delete pinned to its appliance.
+    DeclarationRetirement {
+        /// The appliance and software observed immediately before submission.
+        device: DeviceIdentity,
+    },
+    /// An iApps LX package submission.
+    ExtensionPackage {
+        /// The task on the same authority, when the response gave it.
+        task: Option<crate::baseline::TaskId>,
+        /// The member and build before submission. Older receipts lack this evidence.
+        device: Option<DeviceIdentity>,
+        /// True once this may have been submitted.
+        sent: bool,
+    },
+    /// An iApp service retirement, or a legacy creation receipt.
+    Iapp {
+        /// The request may have been sent.
+        sent: bool,
+        /// The response accepted the change.
+        acknowledged: bool,
+    },
+    /// A classic iApp creation with a generation from the POST reply.
+    IappCreation {
+        /// The request may have been sent.
+        sent: bool,
+        /// The generation identified by the reply, when attributable.
+        generation: Option<u64>,
+    },
+    /// A classic iApp reconfiguration with a generation from the PATCH reply.
+    IappReconfiguration {
+        /// The request may have been sent.
+        sent: bool,
+        /// The generation identified by the reply, when attributable.
+        generation: Option<u64>,
+    },
+    /// An iApps LX workload block submission.
+    LxBlock {
+        /// The request may have been sent.
+        sent: bool,
+        /// The response accepted the change and identified the block.
+        acknowledged: bool,
+    },
+    /// Creation of an iApps LX block with a device-assigned UUID.
+    LxCreation {
+        /// The acknowledged block, when its response identified it.
+        block: Option<bigip_application::iapps_lx::BlockId>,
+        /// The request may have been sent.
+        sent: bool,
+    },
+    /// A protected input update on an existing iApps LX instance.
+    LxInputUpdate {
+        /// The generation that the PATCH acknowledged, if reported.
+        generation: Option<u64>,
+        /// The steady state that must be observed after the update.
+        state: bigip_application::iapps_lx::State,
+        /// The request may have been sent.
+        sent: bool,
+    },
+    /// A Declarative Onboarding submission.
+    Onboarding {
+        /// The UUID from the response to this attempt.
+        task: Option<crate::baseline::onboarding::TaskId>,
+        /// The member and running build reviewed before submission.
+        device: Option<DeviceIdentity>,
+        /// True once the submission was sent, or possibly sent.
+        sent: bool,
+    },
     /// A WAF bulk task.
     WafBulk {
         /// The ID of the task, empty until the device gives it.
@@ -911,7 +1007,16 @@ impl Receipt {
         match self {
             Self::Rest { commit_sent, .. } => *commit_sent,
             Self::Tmsh { submit_sent } => *submit_sent,
+            Self::DeclarationRetirement { .. } => true,
             Self::Declaration { sent }
+            | Self::ExtensionPackage { sent, .. }
+            | Self::Iapp { sent, .. }
+            | Self::IappCreation { sent, .. }
+            | Self::IappReconfiguration { sent, .. }
+            | Self::LxBlock { sent, .. }
+            | Self::LxCreation { sent, .. }
+            | Self::LxInputUpdate { sent, .. }
+            | Self::Onboarding { sent, .. }
             | Self::WafBulk { sent, .. }
             | Self::Apply { sent, .. }
             | Self::Merge { sent, .. }
@@ -935,6 +1040,36 @@ impl Receipt {
             }}),
             Self::Tmsh { submit_sent } => json!({"tmsh": {"submit_sent": submit_sent}}),
             Self::Declaration { sent } => json!({"declaration": {"sent": sent}}),
+            Self::DeclarationRetirement { device } => json!({"declaration_retirement": device}),
+            Self::ExtensionPackage { task, device, sent } => json!({"extension_package": {
+                "task": task.as_ref().map(crate::baseline::TaskId::as_str), "device": device, "sent": sent,
+            }}),
+            Self::Iapp { sent, acknowledged } => json!({"iapp": {
+                "sent": sent, "acknowledged": acknowledged,
+            }}),
+            Self::IappCreation { sent, generation } => json!({"iapp_creation": {
+                "sent": sent, "generation": generation,
+            }}),
+            Self::IappReconfiguration { sent, generation } => json!({"iapp_reconfiguration": {
+                "sent": sent, "generation": generation,
+            }}),
+            Self::LxBlock { sent, acknowledged } => json!({"lx_block": {
+                "sent": sent, "acknowledged": acknowledged,
+            }}),
+            Self::LxCreation { block, sent } => json!({"lx_creation": {
+                "block": block, "sent": sent,
+            }}),
+            Self::LxInputUpdate {
+                generation,
+                state,
+                sent,
+            } => json!({"lx_input_update": {
+                "generation": generation, "state": state, "sent": sent,
+            }}),
+            Self::Onboarding { task, device, sent } => json!({"onboarding": {
+                "task": task.as_ref().map(crate::baseline::onboarding::TaskId::as_str),
+                "device": device, "sent": sent,
+            }}),
             Self::WafBulk { task, sent } => json!({"waf_bulk": {"task": task, "sent": sent}}),
             Self::Apply {
                 owner,
@@ -958,6 +1093,10 @@ impl Receipt {
     pub fn from_json(value: &Json) -> Option<Self> {
         let (tag, body) = value.as_object()?.iter().next()?;
         let sent = |field: &str| body[field].as_bool();
+        let generation = || match body.get("generation")? {
+            Json::Null => Some(None),
+            value => Some(Some(value.as_u64()?)),
+        };
         Some(match tag.as_str() {
             "rest" => Self::Rest {
                 transaction: body["transaction"].as_u64()?,
@@ -982,6 +1121,46 @@ impl Receipt {
             "declaration" => Self::Declaration {
                 sent: sent("sent")?,
             },
+            "declaration_retirement" => Self::DeclarationRetirement {
+                device: read_appliance_identity(body)?,
+            },
+            "extension_package" => Self::ExtensionPackage {
+                task: match &body["task"] {
+                    Json::Null => None,
+                    id => Some(crate::baseline::TaskId::parse(id.as_str()?).ok()?),
+                },
+                device: read_appliance_identity(&body["device"]),
+                sent: sent("sent")?,
+            },
+            "iapp" => Self::Iapp {
+                sent: sent("sent")?,
+                acknowledged: body["acknowledged"].as_bool()?,
+            },
+            "iapp_creation" => Self::IappCreation {
+                sent: sent("sent")?,
+                generation: generation()?,
+            },
+            "iapp_reconfiguration" => Self::IappReconfiguration {
+                sent: sent("sent")?,
+                generation: generation()?,
+            },
+            "lx_block" => Self::LxBlock {
+                sent: sent("sent")?,
+                acknowledged: body["acknowledged"].as_bool()?,
+            },
+            "lx_creation" => Self::LxCreation {
+                block: match body.get("block")? {
+                    Json::Null => None,
+                    id => Some(bigip_application::iapps_lx::BlockId::parse(id.as_str()?).ok()?),
+                },
+                sent: sent("sent")?,
+            },
+            "lx_input_update" => Self::LxInputUpdate {
+                generation: generation()?,
+                state: serde_json::from_value(body.get("state")?.clone()).ok()?,
+                sent: sent("sent")?,
+            },
+            "onboarding" => read_onboarding_receipt(body)?,
             "waf_bulk" => Self::WafBulk {
                 task: body["task"].as_str()?.to_owned(),
                 sent: sent("sent")?,
@@ -1011,6 +1190,31 @@ impl Receipt {
             _ => return None,
         })
     }
+}
+
+fn read_onboarding_receipt(body: &Json) -> Option<Receipt> {
+    Some(Receipt::Onboarding {
+        task: match &body["task"] {
+            Json::Null => None,
+            id => Some(crate::baseline::onboarding::TaskId::parse(id.as_str()?).ok()?),
+        },
+        device: read_appliance_identity(&body["device"]),
+        sent: body["sent"].as_bool()?,
+    })
+}
+
+pub(crate) fn read_appliance_identity(body: &Json) -> Option<DeviceIdentity> {
+    let member = body["member"].as_str()?;
+    let version = body["version"].as_str()?;
+    let build = body["build"].as_str()?;
+    if [member, version, build].into_iter().any(str::is_empty) {
+        return None;
+    }
+    Some(DeviceIdentity {
+        member: member.to_owned(),
+        version: version.to_owned(),
+        build: build.to_owned(),
+    })
 }
 
 /// The evidence of a readback.
@@ -1700,6 +1904,13 @@ mod tests {
             },
             Receipt::Tmsh { submit_sent: false },
             Receipt::Declaration { sent: true },
+            Receipt::DeclarationRetirement {
+                device: DeviceIdentity {
+                    member: "local".into(),
+                    version: "21.1.0.4".into(),
+                    build: "0.0.3".into(),
+                },
+            },
             Receipt::WafBulk {
                 task: "a1".into(),
                 sent: true,

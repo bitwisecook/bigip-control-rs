@@ -14,7 +14,7 @@ use serde::Deserialize;
 use crate::estate::{
     Allocation, Manifest, Plan, PlanError, WeightedTarget, allocation::BASIS_POINTS,
 };
-use bigip_model::lifecycle::ObjectId;
+use bigip_object::ObjectId;
 
 #[derive(Clone, Debug, Deserialize)]
 pub struct Ingress {

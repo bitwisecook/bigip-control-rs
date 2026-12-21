@@ -11,13 +11,13 @@ import io.github.bitwisecook.bigip.transport.Connection;
 import io.github.bitwisecook.bigip.transport.NativeHandle;
 
 /**
- * A driver of the adaptor over a {@link Connection}: {@link RestDriver}, {@link TmshDriver} or
+ * A driver of the adaptor over a {@link Connection}: {@link RestDriver}, {@link TmshDriver}, {@link TmctlDriver} or
  * {@link ArchiveDriver}. Give one driver, or a list of drivers in order, for each authority to
  * {@link io.github.bitwisecook.bigip.adaptor.Adaptor#open Adaptor.open}. A driver is the list of
  * itself, so a map can hold a driver or a list. The value never changes: each {@code with} method
  * gives a new driver.
  */
-public abstract sealed class Driver implements Iterable<Driver> permits RestDriver, TmshDriver, ArchiveDriver {
+public abstract sealed class Driver implements Iterable<Driver> permits RestDriver, TmshDriver, TmctlDriver, ArchiveDriver {
     private final Connection connection;
     private final NativeHandle handle;
 
@@ -100,6 +100,7 @@ public abstract sealed class Driver implements Iterable<Driver> permits RestDriv
 
         static native long rest(long connection);
         static native long tmsh(long connection);
+        static native long tmctl(long connection);
         static native long archive(long connection);
         static native long tmui(long connection);
         static native void setTmui(long driver, long tmui);

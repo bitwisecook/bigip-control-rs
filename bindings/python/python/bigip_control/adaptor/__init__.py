@@ -17,17 +17,17 @@ from bigip_control import Endpoint
 from bigip_control import errors as _errors
 from bigip_control.errors import BigipError
 from bigip_control import transport
-from bigip_control._native import ManagedSession, NativeDriverError
-from bigip_control._native import write_secret as _write_secret
+from bigip_control._native import ArchiveDriver, ManagedSession, NativeDriverError, RestDriver, TmshDriver
 from bigip_control.model import Folder, ObjectPath, Partition
 from bigip_control.driver.rest import RestClient
-from bigip_control.secret import SecretState, SecretToken, _encode, resolve
+from bigip_control.secret import _encode
 
 if TYPE_CHECKING:
+    from bigip_control import Providers
     from bigip_control.driver import declared
     from bigip_control.driver import tmsh
     from bigip_control.profile.connections import ConnectionSample
-    from bigip_control.driver.declared import Applications, ApplicationRead, Applied, Check
+    from bigip_control.driver.declared import Applications, ApplicationRead, Check
     from bigip_control.model.objects import View
     from bigip_control.profile import TimingSample
 
@@ -129,24 +129,27 @@ class DriverError(BigipError, RuntimeError):
     """Deprecated: a read or an operation of a deprecated API that failed.
 
     It is a :class:`~bigip_control.errors.BigipError`, so ``class_`` and ``retryable()``
-    work. For one minor version ``code`` is the code of the binding protocol, for example
-    ``denied``, and ``delivery`` is the delivery of the REST layer or None. ``taxonomy_code``
-    is the code of the taxonomy. ``classification`` is None if the REST layer does not
-    supply it.
+    work. Bridge errors carry their namespaced code. ``delivery`` is the delivery of the
+    REST layer or None. ``classification`` is None if the REST layer does not supply it.
     """
 
     def __init__(
-        self, message: str, classification: str | None, delivery: str | None, code: str
+        self, message: str, classification: str | None, delivery: str | None, code: str, record_json: str | None = None,
+        *, _record: _errors._Record | None = None,
     ) -> None:
-        class_, taxonomy = _errors._protocol(code, classification)
-        BigipError.__init__(self, _errors._legacy(class_, taxonomy, message, delivery))
+        if record_json is not None:
+            _record = _errors._record_from_fields(json.loads(record_json))
+        if _record is None:
+            class_, taxonomy = _errors._protocol(code, classification)
+            _record = _errors._legacy(class_, taxonomy, message, delivery)
+        BigipError.__init__(self, _record)
         self._protocol_code = code
         self._protocol_delivery = delivery
         self.classification = classification
 
     @property
     def code(self) -> str:  # type: ignore[override]
-        """The code of the binding protocol. Deprecated: use ``taxonomy_code``."""
+        """The namespaced code for an error received from the bridge."""
         return self._protocol_code
 
     @property
@@ -163,33 +166,19 @@ class DriverError(BigipError, RuntimeError):
         return self.message
 
 
-def _connect(driver: transport.Driver) -> ManagedSession:
-    if isinstance(driver, transport.SCF):
-        return ManagedSession.open_archive(driver.path, "scf", None)
-    if isinstance(driver, transport.UCS):
-        return ManagedSession.open_archive(driver.path, "ucs", driver.passphrase)
-    if isinstance(driver, transport.QKView):
-        return ManagedSession.open_archive(driver.path, "qkview", None)
+def _connect(driver: transport.Driver, providers: Providers | None) -> ManagedSession:
+    if isinstance(driver, RestDriver):
+        return ManagedSession.connect_rest_driver(driver, providers)
+
+    if isinstance(driver, TmshDriver):
+        return ManagedSession.connect_tmsh(driver, providers)
+
+    if isinstance(driver, ArchiveDriver):
+        return ManagedSession.open_archive(driver, providers)
 
     if isinstance(driver, transport.Exchange):
         return ManagedSession.over(driver)
 
-    tmsh = isinstance(driver, transport.TMSH)
-    connection = driver.connection if isinstance(driver, transport.TMSH) else driver
-    if isinstance(connection, transport.SSH):
-        return ManagedSession.connect_ssh(
-            (connection.host, connection.port),
-            (connection.username, connection.password),
-            connection.known_hosts,
-        )
-    if isinstance(connection, transport.IControlRest):
-        return ManagedSession.connect_rest(
-            (connection.host, connection.port),
-            (connection.username, connection.password),
-            connection.verify_tls,
-            connection.timeout,
-            tmsh,
-        )
     raise TypeError("expected an iControl REST, tmsh or archive driver")
 
 
@@ -200,7 +189,10 @@ class Adaptor:
     archive. ``authority`` is the name of the configuration source in each :class:`ObjectId`.
     """
 
-    def __init__(self, *, driver: transport.Driver, authority: str = "default") -> None:
+    def __init__(
+        self, *, driver: transport.Driver, authority: str = "default",
+        providers: Providers | None = None,
+    ) -> None:
         warnings.warn(
             "Adaptor(driver=...) is deprecated: use bigip_control.Adaptor.open(drivers), "
             "adaptor.device(authority) and device.load(...)",
@@ -209,9 +201,10 @@ class Adaptor:
         )
         self._authority = authority
         self._driver = driver
-        self._is_native_rest = isinstance(driver, (transport.IControlRest, transport.Exchange))
+        self._providers = providers
+        self._is_native_rest = isinstance(driver, (RestDriver, transport.Exchange))
         try:
-            self._session = _connect(driver)
+            self._session = _connect(driver, providers)
         except NativeDriverError as error:
             raise DriverError(*error.args) from error.__cause__ or error
 
@@ -252,47 +245,12 @@ class Adaptor:
             DeprecationWarning,
             stacklevel=2,
         )
-        return read(self._driver, query)
+        driver = self._driver
+        if isinstance(driver, RestDriver):
+            from bigip_control import Connection
 
-    def write_secret(self, kind: str, path: str, field: str, token: SecretToken) -> SecretState:
-        """Deprecated: set the field to a token in a transaction, ``tx.secret(key, path, token)``.
-
-        Write a secret to one field of an object that exists.
-
-        ``kind`` is the name of the component, for example ``ltm monitor http``. Only the
-        driver gets the value, from its ``secrets``. This then reads the field again, and
-        makes sure that the device encrypted the value. It does not save the configuration.
-
-        Raises :class:`.secrets.SecretError` if the value is not available or is not on the
-        device, and TypeError if the driver cannot write a secret. A connection that fails
-        raises :class:`DriverError`.
-        """
-        from bigip_control._protocol import request, result
-        from bigip_control.estate import _driver
-
-        warnings.warn(
-            "write_secret is deprecated: set the field to a token in a transaction, "
-            "tx.secret(key, path, token)",
-            DeprecationWarning,
-            stacklevel=2,
-        )
-        connection = self._driver.connection if isinstance(self._driver, transport.TMSH) else self._driver
-        if not isinstance(connection, (transport.IControlRest, transport.SSH, transport.Exchange)):
-            raise TypeError("an archive cannot be changed")
-        target = {"component": kind, "object": path, "field": field}
-        with resolve(connection.secrets, token) as value:
-            if isinstance(connection, transport.Exchange):
-                try:
-                    answer = _write_secret(
-                        connection, json.dumps(target), json.dumps(token.to_wire()), value.reveal_bytes())
-                except NativeDriverError as error:
-                    raise DriverError(*error.args) from error.__cause__ or error
-                state = result(json.loads(answer))
-            else:
-                state = request("secret_write", {
-                    "driver": _driver(self._driver), "target": target, "token": token, "value": value.reveal(),
-                })
-        return SecretState(state["state"])
+            driver = TmshDriver(Connection.shell_over_rest(driver.connection))
+        return read(driver, query, providers=self._providers if isinstance(driver, TmshDriver) else None)
 
     def sample_connections(self, listener_port: int) -> ConnectionSample:
         """Read the connections to a listener port through iControl REST.
@@ -353,30 +311,12 @@ class Adaptor:
         except NativeDriverError as error:
             raise DriverError(*error.args) from error
 
-    def apply_declared(self, plan: declared.Plan, *, only_writer: bool = False) -> Applied:
-        """Check a plan, send its request, and compare the result with the declaration.
-
-        Set ``only_writer`` to true only if nothing else changes the application or its
-        objects until this method returns. No device is qualified for a write yet. Thus a
-        plan that needs a request always raises :class:`DriverError` with the code
-        ``deployment_blocked``, and sends nothing.
-        """
-        from bigip_control._protocol import request
-        from bigip_control.driver.declared import _applied, _pair
-        from bigip_control.estate import _driver
-
-        self._declarative_api()
-        return _applied(request(
-            "declared_apply",
-            {"driver": _driver(self._driver), **_pair(plan.previous, plan.desired), "only_writer": only_writer},
-        ))
-
     def load(self, kind: str, *, follow: Iterable[str] = (), whole: bool = False) -> View:
         """Read linked objects into one view. See :meth:`.objects.View.load`."""
         from bigip_control.model.objects import View
 
         return View.load(
-            self._driver, kind, authority=self._authority, follow=follow, whole=whole
+            self._driver, kind, authority=self._authority, follow=follow, whole=whole, providers=self._providers
         )
 
     @property

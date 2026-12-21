@@ -186,9 +186,9 @@ Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. From
 `bindings/go/examples`, run `go run ./driver/declared /Common/shop`.
 
 `declared.PlanDeclared` opens no connection. For the plan that goes back, call it
-with the two declarations exchanged. A write is possible only on BIG-IP 21.1.0.4, build 0.0.3.
-On each other build, `--apply` returns an `APIError` with the code
-`deployment_blocked` and sends nothing.
+with the two declarations exchanged. Use a checked workload transaction to
+change an application.
+[Go workload transaction](reference/adaptor/native.md#plan-onboarding-and-workloads)
 
 `declared.CompareDeclared` compares a declaration with a saved response.
 `declared.RehearseDeclared` runs a plan on a device in memory. Use `errors.As` to get a
@@ -200,15 +200,15 @@ On each other build, `--apply` returns an `APIError` with the code
 
 ## Use secrets
 
-Give the driver a resolver in its `Secrets` field. The adaptor and everything above it
-have only a `SecretToken`, and the driver gets the value immediately before it sends
-the change. The example writes a password to a monitor, and makes sure that the device
-encrypted it.
+Register a resolver in `native.Providers.Secrets` and stage the field with
+`Transaction.Secret`. The preview contains the token. The verified REST driver
+gets the value when the transaction sends the change and verifies protected readback.
 
-Put `bigip-control-bridge` on PATH. Set `BIGIP_HOST`, `BIGIP_USERNAME` and
-`BIGIP_PASSWORD`. Set `SHOP_CHECKOUT_PROBE` to the secret, or `SECRETS_DIRECTORY` to
-the directory of a file with the name `checkout-probe`. From `bindings/go/examples`,
-run `go run ./secret/write-secret "ltm monitor http" /Common/probe password checkout-probe`.
+Set `BIGIP_HOST`, `BIGIP_USERNAME`, `BIGIP_PASSWORD` and `BIGIP_JOURNAL`.
+Set `SHOP_CHECKOUT_PROBE` to the secret, or set `SECRETS_DIRECTORY` to a
+directory containing a file named `checkout-probe`. From `bindings/go/examples`,
+run `go run ./secret/write-secret ltm/monitor/http /Common/probe password checkout-probe`
+to preview the change. Put `-apply` before the component to accept and commit the step.
 
 <!-- example: source bindings/go/examples/secret/write-secret/main.go -->
 
@@ -238,7 +238,7 @@ func (resolver VaultSecretResolver) Resolve(ctx context.Context, lookup secret.S
 	return []byte(text), nil
 }
 
-driver.Secrets = VaultSecretResolver{client.KVv2("kv")}
+providers.Secrets = VaultSecretResolver{client.KVv2("kv")}
 ```
 
 An agent that serves more than one application also has a map of names and
@@ -251,10 +251,9 @@ From `bindings/go/examples`, run `go run ./secret/secrets agent.toml manifest.js
 
 <!-- example: source bindings/go/examples/secret/secrets/main.go -->
 
-The resolvers run in your process. `WriteSecret` sends the value to the bridge on its
-standard input, and then overwrites the slice of the resolver. `SecretAgent.Get`
-returns a `SecretValue`. Call its `Clear` method after the write. To find the reason
-for a failure, use `errors.As` with a `*SecretError`.
+The resolvers run in your process. The binding clears the slice returned by the
+resolver after passing it to the native driver. Use `errors.As` with `*bigip.Error`
+to inspect a checked transaction failure.
 
 [Go API reference](../../../go-api/secret/SecretResolver.html) · [Rules and limits](../../protocol/docs/secrets.md)
 
@@ -281,34 +280,23 @@ From `bindings/go/examples`, run `go run ./driver/tmsh-change /Common/web "Web s
 
 ## Write a driver in Go
 
-To send iControl REST requests with your own HTTP client, give an `http.RoundTripper` to
-`transport.RESTOver`. It adds the credentials and validates the certificate. The library makes the
-requests, checks the responses and puts the value of each secret in the request.
+Use `native.Exchange` to send iControl REST requests with your own HTTP client.
+The client adds credentials and validates the certificate. The library makes
+the requests, checks the responses and inserts protected values before sending.
 
-The example adds basic authentication to an `http.Transport`. It reads a pool and writes
-a password to a monitor. Set `BIGIP_HOST`, `BIGIP_USERNAME`, `BIGIP_PASSWORD` and
-`SHOP_CHECKOUT_PROBE`. From `bindings/go/examples`, run
+The example adds basic authentication to an `http.Transport`. It reads a pool and
+commits a protected field update. Set `BIGIP_HOST`, `BIGIP_USERNAME`, `BIGIP_PASSWORD`,
+`BIGIP_JOURNAL` and `SHOP_CHECKOUT_PROBE`. Set `BIGIP_CA_FILE` for a certificate
+issued by a private CA. From `bindings/go/examples`, run
 `go run ./transport/driver /Common/backend /Common/probe checkout-probe`.
 
 <!-- example: source bindings/go/examples/transport/driver/main.go -->
 
-- **Import the package `transport/native`.** It has the library for one platform, and needs cgo and
-  a C compiler. Without the import or without cgo, each call returns an error that says
-  this. [Build the library](../../../docs/build-bindings.md#native-modules-for-your-own-driver)
-  for other platforms.
-- The request has the context of the call. Send it one time, and do not follow a
-  redirect.
-- If the transport returns an error, the result is not known. Use `errors.Is` or
-  `errors.As` to find that error. Its text is not in the message.
-- Do not log the body of a request, because it can contain a secret. The library
-  overwrites the body when the transport closes it.
-- Operations that do not use a device continue to use the bridge.
-- `ApplyDeclared` and an estate need a driver without a transport.
-
-To make a program for macOS much smaller, build it with
-`-ldflags=-extldflags=-Wl,-dead_strip`.
-
-[Go API reference](../../../go-api/transport/ReadDriver.html#RESTOver)
+- The `adaptor/native` package needs cgo and a C compiler.
+  [Build the native library](../../../docs/build-bindings.md#native-modules-for-your-own-driver).
+- Keep requests at the configured origin. Send each request once.
+- Treat a transport error as an uncertain delivery. Reopen the journal to inspect the run.
+- Keep request bodies out of logs. The binding clears the request body after the callback returns.
 
 ## Read a pool's configured members
 

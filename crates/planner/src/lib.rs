@@ -12,6 +12,12 @@ use bigip_call::secret::{SecretToken, is_secret_field};
 use bigip_call::{Class, Problem};
 use bigip_object::{FieldState, ObjectRef, Observation, Origin, Presence, UnreadReason, Value};
 
+pub mod baseline;
+pub mod iapps;
+pub mod iapps_lx;
+pub mod lifecycle;
+pub mod order;
+
 /// A path in an object, such as `members` / `/P/web1:8443` / `ratio`.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct FieldPath(pub Vec<Box<str>>);
@@ -109,6 +115,11 @@ pub enum Edit {
         /// The fields that the host manages.
         managed: BTreeSet<Box<str>>,
     },
+    /// Verify that a dependency is present without claiming or changing it.
+    RequirePresent {
+        /// The borrowed object.
+        key: ObjectRef,
+    },
     /// Put the change of the owner of an apply cycle into effect this way,
     /// in place of the setting of the catalogue. It changes no field.
     Activation {
@@ -162,7 +173,8 @@ impl Edit {
             | Self::Delete { key }
             | Self::Secret { key, .. }
             | Self::Converge { key, .. }
-            | Self::Activation { key, .. } => key,
+            | Self::Activation { key, .. }
+            | Self::RequirePresent { key } => key,
         }
     }
 }
@@ -309,6 +321,62 @@ impl Plan {
 /// Plans the edits against the baselines. No I/O.
 #[must_use]
 pub fn plan(baselines: &BTreeMap<ObjectRef, Observation>, edits: &[Edit]) -> Plan {
+    if edits
+        .iter()
+        .any(|edit| edit.key().kind.path() == baseline::network::KIND)
+    {
+        return baseline::network::plan(baselines, edits);
+    }
+    if edits
+        .iter()
+        .any(|edit| edit.key().kind.path() == baseline::software_boot::KIND)
+    {
+        return baseline::software_boot::plan(baselines, edits);
+    }
+    if edits
+        .iter()
+        .any(|edit| edit.key().kind.path() == baseline::software::KIND)
+    {
+        return baseline::software::plan(baselines, edits);
+    }
+    if edits
+        .iter()
+        .any(|edit| edit.key().kind.path() == baseline::first_contact::KIND)
+    {
+        return baseline::first_contact::plan(edits);
+    }
+    if edits
+        .iter()
+        .any(|edit| edit.key().kind.path() == baseline::onboarding::KIND)
+    {
+        return baseline::onboarding::plan(baselines, edits);
+    }
+    if edits
+        .iter()
+        .any(|edit| edit.key().kind.path() == baseline::extensions::KIND)
+    {
+        return baseline::extensions::plan(baselines, edits);
+    }
+    if let Some(edit) = edits
+        .iter()
+        .find(|edit| edit.key().kind.path() == baseline::PROVISION)
+    {
+        return baseline::plan_provisioning(baselines, edits, edit);
+    }
+    if let Some(edit) = edits.iter().find(|edit| {
+        !matches!(edit, Edit::RequirePresent { .. })
+            && matches!(
+                edit.key().kind.path().as_str(),
+                iapps::SERVICE | iapps::TEMPLATE
+            )
+    }) {
+        return iapps::plan(baselines, edits, edit);
+    }
+    if let Some(edit) = edits.iter().find(|edit| {
+        !matches!(edit, Edit::RequirePresent { .. }) && edit.key().kind.path() == iapps_lx::KIND
+    }) {
+        return iapps_lx::plan(baselines, edits, edit.key());
+    }
     let mut planner = Planner {
         baselines,
         plan: Plan::default(),
@@ -382,6 +450,17 @@ impl Planner<'_> {
             derived = part;
             &derived
         };
+        if !matches!(edit, Edit::RequirePresent { .. })
+            && let Some(owner) = iapps::owner(self.baselines, baseline)
+        {
+            self.plan.blockers.push(blocker(
+                Class::Conflict,
+                "bigip.ownership.other",
+                format!("{key} belongs to application service {owner}"),
+                key,
+            ));
+            return;
+        }
         match edit {
             Edit::Set { path, value, .. } => self.field(baseline, path, &FieldEdit::Set(value)),
             Edit::Pending { path, source, .. } => {
@@ -399,6 +478,9 @@ impl Planner<'_> {
             Edit::Converge {
                 desired, managed, ..
             } => self.converge(baseline, desired, managed),
+            Edit::RequirePresent { .. } => {
+                self.present(baseline);
+            }
             // The adaptor reads it when it arranges the units.
             Edit::Activation { .. } => {}
         }
@@ -717,7 +799,12 @@ impl Planner<'_> {
                     .map(|(name, _)| {
                         format!("{key} {name} is a secret that a create cannot give back")
                     });
-                let inverse = match sealed.map_or_else(|| restorable(baseline), Err) {
+                let inverse = if key.kind.path() == "sys/app-service" {
+                    Err("the observed declaration cannot prove complete restoration".into())
+                } else {
+                    sealed.map_or_else(|| restorable(baseline), Err)
+                };
+                let inverse = match inverse {
                     Ok(fields) => Change::Create(fields),
                     // The delete goes on, and the plan declares that it has
                     // no inverse.

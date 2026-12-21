@@ -138,36 +138,6 @@ static void check_resolvers(void) {
     bigip_secret_resolver_free(NULL);
 }
 
-// bindings/tests/test_write_secret.py has a device that gets the secret.
-static void check_writer(const bigip_secret_resolver *resolver, const store *vault) {
-    const bigip_ssh_options ssh = {"127.0.0.1", "writer", "fixture", "absent", 1};
-    const bigip_rest_options rest = {"127.0.0.1", "writer", "fixture", 1, true};
-    const bigip_secret_field password = {"ltm monitor http", "/Common/probe", "password"};
-    const bigip_secret_field description = {"ltm monitor http", "/Common/probe", "description"};
-    char *error = NULL;
-    assert(!bigip_writer_open_rest(&rest, resolver, &error) && error && !strstr(error, "fixture"));
-    bigip_parse_error_free(error);
-    assert(!bigip_writer_open_rest(NULL, resolver, NULL) && !bigip_writer_open_ssh(NULL, resolver, NULL));
-    const bigip_writer *writer = bigip_writer_open_ssh(&ssh, resolver, &error);
-    assert(writer && !error);
-    const int calls = vault->calls;
-    bigip_secret_reason reason = BIGIP_SECRET_OK;
-    // The read before the write fails, so the writer does not get the value.
-    assert(!bigip_write_secret(writer, &password, &PROBE, &reason, &error));
-    check_reason(NULL, reason, error, BIGIP_SECRET_NOT_WRITTEN, "not_written");
-    assert(!bigip_write_secret(writer, &description, &PROBE, &reason, &error));
-    check_reason(NULL, reason, error, BIGIP_SECRET_INVALID_ARGUMENT, "invalid_argument");
-    const bigip_secret_token incorrect = {"sentinel-hunter2!", NULL, NULL};
-    assert(!bigip_write_secret(writer, &password, &incorrect, &reason, &error));
-    check_reason(NULL, reason, error, BIGIP_SECRET_INVALID_TOKEN, "invalid_token");
-    assert(!bigip_write_secret(NULL, &password, &PROBE, NULL, NULL));
-    assert(!bigip_write_secret(writer, NULL, &PROBE, NULL, NULL));
-    assert(!bigip_write_secret(writer, &password, NULL, NULL, NULL));
-    assert(vault->calls == calls);
-    bigip_writer_free(writer);
-    bigip_writer_free(NULL);
-}
-
 static void check_map(const bigip_secret_map *map) {
     bigip_secret_map_source source;
     assert(bigip_secret_map_source_at(map, 0, &source) && !bigip_secret_map_source_at(map, 1, &source));
@@ -239,7 +209,6 @@ int main(void) {
     const bigip_secret_lookup lookup = {.location = "checkout-probe"};
     assert(!bigip_secret_resolver_resolve(bank, &lookup, &reason, &error));
     check_reason(NULL, reason, error, BIGIP_SECRET_NOT_ALLOWED, "not_allowed");
-    check_writer(checkout, &vault);
 
     vault.value = NULL;
     refuses(agent, "checkout", PROBE, BIGIP_SECRET_RESOLVER_FAILED, "resolver_failed");

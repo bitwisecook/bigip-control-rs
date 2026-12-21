@@ -8,20 +8,20 @@ from http import HTTPStatus
 import os
 import subprocess
 
-from test_rest_fixture import AUTHORIZATION, IDENTITY, Handler, serve_https
+from test_rest_fixture import IDENTITY, TokenHandler, serve_https
 
 MONITOR = "/Tenant/Apps/probe"
 TARGET = "/mgmt/tm/ltm/monitor/tcp/~Tenant~Apps~probe?expandSubcollections=true"
 COMPLETE = {"kind": "tm:ltm:monitor:tcp:tcpstate", "fullPath": MONITOR, "generation": 9, "interval": 5, "timeout": 16}
 
 
-class MonitorHandler(Handler):
+class MonitorHandler(TokenHandler):
     def __init__(self, response, requests, *args):
         self.response = response
         super().__init__(requests, *args)
 
     def do_GET(self):
-        if self.headers.get("Authorization") != AUTHORIZATION:
+        if not self.authenticated():
             self.send(HTTPStatus.UNAUTHORIZED)
             return
         if self.path in IDENTITY:

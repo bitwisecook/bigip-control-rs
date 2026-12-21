@@ -2,12 +2,13 @@
 
 use std::{env, error::Error};
 
-use bigip_control::{
-    lifecycle::{ObjectId, Observation},
-    managed::{Destination, ObjectPath, ReadSession, RestConnection},
-};
+use bigip_adaptor::{codec::rest::ManagedReads, projection::Projected};
+use bigip_conf_tree::value::{Destination, ObjectPath};
+use bigip_control::{Call, ObjectId};
 use serde::Deserialize;
 use serde_json::json;
+
+mod support;
 
 /// The fields of a virtual server that this example reads.
 #[derive(Deserialize)]
@@ -22,25 +23,11 @@ fn main() -> Result<(), Box<dyn Error>> {
         .nth(1)
         .ok_or("supply the qualified virtual server path")?;
     let path = ObjectPath::parse_qualified(&path)?;
-    let host = env::var("BIGIP_HOST")?;
-    let verify_tls =
-        host != "127.0.0.1" || env::var("BIGIP_REST_TEST_INSECURE").as_deref() != Ok("1");
-    let port = env::var("BIGIP_REST_PORT").map_or(Ok(443), |value| value.parse())?;
-    let session = ReadSession::open(RestConnection {
-        port,
-        verify_tls,
-        ..RestConnection::new(
-            host,
-            env::var("BIGIP_USERNAME")?,
-            env::var("BIGIP_PASSWORD")?,
-        )
-    })?;
+    let call = Call::new();
+    let reader = ManagedReads::connect(&call, support::rest_from_env()?)?;
     let id = ObjectId::new("site", "ltm/virtual", &path.to_string());
     let fields = json!({"destination": null, "pool": null, "rule_paths": null});
-    let Observation::Present {
-        value, revision, ..
-    } = session.observe(None, &id, &fields)?
-    else {
+    let Projected::Present { value, revision } = reader.observe(&call, None, &id, &fields)? else {
         return Err("virtual configuration could not be established".into());
     };
     let value: Virtual = serde_json::from_value(value)?;

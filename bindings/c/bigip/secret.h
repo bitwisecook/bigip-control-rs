@@ -30,7 +30,7 @@ typedef struct {
     const char *version; /**< Version of the secret. NULL lets the store select it. */
 } bigip_secret_token;
 
-/** Why a secret is not available, or why it is not on the device. */
+/** Why a secret is not available. */
 typedef uint32_t bigip_secret_reason;
 enum {
     BIGIP_SECRET_OK = 0, /**< The function succeeded. */
@@ -43,11 +43,6 @@ enum {
     BIGIP_SECRET_NOT_FOUND, /**< The resolver does not have the secret. */
     BIGIP_SECRET_RESOLVER_FAILED, /**< The resolver failed. */
     BIGIP_SECRET_INVALID_VALUE, /**< The value is empty, is not text or starts with `$M$`. */
-    BIGIP_SECRET_NOT_WRITTEN, /**< The writer did not send the change, for example because there is no such object. */
-    BIGIP_SECRET_REFUSED, /**< The device refused the change. */
-    BIGIP_SECRET_UNCERTAIN, /**< The device possibly has the value. Read the object before you write again. */
-    BIGIP_SECRET_UNCONFIRMED, /**< The device accepted the value, but the read after the write failed. */
-    BIGIP_SECRET_NOT_ENCRYPTED, /**< The device shows the value as clear text. Replace the secret at its source. */
     BIGIP_SECRET_INVALID_ARGUMENT /**< An argument is NULL or is not correct. */
 };
 
@@ -201,15 +196,6 @@ const bigip_secret_value *bigip_secret_resolver_get(const bigip_secret_resolver 
     const bigip_secret_token *token, bigip_secret_reason *reason, char **error);
 
 /**
- * How a device shows a field after the write. BIGIP_SECRET_STATE_ENCRYPTED means that it shows
- * text that it encrypted with its master key. BIGIP_SECRET_STATE_NOT_SHOWN means that it accepted
- * the change, but does not show the field. REST also ignores a field that the object does not
- * have, so examine the name of the field. Zero means that the write failed.
- */
-typedef uint32_t bigip_secret_state;
-enum { BIGIP_SECRET_STATE_ENCRYPTED = 1, BIGIP_SECRET_STATE_NOT_SHOWN };
-
-/**
  * Says where an agent gets each secret, and which application can use it. You maintain the map
  * on the agent. It has no secret value.
  */
@@ -279,7 +265,7 @@ void bigip_secret_agent_free(const bigip_secret_agent *agent);
 
 /**
  * Makes the resolver for a writer that writes for one application. If the agent refuses a secret,
- * bigip_write_secret() gives the reason of the agent. In a chain, the next resolver gets the request
+ * A resolver gives the reason of the agent. In a chain, the next resolver gets the request
  * only if the source does not have the secret. Free the resolver with bigip_secret_resolver_free().
  */
 const bigip_secret_resolver *bigip_secret_agent_for_application(const bigip_secret_agent *agent,

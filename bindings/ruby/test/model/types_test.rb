@@ -24,7 +24,7 @@ begin
   client.monitor_policy("min 2 of { /Common/tcp }")
   raise "accepted an impossible quorum"
 rescue BigIP::BindingError => e
-  raise unless e.code == "invalid_request"
+  raise unless e.code == "bigip.protocol.invalid-request"
 end
 
 binary_response = BigIP::RestResponse.new(

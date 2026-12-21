@@ -7,7 +7,7 @@ use std::{
 };
 
 use bigip_conf_tree::value::ObjectPath;
-use bigip_control::{Kind, lifecycle::ObjectId};
+use bigip_control::{Kind, ObjectId};
 
 use crate::ffi::{Bytes, Result};
 

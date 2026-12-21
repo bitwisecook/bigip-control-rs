@@ -159,13 +159,13 @@ cmd_connection_with_account(Tcl_Interp *interp, State *state, Tcl_Obj *const obj
     return made(interp, state, result, CONNECTION, connection, error);
 }
 
-/* driver kind connection: kind is rest, tmsh, archive or tmui. */
+/* driver kind connection: kind is rest, tmsh, archive, tmui or tmctl. */
 int
 cmd_driver(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
 {
-    static const char *const KINDS[] = {"rest", "tmsh", "archive", "tmui", NULL};
+    static const char *const KINDS[] = {"rest", "tmsh", "archive", "tmui", "tmctl", NULL};
     static bigip_result (*const MAKE[])(const bigip_connection *, bigip_driver **, bigip_error **) = {
-        bigip_driver_rest, bigip_driver_tmsh, bigip_driver_archive, bigip_driver_tmui,
+        bigip_driver_rest, bigip_driver_tmsh, bigip_driver_archive, bigip_driver_tmui, bigip_driver_tmctl,
     };
     int kind;
     if (Tcl_GetIndexFromObj(interp, objv[0], KINDS, "driver", 0, &kind) != TCL_OK) {

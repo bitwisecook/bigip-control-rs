@@ -91,7 +91,7 @@ if (process.env.BIGIP_NATIVE_TEST !== "0") {
       Version: { description: "21.1.0.4" }, Build: { description: "0.0.3" } } } } } },
     "/mgmt/tm/cm/device": { items: [{ selfDevice: true, machineId: "lab" }] },
     "/mgmt/tm/util/bash": { kind: "tm:util:bash:runstate", command: "run",
-      commandResult: "done\n__tcl_lsp_tmsh_status=ok\n" },
+      commandResult: "done\n__bigip_shell_status=0\n" },
   };
   const own = adaptorOf(new Exchange(({ target, method }) => {
     if (isOffline && method === "POST") throw new Error("sentinel-hunter2");

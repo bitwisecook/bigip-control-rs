@@ -43,7 +43,7 @@ refused(ArgumentError) { rule.call({ kind: "other" }) }
   { previous: shop("after"), desired: shop("after", example: true) }
 ].each do |pair|
   error = refused(BigIP::BindingError) { client.plan_declared(**pair) }
-  raise "wrong code #{error.code}" unless error.code == "invalid_request"
+  raise "wrong code #{error.code}" unless error.code == "bigip.protocol.invalid-request"
 end
 
 web = { "kind" => "tm:ltm:pool", "name" => "web" }

@@ -6,17 +6,17 @@
 
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
-use bigip_control::{
-    Read,
-    object::{Kind, View},
-};
+use bigip_control::{Read, blocking::Providers};
 use bigip_control_protocol::{Failure, model as objects};
+use bigip_object::{Kind, View};
 use pyo3::prelude::*;
 use serde::{Serialize, de::DeserializeOwned};
 
 use crate::{
     adaptor::{NativeDriverError, value_error},
+    connection::{PyArchiveDriver, PyProviders},
     driver,
+    view::PyView,
 };
 
 #[pyclass(frozen, module = "bigip_control._native")]
@@ -31,7 +31,8 @@ fn failure(error: &Failure) -> PyErr {
         error.message.clone(),
         unclassified,
         unclassified,
-        error.code.as_str(),
+        error.taxonomy_code().to_owned(),
+        error.record().to_string(),
     ))
 }
 
@@ -45,13 +46,39 @@ fn write(value: &impl Serialize) -> PyResult<String> {
 
 #[pymethods]
 impl ObjectView {
-    /// Read a device or an archive.
+    /// Provide a typed object model for an already loaded view.
     #[staticmethod]
-    fn load(py: Python<'_>, request: &str) -> PyResult<Self> {
-        let request = read(request)?;
-        py.detach(|| objects::load(request))
-            .map(Self)
-            .map_err(|error| failure(&error))
+    fn from_observations(view: &PyView) -> Self {
+        Self(view.0.clone())
+    }
+
+    /// Read an archive through the protected providers.
+    #[staticmethod]
+    #[pyo3(signature = (driver, authority, kind, follow, whole, providers=None))]
+    fn load_archive(
+        py: Python<'_>,
+        driver: &PyArchiveDriver,
+        authority: &str,
+        kind: &str,
+        follow: Vec<String>,
+        whole: bool,
+        providers: Option<&PyProviders>,
+    ) -> PyResult<Self> {
+        if driver.is_async() || providers.is_some_and(|p| p.1) {
+            return Err(crate::call::async_in_sync(py));
+        }
+        let providers = providers.map_or_else(Providers::in_memory, |p| p.0.clone());
+        let read = Read {
+            kind: Some(Kind::new(kind)),
+            follow,
+            whole,
+            ..Read::default()
+        };
+        py.detach(|| {
+            bigip_control_protocol::view_archive(driver.driver(), &providers, authority, &read)
+        })
+        .map(Self)
+        .map_err(|error| failure(&error))
     }
 
     /// Read a device through a driver in Python.
@@ -71,9 +98,11 @@ impl ObjectView {
             ..Read::default()
         };
         let transport = driver::PyTransport(driver);
-        py.detach(|| bigip_control_protocol::view_over(transport, authority, &read))
-            .map(Self)
-            .map_err(|error| failure(&error))
+        py.detach(|| {
+            driver::capture(|| bigip_control_protocol::view_over(transport, authority, &read)).0
+        })
+        .map(Self)
+        .map_err(|error| failure(&error))
     }
 
     fn describe(&self) -> PyResult<String> {
@@ -96,8 +125,8 @@ impl ObjectDraft {
         write(&self.get().state())
     }
 
-    fn plan(&self, allowed: &str) -> PyResult<String> {
-        write(&self.get().plan(&read(allowed)?))
+    fn preview(&self, allowed: &str) -> PyResult<String> {
+        write(&self.get().preview(&read(allowed)?))
     }
 }
 

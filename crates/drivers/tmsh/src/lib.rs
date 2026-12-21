@@ -9,6 +9,10 @@
 use bigip_call::{Call, Class, Delivery, Native, Problem, RetryClass};
 use bigip_transport::{TmshCarrier, TmshReply, TmshRequest};
 
+/// Raw commands, transactions and merges.
+pub mod change;
+pub mod query;
+
 /// The native steps of this layer, with their retry classes from the
 /// error part of the catalogue.
 pub mod steps {

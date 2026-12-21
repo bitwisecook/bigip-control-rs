@@ -34,4 +34,4 @@ tclsh9.0 bindings/tcl/examples/estate/estate.tcl fixture-rollback
 For connected plans, `rest-check` reads the selected writers and reports
 preflight failures. Supply the management host, username, password and writer
 identity for the `EAST` and `DNS` authorities. The `rest-deploy` command returns
-`BIGIP deployment_blocked`, because the library does not write to a device.
+`BIGIP bigip.deploy.blocked`, because the library does not write to a device.

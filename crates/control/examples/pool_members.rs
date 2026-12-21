@@ -2,12 +2,13 @@
 
 use std::{env, error::Error, process::ExitCode};
 
-use bigip_control::{
-    lifecycle::{ObjectId, Observation},
-    managed::{Destination, ObjectPath, ReadSession, RestConnection},
-};
+use bigip_adaptor::{codec::rest::ManagedReads, projection::Projected};
+use bigip_conf_tree::value::{Destination, ObjectPath};
+use bigip_control::{Call, ObjectId};
 use serde::Deserialize;
 use serde_json::json;
+
+mod support;
 
 /// A pool member as the view reader gives it.
 #[derive(Deserialize)]
@@ -40,30 +41,18 @@ fn run() -> Result<(), Box<dyn Error>> {
         _ => return Err("usage: pool_members QUALIFIED_POOL [--with-monitor]".into()),
     };
     let path = ObjectPath::parse_qualified(&path)?;
-    let host = env::var("BIGIP_HOST")?;
-    let verify_tls =
-        host != "127.0.0.1" || env::var("BIGIP_REST_TEST_INSECURE").as_deref() != Ok("1");
-    let port = env::var("BIGIP_REST_PORT").map_or(Ok(443), |value| value.parse())?;
-    let session = ReadSession::open(RestConnection {
-        port,
-        verify_tls,
-        ..RestConnection::new(
-            host,
-            env::var("BIGIP_USERNAME")?,
-            env::var("BIGIP_PASSWORD")?,
-        )
-    })?;
+    let call = Call::new();
+    let reader = ManagedReads::connect(&call, support::rest_from_env()?)?;
     let id = ObjectId::new("site", "ltm/pool", &path.to_string());
     let fields = if with_monitor {
         json!({"member_endpoints": null, "monitor_policy": null})
     } else {
         json!({"member_endpoints": null})
     };
-    let Observation::Present {
+    let Projected::Present {
         mut value,
         revision,
-        ..
-    } = session.observe(None, &id, &fields)?
+    } = reader.observe(&call, None, &id, &fields)?
     else {
         return Err(if with_monitor {
             "pool configuration could not be established".into()

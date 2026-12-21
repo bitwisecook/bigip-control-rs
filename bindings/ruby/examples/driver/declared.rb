@@ -11,7 +11,8 @@ def shop(application, description)
   ])
 end
 
-application, option = ARGV
+abort "usage: declared.rb APPLICATION" unless ARGV.length == 1
+application = ARGV.first
 host = ENV.fetch("BIGIP_HOST")
 driver = BigIP::IControlRest.new(
   host: host, username: ENV.fetch("BIGIP_USERNAME"), password: ENV.fetch("BIGIP_PASSWORD"),
@@ -22,12 +23,6 @@ client = BigIP::Client.new
 appliance = client.adaptor(authority: "site", driver: driver)
 begin
   plan = client.plan_declared(previous: shop(application, "before"), desired: shop(application, "after"))
-  if option == "--apply"
-    applied = appliance.apply_declared(plan, only_writer: true)
-    puts "#{applied.application} #{applied.action}"
-    exit
-  end
-
   list = appliance.declared_applications
   puts [list.device.member, list.device.version, list.device.build].join(" ")
   puts list.applications

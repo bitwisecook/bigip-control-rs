@@ -16,13 +16,14 @@
 
 use std::sync::Arc;
 
-use bigip_call::{Call, Class, Delivery, Native, Problem, RetryClass};
+use bigip_call::{Call, Class, Delivery, DeviceIdentity, Native, Problem, RetryClass};
 use bigip_secrets::SecretResolver;
 use bigip_transport::{HttpExchange, HttpReply, HttpRequest};
 use serde_json::{Value, json};
 
 #[cfg(not(target_family = "wasm"))]
 pub mod broker;
+pub mod routes;
 mod session;
 
 pub use session::{Credentials, Session};
@@ -42,6 +43,12 @@ fn hide(mut problem: Problem, values: &[bigip_secrets::SecretValue]) -> Problem 
         problem.message = problem.message.replace(text, "<secret>");
     }
     problem
+}
+
+fn login_text(secret: &bigip_secrets::SecretValue) -> Result<&str, Problem> {
+    secret.reveal_text().map_err(|_| {
+        bigip_call::secret::problem("invalid_value", "the bootstrap password is not text")
+    })
 }
 
 /// Overwrites each string of a JSON value in memory.
@@ -186,6 +193,341 @@ impl<E: HttpExchange> RestDriver<E> {
         Ok(())
     }
 
+    /// Makes one Basic-authenticated read of the version route before an
+    /// iControl REST token session exists. The caller supplies the plain
+    /// HTTP carrier so a session cannot replace the credentials or retry.
+    /// # Errors
+    /// A transport or resolver failure. The reply never enters native errors.
+    pub fn probe_login<T>(
+        &self,
+        call: &Call,
+        account: &str,
+        token: &bigip_call::secret::SecretToken,
+        classify: impl FnOnce(u16, &[u8]) -> T,
+    ) -> Result<T, Problem> {
+        use zeroize::Zeroizing;
+
+        call.check()?;
+        let secret = self.login_secret(token)?;
+        let password = login_text(&secret)?;
+        let request = HttpRequest::new("GET", "/mgmt/tm/sys/version");
+        let reply = self.login_exchange(call, account, password, request)?;
+        let body = Zeroizing::new(reply.body);
+        Ok(classify(reply.status, &body))
+    }
+
+    /// Sends one protected password change after an authenticated probe and
+    /// the caller's durable submission boundary. Returns only the HTTP status.
+    /// # Errors
+    /// A refused probe, failure to record submission, or redacted transport problem.
+    pub fn change_expired_password(
+        &self,
+        call: &Call,
+        account: &str,
+        current: &bigip_call::secret::SecretToken,
+        replacement: &bigip_call::secret::SecretToken,
+        expired: impl FnOnce(u16, &[u8]) -> bool,
+        before_send: impl FnOnce() -> Result<(), Problem>,
+    ) -> Result<u16, Problem> {
+        use zeroize::Zeroizing;
+
+        #[derive(serde::Serialize)]
+        struct Passwords<'a> {
+            #[serde(rename = "oldPassword")]
+            old: &'a str,
+            password: &'a str,
+        }
+
+        call.check()?;
+        if matches!(account, "" | "." | "..")
+            || !account
+                .bytes()
+                .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_' | b'.'))
+        {
+            return Err(Problem::new(
+                Class::Invalid,
+                "bigip.key.invalid",
+                "invalid password-change account",
+            ));
+        }
+        let current = self.login_secret(current)?;
+        let replacement = self.login_secret(replacement)?;
+        let old = login_text(&current)?;
+        let new = login_text(&replacement)?;
+        if old == new {
+            return Err(bigip_call::secret::problem(
+                "invalid_value",
+                "the replacement password equals the current password",
+            ));
+        }
+        let probe = self
+            .login_exchange(
+                call,
+                account,
+                old,
+                HttpRequest::new("GET", "/mgmt/tm/sys/version"),
+            )
+            .map_err(|error| error.delivered(Delivery::NotSent))?;
+        let evidence = Zeroizing::new(probe.body);
+        if !expired(probe.status, &evidence) {
+            return Err(Problem::new(
+                Class::Stale,
+                "bigip.preview.changed",
+                "the supplied credential no longer proves an expired password",
+            ));
+        }
+        let body = serde_json::to_string(&Passwords { old, password: new })
+            .map(Zeroizing::new)
+            .map_err(|_| {
+                bigip_call::secret::problem("invalid_value", "cannot encode the password change")
+            })?;
+        call.check()?;
+        before_send()?;
+        let request =
+            HttpRequest::new("PATCH", format!("/mgmt/shared/authz/users/{account}")).json(&body);
+        let reply = self.login_exchange(call, account, old, request)?;
+        // Even a successful reply can echo encryptedPassword. Never parse it.
+        let _body = Zeroizing::new(reply.body);
+        Ok(reply.status)
+    }
+
+    fn login_secret(
+        &self,
+        token: &bigip_call::secret::SecretToken,
+    ) -> Result<bigip_secrets::SecretValue, Problem> {
+        self.carries_secrets()?;
+        let resolver = self.secrets.as_deref().ok_or_else(|| {
+            bigip_call::secret::problem("no_resolver", "the driver has no secret resolver")
+        })?;
+        bigip_secrets::resolve(resolver, token)
+            .map_err(|error| bigip_call::secret::problem(error.reason(), error.to_string()))
+    }
+
+    fn login_exchange(
+        &self,
+        call: &Call,
+        account: &str,
+        password: &str,
+        mut request: HttpRequest,
+    ) -> Result<HttpReply, Problem> {
+        use base64::Engine as _;
+        use zeroize::{Zeroize as _, Zeroizing};
+
+        if let Err(problem) = call.check() {
+            request.body.zeroize();
+            return Err(problem);
+        }
+        if account.is_empty()
+            || account
+                .bytes()
+                .any(|byte| byte == b':' || byte.is_ascii_control())
+        {
+            request.body.zeroize();
+            return Err(Problem::new(
+                Class::Invalid,
+                "bigip.key.invalid",
+                "the selected account is not valid for HTTP Basic authentication",
+            ));
+        }
+        let pair = Zeroizing::new(format!("{account}:{password}"));
+        let encoded =
+            Zeroizing::new(base64::engine::general_purpose::STANDARD.encode(pair.as_bytes()));
+        request.headers.push((
+            "Authorization".into(),
+            format!("Basic {}", encoded.as_str()),
+        ));
+        let response = self.exchange.exchange(call, &request);
+        if let Some((_, mut auth)) = request.headers.pop() {
+            auth.zeroize();
+        }
+        request.body.zeroize();
+        response.map_err(|problem| {
+            let mut redacted = Problem::new(
+                Class::Unavailable,
+                "bigip.transport.failed",
+                "the bootstrap credential exchange did not get a reply",
+            )
+            .operation("baseline.first-contact")
+            .delivered(problem.delivery);
+            redacted.retry = bigip_call::Advice::Never;
+            redacted
+        })
+    }
+
+    /// Submits a protected JSON document from the secret resolver once. The
+    /// codec checks and prepares the resolved document before the exchange.
+    ///
+    /// # Errors
+    /// The resolver, validation or driver problem with its delivery.
+    pub fn post_secret_document(
+        &self,
+        call: &Call,
+        path: &str,
+        token: &bigip_call::secret::SecretToken,
+        prepare: impl FnOnce(&mut Value) -> Result<(), Problem>,
+    ) -> Result<Value, Problem> {
+        self.send_secret_document(call, "POST", path, token, prepare)
+    }
+
+    /// Patches a protected JSON document once after codec validation.
+    ///
+    /// # Errors
+    /// The resolver, validation or driver problem with its delivery.
+    pub fn patch_secret_document(
+        &self,
+        call: &Call,
+        path: &str,
+        token: &bigip_call::secret::SecretToken,
+        prepare: impl FnOnce(&mut Value) -> Result<(), Problem>,
+    ) -> Result<Value, Problem> {
+        self.send_secret_document(call, "PATCH", path, token, prepare)
+    }
+
+    fn send_secret_document(
+        &self,
+        call: &Call,
+        method: &str,
+        path: &str,
+        token: &bigip_call::secret::SecretToken,
+        prepare: impl FnOnce(&mut Value) -> Result<(), Problem>,
+    ) -> Result<Value, Problem> {
+        call.check()?;
+        self.carries_secrets()?;
+        let resolver = self.secrets.as_deref().ok_or_else(|| {
+            bigip_call::secret::problem("no_resolver", "the driver has no secret resolver")
+        })?;
+        let value = bigip_secrets::resolve(resolver, token)
+            .map_err(|error| bigip_call::secret::problem(error.reason(), error.to_string()))?;
+        let text = value.reveal_text().map_err(|_| {
+            bigip_call::secret::problem("invalid_value", "the protected document is not text")
+        })?;
+        let mut document = serde_json::from_str(text).map_err(|_| {
+            bigip_call::secret::problem("invalid_value", "the protected document is not JSON")
+        })?;
+        let validated = prepare(&mut document);
+        let body = validated.map(|()| zeroize::Zeroizing::new(document.to_string()));
+        zeroize_strings(&mut document);
+        let mut request = HttpRequest::new(method, path).json(&body?);
+        self.sent_secret
+            .store(true, std::sync::atomic::Ordering::SeqCst);
+        let result = self.send(call, &request, RetryClass::Once);
+        zeroize::Zeroize::zeroize(&mut request.body);
+        result.map_err(|problem| hide(problem, &[value]))
+    }
+
+    /// Requests one encrypted UCS save through verified iControl REST.
+    ///
+    /// The caller qualifies the save and verifies the resulting file. This
+    /// method never resubmits after a possible delivery.
+    /// # Errors
+    /// An invalid name, a protected transport or resolver failure, a native
+    /// refusal, or an acknowledgement that does not identify this save.
+    pub fn save_encrypted_ucs(
+        &self,
+        call: &Call,
+        name: &str,
+        passphrase: &bigip_call::secret::SecretToken,
+    ) -> Result<(), Problem> {
+        let stem = name.strip_suffix(".ucs").unwrap_or_default();
+        if stem.is_empty()
+            || name.len() > 128
+            || !stem
+                .bytes()
+                .all(|byte| byte.is_ascii_alphanumeric() || b"_.-".contains(&byte))
+            || stem.starts_with('.')
+        {
+            return Err(Problem::new(
+                Class::Invalid,
+                "bigip.file.name",
+                "supply a UCS file name",
+            ));
+        }
+        call.check()?;
+        let body = json!({
+            "command": "save", "name": name,
+            "options": [{"passphrase": passphrase}],
+        });
+        let (body, _) = self.filled(&body)?;
+        let body = zeroize::Zeroizing::new(body);
+        let mut request = HttpRequest::new("POST", "/mgmt/tm/sys/ucs").json(&body);
+        let result = self.send_raw(call, &request, RetryClass::Once);
+        zeroize::Zeroize::zeroize(&mut request.body);
+        let mut raw = result.map_err(|problem| {
+            let mut safe = Problem::new(
+                problem.class,
+                &problem.code,
+                "the encrypted UCS save did not succeed",
+            )
+            .step(RetryClass::Once)
+            .delivered(problem.delivery);
+            safe.native.status = problem.native.status;
+            if problem.delivery != Delivery::MaybeDelivered {
+                safe.retry = bigip_call::Advice::Never;
+            }
+            safe
+        })?;
+        let parsed = serde_json::from_slice::<Value>(&raw.body);
+        zeroize::Zeroize::zeroize(&mut raw.body);
+        let unconfirmed = || {
+            Problem::new(
+                Class::Integrity,
+                "bigip.rest.reply",
+                "the reply did not acknowledge the encrypted UCS save",
+            )
+            .delivered(Delivery::Answered)
+            .step(RetryClass::Once)
+        };
+        let mut reply = parsed.map_err(|_| unconfirmed())?;
+        let empty = |value: &Value| value.is_null() || value.as_str() == Some("");
+        let acknowledged = reply["kind"] == "tm:sys:ucs:savestate"
+            && reply["command"] == "save"
+            && reply["name"] == name
+            && empty(&reply["commandResult"])
+            && reply
+                .pointer("/apiRawValues/apiAnonymous")
+                .is_none_or(empty);
+        zeroize_strings(&mut reply);
+        if acknowledged {
+            Ok(())
+        } else {
+            Err(unconfirmed())
+        }
+    }
+
+    /// Inspects a bound route, preserving any HTTP status, repeated headers
+    /// and body bytes in the reply. Makes one request to the exchange.
+    ///
+    /// # Errors
+    /// The call or transport problem. HTTP failure status remains a reply.
+    pub fn inspect_endpoint(
+        &self,
+        call: &Call,
+        endpoint: &routes::EndpointPath,
+        method: routes::InspectMethod,
+    ) -> Result<HttpReply, Problem> {
+        call.check()?;
+        let request = HttpRequest::new(method.as_str(), endpoint.as_str()).header("Accept", "*/*");
+        self.exchange
+            .exchange(call, &request)
+            .map_err(|problem| problem.source(SOURCE))
+    }
+
+    /// Inspects a bound route and verifies the reviewed member and build before
+    /// returning its response.
+    /// # Errors
+    /// A transport failure or an identity read or mismatch.
+    pub fn inspect_pinned(
+        &self,
+        call: &Call,
+        identity: &DeviceIdentity,
+        endpoint: &routes::EndpointPath,
+        method: routes::InspectMethod,
+    ) -> Result<HttpReply, Problem> {
+        let reply = self.inspect_endpoint(call, endpoint, method)?;
+        self.verify_appliance(call, identity, endpoint.as_str())?;
+        Ok(reply)
+    }
+
     /// Sends one request with the retry class of its operation, and gives the
     /// JSON body of a reply with a success status.
     ///
@@ -198,24 +540,17 @@ impl<E: HttpExchange> RestDriver<E> {
         request: &HttpRequest,
         class: RetryClass,
     ) -> Result<Value, Problem> {
-        let reply = self.send_raw(call, request, class).map_err(|mut problem| {
-            if self.sent_secret.load(std::sync::atomic::Ordering::SeqCst) {
-                problem.native.text = None;
-            }
-            problem
-        })?;
-        if reply.body.is_empty() {
-            return Ok(Value::Null);
+        let reply = self
+            .send_raw(call, request, class)
+            .map_err(|problem| self.redact_native_error(problem))?;
+        json_reply(&reply.body)
+    }
+
+    fn redact_native_error(&self, mut problem: Problem) -> Problem {
+        if self.sent_secret.load(std::sync::atomic::Ordering::SeqCst) {
+            problem.native.text = None;
         }
-        serde_json::from_slice(&reply.body).map_err(|e| {
-            Problem::new(
-                Class::Integrity,
-                "bigip.rest.reply",
-                format!("the reply is not JSON: {e}"),
-            )
-            .delivered(Delivery::Answered)
-            .source(SOURCE)
-        })
+        problem
     }
 
     /// Sends one request with the retry class of its operation, and gives the
@@ -229,12 +564,60 @@ impl<E: HttpExchange> RestDriver<E> {
         request: &HttpRequest,
         class: RetryClass,
     ) -> Result<HttpReply, Problem> {
+        self.send_accepting(call, request, class, |_| false)
+    }
+
+    /// Reads one bound object by name and native kind. An error document
+    /// proves absence only when it describes the requested resource.
+    /// # Errors
+    /// The problem of the read or an unexpected status or response body.
+    pub fn get_named(
+        &self,
+        call: &Call,
+        endpoint: &routes::EndpointPath,
+        native_kind: &str,
+        name: &str,
+    ) -> Result<Option<Value>, Problem> {
+        let path = endpoint.as_str();
+        let request = HttpRequest::new("GET", path).header("Accept", "application/json");
+        let reply = self
+            .send_accepting(call, &request, steps::READ.class, |reply| {
+                object_absence(reply, path, name)
+            })
+            .map_err(|mut problem| {
+                if problem.class == Class::NotFound && problem.native.status == Some(404) {
+                    problem.class = Class::Unknown;
+                }
+                self.redact_native_error(problem)
+            })?;
+        if !(200..300).contains(&reply.status) {
+            return Ok(None);
+        }
+        let body = json_reply(&reply.body)?;
+        if body["kind"] != native_kind || body["fullPath"] != name {
+            return Err(Problem::new(
+                Class::Integrity,
+                "bigip.rest.reply",
+                format!("the REST reply is not the requested {native_kind} {name}"),
+            )
+            .delivered(Delivery::Answered));
+        }
+        Ok(Some(body))
+    }
+
+    fn send_accepting(
+        &self,
+        call: &Call,
+        request: &HttpRequest,
+        class: RetryClass,
+        accept: impl Fn(&HttpReply) -> bool,
+    ) -> Result<HttpReply, Problem> {
         let mut tries = bigip_call::Retrying::new(call, class);
         loop {
             call.check()?;
             self.breaker.check().map_err(|p| p.source(SOURCE))?;
             let problem = match self.exchange.exchange(call, request) {
-                Ok(reply) if (200..300).contains(&reply.status) => {
+                Ok(reply) if (200..300).contains(&reply.status) || accept(&reply) => {
                     self.breaker.record(false);
                     return Ok(reply);
                 }
@@ -349,6 +732,80 @@ impl<E: HttpExchange> RestDriver<E> {
     /// As [`Self::send`].
     pub fn get(&self, call: &Call, path: &str) -> Result<Value, Problem> {
         self.send(call, &HttpRequest::new("GET", path), steps::READ.class)
+    }
+
+    /// Reads a path whose service can return an observation with an error
+    /// status. The caller must positively identify that observation in the
+    /// response. Other responses retain the ordinary GET error and retry policy.
+    ///
+    /// # Errors
+    /// As [`Self::get`].
+    pub fn get_accepting(
+        &self,
+        call: &Call,
+        path: &str,
+        accept: impl Fn(&HttpReply) -> bool,
+    ) -> Result<Value, Problem> {
+        let reply = self
+            .send_accepting(
+                call,
+                &HttpRequest::new("GET", path),
+                steps::READ.class,
+                accept,
+            )
+            .map_err(|problem| self.redact_native_error(problem))?;
+        json_reply(&reply.body)
+    }
+
+    /// Reads the local member and running build from this REST session.
+    ///
+    /// # Errors
+    /// The reads must identify a single local device and a complete software version.
+    pub fn appliance_identity(&self, call: &Call) -> Result<DeviceIdentity, Problem> {
+        let version = self.get(call, "/mgmt/tm/sys/version")?;
+        let (version, build) = software_version(&version).ok_or_else(|| {
+            Problem::new(
+                Class::Integrity,
+                "bigip.rest.reply",
+                "system version is missing",
+            )
+            .delivered(Delivery::Answered)
+        })?;
+        let devices = self.get(call, "/mgmt/tm/cm/device")?;
+        let member = local_member(&devices).ok_or_else(|| {
+            Problem::new(
+                Class::Integrity,
+                "bigip.rest.reply",
+                "local HA member is missing or ambiguous",
+            )
+            .delivered(Delivery::Answered)
+        })?;
+        Ok(DeviceIdentity {
+            member,
+            version,
+            build,
+        })
+    }
+
+    /// Checks that the session still reaches the reviewed appliance and running build.
+    ///
+    /// # Errors
+    /// The problem of the read or an integrity error if the identity changed.
+    pub fn verify_appliance(
+        &self,
+        call: &Call,
+        expected: &DeviceIdentity,
+        subject: &str,
+    ) -> Result<(), Problem> {
+        if self.appliance_identity(call)? != *expected {
+            return Err(Problem::new(
+                Class::Integrity,
+                "bigip.device.identity-changed",
+                format!("the snapshot belongs to another device or build: {subject}"),
+            )
+            .delivered(Delivery::Answered));
+        }
+        Ok(())
     }
 
     /// Reads paths in one exchange where the carrier can, such as one shell
@@ -688,15 +1145,69 @@ fn now() -> Option<std::time::SystemTime> {
     (!cfg!(target_family = "wasm")).then(std::time::SystemTime::now)
 }
 
-/// The native error of a reply with a failure status. The class comes from the
-/// status, never from the text.
+fn json_reply(body: &[u8]) -> Result<Value, Problem> {
+    if body.is_empty() {
+        return Ok(Value::Null);
+    }
+    serde_json::from_slice(body).map_err(|e| {
+        Problem::new(
+            Class::Integrity,
+            "bigip.rest.reply",
+            format!("the reply is not JSON: {e}"),
+        )
+        .delivered(Delivery::Answered)
+        .source(SOURCE)
+    })
+}
+
+/// A bare gateway 404 or a denial does not prove that a named object is absent.
+fn object_absence(reply: &HttpReply, path: &str, name: &str) -> bool {
+    if !matches!(reply.status, 400 | 404) {
+        return false;
+    }
+    let Ok(body) = serde_json::from_slice::<Value>(&reply.body) else {
+        return false;
+    };
+    if body["code"].as_u64() != Some(u64::from(reply.status)) {
+        return false;
+    }
+    let Some(message) = body["message"].as_str() else {
+        return false;
+    };
+    let mcpd = message.trim_start().starts_with("01020036:3:")
+        && message.ends_with(&format!(" ({name}) was not found."));
+    let route = path.split('?').next().unwrap_or_default();
+    match (
+        reply.status,
+        body["kind"].as_str(),
+        body["apiError"].as_u64(),
+    ) {
+        (404, None, Some(3)) | (400, Some(":resterrorresponse"), None) => mcpd,
+        (404, None, Some(1)) => message.strip_prefix("Object not found - ") == Some(name),
+        (404, Some(":resterrorresponse"), None) => {
+            mcpd || route.strip_prefix("/mgmt/") == Some(message)
+        }
+        _ => false,
+    }
+}
+
+/// The native error of a reply with a failure status. A known role refusal
+/// with HTTP 401 carries the appliance's explicit permission error envelope.
 #[must_use]
 pub fn native_error(status: u16, body: &[u8], step: RetryClass) -> Problem {
-    let text = serde_json::from_slice::<Value>(body)
-        .ok()
+    let envelope = serde_json::from_slice::<Value>(body).ok();
+    let text = envelope
+        .as_ref()
         .and_then(|v| v["message"].as_str().map(str::to_owned))
         .unwrap_or_else(|| String::from_utf8_lossy(body).into_owned());
     let class = match status {
+        401 if envelope
+            .as_ref()
+            .is_some_and(|v| v["code"] == 401 && v["apiError"] == 1)
+            && text.contains("doesn't have access to") =>
+        {
+            Class::Denied
+        }
         401 => Class::Unauthenticated,
         403 => Class::Denied,
         404 => Class::NotFound,
@@ -726,6 +1237,43 @@ pub fn native_error(status: u16, body: &[u8], step: RetryClass) -> Problem {
         message_id: Native::message_id_in(&text),
         text: Some(text),
         ..Native::default()
+    })
+}
+
+/// Decodes the software version and build from the system statistics reply.
+#[must_use]
+pub fn software_version(value: &Value) -> Option<(String, String)> {
+    let entries = value.get("entries")?.as_object()?;
+    let mut entries = entries.values();
+    let data = entries.next()?.pointer("/nestedStats/entries")?;
+    if entries.next().is_some() {
+        return None;
+    }
+    let text = |name: &str| {
+        let text = data[name]["description"].as_str()?;
+        (!text.is_empty()).then(|| text.to_owned())
+    };
+    Some((text("Version")?, text("Build")?))
+}
+
+/// Decodes the unique local member from the device collection reply.
+#[must_use]
+pub fn local_member(value: &Value) -> Option<String> {
+    let mut local = value
+        .get("items")?
+        .as_array()?
+        .iter()
+        .filter(|member| member["selfDevice"] == true || member["selfDevice"] == "true");
+    let device = local.next()?;
+    if local.next().is_some() {
+        return None;
+    }
+    ["machineId", "baseMac"].into_iter().find_map(|field| {
+        device
+            .get(field)?
+            .as_str()
+            .filter(|id| !id.is_empty())
+            .map(|id| format!("{field}:{id}"))
     })
 }
 
@@ -964,6 +1512,20 @@ mod tests {
         assert!(!RetryClass::Once.driver_may_resend(problem.delivery));
         let refused = native_error(400, br#"{"message":"01070734:3: bad"}"#, RetryClass::Once);
         assert_eq!(refused.delivery, Delivery::Answered);
+    }
+
+    #[test]
+    fn a_role_refusal_with_http_401_is_not_a_credential_failure() {
+        let refusal = br#"{"code":401,"apiError":1,"message":"user doesn't have access to show sys app-service"}"#;
+        let problem = native_error(401, refusal, RetryClass::Read);
+        assert_eq!(problem.class, Class::Denied);
+        assert_eq!(problem.native.status, Some(401));
+
+        let login = br#"{"code":401,"message":"Authentication failed"}"#;
+        assert_eq!(
+            native_error(401, login, RetryClass::Read).class,
+            Class::Unauthenticated
+        );
     }
 
     #[test]

@@ -38,7 +38,7 @@ export class ManagementClient {
    * Run a plan on a device in memory, with the requests and checks of a real one. This opens no connection. The
    * device has `current`, or the previous declaration of the plan. It accepts every declaration, so this does not
    * prove that a BIG-IP device does the same. `refuse` makes the device refuse the change. `lose_response` makes the
-   * change and loses its response. The errors are the same as those of `Adaptor.applyDeclared`.
+   * change and loses its response. A failure includes its outcome in `BindingError.detail`.
    */
   rehearseDeclared(
     plan: DeclaredPlan, options?: { current?: Declaration | null; fault?: "refuse" | "lose_response" | null },

@@ -11,7 +11,7 @@ use bigip_control::{Kind, Read};
 use crate::ffi::{Out, array};
 
 use super::call::{CallHandle, wait};
-use super::error::{ErrorOut, Outcome, borrowed, invalid, status};
+use super::error::{ErrorOut, Outcome, borrowed, invalid, json_out, status};
 use super::key::KeyHandle;
 use super::value::{text_in, texts_in};
 use super::view::ViewHandle;
@@ -88,4 +88,218 @@ pub unsafe extern "C" fn bigip_device_load(
         let view = wait(options.call, || None, move |call| device.load(call, read))?;
         Ok(ViewHandle::new(&view))
     })
+}
+
+/// Probes the configured account with a supplied password token.
+/// Free the JSON result with `bigip_text_free`.
+/// # Safety
+/// The fields of the supplied token are readable.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_device_first_contact(
+    device: Option<&DeviceHandle>,
+    current: Option<&crate::secrets::TokenInput>,
+    call: Option<&CallHandle>,
+    out: Out<'_, *mut c_char>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    json_out(out, error, || {
+        let device = device
+            .ok_or_else(|| invalid("missing device"))?
+            .device
+            .clone();
+        let token = current.ok_or_else(|| invalid("missing bootstrap credential token"))?;
+        // SAFETY: the caller promises readable token fields.
+        let token = unsafe { token.token() }.map_err(|error| invalid(error.to_string()))?;
+        let state = wait(
+            call,
+            || None,
+            move |call| device.first_contact(call, &token),
+        )?;
+        let (state, http_status) = state.parts();
+        Ok(serde_json::json!({ "state": state, "http_status": http_status }))
+    })
+}
+
+/// Reads local baseline readiness as JSON. Free the text with `bigip_text_free`.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_device_baseline_readiness(
+    device: Option<&DeviceHandle>,
+    call: Option<&CallHandle>,
+    out: Out<'_, *mut c_char>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    json_out(out, error, || {
+        let device = device
+            .ok_or_else(|| invalid("missing device"))?
+            .device
+            .clone();
+        let report = wait(call, || None, move |call| device.baseline_readiness(call))?;
+        Ok(serde_json::json!({
+            "mcp_phase": report.mcp_phase,
+            "config": report.config,
+            "license": report.license,
+            "provision": report.provision,
+            "configuration_ready": report.configuration_ready(),
+        }))
+    })
+}
+
+/// Reads the running licence status as JSON. Free the text with `bigip_text_free`.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_device_license_status(
+    device: Option<&DeviceHandle>,
+    call: Option<&CallHandle>,
+    out: Out<'_, *mut c_char>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    json_out(out, error, || {
+        let device = device
+            .ok_or_else(|| invalid("missing device"))?
+            .device
+            .clone();
+        let report = wait(call, || None, move |call| device.license_status(call))?;
+        Ok(serde_json::json!(report))
+    })
+}
+
+/// Reads one `ConfigSync` group as JSON. Free the text with `bigip_text_free`.
+///
+/// # Safety
+/// The group name is a readable C string.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_device_config_sync_group(
+    device: Option<&DeviceHandle>,
+    group: *const c_char,
+    call: Option<&CallHandle>,
+    out: Out<'_, *mut c_char>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    // SAFETY: the caller promises a readable group name.
+    let group = unsafe { text_in(group, "ConfigSync group") };
+    json_out(out, error, || {
+        let group = group?.to_owned();
+        let device = device
+            .ok_or_else(|| invalid("missing device"))?
+            .device
+            .clone();
+        let report = wait(
+            call,
+            || None,
+            move |call| device.config_sync_group(call, &group),
+        )?;
+        Ok(serde_json::json!(report))
+    })
+}
+
+/// Reads the management DNS or NTP singleton as JSON.
+///
+/// # Safety
+/// The service is a readable C string.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_device_network_settings(
+    device: Option<&DeviceHandle>,
+    service: *const c_char,
+    call: Option<&CallHandle>,
+    out: Out<'_, *mut c_char>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    // SAFETY: the caller promises a readable service name.
+    let service = unsafe { text_in(service, "network service") };
+    json_out(out, error, || {
+        let service = bigip_control::baseline::network::Service::parse(service?)
+            .ok_or_else(|| invalid("the network service must be dns or ntp"))?;
+        let device = device
+            .ok_or_else(|| invalid("missing device"))?
+            .device
+            .clone();
+        let settings = wait(
+            call,
+            || None,
+            move |call| device.network_settings(call, service),
+        )?;
+        Ok(serde_json::json!(settings))
+    })
+}
+
+/// Reads the staged image and boot volume inventory as JSON.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_device_software_inventory(
+    device: Option<&DeviceHandle>,
+    call: Option<&CallHandle>,
+    out: Out<'_, *mut c_char>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    json_out(out, error, || {
+        let device = device
+            .ok_or_else(|| invalid("missing device"))?
+            .device
+            .clone();
+        let inventory = wait(call, || None, move |call| device.software_inventory(call))?;
+        Ok(serde_json::json!(inventory))
+    })
+}
+
+/// Reads the statistics facet for a kind against the supplied configuration view.
+/// Free the JSON result with the text-free function.
+///
+/// # Safety
+/// The kind is a readable C string.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_device_statistics(
+    device: Option<&DeviceHandle>,
+    view: Option<&ViewHandle>,
+    kind: *const c_char,
+    call: Option<&CallHandle>,
+    out: Out<'_, *mut c_char>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    // SAFETY: the caller promises a readable kind.
+    let kind = unsafe { text_in(kind, "statistics kind") };
+    json_out(out, error, || {
+        let facet = statistics(device, view, kind?, call)?;
+        Ok(bigip_control_protocol::statistics::snapshot(&facet))
+    })
+}
+
+/// Reads a statistics facet with tagged integers.
+///
+/// # Safety
+/// The kind is a readable C string.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_device_statistics_tagged(
+    device: Option<&DeviceHandle>,
+    view: Option<&ViewHandle>,
+    kind: *const c_char,
+    call: Option<&CallHandle>,
+    out: Out<'_, *mut c_char>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    // SAFETY: the caller promises a readable kind.
+    let kind = unsafe { text_in(kind, "statistics kind") };
+    json_out(out, error, || {
+        let facet = statistics(device, view, kind?, call)?;
+        Ok(bigip_control_protocol::statistics::snapshot_tagged(&facet))
+    })
+}
+
+fn statistics(
+    device: Option<&DeviceHandle>,
+    view: Option<&ViewHandle>,
+    kind: &str,
+    call: Option<&CallHandle>,
+) -> Outcome<bigip_control::stats::Facet> {
+    let device = device
+        .ok_or_else(|| invalid("missing device"))?
+        .device
+        .clone();
+    let view = view
+        .ok_or_else(|| invalid("missing statistics view"))?
+        .view
+        .clone();
+    let kind = kind.to_owned();
+    wait(
+        call,
+        || None,
+        move |call| device.statistics(call, &view, &kind),
+    )
 }

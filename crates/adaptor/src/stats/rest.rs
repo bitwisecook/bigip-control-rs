@@ -1,0 +1,279 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+//! iRule timing and connection samples from one verified REST appliance.
+
+use std::{net::IpAddr, str::FromStr};
+
+use bigip_call::{Call, Class, Delivery, DeviceIdentity, Problem};
+use bigip_conf_tree::value::{IPAddress, ValueError};
+use bigip_driver_rest::{
+    RestDriver,
+    routes::{EndpointPath, bind_catalogued},
+    steps,
+};
+use bigip_profiler::{
+    CONNECTION_STATS_KIND, ConnectionLeg, ConnectionSnapshot, Counter, TimingSample,
+    decode_connections, decode_timing,
+};
+use bigip_transport::{HttpExchange, HttpRequest};
+use serde::Serialize;
+
+const RULE_STATS: &str = "/mgmt/tm/ltm/rule/{resource-id}/stats";
+
+/// A qualified iRule and its bound statistics route.
+#[derive(Clone, Debug)]
+pub struct Rule {
+    name: String,
+    endpoint: EndpointPath,
+}
+
+impl FromStr for Rule {
+    type Err = Problem;
+
+    fn from_str(name: &str) -> Result<Self, Problem> {
+        let invalid = || {
+            Problem::new(
+                Class::Invalid,
+                "bigip.transport.request",
+                format!("{name:?} is not a full object path"),
+            )
+            .delivered(Delivery::NotSent)
+        };
+        if !name
+            .strip_prefix('/')
+            .is_some_and(|path| path.contains('/'))
+            || name.contains('~')
+        {
+            return Err(invalid());
+        }
+        let endpoint = bind_catalogued(RULE_STATS, &[name]).map_err(|_| invalid())?;
+        Ok(Self {
+            name: name.into(),
+            endpoint,
+        })
+    }
+}
+
+/// A REST sampler pinned to the member and running build it opened on.
+#[derive(Debug)]
+pub struct RestSamples<E> {
+    driver: RestDriver<E>,
+    identity: DeviceIdentity,
+}
+
+impl<E: HttpExchange> RestSamples<E> {
+    /// Opens a sampler and records the local member and exact running build.
+    /// # Errors
+    /// The connection must identify exactly one local device and its build.
+    pub fn connect(call: &Call, exchange: E) -> Result<Self, Problem> {
+        let driver = RestDriver::new(exchange);
+        let identity = driver.appliance_identity(call)?;
+        Ok(Self { driver, identity })
+    }
+
+    /// Shares the exchange and identity recorded by a caller's existing session.
+    #[must_use]
+    pub fn pinned(exchange: E, identity: DeviceIdentity) -> Self {
+        Self {
+            driver: RestDriver::new(exchange),
+            identity,
+        }
+    }
+
+    /// Reads timing counters for one qualified iRule.
+    /// # Errors
+    /// A role or transport error, an invalid reply, or a change of identity.
+    pub fn rule_timing(&self, call: &Call, rule: &Rule) -> Result<TimingSample, Problem> {
+        let path = rule.endpoint.as_str();
+        let timing = self.read(call, path, |body, warning| {
+            let link = body.get("selfLink")?.as_str()?;
+            let target = self.driver.exchange().page_path(link)?;
+            if target.split('?').next() != Some(path) {
+                return None;
+            }
+            decode_timing(body, &rule.name, warning)
+        })?;
+        Ok(TimingSample {
+            device: self.identity.clone(),
+            timing,
+        })
+    }
+
+    /// Reads the two legs of each connection to the listener port.
+    /// # Errors
+    /// A role or transport error, an invalid reply, or a change of identity.
+    pub fn connections(
+        &self,
+        call: &Call,
+        query: ConnectionQuery,
+    ) -> Result<ConnectionSample, Problem> {
+        let port = query.listener_port;
+        let path = format!("/mgmt/tm/sys/connection?options=cs-server-port,{port},all-properties");
+        let table = self.read(call, &path, |body, warning| {
+            if body.get("kind")?.as_str()? != CONNECTION_STATS_KIND {
+                return None;
+            }
+            connection_table(query, decode_connections(body, port, warning)?)
+        })?;
+        Ok(ConnectionSample {
+            device: self.identity.clone(),
+            table,
+        })
+    }
+
+    fn read<T>(
+        &self,
+        call: &Call,
+        path: &str,
+        decode: impl FnOnce(&serde_json::Value, Option<String>) -> Option<T>,
+    ) -> Result<T, Problem> {
+        self.driver.verify_appliance(call, &self.identity, path)?;
+        let request = HttpRequest::new("GET", path).header("Accept", "application/json");
+        let reply = self.driver.send_raw(call, &request, steps::READ.class)?;
+        let warning = reply
+            .headers
+            .into_iter()
+            .find(|(name, _)| name.eq_ignore_ascii_case("x-f5-api-status"))
+            .map(|(_, warning)| warning);
+        let value = serde_json::from_slice(&reply.body)
+            .ok()
+            .and_then(|body| decode(&body, warning))
+            .ok_or_else(|| {
+                Problem::new(
+                    Class::Integrity,
+                    "bigip.rest.reply",
+                    format!("unexpected statistics reply for {path}"),
+                )
+                .delivered(Delivery::Answered)
+            })?;
+        self.driver.verify_appliance(call, &self.identity, path)?;
+        Ok(value)
+    }
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
+pub struct ConnectionQuery {
+    /// The port to which the external client connected.
+    pub listener_port: u16,
+}
+
+/// A connection table, with the appliance that answered before and after the
+/// read.
+#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
+pub struct ConnectionSample {
+    pub device: DeviceIdentity,
+    pub table: ConnectionTable,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
+pub struct ConnectionTable {
+    pub query: ConnectionQuery,
+    pub connections: Vec<Connection>,
+    pub warning: Option<String>,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
+pub struct Connection {
+    pub client: Endpoint,
+    pub listener: Endpoint,
+    pub appliance: Option<Endpoint>,
+    pub origin: Option<Endpoint>,
+    pub client_leg: LegCounters,
+    pub origin_leg: LegCounters,
+    pub ip_protocol: Option<u8>,
+    pub idle_seconds: Option<Counter>,
+    pub slot: Option<String>,
+    pub tmm: Option<Counter>,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
+pub struct Endpoint {
+    #[serde(flatten, with = "ConnectionAddress")]
+    pub address: IPAddress,
+    pub port: Option<u16>,
+}
+
+#[derive(Serialize)]
+#[serde(remote = "IPAddress")]
+struct ConnectionAddress {
+    #[serde(rename = "ip")]
+    addr: IpAddr,
+    route_domain: Option<u32>,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
+pub struct LegCounters {
+    /// The bytes that the appliance received on this leg.
+    pub bytes_received: Option<Counter>,
+    pub bytes_sent: Option<Counter>,
+    pub packets_received: Option<Counter>,
+    pub packets_sent: Option<Counter>,
+}
+
+fn connection_table(
+    query: ConnectionQuery,
+    snapshot: ConnectionSnapshot,
+) -> Option<ConnectionTable> {
+    let connections = snapshot
+        .connections
+        .into_iter()
+        .map(|row| {
+            Some(Connection {
+                client: endpoint(
+                    row.client_side.client_address.as_deref(),
+                    row.client_side.client_port,
+                )
+                .ok()??,
+                listener: endpoint(
+                    row.client_side.server_address.as_deref(),
+                    row.client_side.server_port,
+                )
+                .ok()??,
+                appliance: endpoint(
+                    row.server_side.client_address.as_deref(),
+                    row.server_side.client_port,
+                )
+                .ok()?,
+                origin: endpoint(
+                    row.server_side.server_address.as_deref(),
+                    row.server_side.server_port,
+                )
+                .ok()?,
+                ip_protocol: row
+                    .protocol
+                    .map(|value| u8::try_from(value.0))
+                    .transpose()
+                    .ok()?,
+                client_leg: counters(&row.client_side),
+                origin_leg: counters(&row.server_side),
+                idle_seconds: row.idle_seconds,
+                slot: row.slot,
+                tmm: row.tmm,
+            })
+        })
+        .collect::<Option<_>>()?;
+    Some(ConnectionTable {
+        query,
+        connections,
+        warning: snapshot.warning,
+    })
+}
+
+fn endpoint(address: Option<&str>, port: Option<u16>) -> Result<Option<Endpoint>, ValueError> {
+    address
+        .map(|address| IPAddress::parse(address).map(|address| Endpoint { address, port }))
+        .transpose()
+}
+
+fn counters(leg: &ConnectionLeg) -> LegCounters {
+    LegCounters {
+        bytes_received: leg.bytes_in,
+        bytes_sent: leg.bytes_out,
+        packets_received: leg.packets_in,
+        packets_sent: leg.packets_out,
+    }
+}
+
+#[cfg(test)]
+mod tests;

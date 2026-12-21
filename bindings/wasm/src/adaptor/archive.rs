@@ -3,7 +3,12 @@
 
 //! The reader of a saved configuration in memory.
 
-use bigip_control::{archive::ArchiveDriver, lifecycle::ObjectId, managed::ReadDriver};
+use bigip_adaptor::{codec::archive::ManagedArchive, projection::Projected};
+use bigip_control::{
+    Call, ObjectId,
+    driver::archive::{self, Open},
+    transport::file::Bytes,
+};
 use bigip_control_protocol::MAX_REQUEST_BYTES;
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -15,7 +20,7 @@ use crate::js_error;
 #[wasm_bindgen]
 #[derive(Debug)]
 pub struct ArchiveReader {
-    archive: ArchiveDriver,
+    archive: ManagedArchive,
 }
 
 #[derive(Deserialize)]
@@ -35,8 +40,24 @@ impl ArchiveReader {
     /// a UCS is encrypted.
     #[wasm_bindgen(constructor)]
     pub fn new(bytes: &[u8], format: &str) -> Result<ArchiveReader, JsError> {
-        let format = format.parse().map_err(js_error)?;
-        let archive = ArchiveDriver::from_bytes(bytes, format).map_err(js_error)?;
+        let format = archive::parse_format(format).map_err(js_error)?;
+        let call = Call::new();
+        let opened = archive::open(
+            &call,
+            &Bytes::new("memory", bytes.to_vec()),
+            Open {
+                format: Some(format),
+                passphrase: None,
+            },
+        )
+        .map_err(|error| {
+            if error.code == "bigip.archive.passphrase" {
+                JsError::new("the browser archive reader needs a decrypted UCS")
+            } else {
+                js_error(error)
+            }
+        })?;
+        let archive = ManagedArchive::from_set(&call, opened.set).map_err(js_error)?;
         Ok(Self { archive })
     }
 
@@ -54,8 +75,14 @@ impl ArchiveReader {
         }
         let ArchiveObservation { id, fields } = serde_json::from_str(request).map_err(js_error)?;
         let fields = Value::Object(fields.into_iter().map(|name| (name, Value::Null)).collect());
-        let observation =
-            ReadDriver::observe(&self.archive, &id.authority, &id, &fields).map_err(js_error)?;
+        let observation = match self.archive.observe(&id, &fields).map_err(js_error)? {
+            Projected::Unknown => json!({"state": "unknown"}),
+            Projected::Absent => json!({"state": "absent"}),
+            Projected::Present { revision, value } => json!({
+                "state": "present", "revision": revision, "value": value,
+                "owner": null, "restorable": false,
+            }),
+        };
         serde_json::to_string(&json!({"writer": null, "observation": observation}))
             .map_err(js_error)
     }

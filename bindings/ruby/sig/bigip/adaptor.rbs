@@ -119,7 +119,14 @@ module BigIP
     def initialize: (Connection connection) -> void
   end
 
-  type driver = RestDriver | TmshDriver | ArchiveDriver
+  # The tmctl statistics driver over a shell connection.
+  class TmctlDriver
+    attr_reader connection: Connection
+
+    def initialize: (Connection connection) -> void
+  end
+
+  type driver = RestDriver | TmshDriver | TmctlDriver | ArchiveDriver
 
   class Providers
     attr_reader journal: String?
@@ -145,6 +152,7 @@ module BigIP
 
     def key: (String kind, String path) -> Key
     def load: (?kind: String?, ?keys: Array[Key], ?follow: Array[String], ?whole: bool, ?timeout: Numeric?) -> View
+    def statistics: (View view, String kind, ?timeout: Numeric?) -> Hash[String, untyped]
     def transaction: (?request_id: String?, ?owner: String?) -> Transaction
     def restore: (Hash[String, untyped] | String stored) -> Transaction
     def adopt: (Array[Key] keys, owner: String, actor: String, approval: String, ?managed: Array[String], ?expected: View?, ?timeout: Numeric?) -> Array[Claim]

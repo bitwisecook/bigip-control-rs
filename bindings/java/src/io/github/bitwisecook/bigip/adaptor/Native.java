@@ -37,7 +37,9 @@ final class Native {
     static native byte[][] deviceKey(long device, byte[] kind, byte[] path);
     static native Object[] deviceLoad(long device, byte[] kind, byte[][] keyKinds, byte[][] keyNames,
                                       byte[][] follow, boolean whole, long call);
+    static native byte[] deviceStatistics(long device, long view, byte[] kind, long call);
     static native long deviceTransaction(long device, byte[] requestId);
+    static native long deviceDeclaredWorkload(long device, byte[] document, byte[] owner, byte[] requestId);
     static native long deviceRestore(long device, byte[] stored);
     static native Object[] deviceAdopt(long device, byte[][] keyKinds, byte[][] keyNames, byte[] owner,
                                        byte[][] managed, byte[] actor, byte[] approval, long view, long call);

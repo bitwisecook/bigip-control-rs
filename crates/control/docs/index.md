@@ -15,27 +15,27 @@ Use the Rust packages to read BIG-IP configuration and to plan changes to it.
 Open the [complete crate reference](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/index.html).
 
 `bigip-control` is the one package to import. Its modules come from smaller
-packages that you can also use alone. For example, `bigip-model` and
+packages that you can also use alone. For example, `bigip-planner` and
 `bigip-orchestrator` plan a change and contain no network code.
 
 | Layer | Reference | Direct example link |
 | --- | --- | --- |
 | HTTP transport | [transport](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/transport/index.html) | [Client::new](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/transport/struct.Client.html#method.new) |
-| REST protocol | [api](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/api/index.html) | [Api::object](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/api/struct.Api.html#method.object) |
-| Managed appliance | [appliance](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/appliance/index.html) · [managed](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/managed/index.html) | [MonitorPolicy](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/managed/enum.MonitorPolicy.html) |
-| Archive readers | [archive](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/archive/index.html) | [ArchiveDriver](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/archive/struct.ArchiveDriver.html) |
-| Object lifecycle and estate | [lifecycle](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/lifecycle/index.html) · [estate](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/estate/index.html) | [Plan::build](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/estate/struct.Plan.html#method.build) |
+| REST protocol | [driver::rest](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/driver/rest/index.html) | [RestDriver::inspect_endpoint](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/driver/rest/struct.RestDriver.html#method.inspect_endpoint) |
+| Managed appliance | [blocking::Device](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/blocking/struct.Device.html) | [Device::load](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/blocking/struct.Device.html#method.load) |
+| Archive readers | [archive](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/driver/archive/index.html) | [ArchiveDriver](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/driver/archive/struct.ArchiveDriver.html) |
+| Object lifecycle and estate | [lifecycle](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/estate/lifecycle/index.html) · [estate](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/estate/index.html) | [Plan::build](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/estate/struct.Plan.html#method.build) |
 | Application rollout | [application](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/application/index.html) | [Rollout::advance](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/application/struct.Rollout.html#method.advance) |
 | Timing, profiling and bytecode | [profile](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/profile/index.html) | [disassemble](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/profile/fn.disassemble.html) |
 | Linked objects and drafts | [object](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/object/index.html) · [load](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/load/index.html) · [order](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/order/index.html) | [View](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/object/struct.View.html) |
-| Declarative API | [declared](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/declared/index.html) | [Plan::new](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/declared/struct.Plan.html#method.new) |
+| Declarative API | [declared](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/application/declared/index.html) | [Plan::new](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/application/declared/struct.Plan.html#method.new) |
 | Secrets | [secret](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/secret/index.html) · [agent](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/agent/index.html) | [SecretAgent::get](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/agent/struct.SecretAgent.html#method.get) |
 | Encrypted journal | [journal](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/journal/index.html) | [DurableJournal::open](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/journal/struct.DurableJournal.html#method.open) |
 
 ## Example
 
 ```rust
-use bigip_control::managed::{MonitorPolicy, MonitorPolicyError};
+use bigip_control::projection::{MonitorPolicy, MonitorPolicyError};
 
 fn main() -> Result<(), MonitorPolicyError> {
     let policy = "min 1 of { /Common/tcp /Common/https }".parse::<MonitorPolicy>()?;
@@ -121,7 +121,9 @@ transfer.remove(&call, &staged.file)?;
 device must reach it from its management address. `files::artefact::make`
 makes a UCS, an SCF, a qkview or a capture, and gives the file, its size and
 its digest. A UCS saves the running configuration of all partitions first, so
-it needs `permit_save`. A passphrase is a secret reference.
+it needs `permit_save`. A passphrase is a secret reference. `Fetched::write_private`
+verifies the digest and publishes the contents to a new local file with
+owner-only permissions on Unix.
 
 ## Bind and inspect catalogue routes
 
@@ -151,7 +153,7 @@ cargo run --locked -p bigip-control --example inspect_rest -- \
 
 ## Parse a destination
 
-`bigip_control::managed::Destination` holds the address of a virtual server or
+`bigip_conf_tree::value::Destination` holds the address of a virtual server or
 of a named pool member. The parser does not connect to a device. It keeps an
 explicit route domain zero and the spelling of an explicit wildcard port. An IP
 address and a DNS name are different variants of `Address`.
@@ -186,11 +188,11 @@ service uses a different port from 22, set `BIGIP_SSH_PORT`.
 cargo run --locked -p bigip-control --features ssh --example tmsh_topology -- /Common/checkout
 ```
 
-`ReadSession::ltm` gives typed LTM reads. The session can only read. Each known
-value has a revision. The example follows full paths from the virtual server to
-its default pool, iRules and monitors. It gets the address, route domain and
-port from typed destination values. If one property is unknown, you can still
-use the others.
+The example reads LTM objects through the native tmsh carrier. It follows
+full paths from the virtual server to its default pool, iRules and monitors
+and reports the address, route domain and port from typed destination values.
+Use `Adaptor::device` and `Device::load` to retain the same configuration as
+a canonical view.
 
 <!-- example: source crates/control/examples/tmsh_topology.rs -->
 
@@ -209,9 +211,9 @@ Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. From the repository
 root, run
 `cargo run -p bigip-control --example sample_timing -- /Common/checkout`.
 
-`ReadSession::profile_timing` makes sure that the same appliance answers before
-and after the read. It returns the identity of that appliance, the counters and
-a warning if there is one.
+`stats::rest::RestSamples::rule_timing` verifies the member and running build
+before and after the read. It returns the appliance identity, the counters and
+any native warning.
 
 <!-- example: source crates/control/examples/sample_timing.rs -->
 
@@ -221,45 +223,48 @@ Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Replace `19960` with
 your listener port and run
 `cargo run -p bigip-control --example sample_connections -- 19960`.
 
-The read makes sure that the same appliance answers before and after. The
-result has different counters for the client leg and the origin leg.
+`stats::rest::RestSamples::connections` verifies the same identity and returns
+separate counters for the client and origin legs.
 
 <!-- example: source crates/control/examples/sample_connections.rs -->
 
 ## Plan a declared application
 
 The Declarative API of BIG-IP 21.1 holds all the objects of one application in one
-declaration. The example compares two declarations. Then it reads the
-applications on the device, and shows what prevents the plan.
+declaration. The example drafts a workload for one application and loads the
+baseline to preview its creation or replacement.
 
 Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Then run
 `cargo run -p bigip-control --example declared -- /Common/shop`.
 
-`declared::Plan::new` uses no connection. A `ReadSession` reads the applications
-and checks the plan. `Appliance::apply_declared` sends it.
-A write is possible only on BIG-IP 21.1.0.4, build 0.0.3. On each other build,
-`--apply` stops and sends nothing.
-
-`declared::ObservedApplication::from_response` reads a saved response, and `compare`
-compares it with a declaration. A
-`declared::Rehearsal` runs a plan on a device in memory. `declared::DeclarationError`,
-`declared::PlanError` and `declared::ApplyError` give the cause of a failure.
+The draft uses `Device::declared_workload` with an explicit owner. After reviewing
+the preview, pass `--apply` to commit through the journal. Set `BIGIP_JOURNAL`
+to select a journal directory. The transaction requires a qualified build and
+records the run and its outcome.
 
 <!-- example: source crates/control/examples/declared.rs -->
 
-[declared](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/declared/index.html) · [Rules and limits](../../../bindings/protocol/docs/declared.md)
+[declared](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/application/declared/index.html) · [Rules and limits](../../../bindings/protocol/docs/declared.md)
 
 ## Use any tmsh component
 
-`ReadSession::tmsh` reads any component, and a `tmsh::Writer` changes the device. The example
-reads a pool through tmsh, checks a change on the device, and sends it.
-Set `BIGIP_HOST`, `BIGIP_USERNAME`, `BIGIP_PASSWORD` and `BIGIP_KNOWN_HOSTS`. To use
-iControl REST, set `BIGIP_TMSH_TRANSPORT=rest` instead of the known hosts. Run
-`cargo run -p bigip-control --features ssh --example tmsh_change -- /Common/web "Web service"`.
+`driver::tmsh::query::Query::run` reads any component over a native tmsh carrier.
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`, then run
+`cargo run -p bigip-control --example tmsh_query -- 'ltm pool' /Common/web`.
+This example uses the REST utility to read the pool.
+
+<!-- example: source crates/control/examples/tmsh_query.rs -->
+
+The raw driver can also validate and run a tmsh command. This example reads a
+pool, validates a description change, sends it once and reads it back.
+
+```sh
+cargo run --locked -p bigip-control --example tmsh_change -- /Common/web maintained
+```
 
 <!-- example: source crates/control/examples/tmsh_change.rs -->
 
-[tmsh](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/managed/tmsh/index.html) · [Use any tmsh component](../../../docs/guides/managed-appliance.md#use-any-tmsh-component) · [Rules and limits](../../../bindings/protocol/docs/tmsh.md)
+[tmsh](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/driver/tmsh/query/index.html) · [Use any tmsh component](../../../docs/guides/managed-appliance.md#use-any-tmsh-component) · [Rules and limits](../../../bindings/protocol/docs/tmsh.md)
 
 ## Use secrets
 

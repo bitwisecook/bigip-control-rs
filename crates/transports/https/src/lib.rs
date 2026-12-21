@@ -15,7 +15,7 @@ use std::time::Duration;
 use bigip_call::{Call, Class, Delivery, Problem};
 use bigip_transport::{HttpExchange, HttpReply, HttpRequest};
 use ureq::http::header::HOST;
-use ureq::http::uri::{Authority, PathAndQuery};
+use ureq::http::uri::Authority;
 use ureq::http::{Request, Response, Uri};
 use ureq::unversioned::resolver::DefaultResolver;
 use ureq::unversioned::transport::{ConnectionDetails, Connector, DefaultConnector};
@@ -246,12 +246,16 @@ impl HttpExchange for Https {
                 .map(|(name, value)| {
                     (
                         name.as_str().to_owned(),
-                        String::from_utf8_lossy(value.as_bytes()).into_owned(),
+                        value.as_bytes().iter().copied().map(char::from).collect(),
                     )
                 })
                 .collect(),
             body: reply.into_body(),
         })
+    }
+
+    fn page_path(&self, link: &str) -> Option<String> {
+        Https::page_path(self, link).ok()
     }
 
     fn protects_secrets(&self) -> bool {
@@ -265,21 +269,8 @@ impl HttpExchange for Https {
 /// # Errors
 /// Returns an error if the link names a different origin.
 pub fn page_path(link: &str, management: Option<&Authority>) -> Result<String, Error> {
-    let bad_link = || Error::request("paging link did not name the management origin");
-    let uri: Uri = link.parse().map_err(|_| bad_link())?;
-    if let Some(authority) = uri.authority() {
-        let local = authority.as_str() == "localhost";
-        if uri.scheme_str() != Some("https") || !(local || management == Some(authority)) {
-            return Err(bad_link());
-        }
-    } else if uri.scheme().is_some() {
-        return Err(bad_link());
-    }
-    uri.path_and_query()
-        .map(PathAndQuery::as_str)
-        .filter(|path| path.starts_with('/') && !path.starts_with("//"))
-        .map(str::to_owned)
-        .ok_or_else(bad_link)
+    bigip_transport::page_path(link, management)
+        .ok_or_else(|| Error::request("paging link did not name the management origin"))
 }
 
 /// Returns true for a name or address of this host.

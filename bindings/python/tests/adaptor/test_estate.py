@@ -68,6 +68,42 @@ class EstateTest(unittest.TestCase):
             self.assertTrue(outcome.revert().committed)
         self.assertEqual((east.ratio(POOL, WEB1), west.ratio(POOL, WEB1)), (2, 2))
 
+    def test_native_workload_places_each_role_before_the_stage_commits(self) -> None:
+        estate, east, west = open_estate()
+        tx = estate.transaction("checkout", Stage("fleet", ["west-a", "east-a"]))
+        document = """
+version: 1
+application: checkout
+owner: payments
+components:
+  primary:
+    kind: ltm/pool
+    role: east
+    name: /P/east-pool
+    spec: {load-balancing-mode: ratio-member}
+  secondary:
+    kind: ltm/pool
+    role: west
+    name: /P/west-pool
+    spec: {load-balancing-mode: least-connections-member}
+"""
+        with self.assertRaises(InvalidError):
+            tx.use_workload(document, placement={"east": "east-a"})
+        tx.use_workload(document, placement={"east": "east-a", "west": "west-a"})
+        self.assertEqual(east.log, [])
+        self.assertEqual(west.log, [])
+        canary = estate.transaction("checkout", Stage("canary", ["east-a"]))
+        canary.use_workload(document, placement={"east": "east-a", "west": "west-a"})
+        self.assertEqual(list(canary.preview()), ["east-a"])
+        self.assertEqual(west.log, [])
+        previews = tx.preview()
+        for authority, name in (("east-a", "/P/east-pool"), ("west-a", "/P/west-pool")):
+            preview = previews[authority].as_dict()
+            self.assertEqual([unit["footprint"] for unit in preview["units"]], [[name]])
+        result = tx.commit(timeout=10)
+        self.assertEqual(set(result), {"east-a", "west-a"})
+        self.assertTrue(all(outcome.committed for outcome in result.values()))
+
     def test_a_rule_of_the_estate_stops_the_preview(self) -> None:
         def no_ratio_over_four(authority: str, preview: Preview) -> str | None:
             text = json.dumps(preview.as_dict())

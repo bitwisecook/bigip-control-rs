@@ -30,6 +30,11 @@ JNIEXPORT jlong DRIVER(tmsh)(JNIEnv *env, jclass type, jlong connection) {
     return driver_of(env, bigip_driver_tmsh, connection);
 }
 
+JNIEXPORT jlong DRIVER(tmctl)(JNIEnv *env, jclass type, jlong connection) {
+    (void)type;
+    return driver_of(env, bigip_driver_tmctl, connection);
+}
+
 JNIEXPORT jlong DRIVER(archive)(JNIEnv *env, jclass type, jlong connection) {
     (void)type;
     return driver_of(env, bigip_driver_archive, connection);

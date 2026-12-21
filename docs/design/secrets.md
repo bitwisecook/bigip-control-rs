@@ -1,6 +1,6 @@
 # Secrets on BIG-IP
 
-This page is part of the [design](workspace.md). The code has the tokens, the resolvers, the map of the agent and `write_secret`, in all languages. In the target, a secret is a field of a [transaction](layers.md#edit-through-the-transaction), and `write_secret` goes away: see [Secrets](../../bindings/protocol/docs/secrets.md). The other parts are a proposal, and [the table of steps](#order-of-the-work) shows which. [What a device does](#what-a-device-does) has the results of tests on BIG-IP 21.1, and the questions that are open.
+This page is part of the [design](workspace.md). Native bindings use tokens, resolvers and agent maps. A secret is a field of a [checked transaction](layers.md#edit-through-the-transaction). See the [binding workflow](../../bindings/protocol/docs/secrets.md), the [implementation status](#order-of-the-work) and the [device behavior observed on BIG-IP 21.1](#what-a-device-does).
 
 [Host providers](api/operations.md#secrets-and-sessions) · [Appliance adaptor](api/adapter.md) · [Estate definition](estate-definition.md) · [Application schema](application-schema.md) · [Execution contracts](execution-contracts.md)
 
@@ -180,7 +180,7 @@ flowchart LR
 
 ## Types
 
-The types that are safe in a document are in `bigip-model` now, and move to `bigip-call`, as the [layers](layers.md#how-the-code-moves) say. The planner, a rehearsal and the browser can use them. `secret::tokens` finds each token in the fields of an object, and refuses a value that is not a token:
+The types that are safe in a document live in `bigip-call`. The planner, a rehearsal and the browser can use them. `secret::tokens` finds each token in the fields of an object, and refuses a value that is not a token:
 
 ```rust
 /// Serialises as `{"secret": "checkout-probe"}`, with an optional `source` and `version`.
@@ -424,7 +424,7 @@ Two optional packages can supply the usual cases later:
 | 3, in the code | The resolvers, the option of the driver and the map of the agent, in all languages. The tokens of a plan for each authority. The maps in a rehearsal. Drivers of the user in all languages that connect to a device. | No |
 | 3, remaining | The two optional packages. | No |
 | 4 | `create_key`, `install_certificate`, and rotation of a TLS pair | Yes |
-| 5, in the code | `write_secret` for one field of one device, in all languages. It becomes a secret field of a transaction. | Yes |
+| 5, in the code | Protected secret fields use checked REST transactions. | Yes |
 | 5, remaining | The worker of the estate that uses it. The check on each member. The rollback with `Sealed`. The durable admission and the attributed proof of the other checked writes, for a secret field too. Tests with a dummy secret and a fixture transport show that qualification refuses an unprotected path before any send, and that a device error that repeats the value is redacted. | Yes |
 | 6 | Keys from a `store`, then `export_key` | Yes |
 

@@ -35,9 +35,9 @@ pub struct Options {
 /// segment itself, whose names start with a full stop, do not merge.
 ///
 /// # Errors
-/// `invalid` for a structure that does not agree with itself, a sum over a
-/// column of a size other than 1, 2, 4 or 8 bytes, or a `newest` column
-/// with no `max` timestamp column before it.
+/// `invalid` for an inconsistent structure or incompatible definitions
+/// of a column across segments, a sum over a column of a size other than
+/// 1, 2, 4 or 8 bytes, or a `newest` column with no preceding `max` timestamp.
 pub fn merge(segments: &[Segment], table: &str, options: Options) -> Result<Option<Rows>, Problem> {
     let Some(layout) = segments.iter().find_map(|segment| segment.table(table)) else {
         return Ok(None);
@@ -48,26 +48,35 @@ pub fn merge(segments: &[Segment], table: &str, options: Options) -> Result<Opti
         let Some(own) = segment.table(table) else {
             continue;
         };
-        let same = own.columns.len() == layout.columns.len()
-            && own
-                .columns
-                .iter()
-                .zip(&layout.columns)
-                .all(|(a, b)| (a.offset, a.size) == (b.offset, b.size));
+        let same = own.columns == layout.columns;
+        let mut copies = Vec::new();
+        if !same {
+            for column in &layout.columns {
+                let Some(source) = own.column(&column.name) else {
+                    continue;
+                };
+                if (source.size, source.kind, source.rule, source.dropped)
+                    != (column.size, column.kind, column.rule, column.dropped)
+                {
+                    return Err(invalid(format!(
+                        "segments disagree on the layout of {table}.{}",
+                        column.name
+                    )));
+                }
+                let length = usize::from(column.size);
+                let from = usize::from(source.offset);
+                let to = usize::from(column.offset);
+                copies.push((from..from + length, to..to + length));
+            }
+        }
         for stored in segment.rows_of(own)? {
             let mut row = vec![0u8; size];
             if same {
                 let length = size.min(stored.len());
                 row[..length].copy_from_slice(&stored[..length]);
             } else {
-                for column in &layout.columns {
-                    if let Some(source) = own.column(&column.name) {
-                        let length = source.size.min(column.size);
-                        let from = usize::from(source.offset);
-                        let to = usize::from(column.offset);
-                        let length = usize::from(length);
-                        row[to..to + length].copy_from_slice(&stored[from..from + length]);
-                    }
+                for (from, to) in &copies {
+                    row[to.clone()].copy_from_slice(&stored[from.clone()]);
                 }
             }
             rows.push(row);

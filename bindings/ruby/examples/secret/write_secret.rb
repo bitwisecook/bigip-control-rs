@@ -3,6 +3,7 @@
 # Writes a secret to one field of an object, and makes sure that the device encrypted it.
 
 require "bigip"
+require_relative "../transport/net_http_driver"
 
 # A resolver for secrets that another program, such as Vault Agent, writes to files.
 class DirectorySecretResolver
@@ -20,19 +21,22 @@ raise ArgumentError, "usage: write_secret.rb COMPONENT OBJECT FIELD SECRET" unle
 
 component, path, field, secret = ARGV
 host = ENV.fetch("BIGIP_HOST")
-driver = BigIP::IControlRest.new(
-  host: host, username: ENV.fetch("BIGIP_USERNAME"), password: ENV.fetch("BIGIP_PASSWORD"),
-  port: Integer(ENV.fetch("BIGIP_REST_PORT", "443"), 10),
-  verify_tls: !(host == "127.0.0.1" && ENV["BIGIP_REST_TEST_INSECURE"] == "1"),
-  # The secret checkout-probe is in SHOP_CHECKOUT_PROBE, or in a file with that name.
-  secrets: BigIP::ChainSecretResolver.new(
-    BigIP::EnvSecretResolver.new(prefix: "SHOP_"), DirectorySecretResolver.new(ENV.fetch("SECRETS_DIRECTORY"))
-  )
+account = ENV.fetch("BIGIP_USERNAME")
+http = NetHttpDriver.new(
+  host: host, port: Integer(ENV.fetch("BIGIP_REST_PORT", "443"), 10),
+  username: account, password: ENV.fetch("BIGIP_PASSWORD"), ca_file: ENV["BIGIP_CA_FILE"]
 )
-adaptor = BigIP::Client.new.adaptor(driver: driver, authority: "site")
+connection = BigIP::Connection.exchange(http, verifies_tls: true)
+resolver = BigIP::ChainSecretResolver.new(
+  BigIP::EnvSecretResolver.new(prefix: "SHOP_"), DirectorySecretResolver.new(ENV.fetch("SECRETS_DIRECTORY"))
+)
+providers = BigIP::Providers.journal(ENV.fetch("BIGIP_JOURNAL"), secrets: resolver)
+device = BigIP::Adaptor.open({ "site" => BigIP::RestDriver.new(connection) }, providers: providers).device("site")
 begin
-  state = adaptor.write_secret(component, path, field, BigIP::SecretToken.new(secret))
-  puts "#{field} of #{component} #{path}: #{state}"
-rescue BigIP::SecretError => error
-  abort "#{error.reason}: #{error.message}"
+  tx = device.transaction
+  tx.secret(device.key(component.tr(" ", "/"), path), [field], BigIP::SecretToken.new(secret))
+  outcome = tx.accept_irreversible.commit
+  puts "#{field} of #{component} #{path}: #{outcome.committed? ? "committed" : "unchanged"}"
+rescue BigIP::Error => error
+  abort "#{error.code}: #{error.message}"
 end

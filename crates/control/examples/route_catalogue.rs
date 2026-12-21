@@ -3,21 +3,25 @@
 use std::error::Error;
 
 use bigip_control::{
-    api::Api,
-    http::{Method, Request, Response},
-    routes::{InspectMethod, RouteCatalogue},
-    transport::{self, Transport},
+    Call, Problem,
+    driver::rest::{
+        RestDriver,
+        routes::{InspectMethod, RouteCatalogue},
+    },
+    transport::{HttpExchange, HttpReply, HttpRequest},
 };
 
 struct Fixture;
 
-impl Transport for Fixture {
-    fn send(&self, request: Request<Vec<u8>>) -> Result<Response<Vec<u8>>, transport::Error> {
-        assert_eq!(request.method(), Method::OPTIONS);
-        assert_eq!(request.uri().path(), "/mgmt/tm/gtm/wideip");
-        let mut response = Response::new(br#"{"code":404}"#.to_vec());
-        *response.status_mut() = bigip_control::http::StatusCode::NOT_FOUND;
-        Ok(response)
+impl HttpExchange for Fixture {
+    fn exchange(&self, _: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
+        assert_eq!(request.method, "OPTIONS");
+        assert_eq!(request.path, "/mgmt/tm/gtm/wideip");
+        Ok(HttpReply {
+            status: 404,
+            headers: vec![],
+            body: br#"{"code":404}"#.to_vec(),
+        })
     }
 }
 
@@ -36,7 +40,11 @@ fn main() -> Result<(), Box<dyn Error>> {
         .endpoint("/mgmt/tm/gtm/wideip")
         .ok_or("Wide IP route missing")?
         .bind(&[])?;
-    let response = Api::new(Fixture).inspect_endpoint(&wide_ip, InspectMethod::Options)?;
-    println!("Recorded OPTIONS status: {}", response.status());
+    let response = RestDriver::new(Fixture).inspect_endpoint(
+        &Call::new(),
+        &wide_ip,
+        InspectMethod::Options,
+    )?;
+    println!("Recorded OPTIONS status: {}", response.status);
     Ok(())
 }

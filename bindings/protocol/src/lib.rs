@@ -17,26 +17,29 @@
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
-#[cfg(not(target_family = "wasm"))]
-use bigip_control::transport::Transport;
+use bigip_conf_tree::value::{Address, Destination};
 use bigip_control::{
-    Report,
+    Class, Report,
     application::{Release, Stage},
     estate::{
         DeployError, Manifest,
         fixture::{ObservedObject, Rehearsal, RehearsalError, preview_observed},
     },
-    managed::{Address, Destination, MonitorPolicy, ReadError},
-    observe::Class,
     profile::{
         RecordOrder, ReplayScope, disassemble, disassemble_value, parse_rule_timing, replay,
     },
+    projection::MonitorPolicy,
 };
+#[cfg(not(target_family = "wasm"))]
+use bigip_transport::HttpExchange;
 
 pub mod adaptor;
 pub mod driver;
 pub mod model;
+mod read_error;
+pub use read_error::ReadError;
 pub mod secret;
+pub mod statistics;
 
 #[cfg(not(target_family = "wasm"))]
 use adaptor::{native, source};
@@ -44,6 +47,16 @@ use driver::{declared, rest};
 
 pub const MAX_REQUEST_BYTES: usize = 16 * 1024 * 1024;
 pub const VERSION: u32 = 1;
+
+/// Compatibility spelling used by existing SDK error details.
+#[must_use]
+pub const fn legacy_delivery(delivery: bigip_control::Delivery) -> &'static str {
+    match delivery {
+        bigip_control::Delivery::NotSent => "NotSent",
+        bigip_control::Delivery::MaybeDelivered => "MaybeDelivered",
+        bigip_control::Delivery::Answered => "Answered",
+    }
+}
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -79,9 +92,8 @@ struct TimingInput {
     document: String,
 }
 
-/// The kind of a [`Failure`]. Every language binding gives these codes.
-#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
-#[serde(rename_all = "snake_case")]
+/// The category used to construct a bridge failure.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
 #[non_exhaustive]
 pub enum Code {
     InvalidRequest,
@@ -98,32 +110,12 @@ pub enum Code {
     InternalError,
 }
 
-impl Code {
-    #[must_use]
-    pub const fn as_str(self) -> &'static str {
-        match self {
-            Self::InvalidRequest => "invalid_request",
-            Self::RequestTooLarge => "request_too_large",
-            Self::UnsupportedVersion => "unsupported_version",
-            Self::UnknownOperation => "unknown_operation",
-            Self::EditRefused => "edit_refused",
-            Self::DeploymentBlocked => "deployment_blocked",
-            Self::WrongDevice => "wrong_device",
-            Self::Denied => "denied",
-            Self::Unauthenticated => "unauthenticated",
-            Self::DriverError => "driver_error",
-            Self::InternalError => "internal_error",
-        }
-    }
-}
-
 impl From<&ReadError> for Code {
     fn from(error: &ReadError) -> Self {
-        match error {
-            #[cfg(not(target_family = "wasm"))]
-            ReadError::Rest(bigip_control::appliance::Error::WrongDevice(_)) => Self::WrongDevice,
-            _ => Self::for_class(error.class()),
+        if error.is_wrong_device() {
+            return Self::WrongDevice;
         }
+        Self::for_class(error.class())
     }
 }
 
@@ -142,8 +134,22 @@ impl Code {
     /// (errors.md "Across the bridge"). A driver error keeps the class of
     /// its cause, when the cause has one.
     fn problem(self, message: &str, class: Option<bigip_control::Class>) -> bigip_control::Problem {
-        use bigip_control::{Class as C, Problem};
-        let (class, code) = match self {
+        let (class, code) = self.taxonomy(class);
+        bigip_control::Problem::new(class, code, message)
+    }
+
+    /// The namespaced code used when reporting this category to a binding.
+    #[must_use]
+    pub const fn taxonomy_code(self) -> &'static str {
+        self.taxonomy(None).1
+    }
+
+    const fn taxonomy(
+        self,
+        class: Option<bigip_control::Class>,
+    ) -> (bigip_control::Class, &'static str) {
+        use bigip_control::Class as C;
+        match self {
             Self::InvalidRequest => (C::Invalid, "bigip.protocol.invalid-request"),
             Self::RequestTooLarge => (C::Invalid, "bigip.protocol.too-large"),
             Self::UnsupportedVersion => (C::Unsupported, "bigip.protocol.version"),
@@ -154,26 +160,29 @@ impl Code {
             Self::Denied => (C::Denied, "bigip.protocol.denied"),
             Self::Unauthenticated => (C::Unauthenticated, "bigip.protocol.unauthenticated"),
             Self::InternalError => (C::Internal, "bigip.protocol.internal"),
-            Self::DriverError => (class.unwrap_or(C::Unavailable), "bigip.read.failed"),
-        };
-        Problem::new(class, code, message)
+            Self::DriverError => (
+                match class {
+                    Some(class) => class,
+                    None => C::Unavailable,
+                },
+                "bigip.read.failed",
+            ),
+        }
     }
 }
 
 /// The reason that an operation failed.
 ///
 /// On the wire it is the record of the error, with the code of the
-/// taxonomy, as the core gives it (errors.md "Across the bridge"). The code
-/// of this protocol is `legacy_code` for one minor version.
+/// taxonomy, as the core gives it (errors.md "Across the bridge").
 #[derive(Clone, Debug, Eq, PartialEq, thiserror::Error)]
 #[error("{message}")]
 pub struct Failure {
-    /// The code of this protocol. Deprecated: read the code and the class of
-    /// the record.
+    /// The category used when constructing the failure. The wire code is in `record()`.
     pub code: Code,
     pub message: String,
-    /// The fields of the error, for a program. Only `secret_write`,
-    /// `tmsh_change` and the operations on declared applications give them.
+    /// The fields of the error, for a program. Only `tmsh_change`
+    /// and the operations on declared applications give them.
     pub detail: Option<Value>,
     record: Value,
 }
@@ -181,7 +190,6 @@ pub struct Failure {
 impl Serialize for Failure {
     fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
         let mut out = self.record.clone();
-        out["legacy_code"] = json!(self.code.as_str());
         out["message"] = json!(self.message);
         if let Some(detail) = &self.detail {
             out["detail"] = detail.clone();
@@ -215,6 +223,14 @@ impl Failure {
     #[must_use]
     pub const fn record(&self) -> &Value {
         &self.record
+    }
+
+    /// The namespaced code of the current error record.
+    #[must_use]
+    pub fn taxonomy_code(&self) -> &str {
+        self.record["code"]
+            .as_str()
+            .unwrap_or_else(|| self.code.taxonomy_code())
     }
 
     fn with_detail(self, detail: Value) -> Self {
@@ -254,7 +270,25 @@ impl From<ReadError> for Failure {
     fn from(error: ReadError) -> Self {
         let code = Code::from(&error);
         let message = Report::new(&error).to_string();
-        let problem = code.problem(&message, error.class().map(Into::into));
+        let class = error.class();
+        let class = match &error {
+            ReadError::Driver(problem)
+                if code == Code::DriverError
+                    && matches!(
+                        problem.code.as_str(),
+                        "bigip.driver.failed"
+                            | "bigip.transport.failed"
+                            | "bigip.transport.request"
+                    ) =>
+            {
+                Some(problem.class)
+            }
+            _ => class,
+        };
+        let mut problem = code.problem(&message, class);
+        if let Some(delivery) = error.delivery() {
+            problem = problem.delivered(delivery);
+        }
         Self::new(code, message).with_error(&problem.into())
     }
 }
@@ -289,10 +323,53 @@ pub fn invoke_bytes(request: &[u8]) -> serde_json::Result<String> {
 #[cfg(not(target_family = "wasm"))]
 pub fn invoke_bytes_over(
     request: &[u8],
-    transport: impl Transport + Send + Sync + 'static,
+    transport: impl HttpExchange + 'static,
 ) -> serde_json::Result<String> {
     reply(request, |operation, input| {
         invoke_value_over(operation, input, transport)
+    })
+}
+
+/// A driver already constructed by a language binding.
+#[cfg(not(target_family = "wasm"))]
+#[doc(hidden)]
+#[derive(Debug)]
+pub enum ConnectedDriver {
+    Archive(bigip_control::blocking::Driver),
+    Rest(bigip_control::transport::Connection),
+    Tmsh(bigip_control::transport::Connection),
+}
+
+/// Runs a connected estate request with native drivers and protected providers.
+///
+/// # Errors
+/// The response could not be encoded.
+#[cfg(not(target_family = "wasm"))]
+#[doc(hidden)]
+pub fn invoke_with_drivers(
+    request: &str,
+    drivers: std::collections::BTreeMap<String, ConnectedDriver>,
+    providers: &bigip_control::blocking::Providers,
+) -> serde_json::Result<String> {
+    reply(request.as_bytes(), |operation, input| match operation {
+        "estate_preview_drivers" => native::preview_with_drivers(input, drivers, providers),
+        "estate_check_deployment" => native::check_with_drivers(input, drivers, providers),
+        "estate_deploy" => native::deploy_with_drivers(input, drivers, providers),
+        _ => Err(Failure::invalid("expected a connected estate operation")),
+    })
+}
+
+/// Runs a raw tmsh operation with an SSH writer backed by its credential provider.
+///
+/// # Errors
+/// Returns an error if the response cannot be encoded.
+#[cfg(all(not(target_family = "wasm"), feature = "ssh"))]
+pub fn invoke_tmsh_over_ssh(
+    request: &[u8],
+    writer: &driver::tmsh::SshWriter,
+) -> serde_json::Result<String> {
+    reply(request, |operation, input| {
+        driver::tmsh::over_ssh(operation, input, writer)
     })
 }
 
@@ -344,9 +421,31 @@ fn dispatch(
 pub fn invoke_value_over(
     operation: &str,
     input: Value,
-    transport: impl Transport + Send + Sync + 'static,
+    transport: impl HttpExchange + 'static,
 ) -> Result<Value, Failure> {
     source::invoke(operation, input, source::Caller(transport))
+}
+
+/// Load typed archive objects through the adaptor's protected providers.
+///
+/// # Errors
+/// The archive or its configuration could not be read.
+#[cfg(not(target_family = "wasm"))]
+#[doc(hidden)]
+pub fn view_archive(
+    driver: &bigip_control::blocking::Driver,
+    providers: &bigip_control::blocking::Providers,
+    authority: &str,
+    read: &bigip_control::Read,
+) -> Result<bigip_object::View, Failure> {
+    let codec = driver.archive_codec(providers)?;
+    let bound = bigip_adaptor::Bound::Codec(std::sync::Arc::new(codec));
+    Ok(bigip_adaptor::load(
+        &bigip_control::Call::new(),
+        authority,
+        &bound,
+        read,
+    )?)
 }
 
 /// Loads a read into a view over a transport of the caller, through the REST
@@ -357,7 +456,7 @@ pub fn invoke_value_over(
 /// changes its identity during the read.
 #[cfg(not(target_family = "wasm"))]
 pub fn view_over(
-    transport: impl Transport + Send + Sync + 'static,
+    transport: impl HttpExchange + 'static,
     authority: &str,
     read: &bigip_control::Read,
 ) -> Result<bigip_control::View, Failure> {
@@ -408,7 +507,7 @@ pub fn invoke_value(
             source::invoke(operation, input, driver)
         }
         #[cfg(not(target_family = "wasm"))]
-        "secret_write" | "tmsh_change" => {
+        "tmsh_change" => {
             // An error from serde can repeat a field, so this error has no cause.
             let driver = source::take_driver(&mut input).map_err(|_| {
                 Failure::invalid(format!("the driver of {operation} is not correct"))
@@ -466,8 +565,6 @@ pub fn invoke_value(
         }
         "declared_plan" => Ok(serde_json::to_value(declared::plan(input)?)?),
         "declared_compare" => Ok(serde_json::to_value(declared::compare(input)?)?),
-        #[cfg(not(target_family = "wasm"))]
-        "declared_apply" => declared::apply(input),
         #[cfg(not(target_family = "wasm"))]
         "declared_rehearse" => declared::rehearse(input),
         "object_draft" => model::draft(input),
@@ -553,6 +650,12 @@ fn stage_preview(stage: &Stage) -> Value {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_direct_declared_write_operation_is_retired() {
+        let failure = invoke_value("declared_apply", json!({})).unwrap_err();
+        assert_eq!(failure.code, Code::UnknownOperation);
+    }
 
     #[test]
     fn a_declared_plan_has_the_changes_and_both_declarations() {
@@ -659,19 +762,23 @@ mod tests {
         assert_eq!(response["result"]["stages"].as_array().unwrap().len(), 2);
         assert!(response.get("error").is_none());
 
-        for (request, error) in [
+        for (request, code, class) in [
             (
                 r#"{"version":2,"operation":"monitor_policy","input":"none"}"#,
-                "unsupported_version",
+                "bigip.protocol.version",
+                "unsupported",
             ),
             (
                 r#"{"version":1,"operation":"deploy","input":{}}"#,
-                "unknown_operation",
+                "bigip.protocol.operation",
+                "unsupported",
             ),
-            ("{", "invalid_request"),
+            ("{", "bigip.protocol.invalid-request", "invalid"),
         ] {
             let response: Value = serde_json::from_str(&invoke(request).unwrap()).unwrap();
-            assert_eq!(response["error"]["legacy_code"], error);
+            assert_eq!(response["error"]["code"], code);
+            assert_eq!(response["error"]["class"], class);
+            assert!(response["error"].get("legacy_code").is_none());
             // The error is the record of the core, with the code and the
             // class of the taxonomy, and reads back as an error.
             let core = bigip_control::record::error(&response["error"]);

@@ -2,31 +2,29 @@
 
 use std::collections::BTreeMap;
 
-use bigip_model::{
-    lifecycle::{ObjectId, Observation},
-    observe::{Class, Delivery, ObservationSource, ReadFailure},
-};
-use serde::Serialize;
+use bigip_call::{Class, Problem, RetryClass};
+use bigip_object::ObjectId;
+use bigip_planner::lifecycle::Observation;
+use serde::{Serialize, Serializer, ser::SerializeStruct};
 
-use super::{Plan, PlanError, PreviewStep};
+use super::{ObservationSource, Plan, PlanError, PreviewStep};
 
 /// A failed read of an object in the plan.
-#[derive(Debug, Serialize)]
+#[derive(Debug)]
 pub struct ReadDiagnostic {
     pub id: ObjectId,
-    pub message: String,
-    pub class: Option<Class>,
-    pub delivery: Option<Delivery>,
+    pub problem: Problem,
 }
 
-impl ReadDiagnostic {
-    fn new(id: ObjectId, failure: ReadFailure) -> Self {
-        Self {
-            id,
-            message: failure.message,
-            class: failure.class,
-            delivery: failure.delivery,
-        }
+impl Serialize for ReadDiagnostic {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        let mut fields = serializer.serialize_struct("ReadDiagnostic", 5)?;
+        fields.serialize_field("id", &self.id)?;
+        fields.serialize_field("code", &self.problem.code)?;
+        fields.serialize_field("message", &self.problem.message)?;
+        fields.serialize_field("class", self.problem.class.as_str())?;
+        fields.serialize_field("delivery", self.problem.delivery.as_str())?;
+        fields.end()
     }
 }
 
@@ -65,12 +63,20 @@ impl Plan {
             let projection = &step.object.desired;
             let result = match readers.get(id.authority.as_str()) {
                 Some(reader) => reader.observe(writer, id, projection),
-                None => Err(ReadFailure::new("no driver for this authority")),
+                None => Err(Problem::new(
+                    Class::Unsupported,
+                    "bigip.read.failed",
+                    "no driver for this authority",
+                )
+                .step(RetryClass::Read)),
             };
             let observation = match result {
                 Ok(observation) => observation,
-                Err(error) => {
-                    diagnostics.push(ReadDiagnostic::new(id.clone(), error));
+                Err(problem) => {
+                    diagnostics.push(ReadDiagnostic {
+                        id: id.clone(),
+                        problem,
+                    });
                     Observation::Unknown
                 }
             };

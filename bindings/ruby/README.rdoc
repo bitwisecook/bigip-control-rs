@@ -306,9 +306,8 @@ declaration. Install the gem and put the bridge on PATH. Set BIGIP_HOST,
 BIGIP_USERNAME and BIGIP_PASSWORD. Then run <tt>ruby declared.rb /Common/shop</tt>.
 
 BigIP::Client#plan_declared compares two declarations and opens no connection.
-BigIP::ReadAdaptor#check_declared shows what prevents the plan on a device. No
-driver has a qualified write yet. Thus BigIP::ReadAdaptor#apply_declared raises
-BigIP::BindingError with the code deployment_blocked, and sends nothing.
+BigIP::ReadAdaptor#check_declared shows what prevents the plan on a device. Draft changes with
+BigIP::Device#declared_workload, load the baseline and review the preview before committing.
 
 BigIP::Client#compare_declared compares a declaration with a saved response.
 BigIP::Client#rehearse_declared runs a plan on a device in memory. A
@@ -319,22 +318,20 @@ outcome.
 
 == Use secrets
 
-Give the driver a resolver. The adaptor and everything above it have only a
-BigIP::SecretToken, and the driver gets the value immediately before it sends the
-change. The example writes a password to a monitor, and makes sure that the device
-encrypted it.
+Give a durable journal a resolver with BigIP::Providers.journal. Stage a
+BigIP::SecretToken with BigIP::Transaction#secret, accept the irreversible step,
+and commit. The example verifies the device readback.
 
-Install the gem and put the bridge on PATH. Set BIGIP_HOST, BIGIP_USERNAME,
-BIGIP_PASSWORD and SECRETS_DIRECTORY. Then run
+Set BIGIP_HOST, BIGIP_USERNAME, BIGIP_PASSWORD, BIGIP_JOURNAL and
+SECRETS_DIRECTORY. Then run
 <tt>ruby write_secret.rb "ltm monitor http" /Common/probe password checkout-probe</tt>.
 
   :include: secret/write_secret.rb
 
 The library has BigIP::EnvSecretResolver, BigIP::DotEnvSecretResolver,
 BigIP::KeyValueSecretResolver, BigIP::ArgumentSecretResolver and
-BigIP::ChainSecretResolver. BigIP::RestDriver shows how to write one for Vault. If the
-value is not available or is not on the device, BigIP::ReadAdaptor#write_secret raises
-BigIP::SecretError with a reason.
+BigIP::ChainSecretResolver. BigIP::Providers.journal takes the resolver. A problem
+applying the transaction raises BigIP::Error with its canonical code.
 
 An agent that serves more than one application also has a BigIP::SecretMap, which says
 where each secret is and which applications can use it. BigIP::SecretAgent takes a

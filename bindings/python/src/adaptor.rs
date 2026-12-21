@@ -6,26 +6,26 @@
 //! source of the customer run in Python through this native module.
 
 use std::collections::BTreeMap;
-use std::path::PathBuf;
 
 use bigip_control::{
-    Report,
+    ObjectId, Report,
+    application::declared::ApplicationPath,
     blocking::{self, Providers as CoreProviders},
-    declared::ApplicationPath,
-    lifecycle::ObjectId,
-    managed::{
-        ArchiveFile, ConnectionQuery, ReadConnection, ReadError, ReadSession, RestConnection,
-        SshConnection, timeout_from_seconds,
-    },
-    observe::{Class, Delivery},
-    routes::{InspectMethod, bind_catalogued},
+    driver::rest::routes::{InspectMethod, bind_catalogued},
 };
-use bigip_control_protocol::{Code, driver::declared};
+use bigip_control_protocol::{
+    Code, ReadError,
+    adaptor::session::Session,
+    driver::{
+        declared,
+        rest::{inspect_session, sample_connections, sample_rule_timing},
+    },
+};
 use pyo3::{create_exception, exceptions::PyValueError, prelude::*, types::PyBytes};
 use serde_json::{Map, Value};
 
 use crate::call::{async_in_sync, is_async, wait};
-use crate::connection::{PyProviders, drivers_of};
+use crate::connection::{PyArchiveDriver, PyProviders, drivers_of};
 use crate::device::PyDevice;
 use crate::driver::{self, PyTransport};
 use crate::error::core;
@@ -39,7 +39,7 @@ create_exception!(
 );
 
 #[pyclass(frozen, module = "bigip_control._native")]
-pub(crate) struct ManagedSession(ReadSession);
+pub(crate) struct ManagedSession(Session);
 
 type NativeInspection = (u16, Vec<(String, String)>, Py<PyBytes>);
 
@@ -48,87 +48,101 @@ pub(crate) fn value_error(error: impl std::error::Error) -> PyErr {
     PyValueError::new_err(Report::new(&error).to_string())
 }
 
-pub(crate) fn read_error(py: Python<'_>, error: &ReadError) -> PyErr {
-    let raised = driver::raised(error).map(|cause| cause.clone_ref(py));
+fn read_error(py: Python<'_>, error: &ReadError, raised: Option<PyErr>) -> PyErr {
     let error = NativeDriverError::new_err((
         Report::new(error).to_string(),
-        error.class().map(Class::as_str),
-        error.delivery().map(Delivery::as_str),
-        Code::from(error).as_str(),
+        error.wire_class(),
+        error
+            .delivery()
+            .map(bigip_control_protocol::legacy_delivery),
+        Code::from(error).taxonomy_code(),
     ));
     error.set_cause(py, raised);
     error
 }
 
+fn read_with_driver<T: Send>(
+    py: Python<'_>,
+    read: impl FnOnce() -> Result<T, ReadError> + Send,
+) -> PyResult<T> {
+    let (result, raised) = py.detach(|| driver::capture(read));
+    result.map_err(|error| {
+        let raised = raised.filter(|_| matches!(&error, ReadError::Driver(problem) if problem.code == "bigip.driver.failed"));
+        read_error(py, &error, raised)
+    })
+}
+
+fn archive_error(py: Python<'_>, problem: bigip_control::Problem) -> PyErr {
+    // Local archive errors have no device response classification.
+    read_error(
+        py,
+        &ReadError::Invalid {
+            subject: "archive input",
+            reason: Box::new(problem),
+        },
+        None,
+    )
+}
+
 #[pymethods]
 impl ManagedSession {
     #[staticmethod]
+    #[pyo3(signature = (driver, providers=None))]
     fn open_archive(
         py: Python<'_>,
-        path: &Bound<'_, PyAny>,
-        format: &str,
-        passphrase: Option<String>,
+        driver: &PyArchiveDriver,
+        providers: Option<&PyProviders>,
     ) -> PyResult<Self> {
-        let path: PathBuf = path.extract()?;
-        let format = format.parse().map_err(value_error)?;
-        Self::open(
-            py,
-            ArchiveFile {
-                path,
-                format,
-                passphrase,
-            },
-        )
+        if driver.is_async() || providers.is_some_and(|providers| providers.1) {
+            return Err(async_in_sync(py));
+        }
+        let providers = providers.map_or_else(CoreProviders::in_memory, |p| p.0.clone());
+        py.detach(|| {
+            let codec = driver.driver().archive_codec(&providers)?;
+            Session::open_archive_codec(&codec)
+        })
+        .map(Self)
+        .map_err(|problem| archive_error(py, problem))
     }
 
     #[staticmethod]
-    fn connect_rest(
+    #[pyo3(signature = (driver, providers=None))]
+    fn connect_rest_driver(
         py: Python<'_>,
-        endpoint: (&str, u16),
-        credentials: (&str, &str),
-        verify_tls: bool,
-        timeout_seconds: f64,
-        tmsh: bool,
+        driver: &crate::connection::PyRestDriver,
+        providers: Option<&PyProviders>,
     ) -> PyResult<Self> {
-        let (host, port) = endpoint;
-        let (username, password) = credentials;
-        Self::open(
-            py,
-            RestConnection {
-                port,
-                verify_tls,
-                timeout: timeout_from_seconds(timeout_seconds).map_err(value_error)?,
-                tmsh,
-                ..RestConnection::new(host, username, password)
-            },
-        )
+        let connection = driver.primary_connection();
+        if connection.1 || providers.is_some_and(|provider| provider.1) {
+            return Err(async_in_sync(py));
+        }
+        if let Some(providers) = providers {
+            providers.0.configure_connection(&connection.0);
+        }
+        read_with_driver(py, || Session::over(connection.0.clone())).map(Self)
     }
 
     #[staticmethod]
-    fn connect_ssh(
+    #[pyo3(signature = (driver, providers=None))]
+    fn connect_tmsh(
         py: Python<'_>,
-        endpoint: (String, u16),
-        credentials: (String, String),
-        known_hosts: PathBuf,
+        driver: &crate::connection::PyTmshDriver,
+        providers: Option<&PyProviders>,
     ) -> PyResult<Self> {
-        Self::open(
-            py,
-            SshConnection {
-                host: endpoint.0,
-                port: endpoint.1,
-                username: credentials.0,
-                password: credentials.1,
-                known_hosts,
-            },
-        )
+        let connection = driver.primary_connection();
+        if connection.1 || providers.is_some_and(|provider| provider.1) {
+            return Err(async_in_sync(py));
+        }
+        read_with_driver(py, || {
+            Session::open_tmsh(&connection.0, providers.map(|p| &p.0))
+        })
+        .map(Self)
     }
 
     /// Uses the `send` method of a driver in Python.
     #[staticmethod]
     fn over(py: Python<'_>, driver: Py<PyAny>) -> PyResult<Self> {
-        py.detach(|| ReadSession::over(PyTransport(driver)))
-            .map(Self)
-            .map_err(|error| read_error(py, &error))
+        read_with_driver(py, || Session::over(PyTransport(driver))).map(Self)
     }
 
     fn inspect(
@@ -150,22 +164,11 @@ impl ManagedSession {
         let endpoint = bind_catalogued(route, &parameters)
             .map_err(value_error)?
             .with_query(&query);
-        let response = py
-            .detach(|| self.0.inspect_endpoint(&endpoint, method))
-            .map_err(|error| read_error(py, &error))?;
-        let headers = response
-            .headers()
-            .iter()
-            // ISO 8859-1 keeps a byte that is not ASCII.
-            .map(|(name, value)| {
-                let value = value.as_bytes().iter().copied().map(char::from).collect();
-                (name.to_string(), value)
-            })
-            .collect();
+        let response = read_with_driver(py, || inspect_session(&self.0, &endpoint, method))?;
         Ok((
-            response.status().as_u16(),
-            headers,
-            PyBytes::new(py, response.body()).unbind(),
+            response.status,
+            response.headers,
+            PyBytes::new(py, &response.body).unbind(),
         ))
     }
 
@@ -177,57 +180,43 @@ impl ManagedSession {
                 .map(|field| (field, Value::Null))
                 .collect::<Map<_, _>>(),
         );
-        let observation = py
-            .detach(|| self.0.observe(None, &id, &projection))
-            .map_err(|error| read_error(py, &error))?;
+        let observation = read_with_driver(py, || self.0.observe(None, &id, &projection))?;
         serde_json::to_string(&observation).map_err(value_error)
     }
 
     fn connection_sample(&self, py: Python<'_>, listener_port: u16) -> PyResult<String> {
-        let sample = py
-            .detach(|| self.0.connection_sample(ConnectionQuery { listener_port }))
-            .map_err(|error| read_error(py, &error))?;
+        let sample = read_with_driver(py, || sample_connections(&self.0, listener_port))?;
         serde_json::to_string(&sample).map_err(value_error)
     }
 
     fn declared_applications(&self, py: Python<'_>) -> PyResult<String> {
-        let applications = py
-            .detach(|| self.0.declared_applications())
-            .map_err(|error| read_error(py, &error))?;
+        let applications = read_with_driver(py, || {
+            declared::DeclaredInventory::new(&self.0)?.applications()
+        })?;
         serde_json::to_string(&applications).map_err(value_error)
     }
 
     fn declared_application(&self, py: Python<'_>, application: &str) -> PyResult<String> {
         let application: ApplicationPath = application.parse().map_err(value_error)?;
-        let read = py
-            .detach(|| self.0.declared_application(&application))
-            .map_err(|error| read_error(py, &error))?;
+        let read = read_with_driver(py, || {
+            declared::DeclaredInventory::new(&self.0)?.application(&application)
+        })?;
         serde_json::to_string(&read).map_err(value_error)
     }
 
     fn check_declared(&self, py: Python<'_>, plan: &str) -> PyResult<String> {
         let plan = serde_json::from_str(plan).map_err(value_error)?;
         let plan = declared::plan(plan).map_err(value_error)?;
-        let check = py
-            .detach(|| self.0.check_declared(&plan))
-            .map_err(|error| read_error(py, &error))?;
+        let check = read_with_driver(py, || {
+            declared::DeclaredInventory::new(&self.0)?.check(&plan)
+        })?;
         let message = declared::check_message(&check).map_err(value_error)?;
         Ok(message.to_string())
     }
 
     fn profile_timing(&self, py: Python<'_>, rule: &str) -> PyResult<String> {
-        let sample = py
-            .detach(|| self.0.profile_timing(rule))
-            .map_err(|error| read_error(py, &error))?;
+        let sample = read_with_driver(py, || sample_rule_timing(&self.0, rule))?;
         serde_json::to_string(&sample).map_err(value_error)
-    }
-}
-
-impl ManagedSession {
-    fn open(py: Python<'_>, connection: impl Into<ReadConnection> + Send) -> PyResult<Self> {
-        py.detach(|| ReadSession::open(connection))
-            .map(Self)
-            .map_err(|error| read_error(py, &error))
     }
 }
 
@@ -288,6 +277,11 @@ impl PyAdaptor {
     /// Finds a run by its ID, from this or another process.
     fn run(&self, py: Python<'_>, id: &str) -> PyResult<PyRun> {
         core(py, self.0.run(id)).map(PyRun)
+    }
+
+    /// Finds the durable run for a request ID previously given to a transaction.
+    fn run_for_request(&self, py: Python<'_>, request_id: &str) -> PyResult<PyRun> {
+        core(py, self.0.run_for_request(request_id)).map(PyRun)
     }
 
     /// Continues each run without a final outcome, and releases what

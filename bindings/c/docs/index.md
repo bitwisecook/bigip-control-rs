@@ -104,6 +104,78 @@ bigip_call_free(call);
 The [test](../tests/adaptor/adaptor_test.c) uses each function with the fixture
 device.
 
+## Read local device readiness
+
+`bigip_device_first_contact_password` drafts an expired management
+password replacement from two versioned tokens. Use a durable journal and
+accept the irreversible step before submitting. Readback tests the replacement
+credential through the same verified connection. Recovery probes the credential
+again without resending the change.
+
+Call `bigip_device_first_contact` with a bootstrap password token to probe the
+REST driver's configured account over a verified connection. The JSON gives
+`active`, `expired`, or `unconfirmed`, and the HTTP status.
+
+Call `bigip_device_baseline_readiness` to read the device's local MCP phase
+and configuration, licensing and provisioning flags. The result uses JSON
+null for unknown evidence. Free it with `bigip_text_free`.
+
+Call `bigip_device_license_status` through a protected live REST or tmsh
+carrier to read the licensed version, platform, end date and service-check
+date reported by the running device. Missing fields are JSON null. Free the
+result with `bigip_text_free`.
+
+Call `bigip_device_network_settings` with `dns` or `ntp` to read the device's
+management lists. `bigip_device_network_baseline` drafts their replacement from
+settings JSON. Use `{"service":"dns","search":["example.net"]}` or
+`{"service":"ntp","servers":["192.0.2.1"]}`. Omitted lists stay unmanaged and an
+empty list clears the corresponding field.
+
+Call `bigip_device_software_inventory` to read staged ISO images and boot volume
+status through tmsh. `bigip_device_software_install` drafts an installation
+from the staged filename, reviewed SHA-256 digest and inactive boot volume.
+Review the effects before submission. A capability record and durable journal
+are required to apply.
+
+## Read device statistics
+
+Call `bigip_device_statistics` with a loaded view of the same device and an
+object kind. Free the JSON with `bigip_text_free`. Samples retain object
+keys, including parent keys, native source and normalized values. A missing
+device time or counter epoch is JSON null. Diagnostics carry unmatched rows
+and refused fields. Add a `bigip_driver_tmctl` over a qualified shell
+connection alongside the configuration driver to include it in route selection.
+
+## Coordinate an estate stage
+
+Open an estate with `bigip_estate_open` over an adaptor backed by
+`bigip_providers_journal`. Supply serving paths if a DNS wide IP should move
+traffic after all stage devices switch. Pass the release name, stage name,
+ordered authorities and release policy to `bigip_estate_transaction`.
+Build each participant's edits with the ordinary device draft API and copy
+them into the stage with `bigip_estate_transaction_use_draft`.
+
+Register a named rule with `bigip_estate_rule_new` and pass it to
+`bigip_estate_open_with_rules`. Each rule reads a borrowed participant
+preview before the coordinator starts preparing. A rule can refuse with a
+public reason. Select caller-thread execution when the function depends on
+that thread. A caller-thread call observes cancellation and its deadline
+cooperatively when the callback returns. The estate and its stages retain
+the rule context until the last reference is released.
+
+Use `bigip_estate_transaction_preview` for the per-device previews and the
+traffic guarantee. When the estate has serving paths,
+`bigip_estate_transaction_cohorts` reports the live and idle cohorts.
+Prepare the stage and then commit it or abort it with
+`bigip_prepared_estate_stop`. `bigip_estate_transaction_commit` performs
+prepare and commit in one call.
+
+Keep the ID from `bigip_estate_transaction_id`. After an interrupted
+coordinator, reopen the adaptor with the same journal and call
+`bigip_estate_recover`. Use `bigip_estate_status` to inspect the decision,
+epoch and phase of each participant. Commit results name the participant
+runs in switch order. Free the JSON outputs with `bigip_text_free`.
+
 ## Adopt objects for an owner
 
 `bigip_device_adopt` records an ownership claim of each object in the journal.
@@ -227,8 +299,11 @@ Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Compile the example and
 run it with the path of an application, such as `/Common/shop`.
 
 `bigip_declared_plan_new` opens no connection. The properties of an object are JSON text.
-A write is possible only on BIG-IP 21.1.0.4, build 0.0.3. On each other build, `bigip_apply_declared` has the result
-`BIGIP_READ_BLOCKED`, and sends nothing.
+Draft changes with `bigip_device_declared_workload` and a durable journal.
+Load the baseline and review the preview before committing.
+Draft retirement with `bigip_device_declared_retirement`, giving the full
+application path and the explicit owner. Load the baseline, review the preview,
+and call `bigip_transaction_accept_irreversible` before committing the deletion.
 
 `bigip_declared_compare` compares a declaration with a saved response.
 `bigip_declared_rehearse` runs a plan on a device in memory. The last output of a
@@ -238,18 +313,18 @@ function that can fail is a `bigip_declared_failure` with the cause.
 
 ## Use secrets
 
-Give the writer a resolver. The rest of your program has only a `bigip_secret_token`,
-and the writer gets the value immediately before it sends the change. The example writes
-a password to a monitor, and makes sure that the device encrypted it.
+Give the checked transaction's providers a resolver. Your draft carries a
+`bigip_secret_token` until the executor needs the value for the protected write.
+The example writes a password to a monitor and verifies encrypted readback.
 
-Set `BIGIP_HOST`, `BIGIP_USERNAME`, `BIGIP_PASSWORD` and `SECRETS_DIRECTORY`. Compile the
-example and run `./write_secret "ltm monitor http" /Common/probe password checkout-probe`.
+Set `BIGIP_HOST`, `BIGIP_USERNAME`, `BIGIP_PASSWORD`, `BIGIP_CA_FILE`,
+`BIGIP_JOURNAL` and `SECRETS_DIRECTORY`. Compile the example with libcurl and
+run `./write_secret "ltm monitor http" /Common/probe password checkout-probe`.
 
 <!-- example: source bindings/c/examples/secret/write_secret.c -->
 
-A `bigip_session` can only read, so `bigip_writer_open_rest` and `bigip_writer_open_ssh`
-open a different connection. A chain, an agent and a writer share their resolvers. You can
-free your pointer to a resolver immediately after you give it to one of them.
+A chain, an agent and the transaction's providers retain their resolvers. You
+can free your pointer once one of them has accepted the resolver.
 
 `bigip_secret_resolver_new` makes a resolver from a function and a context. The function
 has three answers:
@@ -278,7 +353,7 @@ const bigip_secret_resolver *secrets = bigip_secret_resolver_new(vault_secret, v
 
 An agent that serves more than one application also has a map of names and
 permissions. `bigip_secret_agent_new` takes a resolver for each kind of source in the map,
-and `bigip_secret_agent_for_application` gives the resolver for a writer. The next example
+and `bigip_secret_agent_for_application` gives the resolver for a transaction. The next example
 makes sure that an agent can supply the secrets of a plan. It shows the size of each
 value, or the reason for a refusal.
 
@@ -338,7 +413,7 @@ opens a writer. They share the driver, so you can free your pointer immediately.
 - Do not log the body of a request, because it can contain a secret.
 - The message does not have the error of your function, so keep that error in the
   context if you need it.
-- `bigip_apply_declared` and the operations of an estate that change a device need the
+- The legacy operations of an estate that change a device need the
   connection settings of the library, and do not accept your driver.
 
 [C reference](../../../c-family-api/c_driver_example.html)

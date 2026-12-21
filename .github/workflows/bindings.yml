@@ -45,8 +45,8 @@ jobs:
           cargo fmt --manifest-path bindings/wasm/Cargo.toml --check
           cargo clippy --locked --all-targets -- -D warnings
           cargo build --locked --bin bigip-control-bridge
-          cargo clippy --locked -p bigip-device --features ssh --example tmsh_fixture -- -D warnings
-          cargo build --locked -p bigip-device --features ssh --example tmsh_fixture
+          cargo clippy --locked -p bigip-control-protocol --features ssh --example tmsh_fixture -- -D warnings
+          cargo build --locked -p bigip-control-protocol --features ssh --example tmsh_fixture
           cargo build --locked -p bigip-control-c
           cargo clippy --locked --manifest-path bindings/python/Cargo.toml -- -D warnings
           CC_wasm32_unknown_unknown=clang cargo clippy --locked \
@@ -91,14 +91,14 @@ jobs:
           python bindings/tests/test_rule_timing.py -- "$CARGO_TARGET_DIR/debug/examples/rule_timing"
           python bindings/tests/test_timing_sample.py -- "$CARGO_TARGET_DIR/debug/examples/sample_timing"
           python bindings/tests/test_connection_sample.py -- "$CARGO_TARGET_DIR/debug/examples/sample_connections"
-          python bindings/tests/test_declared.py -- "$CARGO_TARGET_DIR/debug/examples/declared"
+          cargo test --locked -p bigip-control --test declared_workload
           python bindings/tests/test_secrets.py -- "$CARGO_TARGET_DIR/debug/examples/secrets"
-          python bindings/tests/test_write_secret.py -- "$CARGO_TARGET_DIR/debug/examples/write_secret"
+          cargo test --locked -p bigip-control --test slice secret
           python bindings/tests/test_tmsh_change.py --example -- "$CARGO_TARGET_DIR/debug/examples/tmsh_change"
       - name: Check native Rust tmsh observations
         run: |
           cargo clippy --locked -p bigip-control --features ssh --example tmsh_topology -- -D warnings
-          cargo test --locked -p bigip-device --features ssh --test appliance typed_ltm_preserves_unavailable_archive_fields
+          cargo test --locked -p bigip-adaptor --test archive_cases typed_ltm_preserves_unavailable_archive_fields
           cargo build --locked -p bigip-control --features ssh --example tmsh_topology
           python bindings/tests/test_tmsh_fixture.py --check-topology-output "$CARGO_TARGET_DIR/debug/examples/tmsh_fixture" -- "$CARGO_TARGET_DIR/debug/examples/tmsh_topology" /Tenant/App/checkout
           python bindings/tests/test_tmsh_https.py -- "$CARGO_TARGET_DIR/debug/examples/tmsh_topology" /Tenant/App/checkout
@@ -142,6 +142,8 @@ jobs:
           done
       - name: Check native C and C++ rule and connection statistics
         run: |
+          sudo apt-get update
+          sudo apt-get install -y libcurl4-openssl-dev
           library="$CARGO_TARGET_DIR/debug/libbigip_control_c.a"
           cc -std=c11 -Wall -Wextra -Werror -pedantic -I bindings bindings/c/examples/profile/rule_timing.c "$library" -lpthread -ldl -lm -o "$RUNNER_TEMP/c-rule-timing"
           c++ -std=c++17 -Wall -Wextra -Werror -pedantic -I bindings bindings/cpp/examples/profile/rule_timing.cpp "$library" -lpthread -ldl -lm -o "$RUNNER_TEMP/cpp-rule-timing"
@@ -154,12 +156,12 @@ jobs:
           cc -std=c11 -Wall -Wextra -Werror -pedantic -I bindings bindings/c/examples/profile/sample_connections.c "$library" -lpthread -ldl -lm -o "$RUNNER_TEMP/c-sample-connections"
           cc -std=c11 -Wall -Wextra -Werror -pedantic -I bindings bindings/c/examples/driver/declared.c "$library" -lpthread -ldl -lm -o "$RUNNER_TEMP/c-declared"
           cc -std=c11 -Wall -Wextra -Werror -pedantic -I bindings bindings/c/examples/secret/secrets.c "$library" -lpthread -ldl -lm -o "$RUNNER_TEMP/c-secrets"
-          cc -std=c11 -Wall -Wextra -Werror -pedantic -I bindings bindings/c/examples/secret/write_secret.c "$library" -lpthread -ldl -lm -o "$RUNNER_TEMP/c-write-secret"
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -I bindings bindings/c/examples/secret/write_secret.c "$library" -lcurl -lpthread -ldl -lm -o "$RUNNER_TEMP/c-write-secret"
           cc -std=c11 -Wall -Wextra -Werror -pedantic -I bindings bindings/c/examples/driver/tmsh_change.c "$library" -lpthread -ldl -lm -o "$RUNNER_TEMP/c-tmsh-change"
           c++ -std=c++17 -Wall -Wextra -Werror -pedantic -I bindings bindings/cpp/examples/profile/sample_connections.cpp "$library" -lpthread -ldl -lm -o "$RUNNER_TEMP/cpp-sample-connections"
           c++ -std=c++17 -Wall -Wextra -Werror -pedantic -I bindings bindings/cpp/examples/driver/declared.cpp "$library" -lpthread -ldl -lm -o "$RUNNER_TEMP/cpp-declared"
           c++ -std=c++17 -Wall -Wextra -Werror -pedantic -I bindings bindings/cpp/examples/secret/secrets.cpp "$library" -lpthread -ldl -lm -o "$RUNNER_TEMP/cpp-secrets"
-          c++ -std=c++17 -Wall -Wextra -Werror -pedantic -I bindings bindings/cpp/examples/secret/write_secret.cpp "$library" -lpthread -ldl -lm -o "$RUNNER_TEMP/cpp-write-secret"
+          c++ -std=c++17 -Wall -Wextra -Werror -pedantic -I bindings bindings/cpp/examples/secret/write_secret.cpp "$library" -lcurl -lpthread -ldl -lm -o "$RUNNER_TEMP/cpp-write-secret"
           c++ -std=c++17 -Wall -Wextra -Werror -pedantic -I bindings bindings/cpp/examples/driver/tmsh_change.cpp "$library" -lpthread -ldl -lm -o "$RUNNER_TEMP/cpp-tmsh-change"
           python bindings/tests/test_connection_sample.py --check-codes -- "$RUNNER_TEMP/c-sample-connections"
           python bindings/tests/test_declared.py --check-codes -- "$RUNNER_TEMP/c-declared"
@@ -185,8 +187,6 @@ jobs:
           python bindings/c/tests/secret/test_resolvers.py -- "$RUNNER_TEMP/cpp-resolvers"
       - name: Check drivers written in C and C++
         run: |
-          sudo apt-get update
-          sudo apt-get install -y libcurl4-openssl-dev
           library="$CARGO_TARGET_DIR/debug/libbigip_control_c.a"
           cc -std=c11 -Wall -Wextra -Werror -pedantic -I bindings bindings/c/tests/transport/driver_test.c "$library" -lpthread -ldl -lm -o "$RUNNER_TEMP/c-driver-test"
           cc -std=c11 -Wall -Wextra -Werror -pedantic -I bindings bindings/c/tests/driver/tmsh_test.c "$library" -lpthread -ldl -lm -o "$RUNNER_TEMP/c-tmsh-test"
@@ -325,27 +325,27 @@ jobs:
           python bindings/tests/test_rule_timing.py -- npm exec --yes --package=node@18.20.8 -- node bindings/js/examples/profile/timing.mjs
           python bindings/tests/test_rule_timing.py -- node bindings/js/examples/profile/timing.mts
           python bindings/tests/test_rule_timing.py -- npm exec --yes --package=node@18.20.8 -- node "$transpiled/examples/profile/timing.mjs"
-          python bindings/tests/test_timing_sample.py --check-codes -- node bindings/js/examples/profile/sample_timing.mjs
-          python bindings/tests/test_timing_sample.py --check-codes -- npm exec --yes --package=node@18.20.8 -- node bindings/js/examples/profile/sample_timing.mjs
-          python bindings/tests/test_timing_sample.py --check-codes -- node bindings/js/examples/profile/sample_timing.mts
-          python bindings/tests/test_timing_sample.py --check-codes -- npm exec --yes --package=node@18.20.8 -- node "$transpiled/examples/profile/sample_timing.mjs"
-          python bindings/tests/test_connection_sample.py --check-codes -- node bindings/js/examples/profile/sample_connections.mjs
-          python bindings/tests/test_declared.py --check-codes -- node bindings/js/examples/driver/declared.mjs
+          python bindings/tests/test_timing_sample.py --taxonomy-codes -- node bindings/js/examples/profile/sample_timing.mjs
+          python bindings/tests/test_timing_sample.py --taxonomy-codes -- npm exec --yes --package=node@18.20.8 -- node bindings/js/examples/profile/sample_timing.mjs
+          python bindings/tests/test_timing_sample.py --taxonomy-codes -- node bindings/js/examples/profile/sample_timing.mts
+          python bindings/tests/test_timing_sample.py --taxonomy-codes -- npm exec --yes --package=node@18.20.8 -- node "$transpiled/examples/profile/sample_timing.mjs"
+          python bindings/tests/test_connection_sample.py --taxonomy-codes -- node bindings/js/examples/profile/sample_connections.mjs
+          python bindings/tests/test_declared.py --taxonomy-codes -- node bindings/js/examples/driver/declared.mjs
           python bindings/tests/test_secrets.py -- node bindings/js/examples/secret/secrets.mjs
           python bindings/tests/test_write_secret.py -- node bindings/js/examples/secret/write_secret.mjs
           python bindings/tests/test_tmsh_change.py --example -- node bindings/js/examples/driver/tmsh_change.mjs
-          python bindings/tests/test_connection_sample.py --check-codes -- npm exec --yes --package=node@18.20.8 -- node bindings/js/examples/profile/sample_connections.mjs
-          python bindings/tests/test_declared.py --check-codes -- npm exec --yes --package=node@18.20.8 -- node bindings/js/examples/driver/declared.mjs
+          python bindings/tests/test_connection_sample.py --taxonomy-codes -- npm exec --yes --package=node@18.20.8 -- node bindings/js/examples/profile/sample_connections.mjs
+          python bindings/tests/test_declared.py --taxonomy-codes -- npm exec --yes --package=node@18.20.8 -- node bindings/js/examples/driver/declared.mjs
           python bindings/tests/test_secrets.py -- npm exec --yes --package=node@18.20.8 -- node bindings/js/examples/secret/secrets.mjs
           python bindings/tests/test_write_secret.py -- npm exec --yes --package=node@18.20.8 -- node bindings/js/examples/secret/write_secret.mjs
           python bindings/tests/test_tmsh_change.py --example -- npm exec --yes --package=node@18.20.8 -- node bindings/js/examples/driver/tmsh_change.mjs
-          python bindings/tests/test_connection_sample.py --check-codes -- node bindings/js/examples/profile/sample_connections.mts
-          python bindings/tests/test_declared.py --check-codes -- node bindings/js/examples/driver/declared.mts
+          python bindings/tests/test_connection_sample.py --taxonomy-codes -- node bindings/js/examples/profile/sample_connections.mts
+          python bindings/tests/test_declared.py --taxonomy-codes -- node bindings/js/examples/driver/declared.mts
           python bindings/tests/test_secrets.py -- node bindings/js/examples/secret/secrets.mts
           python bindings/tests/test_write_secret.py -- node bindings/js/examples/secret/write_secret.mts
           python bindings/tests/test_tmsh_change.py --example -- node bindings/js/examples/driver/tmsh_change.mts
-          python bindings/tests/test_connection_sample.py --check-codes -- npm exec --yes --package=node@18.20.8 -- node "$transpiled/examples/profile/sample_connections.mjs"
-          python bindings/tests/test_declared.py --check-codes -- npm exec --yes --package=node@18.20.8 -- node "$transpiled/examples/driver/declared.mjs"
+          python bindings/tests/test_connection_sample.py --taxonomy-codes -- npm exec --yes --package=node@18.20.8 -- node "$transpiled/examples/profile/sample_connections.mjs"
+          python bindings/tests/test_declared.py --taxonomy-codes -- npm exec --yes --package=node@18.20.8 -- node "$transpiled/examples/driver/declared.mjs"
           python bindings/tests/test_secrets.py -- npm exec --yes --package=node@18.20.8 -- node "$transpiled/examples/secret/secrets.mjs"
           python bindings/tests/test_write_secret.py -- npm exec --yes --package=node@18.20.8 -- node "$transpiled/examples/secret/write_secret.mjs"
           python bindings/tests/test_tmsh_change.py --example -- npm exec --yes --package=node@18.20.8 -- node "$transpiled/examples/driver/tmsh_change.mjs"
@@ -393,7 +393,7 @@ jobs:
           python bindings/tests/test_rest_fixture.py -- python -m unittest discover -s bindings/python/tests -t bindings/python -p test_rest.py
           python bindings/tests/test_rest_target.py -- python bindings/python/examples/driver/rest_target.py
           python bindings/tests/test_rest_catalogue.py -- python bindings/python/tests/driver/rest_catalogue_fixture.py
-          python bindings/tests/test_tmsh_fixture.py "$CARGO_TARGET_DIR/debug/examples/tmsh_fixture" -- python -m unittest discover -s bindings/python/tests -t bindings/python -p test_tmsh.py
+          python bindings/tests/test_tmsh_fixture.py --raw-change "$CARGO_TARGET_DIR/debug/examples/tmsh_fixture" -- python -m unittest discover -s bindings/python/tests -t bindings/python -p test_tmsh.py
           python bindings/tests/test_archive_fixture.py -- python bindings/python/examples/adaptor/archive.py
           python bindings/python/examples/layers.py --typed
           bash bindings/tests/test-bindings.sh python
@@ -418,6 +418,7 @@ jobs:
             "$interpreter" -m unittest discover -s bindings/python/tests -t bindings/python -p test_slice.py
             "$interpreter" -m unittest discover -s bindings/python/tests -t bindings/python -p test_objects.py
             "$interpreter" -m unittest discover -s bindings/python/tests -t bindings/python -p test_declared.py
+            "$interpreter" -m unittest discover -s bindings/python/tests -t bindings/python -p test_adaptor.py -k declared_workload
             "$interpreter" -m unittest discover -s bindings/python/tests -t bindings/python -p test_secrets.py
             python bindings/tests/test_objects.py -- "$interpreter" bindings/python/examples/model/objects.py
             python bindings/tests/test_rest_catalogue.py -- "$interpreter" bindings/python/tests/driver/rest_catalogue_fixture.py
@@ -428,7 +429,8 @@ jobs:
             python bindings/tests/test_connection_sample.py -- "$interpreter" bindings/python/examples/profile/sample_connections.py
             python bindings/tests/test_declared.py -- "$interpreter" bindings/python/examples/driver/declared.py
             python bindings/tests/test_secrets.py -- "$interpreter" bindings/python/examples/secret/agent_secrets.py
-            python bindings/tests/test_write_secret.py -- "$interpreter" bindings/python/examples/secret/write_secret.py
+            "$interpreter" bindings/python/examples/secret/write_secret.py --help
+            "$interpreter" -m unittest discover -s bindings/python/tests -t bindings/python -p test_edits.py
             python bindings/tests/test_tmsh_change.py --example -- "$interpreter" bindings/python/examples/driver/tmsh_change.py
             python bindings/tests/test_tmsh_change.py -- "$interpreter" bindings/python/tests/driver/tmsh_change.py
             python bindings/tests/test_rest_pool_members.py --configuration -- "$interpreter" bindings/python/examples/adaptor/pool_members.py
@@ -462,13 +464,12 @@ jobs:
             python bindings/tests/test_rest_catalogue_https.py --out "$RUNNER_TEMP/rest-https/$shell.json" -- "$shell" bindings/tcl/tests/driver/test-rest-catalogue-https.tcl
             TCLLIBPATH="$BIGIP_TCL_PACKAGE_DIR" python bindings/tests/test_rule_timing.py -- "$shell" bindings/tcl/examples/profile/timing.tcl
             TCLLIBPATH="$BIGIP_TCL_PACKAGE_DIR" python bindings/tests/test_timing_sample.py -- "$shell" bindings/tcl/examples/profile/sample_timing.tcl
-            TCLLIBPATH="$BIGIP_TCL_PACKAGE_DIR ${TCLLIBPATH:-}" python bindings/tests/test_connection_sample.py --check-codes -- "$shell" bindings/tcl/examples/profile/sample_connections.tcl
-            TCLLIBPATH="$BIGIP_TCL_PACKAGE_DIR ${TCLLIBPATH:-}" python bindings/tests/test_declared.py --check-codes -- "$shell" bindings/tcl/examples/driver/declared.tcl
+            TCLLIBPATH="$BIGIP_TCL_PACKAGE_DIR ${TCLLIBPATH:-}" python bindings/tests/test_connection_sample.py --taxonomy-codes -- "$shell" bindings/tcl/examples/profile/sample_connections.tcl
+            TCLLIBPATH="$BIGIP_TCL_PACKAGE_DIR ${TCLLIBPATH:-}" python bindings/tests/test_declared.py --taxonomy-codes -- "$shell" bindings/tcl/examples/driver/declared.tcl
             TCLLIBPATH="$BIGIP_TCL_PACKAGE_DIR ${TCLLIBPATH:-}" python bindings/tests/test_secrets.py -- "$shell" bindings/tcl/examples/secret/secrets.tcl
-            TCLLIBPATH="$BIGIP_TCL_PACKAGE_DIR ${TCLLIBPATH:-}" python bindings/tests/test_write_secret.py -- "$shell" bindings/tcl/examples/secret/write_secret.tcl
             TCLLIBPATH="$BIGIP_TCL_PACKAGE_DIR ${TCLLIBPATH:-}" python bindings/tests/test_tmsh_change.py --example -- "$shell" bindings/tcl/examples/driver/tmsh_change.tcl
             TCLLIBPATH="$BIGIP_TCL_PACKAGE_DIR ${TCLLIBPATH:-}" python bindings/tests/test_tmsh_change.py -- "$shell" bindings/tcl/tests/driver/test-tmsh.tcl
-            TCLLIBPATH="$BIGIP_TCL_PACKAGE_DIR ${TCLLIBPATH:-}" python bindings/tests/test_driver.py -- "$shell" bindings/tcl/examples/transport/driver.tcl
+            TCLLIBPATH="$BIGIP_TCL_PACKAGE_DIR ${TCLLIBPATH:-}" "$shell" bindings/tcl/tests/adaptor/test-adaptor.tcl
             TCLLIBPATH="$BIGIP_TCL_PACKAGE_DIR ${TCLLIBPATH:-}" python bindings/tests/test_rest_pool_members.py --configuration -- "$shell" bindings/tcl/examples/adaptor/pool_members.tcl
             TCLLIBPATH="$BIGIP_TCL_PACKAGE_DIR ${TCLLIBPATH:-}" python bindings/tests/test_rest_monitor_timing.py -- "$shell" bindings/tcl/examples/adaptor/monitor_timing.tcl
             TCLLIBPATH="$BIGIP_TCL_PACKAGE_DIR ${TCLLIBPATH:-}" python bindings/tests/test_rest_virtual_configuration.py -- "$shell" bindings/tcl/examples/adaptor/virtual_configuration.tcl
@@ -514,7 +515,7 @@ jobs:
           python ../../../bindings/tests/test_connection_sample.py -- go run ./profile/sample-connections
           python ../../../bindings/tests/test_declared.py -- go run ./driver/declared
           python ../../../bindings/tests/test_secrets.py -- go run ./secret/secrets
-          python ../../../bindings/tests/test_write_secret.py -- go run ./secret/write-secret
+          go run ./secret/write-secret -h
           python ../../../bindings/tests/test_tmsh_change.py --example -- go run ./driver/tmsh-change
           python ../../../bindings/tests/test_driver.py -- go run ./transport/driver
           python ../../../bindings/tests/test_rule_timing.py -- env GOTOOLCHAIN=go1.22.12 go run ./profile/timing
@@ -522,7 +523,7 @@ jobs:
           python ../../../bindings/tests/test_connection_sample.py -- env GOTOOLCHAIN=go1.22.12 go run ./profile/sample-connections
           python ../../../bindings/tests/test_declared.py -- env GOTOOLCHAIN=go1.22.12 go run ./driver/declared
           python ../../../bindings/tests/test_secrets.py -- env GOTOOLCHAIN=go1.22.12 go run ./secret/secrets
-          python ../../../bindings/tests/test_write_secret.py -- env GOTOOLCHAIN=go1.22.12 go run ./secret/write-secret
+          env GOTOOLCHAIN=go1.22.12 go run ./secret/write-secret -h
           python ../../../bindings/tests/test_tmsh_change.py --example -- env GOTOOLCHAIN=go1.22.12 go run ./driver/tmsh-change
           python ../../../bindings/tests/test_driver.py -- env GOTOOLCHAIN=go1.22.12 go run ./transport/driver
           python ../../../bindings/tests/test_rest_pool_members.py --configuration -- go run ./adaptor/pool-members
@@ -553,9 +554,9 @@ jobs:
           runtime=$(ruby -e 'print RUBY_VERSION.split(".").first(2).join(".")')
           python bindings/tests/test_rest_catalogue_https.py --jobs 4 --out "$RUNNER_TEMP/rest-https/ruby-$runtime.json" -- ruby -I bindings/ruby/lib bindings/ruby/test/driver/rest_catalogue_https.rb
           python bindings/tests/test_rule_timing.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/profile/timing.rb
-          python bindings/tests/test_timing_sample.py --check-codes -- ruby -I bindings/ruby/lib bindings/ruby/examples/profile/sample_timing.rb
-          python bindings/tests/test_connection_sample.py --check-codes -- ruby -I bindings/ruby/lib bindings/ruby/examples/profile/sample_connections.rb
-          python bindings/tests/test_declared.py --check-codes -- ruby -I bindings/ruby/lib bindings/ruby/examples/driver/declared.rb
+          python bindings/tests/test_timing_sample.py --taxonomy-codes -- ruby -I bindings/ruby/lib bindings/ruby/examples/profile/sample_timing.rb
+          python bindings/tests/test_connection_sample.py --taxonomy-codes -- ruby -I bindings/ruby/lib bindings/ruby/examples/profile/sample_connections.rb
+          python bindings/tests/test_declared.py --taxonomy-codes -- ruby -I bindings/ruby/lib bindings/ruby/examples/driver/declared.rb
           python bindings/tests/test_secrets.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/secret/secrets.rb
           python bindings/tests/test_write_secret.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/secret/write_secret.rb
           python bindings/tests/test_tmsh_change.py --example -- ruby -I bindings/ruby/lib bindings/ruby/examples/driver/tmsh_change.rb
@@ -588,9 +589,9 @@ jobs:
           runtime=$(ruby -e 'print RUBY_VERSION.split(".").first(2).join(".")')
           python bindings/tests/test_rest_catalogue_https.py --jobs 4 --out "$RUNNER_TEMP/rest-https/ruby-$runtime.json" -- ruby -I bindings/ruby/lib bindings/ruby/test/driver/rest_catalogue_https.rb
           python bindings/tests/test_rule_timing.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/profile/timing.rb
-          python bindings/tests/test_timing_sample.py --check-codes -- ruby -I bindings/ruby/lib bindings/ruby/examples/profile/sample_timing.rb
-          python bindings/tests/test_connection_sample.py --check-codes -- ruby -I bindings/ruby/lib bindings/ruby/examples/profile/sample_connections.rb
-          python bindings/tests/test_declared.py --check-codes -- ruby -I bindings/ruby/lib bindings/ruby/examples/driver/declared.rb
+          python bindings/tests/test_timing_sample.py --taxonomy-codes -- ruby -I bindings/ruby/lib bindings/ruby/examples/profile/sample_timing.rb
+          python bindings/tests/test_connection_sample.py --taxonomy-codes -- ruby -I bindings/ruby/lib bindings/ruby/examples/profile/sample_connections.rb
+          python bindings/tests/test_declared.py --taxonomy-codes -- ruby -I bindings/ruby/lib bindings/ruby/examples/driver/declared.rb
           python bindings/tests/test_secrets.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/secret/secrets.rb
           python bindings/tests/test_write_secret.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/secret/write_secret.rb
           python bindings/tests/test_tmsh_change.py --example -- ruby -I bindings/ruby/lib bindings/ruby/examples/driver/tmsh_change.rb
@@ -620,9 +621,9 @@ jobs:
           runtime=$(ruby -e 'print RUBY_VERSION.split(".").first(2).join(".")')
           python bindings/tests/test_rest_catalogue_https.py --jobs 4 --out "$RUNNER_TEMP/rest-https/ruby-$runtime.json" -- ruby -I bindings/ruby/lib bindings/ruby/test/driver/rest_catalogue_https.rb
           python bindings/tests/test_rule_timing.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/profile/timing.rb
-          python bindings/tests/test_timing_sample.py --check-codes -- ruby -I bindings/ruby/lib bindings/ruby/examples/profile/sample_timing.rb
-          python bindings/tests/test_connection_sample.py --check-codes -- ruby -I bindings/ruby/lib bindings/ruby/examples/profile/sample_connections.rb
-          python bindings/tests/test_declared.py --check-codes -- ruby -I bindings/ruby/lib bindings/ruby/examples/driver/declared.rb
+          python bindings/tests/test_timing_sample.py --taxonomy-codes -- ruby -I bindings/ruby/lib bindings/ruby/examples/profile/sample_timing.rb
+          python bindings/tests/test_connection_sample.py --taxonomy-codes -- ruby -I bindings/ruby/lib bindings/ruby/examples/profile/sample_connections.rb
+          python bindings/tests/test_declared.py --taxonomy-codes -- ruby -I bindings/ruby/lib bindings/ruby/examples/driver/declared.rb
           python bindings/tests/test_secrets.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/secret/secrets.rb
           python bindings/tests/test_write_secret.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/secret/write_secret.rb
           python bindings/tests/test_tmsh_change.py --example -- ruby -I bindings/ruby/lib bindings/ruby/examples/driver/tmsh_change.rb

@@ -139,15 +139,30 @@ func (adaptor *Adaptor) Device(authority string) (*Device, error) {
 
 // Run finds a run by its ID, from this or another process.
 func (adaptor *Adaptor) Run(ctx context.Context, id string) (*Run, error) {
+	return adaptor.findRun(ctx, id, "run ID", func(ptr *C.bigip_adaptor, text *C.char, call *C.bigip_call, out **C.bigip_run, problem **C.bigip_error) C.bigip_result {
+		return C.bigip_adaptor_run(ptr, text, call, out, problem)
+	})
+}
+
+// RunForRequest finds the durable run for an earlier request ID.
+func (adaptor *Adaptor) RunForRequest(ctx context.Context, id string) (*Run, error) {
+	return adaptor.findRun(ctx, id, "request ID", func(ptr *C.bigip_adaptor, text *C.char, call *C.bigip_call, out **C.bigip_run, problem **C.bigip_error) C.bigip_result {
+		return C.bigip_adaptor_run_for_request(ptr, text, call, out, problem)
+	})
+}
+
+func (adaptor *Adaptor) findRun(ctx context.Context, id, subject string,
+	lookup func(*C.bigip_adaptor, *C.char, *C.bigip_call, **C.bigip_run, **C.bigip_error) C.bigip_result,
+) (*Run, error) {
 	ptr, ok := adaptor.h.use()
 	if !ok {
 		return nil, closedError("adaptor")
 	}
 	args := &memory{}
-	text := args.text(id, "run ID")
+	text := args.text(id, subject)
 	found, err := wait(ctx, []*handle{adaptor.h}, args,
 		func(call *C.bigip_call, out *unsafe.Pointer, problem **C.bigip_error) C.bigip_result {
-			return C.bigip_adaptor_run((*C.bigip_adaptor)(ptr), text, call, (**C.bigip_run)(unsafe.Pointer(out)), problem)
+			return lookup((*C.bigip_adaptor)(ptr), text, call, (**C.bigip_run)(unsafe.Pointer(out)), problem)
 		})
 	if err != nil {
 		return nil, err

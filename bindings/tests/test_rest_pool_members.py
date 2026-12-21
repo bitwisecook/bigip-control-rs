@@ -10,7 +10,7 @@ import os
 import re
 import subprocess
 
-from test_rest_fixture import AUTHORIZATION, IDENTITY, Handler, serve_https
+from test_rest_fixture import IDENTITY, TokenHandler, serve_https
 
 POOL = "/Tenant/Apps/backend"
 POOL_ROUTE = "/mgmt/tm/ltm/pool/~Tenant~Apps~backend"
@@ -65,13 +65,13 @@ REPLIES = {
 }
 
 
-class PoolHandler(Handler):
+class PoolHandler(TokenHandler):
     def __init__(self, mode, requests, *args):
         self.mode = mode
         super().__init__(requests, *args)
 
     def do_GET(self):
-        if self.headers.get("Authorization") != AUTHORIZATION:
+        if not self.authenticated():
             self.send(HTTPStatus.UNAUTHORIZED)
             return
         if self.path in IDENTITY:

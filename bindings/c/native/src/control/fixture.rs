@@ -55,6 +55,35 @@ pub unsafe extern "C" fn bigip_fixture_device_pool(
     })
 }
 
+/// Adds a DNS wide IP with one enabled pool and one disabled pool.
+///
+/// # Safety
+/// The three names must be readable C strings.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_fixture_device_add_wide_ip(
+    device: Option<&FixtureDevice>,
+    wide_ip: *const c_char,
+    enabled: *const c_char,
+    disabled: *const c_char,
+    error: ErrorOut<'_>,
+) -> u32 {
+    super::error::done(error, || {
+        let device = device.ok_or_else(|| invalid("missing fixture device"))?;
+        // SAFETY: all names are readable for the call.
+        let (wide_ip, enabled, disabled) = unsafe {
+            (
+                text_in(wide_ip, "wide IP")?,
+                text_in(enabled, "enabled pool")?,
+                text_in(disabled, "disabled pool")?,
+            )
+        };
+        device
+            .0
+            .add_wide_ip(wide_ip, &[(enabled, true), (disabled, false)]);
+        Ok(())
+    })
+}
+
 /// A copy of the fixture that verifies its transport, so it carries secrets.
 #[unsafe(no_mangle)]
 pub extern "C" fn bigip_fixture_device_verified(
@@ -258,7 +287,7 @@ pub unsafe extern "C" fn bigip_fixture_device_exchange(
         // SAFETY: the caller promises a readable message.
         let request = unsafe { request_of(message) }.map_err(|e| invalid(e.to_string()))?;
         let reply = device.0.exchange(&Call::new(), &request)?;
-        crate::rest::RestResponse::of(&reply).map_err(|e| invalid(e.to_string()))
+        crate::rest::RestResponse::of(reply).map_err(|e| invalid(e.to_string()))
     })
 }
 

@@ -97,7 +97,7 @@ export class ManagementClient {
    * @param {"refuse"|"lose_response"|null} [options.fault] `refuse` makes the device refuse the change.
    * `lose_response` makes the change and loses its response.
    * @returns {AppliedDeclaration}
-   * @throws {BindingError} As `Adaptor.applyDeclared` does.
+   * @throws {BindingError} With the rehearsal outcome in its detail.
    */
   rehearseDeclared({ previous, desired }, { current = null, fault = null } = {}) {
     return appliedDeclaration(this._request("declared_rehearse", { previous, desired, current, fault }));

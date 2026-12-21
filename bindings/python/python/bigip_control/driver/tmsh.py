@@ -29,9 +29,10 @@ from typing import Any, TypeAlias, Union
 
 from bigip_control import transport
 from bigip_control import errors as _errors
-from bigip_control._native import NativeDriverError
+from bigip_control._native import ArchiveDriver, NativeDriverError, Providers, TmshDriver
 from bigip_control._native import invoke_over as _invoke_over
-from bigip_control.secret import SecretToken, SecretValue, _encode, resolve
+from bigip_control._native import invoke_tmsh as _invoke_tmsh
+from bigip_control.secret import SecretSource, SecretToken, SecretValue, _encode, resolve
 
 Argument: TypeAlias = Union[str, SecretToken, Sequence["Argument"]]
 
@@ -104,8 +105,8 @@ class ChangeError(_errors.BigipError):
     driver raised an exception, it is the ``__cause__``.
     """
 
-    def __init__(self, delivery: Delivery, message: str) -> None:
-        super().__init__(_errors._legacy("unavailable", "bigip.driver.failed", message, delivery.value))
+    def __init__(self, delivery: Delivery, message: str, *, _record: _errors._Record | None = None) -> None:
+        super().__init__(_record or _errors._legacy("unavailable", "bigip.driver.failed", message, delivery.value))
         self._change_delivery = delivery
 
     @property
@@ -238,13 +239,22 @@ class Output:
     entries: tuple[Entry, ...] | None
 
 
-def _request(driver: transport.Driver, operation: str, fields: dict[str, object]) -> Any:
-    from bigip_control._protocol import request, result
+def _request(
+    driver: transport.Driver | TmshDriver,
+    operation: str,
+    fields: dict[str, object],
+    providers: Providers | None,
+) -> Any:
+    from bigip_control._protocol import result
     from bigip_control.adaptor import DriverError
-    from bigip_control.estate import _driver
 
+    if isinstance(driver, TmshDriver):
+        envelope = json.dumps({"version": 1, "operation": operation, "input": fields}, default=_encode)
+        return result(json.loads(_invoke_tmsh(driver, envelope, providers)))
+    if providers is not None:
+        raise TypeError("providers require a TmshDriver")
     if not isinstance(driver, transport.Exchange):
-        return request(operation, {"driver": _driver(driver), **fields})
+        raise TypeError("expected a TmshDriver or Exchange")
     envelope = json.dumps({"version": 1, "operation": operation, "input": fields}, default=_encode)
     answer, cause = _invoke_over(driver, envelope)
     try:
@@ -253,11 +263,13 @@ def _request(driver: transport.Driver, operation: str, fields: dict[str, object]
         raise error from cause
 
 
-def read(driver: transport.Driver, query: Query) -> Output:
+def read(
+    driver: transport.Driver | TmshDriver, query: Query, *, providers: Providers | None = None,
+) -> Output:
     """Read through a new connection. See :meth:`.adaptor.Adaptor.tmsh`."""
-    if isinstance(driver, (transport.SCF, transport.UCS, transport.QKView)):
+    if isinstance(driver, ArchiveDriver):
         raise TypeError("an archive has no tmsh")
-    output = _request(driver, "tmsh_read", {"query": query._wire()})
+    output = _request(driver, "tmsh_read", {"query": query._wire()}, providers)
     entries = output["entries"]
     return Output(
         output["text"], tuple(output["warnings"]), tuple(output["options"]),
@@ -278,8 +290,9 @@ def _tokens(arguments: Iterable[Argument]) -> Iterable[SecretToken]:
 class Writer:
     """Changes a device through tmsh.
 
-    ``driver`` can be SSH, iControl REST or your own :class:`.transport.Exchange`. Each method
-    opens a connection, and sends its change one time. It does not read the objects before or
+    Each method sends its change one time. Use your own :class:`.transport.Exchange` or give a
+    :class:`~bigip_control.TmshDriver` an SSH or shell-over-REST connection. The ``providers`` supply its
+    login credentials, and ``secrets`` resolves tokens in its commands. It does not read the objects before or
     after, and it does not save the configuration. To save it, run :attr:`Verb.SAVE` with the
     component ``sys config``.
 
@@ -291,19 +304,26 @@ class Writer:
     the change.
     """
 
-    __slots__ = ("_driver", "limit")
+    __slots__ = ("_driver", "_providers", "_secrets", "limit")
 
-    def __init__(self, driver: transport.IControlRest | transport.TMSH | transport.Exchange, *, limit: float = 30.0) -> None:
-        if not isinstance(driver, (transport.IControlRest, transport.TMSH, transport.Exchange)):
-            raise TypeError("expected an iControl REST or tmsh driver")
+    def __init__(
+        self, driver: TmshDriver | transport.Exchange, *,
+        limit: float = 30.0, providers: Providers | None = None, secrets: SecretSource | None = None,
+    ) -> None:
+        if not isinstance(driver, (TmshDriver, transport.Exchange)):
+            raise TypeError("expected a TmshDriver or Exchange")
         if not 0 < limit < float("inf"):
             raise ValueError("the limit must be a positive number of seconds")
+        if not isinstance(driver, TmshDriver) and (providers is not None or secrets is not None):
+            raise TypeError("providers and secrets require a TmshDriver")
         self._driver = driver
+        self._providers = providers
+        self._secrets = secrets
         self.limit = limit
 
     def read(self, query: Query) -> Output:
         """Read any component. Raises :class:`.adaptor.DriverError` if tmsh refuses the query."""
-        return read(self._driver, query)
+        return read(self._driver, query, providers=self._providers)
 
     def run(self, command: Command) -> str:
         """Run one command, and return the text that tmsh wrote."""
@@ -349,7 +369,10 @@ class Writer:
         from bigip_control.adaptor import DriverError
 
         driver = self._driver
-        resolver = driver.connection.secrets if isinstance(driver, transport.TMSH) else driver.secrets
+        if isinstance(driver, TmshDriver):
+            resolver = self._secrets
+        else:
+            resolver = driver.secrets
         tokens = dict.fromkeys(token for command in commands for token in _tokens(command.arguments))
         values: list[SecretValue] = []
         try:
@@ -357,7 +380,9 @@ class Writer:
                 values.append(resolve(resolver, token))
             secrets = [{"token": token, "value": value.reveal()} for token, value in zip(tokens, values)]
             output: str = _request(
-                driver, "tmsh_change", {"change": change, "limit_seconds": self.limit, "secrets": secrets})["output"]
+                driver, "tmsh_change", {"change": change, "limit_seconds": self.limit, "secrets": secrets},
+                self._providers,
+            )["output"]
             return output
         except DriverError as error:
             # The library refused the request before it opened a connection.

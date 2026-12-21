@@ -1,13 +1,16 @@
 # SPDX-License-Identifier: MIT
 
+import json
 import unittest
 
+from bigip_control import ArchiveDriver, Connection
 from bigip_control.adaptor import Adaptor, DriverError
 from bigip_control.driver.declared import (
     Action, ApplyError, BlockerReason, Comparison, Declaration, DeclarationError, DeclarationReason, Doubt, Fault,
     Member, Outcome, Resource, ResourceAction, _application_read, _check, compare, plan, rehearse,
 )
-from bigip_control.transport import SCF
+from bigip_control.driver.rest import Response
+from bigip_control.transport import Exchange
 from tests.model.test_objects import CONFIGURATION
 
 WEB = Member("tm:ltm:pool", "web")
@@ -63,7 +66,7 @@ class PlanTest(unittest.TestCase):
                 plan(previous, desired)
             error = raised.exception
             self.assertEqual((error.code, error.reason, error.fields),
-                             ("invalid_request", DeclarationReason(reason), fields))
+                             ("bigip.protocol.invalid-request", DeclarationReason(reason), fields))
         with self.assertRaises(DeclarationError) as raised:
             plan(None, Declaration("/Common/shop", [
                 Resource("tm:ltm:monitor:http", {"name": "web", "password": "hunter2"})]))
@@ -109,9 +112,9 @@ class RehearsalTest(unittest.TestCase):
     def test_each_failure_has_its_outcome(self):
         change = plan(shop("before"), shop("after"))
         for error, options in (
-            (("blocked", "NotSent", "deployment_blocked"), {"current": shop("other", "/Common/other")}),
-            (("refused", "Answered", "driver_error"), {"fault": Fault.REFUSE}),
-            (("uncertain", "MaybeDelivered", "driver_error"), {"fault": Fault.LOSE_RESPONSE}),
+            (("blocked", "NotSent", "bigip.deploy.blocked"), {"current": shop("other", "/Common/other")}),
+            (("refused", "Answered", "bigip.read.failed"), {"fault": Fault.REFUSE}),
+            (("uncertain", "MaybeDelivered", "bigip.read.failed"), {"fault": Fault.LOSE_RESPONSE}),
         ):
             with self.subTest(error), self.assertRaises(ApplyError) as raised:
                 rehearse(change, **options)
@@ -165,14 +168,46 @@ class MessageTest(unittest.TestCase):
 
 
 class DriverTest(unittest.TestCase):
+    def test_inventory_keeps_the_opened_peer_and_the_callback_exception(self):
+        class Appliance(Exchange):
+            peer = "opened-peer"
+            reads = 0
+
+            def send(self, request):
+                if request.target == "/mgmt/tm/sys/version":
+                    body = {"entries": {"version": {"nestedStats": {"entries": {
+                        "Version": {"description": "21.1.0.4"},
+                        "Build": {"description": "0.0.3"},
+                    }}}}}
+                elif request.target == "/mgmt/tm/cm/device":
+                    body = {"items": [{"selfDevice": True, "machineId": self.peer}]}
+                else:
+                    self.reads += 1
+                    raise ConnectionError("inventory callback failed")
+                return Response(200, (), json.dumps(body).encode())
+
+        exchange = Appliance()
+        adaptor = Adaptor(driver=exchange)
+        exchange.peer = "different-peer"
+        with self.assertRaises(DriverError) as changed:
+            adaptor.declared_applications()
+        self.assertEqual(changed.exception.code, "bigip.device.identity-changed")
+        self.assertEqual(exchange.reads, 0)
+
+        exchange.peer = "opened-peer"
+        with self.assertRaises(DriverError) as unavailable:
+            adaptor.declared_applications()
+        self.assertIsInstance(unavailable.exception.__cause__.__cause__, ConnectionError)
+        self.assertGreater(exchange.reads, 0)
+        self.assertNotIn("inventory callback failed", str(unavailable.exception))
+
     def test_an_archive_has_no_declarative_api(self):
-        archive = Adaptor(driver=SCF(CONFIGURATION))
+        archive = Adaptor(driver=ArchiveDriver(Connection.file(CONFIGURATION)))
         change = plan(None, shop("after"))
         for call in (
             archive.declared_applications,
             lambda: archive.declared_application("/Common/shop"),
             lambda: archive.check_declared(change),
-            lambda: archive.apply_declared(change),
         ):
             with self.assertRaises(TypeError):
                 call()

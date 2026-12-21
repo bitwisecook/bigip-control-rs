@@ -1,0 +1,472 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+//! The one-send software installation path for an inactive boot volume.
+
+use bigip_call::{Call, Class, Delivery, Problem};
+use bigip_conf_tree::tmsh::show::{Section, field_fmt};
+use bigip_object::{Input, ObjectRef, Value};
+use bigip_planner::baseline::software::{
+    self as model, Image, Install, Inventory, Release, Reviewed, Volume,
+};
+use bigip_transport::{TmshCarrier, TmshReply, TmshRequest};
+use serde::{Deserialize, Serialize};
+
+use super::{TmshCodec, ViaTmsh};
+use crate::audit::{Audit, FieldAudit, Standing, Verdict};
+use crate::codec::zonerunner::Shell;
+use crate::files::Digest;
+use crate::port::{
+    ChangeSet, Evidence, Expect, Expected, Guarantee, Need, Outcome, Proof, Receipt, Recorder,
+    Step, Unit, baseline_digest, next_check,
+};
+use crate::{Batch, Native, Read};
+
+const IMAGES: &str = "list /sys software image";
+pub(super) const VOLUMES: &str = "show /sys software status field-fmt";
+const AFTER: &str = "install-readback";
+
+fn incomplete(message: &str) -> Problem {
+    Problem::new(Class::Stale, "bigip.preview.incomplete-baseline", message)
+}
+
+fn field<'a>(section: &'a Section, key: &str) -> Option<&'a str> {
+    let mut fields = section.fields.iter().filter(|field| field.path == key);
+    let text = fields.next()?.value.trim();
+    (!text.is_empty() && fields.next().is_none()).then_some(text)
+}
+
+fn release(section: &Section) -> Option<Release> {
+    let [Some(product), Some(version), Some(build)] = ["product", "version", "build"]
+        .map(|key| field(section, key).filter(|word| *word != "none"))
+    else {
+        return None;
+    };
+    Some(Release {
+        product: product.into(),
+        version: version.into(),
+        build: build.into(),
+    })
+}
+
+pub(super) fn flag(section: &Section, key: &str) -> Option<bool> {
+    match field(section, key) {
+        Some("yes") => Some(true),
+        Some("no") => Some(false),
+        _ => None,
+    }
+}
+
+fn images(text: &str) -> Result<Vec<Image>, Problem> {
+    let parsed = field_fmt(text);
+    if !parsed.complete {
+        return Err(incomplete(
+            "the staged software image listing is incomplete",
+        ));
+    }
+    parsed
+        .sections
+        .iter()
+        .map(|section| {
+            let name = section
+                .header
+                .strip_prefix("sys software image ")
+                .filter(|name| !name.is_empty())
+                .ok_or_else(|| {
+                    incomplete("the staged software image listing has an unexpected row")
+                })?;
+            Ok(Image {
+                name: name.into(),
+                release: release(section),
+                verified: flag(section, "verified"),
+            })
+        })
+        .collect()
+}
+
+pub(super) fn volumes(text: &str) -> Result<Vec<Volume>, Problem> {
+    let parsed = field_fmt(text);
+    if !parsed.complete || parsed.sections.is_empty() {
+        return Err(incomplete("the boot volume status is incomplete"));
+    }
+    parsed
+        .sections
+        .iter()
+        .map(|section| {
+            let name = section
+                .header
+                .strip_prefix("sys software status ")
+                .filter(|name| Some(*name) == field(section, "volume"))
+                .ok_or_else(|| incomplete("the boot volume row does not identify its location"))?;
+            Ok(Volume {
+                name: name.into(),
+                active: flag(section, "active"),
+                release: release(section),
+                empty: ["product", "version", "build"]
+                    .into_iter()
+                    .all(|key| field(section, key) == Some("none")),
+                status: field(section, "status").map(str::to_owned),
+            })
+        })
+        .collect()
+}
+
+#[derive(Debug, PartialEq, Eq, Serialize, Deserialize)]
+struct After {
+    running: Volume,
+    previous: Volume,
+    release: Release,
+}
+
+impl From<Reviewed<'_>> for After {
+    fn from(reviewed: Reviewed<'_>) -> Self {
+        Self {
+            running: reviewed.running.clone(),
+            previous: reviewed.target.clone(),
+            release: reviewed.release.clone(),
+        }
+    }
+}
+
+fn install_step(install: &Install, after: &After) -> Step {
+    let create = if after.previous.empty {
+        " create-volume"
+    } else {
+        ""
+    };
+    Step::Tmsh {
+        command: format!(
+            "install /sys software image {} volume {}{create}",
+            install.image(),
+            install.volume(),
+        ),
+    }
+}
+
+pub(super) fn units(change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
+    let install = Install::from_operations(&change.operations)?;
+    let target = model::key();
+    let baseline = change
+        .baselines
+        .iter()
+        .find(|baseline| baseline.key == target)
+        .ok_or_else(|| incomplete("software installation has no reviewed inventory"))?;
+    let inventory = model::observed(baseline)
+        .ok_or_else(|| incomplete("software installation has no usable inventory"))?;
+    let after = After::from(install.review(&inventory)?);
+    Ok(vec![Unit {
+        key: target.clone(),
+        route: model::ROUTE.into(),
+        guarantee: Guarantee::PerStep,
+        baseline: None,
+        baseline_digest: baseline_digest(baseline),
+        fence: String::new(),
+        guard: vec![],
+        joined: vec![],
+        steps: vec![install_step(&install, &after)],
+        footprint: vec![format!("device.software.volume.{}", install.volume())],
+        expect: vec![Expect {
+            target,
+            field: Some(AFTER.into()),
+            expected: Expected::Value(Value::Text(serde_json::json!(after).to_string().into())),
+        }],
+        needs: vec![Need {
+            kind: model::KIND.into(),
+            operation: "install".into(),
+            route: model::ROUTE.into(),
+        }],
+        operations: change.operations.clone(),
+    }])
+}
+
+fn decode(unit: &Unit) -> Result<(Install, After), Problem> {
+    let invalid = || incomplete("the software unit has no reviewed install and readback");
+    let install = Install::from_operations(&unit.operations)?;
+    let [
+        Expect {
+            target,
+            field,
+            expected: Expected::Value(Value::Text(text)),
+        },
+    ] = unit.expect.as_slice()
+    else {
+        return Err(invalid());
+    };
+    let after: After = serde_json::from_str(text).map_err(|_| invalid())?;
+    if unit.key != model::key()
+        || target != &unit.key
+        || field.as_deref() != Some(AFTER)
+        || after.previous.name != install.volume()
+        || after.previous.active != Some(false)
+        || after.running.active != Some(true)
+        || !unit.guard.is_empty()
+        || !unit.joined.is_empty()
+        || unit.steps != [install_step(&install, &after)]
+    {
+        return Err(invalid());
+    }
+    Ok((install, after))
+}
+
+fn pending(message: &str) -> Problem {
+    Problem::new(Class::Unavailable, "bigip.commit.unknown", message)
+}
+
+fn in_doubt(receipt: &Receipt, cause: Problem) -> Outcome {
+    Outcome::InDoubt {
+        next_check: next_check(),
+        receipt: Some(receipt.clone()),
+        cause: cause.delivered(Delivery::MaybeDelivered),
+    }
+}
+
+impl<C: TmshCarrier> TmshCodec<C> {
+    pub(super) fn software_read(&self, call: &Call, command: &str) -> Result<TmshReply, Problem> {
+        self.driver.run(
+            call,
+            &TmshRequest {
+                command: Some(command.into()),
+                input: None,
+                secret: false,
+            },
+            crate::steps::TMSH_READ.class,
+        )
+    }
+
+    fn software_inventory(&self, call: &Call) -> Result<Inventory, Problem> {
+        Ok(Inventory {
+            images: images(&self.software_read(call, IMAGES)?.stdout)?,
+            volumes: volumes(&self.software_read(call, VOLUMES)?.stdout)?,
+        })
+    }
+
+    pub(super) fn read_software_into(
+        &self,
+        call: &Call,
+        key: &ObjectRef,
+        batch: &mut Batch,
+    ) -> Result<(), Problem> {
+        if *key != model::key() {
+            return Err(incomplete("there is one software inventory key per device"));
+        }
+        let mut input = Input::new(key.kind.clone(), "/device");
+        input.words.insert(
+            model::STATE.into(),
+            serde_json::json!(self.software_inventory(call)?)
+                .to_string()
+                .into(),
+        );
+        batch.inputs.push(Native {
+            input,
+            revision: None,
+        });
+        Ok(())
+    }
+
+    fn image_digest(&self, call: &Call, install: &Install) -> Result<(), Problem> {
+        let path = format!("/shared/images/{}", install.image());
+        let bad = || incomplete("the staged software image has no verified SHA-256 digest");
+        // Use the installer connection. Install::new restricts the name
+        // to a basename without shell metacharacters.
+        let reply = ViaTmsh(&self.driver)
+            .sh(
+                call,
+                &format!("sha256sum -- {path}"),
+                None,
+                crate::steps::TMSH_READ.class,
+            )
+            .map_err(|_| bad())?;
+        if reply.exit != Some(0) {
+            return Err(bad());
+        }
+        let text = std::str::from_utf8(&reply.stdout).map_err(|_| bad())?;
+        let digest = Digest::from_hex(text.split_whitespace().next().unwrap_or_default())
+            .map_err(|_| bad())?;
+        if digest.as_str() != install.sha256() {
+            return Err(Problem::new(
+                Class::Stale,
+                "bigip.file.digest",
+                "the staged ISO no longer matches the reviewed SHA-256 digest",
+            ));
+        }
+        Ok(())
+    }
+
+    fn check_install(&self, call: &Call, unit: &Unit) -> Result<(), Problem> {
+        let (install, after) = decode(unit)?;
+        self.require_software_connection()?;
+        self.image_digest(call, &install)?;
+        // Check the volume after hashing the ISO, which may take a while.
+        let current = crate::read_codec(
+            call,
+            "software-install",
+            self,
+            &Read::keys([unit.key.clone()]),
+        )?;
+        let observed = current
+            .observation(&unit.key)
+            .filter(|observed| baseline_digest(observed) == unit.baseline_digest)
+            .and_then(model::observed)
+            .ok_or_else(|| incomplete("the software inventory changed before submission"))?;
+        if After::from(install.review(&observed)?) != after {
+            return Err(incomplete(
+                "the software install readback changed before submission",
+            ));
+        }
+        Ok(())
+    }
+
+    pub(super) fn submit_software(
+        &self,
+        call: &Call,
+        unit: &Unit,
+        attempt: &str,
+        recorder: &dyn Recorder,
+    ) -> Outcome {
+        let not_sent = |cause| Outcome::NotCommitted {
+            proof: Proof::NotSent,
+            cause,
+        };
+        if let Some(refused) = crate::port::unguarded(unit) {
+            return refused;
+        }
+        if let Err(cause) = self.check_install(call, unit) {
+            return not_sent(cause);
+        }
+        let [Step::Tmsh { command }] = unit.steps.as_slice() else {
+            return not_sent(incomplete("the software unit has no install command"));
+        };
+        let receipt = Receipt::Single {
+            step: 1,
+            sent: true,
+        };
+        if let Err(cause) = call
+            .check()
+            .and_then(|()| recorder.receipt(attempt, &receipt))
+        {
+            return not_sent(cause);
+        }
+        let request = TmshRequest {
+            command: Some(command.clone()),
+            input: None,
+            secret: false,
+        };
+        match self
+            .driver
+            .run(call, &request, bigip_call::RetryClass::Once)
+        {
+            Err(cause) if cause.delivery == Delivery::NotSent => return not_sent(cause),
+            Err(cause) => return in_doubt(&receipt, cause),
+            Ok(reply) if reply.exit == Some(0) && reply.stdout.trim().is_empty() => {}
+            Ok(_) => {
+                return in_doubt(
+                    &receipt,
+                    pending("tmsh did not give the expected install acknowledgement"),
+                );
+            }
+        }
+        let acknowledged = Receipt::Single {
+            step: 2,
+            sent: true,
+        };
+        if let Err(cause) = recorder.receipt(attempt, &acknowledged) {
+            return in_doubt(&receipt, cause);
+        }
+        self.resolve_software(call, unit, attempt, Some(&acknowledged))
+    }
+
+    pub(super) fn resolve_software(
+        &self,
+        call: &Call,
+        unit: &Unit,
+        attempt: &str,
+        receipt: Option<&Receipt>,
+    ) -> Outcome {
+        let Some(receipt) = receipt.filter(|receipt| receipt.sent()) else {
+            return Outcome::NotCommitted {
+                proof: Proof::NotSent,
+                cause: Problem::new(
+                    Class::Unavailable,
+                    "bigip.attempt.not-sent",
+                    "the install command was not sent",
+                ),
+            };
+        };
+        if !matches!(receipt, Receipt::Single { step: 2, .. }) {
+            return in_doubt(
+                receipt,
+                pending("the software installation has no attributable acknowledgement"),
+            );
+        }
+        match self.software_result(call, unit, attempt) {
+            Ok(readback) => Outcome::Committed {
+                attempt: attempt.into(),
+                readback,
+            },
+            Err(cause) => in_doubt(receipt, cause),
+        }
+    }
+
+    fn software_result(
+        &self,
+        call: &Call,
+        unit: &Unit,
+        attempt: &str,
+    ) -> Result<Evidence, Problem> {
+        self.require_software_connection()?;
+        let (install, after) = decode(unit)?;
+        let current = volumes(&self.software_read(call, VOLUMES)?.stdout)?;
+        let mut running = current.iter().filter(|volume| volume.active == Some(true));
+        if running.next() != Some(&after.running) || running.next().is_some() {
+            return Err(pending(
+                "the running boot volume changed after the install command",
+            ));
+        }
+        let mut target = current
+            .iter()
+            .filter(|volume| volume.name == install.volume());
+        if target.next().is_none_or(|volume| {
+            volume.active != Some(false)
+                || volume.status.as_deref() != Some("complete")
+                || volume.release.as_ref() != Some(&after.release)
+        }) || target.next().is_some()
+        {
+            return Err(pending(
+                "the inactive target has not reported completion of the reviewed release",
+            ));
+        }
+        let release = serde_json::json!(after.release).to_string();
+        Ok(Evidence {
+            revision: None,
+            digest: None,
+            drift: vec![],
+            clear: vec![],
+            audit: Some(Audit {
+                key: unit.key.clone(),
+                attempt: attempt.into(),
+                verdict: Verdict::Incomplete,
+                source: "tmsh-software-status".into(),
+                revision: None,
+                fence_generation: None,
+                fields: vec![FieldAudit {
+                    path: install.volume().into(),
+                    baseline: serde_json::json!(after.previous.release).to_string(),
+                    after: release.clone(),
+                    current: release,
+                    standing: Standing::After,
+                }],
+            }),
+        })
+    }
+
+    fn require_software_connection(&self) -> Result<(), Problem> {
+        if self.driver.carrier().protects_replies() {
+            return Ok(());
+        }
+        Err(Problem::new(
+            Class::Unsupported,
+            "bigip.connection.carrier",
+            "software installation and recovery need a protected management connection",
+        ))
+    }
+}

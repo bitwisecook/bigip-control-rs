@@ -163,7 +163,7 @@ JNIEXPORT jobjectArray NATIVE(deviceLoad)(JNIEnv *env, jclass type, jlong device
         throw_error(env, error);
     } else if (context_init(env, &c)) {
         tree = view_tree(&c, view);
-        /* The view of Java owns the native view, for an adoption that compares with it. */
+        /* The Java view owns the native view for later operations against it. */
         if (tree != NULL) put(&c, tree, 3, box(&c, (int64_t)(intptr_t)view));
         if (failed(&c)) tree = NULL;
     }
@@ -172,6 +172,25 @@ done:
     for (jsize i = 0; keys != NULL && i < key_count; ++i) bigip_key_free(keys[i]);
     arena_free(&a);
     return tree;
+}
+
+JNIEXPORT jbyteArray NATIVE(deviceStatistics)(JNIEnv *env, jclass type, jlong device, jlong view,
+                                              jbyteArray kind, jlong call) {
+    (void)type;
+    char *kind_text = jni_copy_text(env, kind);
+    if (kind_text == NULL) return NULL;
+    char *json = NULL;
+    bigip_error *error = NULL;
+    const bigip_result result = bigip_device_statistics(POINTER(const bigip_device, device),
+        POINTER(const bigip_view, view), kind_text, CALL(call), &json, &error);
+    free(kind_text);
+    if (result != BIGIP_SUCCEEDED) {
+        throw_error(env, error);
+        return NULL;
+    }
+    jbyteArray bytes = jni_text(env, json);
+    bigip_text_free(json);
+    return bytes;
 }
 
 JNIEXPORT jlong NATIVE(deviceTransaction)(JNIEnv *env, jclass type, jlong device, jbyteArray request_id) {
@@ -185,6 +204,25 @@ JNIEXPORT jlong NATIVE(deviceTransaction)(JNIEnv *env, jclass type, jlong device
         tx = NULL;
     }
     free(id);
+    return HANDLE(tx);
+}
+
+JNIEXPORT jlong NATIVE(deviceDeclaredWorkload)(JNIEnv *env, jclass type, jlong device,
+    jbyteArray document, jbyteArray owner, jbyteArray request_id
+) {
+    (void)type;
+    char *text = jni_copy_text(env, document);
+    char *name = text == NULL ? NULL : jni_copy_text(env, owner);
+    char *id = name == NULL || request_id == NULL ? NULL : jni_copy_text(env, request_id);
+    bigip_transaction *tx = NULL;
+    bigip_error *error = NULL;
+    if (name != NULL && (request_id == NULL || id != NULL) &&
+        bigip_device_declared_workload(POINTER(bigip_device, device), text, name, id, &tx, &error) != BIGIP_SUCCEEDED) {
+        throw_error(env, error);
+    }
+    free(id);
+    free(name);
+    free(text);
     return HANDLE(tx);
 }
 

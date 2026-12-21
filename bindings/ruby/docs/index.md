@@ -190,9 +190,8 @@ Install the gem and put the bridge on PATH. Set `BIGIP_HOST`, `BIGIP_USERNAME` a
 `BIGIP_PASSWORD`. Then run `ruby declared.rb /Common/shop`.
 
 `Client#plan_declared` opens no connection. For the plan that goes back, exchange
-the two declarations. A write is possible only on BIG-IP 21.1.0.4, build 0.0.3. On each
-other build, `--apply` raises a
-`BindingError` with the code `deployment_blocked` and sends nothing.
+the two declarations. Draft changes with `device.declared_workload(document, owner: owner)`.
+Use a durable journal, load the baseline and review the preview before committing.
 
 `Client#compare_declared` compares a declaration with a saved response.
 `Client#rehearse_declared` runs a plan on a device in memory. A `DeclarationError` has
@@ -204,12 +203,12 @@ the `reason`, and a `DeclaredApplyError` has the `outcome`.
 
 ## Use secrets
 
-Give the driver a resolver. The adaptor and everything above it have only a
-`SecretToken`, and the driver gets the value immediately before it sends the change.
-The example writes a password to a monitor, and makes sure that the device encrypted it.
+Give the durable journal a resolver with `Providers.journal`. Stage a
+`SecretToken` with `Transaction#secret` and explicitly accept the irreversible
+step before committing.
 
-Install the gem and put the bridge on PATH. Set `BIGIP_HOST`, `BIGIP_USERNAME`,
-`BIGIP_PASSWORD` and `SECRETS_DIRECTORY`. Then run
+Set `BIGIP_HOST`, `BIGIP_USERNAME`, `BIGIP_PASSWORD`, `BIGIP_JOURNAL` and
+`SECRETS_DIRECTORY`. Then run
 `ruby write_secret.rb "ltm monitor http" /Common/probe password checkout-probe`.
 
 <!-- example: source bindings/ruby/examples/secret/write_secret.rb -->
@@ -231,8 +230,7 @@ class VaultSecretResolver
   end
 end
 
-driver = BigIP::RestDriver.new(host: host, username: user, password: password,
-                               secrets: VaultSecretResolver.new(Vault::Client.new))
+providers = BigIP::Providers.journal(journal, secrets: VaultSecretResolver.new(Vault::Client.new))
 ```
 
 An agent that serves more than one application also has a map of names and
@@ -246,10 +244,10 @@ Run `ruby secrets.rb agent.toml manifest.json`.
 <!-- example: source bindings/ruby/examples/secret/secrets.rb -->
 
 With a block, `get` clears the `SecretValue` at the end of the block. `reveal` returns a
-copy, which stays in memory until Ruby uses that memory again. The driver gives the value
-to the bridge on its standard input.
+copy, which stays in memory until Ruby uses that memory again. The checked
+transaction resolves its token immediately before submitting the change.
 
-Ruby API reference: [write_secret](../../../ruby-api/BigIP/ReadAdaptor.html#method-i-write_secret),
+Ruby API reference: [Transaction#secret](../../../ruby-api/BigIP/Transaction.html#method-i-secret),
 [resolvers](../../../ruby-api/BigIP/RestDriver.html),
 [SecretAgent](../../../ruby-api/BigIP/SecretAgent.html) and
 [SecretError](../../../ruby-api/BigIP/SecretError.html) · [Rules and limits](../../protocol/docs/secrets.md)
@@ -299,7 +297,7 @@ The example uses `Net::HTTP`. It reads a pool and writes a password to a monitor
   ones.
 - The library calls the exchange in the Ruby thread `bigip-callbacks`. Operations that do
   not use a device continue to use the bridge.
-- `apply_declared` and an estate need a driver of the library.
+- The legacy estate needs a driver of the library.
 
 [Ruby API reference](../../../ruby-api/BigIP/Exchange.html)
 

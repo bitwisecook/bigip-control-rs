@@ -20,12 +20,14 @@ import io.github.bitwisecook.bigip.kotlin.adaptor.Transaction
 import io.github.bitwisecook.bigip.kotlin.driver.ArchiveDriver
 import io.github.bitwisecook.bigip.kotlin.driver.Driver
 import io.github.bitwisecook.bigip.kotlin.driver.RestDriver
+import io.github.bitwisecook.bigip.kotlin.driver.TmctlDriver
 import io.github.bitwisecook.bigip.kotlin.driver.TmshDriver
 import io.github.bitwisecook.bigip.kotlin.transport.Connection
 import io.github.bitwisecook.bigip.kotlin.transport.Exchange
 import io.github.bitwisecook.bigip.secret.SecretToken
 import io.github.bitwisecook.bigip.secret.SecretValue
 import io.github.bitwisecook.bigip.transport.FixtureDevice
+import io.github.bitwisecook.bigip.transport.RestResponse
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.CompletableDeferred
@@ -116,6 +118,16 @@ suspend fun aLoadAndATransactionBlock() {
             val observed = view.get(pool).orElseThrow()
             check(observed.presence() == Presence.PRESENT)
             check(observed.parts().values.first().value("ratio").orElseThrow() == Value.Number(2))
+
+            device.declaredWorkload(
+                """
+                {"partition":"P","name":"shop","resources":[
+                  {"kind":"tm:ltm:pool","properties":{"name":"web"}}
+                ]}
+                """,
+                owner = "payments",
+                requestId = "shop",
+            ).use { draft -> check(draft.requestId == "shop") }
 
             val outcome = device.transaction("kotlin-1") {
                 set(pool, ratioPath(WEB1), 5L)
@@ -385,10 +397,41 @@ suspend fun anAdoptionClaimsAndBlocksAnotherOwner() {
     }
 }
 
+suspend fun statisticsUseTheViewAndTheConfiguredTmctlDriver() {
+    val shellCalls = AtomicInteger()
+    val connection = Connection.exchange(Exchange { request ->
+        val body = when (request.target()) {
+            "/mgmt/tm/ltm/virtual/~P~service?expandSubcollections=true" ->
+                """{"fullPath":"/P/service","generation":9}"""
+            "/mgmt/tm/auth/user/stat-reader" ->
+                """{"partitionAccess":[{"name":"all-partitions","role":"admin"}]}"""
+            "/mgmt/tm/util/bash" -> {
+                check(request.method() == "POST")
+                shellCalls.incrementAndGet()
+                """{"kind":"tm:util:bash:runstate","commandResult":"name,clientside.pkts_in\n/P/service,9007199254740993\n__bigip_shell_status=0\n"}"""
+            }
+            else -> error("Unexpected route ${request.target()}")
+        }
+        RestResponse.of(200, mapOf("Content-Type" to listOf("application/json")), body.toByteArray())
+    }).withAccount("stat-reader")
+    val rest = RestDriver(connection)
+    val tmctl = TmctlDriver(Connection.shellOverRest(connection))
+    Adaptor.open(mapOf("east-a" to listOf(tmctl, rest))).use { adaptor ->
+        val device = adaptor.device("east-a")
+        val view = device.load(device.key("ltm/virtual", "/P/service"))
+        check(shellCalls.get() == 0)
+        val facet = device.statistics(view, "ltm/virtual")
+        check(facet.contains("\"source\":\"tmctl\""))
+        check(facet.contains("\"ltm/virtual#clientside.pkts-in\":9007199254740993"))
+        check(shellCalls.get() == 1)
+    }
+}
+
 fun main() = runBlocking {
     aLoadAndATransactionBlock()
     anAdoptionClaimsAndBlocksAnotherOwner()
     aListOfDriversReadsAndWritesThroughItsFirstDriver()
+    statisticsUseTheViewAndTheConfiguredTmctlDriver()
     aPreparedTransactionSwitchesOnCommitOrStops()
     anOwnerThatTrafficUsesChangesByCopyOrInPlace()
     aSuspendDriverCarriesASecret()

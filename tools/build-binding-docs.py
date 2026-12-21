@@ -350,13 +350,15 @@ def convert(path, destination, resources, ref, out):
 
 def check_coverage():
     exports = (ROOT / "crates/control/src/lib.rs").read_text()
-    modules = set(re.findall(r"^pub use \w+ as (\w+);", exports, re.M))
+    modules = set(re.findall(r"^pub mod (\w+)[ ;{]", exports, re.M))
+    modules.update(re.findall(r"^pub use \w+ as (\w+);", exports, re.M))
+    # The table covers top-level modules. Type re-exports have Rustdoc entries.
     for names in re.findall(r"^pub use \w+::\{?([\w, \n]+)\}?;", exports, re.M):
-        modules.update(re.findall(r"\w+", names))
-    modules.update(re.findall(r"^pub mod (\w+) \{", exports, re.M))
-    modules.remove("http")  # A crate of another project has no row in the table.
+        modules.update(re.findall(r"\b[a-z]\w*\b", names))
+    modules.update(re.findall(r"^pub use \w+::(\w+)::\{self,", exports, re.M))
+    modules.discard("http")  # The facade also re-exports the external HTTP crate.
     coverage = (ROOT / "bindings/coverage.md").read_text()
-    documented = set(re.findall(r"^\| \[(\w+)\]\(", coverage, re.M))
+    documented = set(re.findall(r"^\| \[([a-z]\w*)\]\(", coverage, re.M))
     if modules != documented:
         raise SystemExit(f"Update the API coverage table for: {', '.join(sorted(modules ^ documented))}")
 

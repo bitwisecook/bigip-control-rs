@@ -14,8 +14,8 @@ module BigIP
     # ["Answered"] The device refused it.
     attr_reader :delivery
 
-    def initialize(code, message, delivery)
-      super(code, message)
+    def initialize(code, message, delivery, record = nil)
+      super(code, message, record)
       @delivery = delivery
     end
   end

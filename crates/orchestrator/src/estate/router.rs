@@ -6,10 +6,9 @@ use std::{
     fmt,
 };
 
-use bigip_model::{
-    lifecycle::{CheckedChange, ObjectId, Observation, WriteResult},
-    secret::SecretToken,
-};
+use bigip_call::secret::SecretToken;
+use bigip_object::ObjectId;
+use bigip_planner::lifecycle::{CheckedChange, Observation, WriteResult};
 
 use super::{Authority, Backend, BackendError, PlanStep};
 

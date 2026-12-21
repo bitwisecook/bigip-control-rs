@@ -6,23 +6,26 @@
 import argparse
 from os import environ
 
+from bigip_control import Adaptor, ArchiveDriver, Connection, Providers, RestDriver
 from bigip_control.model import ltm
 from bigip_control.model import objects
-from bigip_control.adaptor import Adaptor
-from bigip_control.transport import SCF, IControlRest
 
-FOLLOW = ("default_pool.members.node", "default_pool.monitor", "rules")
+FOLLOW = ("default-pool.members.node", "default-pool.monitor", "rules")
 
 
-def driver(path):
+def open_device(path):
     if path:
-        return SCF(path)
+        driver = ArchiveDriver(Connection.file(path))
+        return Adaptor.open({"site": driver}).device("site")
     host = environ["BIGIP_HOST"]
-    return IControlRest(
-        host, environ["BIGIP_USERNAME"], environ["BIGIP_PASSWORD"],
-        port=int(environ.get("BIGIP_REST_PORT", "443")),
+    port = int(environ.get("BIGIP_REST_PORT", "443"))
+    authority = f"[{host}]:{port}" if ":" in host and not host.startswith("[") else f"{host}:{port}"
+    connection = Connection.https(
+        authority, environ["BIGIP_USERNAME"],
         verify_tls=not (host == "127.0.0.1" and environ.get("BIGIP_REST_TEST_INSECURE") == "1"),
     )
+    providers = Providers(credentials=lambda authority, account: environ["BIGIP_PASSWORD"])
+    return Adaptor.open({"site": RestDriver(connection)}, providers).device("site")
 
 
 def named(link):
@@ -81,7 +84,7 @@ def change(view, remove):
     # A copy ends with a deletion of the original. That is not safe on a device, thus BIG-IP must move the pools.
     move = ["ltm node"] if remove else ["ltm node", "ltm pool"]
     try:
-        draft.plan(move=move)
+        draft.preview(move=move)
     except objects.PlanBlockedError as error:
         print("blocked", error.reason, *error.objects)
     # A person changed the iRule. Its code does not contain the old name of the pool.
@@ -90,7 +93,7 @@ def change(view, remove):
         draft.delete(view.ltm.pools["/Shop/images"])
         # A person examined the policy. It does not use this pool.
         draft.reviewed(view[objects.ObjectRef("ltm policy", "/Shop/paths")])
-    return draft.plan(move=move)
+    return draft.preview(move=move)
 
 
 def settings(fields):
@@ -123,13 +126,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("path", nargs="?", help="a whole configuration as text; otherwise read BIGIP_HOST")
     path = parser.parse_args().path
-    device = Adaptor(driver=driver(path), authority="site")
-    view = device.load("ltm/virtual", follow=FOLLOW, whole=True)
+    device = open_device(path)
+    view = objects.View.from_observations(device.load("ltm/virtual", follow=FOLLOW, whole=True))
     show(view)
     refusals(view, view.ltm.pools["/Shop/blue"])
     refusals(view, view.ltm.pools["/Shop/images"])
     try:
-        view.draft().delete(device.load("ltm/virtual", follow=FOLLOW, whole=True).ltm.pools["/Shop/blue"])
+        other = objects.View.from_observations(device.load("ltm/virtual", follow=FOLLOW, whole=True))
+        view.draft().delete(other.ltm.pools["/Shop/blue"])
     except objects.EditError:
         print("refused an object from another view")
     # A read from a device cannot prove that a pool is unused. Thus delete only if the source is text.

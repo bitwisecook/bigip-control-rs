@@ -45,15 +45,6 @@ proc ::bigip::_invalid {message {code bigip.tcl.argument}} {
         kind error code $code retry never delivery not-sent retryable 0]] $message
 }
 
-# Writes one warning for each deprecated name.
-proc ::bigip::_deprecated {name replacement} {
-    variable deprecated
-    if {![info exists deprecated($name)]} {
-        set deprecated($name) 1
-        puts stderr "bigip: $name is deprecated: use $replacement"
-    }
-}
-
 # Reads the options of a method. `allowed` is a dictionary from each option to its default.
 proc ::bigip::_options {arguments allowed} {
     if {[llength $arguments] % 2} {

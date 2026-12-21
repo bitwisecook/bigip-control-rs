@@ -2,43 +2,55 @@
 
 // Reads a pool and writes a secret through a driver that uses `fetch`.
 
-import { BindingError, EnvSecretResolver, Exchange, SecretError, SecretToken, createClient } from "../../index.mjs";
+import { Adaptor, BigipError, Connection, EnvSecretResolver, Exchange, Providers, RestDriver, SecretToken } from "../../index.mjs";
 
 // A driver for one device. The client does not follow a redirect.
-function fetchDriver({ origin, username, password, secrets }) {
+function fetchDriver({ origin, username, password }) {
   const authorization = `Basic ${Buffer.from(`${username}:${password}`).toString("base64")}`;
-  return new Exchange(({ method, target, headers, body }) => fetch(new URL(target, origin), {
-    method,
-    body,
-    headers: { ...headers, authorization, "user-agent": "shop-release/1" },
-    redirect: "manual",
-    signal: AbortSignal.timeout(30_000),
-  }), { secrets, verifiesTls: true }); // fetch verifies the certificate, except for a test on this computer
+  const management = new URL(origin);
+  return new Exchange(({ method, target, headers, body }) => {
+    const url = new URL(target, management);
+    if (url.origin !== management.origin) throw new Error("request is outside the management origin");
+    return fetch(url, {
+      method, body, headers: { ...headers, authorization, "user-agent": "shop-release/1" },
+      redirect: "manual", signal: AbortSignal.timeout(30_000),
+    });
+  }, { verifiesTls: true });
+}
+
+if (process.env.NODE_TLS_REJECT_UNAUTHORIZED === "0") {
+  throw new Error("TLS verification is required");
 }
 
 const [pool, monitor, secret] = process.argv.slice(2);
 const { BIGIP_HOST: host, BIGIP_USERNAME: username, BIGIP_PASSWORD: password, BIGIP_REST_PORT: port = "443",
-  BIGIP_REST_TEST_INSECURE: insecure } = process.env;
-if (secret === undefined || !host || !username || password === undefined) {
-  throw new Error("supply BIGIP_HOST, BIGIP_USERNAME, BIGIP_PASSWORD, and the pool, HTTP monitor and secret");
+  BIGIP_JOURNAL: journal } = process.env;
+if (secret === undefined || !host || !username || password === undefined || !journal) {
+  throw new Error("supply BIGIP_HOST, BIGIP_USERNAME, BIGIP_PASSWORD, BIGIP_JOURNAL, and the pool, HTTP monitor and secret");
 }
-// Accepts each certificate. Use this only for a test on this computer.
-if (host === "127.0.0.1" && insecure === "1") process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
-
-const driver = fetchDriver({
-  origin: `https://${host}:${port}`, username, password,
-  // The secret checkout-probe is in SHOP_CHECKOUT_PROBE.
-  secrets: new EnvSecretResolver("SHOP_"),
+const endpoint = host.includes(":") && !host.startsWith("[") ? `[${host}]` : host;
+const exchange = fetchDriver({ origin: `https://${endpoint}:${port}`, username, password });
+const driver = new RestDriver(Connection.exchange(exchange).withAccount(username));
+const appliance = await Adaptor.open({ site: driver }, {
+  providers: Providers.journal(journal).secrets(new EnvSecretResolver("SHOP_")),
 });
-const appliance = createClient().adaptor({ authority: "site", driver });
 try {
-  const members = await appliance.pool(pool).members;
-  console.log(`${pool} has ${members.length} members`);
-  const state = await appliance.writeSecret("ltm monitor http", monitor, "password", new SecretToken(secret));
-  console.log(`password of ltm monitor http ${monitor}: ${state}`);
+  const device = appliance.device("site");
+  const poolKey = device.key("ltm/pool", pool);
+  const view = await device.load({ keys: [poolKey] });
+  const backend = view.get(poolKey);
+  if (!backend || backend.presence !== "present") throw new Error(`pool ${pool} is unavailable`);
+  console.log(`${pool} has ${backend.parts.size} members`);
+  const transaction = device.transaction();
+  transaction.secret(device.key("ltm/monitor/http", monitor), ["password"], new SecretToken(secret));
+  transaction.acceptIrreversible();
+  const outcome = await transaction.commit();
+  console.log(`password of ltm monitor http ${monitor}: ${outcome.committed ? "committed" : "unchanged"}`);
 } catch (error) {
-  // `cause` has the error of the driver, and its text can have a secret. Thus this does not show it.
-  if (!(error instanceof SecretError || error instanceof BindingError)) throw error;
-  console.error(`${error instanceof SecretError ? error.reason : error.code}: ${error.message}`);
+  // A callback cause may repeat protected input, so it stays out of the report.
+  if (!(error instanceof BigipError)) throw error;
+  console.error(`${error.code}: the checked operation failed`);
   process.exitCode = 1;
+} finally {
+  await appliance.close();
 }

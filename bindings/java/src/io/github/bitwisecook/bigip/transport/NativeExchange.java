@@ -7,32 +7,13 @@ import java.io.IOException;
 import java.util.Arrays;
 import java.util.Objects;
 import io.github.bitwisecook.bigip.NativeText;
-import io.github.bitwisecook.bigip.secret.SecretAgent;
-import io.github.bitwisecook.bigip.secret.SecretException.Reason;
-import io.github.bitwisecook.bigip.secret.SecretException;
-import io.github.bitwisecook.bigip.secret.SecretLookup;
-import io.github.bitwisecook.bigip.secret.SecretResolver;
-import io.github.bitwisecook.bigip.secret.SecretState;
-import io.github.bitwisecook.bigip.secret.SecretToken;
 
-/** Connects an {@link Exchange} to the native library, and writes secrets through it. */
-public final class NativeExchange implements SessionWriter {
+/** Connects an {@link Exchange} to the native library. */
+public final class NativeExchange {
     /** What the exchange threw in the native call of this thread. */
     private static final ThreadLocal<Throwable> THROWN = new ThreadLocal<>();
 
-    private final Exchange exchange;
-    private final SecretResolver secrets;
-
-    /**
-     * Writes secrets through the exchange, with the values of the resolver. Only the packages of this binding use it.
-     *
-     * @param exchange exchange that sends the requests
-     * @param secrets resolver that has the values
-     */
-    public NativeExchange(Exchange exchange, SecretResolver secrets) {
-        this.exchange = exchange;
-        this.secrets = secrets;
-    }
+    private NativeExchange() {}
 
     /**
      * Returns a native session that reads through the exchange. Only the packages of this binding use it.
@@ -83,32 +64,11 @@ public final class NativeExchange implements SessionWriter {
         return cause;
     }
 
-    @Override
-    public SecretState write(String component, String object, String field, SecretToken token) throws IOException {
-        byte[][] request = {
-            NativeText.encode(component, "component"), NativeText.encode(object, "object path"),
-            NativeText.encode(field, "field"), NativeText.encode(token.secret(), "secret"),
-            token.source().map(source -> NativeText.encode(source, "source")).orElse(null),
-            token.version().map(version -> NativeText.encode(version, "version")).orElse(null),
-        };
-        try (var value = SecretAgent.ask(secrets, SecretLookup.of(token), token)) {
-            forget();
-            return Native.writeSecret(exchange, request, value.reveal()) ? SecretState.ENCRYPTED : SecretState.NOT_SHOWN;
-        }
-    }
-
-    /** Does nothing. The caller owns the exchange. */
-    @Override
-    public void close() {}
-
     private static final class Native {
         static { System.loadLibrary("bigip_control_jni"); }
 
         private static native long open(Exchange exchange) throws IOException;
         private static native long share(Exchange exchange) throws IOException;
-
-        /** Returns true if the device shows encrypted text. */
-        private static native boolean writeSecret(Exchange exchange, byte[][] request, byte[] value) throws IOException;
 
         /** Gives a response to the native library. Returns false if the status or a header is not valid. */
         private static native boolean answer(long answer, int status, byte[][] headers, byte[] body);
@@ -133,11 +93,6 @@ public final class NativeExchange implements SessionWriter {
 
         private static void fail(byte[] message) throws IOException {
             throw explain(new IOException(message == null ? "BIG-IP exchange operation failed" : NativeText.decode(message)));
-        }
-
-        private static void refuse(byte[] reason, byte[] message) {
-            throw new SecretException(Reason.named(NativeText.decode(reason)),
-                message == null ? "Cannot write the secret" : NativeText.decode(message), cause());
         }
     }
 }

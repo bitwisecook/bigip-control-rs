@@ -12,12 +12,12 @@ import (
 
 func ExampleAPIError() {
 	var err error = &bigip.APIError{
-		Code:    "invalid_request",
+		Code:    "bigip.protocol.invalid-request",
 		Message: "expected a monitor expression",
 	}
 	var rejection *bigip.APIError
 	if errors.As(err, &rejection) {
 		fmt.Println(rejection.Code)
 	}
-	// Output: invalid_request
+	// Output: bigip.protocol.invalid-request
 }

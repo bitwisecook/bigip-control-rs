@@ -145,7 +145,7 @@ The interface of each transport is in `bigip-transport`, which holds interfaces,
 | Repository | Package | Owns |
 |---|---|---|
 | bigip-archive-rs | `bigip-archive` | Containers and formats: UCS, QKView, SCF and encrypted UCS. Limits on input and expanded size. The scope of each file: base, user, partition or scripts. The digest of the source. One function opens any format and gives a `ConfigSet`. |
-| bigip-conf-tree-rs | `bigip-object` | The model: `Kind`, `ObjectRef`, values, links, views, drafts, indexes and queries. It loads the compiled catalogue. |
+| bigip-conf-tree-rs | `bigip-object` | The model: `Kind`, `ObjectRef`, `ObjectId`, values, links, views, drafts, indexes and queries. It loads the compiled catalogue. |
 | | `bigip-catalogue` (new) | The catalogue format and compiler, and the model and tmsh parts. See [the catalogue](#where-the-parts-live). |
 | | `bigip-conf-tree` | Configuration text to model input, with positions. Links in iRules through the iRules analyser. The older graph and typed records go away when nothing uses them. |
 | bigip-conf-rs | `bigip-conf` | tmsh text from objects, drafts and steps. Validation, redaction and transformation. |
@@ -176,7 +176,6 @@ crates/
     tmui/        bigip-driver-tmui   the forms of the Configuration utility
     archive/     bigip-driver-archive    a thin package over bigip-archive, and the fields
                                          that only the files of an archive hold
-  model/         bigip-model         the kinds, generated from the catalogue
   adaptor/       bigip-adaptor       Appliance, sources, load, views, facets, describe,
                                      compare, preview, units, the transactions of a device,
                                      backup, TLS findings
@@ -251,7 +250,8 @@ The async Rust facade has the form of tokio: `bigip_control::Adaptor` is async, 
 | `managed/tmsh/rest.rs` | `transports/shell-over-rest` |
 | The `TmshTransport` and `ChangeTransport` interfaces | `transports/core`, as `TmshCarrier` and `ShellCarrier` |
 | `api.rs` `rule_timing`, `connections` and the statistics shape in `managed/rest.rs` | `drivers/rest` for the requests. The adaptor reads them as [statistics](#statistics). |
-| `api.rs`, `api/*`, `routes*`, `response.rs`, `managed/native.rs`, the REST parts of `appliance.rs`, `appliance/artefacts.rs` and `secrets.rs` | `drivers/rest` |
+| `routes*` | The v21 catalogue, endpoint binding and raw inspection live in `drivers/rest`. The browser uses the compact path index. |
+| `api.rs`, `api/*`, `response.rs`, `managed/native.rs`, the REST parts of `appliance.rs`, `appliance/artefacts.rs` and `secrets.rs` | `drivers/rest` |
 | The rest of `managed/tmsh*`, the tmsh parts of `secrets.rs` | `drivers/tmsh` |
 | `declared.rs`, `declared/session.rs` | `adaptor/src/codec/declarative`, over the iControl REST driver |
 | `declared/plan.rs`, `declared/compare.rs` | `adaptor`, as the codec of the Declarative API. The planner gives only semantic operations. |
@@ -269,14 +269,14 @@ The async Rust facade has the form of tokio: `bigip_control::Adaptor` is async, 
 | `bigip-model/ltm.rs` | The LTM pack in the catalogue |
 | `bigip-model/rest.rs` | `adaptor`, as the REST source |
 | `bigip-model/order.rs` | The order from links goes to `bigip-object`. The device rules go to `planner`. |
-| `bigip-model/lifecycle*` | `planner`. The kind list in it is generated from the catalogue. |
+| `bigip-model/lifecycle*` | `planner` for lifecycle records, `bigip-object` for catalogue kinds. |
 | `bigip-model/observe.rs` | `adaptor` |
 | `bigip-model/secret*` | `SecretToken`, `SecretMap` and `SecretLookup` hold no value, so they go to `bigip-call`, where the planner, a rehearsal and the browser can use them. Which fields are secret, and their names, go to the catalogue. `SecretValue` and the resolvers go to `secrets`. |
 | `bigip-estate/address.rs` | Removed. The estate uses the address and endpoint values of `bigip-object`. |
 | `bigip-orchestrator/application*` | `application` for the document, `orchestrator` for the rollout |
 | The journal interface, transaction and fixture backend in `bigip-orchestrator` | `execution` |
 
-`bigip-model` and `bigip-device` then have no contents and go away.
+The lifecycle records live in `bigip-planner`. The workspace has retired `bigip-device`. The drivers own native operations, the adaptor owns the codecs, and the binding protocol uses those layers for its operations.
 
 ### Certificates and keys
 
@@ -1266,18 +1266,23 @@ One rule for every language: the deadlines of a run are set only on `device.tran
 
 ### Estate transactions
 
-The estate shows one transaction across many devices, with the same interface as a virtual transaction. `estate.transaction(release)` is the one program surface for more than one device. The plans, the orchestrator and the ports of [reconciliation](reconciliation.md) are for hosts. Each device is a participant with one virtual transaction. No device can commit together with another, so the estate gives a defined outcome, not one instant.
+The estate shows one transaction across many devices, with the same interface as a virtual transaction. `estate.transaction(release, stage)` is the program surface for a stage with more than one device. The plans, the orchestrator and the ports of [reconciliation](reconciliation.md) are for hosts. Each device is a participant with one virtual transaction. No device can commit together with another, so the estate gives a defined outcome, not one instant.
 
 ```rust
-let mut tx = estate.transaction(&release)?;
-tx.edit_each(&placement, |device, view| ...)?;
-let prepared = tx.prepare()?;        // every participant prepared and validated
-let outcome = prepared.commit()?;    // the decision, then every switch
+let mut tx = estate.transaction("release-42", &stage);
+tx.edit_each(|authority, draft| apply_edits(authority, draft))?;
+let prepared = tx.prepare(&call).await?;
+let id = prepared.id().to_owned();
+let outcomes = prepared.commit(&call).await?;
 ```
+
+Both Rust facades use the same coordinator. The async form runs blocking
+management I/O on the worker pool and keeps a stage with a caller-thread source
+on the caller. The draft closure runs synchronously.
 
 #### Two phases with a durable decision
 
-1. **Prepare.** Each participant prepares in parallel: stage, apply copies, lock, and validate its switch. The lease of each lock is longer than the expected commit.
+1. **Prepare.** Admission records each run ID in the estate journal before preparation sends a change. Participants stage, apply copies, lock and validate the switch in parallel when their sources permit worker threads. The lease of each lock is longer than the expected commit.
 2. **Decision.** When every participant is prepared, the execution journal records the decision `commit`. This record is the commit point of the estate. Before it, any failure aborts every participant, with no effect on traffic.
 3. **Switch.** After the decision, the coordinator switches each participant in the order of the release. Each switch has a fence, so the coordinator can try it again after `resolve`. A participant in doubt is resolved, never switched again without proof.
 4. **Finish.** Readback, then save and sync on each device, then the release of old copies after the window.
@@ -1308,11 +1313,22 @@ The estate definition knows the traffic paths. The planner uses a traffic commit
 - `tx.cohorts()` reads which cohort is live. The program changes the idle cohort. A change of a virtual server of the live cohort blocks the prepare, because it reaches traffic before the commit point.
 - The prepare adds one participant for each path: a transaction on the DNS device that enables the idle pool and disables the live pool. It is the last participant, so it switches after every device. Its name is `traffic:<path>`.
 - A refusal of a device after the decision stops before the traffic switch, so traffic stays on the live cohort for each policy. A revert of the traffic switch is the switch back.
-- `tx.guarantee()` is `atomic-for-traffic` with a serving path, and `mixed-versions` with the order of the stage without one.
+- `tx.guarantee()` is `atomic-for-traffic` for the serving-path switch of independently programmed devices. A stage with a sync-group participant reports `mixed-versions` while the group converges, including when a DNS switch follows it.
 
 #### Sync groups
 
 A device group with configuration sync is one participant. Its switch goes to one member, and the commit of the participant is the end of the sync: each member reports the new commit of the group. A failover before the end of the sync serves the old version. The preview shows this, and the release can hold traffic changes until the sync ends. For each sync domain, the run tracks the commit on the writer, the convergence of the peers, the epoch that serves, the readiness at run time, and the save. After a failover during a sync, the run reads which member serves and its revision before it continues.
+
+Attach the reviewed prior group revision with `tx.sync_group` and give the
+authority map for every peer. Only the writer has a device draft. Use a
+durable journal shared by those authorities and the hold policy. The stage
+reserves the group before running the writer's prepare. The ConfigSync
+request uses the writer revision captured under that reservation. The
+journal holds the next switch until every peer independently reports that
+revision. For a sync-failover group, supply the floating traffic group.
+Every endpoint must report the same serving member and that member must
+pass the configuration readiness gate. Take this evidence again before
+the DNS switch. [F5 traffic group readback](https://clouddocs.f5.com/cli/tmsh-reference/latest/modules/cm/cm_traffic-group.html)
 
 **DNS.** A change of a wide IP changes the answer of the writer. Recursive caches, connections that exist, other answerers and BGP convergence decide who sees the change, and when. A gate of the release qualifies that population, not only the commit.
 
@@ -1382,6 +1398,8 @@ A text field can have line breaks. The way to send it depends on the driver, and
 
 Each driver gives its own native file calls: REST uploads and downloads, SFTP, and base64 over a shell. `FileTransfer` is an interface of the adaptor over them. It selects one path for each operation from the capabilities of the session.
 
+In Rust, `Device::files` returns the transfer qualified for that device's authenticated connection. `Device::make_artefact` runs the typed utility and returns a reference with its size and digest. `Device::fetch_artefact` checks the digest against that reference within a caller-supplied limit. `Device::artefact_archive` gives the same verified bytes to a read-only archive source.
+
 ```rust
 pub trait FileTransfer {
     fn areas(&self) -> &[AreaCapability];      // the areas, and what this session can do in each
@@ -1446,19 +1464,22 @@ Some statistics are only in tmctl and tmstat. Some are in all four. The units ca
 
 ```rust
 pub struct Sample {
+    pub authority: Box<str>,
     pub object: ObjectRef,
-    pub time: SystemTime,            // the time that the device gave, not the time of the read
-    pub epoch: Epoch,                // changes when the counters restart, such as a TMM restart
+    pub time: Option<SystemTime>,    // the time the device reported, when available
+    pub epoch: Option<Epoch>,        // changes when the counters restart, such as a TMM restart
     pub source: SourceId,
     pub values: BTreeMap<StatId, Value>,
 }
 ```
 
-- A rate needs two samples of a counter with the same epoch. A lower value or a new epoch is a reset, and gives no rate.
+- A counter delta needs two samples of the same object and authority with a known, shared epoch. A lower value or a new epoch is a reset. A missing epoch leaves the delta unknown.
 - The tmstat driver merges the segments of all TMMs with the merge rule of each column, as tmctl does. Each column has one rule: key, intermediate key, sum, minimum, maximum, bitwise or, first value, or newest value. Rows with the same key bytes merge into the first row in the order of the segments. The equivalence cases prove that tmctl and tmstat give the same sample. A private reader that follows these rules gave the same CSV as tmctl for each table of the lab segments.
 - Some columns have a type of counter or gauge in the segment. The catalogue uses that type as evidence for the sort of the statistic.
 - A live segment changes while the driver reads it. A change of structure raises a generation number, with a flag set during the change. The driver reads the generation before and after, and reads again if it changed or the flag was set. Counters change in place, so each value is as new as the moment of the read. A saved cluster file or snapshot is complete, because the device writes it under another name and then renames it.
 - Each value keeps its source and its time, so a view can hold configuration from REST and statistics from tmctl together.
+
+In Rust, `Device::statistics` adds the samples of one kind to a facet of the supplied view. It tries configured REST, tmsh and tmctl drivers in order and retains rows whose identity or values could not be resolved. A `TmctlDriver<Connection>` entry supplies statistics only and needs a REST or tmsh configuration driver alongside it. The role of the shell login must allow device-wide statistics. If that role lacks the grant, the adaptor can try the next configured route without running a shell command. An answered statistics error stops the lookup. `Facet::from_tmctl` and `Facet::from_tmstat` join a supplied tmctl source or saved segments to the same view. Live samples leave time and epoch absent when those facts are unavailable.
 
 **IDs for each facet.** A statistic and a field of the running configuration with the same name have different IDs, one for each facet.
 
@@ -1525,7 +1546,7 @@ Three things open a device, one for each layer, with the same names in each bind
 
 ### What goes away
 
-`lifecycle::Kind`, `ObjectKind`, `LtmReader` and its readback types, the archive projections, `object_to_scf_stanza` and the Python `Graph` all go away. Typed classes for each kind are generated from the catalogue, in Rust and in each binding, as the [shared catalogue](shared-catalogue.md#what-is-generated) specifies. `ObjectId` holds an `ObjectRef` and an authority. It is the [native key](naming.md#identity) in Rust, and the public record [`Key`](api/README.md#common-records) on the wire.
+`lifecycle::Kind`, `ObjectKind`, `LtmReader` and its readback types, the archive projections, `object_to_scf_stanza` and the Python `Graph` all go away. Typed classes for each kind are generated from the catalogue, in Rust and in each binding, as the [shared catalogue](shared-catalogue.md#what-is-generated) specifies. `bigip_object::ObjectId` holds an `ObjectRef` and an authority. The control facade exports it as `bigip_control::ObjectId`. It is the [native key](naming.md#identity) in Rust, and the public record [`Key`](api/README.md#common-records) on the wire.
 
 **Public names that go away.** Each has the one replacement in the table, in every binding that has it. The old name is deleted in the change that gives the replacement, with no alias ([names](#names)).
 
@@ -1667,7 +1688,9 @@ The baseline is the second branch beside the workload branch. It makes a device 
 - **First contact is in the library.** The first password change (with SecretTokens), the licence (activation with a key, a dossier for a function of the user, or a licence text), and readiness. The management address of a new device comes from outside: the hypervisor, the cloud, DHCP or the console.
 - **Effects.** A device step can save the configuration, load the saved configuration again, restart services or need a reboot. A licence, a change of modules, trust and a received sync save on their own. The preview gives each effect, and a transaction accepts each one, as it accepts an irreversible step. The planner orders the steps of a device so that a save or a load loses no change.
 - **Readiness** is a set of checks: MCP running, `sys ready`, REST available, and the services that the next step needs. A login is not readiness.
-- **The audit of a device group** compares the commit IDs of its members, not the sync summary.
+- The running licence report supplies the covered version, platform, end date and service-check date. Read it through a protected carrier and expose only these fields. The local licence readiness flag reports whether the device can process licensing commands. Expiry and module eligibility require additional evidence.
+- The native DNS and NTP drafts change the running management singletons with device-wide exclusion. DNS lists and time sources keep their order and an omitted list remains unmanaged. Readback establishes the configured lists. Resolver reachability, time synchronization and persistence require separate evidence.
+- **The audit of a device group** reads the numeric commit ID, originator, device data ID and native timestamp from every expected member. Each protected management endpoint must identify itself as the reviewed peer and report the full expected membership. An audit reports convergence only when every member revision matches the expected commit at every endpoint. Identical duplicate rows are accepted. Conflicting, missing or uninitialised evidence cannot establish convergence. This observation is made at read time. Persistence, the serving revision and exclusion of other writers require their own checks.
 - **Destroy** relinquishes the device by default: the library releases its claims and stops management. It does not reset or delete the device.
 
 ### Decisions of the user

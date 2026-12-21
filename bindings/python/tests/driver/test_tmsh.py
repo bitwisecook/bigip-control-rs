@@ -4,8 +4,9 @@ import ipaddress
 import os
 import unittest
 
+from bigip_control import Connection, Providers, TmshDriver
 from bigip_control.adaptor import Adaptor
-from bigip_control.transport import IControlRest, SSH, TMSH
+from bigip_control.driver.tmsh import Command, Verb, Writer
 
 
 @unittest.skipUnless(
@@ -15,20 +16,20 @@ from bigip_control.transport import IControlRest, SSH, TMSH
 class TmshFixtureTest(unittest.TestCase):
     def test_follow_managed_objects(self):
         if os.environ.get("BIGIP_TMSH_TRANSPORT") == "rest":
-            connection = IControlRest(
-                os.environ["BIGIP_HOST"], os.environ["BIGIP_USERNAME"], os.environ["BIGIP_PASSWORD"],
-                port=int(os.environ["BIGIP_REST_PORT"]),
-                verify_tls=not (
-                    os.environ["BIGIP_HOST"] == "127.0.0.1" and os.environ.get("BIGIP_REST_TEST_INSECURE") == "1"
-                ),
-            )
+            host = os.environ["BIGIP_HOST"]
+            authority = f'{host}:{os.environ["BIGIP_REST_PORT"]}'
+            connection = Connection.shell_over_rest(Connection.https(
+                authority, os.environ["BIGIP_USERNAME"],
+                verify_tls=not (host == "127.0.0.1" and os.environ.get("BIGIP_REST_TEST_INSECURE") == "1"),
+            ))
+            password = os.environ["BIGIP_PASSWORD"]
         else:
-            connection = SSH(
-                "127.0.0.1", "reader", "fixture",
-                known_hosts=os.environ["BIGIP_SSH_FIXTURE_KNOWN_HOSTS"],
-                port=int(os.environ["BIGIP_SSH_FIXTURE_PORT"]),
-            )
-        appliance = Adaptor(driver=TMSH(connection))
+            authority = f'127.0.0.1:{os.environ["BIGIP_SSH_FIXTURE_PORT"]}'
+            connection = Connection.ssh(authority, "reader", os.environ["BIGIP_SSH_FIXTURE_KNOWN_HOSTS"])
+            password = "fixture"
+        driver = TmshDriver(connection)
+        providers = Providers(credentials=lambda authority, account: password)
+        appliance = Adaptor(driver=driver, providers=providers)
         virtual = appliance.virtual_server("/Tenant/App/checkout").read_configuration()
         destination = virtual.destination
         self.assertEqual(destination.ip, ipaddress.IPv6Address("2001:db8::10"))
@@ -43,3 +44,8 @@ class TmshFixtureTest(unittest.TestCase):
         self.assertEqual(pool.monitor_policy.mode, "all_of")
         monitor, = pool.monitors
         self.assertEqual((monitor.monitor_type, monitor.interval, monitor.timeout), ("tcp", 5, 16))
+
+        if os.environ.get("BIGIP_SSH_FIXTURE_RAW_CHANGE") == "1":
+            command = Command(Verb.MODIFY, "ltm pool", "/Tenant/App/backend",
+                              arguments=["description", "maintained"])
+            self.assertEqual(Writer(driver, providers=providers).run(command), "done")

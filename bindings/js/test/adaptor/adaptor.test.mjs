@@ -35,5 +35,5 @@ test("monitor policies retain quorum thresholds and qualified object paths", { s
   assert.deepEqual(policy.monitors.map(path => path.name), ["tcp", "https"]);
   assert.equal(policy.monitors[0].folder.path, "/Common/Checkout");
   assert.deepEqual(client.monitorPolicy("none").monitors, []);
-  assert.throws(() => client.monitorPolicy("min 2 of { /Common/tcp }"), { code: "invalid_request" });
+  assert.throws(() => client.monitorPolicy("min 2 of { /Common/tcp }"), { code: "bigip.protocol.invalid-request" });
 });

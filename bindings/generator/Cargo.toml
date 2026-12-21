@@ -17,6 +17,7 @@ path = "src/main.rs"
 
 [dependencies]
 bigip-adaptor.workspace = true
+bigip-call.workspace = true
 bigip-object.workspace = true
 html-escape.workspace = true
 serde.workspace = true

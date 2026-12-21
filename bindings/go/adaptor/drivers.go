@@ -69,22 +69,3 @@ func (adaptor Adaptor) CheckDeclared(ctx context.Context, plan declared.Declared
 	err := adaptor.invoke(ctx, "declared_check", input, &result)
 	return result, err
 }
-
-// ApplyDeclared checks a plan, sends its request, and compares the result with
-// the declaration.
-//
-// No device is qualified for a write yet. Thus a plan that needs a request
-// always returns a [declared.DeclaredApplyError] with the code
-// deployment_blocked, and sends nothing.
-func (adaptor Adaptor) ApplyDeclared(
-	ctx context.Context, plan declared.DeclaredPlan, options declared.DeclaredApplyOptions,
-) (declared.AppliedDeclaration, error) {
-	var result declared.AppliedDeclaration
-	settings := adaptor.settings()
-	input := struct {
-		declaredInput
-		declared.DeclaredApplyOptions
-	}{declaredInput{&settings, plan.Previous, plan.Desired}, options}
-	err := adaptor.invoke(ctx, "declared_apply", input, &result)
-	return result, err
-}

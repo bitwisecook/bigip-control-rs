@@ -6,11 +6,10 @@ use std::{
     fmt,
 };
 
+use bigip_call::secret::{self, SecretToken};
 use bigip_estate::{Authority, AuthorityKind};
-use bigip_model::{
-    lifecycle::{Change, CheckedChange, ObjectId, ObjectMutation, Observation},
-    secret::{self, SecretToken},
-};
+use bigip_object::ObjectId;
+use bigip_planner::lifecycle::{Change, CheckedChange, ObjectMutation, Observation};
 use serde::{Deserialize, Serialize, Serializer, ser::SerializeStruct as _};
 use serde_json::Value;
 
@@ -20,7 +19,7 @@ use super::allocation::Baseline;
 pub struct Object {
     pub id: ObjectId,
     /// The managed fields. A field for a secret has a
-    /// [token](bigip_model::secret), because a plan can be saved and reviewed.
+    /// [token](bigip_call::secret), because a plan can be saved and reviewed.
     pub desired: Value,
     #[serde(default)]
     pub requires: BTreeSet<ObjectId>,
@@ -192,7 +191,7 @@ impl Plan {
             owner: &self.manifest.application,
             change: Change::Ensure(&step.object.desired),
         };
-        if change.cooperative_fence().is_err() {
+        if super::CooperativeFence::for_change(change).is_err() {
             return PreviewAction::Blocked(BlockReason::NoRevision);
         }
         match change.operations().map(|operations| operations.forward) {

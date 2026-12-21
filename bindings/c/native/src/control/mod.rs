@@ -16,6 +16,7 @@ mod claim;
 mod connection;
 mod device;
 mod error;
+mod estate;
 mod fixture;
 mod generated;
 mod key;

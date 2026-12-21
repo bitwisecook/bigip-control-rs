@@ -14,6 +14,7 @@ publish = false
 crate-type = ["cdylib"]
 
 [dependencies]
+bigip-adaptor = { path = "../../crates/adaptor" }
 bigip-control = { path = "../../crates/control" }
 bigip-control-protocol = { path = "../protocol" }
 bigip-transport-fixture = { path = "../../crates/transports/fixture" }

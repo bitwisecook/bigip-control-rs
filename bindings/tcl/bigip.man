@@ -58,20 +58,21 @@ Returns a new connection for another account. A driver reads the roles of the ac
 the first qualify, and refuses what they do not permit.
 [call [cmd ::bigip::RestDriver] new [arg connection] [opt {-tmui tmuiDriver}]]
 [call [cmd ::bigip::TmshDriver] new [arg connection] [opt {-tmui tmuiDriver}] [opt {-asm connection}] [opt {-shell connection}]]
+[call [cmd ::bigip::TmctlDriver] new [arg connection]]
 [call [cmd ::bigip::ArchiveDriver] new [arg connection]]
 [call [cmd ::bigip::TmuiDriver] new [arg connection]]
 A driver is the raw interface over a connection. The REST and tmsh drivers read and
 write; the archive driver reads a UCS, an SCF or a QKView. A tmui driver is only the
 [option -tmui] option of a REST or tmsh driver, for the items that only the Configuration
 utility writes. [option -asm] gives a tmsh driver the carrier of the /mgmt/tm/asm routes,
-and [option -shell] a shell of the same device, for ZoneRunner.
+and [option -shell] a shell of the same device, for ZoneRunner. A tmctl driver reads
+statistics over a shell connection. Pair it with a REST or tmsh configuration driver.
 [call [cmd ::bigip::Adaptor] [method open] [arg drivers] [opt {-providers providers}]]
 Opens an adaptor. [arg drivers] is a dictionary from an authority to its driver, or to a
 list of drivers in order. A read uses the next driver only when the one before it did not
 send. A write goes through the first driver that carries the whole change. When no driver
-does, it runs as ordered groups, which need [method accept_ordered]. More than one driver
-for an authority must all be REST or tmsh drivers; another driver gives the error
-[const bigip.adaptor.drivers]. The adaptor takes a copy of each driver.
+does, it runs as ordered groups, which need [method accept_ordered]. A live list may contain
+REST and tmsh drivers and tmctl for statistics. The adaptor takes a copy of each driver.
 [para]
 [arg providers] is a dictionary. [const journal] is a folder for a durable journal.
 Without it, the journal is in memory. [const secrets] is a resolver, as in
@@ -103,7 +104,12 @@ of a pool, maps each name to an observation. Each item of the [const differences
 view has [const key], [const field], [const source], the driver of the kept value,
 [const kept] if there is a kept value, and [const others], a dictionary from each other
 driver to its value. [const native] is the view of the library, for
-[method adopt] [const -expected]. Its text is only a name.
+[method adopt] [const -expected] and [method statistics]. Its text is only a name.
+[call [arg device] [method statistics] [arg view] [arg kind] [opt {-timeout ms}]]
+Reads statistics for a catalogue kind against a view loaded from this device. Returns a
+dictionary with [const authority], [const samples], [const unjoined] and [const refused].
+A sample includes the object identity, source, time, counter epoch and values. An unknown
+time or epoch is [const null]. This command uses the Tcllib [cmd json] package.
 [call [arg device] [method transaction] [opt {-request-id id}] [opt {-owner owner}]]
 Returns a transaction. No I/O. With [const -owner], it changes objects for that owner.
 A claim of another owner is a blocker. Without an owner, it changes only objects that
@@ -564,9 +570,9 @@ creates the application. If the second one is empty, the plan deletes it.
 [method declared_applications] and [method declared_application] on an adaptor
 with an iControl REST driver read the applications as they are now.
 [method check_declared] returns a [uri DeclaredCheck.html DeclaredCheck], which
-shows what prevents the plan. [method apply_declared] sends the plan. No driver
-has a qualified write yet. Thus it causes the error code BIGIP
-deployment_blocked, and sends nothing.
+shows what prevents the plan. Draft changes with the device's
+[method declared_workload] method, load the baseline and review the preview
+before committing.
 [para]
 [method compare_declared] on an [uri Application.html Application] compares a
 declaration with a saved response. [method rehearse_declared] runs a plan on a
@@ -574,19 +580,16 @@ device in memory. The third element of the error code is a dictionary with the
 reason or the outcome.
 [comment {example driver/declared.tcl}]
 [section {Use secrets}]
-Give the driver a resolver with the option -secrets. The adaptor and everything above it
-have only a [uri SecretToken.html SecretToken], and the driver gets the value immediately
-before it sends the change.
+Give the adaptor a resolver in its providers. A transaction holds a
+[uri SecretToken.html SecretToken], and the driver gets the value immediately before it
+sends the change.
 [para]
-The adaptor method [method write_secret] [arg component] [arg path] [arg field] [arg token]
-is deprecated and goes in the next minor version. It writes a warning. Use
-[method secret] of a transaction, as in [sectref {Front door}]. It changes one field of an
-object that exists. Then it reads the field again, and makes sure
-that the device encrypted the value. It does not save the configuration. It returns
-encrypted, or not_shown if the device accepted the change but does not show the field.
+Use [method secret] of a transaction, as in [sectref {Front door}]. The transaction checks
+that the field stays sealed in readback and reports the result as an outcome. The example
+accepts the irreversible step when no previous secret is available for rollback.
 [para]
 Set BIGIP_HOST, BIGIP_USERNAME, BIGIP_PASSWORD and SECRETS_DIRECTORY. Then pass the
-component, the object, the field and the name of the secret to the script.
+catalogue kind, the object, the field and the name of the secret to the script.
 [comment {example secret/write_secret.tcl}]
 A resolver is a command prefix. The driver adds a lookup, calls the command at the global
 level, and uses its result as the value. The lookup is a dictionary:
@@ -684,8 +687,7 @@ request. The [method failure] method of the exchange returns the message and the
 options of the command. Do not log them.
 [para]
 The exchange needs the native package, and does not work with a bridge program. The command
-cannot use yield. An [uri Estate.html Estate] and the adaptor method
-[method apply_declared] need a driver of the library.
+cannot use yield. The legacy [uri Estate.html Estate] needs a driver of the library.
 [para]
 Set BIGIP_HOST, BIGIP_USERNAME, BIGIP_PASSWORD and SHOP_CHECKOUT_PROBE. Then pass the paths
 of a pool and of an HTTP monitor, and the name checkout-probe, to this script. It uses the

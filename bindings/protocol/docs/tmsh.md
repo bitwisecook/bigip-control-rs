@@ -9,7 +9,7 @@ operations, over SSH and over iControl REST. An archive and a browser have none.
 
 | Language | Read | Change |
 | --- | --- | --- |
-| Rust | `ReadSession::tmsh` | `tmsh::Writer` |
+| Rust | `driver::tmsh::query::Query::run` | `tmsh::Writer` |
 | Python | `Adaptor.tmsh` | `tmsh.Writer` |
 | Go | `Adaptor.Tmsh` | `Adaptor.TmshWriter` |
 | JavaScript, TypeScript | `Adaptor.tmsh` | `Adaptor.tmshWriter` |

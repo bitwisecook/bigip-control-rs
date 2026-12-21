@@ -2,75 +2,9 @@
 
 // Reads a pool and writes a secret through a driver that uses libcurl.
 
-#include "c/bigip.h"
+#include "../secret/checked_write.h"
 
-#include <curl/curl.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-
-// The options of one device. Each request has its own connection.
-typedef struct {
-    const char *host;
-    const char *username;
-    const char *password;
-    long port;
-    bool verify_tls;
-} device;
-
-static size_t add_body(char *data, size_t size, size_t count, void *answer) {
-    return bigip_rest_answer_add_body(answer, data, size * count) ? size * count : 0;
-}
-
-static bool send_request(CURL *curl, const device *device, const bigip_rest_message *request,
-                         struct curl_slist **headers, bigip_rest_answer *answer) {
-    char url[8192], header[8192];
-    int size = snprintf(url, sizeof url, "https://%s:%ld%s", device->host, device->port, request->target);
-    if (size < 0 || (size_t)size >= sizeof url) return false;
-    for (size_t i = 0; i < request->header_count; ++i) {
-        const bigip_rest_header *item = &request->headers[i];
-        size = snprintf(header, sizeof header, "%.*s: %.*s", (int)item->name.length, (const char *)item->name.data,
-                        (int)item->value.length, (const char *)item->value.data);
-        if (size < 0 || (size_t)size >= sizeof header) return false;
-        struct curl_slist *longer = curl_slist_append(*headers, header);
-        if (!longer) return false;
-        *headers = longer;
-    }
-    curl_easy_setopt(curl, CURLOPT_URL, url);
-    curl_easy_setopt(curl, CURLOPT_CUSTOMREQUEST, request->method);
-    curl_easy_setopt(curl, CURLOPT_HTTPHEADER, *headers);
-    curl_easy_setopt(curl, CURLOPT_USERAGENT, "shop-release/1");
-    curl_easy_setopt(curl, CURLOPT_USERNAME, device->username);
-    curl_easy_setopt(curl, CURLOPT_PASSWORD, device->password);
-    curl_easy_setopt(curl, CURLOPT_TIMEOUT, 30L);
-    curl_easy_setopt(curl, CURLOPT_SSL_VERIFYPEER, device->verify_tls ? 1L : 0L);
-    curl_easy_setopt(curl, CURLOPT_SSL_VERIFYHOST, device->verify_tls ? 2L : 0L);
-    curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, add_body);
-    curl_easy_setopt(curl, CURLOPT_WRITEDATA, answer);
-    if (request->body.length) {
-        // libcurl reads the body from this memory, and makes no copy of it.
-        curl_easy_setopt(curl, CURLOPT_POSTFIELDSIZE_LARGE, (curl_off_t)request->body.length);
-        curl_easy_setopt(curl, CURLOPT_POSTFIELDS, request->body.data);
-    }
-    if (curl_easy_perform(curl) != CURLE_OK) return false;
-
-    long status = 0;
-    curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &status);
-    struct curl_header *item = NULL;
-    while ((item = curl_easy_nextheader(curl, CURLH_HEADER, -1, item)) != NULL) {
-        if (!bigip_rest_answer_add_header(answer, item->name, item->value)) return false;
-    }
-    return bigip_rest_answer_set_status(answer, (uint16_t)status);
-}
-
-static bool curl_driver(void *context, const bigip_rest_message *request, bigip_rest_answer *answer) {
-    CURL *curl = curl_easy_init();
-    struct curl_slist *headers = NULL;
-    bool sent = curl && send_request(curl, context, request, &headers, answer);
-    curl_slist_free_all(headers);
-    curl_easy_cleanup(curl);
-    return sent;
-}
+#include "curl_exchange.h"
 
 static const char *required_env(const char *name) {
     const char *value = getenv(name);
@@ -104,37 +38,57 @@ int main(int argc, char **argv) {
         return EXIT_FAILURE;
     }
     const char *port = getenv("BIGIP_REST_PORT");
-    const char *insecure = getenv("BIGIP_REST_TEST_INSECURE");
+    char *end = NULL;
+    long port_number = port ? strtol(port, &end, 10) : 443;
+    if (port_number < 1 || port_number > UINT16_MAX || (port && *end))
+        return fail("BIGIP_REST_PORT", NULL);
     device device = {
         .host = required_env("BIGIP_HOST"), .username = required_env("BIGIP_USERNAME"),
-        .password = required_env("BIGIP_PASSWORD"), .port = port ? strtol(port, NULL, 10) : 443,
+        .password = required_env("BIGIP_PASSWORD"), .port = port_number,
     };
-    device.verify_tls = strcmp(device.host, "127.0.0.1") != 0 || !insecure || strcmp(insecure, "1") != 0;
-    curl_global_init(CURL_GLOBAL_DEFAULT);
+    device.ca_file = getenv("BIGIP_CA_FILE");
+    const char *journal = required_env("BIGIP_JOURNAL");
+    if (curl_global_init(CURL_GLOBAL_DEFAULT) != CURLE_OK) return fail("libcurl", NULL);
 
     char *error = NULL;
     const bigip_exchange *driver = bigip_exchange_new(curl_driver, &device, NULL, &error);
-    if (!driver) return fail("driver", error);
+    if (!driver) {
+        curl_global_cleanup();
+        return fail("driver", error);
+    }
     if (!print_members(driver, argv[1], &error)) {
         bigip_exchange_free(driver);
+        curl_global_cleanup();
         return fail("pool", error);
     }
     // The secret checkout-probe is in SHOP_CHECKOUT_PROBE.
-    // curl_driver verifies the certificate. Only a test fixture on this host turns it off.
     bigip_exchange_set_verifies_tls(driver, true);
     const bigip_secret_resolver *secrets = bigip_secret_resolver_env("SHOP_", &error);
-    const bigip_writer *writer = secrets ? bigip_writer_open_driver(driver, secrets, &error) : NULL;
-    bigip_secret_resolver_free(secrets);
-    bigip_exchange_free(driver); // the writer shares it
-    if (!writer) return fail("connection", error);
+    if (!secrets) {
+        bigip_exchange_free(driver);
+        curl_global_cleanup();
+        return fail("secrets", error);
+    }
 
-    const bigip_secret_field field = {.component = "ltm monitor http", .object = argv[2], .field = "password"};
-    const bigip_secret_token token = {.secret = argv[3]};
-    bigip_secret_reason reason;
-    bigip_secret_state state = bigip_write_secret(writer, &field, &token, &reason, &error);
-    bigip_writer_free(writer);
-    if (!state) return fail(bigip_secret_reason_name(reason), error);
-    printf("%s of %s %s: %s\n", field.field, field.component, field.object,
-           state == BIGIP_SECRET_STATE_ENCRYPTED ? "encrypted" : "not_shown");
-    return EXIT_SUCCESS;
+    bigip_error *problem = NULL;
+    bigip_connection *connection = NULL;
+    bigip_connection *account = NULL;
+    char authority[1024];
+    int length = snprintf(authority, sizeof authority, "%s:%ld", device.host, device.port);
+    int status = EXIT_FAILURE;
+    if (length > 0 && (size_t)length < sizeof authority &&
+        bigip_connection_exchange(driver, &connection, &problem) == BIGIP_SUCCEEDED &&
+        bigip_connection_with_account(connection, device.username, &account, &problem) == BIGIP_SUCCEEDED) {
+        status = checked_write(account, secrets, authority, journal, "ltm/monitor/http",
+                               "ltm monitor http", argv[2], "password", argv[3]);
+    } else {
+        fprintf(stderr, "connection: %s\n", problem ? bigip_error_message(problem) : "invalid authority");
+    }
+    bigip_connection_free(account);
+    bigip_connection_free(connection);
+    bigip_error_free(problem);
+    bigip_secret_resolver_free(secrets);
+    bigip_exchange_free(driver);
+    curl_global_cleanup();
+    return status;
 }

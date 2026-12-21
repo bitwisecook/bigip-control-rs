@@ -5,14 +5,15 @@
 from os import environ
 import sys
 
+from bigip_control import Connection, Providers, RestDriver
 from bigip_control.adaptor import Adaptor
-from bigip_control.transport import IControlRest
 
 
 def main():
-    rest = Adaptor(driver=IControlRest(
-        "127.0.0.1", "reader", "fixture", port=int(environ["BIGIP_REST_FIXTURE_PORT"]), verify_tls=False,
-    )).rest
+    authority = f'127.0.0.1:{environ["BIGIP_REST_FIXTURE_PORT"]}'
+    driver = RestDriver(Connection.https(authority, "reader", verify_tls=False))
+    providers = Providers(credentials=lambda authority, account: "fixture")
+    rest = Adaptor(driver=driver, providers=providers).rest
     for line in sys.stdin:
         probe, method, template, *parameters = line.rstrip("\n").split("\t")
         route = rest[template]

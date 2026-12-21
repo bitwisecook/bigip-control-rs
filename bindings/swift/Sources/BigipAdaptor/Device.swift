@@ -5,6 +5,7 @@ import BigipErrors
 import BigipSecret
 import BigipTransport
 import CBigip
+import Foundation
 
 /// A device of an adaptor.
 public final class Device: Sendable {
@@ -58,6 +59,25 @@ public final class Device: Sendable {
         }
     }
 
+    /// Reads statistics for a catalogue kind against a view loaded from this device.
+    public func statistics(_ view: View, kind: String) async throws -> Statistics {
+        let device = handle
+        let viewHandle = view.native.handle
+        return try await offThePool { call in
+            var json: UnsafeMutablePointer<CChar>?
+            defer { bigip_text_free(json) }
+            try withExtendedLifetime((device, viewHandle)) { () throws(BigipError) in
+                try attempt { bigip_device_statistics(device.pointer, viewHandle.pointer, kind, call, &json, $0) }
+            }
+            guard let json else {
+                throw BigipError.internal(ErrorDetail(
+                    code: "bigip.swift.no-statistics", errorClass: "internal",
+                    message: "the call succeeded and gave no statistics"))
+            }
+            return try JSONDecoder().decode(Statistics.self, from: Data(String(cString: json).utf8))
+        }
+    }
+
     /// A transaction on the device. No I/O. With an owner, it changes objects for that owner,
     /// and a claim of another owner is a blocker. Without one, it changes only objects that have
     /// no claim.
@@ -68,6 +88,14 @@ public final class Device: Sendable {
             try attempt { bigip_transaction_set_owner(tx.pointer, owner, $0) }
         }
         return Transaction(handle: tx, device: self)
+    }
+
+    /// Drafts a Declarative API workload from JSON. No I/O.
+    public func declaredWorkload(
+        _ document: String, owner: String, requestID: String? = nil
+    ) throws(BigipError) -> Transaction {
+        let tx = try make { bigip_device_declared_workload(handle.pointer, document, owner, requestID, $0, $1) }
+        return Transaction(handle: Handle(tx, free: bigip_transaction_free), device: self)
     }
 
     /// A transaction from the stored form of a preview. Qualify reads again. No I/O.

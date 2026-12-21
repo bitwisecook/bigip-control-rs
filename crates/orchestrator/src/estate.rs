@@ -13,6 +13,7 @@ pub(crate) mod allocation;
 mod coordinator;
 #[cfg(unix)]
 mod durable;
+mod fence;
 pub mod fixture;
 mod placed;
 mod plan;
@@ -20,6 +21,7 @@ mod preview;
 mod retirement;
 mod router;
 
+pub use bigip_adaptor::projection::ObservationSource;
 #[doc(inline)]
 pub use bigip_estate::{
     Action, Advertise, Amounts, Answer, Architecture, Authority, AuthorityKind, Call, Carries,
@@ -33,12 +35,14 @@ pub use bigip_estate::{
 pub use allocation::{Allocation, WeightedTarget};
 #[cfg(unix)]
 pub use bigip_journal::JournalError;
+pub use bigip_planner::lifecycle;
 pub use coordinator::{
     Backend, BackendError, DeployError, Journal, JournalStore, Mode, Pending, StepState,
     VirtualTransaction,
 };
 #[cfg(unix)]
 pub use durable::DurableJournal;
+pub use fence::{CooperativeFence, FenceError};
 pub use placed::PlacementError;
 pub use plan::{
     BlockReason, Manifest, Object, Plan, PlanError, PlanStep, PreviewAction, PreviewStep,

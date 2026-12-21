@@ -24,6 +24,7 @@ mod rollout;
 mod run;
 mod secret;
 mod source;
+mod statistics;
 mod transaction;
 mod value;
 mod view;
@@ -31,10 +32,12 @@ mod view;
 #[pymodule(name = "_native")]
 fn native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(invoke_json, module)?)?;
+    module.add_function(wrap_pyfunction!(estate::invoke_connected, module)?)?;
     module.add_function(wrap_pyfunction!(interface::interface_digest, module)?)?;
     module.add_function(wrap_pyfunction!(interface::interface_module, module)?)?;
-    module.add_function(wrap_pyfunction!(driver::write_secret, module)?)?;
+    module.add_function(wrap_pyfunction!(driver::inspect_rest, module)?)?;
     module.add_function(wrap_pyfunction!(driver::invoke_over, module)?)?;
+    module.add_function(wrap_pyfunction!(driver::invoke_tmsh, module)?)?;
     module.add_class::<adaptor::ManagedSession>()?;
     module.add(
         "NativeDriverError",
@@ -69,14 +72,21 @@ fn native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_class::<connection::PyConnection>()?;
     module.add_class::<connection::PyRestDriver>()?;
     module.add_class::<connection::PyTmshDriver>()?;
+    module.add_class::<connection::PyTmctlDriver>()?;
     module.add_class::<connection::PyArchiveDriver>()?;
     module.add_class::<connection::PyTmuiDriver>()?;
     module.add_class::<connection::PyProviders>()?;
     module.add_class::<value::PyPending>()?;
     module.add_class::<source::PyPlace>()?;
     module.add_class::<adaptor::PyAdaptor>()?;
+    module.add_class::<device::PyBaselineReadiness>()?;
+    module.add_class::<device::PyLicenseStatus>()?;
     module.add_class::<device::PyDevice>()?;
     module.add_class::<view::PyView>()?;
+    module.add_class::<statistics::PyStatistics>()?;
+    module.add_class::<statistics::PyStatisticSample>()?;
+    module.add_class::<statistics::PyUnjoinedStatisticRow>()?;
+    module.add_class::<statistics::PyRefusedStatistic>()?;
     module.add_class::<device::PyClaim>()?;
     module.add_class::<view::PySourceDifference>()?;
     module.add_class::<preview::PyPreview>()?;

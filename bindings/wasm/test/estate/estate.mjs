@@ -47,5 +47,5 @@ assert.deepEqual([...promotion.allocations.values()].map(value => value.after.at
 
 release.rollout.stages[0].west = 0;
 await assert.rejects(planRelease(release), error =>
-  error instanceof BrowserBindingError && error.code === "invalid_request");
+  error instanceof BrowserBindingError && error.code === "bigip.protocol.invalid-request");
 console.log("Browser estate preview, deployment, compensation and canary planning verified");

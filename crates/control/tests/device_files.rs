@@ -1,0 +1,418 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+use std::sync::{
+    Arc, Mutex,
+    atomic::{AtomicUsize, Ordering},
+};
+
+use base64::{Engine as _, engine::general_purpose::STANDARD};
+use bigip_control::blocking::{Adaptor, Device, Drivers, Providers};
+use bigip_control::driver::archive::{Format, Open};
+use bigip_control::driver::rest::RestDriver;
+use bigip_control::files::{
+    Area, Bytes, Carrier, Digest, FileName, FileTransfer, Verified, artefact::Artefact,
+};
+use bigip_control::secret::{SecretLookup, SecretResolver, SecretToken, SecretValue};
+use bigip_control::transport::Connection;
+use bigip_control::{Call, Class, Delivery, Problem};
+use bigip_transport::{HttpExchange, HttpReply, HttpRequest};
+use serde_json::{Value as Json, json};
+
+const SCF: &[u8] = include_bytes!("../../../fixtures/estate/checkout.scf");
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum UcsReply {
+    Confirm,
+    Lost,
+    Refused,
+    WrongName,
+    PeerChanged,
+}
+
+const PASSPHRASE: &str = "fixture-value-with-quote\"";
+const UCS: &[u8] = b"fixture saved UCS";
+
+struct Disk {
+    role: &'static str,
+    reads: u32,
+    commands: u32,
+    saves: u32,
+    bytes: Vec<u8>,
+    fail_digest: bool,
+    ucs_reply: UcsReply,
+    verified: bool,
+}
+
+struct Exchange(Mutex<Disk>);
+
+impl HttpExchange for Exchange {
+    fn protects_secrets(&self) -> bool {
+        self.0.lock().unwrap().verified
+    }
+
+    fn exchange(&self, _: &Call, request: &HttpRequest) -> Result<HttpReply, bigip_call::Problem> {
+        let mut disk = self.0.lock().unwrap();
+        let reply = match (request.method.as_str(), request.path.as_str()) {
+            ("GET", "/mgmt/tm/auth/user/fixture-user") => {
+                disk.reads += 1;
+                json!({"shell": "tmsh", "partitionAccess": [{
+                    "name": if disk.role == "admin" { "all-partitions" } else { "tenant-a" },
+                    "role": disk.role,
+                }]})
+            }
+            ("GET", "/mgmt/tm/sys/version") => {
+                json!({"entries": {"version": {"nestedStats": {"entries": {
+                    "Version": {"description": "21.1.0.4"}, "Build": {"description": "0.0.3"}
+                }}}}})
+            }
+            ("GET", "/mgmt/tm/cm/device") => {
+                let peer = if disk.saves > 0 && disk.ucs_reply == UcsReply::PeerChanged {
+                    "west"
+                } else {
+                    "east"
+                };
+                json!({"items": [{"selfDevice": true, "machineId": peer}]})
+            }
+            ("POST", "/mgmt/tm/sys/ucs") => {
+                assert_eq!(
+                    serde_json::from_slice::<Json>(&request.body).unwrap(),
+                    json!({
+                        "command": "save", "name": "checkout.ucs", "options": [{"passphrase": PASSPHRASE}],
+                    })
+                );
+                disk.saves += 1;
+                assert_eq!(disk.saves, 1, "a save must be sent only once");
+                match disk.ucs_reply {
+                    UcsReply::Lost => {
+                        return Err(Problem::new(
+                            Class::Unavailable,
+                            "bigip.transport.failed",
+                            format!("lost {PASSPHRASE}"),
+                        )
+                        .delivered(Delivery::MaybeDelivered));
+                    }
+                    UcsReply::Refused => {
+                        return Ok(HttpReply {
+                            status: 400,
+                            headers: vec![],
+                            body: json!({"code": 400, "message": PASSPHRASE})
+                                .to_string()
+                                .into_bytes(),
+                        });
+                    }
+                    _ => disk.bytes = UCS.to_vec(),
+                }
+                let name = if disk.ucs_reply == UcsReply::WrongName {
+                    "other.ucs"
+                } else {
+                    "checkout.ucs"
+                };
+                json!({"kind": "tm:sys:ucs:savestate", "command": "save", "name": name})
+            }
+            ("POST", "/mgmt/tm/util/bash") => {
+                disk.commands += 1;
+                let body: Json = serde_json::from_slice(&request.body).unwrap();
+                let script = body["utilCmdArgs"].as_str().unwrap();
+                let (text, exit) = disk.shell(script);
+                json!({"kind": "tm:util:bash:runstate", "commandResult": format!("{text}\n__bigip_shell_status={exit}\n")})
+            }
+            ("POST", "/mgmt/shared/file-transfer/uploads/review.txt") => {
+                let content_range = format!("0-{}/{}", request.body.len() - 1, request.body.len());
+                assert!(
+                    request
+                        .headers
+                        .iter()
+                        .any(|(key, value)| key == "Content-Range" && value == &content_range)
+                );
+                disk.bytes.clone_from(&request.body);
+                json!({})
+            }
+            _ => panic!(
+                "unexpected fixture request: {} {}",
+                request.method, request.path
+            ),
+        };
+        Ok(HttpReply {
+            status: 200,
+            headers: vec![],
+            body: serde_json::to_vec(&reply).unwrap(),
+        })
+    }
+}
+
+impl Disk {
+    fn shell(&mut self, script: &str) -> (String, u32) {
+        if script.contains("| base64 -d | tmsh -q") {
+            let input = script
+                .split("printf %s '")
+                .nth(1)
+                .unwrap()
+                .split('\'')
+                .next()
+                .unwrap();
+            assert_eq!(
+                STANDARD.decode(input).unwrap(),
+                b"save sys config file checkout.scf no-passphrase\n"
+            );
+            self.saves += 1;
+            self.bytes = SCF.to_vec();
+            return (String::new(), 0);
+        }
+        let path = if script.contains("'/var/config/rest/downloads/review.txt'") {
+            "/var/config/rest/downloads/review.txt"
+        } else if script.contains("'/var/local/ucs/checkout.ucs'") {
+            "/var/local/ucs/checkout.ucs"
+        } else {
+            assert!(script.contains("'/var/local/scf/checkout.scf'"));
+            "/var/local/scf/checkout.scf"
+        };
+        if script.contains("sha256sum") {
+            if self.fail_digest {
+                return ("file could not be read".into(), 1);
+            }
+            let digest = format!("{}  {path}", Digest::of(&self.bytes));
+            let output = if script.contains("stat -c %s") {
+                format!("{}\n{digest}", self.bytes.len())
+            } else {
+                digest
+            };
+            (output, 0)
+        } else if script.contains("stat -c %s") {
+            (self.bytes.len().to_string(), 0)
+        } else if script.contains("dd if=") {
+            (STANDARD.encode(&self.bytes), 0)
+        } else if script.contains("rm -f -- ") {
+            self.bytes.clear();
+            (String::new(), 0)
+        } else {
+            panic!("unexpected fixture file command: {script}");
+        }
+    }
+}
+
+fn fixture(role: &'static str) -> (Device, Arc<Exchange>) {
+    fixture_with(role, true, UcsReply::Confirm, Providers::in_memory())
+}
+
+fn fixture_with(
+    role: &'static str,
+    verified: bool,
+    ucs_reply: UcsReply,
+    providers: Providers,
+) -> (Device, Arc<Exchange>) {
+    let disk = Arc::new(Exchange(Mutex::new(Disk {
+        role,
+        reads: 0,
+        commands: 0,
+        saves: 0,
+        bytes: vec![],
+        fail_digest: false,
+        ucs_reply,
+        verified,
+    })));
+    let connection = Connection::exchange(Arc::clone(&disk)).with_account("fixture-user");
+    let driver = RestDriver::new(connection);
+    let adaptor = Adaptor::open([("edge", Drivers::from(driver))], providers).unwrap();
+    (adaptor.device("edge").unwrap(), disk)
+}
+
+fn snapshot() -> Artefact {
+    Artefact::Scf {
+        name: FileName::new("checkout.scf").unwrap(),
+        passphrase: None,
+    }
+}
+
+#[test]
+fn device_stages_by_rest_and_verifies_the_same_file_through_its_shell() {
+    let (device, disk) = fixture("admin");
+    let call = Call::new();
+    let transfer = device.files(&call).unwrap();
+    let source = b"reviewed file";
+    let digest = Digest::of(source);
+    let staged = transfer
+        .upload(
+            &call,
+            &Area::new("upload"),
+            &FileName::new("review.txt").unwrap(),
+            &mut Bytes::new(source),
+            &digest,
+        )
+        .unwrap();
+    assert_eq!(staged.carrier, Carrier::Rest);
+    assert_eq!(staged.verified, Verified::Digest);
+    assert_eq!(
+        transfer.download(&call, &staged.file, 32).unwrap().bytes,
+        source
+    );
+    transfer.remove(&call, &staged.file).unwrap();
+    let disk = disk.0.lock().unwrap();
+    assert_eq!(disk.reads, 1);
+    assert_eq!(disk.bytes.as_slice(), b"");
+}
+
+#[test]
+fn device_opens_a_verified_snapshot_through_the_qualified_file_session() {
+    let (device, disk) = fixture("admin");
+    let call = Call::new();
+    let transfer = device.files(&call).unwrap();
+    let area = transfer.area(&Area::new("scf")).unwrap();
+    assert_eq!(area.read, [Carrier::Shell]);
+    let ucs = Artefact::Ucs {
+        name: FileName::new("checkout.ucs").unwrap(),
+        passphrase: None,
+    };
+    assert_eq!(
+        device
+            .make_artefact(&call, &ucs, false)
+            .unwrap_err()
+            .problem()
+            .code,
+        "bigip.artefact.save"
+    );
+    assert_eq!(disk.0.lock().unwrap().commands, 0);
+    let reference = device.make_artefact(&call, &snapshot(), false).unwrap();
+    assert_eq!(reference.digest, Digest::of(SCF));
+    assert_eq!(reference.size, SCF.len() as u64);
+    let archive = device
+        .artefact_archive(&call, &reference, reference.size)
+        .unwrap();
+    let opened = archive
+        .open(
+            &call,
+            Open {
+                format: Some(Format::Scf),
+                passphrase: None,
+            },
+        )
+        .unwrap();
+    assert_eq!(opened.name, "checkout.scf");
+
+    disk.0.lock().unwrap().bytes[0] ^= 1;
+    assert_eq!(
+        device
+            .fetch_artefact(&call, &reference, reference.size)
+            .unwrap_err()
+            .problem()
+            .code,
+        "bigip.file.digest"
+    );
+    let mut invalid = reference.file.clone();
+    invalid.path = "/shared/tmp/foreign.scf".into();
+    let commands = disk.0.lock().unwrap().commands;
+    assert_eq!(
+        transfer.remove(&call, &invalid).unwrap_err().code,
+        "bigip.file.area"
+    );
+    assert_eq!(
+        transfer.describe(&call, &invalid).unwrap_err().code,
+        "bigip.file.area"
+    );
+    assert_eq!(
+        transfer.download(&call, &invalid, 1024).unwrap_err().code,
+        "bigip.file.area"
+    );
+    assert_eq!(disk.0.lock().unwrap().commands, commands);
+    transfer.remove(&call, &reference.file).unwrap();
+    let disk = disk.0.lock().unwrap();
+    assert_eq!(disk.bytes.as_slice(), b"");
+    assert_eq!(disk.saves, 1);
+    assert_eq!(disk.reads, 1);
+}
+
+#[test]
+fn device_refuses_unqualified_artefacts_and_does_not_retry_an_unverified_save() {
+    let call = Call::new();
+    let (device, disk) = fixture("manager");
+    let transfer = device.files(&call).unwrap();
+    assert_eq!(
+        transfer.area(&Area::new("scf")).unwrap().read,
+        [] as [Carrier; 0]
+    );
+    assert_eq!(
+        device
+            .make_artefact(&call, &snapshot(), false)
+            .unwrap_err()
+            .problem()
+            .code,
+        "bigip.access.utility"
+    );
+    assert_eq!(disk.0.lock().unwrap().commands, 0);
+
+    let (device, disk) = fixture("admin");
+    disk.0.lock().unwrap().fail_digest = true;
+    let error = device.make_artefact(&call, &snapshot(), false).unwrap_err();
+    assert_eq!(error.problem().code, "bigip.read.failed");
+    assert_eq!(error.problem().class, bigip_call::Class::Integrity);
+    assert_eq!(error.problem().delivery, bigip_call::Delivery::Answered);
+    assert_eq!(
+        error.problem().target.as_deref(),
+        Some("/var/local/scf/checkout.scf")
+    );
+    assert!(!error.retryable());
+    let disk = disk.0.lock().unwrap();
+    assert_eq!(disk.saves, 1);
+    assert_eq!(disk.bytes, SCF);
+}
+
+#[test]
+fn encrypted_ucs_over_rest_requires_approval_and_proves_the_file_after_one_save() {
+    let lookups = Arc::new(AtomicUsize::new(0));
+    let resolver = |value: &str| -> Arc<dyn SecretResolver> {
+        let count = Arc::clone(&lookups);
+        let value = value.to_owned();
+        Arc::new(move |_: &SecretLookup| {
+            count.fetch_add(1, Ordering::Relaxed);
+            Ok(Some(SecretValue::from(value.clone())))
+        })
+    };
+    let providers = || Providers::in_memory().secrets(resolver(PASSPHRASE));
+    let ucs = Artefact::Ucs {
+        name: FileName::new("checkout.ucs").unwrap(),
+        passphrase: Some(SecretToken::new("archive-passphrase").unwrap()),
+    };
+    let call = Call::new();
+    for (role, approved, verified, code) in [
+        ("manager", true, true, "bigip.access.utility"),
+        ("admin", false, true, "bigip.artefact.save"),
+        ("admin", true, false, "bigip.secret.not-allowed"),
+    ] {
+        let (device, exchange) = fixture_with(role, verified, UcsReply::Confirm, providers());
+        let error = device.make_artefact(&call, &ucs, approved).unwrap_err();
+        assert_eq!(error.problem().code, code);
+        assert_eq!(exchange.0.lock().unwrap().saves, 0);
+        assert_eq!(lookups.load(Ordering::Relaxed), 0);
+    }
+    let (device, exchange) = fixture_with(
+        "admin",
+        true,
+        UcsReply::Confirm,
+        Providers::in_memory().secrets(resolver("")),
+    );
+    let error = device.make_artefact(&call, &ucs, true).unwrap_err();
+    assert_eq!(error.problem().code, "bigip.secret.invalid-value");
+    assert_eq!(exchange.0.lock().unwrap().saves, 0);
+
+    let (device, exchange) = fixture_with("admin", true, UcsReply::Confirm, providers());
+    let made = device.make_artefact(&call, &ucs, true).unwrap();
+    assert_eq!(made.file.path.as_ref(), "/var/local/ucs/checkout.ucs");
+    assert_eq!(made.size, UCS.len() as u64);
+    assert_eq!(made.digest, Digest::of(UCS));
+    assert_eq!(exchange.0.lock().unwrap().saves, 1);
+
+    for (reply, class, delivery) in [
+        (UcsReply::Lost, Class::Unavailable, Delivery::MaybeDelivered),
+        (UcsReply::Refused, Class::Refused, Delivery::Answered),
+        (UcsReply::WrongName, Class::Integrity, Delivery::Answered),
+        (UcsReply::PeerChanged, Class::Integrity, Delivery::Answered),
+    ] {
+        let (device, exchange) = fixture_with("admin", true, reply, providers());
+        let error = device.make_artefact(&call, &ucs, true).unwrap_err();
+        assert_eq!(error.problem().delivery, delivery);
+        assert_eq!(error.problem().class, class);
+        assert!(!format!("{error:?}").contains("fixture-value"));
+        assert!(!error.retryable());
+        assert_eq!(exchange.0.lock().unwrap().saves, 1);
+    }
+}

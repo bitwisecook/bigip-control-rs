@@ -1,14 +1,10 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-#![expect(
-    deprecated,
-    reason = "the deprecated typed writes stay for one minor version, for their callers"
-)]
+use bigip_adaptor::codec::declared::DeclaredCodec;
 use bigip_control::{
-    Report,
-    declared::{ApplicationPath, ApplyError, Blocker, Check, Fault, Plan, Rehearsal},
-    managed::ReadError,
+    Call, Class, Report,
+    application::declared::{ApplicationPath, ApplyError, Blocker, Check, Fault, Plan, Rehearsal},
 };
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -16,7 +12,7 @@ use serde_json::{Value, json};
 use super::{DeclarationInput, PlanInput, declaration};
 use crate::{
     Code, Failure,
-    adaptor::source::{Source, native_rest, take_driver},
+    adaptor::source::{Source, rest_read_failure},
 };
 
 const DECLARED: &str = "the Declarative API";
@@ -27,8 +23,11 @@ struct ListInput {}
 
 pub(crate) fn applications(input: Value, source: impl Source) -> Result<Value, Failure> {
     let ListInput {} = serde_json::from_value(input)?;
-    let session = source.open_rest(DECLARED)?;
-    Ok(serde_json::to_value(session.declared_applications()?)?)
+    let codec = DeclaredCodec::new(source.rest_exchange(DECLARED, None)?);
+    let (device, applications) = codec
+        .applications(&Call::new())
+        .map_err(rest_read_failure)?;
+    Ok(json!({"device": device, "applications": applications}))
 }
 
 #[derive(Deserialize)]
@@ -39,9 +38,11 @@ struct ReadInput {
 
 pub(crate) fn application(input: Value, source: impl Source) -> Result<Value, Failure> {
     let input: ReadInput = serde_json::from_value(input)?;
-    let session = source.open_rest(DECLARED)?;
-    let read = session.declared_application(&input.application)?;
-    Ok(serde_json::to_value(read)?)
+    let codec = DeclaredCodec::new(source.rest_exchange(DECLARED, None)?);
+    let (device, application) = codec
+        .application(&Call::new(), &input.application)
+        .map_err(rest_read_failure)?;
+    Ok(json!({"device": device, "application": application}))
 }
 
 #[derive(Deserialize)]
@@ -60,7 +61,10 @@ impl ChangeInput {
 
 pub(crate) fn check(input: Value, source: impl Source) -> Result<Value, Failure> {
     let plan = ChangeInput::parse(input)?;
-    let check = source.open_rest(DECLARED)?.check_declared(&plan)?;
+    let codec = DeclaredCodec::new(source.rest_exchange(DECLARED, None)?);
+    let check = codec
+        .check(&Call::new(), &plan)
+        .map_err(rest_read_failure)?;
     Ok(check_message(&check)?)
 }
 
@@ -83,33 +87,6 @@ fn blockers_message(blockers: &[Blocker]) -> Value {
         row
     };
     blockers.iter().map(row).collect()
-}
-
-#[derive(Deserialize)]
-struct ApplyInput {
-    /// The caller confirms that nothing else changes the application.
-    #[serde(default)]
-    only_writer: bool,
-    #[serde(flatten)]
-    change: Value,
-}
-
-/// A read session cannot write, so this operation uses its own connection.
-pub(crate) fn apply(input: Value) -> Result<Value, Failure> {
-    let ApplyInput {
-        only_writer,
-        mut change,
-    } = serde_json::from_value(input)?;
-    let driver = take_driver(&mut change)?;
-    let plan = ChangeInput::parse(change)?;
-    let connection = native_rest(driver, DECLARED)?;
-    let appliance = if only_writer {
-        connection.connect_for_writes()?
-    } else {
-        connection.connect()?
-    };
-    let applied = appliance.apply_declared(&plan, only_writer)?;
-    Ok(serde_json::to_value(applied)?)
 }
 
 #[derive(Deserialize)]
@@ -161,7 +138,7 @@ pub fn failure_detail(error: &ApplyError) -> Value {
         } => json!({"outcome": "uncertain", "application": application, "observed": observed}),
         _ => json!({"outcome": "not_sent"}),
     };
-    detail["delivery"] = json!(error.delivery());
+    detail["delivery"] = json!(crate::legacy_delivery(error.delivery()));
     detail
 }
 
@@ -169,11 +146,13 @@ impl From<ApplyError> for Failure {
     fn from(error: ApplyError) -> Self {
         let detail = failure_detail(&error);
         let code = match error {
-            ApplyError::Appliance(error) => {
-                return Self::from(ReadError::from(error)).with_detail(detail);
-            }
+            ApplyError::Appliance(error) => return rest_read_failure(*error).with_detail(detail),
             ApplyError::Blocked { .. } => Code::DeploymentBlocked,
-            ApplyError::Refused { ref cause, .. } => Code::for_class(cause.class()),
+            ApplyError::Refused { ref cause, .. } => match cause.class {
+                Class::Denied => Code::Denied,
+                Class::Unauthenticated => Code::Unauthenticated,
+                _ => Code::DriverError,
+            },
             _ => Code::DriverError,
         };
         Self::new(code, Report::new(&error).to_string()).with_detail(detail)

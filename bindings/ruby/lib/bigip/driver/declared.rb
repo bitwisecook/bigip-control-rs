@@ -272,10 +272,10 @@ module BigIP
   class DeclarationError < BindingError
     attr_reader :reason, :fields
 
-    def initialize(code, message, reason, fields)
+    def initialize(code, message, reason, fields, record = nil)
       @reason = reason.to_sym
       @fields = fields.freeze
-      super(code, message)
+      super(code, message, record)
     end
   end
 
@@ -295,24 +295,23 @@ module BigIP
     # not exist or the read failed.
     attr_reader :observed
 
-    def initialize(code, message, fields)
+    def initialize(code, message, fields, record = nil)
       @outcome = fields.fetch("outcome").to_sym
       @delivery = fields.fetch("delivery")
       @application = fields["application"]
       @blockers = fields.fetch("blockers", []).map { |row| DeclaredBlocker.new(row) }.freeze
       @observed = ObservedApplication.new(fields["observed"]) if fields["observed"]
-      super(code, message)
+      super(code, message, record)
     end
   end
 
   module DeclaredFailure # :nodoc:
     def self.error(error)
       message, detail = error.values_at("message", "detail")
-      # The code of the protocol, for one minor version, as each BindingError has it.
-      code = error["legacy_code"] || error.fetch("code")
-      return DeclaredApplyError.new(code, message, detail) if detail.key?("outcome")
+      code = error.fetch("code")
+      return DeclaredApplyError.new(code, message, detail, error) if detail.key?("outcome")
 
-      DeclarationError.new(code, message, detail.delete("reason"), detail)
+      DeclarationError.new(code, message, detail.fetch("reason"), detail.reject { |key, _| key == "reason" }, error)
     end
   end
   private_constant :DeclaredFailure

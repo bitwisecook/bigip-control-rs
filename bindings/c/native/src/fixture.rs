@@ -3,14 +3,15 @@
 
 use std::collections::BTreeMap;
 
+use bigip_control::ObjectId;
 use bigip_control::{
     Report,
     estate::{
-        BlockReason, DeployError, Manifest, Mode, Plan, PreviewAction, PreviewStep, ReadDiagnostic,
+        BlockReason, DeployError, Manifest, Mode, ObservationSource, Plan, PreviewAction,
+        PreviewStep, ReadDiagnostic,
         fixture::{ObservedObject, Rehearsal, RehearsalResult, preview_observed},
+        lifecycle::Observation,
     },
-    lifecycle::{ObjectId, Observation},
-    observe::{Class, Delivery, ObservationSource},
 };
 
 use crate::{
@@ -435,7 +436,7 @@ pub unsafe extern "C" fn bigip_estate_preview_readers(
             let authority = std::str::from_utf8(unsafe { reader.authority.readable() }?)?;
             let source: &dyn ObservationSource = match (reader.session, reader.archive) {
                 (Some(session), None) => &session.reader,
-                (None, Some(archive)) => archive.driver(),
+                (None, Some(archive)) => archive.reader(),
                 _ => return Err("each authority must have one session or archive".into()),
             };
             if sources.insert(authority, source).is_some() {
@@ -466,9 +467,9 @@ pub extern "C" fn bigip_estate_preview_diagnostic_at(
         output,
         diagnostic.map(|diagnostic| PreviewDiagnostic {
             object: (&diagnostic.id).into(),
-            message: diagnostic.message.as_bytes().into(),
-            classification: diagnostic.class.map(Class::as_str).into(),
-            delivery: diagnostic.delivery.map(Delivery::as_str).into(),
+            message: diagnostic.problem.message.as_bytes().into(),
+            classification: Some(diagnostic.problem.class.as_str()).into(),
+            delivery: Some(diagnostic.problem.delivery.as_str()).into(),
         }),
     )
 }

@@ -13,7 +13,7 @@ import (
 )
 
 // Draft holds changes to one view. The view itself does not change. Each call
-// records one change. A draft keeps the first mistake, and Check and Plan
+// records one change. A draft keeps the first mistake, and Check and Preview
 // return it. Only one goroutine can use a draft.
 type Draft struct {
 	view  *View
@@ -175,9 +175,9 @@ func (draft *Draft) Check(ctx context.Context) error {
 	return err
 }
 
-// Preview returns a view of the result of the draft, valid or not. You cannot
+// ResultView returns a view of the result of the draft, valid or not. You cannot
 // make a draft of this view, or use its objects in another one.
-func (draft *Draft) Preview(ctx context.Context) (*View, error) {
+func (draft *Draft) ResultView(ctx context.Context) (*View, error) {
 	state, err := draft.run(ctx, nil)
 	if refused := (*RefusedError)(nil); err != nil && !errors.As(err, &refused) {
 		return nil, err
@@ -204,13 +204,9 @@ func (draft *Draft) Preview(ctx context.Context) (*View, error) {
 	return &view, view.connect()
 }
 
-// Plan puts the changes in a safe order. It returns the same errors as Check,
-// and a BlockedError if there is no safe order.
-//
-// Deprecated: use [Draft.Preview] for the result offline, or the Preview of a
-// Transaction of the package adaptor/native for a change to a device. Plan
-// stays for one minor version.
-func (draft *Draft) Plan(ctx context.Context, options PlanOptions) (*ChangePlan, error) {
+// Preview puts the changes in a safe order using the draft's view. It returns
+// the same errors as Check, and a BlockedError if there is no safe order.
+func (draft *Draft) Preview(ctx context.Context, options PlanOptions) (*ChangePlan, error) {
 	allowed := map[string]any{"move": append([]string{}, options.Move...)}
 	if options.Temporary != "" {
 		allowed["temporary"] = options.Temporary
@@ -219,14 +215,14 @@ func (draft *Draft) Plan(ctx context.Context, options PlanOptions) (*ChangePlan,
 	if err != nil {
 		return nil, err
 	}
-	if blocked := state.Plan.Blocked; blocked != nil {
+	if blocked := state.Preview.Blocked; blocked != nil {
 		return nil, &BlockedError{blocked.Reason, refs(blocked.Objects), blocked.Message}
 	}
 	plan := &ChangePlan{}
-	for _, review := range state.Plan.Review {
+	for _, review := range state.Preview.Review {
 		plan.Review = append(plan.Review, Review{review.User.ref(), review.Old.ref(), review.New.ref()})
 	}
-	for _, step := range state.Plan.Steps {
+	for _, step := range state.Preview.Steps {
 		settings, err := step.settings()
 		if err != nil {
 			return nil, err
@@ -328,7 +324,7 @@ type draftState struct {
 		Other   *refMessage `json:"other"`
 		Message string      `json:"message"`
 	} `json:"refusals"`
-	Plan struct {
+	Preview struct {
 		Review []struct {
 			User refMessage `json:"user"`
 			Old  refMessage `json:"old"`
@@ -340,10 +336,10 @@ type draftState struct {
 			Objects []refMessage `json:"objects"`
 			Message string       `json:"message"`
 		} `json:"blocked"`
-	} `json:"plan"`
+	} `json:"preview"`
 }
 
-func (draft *Draft) run(ctx context.Context, plan map[string]any) (*draftState, error) {
+func (draft *Draft) run(ctx context.Context, preview map[string]any) (*draftState, error) {
 	if draft.err != nil {
 		return nil, draft.err
 	}
@@ -351,8 +347,8 @@ func (draft *Draft) run(ctx context.Context, plan map[string]any) (*draftState, 
 		return nil, errors.New("a preview of a draft cannot be changed")
 	}
 	input := map[string]any{"view": draft.view.message, "edits": append([]map[string]any{}, draft.edits...)}
-	if plan != nil {
-		input["plan"] = plan
+	if preview != nil {
+		input["preview"] = preview
 	}
 	state := &draftState{}
 	if err := draft.view.client.Invoke(ctx, "object_draft", input, state); err != nil {
