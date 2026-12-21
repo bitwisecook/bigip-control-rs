@@ -89,7 +89,8 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
   - [x] Verify an exact-qualified single-unit inverse for an already switched independent participant. Recover a lost inverse reply before restoring the group in fixtures.
   - [x] Bind an opted-in Unix authority namespace to one physical journal and verify split-journal refusal and replacement detection before writes.
   - [x] Expose the opt-in namespace through Python `Providers.journal` for sync and async adaptors. Verify reopen and split-journal refusal in the rebuilt public binding.
-  - [ ] Qualify grouped retry and revert across independently configured hosts and unmanaged writers. Cover the remaining revert topologies and qualify live refusal of the following participant.
+  - [ ] Recover Revert past an independent participant whose admitted plan was empty. Verify a fresh no-effect check after restart and hold on drift.
+  - [ ] Qualify grouped retry and revert across independently configured hosts and unmanaged writers. Cover multiple independent inverses and other open shapes in the [estate recovery matrix](design/estate-recovery-matrix.md), then qualify live refusal of the following participant.
   - [ ] Verify delegated live DNS cutover against an eligible writer and the actual serving cohort.
 - [ ] **12h. Retries and errors**
   - [x] Verify that the Go native binding preserves a BIG-IP role denial on HTTP 401, including native status, message ID, answered delivery and no retry.
