@@ -15,7 +15,7 @@ Last steward check-in: 2026-12-21 UTC, after the isolated HA drill and cleanup.
 | 4. Workload engines | Unassigned | Ready | Declarative API request binding passed the public SDK fixture. Claim an eligible native, iApps, iApps LX, or Declarative workload path. |
 | 5. SDKs and retirement | Unassigned | Ready | Installed Node 26 ARM64 fixture passed. Extend platform and binding coverage or claim a remaining legacy API retirement. |
 | 6. Terraform and Ansible hosts | Unassigned | Ready | Reconcile provider and collection candidates with current main. Advance replacement, nested entries, generated writes, and live parity by engine. |
-| 7. Integrated validation and milestones | Unassigned | Ready | Maintain milestone evidence. Rust CI passed on `0fbde9c3`. Recheck the management bindings and manual builds after the fixes, then validate the remaining installed, host, and live matrix. |
+| 7. Integrated validation and milestones | Unassigned | Ready | Rust CI and the linked-object regression passed on `9d27bee0`. The later manual coverage and GCC declaration failures reproduced locally and have targeted fixes. Recheck both workflows and validate the remaining installed, host, and live matrix. |
 | 8. f5q-rs migration | Unassigned | Waiting | Begin the migration after the other rearchitecture gates. Inventory regressions earlier if the steward assigns it. |
 | 9. TypeScript binding | Unassigned | Waiting | Start after the rearchitecture and f5q-rs. Submit the idiomatic TypeScript design for steward review before implementation. |
 

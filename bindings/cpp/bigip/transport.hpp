@@ -141,7 +141,7 @@ class TmshQuery;
 struct TmshOutput;
 class RestResponse;
 class ArchiveRead;
-enum class [[deprecated("use the kind as text, such as \"ltm/pool\"")]] ObjectKind : std::uint32_t;
+enum class ObjectKind : std::uint32_t;
 enum class RestMethod : std::uint32_t;
 
 /** Read-only connection to a device. See @ref cpp_tmsh_example and @ref cpp_rest_example. */

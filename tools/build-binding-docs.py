@@ -363,7 +363,9 @@ def check_coverage():
         raise SystemExit(f"Update the API coverage table for: {', '.join(sorted(modules ^ documented))}")
 
     protocol = (ROOT / "bindings/protocol/src/lib.rs").read_text()
-    dispatch = protocol.split("match operation {", 1)[1].split('        _ =>', 1)[0]
+    # The connected estate wrapper has its own narrower dispatch.
+    public_dispatch = protocol.split("pub fn invoke_value(", 1)[1]
+    dispatch = public_dispatch.split("match operation {", 1)[1].split('        _ =>', 1)[0]
     operations = {
         operation
         for line in re.findall(r'^        ("\w+"(?:\s+\| "\w+")*) =>', dispatch, re.M)
