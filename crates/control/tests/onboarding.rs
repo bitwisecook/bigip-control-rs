@@ -410,12 +410,7 @@ fn deploy_fixture(
     lose_post_reply: bool,
     document: Json,
 ) -> (Device, Arc<DeploymentExchange>) {
-    let exchange = Arc::new(DeploymentExchange {
-        reads: Exchange(Arc::new(Mutex::new(replies.into_iter().rev().collect()))),
-        posts: std::sync::atomic::AtomicUsize::new(0),
-        lose_post_reply,
-        member: Mutex::new("local"),
-    });
+    let exchange = deployment_exchange(replies, lose_post_reply);
     let rest = RestDriver::new(Connection::exchange(Arc::clone(&exchange)));
     let adaptor = Adaptor::open(
         [("edge", Drivers::from(rest))],
@@ -423,6 +418,102 @@ fn deploy_fixture(
     )
     .unwrap();
     (adaptor.device("edge").unwrap(), exchange)
+}
+
+fn deployment_exchange(
+    replies: Vec<ScriptedReply>,
+    lose_post_reply: bool,
+) -> Arc<DeploymentExchange> {
+    Arc::new(DeploymentExchange {
+        reads: Exchange(Arc::new(Mutex::new(replies.into_iter().rev().collect()))),
+        posts: std::sync::atomic::AtomicUsize::new(0),
+        lose_post_reply,
+        member: Mutex::new("local"),
+    })
+}
+
+#[test]
+fn qualified_deployment_settles_through_the_public_run_api_after_restart() {
+    use bigip_execution::{FileStore, RunState, Store};
+
+    if std::env::var_os("BIGIP_DO_FIXTURE_CAPABILITY").is_none() {
+        return;
+    }
+    let path = std::env::temp_dir().join(format!("bigip-do-public-run-{}", std::process::id()));
+    let directory = FixtureDirectory(path);
+    // Load the draft, qualify it, requalify at execution, and check again
+    // after resolving the protected document.
+    let mut replies = (0..4).flat_map(|_| empty_baseline()).collect::<Vec<_>>();
+    replies.extend([
+        (
+            TASK,
+            200,
+            json!({"id": ID, "result": {"status": "RUNNING", "code": 202}}),
+        ),
+        (
+            TASK,
+            200,
+            json!({"id": ID, "result": {"status": "OK", "code": 200}}),
+        ),
+        (INSPECT, 200, inspection(json!({}))),
+    ]);
+    let exchange = deployment_exchange(replies, false);
+    let open = |providers| {
+        let driver = RestDriver::new(Connection::exchange(Arc::clone(&exchange)));
+        Adaptor::open([("edge", Drivers::from(driver))], providers).unwrap()
+    };
+    let document = deploy_document();
+    let adaptor = open(
+        Providers::journal(&directory.0)
+            .unwrap()
+            .secrets(document_resolver(document.clone())),
+    );
+    let device = adaptor.device("edge").unwrap();
+    let request = "do-public-run";
+    let call = Call::new();
+    let mut transaction = device
+        .onboarding_deployment(&document, document_token(), Some(request))
+        .unwrap();
+    transaction.accept_irreversible();
+    let run = transaction.submit(&call).unwrap();
+    assert_eq!(exchange.posts.load(SeqCst), 0);
+    let pending = run.outcome(&call).unwrap_err();
+    assert_eq!(pending.problem().code, "bigip.commit.unknown");
+    let id = run.id().to_owned();
+    assert_eq!(exchange.posts.load(SeqCst), 1);
+    drop((run, transaction, device, adaptor));
+
+    let adaptor = open(Providers::journal(&directory.0).unwrap());
+    let run = adaptor.run_for_request(request).unwrap();
+    assert_eq!(run.id(), id);
+    let store = FileStore::open(&directory.0).unwrap();
+    let pending = store.get(&id).unwrap().unwrap();
+    assert_eq!(pending.state, RunState::InDoubt);
+    assert_eq!(
+        pending.attempts[0].receipt.as_ref().unwrap()["onboarding"]["task"],
+        ID
+    );
+    assert!(
+        !serde_json::to_string(&pending)
+            .unwrap()
+            .contains("fixture-licence")
+    );
+
+    let outcome = run.outcome(&call).unwrap();
+    assert!(outcome.is_committed());
+    assert_eq!(outcome.audit().unwrap()["verdict"], "incomplete");
+    assert_eq!(run.outcome(&call).unwrap().attempt(), outcome.attempt());
+    assert_eq!(store.get(&id).unwrap().unwrap().state, RunState::Committed);
+    assert_eq!(exchange.posts.load(SeqCst), 1);
+    assert_eq!(exchange.reads.0.lock().unwrap().len(), 0);
+}
+
+struct FixtureDirectory(std::path::PathBuf);
+
+impl Drop for FixtureDirectory {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
 }
 
 #[test]
@@ -457,8 +548,10 @@ fn deployment_preview_keeps_only_reviewed_scope_and_requires_live_evidence() {
     assert_eq!(preview.irreversible.len(), 1);
     assert!(!transaction.stored().to_string().contains("fixture-licence"));
     transaction.accept_irreversible();
-    let failure = transaction.submit(&call).unwrap_err();
-    assert_eq!(failure.problem().code, "bigip.qualify.capability");
+    if std::env::var_os("BIGIP_DO_FIXTURE_CAPABILITY").is_none() {
+        let failure = transaction.submit(&call).unwrap_err();
+        assert_eq!(failure.problem().code, "bigip.qualify.capability");
+    }
     assert_eq!(exchange.posts.load(SeqCst), 0);
 }
 
