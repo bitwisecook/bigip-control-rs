@@ -161,6 +161,14 @@ Use the [acceptance evidence matrix](design/acceptance-evidence.md) to review mi
   - [ ] Write and review a TypeScript API design before implementation. Use end-to-end onboarding and workload examples to justify names, module boundaries, type inference and narrowing, option objects, and runtime validation. Review promises, cancellation with `AbortSignal`, resource lifetime, structured errors, and precise representations for values such as counters.
   - [ ] Verify the installed package in clean TypeScript consumer projects. Check strict compilation, useful errors for invalid calls, module imports, and runtime behavior for both boundaries, including cancellation and durable recovery.
 
+### Final cleanup and documentation review
+
+- [ ] **Chunk 10.** After the implementation and migration chunks land, audit the integrated revisions before final sign-off. Keep the existing acceptance gates that enable the f5q-rs migration and TypeScript work.
+  - [ ] Find duplicate implementations of the same contract across the rearchitecture. Consolidate them in the layer that owns the behavior when callers can share it safely. Document justified differences and verify affected callers, bindings, and older stored data.
+  - [ ] Review changed comments for accuracy. Explain invariants, reasons, and constraints the code cannot express, and remove comments that only restate the code.
+  - [ ] Reconcile the design documents, manuals, and reference with the running implementation and verified evidence. Update stale terms, APIs, defaults, examples, limitations, and qualification claims. Edit for clarity and update generator inputs for generated material.
+  - [ ] Rebuild the manuals and reference from clean pinned checkouts, verify links and examples, and rerun affected acceptance checks on the final revisions. Record remaining gaps and the evidence for each reviewed area.
+
 ## Relayering
 
 The [device baseline](design/layers.md#baseline) owns device onboarding and readiness. The [workload layer](design/layers.md#engines) deploys native and engine applications onto ready devices. Ansible and Terraform expose both branches through their bindings. Each branch has its own desired state, scope, preview and recovery. An application can depend on a device or network object declared by onboarding. It cannot change an object that onboarding owns.

@@ -213,3 +213,15 @@ Post each candidate as a review handoff with its commit, checkout, touched scope
 
 Own the final [TypeScript item](docs/plan.md#acceptance-and-release) after the rest of the rearchitecture, including f5q-rs. Use the [typed Node.js API](bindings/js/typescript.md) as input to a TypeScript-first design review. Justify what feels native to TypeScript programmers with consumer examples for both boundaries, covering inference, narrowing, runtime validation, promises, cancellation, disposal, errors and exact values. After steward review, build and verify the installed package in clean TypeScript projects.
 ```
+
+## 10. Final cleanup and documentation review
+
+```text
+You own chunk 10, Final cleanup and documentation review. Begin after the implementation and migration chunks land, when the steward records the exact integrated revisions and scope on [WHITEBOARD.md](WHITEBOARD.md). Use the [plan checklist](docs/plan.md#final-cleanup-and-documentation-review) and [layer design](docs/design/layers.md).
+
+Inventory concrete findings by contract and layer. Identify where the same behavior is implemented more than once, which layer owns it, and which callers rely on it. Reuse an existing implementation where it preserves behavior and dependency direction. Record why similar implementations need to stay separate when their guarantees or providers differ. Verify affected public interfaces, bindings, recovery behavior and older stored data. Keep behavior corrections in individually reviewable changes and coordinate with the owning chunk.
+
+Edit comments to explain invariants, ordering, compatibility or reasons that are hard to infer from the code. Remove redundant or stale text. Review design documents, manuals, API reference and examples for clear wording and accuracy against the integrated implementation and recorded evidence. Check names, defaults, configuration, supported platforms, limitation and qualification claims. Fix generated documentation at its source, then rebuild it from clean pinned checkouts. Run link, layer and error-code checks, execute examples, and replay the affected acceptance tests.
+
+Claim the scope and record your base revisions on the shared board before editing. Work from separate clean checkouts and keep repository changes in separate commits. Check the board on activation, between operations and at least every five minutes. While waiting, recheck every 45–60 seconds. Honor recorded pauses and explicit resumption approval. Hand off each candidate with its commit, scope, verification, evidence, and any remaining gaps. The steward independently verifies and publishes in dependency order. Book any lab work with the steward. Coordinate cache and worktree cleanup while preserving source and evidence.
+```
