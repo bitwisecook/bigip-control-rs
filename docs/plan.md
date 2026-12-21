@@ -100,7 +100,7 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
 - [ ] **12h. Retries and errors**
   - [x] Verify that the Go native binding preserves a BIG-IP role denial on HTTP 401, including native status, message ID, answered delivery and no retry.
   - [ ] Finish the installed-binding error and fault matrix for the shared taxonomy, retries and durable outcomes.
-- [ ] **12i. Across drivers.** Verify mixed-driver readback in the ordered fixture, including tmsh pool readback before the REST monitor write, REST readback after it and the final digest. Finish live qualification and refusal coverage.
+- [ ] **12i. Across drivers.** Verify mixed-driver readback in the ordered fixture, including tmsh pool readback before the REST monitor write, REST readback after it and the final digest. The ordered refusal fixture verifies that the preceding tmsh change persists, locks release, and reopening the executor over the same store resends neither write. Live qualification remains open.
 - [ ] **12j. ZoneRunner.** Finish live record, zone, view and option qualification, including a dropped reply on each kind of change.
 - [ ] **12k. tmui.** Finish lab saves for covered items and show recovery after a dropped reply without another save.
 
