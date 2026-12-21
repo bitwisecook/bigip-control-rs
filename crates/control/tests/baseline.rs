@@ -255,6 +255,54 @@ fn rest_reads_each_baseline_flag_and_the_mcp_phase() {
 }
 
 #[test]
+fn configuration_readiness_cannot_supply_do_service_evidence() {
+    const DO_INFO: &str = "/mgmt/shared/declarative-onboarding/info";
+    let rest = rest_fixture([
+        (MCP, 200, rest_mcp("running")),
+        (
+            READY,
+            200,
+            statistics(
+                READY,
+                &json!({
+                    "configReady": { "description": "yes" },
+                    "licenseReady": { "description": "yes" },
+                    "provisionReady": { "description": "yes" }
+                }),
+            ),
+        ),
+        (DO_INFO, 404, json!({})),
+        (DO_INFO, 200, json!({ "version": "1.47.0" })),
+        (
+            DO_INFO,
+            200,
+            json!({
+                "version": "1.47.0",
+                "schemaMinimum": "1.0.0",
+                "schemaCurrent": "1.47.0"
+            }),
+        ),
+    ]);
+    let adaptor = Adaptor::open([("edge", Drivers::from(rest))], Providers::in_memory()).unwrap();
+    let device = adaptor.device("edge").unwrap();
+    let call = Call::new();
+    let baseline = device.baseline_readiness(&call).unwrap();
+    assert!(baseline.configuration_ready());
+    assert_eq!(baseline.license, Some(true));
+    assert_eq!(baseline.provision, Some(true));
+
+    let unavailable = device.onboarding_extension(&call).unwrap_err();
+    assert_eq!(unavailable.problem().native.status, Some(404));
+    let incomplete = device.onboarding_extension(&call).unwrap_err();
+    assert_eq!(incomplete.problem().class, Class::Integrity);
+
+    let extension = device.onboarding_extension(&call).unwrap();
+    assert_eq!(extension.version, "1.47.0");
+    assert_eq!(extension.schema_minimum, "1.0.0");
+    assert_eq!(extension.schema_current, "1.47.0");
+}
+
+#[test]
 fn rest_does_not_qualify_from_an_ambiguous_row_or_an_unrecognised_flag() {
     let mut mcp = rest_mcp("running");
     mcp["entries"]["https://localhost/mgmt/tm/sys/mcp-state/1"] =
