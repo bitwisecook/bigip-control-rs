@@ -14,7 +14,6 @@ import (
 	"testing"
 
 	bigip "github.com/bitwisecook/bigip-control-rs/bindings/go"
-	"github.com/bitwisecook/bigip-control-rs/bindings/go/adaptor"
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/driver/rest"
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/transport"
 )
@@ -32,9 +31,9 @@ func TestVirtualRouteFixture(t *testing.T) {
 	verifyTLS := false
 	driver := transport.REST("127.0.0.1", "reader", "fixture")
 	driver.Port, driver.VerifyTLS = uint16(port), &verifyTLS
-	appliance := adaptor.New((bigip.Client{}), "fixture", driver)
+	client := bigip.Client{}
 	const path = "/mgmt/tm/ltm/virtual"
-	collection, err := appliance.Route(path)
+	collection, err := rest.NewRoute(client, driver, path)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -50,7 +49,7 @@ func TestVirtualRouteFixture(t *testing.T) {
 		t.Fatalf("collection cookies: %v", got)
 	}
 	const key = "/Tenant/Apps/checkout"
-	instance, err := appliance.Route(path+"/{resource-id}", key)
+	instance, err := rest.NewRoute(client, driver, path+"/{resource-id}", key)
 	if err != nil {
 		t.Fatal(err)
 	}

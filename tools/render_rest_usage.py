@@ -86,8 +86,7 @@ def example_programs(path, method):
         go_query = 'url.Values{"$select": {"name,partition,destination,pool"}, "$top": {"10"}}'
         python_options += ', select=("name", "partition", "destination", "pool"), top=10'
     go = go_client(
-        'appliance := adaptor.New(client, "east", driver)\n'
-        f'route, err := appliance.Route({json.dumps(path)}{route_args})\n'
+        f'route, err := rest.NewRoute(client, driver, {json.dumps(path)}{route_args})\n'
         'if err != nil {\n\tlog.Fatal(err)\n}\n'
         f'reply, err := route.{method.title()}(context.Background(), {go_query})\n'
         'if err != nil {\n\tlog.Fatal(err)\n}\n'

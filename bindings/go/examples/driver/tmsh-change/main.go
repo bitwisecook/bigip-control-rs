@@ -35,8 +35,8 @@ func openDriver() (transport.ReadDriver, error) {
 	return driver, err
 }
 
-func show(ctx context.Context, device adaptor.Adaptor, pool string) error {
-	output, err := device.Tmsh(ctx, tmsh.TmshQuery{Component: "ltm pool", Name: pool})
+func show(ctx context.Context, client bigip.Client, driver transport.ReadDriver, pool string) error {
+	output, err := tmsh.Read(ctx, client, driver, tmsh.TmshQuery{Component: "ltm pool", Name: pool})
 	if err != nil {
 		return err
 	}
@@ -55,8 +55,9 @@ func run(ctx context.Context, pool, description string) error {
 	if err != nil {
 		return err
 	}
-	device := adaptor.New((bigip.Client{}), "site", driver)
-	if err := show(ctx, device, pool); err != nil {
+	client := bigip.Client{}
+	device := adaptor.New(client, "site", driver)
+	if err := show(ctx, client, driver, pool); err != nil {
 		return err
 	}
 	change := tmsh.TmshCommand{Verb: tmsh.TmshModify, Component: "ltm pool", Name: pool,
@@ -69,7 +70,7 @@ func run(ctx context.Context, pool, description string) error {
 	if _, err := writer.Run(ctx, change); err != nil {
 		return err
 	}
-	return show(ctx, device, pool)
+	return show(ctx, client, driver, pool)
 }
 
 func main() {

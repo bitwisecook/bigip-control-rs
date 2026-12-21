@@ -12,6 +12,7 @@ import (
 
 	bigip "github.com/bitwisecook/bigip-control-rs/bindings/go"
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/adaptor"
+	"github.com/bitwisecook/bigip-control-rs/bindings/go/driver/rest"
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/estate"
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/secret"
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/transport"
@@ -71,7 +72,7 @@ func TestHoldersOfADriverDoNotShowThePassword(t *testing.T) {
 	monitor, _ := adaptor.Monitor("/Common/tcp")
 	dnsPool, _ := adaptor.DNSPool("/Common/dns")
 	wideIP, _ := adaptor.WideIP("/Common/www.example")
-	route, _ := adaptor.Route("/mgmt/tm/ltm/pool")
+	route, _ := rest.NewRoute(bigip.Client{}, driver, "/mgmt/tm/ltm/pool")
 	connected := estate.ConnectedEstateInput{Drivers: map[string]transport.ReadDriver{"east": driver}}
 	writer := adaptor.TmshWriter()
 	estate, pointerEstate := estate.New((bigip.Client{}), connected), estate.New((bigip.Client{}), &connected)

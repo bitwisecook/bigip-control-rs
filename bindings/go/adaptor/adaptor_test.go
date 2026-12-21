@@ -15,6 +15,7 @@ import (
 
 	bigip "github.com/bitwisecook/bigip-control-rs/bindings/go"
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/adaptor"
+	"github.com/bitwisecook/bigip-control-rs/bindings/go/driver/rest"
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/estate"
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/transport"
 )
@@ -113,10 +114,10 @@ ltm virtual /Tenant/App/without-pool {
 
 func TestTypedRouteRejectsArchiveAndRepeatedQuery(t *testing.T) {
 	client := bigip.Client{}
-	if _, err := adaptor.New(client, "east", transport.Archive("fixture", transport.SCF)).Route("/mgmt/tm/ltm/virtual"); err == nil {
+	if _, err := rest.NewRoute(client, transport.Archive("fixture", transport.SCF), "/mgmt/tm/ltm/virtual"); err == nil {
 		t.Fatal("expected a carrier error")
 	}
-	route, err := adaptor.New(client, "east", transport.REST("example.invalid", "reader", "fixture")).Route("/mgmt/tm/ltm/virtual")
+	route, err := rest.NewRoute(client, transport.REST("example.invalid", "reader", "fixture"), "/mgmt/tm/ltm/virtual")
 	if err != nil {
 		t.Fatal(err)
 	}

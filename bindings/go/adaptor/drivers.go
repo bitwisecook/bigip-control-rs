@@ -7,29 +7,15 @@ import (
 	"context"
 
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/driver/declared"
-	"github.com/bitwisecook/bigip-control-rs/bindings/go/driver/rest"
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/driver/tmsh"
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/model"
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/transport"
 )
 
-// Tmsh reads any component of tmsh: its configuration, its state or its manual
-// page. The driver can use SSH, iControl REST or your transport, but not an
-// archive. See [tmsh.Read].
-func (adaptor Adaptor) Tmsh(ctx context.Context, query tmsh.TmshQuery) (tmsh.TmshOutput, error) {
-	return tmsh.Read(ctx, adaptor.client, adaptor.connected(), query)
-}
-
 // TmshWriter returns a writer for the device of the adaptor. It does not open a
 // connection.
 func (adaptor Adaptor) TmshWriter() tmsh.TmshWriter {
 	return tmsh.NewTmshWriter(adaptor.client, adaptor.full())
-}
-
-// Route returns a route. The parameters replace the template segments, in
-// order. The adaptor must use the native REST driver.
-func (adaptor Adaptor) Route(template string, parameters ...string) (rest.Route, error) {
-	return rest.NewRoute(adaptor.client, adaptor.connected(), template, parameters...)
 }
 
 type declaredInput struct {

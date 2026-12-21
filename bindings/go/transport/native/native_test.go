@@ -69,15 +69,19 @@ func (device *device) RoundTrip(request *http.Request) (*http.Response, error) {
 	return answer.Result(), nil
 }
 
-func connect(device *device) adaptor.Adaptor {
+func fixtureDriver(device *device) transport.ReadDriver {
 	driver := transport.RESTOver("bigip.example", device)
 	driver.Port = 8443
 	driver.TransportVerifiesTLS = true // the device is in this process
-	return adaptor.New(bigip.Client{Executable: "must-not-start"}, "site", driver)
+	return driver
+}
+
+func connect(device *device) adaptor.Adaptor {
+	return adaptor.New(bigip.Client{Executable: "must-not-start"}, "site", fixtureDriver(device))
 }
 
 func readVersion(ctx context.Context, device *device) (rest.Response, error) {
-	route, err := connect(device).Route("/mgmt/tm/sys/version")
+	route, err := rest.NewRoute(bigip.Client{Executable: "must-not-start"}, fixtureDriver(device), "/mgmt/tm/sys/version")
 	if err != nil {
 		return rest.Response{}, err
 	}
@@ -223,7 +227,7 @@ func TestTmsh(t *testing.T) {
 				`"commandResult":"done\n` + trailer + `\n"}`))}, nil
 	}}
 	site := connect(lab)
-	help, err := site.Tmsh(ctx, tmsh.TmshQuery{Action: tmsh.TmshHelp, Component: "ltm"})
+	help, err := tmsh.Read(ctx, bigip.Client{Executable: "must-not-start"}, fixtureDriver(lab), tmsh.TmshQuery{Action: tmsh.TmshHelp, Component: "ltm"})
 	if err != nil || help.Text != "done" {
 		t.Fatalf("got %+v, %v", help, err)
 	}

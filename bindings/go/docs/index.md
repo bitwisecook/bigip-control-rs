@@ -31,7 +31,7 @@ go run ./adaptor/managed ../../../fixtures/estate/checkout.scf /Common/checkout
 
 `estate.New` connects a manifest to a deployment target, for previews, checks
 and deployments. `estate.NewDesiredObject` makes an object for the manifest from a
-typed pool, listener, monitor, iRule or DNS configuration. `Adaptor.Route` reads
+typed pool, listener, monitor, iRule or DNS configuration. A route from `rest.NewRoute` reads
 an iControl REST route and returns the HTTP status, an `http.Header` and the
 bytes of the body.
 

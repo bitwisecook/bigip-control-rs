@@ -30,12 +30,13 @@ func TestTmshChange(t *testing.T) {
 	driver := transport.REST("127.0.0.1", "reader", "fixture")
 	verify := false
 	driver.Port, driver.VerifyTLS = uint16(port), &verify
-	site := adaptor.New((bigip.Client{}), "fixture", driver)
+	client := bigip.Client{}
+	site := adaptor.New(client, "fixture", driver)
 	writer := site.TmshWriter()
 	writer.Limit = 90 * time.Second
 	ctx := context.Background()
 
-	checkTmshReads(t, ctx, site)
+	checkTmshReads(t, ctx, client, driver)
 	checkTmshChanges(t, ctx, writer)
 
 	refused := func(delivery tmsh.TmshDelivery, text string, err error) {
@@ -74,7 +75,7 @@ func TestTmshChange(t *testing.T) {
 	refused(tmsh.TmshNotSent, "canceled", err)
 }
 
-func checkTmshReads(t *testing.T, ctx context.Context, site adaptor.Adaptor) {
+func checkTmshReads(t *testing.T, ctx context.Context, client bigip.Client, driver transport.ReadDriver) {
 	t.Helper()
 	checkPool := func(output tmsh.TmshOutput, err error) {
 		t.Helper()
@@ -87,16 +88,16 @@ func checkTmshReads(t *testing.T, ctx context.Context, site adaptor.Adaptor) {
 		}
 	}
 	pool := tmsh.TmshQuery{Component: "ltm pool", Name: "/Common/web"}
-	checkPool(site.Tmsh(ctx, pool))
+	checkPool(tmsh.Read(ctx, client, driver, pool))
 	for _, query := range []tmsh.TmshQuery{
 		{Action: tmsh.TmshShow, Component: "ltm pool", Pattern: "/Common/w*", Arguments: tmsh.TmshWords("members")},
 		{Component: "ltm pool", Folder: "/Common", WithoutDefaults: true},
 	} {
-		if _, err := site.Tmsh(ctx, query); err != nil {
+		if _, err := tmsh.Read(ctx, client, driver, query); err != nil {
 			t.Fatal(err)
 		}
 	}
-	help, err := site.Tmsh(ctx, tmsh.TmshQuery{Action: tmsh.TmshHelp, Component: "ltm pool"})
+	help, err := tmsh.Read(ctx, client, driver, tmsh.TmshQuery{Action: tmsh.TmshHelp, Component: "ltm pool"})
 	if err != nil || help.Entries != nil || help.Text != "done" {
 		t.Fatalf("unexpected manual page: %+v, %v", help, err)
 	}
@@ -104,11 +105,11 @@ func checkTmshReads(t *testing.T, ctx context.Context, site adaptor.Adaptor) {
 		"01020036:3":           {Component: "sys nothing", Name: "a"},
 		"more than one object": {Component: "ltm pool", Name: "all"},
 	} {
-		if _, err := site.Tmsh(ctx, query); err == nil || !strings.Contains(err.Error(), text) {
+		if _, err := tmsh.Read(ctx, client, driver, query); err == nil || !strings.Contains(err.Error(), text) {
 			t.Errorf("expected %q, got %v", text, err)
 		}
 	}
-	checkPool(site.Tmsh(ctx, pool))
+	checkPool(tmsh.Read(ctx, client, driver, pool))
 }
 
 func checkTmshChanges(t *testing.T, ctx context.Context, writer tmsh.TmshWriter) {
