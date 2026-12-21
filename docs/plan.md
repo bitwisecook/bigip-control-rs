@@ -127,6 +127,7 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
   - [ ] Retire the remaining duplicate managed projections and move the other bindings off legacy archive connection settings.
   - [x] Run a clean installed Node.js ARM64 consumer against the public package. Verify package-name imports, exact integers, callback classification, protected input and redaction, cancellation before send, lifecycle and durable recovery.
   - [x] Run the macOS ARM64 Go native adaptor suite from a downloaded module with its shipped C headers and archive. Verify typed views, lifecycle, structured denial, protected resolution and redaction, cancellation, and checked commit/revert.
+  - [x] Verify the native C and Go pool-member endpoint resolver and the managed SCF example against installed artifacts. The example uses the same endpoint semantics as the managed projection and runs without the bridge.
   - [ ] Finish installed-package ABI, lifecycle, error, secret and cancellation verification.
 - [ ] **13. Hosts**
   - [x] Give Ansible and Terraform separate onboarding and workload entry points. Run fixture previews, imports and durable apply/recovery paths.
