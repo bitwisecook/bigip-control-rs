@@ -92,10 +92,6 @@ oo::class create ::bigip::Adaptor {
         return [my result $id Projection [my device managed_observe projection $input]]
     }
 
-    method rest_target {route parameters query} {
-        my call rest_bind rest_binding [dict create route $route parameters $parameters query $query]
-    }
-
     method rest_inspect {method route {parameters {}} {query {}}} {
         my device rest_inspect inspection [dict create \
             method $method route $route parameters $parameters query $query]

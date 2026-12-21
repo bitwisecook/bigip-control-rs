@@ -29,9 +29,6 @@ oo::class create ::bigip::RestRoute {
         set template $path
     }
     method template {} {return $template}
-    method request_target {{parameters {}} {query {}}} {
-        $adaptor rest_target $template $parameters $query
-    }
     foreach {method verb} {get GET head HEAD options OPTIONS} {
         method $method {{parameters {}} {query {}}} [format {
             return [my own ::bigip::RestResponse [$adaptor rest_inspect %s $template $parameters $query]]
