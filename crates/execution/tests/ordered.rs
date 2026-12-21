@@ -271,6 +271,77 @@ fn a_change_that_no_driver_carries_alone_runs_as_ordered_groups() {
 }
 
 #[test]
+fn a_refused_switch_preserves_the_prior_group_and_does_not_replay_either_write() {
+    let device = device();
+    device.state().refuse_passwords = true;
+    let appliance = appliance(&device);
+    let call = Call::new();
+    let keys = [pool(POOL), ObjectRef::new("ltm/monitor/http", PROBE)];
+    let view = appliance.load(&call, &keys).unwrap();
+    let edits = edits();
+    let preview = appliance.preview(&view, &edits);
+    preview.admit_ordered(true).unwrap();
+    let preview = appliance.qualify(&call, &preview, &edits).unwrap();
+    let store = MemoryStore::default();
+    let executor = Executor::new(&store, &appliance);
+    let run = executor.admit("refused-switch", &preview, &edits).unwrap();
+
+    let record = executor.drive(&call, &run).unwrap();
+    assert_eq!(record.state, RunState::Refused, "{record:#?}");
+    assert_eq!(record.done, 1);
+    assert_eq!(record.switch, Some(1));
+    assert!(record.readback.is_none());
+    let (code, message) = record.cause.as_ref().unwrap();
+    assert_eq!(code, "bigip.rest.400");
+    assert!(message.starts_with("after 1 of 2 units committed:"));
+    assert!(!message.contains("dummy-one"));
+    assert_eq!(record.locks.len(), keys.len());
+    assert!(
+        record
+            .locks
+            .iter()
+            .all(|lock| lock.state == bigip_execution::LockState::Released)
+    );
+
+    let log = {
+        let state = device.state();
+        assert_eq!(state.pools[POOL].members[WEB1].ratio, 7);
+        assert!(state.monitors[PROBE].password.is_none());
+        state.log.clone()
+    };
+    let tmsh_writes: Vec<_> = log
+        .iter()
+        .enumerate()
+        .filter(|(_, (method, command))| method == "TMSH" && command.contains("modify ltm pool"))
+        .map(|(index, _)| index)
+        .collect();
+    let rest_writes: Vec<_> = log
+        .iter()
+        .enumerate()
+        .filter(|(_, (method, path))| {
+            method == "PATCH" && path == "/mgmt/tm/ltm/monitor/http/~P~probe"
+        })
+        .map(|(index, _)| index)
+        .collect();
+    let ([tmsh], [rest]) = (tmsh_writes.as_slice(), rest_writes.as_slice()) else {
+        panic!("expected one write from each driver: {log:?}");
+    };
+    assert!(tmsh < rest, "{log:?}");
+    assert!(
+        log[tmsh + 1..*rest]
+            .iter()
+            .any(|(method, command)| method == "TMSH"
+                && command.contains("list ltm pool")
+                && command.contains("checkout")),
+        "tmsh pool readback must precede the refused REST switch: {log:?}"
+    );
+
+    let reopened = Executor::new(&store, &appliance);
+    assert_eq!(reopened.drive(&call, &run).unwrap(), record);
+    assert_eq!(device.state().log, log);
+}
+
+#[test]
 fn a_change_that_one_driver_carries_has_no_groups() {
     let device = device();
     let tmsh = Arc::new(TmshCodec::new(device.clone()));
