@@ -8,7 +8,8 @@ use bigip_object::{Field, Form, Kind, ObjectRef, Schema, Value};
 use bigip_planner::{Desired, Edit, FieldPath};
 
 use super::{
-    Document, Json, Management, Placement, References, Resource, Workload,
+    Dimension, Document, Json, Management, Placement, References, Resource, SitePlacement,
+    Workload,
     dimensions::{Instance, Instances, expand},
     invalid,
 };
@@ -22,7 +23,7 @@ pub(super) fn compile(
     if authority.trim().is_empty() {
         return Err(invalid("a workload needs a nonempty authority"));
     }
-    let inputs = Inputs::new(document, schema, placement)?;
+    let inputs = Inputs::new(document, schema, PlacementInput::Explicit(placement))?;
     if inputs.authorities.iter().any(|placed| *placed != authority) {
         return Err(invalid(format!(
             "the workload has components placed outside {authority}"
@@ -34,7 +35,7 @@ pub(super) fn compile(
 pub(super) fn compile_estate(
     document: &Document,
     schema: &Schema,
-    placement: &Placement,
+    placement: PlacementInput<'_>,
 ) -> Result<BTreeMap<String, Workload>, Problem> {
     let inputs = Inputs::new(document, schema, placement)?;
     if inputs.authorities.is_empty() {
@@ -50,18 +51,58 @@ pub(super) fn compile_estate(
         .collect()
 }
 
+#[derive(Clone, Copy)]
+pub(super) enum PlacementInput<'a> {
+    Explicit(&'a Placement),
+    Sites(&'a SitePlacement),
+}
+
+impl<'a> PlacementInput<'a> {
+    fn authority(
+        self,
+        role: &str,
+        site: Option<&str>,
+        component: &str,
+    ) -> Result<&'a str, Problem> {
+        let authority = match self {
+            Self::Explicit(roles) => roles.get(role),
+            Self::Sites(roles) => {
+                let mut selected =
+                    roles.get(role).into_iter().flatten().filter(|target| {
+                        site.is_none_or(|site| target.site.as_deref() == Some(site))
+                    });
+                let target = selected.next();
+                if selected.next().is_some() {
+                    return Err(invalid(format!(
+                        "component {component} does not select one authority for role {role}"
+                    )));
+                }
+                target.map(|target| &target.authority)
+            }
+        };
+        authority
+            .map(String::as_str)
+            .filter(|authority| !authority.trim().is_empty())
+            .ok_or_else(|| {
+                invalid(format!(
+                    "component {component} has no role binding for {role}"
+                ))
+            })
+    }
+}
+
 struct Inputs<'a> {
     instances: Instances<'a>,
     keys: BTreeMap<String, ObjectRef>,
     authorities: BTreeSet<&'a str>,
-    locations: BTreeMap<&'a str, Option<&'a str>>,
+    locations: BTreeMap<String, Option<&'a str>>,
 }
 
 impl<'a> Inputs<'a> {
     fn new(
         document: &'a Document,
         schema: &Schema,
-        placement: &'a Placement,
+        placement: PlacementInput<'a>,
     ) -> Result<Self, Problem> {
         if document.version != 1
             || document.application.trim().is_empty()
@@ -72,7 +113,15 @@ impl<'a> Inputs<'a> {
                 "a version 1 workload needs an application, an owner and components",
             ));
         }
-        let instances = expand(document)?;
+        let sites = match placement {
+            PlacementInput::Explicit(_) => None,
+            PlacementInput::Sites(sites) => Some(sites),
+        };
+        let instances = expand(document, sites)?;
+        let derived_site = matches!(
+            document.dimensions.get("site"),
+            Some(Dimension::Derived { .. })
+        );
         let mut keys = BTreeMap::new();
         let mut authorities = BTreeSet::new();
         let mut locations = BTreeMap::new();
@@ -80,28 +129,28 @@ impl<'a> Inputs<'a> {
             if name.trim().is_empty() {
                 return Err(invalid("every component needs a name"));
             }
-            let component = &document.components[name];
-            let authority = match &component.role {
-                Some(role) => Some(
-                    placement
-                        .get(role)
-                        .map(String::as_str)
-                        .filter(|authority| !authority.trim().is_empty())
-                        .ok_or_else(|| {
-                            invalid(format!("component {name} has no role binding for {role}"))
-                        })?,
-                ),
-                None if component.management != Management::Managed => None,
-                None => {
-                    return Err(invalid(format!(
-                        "managed component {name} needs a placed role"
-                    )));
-                }
-            };
-            authorities.extend(authority);
-            locations.insert(name, authority);
             for instance in family {
-                keys.insert(instance.id.clone(), key_of(instance, schema)?);
+                let component = instance.component;
+                let id = &instance.id;
+                let authority = match &component.role {
+                    Some(role) => {
+                        let site = if derived_site {
+                            instance.bindings.get("site").map(String::as_str)
+                        } else {
+                            None
+                        };
+                        Some(placement.authority(role, site, id)?)
+                    }
+                    None if component.management != Management::Managed => None,
+                    None => {
+                        return Err(invalid(format!(
+                            "managed component {id} needs a placed role"
+                        )));
+                    }
+                };
+                authorities.extend(authority);
+                locations.insert(id.clone(), authority);
+                keys.insert(id.clone(), key_of(instance, schema)?);
             }
         }
         Ok(Self {
@@ -122,30 +171,22 @@ fn compile_on(
 ) -> Result<Workload, Problem> {
     let mut components = BTreeMap::new();
     let mut borrowed = BTreeSet::new();
-    for (&name, family) in &inputs.instances {
-        let placed = inputs.locations[name];
-        if placed != Some(authority) && !(placed.is_none() && include_all_borrowed) {
-            continue;
-        }
-        for instance in family {
+    for instance in inputs.instances.values().flatten() {
+        let placed = inputs.locations[&instance.id];
+        if placed == Some(authority) || (placed.is_none() && include_all_borrowed) {
             let (edits, requires) = compile_component(schema, instance, inputs, authority)?;
             borrowed.extend(requires.iter().cloned());
             components.insert(instance.id.clone(), (instance, edits, requires));
         }
     }
     if !include_all_borrowed {
-        for (&name, family) in &inputs.instances {
-            if inputs.locations[name].is_none() {
-                for instance in family
-                    .iter()
-                    .filter(|instance| borrowed.contains(&instance.id))
-                {
-                    let edits = vec![Edit::RequirePresent {
-                        key: inputs.keys[&instance.id].clone(),
-                    }];
-                    components.insert(instance.id.clone(), (instance, edits, BTreeSet::new()));
-                }
-            }
+        for instance in inputs.instances.values().flatten().filter(|instance| {
+            inputs.locations[&instance.id].is_none() && borrowed.contains(&instance.id)
+        }) {
+            let edits = vec![Edit::RequirePresent {
+                key: inputs.keys[&instance.id].clone(),
+            }];
+            components.insert(instance.id.clone(), (instance, edits, BTreeSet::new()));
         }
     }
     let mut distinct = BTreeSet::new();
@@ -459,19 +500,19 @@ impl Links<'_> {
             let candidates = self.inputs.instances.get(name).ok_or_else(|| {
                 invalid(format!("{} refers to unknown component {name}", field.name))
             })?;
-            if let Some(remote) = self.inputs.locations[name]
-                && remote != self.authority
-            {
-                return Err(invalid(format!(
-                    "component {} slot {} on {} cannot link to {name} on {remote}",
-                    self.consumer.id, field.name, self.authority
-                )));
-            }
             let first = selected.len();
             for candidate in candidates
                 .iter()
                 .filter(|target| target.aligned_with(self.consumer))
             {
+                if let Some(remote) = self.inputs.locations[&candidate.id]
+                    && remote != self.authority
+                {
+                    return Err(invalid(format!(
+                        "component {} slot {} on {} cannot link to {name} on {remote}",
+                        self.consumer.id, field.name, self.authority
+                    )));
+                }
                 let key = &self.inputs.keys[&candidate.id];
                 if !field.form.targets().iter().any(|kind| key.kind.is(kind)) {
                     return Err(invalid(format!(

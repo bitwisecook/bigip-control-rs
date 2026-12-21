@@ -204,6 +204,19 @@ The same native key can appear on different authorities. A catalogue link with a
 remote target is refused in this concrete form. The separate estate traffic plan
 can still use an explicitly configured DNS serving path.
 
+Rust's `compile_for_placement` accepts the estate's selected units for the same
+application and a reviewed authority binding for each role and selected unit.
+With `site: {from: placement}`, a component that repeats on `site` uses the
+site labels of the selected units for its role. Each authority must match
+the selected unit's exact membership and name one of its members as writer.
+A repeated component requires a distinct, valid site label for each selected
+unit. A component
+that uses a role with multiple selected units must repeat on the derived site
+dimension. A roleless borrowed component can still be resolved locally and
+shared across sites. The compiler aligns component references by site and
+refuses links whose selected instances belong to different authorities. It
+compiles offline and leaves device readiness and qualification to execution.
+
 The estate prepares the selected devices before it makes a durable commit
 decision. The participant journal retains the same typed intent, owner and
 creation-claim policy that a single-device workload uses. A recovered switch

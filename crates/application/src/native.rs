@@ -40,9 +40,16 @@ impl fmt::Debug for Document {
 }
 
 #[derive(Clone, Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Dimension {
-    values: Vec<String>,
+#[serde(untagged, deny_unknown_fields)]
+enum Dimension {
+    Literal { values: Vec<String> },
+    Derived { from: DimensionSource },
+}
+
+#[derive(Clone, Deserialize)]
+#[serde(rename_all = "lowercase")]
+enum DimensionSource {
+    Placement,
 }
 
 #[derive(Clone, Deserialize)]
@@ -80,6 +87,18 @@ enum References {
 
 /// The role bindings chosen by the estate or by the caller.
 pub type Placement = BTreeMap<String, String>;
+
+/// Selected targets for each workload role, in placement order.
+pub type SitePlacement = BTreeMap<String, Vec<SiteTarget>>;
+
+/// One selected unit resolved to a workload authority.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SiteTarget {
+    /// The authority that may write the unit's configuration.
+    pub authority: String,
+    /// The selected unit's site label.
+    pub site: Option<String>,
+}
 
 /// A component's resolved position and its dependencies.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -132,7 +151,7 @@ impl Workload {
         &self.resources
     }
 
-    /// Literal dimension values for a resource's component instance identifier.
+    /// Dimension values bound to a resource's component instance identifier.
     #[must_use]
     pub fn dimensions(&self, component: &str) -> Option<&BTreeMap<String, String>> {
         self.dimensions.get(component)
@@ -157,6 +176,19 @@ impl Document {
             });
             invalid(format!("invalid native workload document{location}"))
         })
+    }
+
+    /// The application identifier used to match a reviewed estate placement.
+    #[must_use]
+    pub fn application(&self) -> &str {
+        &self.application
+    }
+
+    /// The specified roles of the components, in component order.
+    pub fn roles(&self) -> impl Iterator<Item = &str> {
+        self.components
+            .values()
+            .filter_map(|component| component.role.as_deref())
     }
 
     /// Resolves catalogue fields and references, and compiles the resources
@@ -185,7 +217,20 @@ impl Document {
         schema: &Schema,
         placement: &Placement,
     ) -> Result<BTreeMap<String, Workload>, Problem> {
-        compile::compile_estate(self, schema, placement)
+        compile::compile_estate(self, schema, compile::PlacementInput::Explicit(placement))
+    }
+
+    /// Compiles workloads using the selected units of each role.
+    /// A derived site dimension expands over the role's site labels.
+    ///
+    /// # Errors
+    /// The placement lacks a needed site or authority, is ambiguous, or the document is invalid.
+    pub fn compile_sites(
+        &self,
+        schema: &Schema,
+        placement: &SitePlacement,
+    ) -> Result<BTreeMap<String, Workload>, Problem> {
+        compile::compile_estate(self, schema, compile::PlacementInput::Sites(placement))
     }
 }
 

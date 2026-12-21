@@ -1,7 +1,10 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-use bigip_control::application::native::{Document, Placement, Workload, compile, compile_estate};
+use bigip_control::application::native::{
+    Document, Placement, PlacementAuthorities, Workload, compile, compile_estate,
+    compile_for_placement,
+};
 use bigip_control::blocking::{Adaptor, Device, Estate, Providers, Stage};
 use bigip_control::driver::rest::RestDriver;
 use bigip_control::transport::Connection;
@@ -391,6 +394,205 @@ fn estate_placement_keeps_native_names_and_borrowed_dependencies_authority_local
         problem
             .message
             .contains("slot default-pool on east-a cannot link to independent on west-a")
+    );
+}
+
+fn selected_sites() -> bigip_control::estate::Placement {
+    use bigip_control::estate::{Authority, AuthorityKind, Placement, Unit};
+
+    let units = [("east-b", "east"), ("west-b", "west")].map(|(name, site)| Unit {
+        name: name.into(),
+        devices: vec![name.into()],
+        labels: [("site".into(), site.into())].into(),
+        ..Unit::default()
+    });
+    let authorities = [("edge-east", "east-b"), ("edge-west", "west-b")]
+        .map(|(authority, name)| {
+            (
+                authority.into(),
+                Authority {
+                    kind: AuthorityKind::Ltm,
+                    writer: name.into(),
+                    members: [name.into()].into(),
+                },
+            )
+        })
+        .into();
+    Placement {
+        application: "checkout".into(),
+        roles: [("edge".into(), Vec::from(units))].into(),
+        authorities,
+        ..Placement::default()
+    }
+}
+
+fn selected_site_authorities() -> PlacementAuthorities {
+    [(
+        "edge".into(),
+        [
+            ("east-b".into(), "edge-east".into()),
+            ("west-b".into(), "edge-west".into()),
+        ]
+        .into(),
+    )]
+    .into()
+}
+
+fn derived_site_document() -> Document {
+    Document::parse(
+        &DIMENSIONED
+            .replace("site: {values: [east, west]}", "site: {from: placement}")
+            .replace(
+                "    management: borrowed
+    for_each: [site, cohort]",
+                "    role: edge
+    management: borrowed
+    for_each: [site, cohort]",
+            ),
+    )
+    .unwrap()
+}
+
+#[test]
+fn estate_site_labels_place_instances_and_keep_links_on_their_authority() {
+    let document = derived_site_document();
+    assert!(compile_estate(&document, &placement()).is_err());
+    let mut placed = selected_sites();
+    let mut same_members = placed.authorities["edge-east"].clone();
+    same_members.kind = bigip_control::estate::AuthorityKind::Dns;
+    placed.authorities.insert("dns-east".into(), same_members);
+    let plans = compile_for_placement(&document, &placed, &selected_site_authorities()).unwrap();
+    assert_eq!(plans.len(), 2);
+
+    for site in ["east", "west"] {
+        let authority = format!("edge-{site}");
+        let plan = &plans[&authority];
+        let listener = format!("listener{{site={site}}}");
+        let service = format!("service{{site={site}}}");
+        assert_eq!(plan.authority(), authority);
+        assert_eq!(plan.resources().len(), 5);
+        assert_eq!(plan.dimensions(&service).unwrap()["site"], site);
+        let service = plan
+            .resources()
+            .iter()
+            .find(|r| r.component == service)
+            .unwrap();
+        assert_eq!(service.key, pool(&format!("/P/backend-{site}")));
+        let listener = plan
+            .resources()
+            .iter()
+            .find(|r| r.component == listener)
+            .unwrap();
+        assert!(listener.requires.contains(&service.component));
+        assert!(listener.requires.contains(&"common-rule".to_owned()));
+    }
+}
+
+#[test]
+fn estate_site_placement_refuses_missing_and_ambiguous_evidence() {
+    use bigip_control::estate::Unit;
+
+    let document = derived_site_document();
+    let mut missing_site = selected_sites();
+    missing_site.roles.get_mut("edge").unwrap()[0]
+        .labels
+        .clear();
+
+    let mut repeated_site = selected_sites();
+    repeated_site.roles.get_mut("edge").unwrap()[1]
+        .labels
+        .insert("site".into(), "east".into());
+
+    let mut missing_authority = selected_sites();
+    missing_authority.authorities.remove("edge-west");
+
+    let mut wrong_authority = selected_sites();
+    wrong_authority
+        .authorities
+        .get_mut("edge-east")
+        .unwrap()
+        .writer = "other".into();
+
+    let mut repeated_unit = selected_sites();
+    repeated_unit.roles.get_mut("edge").unwrap()[1].name = "east-b".into();
+
+    let mut foreign_placement = selected_sites();
+    foreign_placement.application = "other".into();
+    for (placed, message) in [
+        (missing_site, "without a site label"),
+        (repeated_site, "unique nonempty identifier values"),
+        (missing_authority, "absent from the placement"),
+        (wrong_authority, "does not match unit"),
+        (repeated_unit, "multiple selected units"),
+        (foreign_placement, "different applications"),
+    ] {
+        let problem =
+            compile_for_placement(&document, &placed, &selected_site_authorities()).unwrap_err();
+        assert!(problem.message.contains(message), "{problem}");
+    }
+
+    let error = compile_for_placement(&document, &selected_sites(), &PlacementAuthorities::new())
+        .unwrap_err();
+    assert!(error.message.contains("no reviewed authority binding"));
+    let unqualified_site = compile_for_placement(
+        &Document::parse(POOL_WORKLOAD).unwrap(),
+        &selected_sites(),
+        &selected_site_authorities(),
+    )
+    .unwrap_err();
+    assert!(
+        unqualified_site
+            .message
+            .contains("does not select one authority")
+    );
+
+    let mut bindings = selected_site_authorities();
+    bindings.insert(
+        "remote".into(),
+        [("other-b".into(), "other-east".into())].into(),
+    );
+    let mut remote = selected_sites();
+    let mut isolated_authority = remote.authorities["edge-east"].clone();
+    isolated_authority.writer = "other-b".into();
+    isolated_authority.members = ["other-b".into()].into();
+    remote
+        .authorities
+        .insert("other-east".into(), isolated_authority);
+    remote.roles.insert(
+        "remote".into(),
+        vec![Unit {
+            name: "other-b".into(),
+            devices: vec!["other-b".into()],
+            labels: [("site".into(), "east".into())].into(),
+            ..Unit::default()
+        }],
+    );
+    let remote_link = r"
+version: 1
+application: checkout
+owner: payments
+dimensions:
+  site: {from: placement}
+components:
+  consumer:
+    kind: ltm/virtual
+    role: edge
+    for_each: [site]
+    name: /P/listener-{site}
+    uses:
+      default-pool: service
+  service:
+    kind: ltm/pool
+    role: remote
+    for_each: [site]
+    name: /P/backend-{site}
+";
+    let problem = compile_for_placement(&Document::parse(remote_link).unwrap(), &remote, &bindings)
+        .unwrap_err();
+    assert!(
+        problem
+            .message
+            .contains("on edge-east cannot link to service on other-east")
     );
 }
 
