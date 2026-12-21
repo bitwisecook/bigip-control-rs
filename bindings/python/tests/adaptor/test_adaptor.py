@@ -386,6 +386,20 @@ class AdaptorTest(unittest.TestCase):
             tx.load()
             self.assertTrue(tx.preview().is_ready(), tx.preview().blockers)
             self.assertEqual(exchange.posts, 0)
+            submitted = tx.submit()
+            with Adaptor.open(drivers, Providers.journal(journal)) as reopened:
+                device = reopened.device("edge")
+                duplicate = device.declared_workload(declaration, owner="shop", request_id="create")
+                self.assertEqual(duplicate.submit().id, submitted.id)
+
+                changed = json.loads(declaration)
+                changed["resources"][0]["properties"]["description"] = "different workload"
+                conflict = device.declared_workload(json.dumps(changed), owner="shop", request_id="create")
+                with self.assertRaises(ConflictError) as reused:
+                    conflict.submit()
+                self.assertEqual(reused.exception.code, "bigip.request.reused")
+                self.assertEqual(reopened.run_for_request("create").id, submitted.id)
+            self.assertEqual(exchange.posts, 0)
             outcome = tx.commit()
             self.assertTrue(outcome.committed)
             self.assertEqual(exchange.posts, 1)
@@ -393,6 +407,13 @@ class AdaptorTest(unittest.TestCase):
             device = adaptor.device("edge")
             with self.assertRaises(BigipError):
                 device.declared_retirement("shop", owner="shop")
+            reused_for_retirement = device.declared_retirement("/P/shop", owner="shop", request_id="create")
+            reused_for_retirement.accept_irreversible()
+            with self.assertRaises(ConflictError) as reused:
+                reused_for_retirement.submit()
+            self.assertEqual(reused.exception.code, "bigip.request.reused")
+            self.assertEqual(adaptor.run_for_request("create").id, submitted.id)
+            self.assertEqual(exchange.deletes, 0)
             retire = device.declared_retirement("/P/shop", owner="shop", request_id="retire")
             retire.load()
             self.assertTrue(retire.preview().irreversible)
