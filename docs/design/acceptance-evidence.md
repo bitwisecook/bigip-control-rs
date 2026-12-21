@@ -108,6 +108,10 @@ failed. Hosted management binding acceptance remains open.
 
 ## Workspace replay
 
+The strict locked all-feature workspace replay on `3be7238c` with both
+verified sibling pins passed all 855 tests. All-target all-feature Clippy and
+Rustfmt also passed.
+
 On published `a0fb7929`, the locked all-feature workspace run passed 833
 cases directly. The four targets initially blocked by the local socket
 sandbox passed another 18 cases on the same binaries with localhost
@@ -146,3 +150,5 @@ Relevant records for BIG-IP 21.1.0.4 build 0.0.3 include:
 | `estate-namespace-live-2026-12-21.txt` | Same-host journal exclusion with separately launched SDK processes, one-push recovery and restored admission on the two peers. |
 | `estate-group-revert-live-2026-12-21.txt` | Real group switch and reverse push with a fixture following-participant refusal, reopened readback and isolated pair cleanup. |
 | `workload-stage-config-sync-ansible-2026-12-21.txt` and `workload-stage-config-sync-terraform-2026-12-21.txt` | Scoped host-path evidence for native workload staging and manual ConfigSync. |
+| `lab3-offline-activation-2026-12-21.txt` | Licensed a separate standalone BIG-IP using offline activation. Verified isolated management, disabled phone-home, no default routes and a clean rollback snapshot. |
+| `do-positive-settlement-live-2026-12-21.txt` | One acknowledged DO NTP POST on standalone lab3, named-task read loss, reopened journal, same-task settlement, native timezone effect and stored declaration ownership. Verified package cleanup and exact restored saved hashes. Saved effects beyond NTP and independent-writer exclusion remain open. |
