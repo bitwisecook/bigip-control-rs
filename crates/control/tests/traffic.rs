@@ -272,7 +272,9 @@ mod sync_group {
     use bigip_control::blocking::{Drivers, ReleasePolicy};
     use bigip_control::driver::tmsh::TmshDriver;
     use bigip_control::{Class, Delivery, Problem};
-    use bigip_transport::{TmshCarrier, TmshReply, TmshRequest};
+    use bigip_transport::{
+        HttpExchange, HttpReply, HttpRequest, TmshCarrier, TmshReply, TmshRequest, lost_reply,
+    };
     use serde_json::json;
 
     const A: &str = "/Common/one";
@@ -303,11 +305,38 @@ mod sync_group {
         restoring: AtomicBool,
         forward_ack: AtomicBool,
         reverse_converged: AtomicBool,
+        lose_inverse_reply: AtomicBool,
+        block_writer_replies: AtomicBool,
+        inverse_sends: AtomicU32,
         pushes: AtomicU32,
         active_b: AtomicBool,
         split: AtomicBool,
         markers_advance_revision: AtomicBool,
         markers_changed_revision: AtomicBool,
+    }
+
+    struct WriterExchange(Arc<Ha>);
+
+    impl HttpExchange for WriterExchange {
+        fn exchange(&self, call: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
+            let ha = &self.0;
+            let inverse = ha.restoring.load(SeqCst)
+                && request.method == "PATCH"
+                && request.path.starts_with("/mgmt/tm/transaction/");
+            if inverse {
+                ha.inverse_sends.fetch_add(1, SeqCst);
+            }
+            if ha.block_writer_replies.load(SeqCst) {
+                return Err(lost_reply("writer readback is temporarily unavailable"));
+            }
+            let reply = ha.writer.exchange(call, request)?;
+            if inverse && ha.lose_inverse_reply.swap(false, SeqCst) {
+                assert_eq!(ratio(&ha.writer), 2);
+                ha.block_writer_replies.store(true, SeqCst);
+                return Err(lost_reply("the inverse applied and its reply was lost"));
+            }
+            Ok(reply)
+        }
     }
 
     struct Peer {
@@ -432,6 +461,9 @@ mod sync_group {
             restoring: AtomicBool::new(false),
             forward_ack: AtomicBool::new(false),
             reverse_converged: AtomicBool::new(false),
+            lose_inverse_reply: AtomicBool::new(false),
+            block_writer_replies: AtomicBool::new(false),
+            inverse_sends: AtomicU32::new(0),
             pushes: AtomicU32::new(0),
             active_b: AtomicBool::new(false),
             split: AtomicBool::new(false),
@@ -449,9 +481,9 @@ mod sync_group {
         peer: &Device,
         dns: &Device,
     ) -> Result<Estate, Error> {
-        let drivers = |device: &Device, name| {
+        let drivers = |connection: Connection, name| {
             Drivers::from([
-                RestDriver::new(Connection::exchange(device.clone())).into(),
+                RestDriver::new(connection).into(),
                 TmshDriver::new(Connection::tmsh(Peer {
                     ha: Arc::clone(ha),
                     local: name,
@@ -461,8 +493,11 @@ mod sync_group {
         };
         let adaptor = blocking::Adaptor::open(
             [
-                ("east-a", drivers(&ha.writer, A)),
-                ("east-b", drivers(peer, B)),
+                (
+                    "east-a",
+                    drivers(Connection::exchange(WriterExchange(Arc::clone(ha))), A),
+                ),
+                ("east-b", drivers(Connection::exchange(peer.clone()), B)),
                 (
                     "dns",
                     Drivers::from(RestDriver::new(Connection::exchange(dns.clone()))),
@@ -982,6 +1017,78 @@ mod sync_group {
         assert_eq!(reverse.evidence.as_ref().unwrap().expected, revision(12));
         assert_eq!(ha.pushes.load(SeqCst), 2);
         assert!(dns.gtm_pool_enabled(BLUE) && !dns.gtm_pool_enabled(GREEN));
+        Ok(())
+    }
+
+    #[test]
+    fn a_lost_inverse_apply_reply_recovers_the_bound_write_without_replay() -> Result<(), Error> {
+        use bigip_execution::{FileStore, RunState, Store};
+
+        if std::env::var_os("BIGIP_DEFERRED_INVERSE_FIXTURE_CAPABILITY").is_none() {
+            return Ok(());
+        }
+        let directory = Directory(
+            std::env::temp_dir().join(format!("bigip-lost-group-inverse-{}", std::process::id())),
+        );
+        let (estate, ha, peer, dns) = lab(&directory.0)?;
+        ha.forward_ack.store(true, SeqCst);
+        ha.lose_inverse_reply.store(true, SeqCst);
+        let call = Call::new();
+        let mut tx = estate.transaction("lost-inverse", &stage());
+        tx.policy(ReleasePolicy::Revert).sync_group(
+            "east-a",
+            audit(),
+            Some(FLOATING.into()),
+            true,
+        )?;
+        set_ratio(&mut tx, 6)?;
+        let prepared = tx.prepare(&call)?;
+        let id = prepared.id().to_owned();
+        dns.fault("PATCH", "/mgmt/tm/transaction/", false);
+        assert!(matches!(prepared.commit(&call), Err(Error::InDoubt(_))));
+
+        let store = FileStore::open(&directory.0)?;
+        let record = store.get_estate(&id)?.unwrap();
+        let participant = &record.participants[0];
+        let inverse = participant.revert.as_deref().unwrap();
+        assert_eq!(
+            inverse,
+            bigip_execution::run_id(&format!("revert-{}", participant.run.as_deref().unwrap()))
+        );
+        assert_eq!(store.get(inverse)?.unwrap().state, RunState::InDoubt);
+        assert!(participant.revert_sync.is_none());
+        assert_eq!(ratio(&ha.writer), 2);
+        assert_eq!(ha.inverse_sends.load(SeqCst), 1);
+        assert_eq!(ha.pushes.load(SeqCst), 1);
+
+        drop(tx);
+        drop(estate);
+        let reopened = connect(&directory.0, &ha, &peer, &dns)?;
+        assert_eq!(reopened.recover(&call)?[0].state, EstateState::Decided);
+        assert_eq!(store.get(inverse)?.unwrap().state, RunState::InDoubt);
+        assert_eq!(ha.inverse_sends.load(SeqCst), 1);
+        assert_eq!(ha.pushes.load(SeqCst), 1);
+
+        ha.block_writer_replies.store(false, SeqCst);
+        assert_eq!(reopened.recover(&call)?[0].state, EstateState::Decided);
+        assert_eq!(store.get(inverse)?.unwrap().state, RunState::Committed);
+        let pending = store.get_estate(&id)?.unwrap();
+        let restore = pending.participants[0].revert_sync.as_ref().unwrap();
+        assert_eq!(restore.before.expected, revision(11));
+        assert_eq!(restore.expected, Some(revision(12)));
+        assert_eq!(ha.inverse_sends.load(SeqCst), 1);
+        assert_eq!(ha.pushes.load(SeqCst), 2);
+
+        ha.active_b.store(true, SeqCst);
+        ha.reverse_converged.store(true, SeqCst);
+        assert_eq!(reopened.recover(&call)?[0].state, EstateState::Partial);
+        let settled = store.get_estate(&id)?.unwrap();
+        assert_eq!(settled.participants[0].phase, Phase::Reverted);
+        let restore = settled.participants[0].revert_sync.as_ref().unwrap();
+        assert_eq!(restore.serving.as_deref(), Some("east-b"));
+        assert_eq!(restore.evidence.as_ref().unwrap().expected, revision(12));
+        assert_eq!(ha.inverse_sends.load(SeqCst), 1);
+        assert_eq!(ha.pushes.load(SeqCst), 2);
         Ok(())
     }
 
