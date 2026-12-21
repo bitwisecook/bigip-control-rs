@@ -66,7 +66,6 @@ fn in_bash(script: &str) -> Option<String> {
 
 /// A tmsh verb that can change the device.
 ///
-/// The other verbs of tmsh are functions. [`Writer::edit`] does `edit`,
 /// [`Writer::transaction`] does `submit`, and [`Command::reboot`] and
 /// [`Command::shutdown`] stop the device.
 #[derive(Clone, Copy, Debug, Deserialize, Eq, Hash, PartialEq, Serialize)]

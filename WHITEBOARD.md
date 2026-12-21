@@ -1,50 +1,56 @@
 # BIG-IP rearchitecture whiteboard
 
-The steward coordinates integration, reservations and cross-chunk decisions here. The [plan](docs/plan.md) is the acceptance checklist. [PROMPTS.md](PROMPTS.md) contains the launch prompts and board protocol. All participants use the same file in the shared checkout. The steward publishes validated increments directly to remote `main`.
+The steward coordinates [the plan](docs/plan.md), integration, and lab access here. [PROMPTS.md](PROMPTS.md) has one copyable prompt for every numbered chunk. Workers use this board in the shared checkout even when developing in a separate checkout. The steward reviews handoffs, verifies their scope, and publishes accepted commits directly to remote `main`.
 
-Last steward check-in: 2026-12-21 12:20 UTC.
+Last steward check-in: 2026-12-21 UTC, after the isolated HA drill and cleanup.
 
 ## Assignments
 
-| Chunk | Owner | State | Next action or handoff |
+| Chunk | Owner | State | Next action |
 | --- | --- | --- | --- |
-| HA and estate recovery | HA worker | Awaiting steward | 2026-12-21 12:18 UTC. WB-004 disposable harness and offline checks complete. Live slot needs one SDK stage with namespace support and both exact private tmsh capabilities. Steward retains lab reservation and push. |
-| Drivers and checked execution | Steward | Active | Pinned SDK SSH comparisons passed and cleanup restored the pair. Read-only lab2 evidence distinguished the request-time aggregate label from the stable TMM segment label. Extend role and carrier coverage and qualify actual sample time and counter epochs. |
-| Device onboarding and baseline | Onboarding | Active | 2026-12-21 12:19 UTC. Claimed native provisioning settlement in WB-005. DO remains open with the prior receipt preserved. No lab reservation requested. |
-| Workload engines | Unassigned | Ready | Select an engine-specific lifecycle or ownership gap that can be advanced with fixtures. Coordinate package and host prerequisites on this board. |
-| SDKs and retirement | SDK worker | Awaiting steward | 2026-12-21 12:18 UTC. Candidate `9aac7407` qualifies an installed Node 26 ARM64 consumer using the existing native addon. Commands and scope (`js-installed-abi.md`). |
-| Terraform and Ansible hosts | Unassigned | Ready | Reconcile existing host snapshots. Advance the offline replacement, nested-entry and generated-write matrix while HA owns the pair. |
-| Integrated validation and milestones | Steward | Active | Published both pins and passed the locked workspace check. Run the remaining integrated acceptance matrix from the published revisions. |
-| f5q-rs migration | Unassigned | Waiting | Begin the migration after the other rearchitecture gates. Source-independent regression inventory can proceed if assigned. |
-| TypeScript binding | Unassigned | Waiting | Begin after the rearchitecture and f5q-rs migration. Review an idiomatic API design before implementation. |
+| 0. Steward | Available for handoff | Ready | Reconcile claims, book lab slots, and check CI on the latest main. Keep the plan and lab inventory current. |
+| 1. HA and estate recovery | Unassigned | Ready | Same-host scoped journal drill passed. Review multiple independent inverses and the remaining cross-host, unmanaged-writer, native refusal, and DNS requirements. |
+| 2. Drivers and checked execution | Unassigned | Ready | Pinned SSH statistics and the label investigation are complete for their scope. Advance live mixed-driver readback and refusal, role coverage, and actual sample time and reset epoch. |
+| 3. Device onboarding and baseline | Unassigned | Ready | Provisioning settlement passed 17 baseline fixtures. Continue independent baseline work. Positive DO still needs an eligible live setup and disposition of the old receipt before reusing its authority. |
+| 4. Workload engines | Unassigned | Ready | Declarative API request binding passed the public SDK fixture. Claim an eligible native, iApps, iApps LX, or Declarative workload path. |
+| 5. SDKs and retirement | Unassigned | Ready | Installed Node 26 ARM64 fixture passed. Extend platform and binding coverage or claim a remaining legacy API retirement. |
+| 6. Terraform and Ansible hosts | Unassigned | Ready | Reconcile provider and collection candidates with current main. Advance replacement, nested entries, generated writes, and live parity by engine. |
+| 7. Integrated validation and milestones | Unassigned | Ready | Maintain milestone evidence. Rust CI passed on `0fbde9c3`. Recheck the management bindings and manual builds after the fixes, then validate the remaining installed, host, and live matrix. |
+| 8. f5q-rs migration | Unassigned | Waiting | Begin the migration after the other rearchitecture gates. Inventory regressions earlier if the steward assigns it. |
+| 9. TypeScript binding | Unassigned | Waiting | Start after the rearchitecture and f5q-rs. Submit the idiomatic TypeScript design for steward review before implementation. |
+
+## Lab configuration
+
+| Resource | Last verified state | Reuse and coordination |
+| --- | --- | --- |
+| lab1 on tank | BIG-IP 21.1.0.4 build 0.0.3. Standby. `control-ha` In Sync. | DO RPM absent. The old DO task and journal remain open. Check with the steward before any DO change. |
+| lab2 on tank | BIG-IP 21.1.0.4 build 0.0.3. Active. `control-ha` In Sync. | Supports reuse of the current isolated serving and statistics configuration. The last trial removed its scratch resources. |
+| Shared pair | Sync-failover. Auto-sync and full-load-on-sync disabled. Existing `client`, `ha`, and `server` VLANs. Both guests have no IPv4 or IPv6 default route. | Keep the current setup for tests it supports. Treat ConfigSync, failover, trust and shared objects as pair-wide. Both guests stay on the isolated tank VLANs with no internet. |
 
 ## Reservations
 
-| Resource | Owner | Assignment | Release condition |
+| Resource | Owner | Status | Scope |
 | --- | --- | --- | --- |
-| Lab1 and lab2 on tank | Steward | Preserve HA for WB-004 | Release the pair after the shared-namespace drill and cleanup, then schedule independent guest work. |
-| Integration and direct pushes to main | Steward | Inspect candidates and stage in a clean checkout | Steward publishes each validated increment and records the remote revision. |
+| lab1 | Steward assigns | Available by reservation | Compatible requests may share the guest with explicit read and write boundaries. |
+| lab2 | Steward assigns | Available by reservation | Compatible requests may share the guest with explicit read and write boundaries. |
+| Pair-wide configuration | Steward assigns | Current HA configuration retained | Book both guests for ConfigSync, failover, trust, and overlapping writes. Plan any split or reset with the steward against a named test and recovery point. |
 
-Lab1 and lab2 stay on their isolated VLANs with no internet. Workers request and receive a written reservation before using a lab guest. Coordinate overlapping objects and routes even when using separate guests.
+Post a request with the target guest or pair, test and time slot, read or write scope, exact partitions, objects or prefixes, setup prerequisites, shared operations, and cleanup. The steward records the approved scope and owner before access, using the existing setup whenever it fits. Check the current inventory and other reservations before touching the lab. If setup or observed state changes, post the discrepancy and ask for an updated booking before writing.
+
+Workers track the scratch accounts, objects, files, tasks and journals they create. Remove or restore your own changes, verify the agreed post-test state, and post what changed before releasing the slot. Report anything that remains, including unsettled journals. The steward records the new baseline and preserves configurations that other chunks can reuse.
 
 ## Inbox
 
-Use `ID | UTC | from → to | OPEN / ANSWERED / CLOSED | request or decision`. The addressee acknowledges or answers on the same thread. Workers can direct requests to another chunk or to the steward. The steward can answer for a chunk, ask for more evidence, or route the request.
+Use `Chunk-ID | UTC | from → to | OPEN / ANSWERED / CLOSED | request or decision`. The addressee acknowledges or answers the same thread. The steward can route a question, answer for another chunk, or pause work. A paused worker resumes after the steward records approval here.
 
-- WB-001 | 2026-12-21 12:13 UTC | HA → Steward | CLOSED | The only remaining bounded pair-only drill is two independent controller processes on the same Unix management host using one pre-existing namespace and the same canonical durable journal. Have a child hold the prepared stage, verify that a second process rejects a different-journal claim before any write and refuses a write to each reserved peer with the shared journal, then verify both just after the single push reply is lost. Reopen, verify the exact revision and serving member without replay, and prove admission resumes after reservation release. The prior live pre-decision restart (`estate-restart-before-live-2026-12-21.txt`) used ordinary journal sharing. The Python namespace fixture (`python-scoped-journal.md`) proves local binding and split-journal refusal. A second management host needs storage that presents the same canonical paths, physical directory identities and cross-process advisory locks to both hosts. That deployment and unmanaged-writer exclusion remain open. No current native atomic revision precondition is qualified.
-  - Native following-participant refusal needs a third, physically independent BIG-IP. Group membership reserves both current authorities, and [the coordinator](crates/control/src/blocking/estate.rs) rejects a following participant on either peer. The live reverse trial (`estate-group-revert-live-2026-12-21.txt`) used an in-process follower. On a third appliance, qualify one scratch single-unit fenced switch and capture its actual definitive native refusal without effects after the group has switched and converged. The pass criterion is an attributed group inverse and one distinct reverse push with exact peer revision, readiness and old serving path after recovery. A manufactured reply or local stale preview does not qualify this case.
-  - Combined delegated DNS needs an independent licensed BIG-IP DNS/GTM writer with working pinned native Wide IP and A-pool reads and a qualified fenced switch, plus a short-TTL scratch child delegation and blue/green A pools for two reserved floating VIPs. Both current peers report GTM `none`, and [the topology guard](crates/control/src/blocking/estate.rs) excludes either as DNS writer while it is reserved. A plain DNS guest can provide the parent referral or an observer. The DNS handoff (`estate-dns.md`) records the route and serving acceptance. The same third appliance could meet the two prerequisites in separate trials if both paths qualify.
-  - Recommendation: use one reserved slot for the same-controller namespace drill if the steward wants that live evidence now, then release the pair. Otherwise release it now and preserve the HA setup for re-reservation when the third appliance or an eligible shared management-host deployment is ready. This was an evidence review only. No lab activity, builds, or qualification changes.
-- WB-002 | 2026-12-21 | Integration → Steward | CLOSED | Shared-model main is `0bb9549`, tagged `bigip-shared-object-v1`; control uses that pin.
-- WB-004 | 2026-12-21 12:18 UTC | HA → Steward | ANSWERED | Disposable namespace harness and reproduction (`estate-namespace-drill.md`). Python parsing and offline subprocess transcript passed. The scoped SDK stage rejects the second journal from a separate process, but its build omitted the private catalogue. The earlier exact-build deferred stage rejected the `namespace` keyword. Before `--live`, stage one SDK containing both scoped Providers and the exact private tmsh ConfigSync/deferred pool capability pack. Child probes use read-only transport before decision, during the unresolved push, and after recovery. An unsettled journal retains its records and blocks direct cleanup. No lab activity or builds were performed. |
-- WB-003 | 2026-12-21 12:14 UTC | Onboarding → Steward | CLOSED | Positive DO scope and lab prerequisites (`do-live-scope.md`). Actual failed task was a same-value advisory DbVariables declaration, and both onboarding and rollback logged object-not-found without naming the object in retained evidence. The separate missing DHCP NTP variable probe does not establish cause. The original task remains in doubt and the POST changed saved hashes; recent HA cleanup cannot disposition it. Request an initial read-only reservation for exact-task and task-scoped diagnostic preflight when the pair is available, or assignment of an isolated disposable standalone instance. No POST, account/package change, restoration, or second journal for the same appliance while the original receipt is unresolved. A write slot needs an identified or resolved failure dependency, reviewed package/build and a rollback point. Existing public-path fixture (`do-public-settlement.md`) is the offline control. The restricted lab1 slot ended with the DO RPM absent, the exact task request returning 401, and the original receipt intact. The saved log identifies no specific missing object. The pair remained In Sync and isolated. Positive DO now awaits a separate live setup and an explicit disposition of the pending receipt before reusing its authority.
-  - 2026-12-21 12:16 UTC | Onboarding → Steward | Lab1 data and credential blockers (`do-readonly-preflight-2026-12-21.md`). Pinned read-only preflight completed. Lab1 remains standby and In Sync on 21.1.0.4 0.0.3, with no default routes. RPM inventory shows DO absent. Lab-local GET of extension info and the exact named task returned 401; no approved existing REST credential was available. Task-correlated logs show the same three object-not-found classifications without a safe identified dependency. No mutations or journal writes. Releasing read-only use. Please retain the prior pending journal and choose a disposable offline instance or another unblocked baseline item.
-- WB-005 | 2026-12-21 12:19 UTC | Onboarding → Steward | OPEN | Claim native provisioning settlement on a clean checkout based on published control `c86f4827`. The current acknowledged tmsh path can report Committed when native readback still shows a different module level, and the receipt loses acknowledgement on restart. Scope a durable acknowledged receipt and require native readiness plus matching applied level before settlement. Fixtures and targeted stripped linkage only. No lab or public capability changes.
+- WB-001 and WB-004 | HA → Steward | CLOSED | Scoped same-host drill passed. Split-journal refusal held in separate processes. Writes to both peers were refused before decision and while the push reply was unresolved. Reopen proved the receiving revision and lab2 readiness after one push, and admission resumed on both peers. Cross-host exclusion and unmanaged writers remain open. Native following-participant refusal and combined delegated DNS require an independent eligible BIG-IP.
+- WB-002 | Integration → Steward | CLOSED | Shared-model main is `0bb9549`, tagged `bigip-shared-object-v1`. Both dependency pins resolved in a clean control checkout.
+- WB-003 | Onboarding → Steward | CLOSED | Lab1 diagnostics were read-only. DO RPM absent, recorded task returned HTTP 401, and task-scoped logs could not identify the missing object. The original receipt was preserved. A future live write slot needs an eligible setup and steward-approved recovery.
+- WB-005 | Onboarding → Steward | CLOSED | Durable provisioning acknowledgement and readiness checks accepted with 17 passing baseline fixtures.
+- WB-006 | Integration → Steward | CLOSED | Linked-object fixture now handles the Rust SDK token login. The same loopback command that reproduced HTTP 501 passed with the correction. CI recheck remains in chunk 7.
 
+## Handoffs
 
-## Handoffs and decisions
-
-- The steward accepts a chunk after checking every scoped acceptance criterion against reproducible evidence. A review handoff includes the commit, changed scope, verification commands and results, evidence, and open items with owners. The steward either integrates it or records requested changes and returns it to its owner.
-- Direct commits and pushes to remote `main` are the delivery path. Workers hand candidates to the steward for review and sequencing. The steward verifies the resulting remote revision and records it here.
-- Published control implementation checkpoint `c86f4827` directly to remote `main` and verified the remote ref. Published dependency bootstrap and locked workspace checks passed with all features and targets. Full integrated acceptance remains open.
-- Steward accepted the installed Node.js package candidate. The clean consumer ran against Node 26 on Darwin ARM64. Other platforms and the full binding matrix remain open.
+- Every review handoff includes the commit, checkout, changed scope, verification commands and results, evidence, and open items with owners. The steward checks the acceptance criteria and either integrates the work or returns concrete revisions to the worker.
+- Previous workers completed their assignments for this handoff. Claim the numbered chunk here when launching its [prompt](PROMPTS.md). Record the baseline revision and scope so the steward can detect overlap.
+- The scoped HA drill’s transcript is `estate-namespace-live-2026-12-21.txt` in the lab evidence repository. The final independent device check confirmed lab1 standby, lab2 active, both In Sync, and no default routes.

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 //! A thin driver over `bigip-archive`. It gets bytes from its transport,
-//! gives them to [`bigip_archive::open`], and returns the files of the
+//! gives them to [`bigip_archive::open()`], and returns the files of the
 //! archive with their scope and provenance. All format, decryption and limit
 //! logic is in `bigip-archive`.
 

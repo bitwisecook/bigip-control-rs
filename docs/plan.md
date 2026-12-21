@@ -24,6 +24,7 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
   - [x] Read readiness and running licence evidence. Verify Admin and Operator readiness on both lab guests.
   - [ ] Finish typed licence activation and offline reload, plus service-specific readiness and additional role coverage.
   - [x] Preview and recover module provisioning and management DNS/NTP edits. Verify the scoped Ansible NTP recovery in the lab.
+  - [x] In fixtures, persist tmsh provisioning acknowledgement, require the exact module level and restored device readiness, and recover without resending. Verify that old and lost-ack receipts settle as readback-only.
   - [ ] Qualify provisioning and DNS/NTP effects, finish typed network and trust writes, and verify exclusion across independent writers.
   - [x] Preview a digest-bound software install into an inactive slot. Implement checked boot and rollback with a one-send receipt and same-writer recovery in fixtures.
   - [ ] Qualify live software install and file custody, an exclusive reboot writer and recovery from an installed alternate slot.
@@ -54,6 +55,7 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
   - [ ] Qualify live lifecycle per processor and installed package. Verify complete evidence for protected inputs and block ownership.
 - [ ] **Declarative API workloads**
   - [x] Put deployment, readback and retirement behind checked workload transactions. Verify retirement and one-DELETE recovery with both hosts on isolated lab1.
+  - [x] In the public Python fixture, reopen the original Declarative API run for an identical request. Refuse changed declarations and retirement under the same request ID before sending another write.
   - [ ] Finish protected-input support and qualify further builds, roles, workload effects and restore coverage.
 
 ### Drivers and checked execution
@@ -92,6 +94,7 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
   - [x] Bind an opted-in Unix authority namespace to one physical journal and verify split-journal refusal and replacement detection before writes.
   - [x] Expose the opt-in namespace through Python `Providers.journal` for sync and async adaptors. Verify reopen and split-journal refusal in the rebuilt public binding.
   - [x] In fixtures, recover Revert past an independent participant whose admitted plan was empty. Verify a fresh no-effect check after restart and hold on drift.
+  - [x] On the isolated HA pair, use separately launched SDK processes on one management host and one scoped journal. Verify split-journal refusal, exclusion on both peers before decision and during an unresolved push, one-push recovery, and restored admission after release.
   - [ ] Qualify grouped retry and revert across independently configured hosts and unmanaged writers. Cover multiple independent inverses and other open shapes in the [estate recovery matrix](design/estate-recovery-matrix.md), then qualify live refusal of the following participant.
   - [ ] Verify delegated live DNS cutover against an eligible writer and the actual serving cohort.
 - [ ] **12h. Retries and errors**
@@ -344,7 +347,7 @@ The protocol's Declarative API inventory and item reads run through the REST dri
 
 ## Checks
 
-The local `codex/verified-rearchitecture-integration` branch contains the independently verified tmstat merge and snapshot comparison, shell download range fix, and ordered mixed-driver readback fixture. The three commits were tested on the cached upstream base with clean sibling repository checkouts. A separate local `codex/rearchitecture-audit` snapshot reconciles the full shared checkout with that upstream revision. The merged workspace passes a locked, offline check of all features and targets with `bigip-conf-tree-rs` at the local shared-object commit `0bb9549` and `bigip-archive-rs` at `5559b05`. Full integration tests, publication of the shared-object revision and complete acceptance remain open.
+The local `codex/verified-rearchitecture-integration` branch contains the independently verified tmstat merge and snapshot comparison, shell download range fix, and ordered mixed-driver readback fixture. The three commits were tested on the cached upstream base with clean sibling repository checkouts. A separate local `codex/rearchitecture-audit` snapshot reconciles the full shared checkout with that upstream revision. The merged workspace passes a locked, offline check of all features and targets with `bigip-conf-tree-rs` at the local shared-object commit `0bb9549` and `bigip-archive-rs` at `5559b05`. The shared-object integration tag is published, and the published pins passed bootstrap and the locked all-feature workspace check. Rust CI passed on control main at `0fbde9c3`. The linked-object loopback fixture and strict native Rustdoc build passed after the binding and manual CI fixes. Check the latest CI runs and the full installed, host and live acceptance matrix before signing off.
 
 The manual coverage guard checks the top-level Rust modules and bridge operations. Rustdoc inventory tracks individual Rust types and methods.
 

@@ -6,7 +6,7 @@
 //! A run is admitted with its request ID before any effect. Each attempt is
 //! recorded before the codec sends anything, and each receipt as soon as the
 //! codec has it. Execution runs each attempt through the
-//! [`Transactions`](bigip_adaptor::port::Transactions) of the adaptor, so it
+//! [`Transactions`] of the adaptor, so it
 //! never names a driver.
 
 mod claim;

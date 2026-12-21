@@ -3,7 +3,7 @@
 
 //! The formatter of each language, from `formatters.toml`.
 //!
-//! The generators write plain code. [`format`] gives each file to the
+//! The generators write plain code. [`format()`] gives each file to the
 //! formatter of its extension, so a generated file is the output of the
 //! formatter of its language. A formatter of another version than the
 //! manifest gives an error, because it can give other text.
