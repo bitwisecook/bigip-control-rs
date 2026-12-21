@@ -8,13 +8,18 @@ use std::sync::Arc;
 
 use bigip_control::blocking::{self, Providers};
 use bigip_control::credential::{CredentialProvider, Password};
-use bigip_control::driver::{archive::ArchiveDriver, rest::RestDriver, tmsh::TmshDriver};
+use bigip_control::driver::{
+    archive::{self, ArchiveDriver},
+    rest::RestDriver,
+    tmsh::TmshDriver,
+};
 use bigip_control::transport::Connection;
 use bigip_control::{Call, Class, Problem};
 
 use crate::driver::Driver as ProgramDriver;
 use crate::ffi::{Bytes, Out};
 use crate::resolver::{Answer, Resolver};
+use crate::secrets::TokenInput;
 
 use super::error::{ErrorOut, Outcome, done, invalid, status};
 use super::fixture::FixtureDevice;
@@ -277,6 +282,40 @@ pub extern "C" fn bigip_driver_archive(
 ) -> u32 {
     make(connection, out, error, |c| {
         DriverHandle::Adaptor(ArchiveDriver::new(c).into())
+    })
+}
+
+/// The archive driver with an optional expected format and passphrase token.
+///
+/// # Safety
+/// A non-null format and the strings of a supplied token must be readable C strings.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_driver_archive_with_options(
+    connection: Option<&ConnectionHandle>,
+    format: *const c_char,
+    passphrase: Option<&TokenInput>,
+    out: Out<'_, Option<Box<DriverHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        let connection = self::connection(connection)?;
+        let format = if format.is_null() {
+            None
+        } else {
+            // SAFETY: the caller passes a readable format string or NULL.
+            let name = unsafe { text_in(format, "archive format") }?;
+            Some(archive::parse_format(name)?)
+        };
+        let passphrase = passphrase
+            // SAFETY: the caller passes readable fields for a supplied token.
+            .map(|token| unsafe { token.token() })
+            .transpose()
+            .map_err(|error| invalid(error.to_string()))?;
+        Ok(DriverHandle::Adaptor(blocking::Driver::archive(
+            &ArchiveDriver::new(connection),
+            format,
+            passphrase,
+        )))
     })
 }
 

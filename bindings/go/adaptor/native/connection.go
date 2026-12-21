@@ -14,6 +14,7 @@ import (
 	"runtime"
 	"unsafe"
 
+	"github.com/bitwisecook/bigip-control-rs/bindings/go/secret"
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/transport"
 )
 
@@ -238,6 +239,29 @@ type ArchiveDriver struct {
 	Connection *Connection
 }
 
+// ArchiveOptions selects an expected archive format and protected passphrase.
+type ArchiveOptions struct {
+	// Format is "scf", "ucs", or "qkview". An empty value infers the format.
+	Format string
+	// Passphrase is a secret reference. The adaptor resolves it only when
+	// an encrypted UCS requires a passphrase.
+	Passphrase *secret.SecretToken
+}
+
+// WithOptions returns a driver that copies the options and keeps the connection.
+func (driver ArchiveDriver) WithOptions(options ArchiveOptions) Driver {
+	if options.Passphrase != nil {
+		token := *options.Passphrase
+		options.Passphrase = &token
+	}
+	return configuredArchiveDriver{driver.Connection, options}
+}
+
+type configuredArchiveDriver struct {
+	connection *Connection
+	options    ArchiveOptions
+}
+
 // TmuiDriver is the tmui driver over an HTTPS connection. It is an option of a
 // [RestDriver] or a [TmshDriver], and not a driver of an adaptor.
 type TmuiDriver struct {
@@ -354,6 +378,23 @@ func (driver ArchiveDriver) make(authority string) (*C.bigip_driver, error) {
 	return makeDriver(driver.Connection, "archive driver of "+authority, func(c *C.bigip_connection, out **C.bigip_driver, problem **C.bigip_error) C.bigip_result {
 		return C.bigip_driver_archive(c, out, problem)
 	})
+}
+
+func (driver configuredArchiveDriver) make(authority string) (*C.bigip_driver, error) {
+	var args memory
+	defer args.release()
+	format := args.optional(driver.options.Format, "archive format")
+	var token *C.bigip_secret_token
+	if driver.options.Passphrase != nil {
+		token = args.secretToken(*driver.options.Passphrase)
+	}
+	if args.err != nil {
+		return nil, args.err
+	}
+	return makeDriver(driver.connection, "archive driver of "+authority,
+		func(c *C.bigip_connection, out **C.bigip_driver, problem **C.bigip_error) C.bigip_result {
+			return C.bigip_driver_archive_with_options(c, format, token, out, problem)
+		})
 }
 
 // addDrivers adds the drivers of an authority, in order.

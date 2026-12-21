@@ -192,6 +192,15 @@ bigip_result bigip_driver_tmctl(const bigip_connection *connection, bigip_driver
 /** The archive driver (UCS, SCF or QKView): read-only. */
 bigip_result bigip_driver_archive(const bigip_connection *connection, bigip_driver **driver,
                                   bigip_error **error);
+/**
+ * A read-only archive driver with optional format and protected passphrase.
+ * NULL format infers the format. Explicit formats are scf, ucs and qkview.
+ * The driver copies the token. The adaptor resolves it only for an encrypted
+ * UCS read that requires a passphrase.
+ */
+bigip_result bigip_driver_archive_with_options(const bigip_connection *connection, const char *format,
+                                               const bigip_secret_token *passphrase,
+                                               bigip_driver **driver, bigip_error **error);
 /** The tmui driver over an HTTPS connection. Give it to a driver with bigip_driver_set_tmui(). */
 bigip_result bigip_driver_tmui(const bigip_connection *connection, bigip_driver **driver, bigip_error **error);
 /**
