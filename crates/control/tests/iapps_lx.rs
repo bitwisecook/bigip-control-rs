@@ -399,13 +399,14 @@ fn unacknowledged_delete_remains_in_doubt_even_after_absence() {
 }
 
 #[test]
-fn input_update_requires_acknowledgement_and_restored_steady_state() {
+fn input_update_requires_the_acknowledged_generation_in_steady_state() {
     let call = Call::new();
     let id = BlockId::parse(WORKLOAD).unwrap();
-    for (response, committed) in [
-        (MutationResponse::Acknowledged, true),
-        (MutationResponse::Lost, false),
-        (MutationResponse::WrongBlock, false),
+    for (response, generation_advanced, committed) in [
+        (MutationResponse::Acknowledged, false, true),
+        (MutationResponse::Acknowledged, true, false),
+        (MutationResponse::Lost, false, false),
+        (MutationResponse::WrongBlock, false, false),
     ] {
         let (device, exchange) = workload("BOUND", response);
         let token = SecretToken::new("lx-inputs")
@@ -449,7 +450,13 @@ fn input_update_requires_acknowledgement_and_restored_steady_state() {
         let restarted = RestCodec::new(Arc::clone(&exchange));
         let resolve = || restarted.resolve(&call, unit, "run", "update", Some(&receipts.reopen()));
         assert!(matches!(resolve(), Outcome::InDoubt { .. }));
-        exchange.0.lock().unwrap().state = Some("BOUND");
+        {
+            let mut live = exchange.0.lock().unwrap();
+            live.state = Some("BOUND");
+            if generation_advanced {
+                live.generation += 1;
+            }
+        }
         let outcome = resolve();
         assert!(!format!("{outcome:?}").contains("replacement-parameter"));
         assert!(
@@ -459,7 +466,15 @@ fn input_update_requires_acknowledgement_and_restored_steady_state() {
                 .to_string()
                 .contains("fixture-secret-ack")
         );
-        assert_eq!(matches!(outcome, Outcome::Committed { .. }), committed);
+        if committed {
+            let Outcome::Committed { readback, .. } = outcome else {
+                panic!("unexpected outcome {outcome:?}");
+            };
+            assert_eq!(readback.revision, Some(10));
+            assert_eq!(readback.audit.unwrap().verdict.as_str(), "incomplete");
+        } else {
+            assert!(matches!(outcome, Outcome::InDoubt { .. }), "{outcome:?}");
+        }
         assert_eq!(exchange.0.lock().unwrap().writes, ["PATCH"]);
     }
 }

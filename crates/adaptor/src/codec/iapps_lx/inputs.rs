@@ -206,13 +206,13 @@ impl<E: HttpExchange> RestCodec<E> {
             );
         }
         let block = match self.read_lx_block(call, &id) {
-            Ok(Some(block)) if block.generation >= Some(*generation) && block.state == *state => {
+            Ok(Some(block)) if block.generation == Some(*generation) && block.state == *state => {
                 block
             }
             Ok(_) => {
                 return pending(
                     receipt,
-                    "the block has not returned to its acknowledged steady state",
+                    "the block does not show the acknowledged input generation in its steady state",
                 );
             }
             Err(problem) => return uncertain(receipt, problem),
