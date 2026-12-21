@@ -6,12 +6,12 @@ driver = BigIP::IControlRest.new(
   host: "127.0.0.1", username: "reader", password: "fixture",
   port: Integer(ENV.fetch("BIGIP_REST_FIXTURE_PORT")), verify_tls: false
 )
-rest = BigIP::Client.new.rest(driver)
+client = BigIP::Client.new
 path = "/mgmt/tm/ltm/virtual"
 key = "/Tenant/Apps/checkout"
-collection = rest[path]
-instance = rest["#{path}/{resource-id}", BigIP::ObjectPath.new(key)]
-raise "connection credentials leaked" if [driver, rest, instance].any? { |value| value.inspect.include?("fixture") }
+collection = driver.route(client, path)
+instance = driver.route(client, "#{path}/{resource-id}", BigIP::ObjectPath.new(key))
+raise "connection credentials leaked" if [driver, client, instance].any? { |value| value.inspect.include?("fixture") }
 
 reply = collection.get("$select" => "name,partition,destination,pool", "$top" => 10)
 raise "invalid collection GET" unless reply.status == 200 && reply.json.fetch("items").first.fetch("name") == "checkout"

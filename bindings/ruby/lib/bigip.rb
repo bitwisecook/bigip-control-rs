@@ -127,15 +127,6 @@ module BigIP
       invoke("rest_bind", RestInput.bind(template, parameters, query))
     end
 
-    # Returns a RestClient for an IControlRest or an Exchange. It accepts only read methods.
-    def rest(driver)
-      unless [IControlRest, Exchange].any? { |type| driver.is_a?(type) }
-        raise ArgumentError, "expected a direct REST driver"
-      end
-
-      RestClient.new(self, driver)
-    end
-
     # Returns the result of an operation. Its hashes have string keys. Raises
     # BindingError if the bridge rejects the operation, and IOError if the subprocess
     # fails.

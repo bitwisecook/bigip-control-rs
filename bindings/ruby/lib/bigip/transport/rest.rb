@@ -4,7 +4,7 @@
 require_relative "../adaptor/managed"
 
 module BigIP
-  # Options for iControl REST through bigip-control-bridge, for Client#adaptor and Client#rest.
+  # Options for iControl REST through bigip-control-bridge, for Client#adaptor and catalogued REST reads.
   # It holds the password. For Adaptor.open, use RestDriver with a Connection.
   #
   # Supply the resolver to Providers.journal and stage a SecretToken with Transaction#secret.
@@ -50,8 +50,9 @@ module BigIP
       ReadAdaptor.new(client, @configuration, authority: authority, secrets: @secrets)
     end
 
-    # See RestClient#[].
-    def route(client, template, parameters)
+    # Binds the parameters of a catalogued REST route in template order.
+    # Do not escape them. The driver opens no connection until a read.
+    def route(client, template, *parameters)
       RestRoute.new(client, @configuration, template, parameters)
     end
 

@@ -91,18 +91,4 @@ module BigIP
       RestResponse.new(fields)
     end
   end
-
-  # The routes of the v21 catalogue on one device.
-  class RestClient
-    def initialize(client, driver)
-      @client = client
-      @driver = driver
-    end
-
-    # Returns a RestRoute. The parameters are strings or ObjectPath values in template
-    # order. Do not escape them.
-    def [](template, *parameters)
-      @driver.route(@client, template, parameters)
-    end
-  end
 end

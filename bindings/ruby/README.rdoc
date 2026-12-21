@@ -126,13 +126,13 @@ route supports.
 
   require "bigip"
 
-  driver = BigIP::RestDriver.new(
+  driver = BigIP::IControlRest.new(
     host: ENV.fetch("BIGIP_HOST"), username: ENV.fetch("BIGIP_USERNAME"), password: ENV.fetch("BIGIP_PASSWORD")
   )
-  rest = BigIP::Client.new.rest(driver)
+  client = BigIP::Client.new
   path = "/mgmt/tm/ltm/virtual"
-  collection = rest[path]
-  instance = rest["#{path}/{resource-id}", ARGV.fetch(0, "/Common/checkout")]
+  collection = driver.route(client, path)
+  instance = driver.route(client, "#{path}/{resource-id}", ARGV.fetch(0, "/Common/checkout"))
 
   [
     collection.get("$select" => "name,partition,destination,pool", "$top" => 10),

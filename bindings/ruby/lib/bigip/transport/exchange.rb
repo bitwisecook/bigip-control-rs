@@ -100,8 +100,9 @@ module BigIP
                       authority: authority, secrets: @secrets)
     end
 
-    # See RestClient#[].
-    def route(client, template, parameters)
+    # Binds the parameters of a catalogued REST route in template order.
+    # Do not escape them. The driver opens no connection until a read.
+    def route(client, template, *parameters)
       RestRoute.new(DriverClient.new(client, self, @verifies_tls), DriverClient::CONFIGURATION, template, parameters)
     end
 

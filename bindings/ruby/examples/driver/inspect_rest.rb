@@ -23,7 +23,7 @@ driver = BigIP::IControlRest.new(
   port: Integer(ENV.fetch("BIGIP_REST_PORT", "443"), 10),
   verify_tls: !(host == "127.0.0.1" && ENV["BIGIP_REST_TEST_INSECURE"] == "1")
 )
-route = BigIP::Client.new.rest(driver)[template, *keys]
+route = driver.route(BigIP::Client.new, template, *keys)
 response = case verb
            when "GET" then route.get(query)
            when "HEAD" then route.head(query)

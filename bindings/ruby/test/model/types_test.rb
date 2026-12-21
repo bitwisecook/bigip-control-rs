@@ -38,8 +38,8 @@ adaptor = client.adaptor(driver: driver, authority: "east")
 raise "inspect exposed SSH credentials" if [driver, adaptor].any? { |object| object.inspect.include?("example-secret") }
 raise "wrong adaptor authority" unless adaptor.virtual_server("/Common/checkout").id.authority == "east"
 
-rest = client.rest(BigIP::IControlRest.new(host: "host.test", username: "reader", password: "example-secret"))
-route = rest["/mgmt/tm/ltm/virtual"]
+driver = BigIP::IControlRest.new(host: "host.test", username: "reader", password: "example-secret")
+route = driver.route(client, "/mgmt/tm/ltm/virtual")
 raise "incorrect route preview" unless route.request_target(name: "a & b") == "/mgmt/tm/ltm/virtual?name=a%20%26%20b"
 begin
   route.request_target({ name: "first", "name" => "second" })

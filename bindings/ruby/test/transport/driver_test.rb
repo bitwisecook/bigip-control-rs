@@ -71,8 +71,8 @@ def open(sender, secrets: nil, verifies_tls: true)
 end
 
 device = Device.new
-rest = CLIENT.rest(BigIP::Exchange.new { |request| device.call(request) })
-version = rest["/mgmt/tm/sys/version"]
+exchange = BigIP::Exchange.new { |request| device.call(request) }
+version = exchange.route(CLIENT, "/mgmt/tm/sys/version")
 response = version.get
 same(response.status, 200)
 same(response.body, VERSION.b)
@@ -88,11 +88,11 @@ device.before_answer = ->(_) { raise offline }
   -> { adaptor.sample_connections(443) }, -> { adaptor.declared_applications }
 ].each { |read| same(fails(BigIP::BindingError, &read).cause, offline) }
 device.before_answer = nil
-same(fails(BigIP::BindingError) { rest["not a route"].get }.cause, nil)
+same(fails(BigIP::BindingError) { exchange.route(CLIENT, "not a route").get }.cause, nil)
 
 [-1, 0, 99, 1000, 65_736, nil, "text"].each do |status|
   wrong = BigIP::Exchange.new { [status, {}, ""] }
-  raise "expected a cause" unless fails(BigIP::BindingError) { CLIENT.rest(wrong)["/mgmt/tm/sys/version"].get }.cause
+  raise "expected a cause" unless fails(BigIP::BindingError) { wrong.route(CLIENT, "/mgmt/tm/sys/version").get }.cause
 end
 [{ "not a name" => "text" }, { "X-Text" => "two\nlines" }, { "X-Text" => "a\0b" }].each do |headers|
   device.headers = headers
