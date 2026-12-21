@@ -133,7 +133,8 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
 - [ ] **Milestone 6.** Complete installed-language qualification and its shared runtime checks.
 - [ ] **Milestone 7.** Prove both boundaries at estate scale, including independent peers, sync, delegated traffic and coordinator recovery.
 - [x] Publish the matching shared-object revision on shared-model main and pin the integration tag.
-- [ ] Verify a fresh cross-repository build and the complete acceptance suite from published revisions.
+- [x] Bootstrap the published sibling pins and pass a locked, offline workspace check across all features and targets from a clean checkout.
+- [ ] Run the complete acceptance suite from published revisions.
 - [ ] **10. f5q-rs.** Move queries onto adaptor views and shared archives in a separate migration. Verify archive, REST and tmsh behavior.
 - [ ] **TypeScript binding, after the rearchitecture.** Start after the milestones, release gates and f5q-rs migration pass. Use the [existing typed Node.js entry points](../bindings/js/typescript.md) as the baseline.
   - [ ] Write and review a TypeScript API design before implementation. Use end-to-end onboarding and workload examples to justify names, module boundaries, type inference and narrowing, option objects, and runtime validation. Review promises, cancellation with `AbortSignal`, resource lifetime, structured errors, and precise representations for values such as counters.

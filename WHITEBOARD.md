@@ -8,9 +8,9 @@ Last steward check-in: 2026-12-21 UTC.
 
 | Chunk | Owner | State | Next action or handoff |
 | --- | --- | --- | --- |
-| HA and estate recovery | Steward | Review | Empty-plan compensation verified in 24 traffic fixtures. Scope the remaining live native refusal, independent-writer and DNS gates before releasing the pair. |
+| HA and estate recovery | HA worker | Active | 2026-12-21 12:12 UTC. Claimed WB-001. Review existing HA evidence and source to scope native following-participant refusal, managed namespace, and DNS prerequisites. Steward retains lab reservation and push. |
 | Drivers and checked execution | Steward | Active | Pinned SDK SSH comparisons passed and cleanup restored the pair. Extend role and carrier coverage and qualify clock and counter epochs. |
-| Device onboarding and baseline | Unassigned | Ready | Positive public DO settlement fixture verified. Prepare positive live DO deployment, package and baseline qualification; request a lab slot before writes. |
+| Device onboarding and baseline | Onboarding | Active, 2026-12-21 12:12 UTC | Scope positive DO settlement and ownership from the prior task and lab evidence. Read evidence only while the steward retains the pair. |
 | Workload engines | Unassigned | Ready | Select an engine-specific lifecycle or ownership gap that can be advanced with fixtures. Coordinate package and host prerequisites on this board. |
 | SDKs and retirement | Unassigned | Ready | Go direct writer verified. Claim another old API or installed-package qualification gap by binding. |
 | Terraform and Ansible hosts | Unassigned | Ready | Reconcile existing host snapshots. Advance the offline replacement, nested-entry and generated-write matrix while HA owns the pair. |
@@ -38,4 +38,4 @@ Use `ID | UTC | from → to | OPEN / ANSWERED / CLOSED | request or decision`. T
 
 - The steward accepts a chunk after checking every scoped acceptance criterion against reproducible evidence. A review handoff includes the commit, changed scope, verification commands and results, evidence, and open items with owners. The steward either integrates it or records requested changes and returns it to its owner.
 - Direct commits and pushes to remote `main` are the delivery path. Workers hand candidates to the steward for review and sequencing. The steward verifies the resulting remote revision and records it here.
-- The latest known control remote revision before this board was `6c41469f`. The validated control candidates include Go writer retirement, public DO settlement, the estate recovery matrix and the empty-plan compensation fix. The steward owns the clean acceptance run and direct push.
+- Published control implementation checkpoint `c86f4827` directly to remote `main` and verified the remote ref. Published dependency bootstrap and locked workspace checks passed with all features and targets. Full integrated acceptance remains open.
