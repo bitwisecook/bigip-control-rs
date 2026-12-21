@@ -289,8 +289,8 @@ def render_rest(root, page, language):
             api = None
             if method in usage.READ_METHODS:
                 if language == "Rust":
-                    api = ("Rust API for ReadSession::inspect_endpoint",
-                           "bigip_control/managed/struct.ReadSession", "method.inspect_endpoint")
+                    api = ("Rust API for RestDriver::inspect_endpoint",
+                           "bigip_control/driver/rest/struct.RestDriver", "method.inspect_endpoint")
                 elif language == "C":
                     api = ("C API for bigip_session_inspect_rest", "driver_8h", "inspect_rest_c")
                 elif language == "C++":
@@ -374,7 +374,7 @@ def tmsh_topology_example(root, language):
 
 def tmsh_topology_api(language, kind):
     if language == "Rust":
-        return ("Rust API for ReadSession::observe", "bigip_control/managed/struct.ReadSession", "method.observe")
+        return ("Rust API for tmsh Query::run", "bigip_control/driver/tmsh/query/struct.Query", "method.run")
     if language == "C":
         return ("C API for bigip_session_read_object", "adaptor_8h", "tmsh_read_c")
     if language == "C++":
