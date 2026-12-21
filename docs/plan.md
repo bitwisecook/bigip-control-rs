@@ -49,9 +49,11 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
   - [ ] Finish placement/inventory-derived dimensions, cross-authority bridges, pack expansion, content artefacts, deferred inputs and live readiness coverage.
 - [ ] **Classic iApps**
   - [x] Preview creation, reconfiguration and retirement from a reviewed template or service. Keep protected inputs out of previews and journals. Verify that creation recovery requires the exact acknowledged service, template and generation, and never repeats the POST.
+  - [x] Verify in fixtures that creation and reconfiguration require the installed reviewed template generation, the exact acknowledged service generation and readiness flags. Recovery sends one write and keeps protected values out of the evidence.
   - [ ] Qualify live lifecycle and template-input readback. Verify drift attribution and exclusion across writers.
 - [ ] **iApps LX**
   - [x] Preview block creation, input replacement, activation, deactivation and deletion. Verify generation checks, task recovery and no replay in fixtures.
+  - [x] Verify in fixtures that an input update settles only at the acknowledged generation in its original steady state. A newer generation keeps the receipt in doubt without replay.
   - [ ] Qualify live lifecycle per processor and installed package. Verify complete evidence for protected inputs and block ownership.
 - [ ] **Declarative API workloads**
   - [x] Put deployment, readback and retirement behind checked workload transactions. Verify retirement and one-DELETE recovery with both hosts on isolated lab1.
