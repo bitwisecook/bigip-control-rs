@@ -888,6 +888,12 @@ pub enum Receipt {
         /// True once the request was sent, or possibly sent.
         sent: bool,
     },
+    /// A possibly submitted Declarative API replacement.
+    DeclarationReplacement {
+        /// The member and running build recorded before the PUT. An invalid
+        /// identity in a stored replacement receipt cannot settle the attempt.
+        device: Option<DeviceIdentity>,
+    },
     /// A possibly submitted Declarative API delete pinned to its appliance.
     DeclarationRetirement {
         /// The appliance and software observed immediately before submission.
@@ -1024,7 +1030,9 @@ impl Receipt {
         match self {
             Self::Rest { commit_sent, .. } => *commit_sent,
             Self::Tmsh { submit_sent } => *submit_sent,
-            Self::DeclarationRetirement { .. } | Self::SoftwareInstall { .. } => true,
+            Self::DeclarationReplacement { .. }
+            | Self::DeclarationRetirement { .. }
+            | Self::SoftwareInstall { .. } => true,
             Self::Declaration { sent }
             | Self::ExtensionPackage { sent, .. }
             | Self::Iapp { sent, .. }
@@ -1058,6 +1066,10 @@ impl Receipt {
             }}),
             Self::Tmsh { submit_sent } => json!({"tmsh": {"submit_sent": submit_sent}}),
             Self::Declaration { sent } => json!({"declaration": {"sent": sent}}),
+            // Older readers still recognize a possible send under this tag.
+            Self::DeclarationReplacement { device } => json!({"declaration": {
+                "sent": true, "replacement_device": device,
+            }}),
             Self::DeclarationRetirement { device } => json!({"declaration_retirement": device}),
             Self::ExtensionPackage { task, device, sent } => json!({"extension_package": {
                 "task": task.as_ref().map(crate::baseline::TaskId::as_str), "device": device, "sent": sent,
@@ -1146,9 +1158,7 @@ impl Receipt {
             "tmsh" => Self::Tmsh {
                 submit_sent: sent("submit_sent")?,
             },
-            "declaration" => Self::Declaration {
-                sent: sent("sent")?,
-            },
+            "declaration" => read_declaration_receipt(body)?,
             "declaration_retirement" => Self::DeclarationRetirement {
                 device: read_appliance_identity(body)?,
             },
@@ -1248,6 +1258,18 @@ fn read_onboarding_receipt(body: &Json) -> Option<Receipt> {
         device: read_appliance_identity(&body["device"]),
         sent: body["sent"].as_bool()?,
     })
+}
+
+fn read_declaration_receipt(body: &Json) -> Option<Receipt> {
+    let sent = body["sent"].as_bool();
+    match body.get("replacement_device") {
+        Some(identity) => Some(Receipt::DeclarationReplacement {
+            device: (sent == Some(true))
+                .then(|| read_appliance_identity(identity))
+                .flatten(),
+        }),
+        None => Some(Receipt::Declaration { sent: sent? }),
+    }
 }
 
 pub(crate) fn read_appliance_identity(body: &Json) -> Option<DeviceIdentity> {
@@ -1951,6 +1973,14 @@ mod tests {
             },
             Receipt::Tmsh { submit_sent: false },
             Receipt::Declaration { sent: true },
+            Receipt::DeclarationReplacement {
+                device: Some(DeviceIdentity {
+                    member: "local".into(),
+                    version: "21.1.0.4".into(),
+                    build: "0.0.3".into(),
+                }),
+            },
+            Receipt::DeclarationReplacement { device: None },
             Receipt::DeclarationRetirement {
                 device: DeviceIdentity {
                     member: "local".into(),

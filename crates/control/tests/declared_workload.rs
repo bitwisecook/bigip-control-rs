@@ -3,7 +3,7 @@
 use std::sync::{Arc, Mutex};
 
 use bigip_adaptor::codec::rest::RestCodec;
-use bigip_adaptor::port::{Outcome, Receipt, Transactions};
+use bigip_adaptor::port::{Outcome, Proof, Receipt, Recorder, Transactions, Unit};
 use bigip_call::Native;
 use bigip_control::application::declared::{ApplicationPath, Declaration};
 use bigip_control::blocking::{Adaptor, Providers};
@@ -64,6 +64,15 @@ fn readback_error() -> Problem {
     )
 }
 
+#[derive(Clone, Copy, Default, PartialEq, Eq)]
+enum FixtureIdentity {
+    #[default]
+    Original,
+    OtherMember,
+    OtherBuild,
+    Unreadable,
+}
+
 #[derive(Default)]
 struct Appliance {
     declaration: Option<Json>,
@@ -74,6 +83,8 @@ struct Appliance {
     removal: Removal,
     move_on_delete: bool,
     on_other_member: bool,
+    identity: FixtureIdentity,
+    identity_after_application_read: Option<FixtureIdentity>,
 }
 
 struct Exchange(Arc<Mutex<Appliance>>);
@@ -96,10 +107,16 @@ impl HttpExchange for Exchange {
             {
                 Err(readback_error())
             }
-            ("GET", SHOP) => Ok(appliance.declaration.as_ref().map_or_else(
-                || reply(404, json!({"code": 404})),
-                |document| reply(200, document.clone()),
-            )),
+            ("GET", SHOP) => {
+                let response = appliance.declaration.as_ref().map_or_else(
+                    || reply(404, json!({"code": 404})),
+                    |document| reply(200, document.clone()),
+                );
+                if let Some(identity) = appliance.identity_after_application_read.take() {
+                    appliance.identity = identity;
+                }
+                Ok(response)
+            }
             ("GET", COLLECTION) => Ok(reply(
                 200,
                 if appliance.declaration.is_some() || appliance.removal == Removal::Listed {
@@ -111,13 +128,22 @@ impl HttpExchange for Exchange {
             ("GET", "/mgmt/tm/cm/device") => Ok(reply(
                 200,
                 json!({"items":[{"selfDevice":true,"machineId":
-                    if appliance.on_other_member { "other" } else { "fixture" }
+                    if appliance.on_other_member || appliance.identity == FixtureIdentity::OtherMember {
+                        "other"
+                    } else { "fixture" }
                 }]}),
             )),
+            ("GET", "/mgmt/tm/sys/version")
+                if appliance.identity == FixtureIdentity::Unreadable =>
+            {
+                Err(readback_error())
+            }
             ("GET", "/mgmt/tm/sys/version") => Ok(reply(
                 200,
                 json!({"entries":{"version":{"nestedStats":{"entries":{
-                    "Version":{"description":"21.1.0.4"}, "Build":{"description":"0.0.3"}
+                    "Version":{"description":"21.1.0.4"}, "Build":{"description":
+                        if appliance.identity == FixtureIdentity::OtherBuild { "0.0.4" } else { "0.0.3" }
+                    }
                 }}}}}),
             )),
             ("GET", POOL) if appliance.readback_fault == ReadbackFault::Pool => {
@@ -362,6 +388,7 @@ fn lost_replacement_stays_in_doubt_while_a_declared_property_differs() {
         replace.load(&call).unwrap();
         let preview = replace.preview();
         let unit = preview.units_for_execution()[0].clone();
+        assert_identity_required_before_recording(&appliance, &unit, &call);
         let problem = replace.commit(&call).unwrap_err();
         let run = adaptor.run_for_request("update-shop").unwrap();
         assert_redacted_pending(&problem, &run, &directory);
@@ -375,14 +402,11 @@ fn lost_replacement_stays_in_doubt_while_a_declared_property_differs() {
     let problem = run.outcome(&call).unwrap_err();
     assert_redacted_pending(&problem, &run, &directory);
 
+    let store = FileStore::open(&directory).unwrap();
+    let stored = store.get(run.id()).unwrap().unwrap();
+    let receipt = Receipt::from_json(stored.attempts[0].receipt.as_ref().unwrap()).unwrap();
     let codec = RestCodec::new(Exchange(Arc::clone(&appliance)));
-    let outcome = codec.resolve(
-        &call,
-        &unit,
-        run.id(),
-        "fixture-check",
-        Some(&Receipt::Declaration { sent: true }),
-    );
+    let outcome = codec.resolve(&call, &unit, run.id(), "fixture-check", Some(&receipt));
     let Outcome::InDoubt { cause, .. } = outcome else {
         panic!("fixture readback error must leave the attempt in doubt");
     };
@@ -410,6 +434,35 @@ fn lost_replacement_stays_in_doubt_while_a_declared_property_differs() {
     std::fs::remove_dir_all(&directory).unwrap();
 }
 
+fn assert_identity_required_before_recording(
+    appliance: &Arc<Mutex<Appliance>>,
+    unit: &Unit,
+    call: &Call,
+) {
+    struct NoReceipt;
+    impl Recorder for NoReceipt {
+        fn receipt(&self, _: &str, _: &Receipt) -> Result<(), Problem> {
+            panic!("a replacement without an appliance identity must not record a possible send");
+        }
+    }
+
+    appliance.lock().unwrap().identity = FixtureIdentity::Unreadable;
+    let codec = RestCodec::new(Exchange(Arc::clone(appliance)));
+    let outcome = codec.submit(call, unit, "fixture", "preflight", &NoReceipt);
+    let Outcome::NotCommitted {
+        proof: Proof::NotSent,
+        cause,
+    } = outcome
+    else {
+        panic!("an unreadable appliance identity must prevent a replacement");
+    };
+    assert_eq!(cause.code, "bigip.transport.failed");
+    assert!(!format!("{cause:?}").contains(DIAGNOSTIC_SENTINEL));
+    let mut state = appliance.lock().unwrap();
+    assert_eq!(state.methods, ["POST"]);
+    state.identity = FixtureIdentity::Original;
+}
+
 fn assert_redacted_pending(
     error: &bigip_control::Error,
     run: &bigip_control::blocking::Run,
@@ -432,6 +485,133 @@ fn assert_redacted_pending(
     let status = run.status().unwrap();
     assert_eq!(status.state, "in-doubt");
     assert_eq!(status.attempts, 1);
+}
+
+fn open_replacement(appliance: &Arc<Mutex<Appliance>>, directory: &std::path::Path) -> Adaptor {
+    let driver = RestDriver::new(Connection::exchange(Exchange(Arc::clone(appliance))));
+    Adaptor::open([("edge", driver)], Providers::journal(directory).unwrap()).unwrap()
+}
+
+fn lost_replacement(
+    appliance: &Arc<Mutex<Appliance>>,
+    directory: &std::path::Path,
+    call: &Call,
+) -> String {
+    let open = open_replacement(appliance, directory);
+    let device = open.device("edge").unwrap();
+    let mut create = device
+        .declared_workload(&declaration("old"), "payments", None)
+        .unwrap();
+    create.load(call).unwrap();
+    assert!(create.commit(call).unwrap().is_committed());
+
+    appliance.lock().unwrap().lose_reply = true;
+    let mut replace = device
+        .declared_workload(&declaration("new"), "payments", Some("update-shop"))
+        .unwrap();
+    replace.load(call).unwrap();
+    assert!(replace.commit(call).is_err());
+    let run = open.run_for_request("update-shop").unwrap();
+    assert_eq!(run.status().unwrap().state, "in-doubt");
+    let mut state = appliance.lock().unwrap();
+    state.declaration.as_mut().unwrap()["resources"][0]["properties"]["description"] = json!("new");
+    run.id().to_owned()
+}
+
+#[test]
+fn replacement_recovers_only_on_its_original_member_and_build() {
+    let appliance = Arc::new(Mutex::new(Appliance {
+        replacement: Replacement::Deferred,
+        ..Appliance::default()
+    }));
+    let directory = std::env::temp_dir().join(format!(
+        "bigip-declared-put-identity-{}",
+        std::process::id()
+    ));
+    let call = Call::new();
+    let run_id = lost_replacement(&appliance, &directory, &call);
+    let store = FileStore::open(&directory).unwrap();
+    let pending = store.get(&run_id).unwrap().unwrap();
+    assert_eq!(
+        pending.attempts[0].receipt,
+        Some(json!({
+            "declaration": {"sent": true, "replacement_device": {
+                "member": "machineId:fixture", "version": "21.1.0.4", "build": "0.0.3"
+            }}
+        }))
+    );
+
+    let adaptor = open_replacement(&appliance, &directory);
+    let run = adaptor.run_for_request("update-shop").unwrap();
+    assert_eq!(run.id(), run_id);
+    for identity in [FixtureIdentity::OtherMember, FixtureIdentity::OtherBuild] {
+        appliance.lock().unwrap().identity = identity;
+        let error = run.outcome(&call).unwrap_err();
+        assert_eq!(error.problem().code, "bigip.device.identity-changed");
+        assert_eq!(run.status().unwrap().state, "in-doubt");
+    }
+
+    appliance.lock().unwrap().identity = FixtureIdentity::Unreadable;
+    let error = run.outcome(&call).unwrap_err();
+    assert_redacted_pending(&error, &run, &directory);
+
+    {
+        let mut state = appliance.lock().unwrap();
+        state.identity = FixtureIdentity::Original;
+        state.identity_after_application_read = Some(FixtureIdentity::OtherMember);
+    }
+    let error = run.outcome(&call).unwrap_err();
+    assert_eq!(error.problem().code, "bigip.device.identity-changed");
+    assert_eq!(run.status().unwrap().state, "in-doubt");
+
+    appliance.lock().unwrap().identity = FixtureIdentity::Original;
+    assert!(!run.outcome(&call).unwrap().is_committed());
+    assert_eq!(run.status().unwrap().state, "satisfied");
+    assert_eq!(run.status().unwrap().attempts, 1);
+    assert_eq!(appliance.lock().unwrap().methods, ["POST", "PUT"]);
+
+    let mut settled = store.get(&run_id).unwrap().unwrap();
+    settled.attempts[0].receipt = Some(json!({"declaration": {"sent": true}}));
+    store.put(&settled).unwrap();
+    drop((run, adaptor));
+    appliance.lock().unwrap().identity = FixtureIdentity::Unreadable;
+    let reopened = open_replacement(&appliance, &directory);
+    let historical = reopened.run_for_request("update-shop").unwrap();
+    assert!(!historical.outcome(&call).unwrap().is_committed());
+    assert_eq!(historical.status().unwrap().state, "satisfied");
+    assert_eq!(appliance.lock().unwrap().methods, ["POST", "PUT"]);
+    std::fs::remove_dir_all(&directory).unwrap();
+}
+
+#[test]
+fn replacement_keeps_missing_legacy_and_invalid_receipts_in_doubt() {
+    let appliance = Arc::new(Mutex::new(Appliance {
+        replacement: Replacement::Deferred,
+        ..Appliance::default()
+    }));
+    let directory =
+        std::env::temp_dir().join(format!("bigip-declared-put-legacy-{}", std::process::id()));
+    let call = Call::new();
+    let run_id = lost_replacement(&appliance, &directory, &call);
+    let store = FileStore::open(&directory).unwrap();
+    let mut pending = store.get(&run_id).unwrap().unwrap();
+
+    for receipt in [
+        None,
+        Some(json!({"declaration": {"sent": true}})),
+        Some(json!({"declaration": {"sent": true, "replacement_device": {"member": "fixture"}}})),
+    ] {
+        pending.attempts[0].receipt = receipt;
+        store.put(&pending).unwrap();
+        let adaptor = open_replacement(&appliance, &directory);
+        let run = adaptor.run_for_request("update-shop").unwrap();
+        let error = run.outcome(&call).unwrap_err();
+        assert_eq!(error.problem().code, "bigip.commit.unknown");
+        assert_eq!(run.status().unwrap().state, "in-doubt");
+        assert_eq!(run.status().unwrap().attempts, 1);
+        assert_eq!(appliance.lock().unwrap().methods, ["POST", "PUT"]);
+    }
+    std::fs::remove_dir_all(&directory).unwrap();
 }
 
 #[test]

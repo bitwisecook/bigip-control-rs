@@ -176,6 +176,27 @@ impl<E: HttpExchange> DeclaredCodec<E> {
                 revision: None,
             });
         };
+        let read = || self.deployment_readback(call, name, &application, &desired);
+        if let Receipt::DeclarationReplacement {
+            device: Some(device),
+        } = receipt
+        {
+            self.requests
+                .on_same_appliance(call, Some(device), name, read)
+                .map(|(_, readback)| readback)
+                .map_err(safe_readback_error)
+        } else {
+            read()
+        }
+    }
+
+    fn deployment_readback(
+        &self,
+        call: &Call,
+        name: &str,
+        application: &ApplicationPath,
+        desired: &Declaration,
+    ) -> Result<Readback, Problem> {
         let reply = self
             .requests
             .read(call, name)
@@ -188,14 +209,14 @@ impl<E: HttpExchange> DeclaredCodec<E> {
             });
         };
         let observed =
-            ObservedApplication::from_response(&application, &reply).ok_or_else(|| {
+            ObservedApplication::from_response(application, &reply).ok_or_else(|| {
                 Problem::new(
                     Class::Integrity,
                     "bigip.declared.reply",
                     format!("the reply for {application} has an unexpected form"),
                 )
             })?;
-        let comparison = Self::confirm_with(&observed, &desired, |member, path| {
+        let comparison = Self::confirm_with(&observed, desired, |member, path| {
             let collection = requests::member_collection(member);
             Ok(self
                 .requests
@@ -289,12 +310,16 @@ impl<E: HttpExchange> DeclaredCodec<E> {
     }
 }
 
-fn safe_readback_error(mut error: Problem) -> Problem {
+fn safe_readback_error(error: Problem) -> Problem {
+    redact_diagnostic(error, "Declarative API readback failed")
+}
+
+fn redact_diagnostic(mut error: Problem, message: &str) -> Problem {
     // Appliance and carrier diagnostics can echo values, including on a
     // reopened connection that has never sent the declaration.
     let mut cause = Some(&mut error);
     while let Some(problem) = cause {
-        "Declarative API readback failed".clone_into(&mut problem.message);
+        message.clone_into(&mut problem.message);
         problem.native.text = None;
         cause = problem.cause.as_deref_mut();
     }
@@ -576,15 +601,30 @@ impl<E: HttpExchange> DeclaredCodec<E> {
                 ),
             };
         };
-        let receipt = if method == "DELETE" {
-            match self.requests.identity(call, self.expected.as_ref(), path) {
-                Ok(device) => Receipt::DeclarationRetirement { device },
+        let receipt = if matches!(method.as_str(), "DELETE" | "PUT") {
+            let device = match self.requests.identity(call, self.expected.as_ref(), path) {
+                Ok(device) => device,
                 Err(cause) => {
+                    let cause = if method == "PUT" {
+                        redact_diagnostic(
+                            cause,
+                            "Declarative API replacement identity check failed",
+                        )
+                    } else {
+                        cause
+                    };
                     return Outcome::NotCommitted {
                         proof: Proof::NotSent,
                         cause: cause.delivered(Delivery::NotSent),
                     };
                 }
+            };
+            if method == "PUT" {
+                Receipt::DeclarationReplacement {
+                    device: Some(device),
+                }
+            } else {
+                Receipt::DeclarationRetirement { device }
             }
         } else {
             Receipt::Declaration { sent: true }
@@ -649,8 +689,27 @@ impl<E: HttpExchange> DeclaredCodec<E> {
         receipt: Option<&Receipt>,
     ) -> Outcome {
         let _ = attempt;
+        if matches!(unit.steps.first(), Some(Step::Rest { method, .. }) if method == "PUT")
+            && !matches!(
+                receipt,
+                Some(Receipt::DeclarationReplacement { device: Some(_) })
+            )
+        {
+            return Outcome::InDoubt {
+                next_check: next_check(),
+                receipt: receipt.cloned(),
+                cause: Problem::new(
+                    Class::Unavailable,
+                    "bigip.commit.unknown",
+                    "the replacement receipt has no appliance identity to verify",
+                )
+                .delivered(Delivery::MaybeDelivered),
+            };
+        }
         let Some(
-            receipt @ (Receipt::Declaration { sent: true } | Receipt::DeclarationRetirement { .. }),
+            receipt @ (Receipt::Declaration { sent: true }
+            | Receipt::DeclarationReplacement { device: Some(_) }
+            | Receipt::DeclarationRetirement { .. }),
         ) = receipt
         else {
             return Outcome::NotCommitted {

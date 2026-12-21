@@ -415,7 +415,11 @@ impl HttpExchange for Fixture<'_> {
         }
         if !matches!(
             lock(&self.receipt).take(),
-            Some(Receipt::Declaration { sent: true } | Receipt::DeclarationRetirement { .. })
+            Some(
+                Receipt::Declaration { sent: true }
+                    | Receipt::DeclarationReplacement { device: Some(_) }
+                    | Receipt::DeclarationRetirement { .. }
+            )
         ) {
             return Err(Problem::new(
                 Class::Integrity,
