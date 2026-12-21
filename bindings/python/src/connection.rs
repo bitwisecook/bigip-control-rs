@@ -481,9 +481,26 @@ impl PyProviders {
     }
 
     /// A durable journal in a directory. Every live write has one.
+    ///
+    /// On Unix, `namespace` binds the journal to an existing directory outside
+    /// the journal. Every participating process must see the same namespace
+    /// and journal directories.
     #[staticmethod]
-    fn journal(py: Python<'_>, directory: PathBuf) -> PyResult<Self> {
-        core(py, CoreProviders::journal(directory)).map(|p| Self(p, false))
+    #[pyo3(signature = (directory, *, namespace = None))]
+    fn journal(py: Python<'_>, directory: PathBuf, namespace: Option<PathBuf>) -> PyResult<Self> {
+        let providers = match namespace {
+            None => CoreProviders::journal(directory),
+            #[cfg(unix)]
+            Some(namespace) => CoreProviders::scoped_journal(directory, namespace),
+            #[cfg(not(unix))]
+            Some(_) => Err(Problem::new(
+                Class::Unsupported,
+                "bigip.journal.estate",
+                "a scoped journal requires a Unix filesystem",
+            )
+            .into()),
+        };
+        core(py, providers).map(|p| Self(p, false))
     }
 
     /// The providers with a secret resolver: an object with

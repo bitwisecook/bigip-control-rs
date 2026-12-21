@@ -5,9 +5,11 @@
 
 import asyncio
 import json
+import os
 import tempfile
 import unittest
 from collections.abc import Sequence
+from pathlib import Path
 
 from bigip_control import (
     Adaptor,
@@ -30,7 +32,7 @@ from bigip_control import (
     StaleError,
     pool,
 )
-from bigip_control.errors import DeniedError
+from bigip_control.errors import DeniedError, UnsupportedError
 from bigip_control import transport
 from bigip_control.transport import Request
 from bigip_control.driver.rest import Response
@@ -713,6 +715,22 @@ components:
         with self.assertRaises(ConflictError) as reused:
             edit(adaptor.device("east-a"), request_id="same", ratio=9).submit()
         self.assertEqual(reused.exception.code, "bigip.request.reused")
+
+    def test_journal_namespace_binds_to_one_journal(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            namespace = root / "authority"
+            namespace.mkdir()
+            journal = root / "runs"
+            self.assertIsInstance(Providers.journal(root / "unscoped"), Providers)
+
+            if os.name == "posix":
+                Providers.journal(journal, namespace=namespace)
+                Providers.journal(journal, namespace=namespace)
+                journal = root / "different-journal"
+            with self.assertRaises(UnsupportedError) as refused:
+                Providers.journal(journal, namespace=namespace)
+            self.assertEqual(refused.exception.code, "bigip.journal.estate")
 
     def test_a_lost_reply_of_the_commit_resumes_and_is_never_sent_again(self) -> None:
         device = fixture()

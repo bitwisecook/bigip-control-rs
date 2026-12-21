@@ -8,11 +8,15 @@ use bigip_adaptor::{Preview, appliance};
 use bigip_call::{Call, Class, Problem, RunRef};
 use bigip_planner::Edit;
 
-use crate::estate::{EstateState, ReleasePolicy, approved_inverse, group_compensation_at};
+use crate::estate::{
+    EstateState, ReleasePolicy, approved_inverse, group_compensation_at,
+    independent_compensation_at,
+};
 use crate::{Executor, RunRecord};
 
 const FORWARD: &str = "config-sync-deferred-switch";
 const INVERSE: &str = "config-sync-deferred-inverse";
+const INDEPENDENT_INVERSE: &str = "estate-deferred-independent-inverse";
 
 impl Executor<'_> {
     /// Checks the exact-build forward and inverse capability of a group revert
@@ -147,6 +151,76 @@ impl Executor<'_> {
         self.admit_with(request_id, preview, edits, None, Some(estate))
     }
 
+    /// Journals one independent inverse whose forward after-image still matches.
+    ///
+    /// Dispatch requires a separate exact-build capability and a durable estate binding.
+    ///
+    /// # Errors
+    /// The current revision, inverse, ownership, or appliance is unqualified.
+    pub fn admit_deferred_independent_inverse(
+        &self,
+        call: &Call,
+        index: usize,
+        request_id: &str,
+        preview: &Preview,
+        edits: &[Edit],
+    ) -> Result<RunRef, Problem> {
+        let unsupported = || unqualified(self.appliance.authority());
+        let estate = self.estate.ok_or_else(unsupported)?;
+        let unit = deferred_unit(preview)
+            .filter(|_| self.store.durable())
+            .ok_or_else(unsupported)?;
+        self.qualify_deferred_route(call, unit, INDEPENDENT_INVERSE)?;
+        let denied = || deferred_denied(self.appliance.authority());
+        let record = self.store.get_estate(estate)?.ok_or_else(denied)?;
+        let participant = independent_compensation_at(&record, index).ok_or_else(denied)?;
+        let source_id = participant.run.as_deref().ok_or_else(denied)?;
+        let source = self.store.get(source_id)?.ok_or_else(denied)?;
+        if participant.authority != self.appliance.authority()
+            || participant.revert.is_some()
+            || request_id != format!("revert-{source_id}")
+            || source.authority != participant.authority
+            || source.request_id != participant.request_id
+            || source.owner.as_deref() != self.owner
+            || source.state != crate::RunState::Committed
+            || source.winner.is_none()
+            || source.cause.is_some()
+            || source.creation_claims.is_some()
+        {
+            return Err(denied());
+        }
+        let [forward] = source.units.as_slice() else {
+            return Err(unsupported());
+        };
+        let forward = bigip_adaptor::port::Unit::from_json(forward)?;
+        let matches_forward = self.appliance.writes().is_some_and(|writes| {
+            matches!(
+                bigip_adaptor::port::verify(
+                    writes.source.as_ref(), call, &forward, source.winner.as_deref().unwrap_or_default()
+                ),
+                bigip_adaptor::port::Outcome::Committed { readback, .. }
+                    if readback.drift.is_empty() && readback.clear.is_empty()
+                        && readback.digest.is_some() && readback.digest == source.readback
+                        && readback.revision.is_some() && readback.revision == unit.baseline
+            )
+        });
+        if !forward.joined.is_empty()
+            || forward.key != unit.key
+            || forward.route != unit.route
+            || forward.inverse() != unit.operations
+            || !matches_forward
+        {
+            return Err(Problem::new(
+                Class::Stale,
+                "bigip.preview.changed",
+                "the independent inverse does not match the owned forward after-image",
+            )
+            .device(self.appliance.authority()));
+        }
+        preview.admit_irreversible(false, call)?;
+        self.admit_with(request_id, preview, edits, None, Some(estate))
+    }
+
     pub(crate) fn check_deferred_dispatch(
         &self,
         call: &Call,
@@ -169,11 +243,15 @@ impl Executor<'_> {
                 .participants
                 .iter()
                 .enumerate()
-                .any(|(index, participant)| {
-                    participant.authority == run.authority
-                        && approved_inverse(&estate, index) == Some(run.id.as_str())
+                .find_map(|(index, participant)| {
+                    (participant.authority == run.authority
+                        && approved_inverse(&estate, index) == Some(run.id.as_str()))
+                    .then_some(if participant.sync.is_some() {
+                        INVERSE
+                    } else {
+                        INDEPENDENT_INVERSE
+                    })
                 })
-                .then_some(INVERSE)
         } else {
             estate
                 .participants

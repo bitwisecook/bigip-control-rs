@@ -130,6 +130,27 @@ impl Providers {
         })
     }
 
+    /// Binds the journal to an existing authority namespace shared by the
+    /// independently configured adaptors that manage the same appliances.
+    ///
+    /// The namespace and journal must have the same filesystem identity for
+    /// every participating process. This only governs adaptors configured
+    /// with that namespace.
+    ///
+    /// # Errors
+    /// The filesystem is inaccessible or the namespace is bound to another
+    /// journal.
+    #[cfg(unix)]
+    pub fn scoped_journal(
+        directory: impl Into<PathBuf>,
+        namespace: impl Into<PathBuf>,
+    ) -> Result<Self, Error> {
+        Ok(Self::store(Arc::new(FileStore::open_scoped(
+            &directory.into(),
+            &namespace.into(),
+        )?)))
+    }
+
     /// A journal in memory, for previews, tests and examples.
     #[must_use]
     pub fn in_memory() -> Self {

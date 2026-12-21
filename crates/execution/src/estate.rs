@@ -318,6 +318,29 @@ pub fn record_group_inverse(
     index: usize,
     inverse: &str,
 ) -> Result<(), Problem> {
+    record_inverse(store, record, index, inverse, group_compensation_at)
+}
+
+/// Binds the next independent inverse before it can dispatch.
+///
+/// # Errors
+/// A stale estate, an out-of-order inverse, or a run with different ownership.
+pub fn record_independent_inverse(
+    store: &dyn Store,
+    record: &mut EstateRecord,
+    index: usize,
+    inverse: &str,
+) -> Result<(), Problem> {
+    record_inverse(store, record, index, inverse, independent_compensation_at)
+}
+
+fn record_inverse(
+    store: &dyn Store,
+    record: &mut EstateRecord,
+    index: usize,
+    inverse: &str,
+    eligible: fn(&EstateRecord, usize) -> Option<&Participant>,
+) -> Result<(), Problem> {
     let invalid = || {
         Problem::new(
             Class::Conflict,
@@ -328,7 +351,7 @@ pub fn record_group_inverse(
     if !store.durable() || store.get_estate(&record.id)?.as_ref() != Some(record) {
         return Err(invalid());
     }
-    let participant = group_compensation_at(record, index).ok_or_else(invalid)?;
+    let participant = eligible(record, index).ok_or_else(invalid)?;
     let source = participant.run.as_deref().ok_or_else(invalid)?;
     let request = format!("revert-{source}");
     if inverse != run_id(&request) {
@@ -367,6 +390,32 @@ pub fn record_group_inverse(
 }
 
 pub(crate) fn group_compensation_at(record: &EstateRecord, index: usize) -> Option<&Participant> {
+    let participant = next_compensation_at(record, index)?;
+    let group = participant.sync.as_ref()?;
+    let evidence = group.evidence.as_ref()?;
+    (evidence.converged
+        && group.expected.as_ref() == Some(&evidence.expected)
+        && evidence.peers.keys().eq(group.before.peers.keys())
+        && (group.traffic_group.is_none()
+            || group
+                .serving
+                .as_ref()
+                .is_some_and(|authority| group.before.peers.contains_key(authority))))
+    .then_some(participant)
+}
+
+pub(crate) fn independent_compensation_at(
+    record: &EstateRecord,
+    index: usize,
+) -> Option<&Participant> {
+    let participant = next_compensation_at(record, index)?;
+    (record.participants.first()?.sync.is_some()
+        && participant.sync.is_none()
+        && participant.traffic.is_none())
+    .then_some(participant)
+}
+
+fn next_compensation_at(record: &EstateRecord, index: usize) -> Option<&Participant> {
     let compensation = record.compensation.as_ref()?;
     let (refused, later) = record
         .participants
@@ -387,18 +436,7 @@ pub(crate) fn group_compensation_at(record: &EstateRecord, index: usize) -> Opti
         && next == index
         && before
             .iter()
-            .all(|other| matches!(other.phase, Phase::Switched | Phase::Reverted))
-        && participant.sync.as_ref().is_some_and(|group| {
-            group.evidence.as_ref().is_some_and(|evidence| {
-                evidence.converged
-                    && group.expected.as_ref() == Some(&evidence.expected)
-                    && evidence.peers.keys().eq(group.before.peers.keys())
-            }) && (group.traffic_group.is_none()
-                || group
-                    .serving
-                    .as_ref()
-                    .is_some_and(|authority| group.before.peers.contains_key(authority)))
-        }))
+            .all(|other| matches!(other.phase, Phase::Switched | Phase::Reverted)))
     .then_some(participant)
 }
 
@@ -415,9 +453,10 @@ pub fn check_reserved(
         caller.is_some_and(|(estate, run)| {
             estate == record.id
                 && participant.authority == authority
-                && (run == run_id(&participant.request_id)
-                    || approved_retry(record, participant) == Some(run)
-                    || approved_inverse(record, index) == Some(run))
+                && (approved_inverse(record, index) == Some(run)
+                    || participant.sync.is_some()
+                        && (run == run_id(&participant.request_id)
+                            || approved_retry(record, participant) == Some(run)))
         })
     })
 }
@@ -433,7 +472,8 @@ fn approved_retry<'a>(record: &EstateRecord, participant: &'a Participant) -> Op
 }
 
 pub(crate) fn approved_inverse(record: &EstateRecord, index: usize) -> Option<&str> {
-    let group = group_compensation_at(record, index)?;
+    let group = group_compensation_at(record, index)
+        .or_else(|| independent_compensation_at(record, index))?;
     let source = group.run.as_deref()?;
     let inverse = group.revert.as_deref()?;
     (inverse == run_id(&format!("revert-{source}"))).then_some(inverse)
@@ -460,12 +500,19 @@ fn check_reservations(
         .filter(|record| !record.state.is_final())
     {
         for (index, participant) in record.participants.iter().enumerate() {
-            if participant
+            let group_peer = participant
                 .sync
                 .as_ref()
-                .is_some_and(|sync| sync.before.peers.contains_key(authority))
-                && !allowed(&record, index, participant)
-            {
+                .is_some_and(|sync| sync.before.peers.contains_key(authority));
+            let independent_undo = participant.authority == authority
+                && participant.sync.is_none()
+                && participant.traffic.is_none()
+                && matches!(participant.phase, Phase::Switched | Phase::Reverted)
+                && record
+                    .compensation
+                    .as_ref()
+                    .is_some_and(|choice| index < choice.refused_participant);
+            if (group_peer || independent_undo) && !allowed(&record, index, participant) {
                 return Err(held(&record.id));
             }
         }

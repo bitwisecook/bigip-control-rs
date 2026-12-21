@@ -1259,18 +1259,19 @@ fn begin_group_restore(
         })));
     }
 
-    let writer = &record.participants[0];
-    let recovery_id = writer.run.as_ref().map_or_else(
-        || failed_run.to_owned(),
-        |source| {
+    let recovery_id = record.participants[..index]
+        .iter()
+        .rfind(|participant| participant.phase == Phase::Switched)
+        .and_then(|participant| {
+            let source = participant.run.as_ref()?;
             let request = format!("revert-{source}");
-            if writer.revert_sync.is_some() {
+            Some(if participant.revert_sync.is_some() {
                 config_sync_id(&request)
             } else {
                 bigip_execution::run_id(&request)
-            }
-        },
-    );
+            })
+        })
+        .unwrap_or_else(|| failed_run.to_owned());
     Err(Error::in_doubt(
         RunRef(recovery_id),
         "",
@@ -1319,6 +1320,17 @@ fn recover_group_restore(
         }
         return Ok(());
     };
+    for participant in &before[index + 1..] {
+        if participant.sync.is_none()
+            && participant.phase == Phase::Reverted
+            && !independent_inverse_verified(adaptor, record, participant, call)?
+        {
+            return Ok(());
+        }
+    }
+    if record.participants[index].sync.is_none() {
+        return recover_independent_inverse(adaptor, record, index, call);
+    }
     let participant = record.participants[index].clone();
     let (Some(source), Some(forward)) = (&participant.run, &participant.sync) else {
         return Ok(());
@@ -1408,6 +1420,112 @@ fn stop_compensation_tail(
         store.put_estate(record)?;
     }
     Ok(true)
+}
+
+fn recover_independent_inverse(
+    adaptor: &Adaptor,
+    record: &mut EstateRecord,
+    index: usize,
+    call: &Call,
+) -> Result<(), Error> {
+    let store = adaptor.0.store.as_ref();
+    let participant = record.participants[index].clone();
+    if participant.traffic.is_some() {
+        return Ok(());
+    }
+    let Some(source) = participant.run.as_deref() else {
+        return Ok(());
+    };
+    let request = format!("revert-{source}");
+    let inverse_id = bigip_execution::run_id(&request);
+    let authority = &participant.authority;
+    if participant.revert.is_none() {
+        let Some(source) = store
+            .get(source)?
+            .filter(|run| run.authority == *authority && run.state == RunState::Committed)
+        else {
+            return Ok(());
+        };
+        let mut tx = outcome_of(adaptor, authority, &source)?.inverse_draft()?;
+        let Ok(preview) = tx.qualify(call) else {
+            return Ok(());
+        };
+        let inverse = adaptor.with_executor(authority, |executor| {
+            Ok(executor
+                .audit(tx.audit)
+                .for_owner(tx.owner.as_deref())
+                .for_estate(Some(&record.id))
+                .admit_deferred_independent_inverse(call, index, &request, &preview, &tx.edits)?)
+        });
+        let Ok(inverse) = inverse else {
+            return Ok(());
+        };
+        bigip_execution::estate::record_independent_inverse(store, record, index, &inverse.0)?;
+    }
+    let bound = &record.participants[index];
+    if bound.revert.as_deref() != Some(&inverse_id) {
+        return Ok(());
+    }
+    let inverse = RunRef(inverse_id);
+    let driven = adaptor.with_executor(authority, |executor| {
+        Ok(executor
+            .for_estate(Some(&record.id))
+            .drive(call, &inverse)?)
+    });
+    if driven.is_ok_and(|run| run.state == RunState::Committed)
+        && independent_inverse_verified(adaptor, record, bound, call)?
+    {
+        record.participants[index].phase = Phase::Reverted;
+        store.put_estate(record)?;
+    }
+    Ok(())
+}
+
+fn independent_inverse_verified(
+    adaptor: &Adaptor,
+    record: &EstateRecord,
+    participant: &bigip_execution::estate::Participant,
+    call: &Call,
+) -> Result<bool, Error> {
+    use bigip_adaptor::port::{Outcome, Unit, verify};
+
+    let Some(inverse) = participant.revert.as_deref() else {
+        return Ok(false);
+    };
+    let Some(run) = adaptor.0.store.get(inverse)?.filter(|run| {
+        run.state == RunState::Committed
+            && run.cause.is_none()
+            && run.clear.is_empty()
+            && run.authority == participant.authority
+            && run.deferred_estate.as_deref() == Some(record.id.as_str())
+            && participant
+                .run
+                .as_ref()
+                .is_some_and(|source| run.request_id == format!("revert-{source}"))
+    }) else {
+        return Ok(false);
+    };
+    let ([stored], Some(attempt), Some(digest)) = (
+        run.units.as_slice(),
+        run.winner.as_deref(),
+        run.readback.as_deref(),
+    ) else {
+        return Ok(false);
+    };
+    let unit = Unit::from_json(stored)?;
+    if !unit.joined.is_empty() || unit.expect.is_empty() {
+        return Ok(false);
+    }
+    let appliance = adaptor.appliance(&participant.authority)?;
+    let Some(writes) = appliance.writes() else {
+        return Ok(false);
+    };
+    Ok(matches!(
+        verify(writes.source.as_ref(), call, &unit, attempt),
+        Outcome::Committed { readback, .. }
+            if readback.drift.is_empty() && readback.clear.is_empty()
+                && readback.digest.as_deref() == Some(digest)
+    ))
 }
 
 fn reverse_group(

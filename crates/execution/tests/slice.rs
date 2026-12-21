@@ -810,3 +810,91 @@ fn deferred_switch_group() -> bigip_execution::estate::SyncParticipant {
         serving: None,
     }
 }
+
+#[cfg(unix)]
+#[test]
+fn a_shared_authority_namespace_rejects_split_journals_before_writes() {
+    use bigip_execution::FileStore;
+    use std::{fs, os::unix::fs::symlink};
+
+    let root = std::env::temp_dir().join(format!("bigip-journal-scope-{}", std::process::id()));
+    let namespace = root.join("scope");
+    let primary = root.join("journal");
+    let second = root.join("split");
+    let alias = root.join("journal-alias");
+    fs::create_dir_all(&namespace).unwrap();
+    let store = FileStore::open_scoped(&primary, &namespace).unwrap();
+    symlink(&primary, &alias).unwrap();
+    FileStore::open_scoped(&alias, &namespace).unwrap();
+
+    let error = FileStore::open_scoped(&second, &namespace).unwrap_err();
+    assert_eq!(error.code, "bigip.journal.estate");
+    assert!(error.message.contains("another journal"));
+
+    let device = device();
+    let appliance = appliance(&device);
+    let call = Call::new();
+    let edits = [ratio(5)];
+    let view = appliance.load(&call, &[pool(POOL)]).unwrap();
+    let preview = appliance
+        .qualify(&call, &appliance.preview(&view, &edits), &edits)
+        .unwrap();
+    let executor = Executor::new(&store, &appliance);
+    let run = executor.admit("scoped-writer", &preview, &edits).unwrap();
+
+    // Replace the namespace after admission. The open executor must fail
+    // before native dispatch rather than silently bind the replacement.
+    fs::rename(&namespace, root.join("original-scope")).unwrap();
+    fs::create_dir(&namespace).unwrap();
+    let before = device.state().log.len();
+    let error = executor.drive(&call, &run).unwrap_err();
+    assert_eq!(error.code, "bigip.journal.estate");
+    assert_eq!(device.state().log.len(), before);
+    assert_eq!(device.ratio(POOL, WEB1), Some(2));
+
+    // An ordinary journal does not require the opt-in namespace.
+    FileStore::open(&second).unwrap();
+    fs::remove_dir_all(&root).unwrap();
+}
+
+#[cfg(unix)]
+#[test]
+fn concurrent_scoped_openers_claim_only_one_journal() {
+    use bigip_execution::FileStore;
+    use std::{fs, sync::Barrier, thread};
+
+    let root =
+        std::env::temp_dir().join(format!("bigip-journal-scope-race-{}", std::process::id()));
+    let namespace = root.join("scope");
+    let journals = [root.join("first"), root.join("second")];
+    fs::create_dir_all(&namespace).unwrap();
+    let start = Barrier::new(journals.len());
+    let opened = thread::scope(|scope| {
+        journals
+            .each_ref()
+            .map(|journal| {
+                let namespace = &namespace;
+                let start = &start;
+                scope.spawn(move || {
+                    start.wait();
+                    FileStore::open_scoped(journal, namespace)
+                })
+            })
+            .map(|thread| thread.join().unwrap())
+    });
+    let mut winners = 0;
+    for (journal, result) in journals.iter().zip(opened) {
+        match result {
+            Ok(_) => {
+                winners += 1;
+                FileStore::open_scoped(journal, &namespace).unwrap();
+            }
+            Err(error) => {
+                assert_eq!(error.code, "bigip.journal.estate");
+                assert!(FileStore::open_scoped(journal, &namespace).is_err());
+            }
+        }
+    }
+    assert_eq!(winners, 1);
+    fs::remove_dir_all(&root).unwrap();
+}

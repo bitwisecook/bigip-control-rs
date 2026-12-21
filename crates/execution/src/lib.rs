@@ -18,6 +18,8 @@ pub mod estate;
 mod gate;
 mod identity_gate;
 mod journal_gate;
+#[cfg(unix)]
+mod journal_scope;
 mod prepare;
 
 pub use claim::{
@@ -334,6 +336,8 @@ fn store_problem(error: impl std::fmt::Display) -> Problem {
 #[derive(Debug)]
 pub struct FileStore {
     directory: PathBuf,
+    #[cfg(unix)]
+    scope: Option<journal_scope::JournalScope>,
 }
 
 impl FileStore {
@@ -345,6 +349,8 @@ impl FileStore {
         fs::create_dir_all(directory).map_err(store_problem)?;
         Ok(Self {
             directory: directory.into(),
+            #[cfg(unix)]
+            scope: None,
         })
     }
 }
@@ -406,6 +412,21 @@ impl FileStore {
         self.directory.join("config-sync")
     }
 
+    fn journal_lock(
+        &self,
+        directory: &Path,
+        call: &Call,
+        authority: &str,
+        key: Option<&str>,
+    ) -> Result<Option<Box<dyn Send>>, Problem> {
+        #[cfg(unix)]
+        self.validate_scope()?;
+        let guard = journal_gate::enter(directory, call, authority, key)?;
+        #[cfg(unix)]
+        self.validate_scope()?;
+        Ok(Some(guard))
+    }
+
     /// The folder of the ownership claims.
     fn claim_directory(&self) -> PathBuf {
         self.directory.join("claims")
@@ -457,7 +478,7 @@ impl Store for FileStore {
         authority: &str,
         key: Option<&str>,
     ) -> Result<Option<Box<dyn Send>>, Problem> {
-        journal_gate::enter(&self.directory, call, authority, key).map(Some)
+        self.journal_lock(&self.directory, call, authority, key)
     }
 
     fn get(&self, id: &str) -> Result<Option<RunRecord>, Problem> {
@@ -475,7 +496,7 @@ impl Store for FileStore {
     }
 
     fn estate_lock(&self, call: &Call, id: &str) -> Result<Option<Box<dyn Send>>, Problem> {
-        journal_gate::enter(&self.estate_directory(), call, id, None).map(Some)
+        self.journal_lock(&self.estate_directory(), call, id, None)
     }
 
     fn get_estate(&self, id: &str) -> Result<Option<estate::EstateRecord>, Problem> {
@@ -493,7 +514,7 @@ impl Store for FileStore {
     }
 
     fn config_sync_lock(&self, call: &Call, id: &str) -> Result<Option<Box<dyn Send>>, Problem> {
-        journal_gate::enter(&self.config_sync_directory(), call, id, None).map(Some)
+        self.journal_lock(&self.config_sync_directory(), call, id, None)
     }
 
     fn get_config_sync(&self, id: &str) -> Result<Option<config_sync::Record>, Problem> {
