@@ -549,10 +549,10 @@ def render_objects(root, page, language):
                 "virtual": "ManagedVirtualServer", "dns_pool": "ManagedDnsPool", "wide_ip": "ManagedWideIp",
             }.get(kind, "ManagedObject")
             api = (f"Python API for {managed_class}", f"bigip_control.adaptor.{managed_class}", None)
+        elif language == "Tcl" and kind in reference_only:
+            api = (f"TclOO API for Adaptor.{kind}", "Adaptor", kind)
         elif language == "Tcl":
-            cls = {"virtual": "VirtualServer", "wide_ip": "WideIp", "dns_pool": "DnsPool",
-                   "dns_server_virtual": "DnsServerVirtual", "waf_policy": "WafPolicy",
-                   "firewall_policy": "FirewallPolicy"}.get(kind, kind.title())
+            cls = {"virtual": "VirtualServer", "wide_ip": "WideIp", "dns_pool": "DnsPool"}.get(kind, kind.title())
             api = (f"TclOO API for {cls}", cls, None)
         else:
             cls = {"virtual": "VirtualServer", "wide_ip": "WideIP", "dns_pool": "DNSPool",
