@@ -22,7 +22,10 @@ enum WriteFault {
     LostReply,
     WrongAcknowledgement,
     MissingGeneration,
-    AdvancedReadback,
+    InputsChanged,
+    TemplateChanged,
+    TemplateModified,
+    PrerequisitesFailed,
 }
 
 struct State {
@@ -32,6 +35,10 @@ struct State {
     creates: u32,
     patches: u32,
     revision: u64,
+    template_revision: u64,
+    input: &'static str,
+    template_modified: bool,
+    template_prerequisite_error: &'static str,
     patch_fault: WriteFault,
     create_fault: WriteFault,
 }
@@ -43,10 +50,25 @@ impl State {
             "generation": self.revision,
             "template": "/P/web",
             "strictUpdates": "enabled",
-            "templateModified": "no",
-            "templatePrerequisiteErrors": "",
-            "variables": [{"name": "secret", "value": "fixture-input"}],
+            "templateModified": if self.template_modified { "yes" } else { "no" },
+            "templatePrerequisiteErrors": self.template_prerequisite_error,
+            "variables": [{"name": "template_password", "value": self.input}],
         })
+    }
+
+    fn drift_after_acknowledgement(&mut self, fault: WriteFault) {
+        match fault {
+            WriteFault::InputsChanged => {
+                self.revision += 1;
+                self.input = "outside-writer-input";
+            }
+            WriteFault::TemplateChanged => self.template_revision += 1,
+            WriteFault::TemplateModified => self.template_modified = true,
+            WriteFault::PrerequisitesFailed => {
+                self.template_prerequisite_error = "prerequisite echoed fixture-input";
+            }
+            _ => {}
+        }
     }
 
     fn patch(&mut self, request: &HttpRequest) -> Result<HttpReply, Problem> {
@@ -61,6 +83,7 @@ impl State {
         );
         self.patches += 1;
         self.revision += 1;
+        self.input = "fixture-input";
         if self.patch_fault == WriteFault::LostReply {
             return Err(bigip_transport::lost_reply(
                 "reply lost after updating template inputs",
@@ -70,9 +93,7 @@ impl State {
         if self.patch_fault == WriteFault::WrongAcknowledgement {
             ack["fullPath"] = json!("/P/other.app/other");
         }
-        if self.patch_fault == WriteFault::AdvancedReadback {
-            self.revision += 1;
-        }
+        self.drift_after_acknowledgement(self.patch_fault);
         Ok(reply(200, &ack))
     }
 }
@@ -91,6 +112,10 @@ fn fixture_with(exists: bool, lost_reply: bool) -> (Device, Arc<Exchange>) {
         creates: 0,
         patches: 0,
         revision: 7,
+        template_revision: 5,
+        input: "previous-input",
+        template_modified: false,
+        template_prerequisite_error: "",
         patch_fault: WriteFault::None,
         create_fault: WriteFault::None,
     })));
@@ -118,7 +143,7 @@ impl HttpExchange for Exchange {
                 200,
                 &json!({
                     "fullPath": "/P/web",
-                    "generation": 5,
+                    "generation": state.template_revision,
                     "prerequisiteErrors": "",
                     "actions": [{"name": "definition", "implementation": "fixture-script"}],
                 }),
@@ -141,6 +166,7 @@ impl HttpExchange for Exchange {
                 assert_eq!(body["variables"][0]["value"], "fixture-input");
                 state.exists = true;
                 state.creates += 1;
+                state.input = "fixture-input";
                 if state.lost_reply {
                     return Err(bigip_transport::lost_reply(
                         "the reply went away after creation",
@@ -153,9 +179,8 @@ impl HttpExchange for Exchange {
                 if state.create_fault == WriteFault::MissingGeneration {
                     ack.as_object_mut().unwrap().remove("generation");
                 }
-                if state.create_fault == WriteFault::AdvancedReadback {
-                    state.revision += 1;
-                }
+                let fault = state.create_fault;
+                state.drift_after_acknowledgement(fault);
                 reply(200, &ack)
             }
             ("DELETE", SERVICE) => {
@@ -205,7 +230,8 @@ fn service_and_template_inspection_expose_only_read_evidence() {
     assert_eq!(service.template, template.path);
     assert_eq!(template.generation, Some(5));
     assert!(!service.coverage_complete());
-    assert!(!format!("{service:?} {template:?}").contains("fixture-"));
+    assert_protected_inputs_redacted(&format!("{service:?} {template:?}"));
+    assert!(!format!("{template:?}").contains("fixture-script"));
     assert!(Name::parse("/P/../x").is_err());
 }
 
@@ -238,7 +264,7 @@ fn retirement_preview_names_the_folder_and_declines_live_qualification_without_e
     assert!(preview.is_ready(), "{:?}", preview.blockers);
     assert_eq!(preview.units[0].writes, ["/P/shop.app", "/P/shop.app/shop"]);
     assert_eq!(preview.inverse()[0].change, Change::Irreversible);
-    assert!(!transaction.stored().to_string().contains("fixture-input"));
+    assert_protected_inputs_redacted(&transaction.stored().to_string());
     transaction.accept_irreversible();
     let failure = transaction.submit(&call).unwrap_err();
     assert_eq!(failure.problem().code, "bigip.qualify.capability");
@@ -287,6 +313,20 @@ fn absence_cannot_attribute_a_lost_retirement_reply() {
     }
 }
 
+fn assert_protected_inputs_redacted(evidence: &str) {
+    for protected in [
+        "fixture-input",
+        "previous-input",
+        "outside-writer-input",
+        "template_password",
+    ] {
+        assert!(
+            !evidence.contains(protected),
+            "protected inputs appeared in iApp evidence"
+        );
+    }
+}
+
 fn parameter_resolver() -> Arc<dyn bigip_control::secret::SecretResolver> {
     use bigip_control::secret::SecretLookup;
     Arc::new(|lookup: &SecretLookup| {
@@ -326,7 +366,10 @@ fn protected_creation_checks_the_reviewed_template_and_persists_acknowledgement(
         (5, WriteFault::LostReply),
         (5, WriteFault::WrongAcknowledgement),
         (5, WriteFault::MissingGeneration),
-        (5, WriteFault::AdvancedReadback),
+        (5, WriteFault::InputsChanged),
+        (5, WriteFault::TemplateChanged),
+        (5, WriteFault::TemplateModified),
+        (5, WriteFault::PrerequisitesFailed),
         (4, WriteFault::None),
     ] {
         let (device, exchange) = fixture_with(false, fault == WriteFault::LostReply);
@@ -336,7 +379,7 @@ fn protected_creation_checks_the_reviewed_template_and_persists_acknowledgement(
         let preview = transaction.preview();
         assert!(preview.is_ready(), "{:?}", preview.blockers);
         assert_eq!(preview.units[0].writes, ["/P/shop.app", "/P/shop.app/shop"]);
-        assert!(!transaction.stored().to_string().contains("fixture-input"));
+        assert_protected_inputs_redacted(&transaction.stored().to_string());
         let unit = &preview.units_for_execution()[0];
         let receipts = Receipts::default();
         let codec = RestCodec::with_secrets(Arc::clone(&exchange), parameter_resolver());
@@ -350,9 +393,12 @@ fn protected_creation_checks_the_reviewed_template_and_persists_acknowledgement(
         }
         let receipt = receipts.0.lock().unwrap().last().cloned().unwrap();
         let restarted = RestCodec::new(Arc::clone(&exchange));
-        let decoded = Receipt::from_json(&receipt.to_json()).unwrap();
+        let stored_receipt = receipt.to_json();
+        assert_protected_inputs_redacted(&stored_receipt.to_string());
+        let decoded = Receipt::from_json(&stored_receipt).unwrap();
         let recovered = restarted.resolve(&call, unit, "run", "attempt", Some(&decoded));
         for outcome in [outcome, recovered] {
+            assert_protected_inputs_redacted(&format!("{outcome:?}"));
             if fault == WriteFault::None {
                 let Outcome::Committed { readback, .. } = outcome else {
                     panic!("unexpected outcome {outcome:?}");
@@ -402,14 +448,17 @@ fn reconfiguration_needs_the_exact_acknowledged_generation_and_does_not_replay()
         WriteFault::None,
         WriteFault::LostReply,
         WriteFault::WrongAcknowledgement,
-        WriteFault::AdvancedReadback,
+        WriteFault::InputsChanged,
+        WriteFault::TemplateChanged,
+        WriteFault::TemplateModified,
+        WriteFault::PrerequisitesFailed,
     ] {
         let (device, exchange) = fixture(false);
         exchange.0.lock().unwrap().patch_fault = fault;
         let mut tx = reconfigure(&device, 5);
         tx.load(&call).unwrap();
         let stored = tx.stored().to_string();
-        assert!(!stored.contains("fixture-input"));
+        assert_protected_inputs_redacted(&stored);
         let preview = tx.preview();
         let [unit] = preview.units_for_execution() else {
             panic!("{preview:?}")
@@ -420,11 +469,12 @@ fn reconfiguration_needs_the_exact_acknowledged_generation_and_does_not_replay()
         let codec = RestCodec::with_secrets(Arc::clone(&exchange), parameter_resolver());
         let outcome = codec.submit(&call, unit, "run", "attempt", &receipts);
         let stored = receipts.0.lock().unwrap().last().unwrap().to_json();
-        assert!(!stored.to_string().contains("fixture-input"));
+        assert_protected_inputs_redacted(&stored.to_string());
         let receipt = Receipt::from_json(&stored).unwrap();
         let reopened = RestCodec::new(Arc::clone(&exchange));
         let recovered = reopened.resolve(&call, unit, "run", "attempt", Some(&receipt));
         for outcome in [outcome, recovered] {
+            assert_protected_inputs_redacted(&format!("{outcome:?}"));
             if fault == WriteFault::None {
                 let Outcome::Committed { readback, .. } = outcome else {
                     panic!("{outcome:?}")
@@ -442,13 +492,19 @@ fn reconfiguration_needs_the_exact_acknowledged_generation_and_does_not_replay()
 #[test]
 fn reconfiguration_stops_before_patching_a_changed_service_or_template() {
     let call = Call::new();
-    for (template, service_changed) in [(5, true), (4, false)] {
+    for service_changed in [true, false] {
         let (device, exchange) = fixture(false);
-        let mut tx = reconfigure(&device, template);
+        let mut tx = reconfigure(&device, 5);
         tx.load(&call).unwrap();
         let preview = tx.preview();
-        if service_changed {
-            exchange.0.lock().unwrap().revision += 1;
+        {
+            let mut state = exchange.0.lock().unwrap();
+            if service_changed {
+                state.revision += 1;
+                state.input = "outside-writer-input";
+            } else {
+                state.template_revision += 1;
+            }
         }
         let receipts = Receipts::default();
         let codec = RestCodec::with_secrets(Arc::clone(&exchange), parameter_resolver());

@@ -6,7 +6,7 @@
 use super::{
     Audit, Call, Delivery, Evidence, FieldAudit, HttpExchange, Json, Outcome, Proof, Receipt,
     Recorder, RestCodec, ReviewedTemplate, SecretToken, Standing, Unit, Verdict, bad_reply, json,
-    parameter_groups, pending, safe_error, uncertain,
+    parameter_groups, pending, safe_error, service_ready, uncertain,
 };
 
 impl<E: HttpExchange> RestCodec<E> {
@@ -84,16 +84,15 @@ impl<E: HttpExchange> RestCodec<E> {
             Err(problem) => return uncertain(receipt, safe_error(problem)),
         };
         if identified_generation(&reply, unit, review) != Some(*generation)
-            || reply["strictUpdates"] != "enabled"
-            || reply["templateModified"] != "no"
-            || reply["templatePrerequisiteErrors"]
-                .as_str()
-                .is_some_and(|text| !text.trim().is_empty())
+            || !service_ready(&reply)
         {
             return uncertain(
                 receipt,
                 pending("the service does not show the acknowledged iApp reconfiguration"),
             );
+        }
+        if let Err(problem) = self.check_iapp_template(call, review) {
+            return uncertain(receipt, problem);
         }
         Outcome::Committed {
             attempt: attempt.into(),

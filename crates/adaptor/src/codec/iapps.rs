@@ -184,9 +184,7 @@ impl<E: HttpExchange> RestCodec<E> {
             .map_err(safe_error)?;
         let observation = native(&key, &reply)?;
         if observation.revision != Some(review.generation)
-            || reply["prerequisiteErrors"]
-                .as_str()
-                .is_some_and(|message| !message.trim().is_empty())
+            || !clear_prerequisites(&reply["prerequisiteErrors"])
         {
             return Err(Problem::new(
                 Class::Stale,
@@ -227,7 +225,7 @@ impl<E: HttpExchange> RestCodec<E> {
                 true,
                 observed.as_ref().is_some_and(|reply| {
                     creation_generation(reply, unit, review) == Some(*generation)
-                        && reply["strictUpdates"] == "enabled"
+                        && service_ready(reply)
                 }),
                 Some(*generation),
             ),
@@ -253,6 +251,11 @@ impl<E: HttpExchange> RestCodec<E> {
                 receipt,
                 pending("the service does not show the acknowledged iApp change"),
             );
+        }
+        if let Action::Create(review, _) = &action
+            && let Err(problem) = self.check_iapp_template(call, review)
+        {
+            return uncertain(receipt, problem);
         }
         let (before, after) = if present {
             ("absent", "present")
@@ -416,6 +419,19 @@ fn action<'a>(
         }
         _ => Err(invalid_service()),
     }
+}
+
+fn service_ready(reply: &Json) -> bool {
+    reply["strictUpdates"] == "enabled"
+        && reply["templateModified"] == "no"
+        && clear_prerequisites(&reply["templatePrerequisiteErrors"])
+}
+
+fn clear_prerequisites(value: &Json) -> bool {
+    value.is_null()
+        || value
+            .as_str()
+            .is_some_and(|message| message.trim().is_empty())
 }
 
 fn creation_generation(reply: &Json, unit: &Unit, review: &ReviewedTemplate) -> Option<u64> {
