@@ -215,7 +215,7 @@ impl<E: HttpExchange> DeclaredCodec<E> {
                 .map(|u| format!("{name}.{}.{}", u.resource, u.property)),
         );
         Ok(Readback {
-            shows: comparison.missing.is_empty(),
+            shows: comparison.missing.is_empty() && comparison.unconfirmed.is_empty(),
             drift,
             revision: revision(&reply),
         })

@@ -26,6 +26,7 @@ struct Appliance {
     declaration: Option<Json>,
     methods: Vec<String>,
     lose_reply: bool,
+    retain_on_replace: bool,
     removal: Removal,
     move_on_delete: bool,
     on_other_member: bool,
@@ -66,12 +67,19 @@ impl HttpExchange for Exchange {
                     "Version":{"description":"21.1.0.4"}, "Build":{"description":"0.0.3"}
                 }}}}}),
             )),
+            ("GET", "/mgmt/tm/ltm/pool/~P~shop~web?expandSubcollections=true") => {
+                let properties =
+                    &appliance.declaration.as_ref().unwrap()["resources"][0]["properties"];
+                Ok(reply(200, properties.clone()))
+            }
             (method @ ("POST" | "PUT"), path) if path == COLLECTION || path == SHOP => {
                 assert_eq!(method == "POST", appliance.declaration.is_none());
                 let mut document: Json = serde_json::from_slice(&request.body).unwrap();
                 document["name"] = json!("/P/shop");
                 document["resources"][0]["properties"]["fullPath"] = json!("/P/shop/web");
-                appliance.declaration = Some(document);
+                if method == "POST" || !appliance.retain_on_replace {
+                    appliance.declaration = Some(document);
+                }
                 appliance.methods.push(method.into());
                 if appliance.lose_reply {
                     return Err(bigip_transport::lost_reply(
@@ -266,6 +274,51 @@ fn deployment_creates_and_converges_through_the_checked_journal() {
     converged.load(&call).unwrap();
     assert_eq!(converged.preview().units.len(), 0);
     assert_eq!(appliance.lock().unwrap().methods, ["POST", "PUT"]);
+}
+
+#[test]
+fn lost_replacement_stays_in_doubt_while_a_declared_property_differs() {
+    let appliance = Arc::new(Mutex::new(Appliance {
+        retain_on_replace: true,
+        ..Appliance::default()
+    }));
+    let directory =
+        std::env::temp_dir().join(format!("bigip-declared-replacement-{}", std::process::id()));
+    let open = || {
+        let rest = RestDriver::new(Connection::exchange(Exchange(Arc::clone(&appliance))));
+        Adaptor::open([("edge", rest)], Providers::journal(&directory).unwrap()).unwrap()
+    };
+    let call = Call::new();
+    {
+        let adaptor = open();
+        let device = adaptor.device("edge").unwrap();
+        let mut create = device
+            .declared_workload(&declaration("old"), "payments", Some("create-shop"))
+            .unwrap();
+        create.load(&call).unwrap();
+        assert!(create.commit(&call).unwrap().is_committed());
+
+        appliance.lock().unwrap().lose_reply = true;
+        let mut replace = device
+            .declared_workload(&declaration("new"), "payments", Some("update-shop"))
+            .unwrap();
+        replace.load(&call).unwrap();
+        assert!(replace.commit(&call).is_err());
+    }
+
+    let adaptor = open();
+    let run = adaptor.run_for_request("update-shop").unwrap();
+    assert!(run.outcome(&call).is_err());
+    assert_eq!(run.status().unwrap().state, "in-doubt");
+
+    // The device finishes the original request between two readback attempts.
+    appliance.lock().unwrap().declaration.as_mut().unwrap()["resources"][0]["properties"]["description"] =
+        json!("new");
+    assert!(!run.outcome(&call).unwrap().is_committed());
+    assert_eq!(run.status().unwrap().state, "satisfied");
+    assert_eq!(run.status().unwrap().attempts, 1);
+    assert_eq!(appliance.lock().unwrap().methods, ["POST", "PUT"]);
+    std::fs::remove_dir_all(&directory).unwrap();
 }
 
 #[test]
