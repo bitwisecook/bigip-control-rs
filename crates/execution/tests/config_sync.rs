@@ -258,7 +258,8 @@ fn the_group_reservation_admits_only_the_durably_recorded_next_inverse() {
         ],
     );
     let original = recorded_run("original", RunState::Committed);
-    let inverse = recorded_run(&format!("revert-{}", original.id), RunState::Admitted);
+    let mut inverse = recorded_run(&format!("revert-{}", original.id), RunState::Admitted);
+    inverse.deferred_estate = Some(estate.id.clone());
     estate.participants[0].run = Some(original.id.clone());
     estate.participants[0].phase = Phase::Switched;
     let mut group = intent().target;

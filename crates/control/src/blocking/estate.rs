@@ -18,8 +18,8 @@ use bigip_adaptor::baseline::ha::{Convergence, GroupAudit, GroupKind, GroupSync}
 use bigip_call::{Call, Class, Error, Problem, RunRef};
 use bigip_execution::RunState;
 use bigip_execution::estate::{
-    EstateRecord, EstateState, Phase, ReleasePolicy, RetryIntent, SyncParticipant, reserve_groups,
-    sync_request,
+    Compensation, EstateRecord, EstateState, Phase, ReleasePolicy, RetryIntent, SyncParticipant,
+    reserve_groups, sync_request,
 };
 
 use super::{
@@ -86,6 +86,7 @@ impl From<&EstateRecord> for EstateStatus {
 fn prepare_each(
     transactions: &mut [super::Transaction],
     deferred: &[bool],
+    require_deferred: bool,
     call: &Call,
     estate: &str,
     admitted: impl Fn(usize, &RunRef) -> Result<(), Error> + Sync,
@@ -97,7 +98,8 @@ fn prepare_each(
                     admitted(index, &run)?;
                     return Ok(None);
                 }
-                Err(error) if error.problem().code == "bigip.qualify.capability" => {}
+                Err(error)
+                    if !require_deferred && error.problem().code == "bigip.qualify.capability" => {}
                 Err(error) => return Err(error),
             }
         }
@@ -191,8 +193,8 @@ impl EstateTransaction {
 
     /// Treats the writer and its peers as one device-group participant.
     /// The group must share the reviewed prior revision before prepare.
-    /// The policy must hold the release on refusal. Accept the possible
-    /// receiving save when attaching the group.
+    /// Accept the possible receiving save when attaching the group.
+    /// Group revert requires a qualified direct writer and inverse route.
     ///
     /// # Errors
     /// The stage contains an overlapping participant or the save was refused.
@@ -398,14 +400,6 @@ impl EstateTransaction {
     /// # Errors
     /// A peer did not verify the reviewed revision or the manual group policy.
     pub fn preview_sync_groups(&self, call: &Call) -> Result<Vec<(String, Convergence)>, Error> {
-        if !self.sync_groups.is_empty() && self.policy == ReleasePolicy::Revert {
-            return Err(Problem::new(
-                Class::Unsupported,
-                "bigip.estate.violations",
-                "ConfigSync stages do not support the revert policy",
-            )
-            .into());
-        }
         self.sync_groups
             .iter()
             .map(|(authority, group)| {
@@ -470,6 +464,7 @@ impl EstateTransaction {
         {
             participant.traffic = Some(path.clone());
         }
+        let grouped_revert = self.qualify_grouped_revert(call, &record, &previews)?;
         record_retry_intents(
             &mut record,
             self.transactions
@@ -480,16 +475,7 @@ impl EstateTransaction {
         let _coordinator = self.admit_stage(call, &record)?;
         self.transactions
             .extend(traffic.into_iter().map(|(_, tx)| tx));
-        let deferred: Vec<_> = record
-            .participants
-            .iter()
-            .zip(&self.transactions)
-            .map(|(participant, tx)| {
-                self.policy == ReleasePolicy::Retry
-                    && participant.sync.is_some()
-                    && bigip_execution::has_deferred_group_route(&tx.preview())
-            })
-            .collect();
+        let deferred = self.deferred_participants(&record, grouped_revert);
         let results = {
             // Recovery needs the run IDs even if the process stops while
             // a participant has outstanding staging or lock operations.
@@ -498,6 +484,7 @@ impl EstateTransaction {
             prepare_each(
                 &mut self.transactions,
                 &deferred,
+                grouped_revert,
                 call,
                 &estate_id,
                 |index, run| {
@@ -547,6 +534,44 @@ impl EstateTransaction {
             record,
             prepared,
         })
+    }
+
+    fn deferred_participants(&self, record: &EstateRecord, grouped_revert: bool) -> Vec<bool> {
+        record
+            .participants
+            .iter()
+            .zip(&self.transactions)
+            .map(|(participant, tx)| {
+                participant.sync.is_some()
+                    && (grouped_revert
+                        || self.policy == ReleasePolicy::Retry
+                            && bigip_execution::has_deferred_group_route(&tx.preview()))
+            })
+            .collect()
+    }
+
+    fn qualify_grouped_revert(
+        &self,
+        call: &Call,
+        record: &EstateRecord,
+        previews: &[(String, bigip_adaptor::Preview)],
+    ) -> Result<bool, Error> {
+        if record.policy != ReleasePolicy::Revert || self.sync_groups.is_empty() {
+            return Ok(false);
+        }
+        let ([writer, later], Some((authority, preview))) =
+            (record.participants.as_slice(), previews.first())
+        else {
+            return Err(revert_topology());
+        };
+        if writer.sync.is_none() || later.sync.is_some() || authority != &writer.authority {
+            return Err(revert_topology());
+        }
+        self.estate.adaptor.with_executor(authority, |executor| {
+            executor.qualify_deferred_group_revert(call, preview)?;
+            Ok(())
+        })?;
+        Ok(true)
     }
 
     fn preflight(
@@ -721,7 +746,7 @@ impl PreparedEstate {
             abort(&self.adaptor, &mut self.record, call, false)?;
             return Err(Problem::new(Class::Conflict, "bigip.estate.lock-lost", message).into());
         }
-        self.review_group_retry_decision(call)?;
+        self.review_group_decision(call)?;
         // The commit point of the estate.
         self.record.decision = Some(super::now_seconds());
         self.record.state = EstateState::Decided;
@@ -734,8 +759,8 @@ impl PreparedEstate {
         switch_all(&self.adaptor, &mut self.record, call)
     }
 
-    fn review_group_retry_decision(&mut self, call: &Call) -> Result<(), Error> {
-        if self.record.policy != ReleasePolicy::Retry {
+    fn review_group_decision(&mut self, call: &Call) -> Result<(), Error> {
+        if self.record.policy == ReleasePolicy::Hold {
             return Ok(());
         }
         let estate = Estate::new(self.adaptor.clone(), vec![]);
@@ -978,6 +1003,13 @@ fn switch_all(
                 return Err(error);
             }
             Err(error) => {
+                if record.policy == ReleasePolicy::Revert
+                    && record.participants[..index]
+                        .iter()
+                        .any(|participant| participant.sync.is_some())
+                {
+                    return begin_group_restore(adaptor, record, index, call, &id, &error);
+                }
                 record.participants[index].phase = Phase::Refused;
                 let problem = error.problem();
                 record.failed(&label, &problem.code, &problem.message);
@@ -1034,6 +1066,15 @@ fn switch_participant(
         }
         Ok(status)
     })
+}
+
+fn revert_topology() -> Error {
+    Problem::new(
+        Class::Unsupported,
+        "bigip.estate.violations",
+        "group Revert requires one group writer followed by one independent participant",
+    )
+    .into()
 }
 
 fn sync_save_refused() -> Error {
@@ -1128,18 +1169,88 @@ fn finish_group(
     Ok(())
 }
 
+fn begin_group_restore(
+    adaptor: &Adaptor,
+    record: &mut EstateRecord,
+    index: usize,
+    call: &Call,
+    failed_run: &str,
+    failure: &Error,
+) -> Result<Vec<(String, CommitOutcome)>, Error> {
+    let store = adaptor.0.store.as_ref();
+    let pending = |cause| Error::in_doubt(RunRef(failed_run.into()), "", cause);
+    let Some(failed) = store.get(failed_run)? else {
+        return Err(pending(failure.problem().clone()));
+    };
+    if failed.authority != record.participants[index].authority
+        || failed.done != 0
+        || !matches!(failed.state, RunState::NotCommitted | RunState::Refused)
+    {
+        return Err(pending(failure.problem().clone()));
+    }
+    let participant = &mut record.participants[index];
+    participant.phase = Phase::Refused;
+    let label = participant.label();
+    let problem = failure.problem();
+    record.failed(&label, &problem.code, &problem.message);
+    record.compensation = Some(Compensation {
+        refused_participant: index,
+    });
+    store.put_estate(record)?;
+    recover_group_restore(adaptor, record, call)?;
+    if record.state == EstateState::Partial {
+        return Err(Error::Partial(Box::new(bigip_call::Partial {
+            problem: Problem::new(
+                problem.class,
+                "bigip.estate.partial",
+                "the independent participant refused and the group reverted",
+            ),
+            outcomes: vec![
+                (record.participants[0].label(), None),
+                (label, Some(failure.clone())),
+            ],
+        })));
+    }
+
+    let writer = &record.participants[0];
+    let recovery_id = writer.run.as_ref().map_or_else(
+        || failed_run.to_owned(),
+        |source| {
+            let request = format!("revert-{source}");
+            if writer.revert_sync.is_some() {
+                config_sync_id(&request)
+            } else {
+                bigip_execution::run_id(&request)
+            }
+        },
+    );
+    Err(Error::in_doubt(
+        RunRef(recovery_id),
+        "",
+        Problem::new(
+            Class::Unavailable,
+            "bigip.estate.run",
+            "the estate is recovering group compensation after refusal",
+        ),
+    ))
+}
+
 /// Settles the `ConfigSync` leg of a durably bound, committed group inverse.
 fn recover_group_restore(
     adaptor: &Adaptor,
     record: &mut EstateRecord,
     call: &Call,
 ) -> Result<(), Error> {
-    let Some(choice) = &record.compensation else {
+    let Some(refused_index) = record
+        .compensation
+        .as_ref()
+        .map(|choice| choice.refused_participant)
+    else {
         return Ok(());
     };
     let Some((refused, later)) = record
         .participants
-        .get(choice.refused_participant..)
+        .get(refused_index..)
         .and_then(<[_]>::split_first)
     else {
         return Ok(());
@@ -1153,7 +1264,7 @@ fn recover_group_restore(
     {
         return Ok(());
     }
-    let before = &record.participants[..choice.refused_participant];
+    let before = &record.participants[..refused_index];
     let Some(index) = before
         .iter()
         .rposition(|participant| participant.phase == Phase::Switched)
@@ -1167,32 +1278,59 @@ fn recover_group_restore(
         }
         return Ok(());
     };
-    let participant = &record.participants[index];
-    let (Some(inverse), Some(forward)) = (&participant.revert, &participant.sync) else {
+    let participant = record.participants[index].clone();
+    let (Some(source), Some(forward)) = (&participant.run, &participant.sync) else {
+        return Ok(());
+    };
+    let Some(mut group) = reverse_group(forward, participant.revert_sync)? else {
         return Ok(());
     };
     let store = adaptor.0.store.as_ref();
-    let authority = participant.authority.clone();
-    if let Err(problem) =
-        bigip_execution::estate::check_reserved(store, &authority, Some((&record.id, inverse)))
-    {
-        return if problem.class == Class::Conflict {
-            Ok(())
-        } else {
-            Err(problem.into())
-        };
+    let authority = &participant.authority;
+    if let Err(error) = finish_deferred_inverse(adaptor, record, index, call, &group) {
+        if matches!(error, Error::InDoubt(_)) {
+            return Ok(());
+        }
+        return Err(error);
     }
-    if !store
-        .get(inverse)?
-        .is_some_and(|run| run.authority == authority && run.state == RunState::Committed)
-    {
-        return Ok(());
-    }
-    let inverse_request = format!("revert-{}", participant.run.as_deref().unwrap_or_default());
-    let Some(previous) = forward.expected.clone() else {
+    let Some(inverse) = record.participants[index].revert.as_deref() else {
         return Ok(());
     };
-    let mut group = participant.revert_sync.clone().unwrap_or_else(|| {
+    if !store
+        .get(inverse)?
+        .is_some_and(|run| run.authority == *authority && run.state == RunState::Committed)
+    {
+        return Ok(());
+    }
+    let inverse_request = format!("revert-{source}");
+    let outcome = restore_group_push(adaptor, record, index, call, &inverse_request, &mut group);
+    match outcome {
+        Ok(()) => {
+            record.participants[index].revert_sync = Some(group);
+            record.participants[index].phase = Phase::Reverted;
+            if record.participants[..refused_index]
+                .iter()
+                .all(|participant| participant.phase == Phase::Reverted)
+            {
+                record.state = EstateState::Partial;
+            }
+
+            store.put_estate(record)?;
+        }
+        Err(Error::InDoubt(_)) => {}
+        Err(error) => return Err(error),
+    }
+    Ok(())
+}
+
+fn reverse_group(
+    forward: &SyncParticipant,
+    saved: Option<SyncParticipant>,
+) -> Result<Option<SyncParticipant>, Error> {
+    let Some(previous) = forward.expected.clone() else {
+        return Ok(None);
+    };
+    let group = saved.unwrap_or_else(|| {
         let mut before = forward.before.clone();
         before.expected = previous.clone();
         SyncParticipant {
@@ -1215,17 +1353,85 @@ fn recover_group_restore(
         )
         .into());
     }
-    let outcome = restore_group_push(adaptor, record, index, call, &inverse_request, &mut group);
-    match outcome {
-        Ok(()) => {
-            record.participants[index].revert_sync = Some(group);
-            record.participants[index].phase = Phase::Reverted;
-            store.put_estate(record)?;
-        }
-        Err(Error::InDoubt(_)) => {}
-        Err(error) => return Err(error),
+    Ok(Some(group))
+}
+
+fn finish_deferred_inverse(
+    adaptor: &Adaptor,
+    record: &mut EstateRecord,
+    index: usize,
+    call: &Call,
+    group: &SyncParticipant,
+) -> Result<(), Error> {
+    let store = adaptor.0.store.as_ref();
+    let participant = record.participants[index].clone();
+    let estate = Estate::new(adaptor.clone(), vec![]);
+    let authority = &participant.authority;
+    let Some(source) = participant.run.as_ref() else {
+        return Ok(());
+    };
+    let inverse_request = format!("revert-{source}");
+    let inverse_id = bigip_execution::run_id(&inverse_request);
+    let hold = |cause| Error::in_doubt(RunRef(inverse_id.clone()), "", cause);
+    let review = || {
+        review_group_start(&estate, call, authority, group)
+            .map_err(|error| hold(error.problem().clone()))
+    };
+    if participant.revert.is_none() {
+        review()?;
+        let source = store
+            .get(source)?
+            .filter(|run| run.authority == *authority && run.state == RunState::Committed)
+            .ok_or_else(|| {
+                hold(Problem::new(
+                    Class::Integrity,
+                    "bigip.estate.run",
+                    "the group inverse has no committed source run",
+                ))
+            })?;
+        let mut tx = outcome_of(adaptor, authority, &source)?.inverse_draft()?;
+        let preview = tx
+            .qualify(call)
+            .map_err(|error| hold(error.problem().clone()))?;
+        preview.admit_ordered(tx.ordered)?;
+        preview.admit_irreversible(tx.irreversible == Irreversible::Accept, &tx.call_for(call))?;
+        let inverse = adaptor
+            .with_executor(authority, |e| {
+                Ok(e.audit(tx.audit)
+                    .for_owner(tx.owner.as_deref())
+                    .for_estate(Some(&record.id))
+                    .admit_deferred_group_inverse(
+                        call,
+                        index,
+                        &inverse_request,
+                        &preview,
+                        &tx.edits,
+                    )?)
+            })
+            .map_err(|error| hold(error.problem().clone()))?;
+        bigip_execution::estate::record_group_inverse(store, record, index, &inverse.0)?;
     }
-    Ok(())
+    bigip_execution::estate::check_reserved(store, authority, Some((&record.id, &inverse_id)))?;
+    let Some(run) = store.get(&inverse_id)? else {
+        return Ok(());
+    };
+    if run.state.is_final() {
+        return Ok(());
+    }
+    // Before the inverse may have sent a write, prove that all peers still
+    // have the forward revision. After a possible send, recover by the run.
+    if run.state == RunState::Admitted
+        && run.attempts.iter().all(|attempt| attempt.receipt.is_none())
+    {
+        review()?;
+    }
+    adaptor
+        .with_executor(authority, |e| {
+            e.for_estate(Some(&record.id))
+                .drive(call, &RunRef(inverse_id.clone()))?;
+            Ok(())
+        })
+        .map_err(|error| hold(error.problem().clone()))
 }
 
 fn restore_group_push(

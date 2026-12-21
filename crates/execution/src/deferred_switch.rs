@@ -8,10 +8,31 @@ use bigip_adaptor::{Preview, appliance};
 use bigip_call::{Call, Class, Problem, RunRef};
 use bigip_planner::Edit;
 
-use crate::estate::{EstateState, ReleasePolicy};
+use crate::estate::{EstateState, ReleasePolicy, approved_inverse, group_compensation_at};
 use crate::{Executor, RunRecord};
 
+const FORWARD: &str = "config-sync-deferred-switch";
+const INVERSE: &str = "config-sync-deferred-inverse";
+
 impl Executor<'_> {
+    /// Checks the exact-build forward and inverse capability of a group revert
+    /// before an independent participant can prepare.
+    ///
+    /// # Errors
+    /// The build, route, or forward preview cannot support compensation.
+    pub fn qualify_deferred_group_revert(
+        &self,
+        call: &Call,
+        preview: &Preview,
+    ) -> Result<(), Problem> {
+        let unit = deferred_unit(preview)
+            .filter(|_| self.store.durable())
+            .ok_or_else(|| unqualified(self.appliance.authority()))?;
+        preview.admit_irreversible(false, call)?;
+        self.qualify_deferred_route(call, unit, FORWARD)?;
+        self.qualify_deferred_route(call, unit, INVERSE)
+    }
+
     /// Journals one direct group switch without staging anything on the device.
     /// The owning coordinator may drive it only after its durable decision.
     ///
@@ -33,7 +54,7 @@ impl Executor<'_> {
         let unit = deferred_unit(preview)
             .filter(|_| self.store.durable())
             .ok_or_else(unsupported)?;
-        self.qualify_deferred_route(call, unit)?;
+        self.qualify_deferred_route(call, unit, FORWARD)?;
         let denied = || {
             Problem::new(
                 Class::Conflict,
@@ -43,8 +64,14 @@ impl Executor<'_> {
             .device(self.appliance.authority())
         };
         let record = self.store.get_estate(estate)?.ok_or_else(denied)?;
-        if record.compensation.is_some() || record.policy != ReleasePolicy::Retry {
+        if record.compensation.is_some()
+            || !matches!(record.policy, ReleasePolicy::Retry | ReleasePolicy::Revert)
+        {
             return Err(denied());
+        }
+        if record.policy == ReleasePolicy::Revert {
+            preview.admit_irreversible(false, call)?;
+            self.qualify_deferred_route(call, unit, INVERSE)?;
         }
         let mut allowed = false;
         for participant in &record.participants {
@@ -58,7 +85,8 @@ impl Executor<'_> {
                 allowed = true;
                 break;
             }
-            if record.state == EstateState::Decided
+            if record.policy == ReleasePolicy::Retry
+                && record.state == EstateState::Decided
                 && record.decision.is_some()
                 && participant.retries.is_empty()
                 && participant.retry_intent.is_some()
@@ -83,6 +111,42 @@ impl Executor<'_> {
         self.admit_with(request_id, preview, edits, None, Some(estate))
     }
 
+    /// Journals a direct group inverse on its separately qualified route.
+    ///
+    /// The caller must bind the returned run to the compensation record
+    /// before it can dispatch.
+    ///
+    /// # Errors
+    /// The build, inverse draft or compensation decision does not qualify.
+    pub fn admit_deferred_group_inverse(
+        &self,
+        call: &Call,
+        index: usize,
+        request_id: &str,
+        preview: &Preview,
+        edits: &[Edit],
+    ) -> Result<RunRef, Problem> {
+        let unsupported = || unqualified(self.appliance.authority());
+        let estate = self.estate.ok_or_else(unsupported)?;
+        let unit = deferred_unit(preview)
+            .filter(|_| self.store.durable())
+            .ok_or_else(unsupported)?;
+        self.qualify_deferred_route(call, unit, INVERSE)?;
+        let denied = || deferred_denied(self.appliance.authority());
+        let record = self.store.get_estate(estate)?.ok_or_else(denied)?;
+        let participant = group_compensation_at(&record, index).ok_or_else(denied)?;
+        if participant.authority != self.appliance.authority()
+            || participant.revert.is_some()
+            || participant
+                .run
+                .as_ref()
+                .is_none_or(|run| request_id != format!("revert-{run}"))
+        {
+            return Err(denied());
+        }
+        self.admit_with(request_id, preview, edits, None, Some(estate))
+    }
+
     pub(crate) fn check_deferred_dispatch(
         &self,
         call: &Call,
@@ -91,50 +155,68 @@ impl Executor<'_> {
         let Some(id) = run.deferred_estate.as_deref() else {
             return Ok(());
         };
-        if self.estate == Some(id)
-            && self.store.get_estate(id)?.is_some_and(|estate| {
-                estate.state == EstateState::Decided
-                    && estate.decision.is_some()
-                    && estate.compensation.is_none()
-                    && estate.participants.iter().any(|participant| {
-                        participant.authority == run.authority
-                            && participant.sync.is_some()
-                            && if participant.retries.is_empty() {
-                                participant.run.as_deref() == Some(&run.id)
-                                    && participant.request_id == run.request_id
-                            } else {
-                                participant.retry_intent.is_some()
-                                    && participant.retries.last() == Some(&run.id)
-                                    && run.request_id == format!("{}/retry", participant.request_id)
-                            }
-                    })
-            })
-        {
-            if run.attempts.iter().all(|attempt| attempt.receipt.is_none()) {
-                let [stored] = run.units.as_slice() else {
-                    return Err(unqualified(&run.authority));
-                };
-                self.qualify_deferred_route(call, &bigip_adaptor::port::Unit::from_json(stored)?)?;
-            }
-            return Ok(());
+        let denied = || deferred_denied(&run.authority);
+        if self.estate != Some(id) {
+            return Err(denied());
         }
-        Err(Problem::new(
-            Class::Conflict,
-            "bigip.run.prepared",
-            "the owning ConfigSync coordinator has not authorized this deferred switch",
-        )
-        .device(&run.authority))
+        let estate = self
+            .store
+            .get_estate(id)?
+            .filter(|estate| estate.state == EstateState::Decided && estate.decision.is_some())
+            .ok_or_else(denied)?;
+        let operation = if estate.compensation.is_some() {
+            estate
+                .participants
+                .iter()
+                .enumerate()
+                .any(|(index, participant)| {
+                    participant.authority == run.authority
+                        && approved_inverse(&estate, index) == Some(run.id.as_str())
+                })
+                .then_some(INVERSE)
+        } else {
+            estate
+                .participants
+                .iter()
+                .any(|participant| {
+                    participant.authority == run.authority
+                        && participant.sync.is_some()
+                        && if participant.retries.is_empty() {
+                            participant.run.as_deref() == Some(&run.id)
+                                && participant.request_id == run.request_id
+                        } else {
+                            participant.retry_intent.is_some()
+                                && participant.retries.last() == Some(&run.id)
+                                && run.request_id == format!("{}/retry", participant.request_id)
+                        }
+                })
+                .then_some(FORWARD)
+        }
+        .ok_or_else(denied)?;
+        if run.attempts.iter().all(|attempt| attempt.receipt.is_none()) {
+            let [stored] = run.units.as_slice() else {
+                return Err(unqualified(&run.authority));
+            };
+            self.qualify_deferred_route(
+                call,
+                &bigip_adaptor::port::Unit::from_json(stored)?,
+                operation,
+            )?;
+        }
+        Ok(())
     }
+
     fn qualify_deferred_route(
         &self,
         call: &Call,
         unit: &bigip_adaptor::port::Unit,
+        operation: &str,
     ) -> Result<(), Problem> {
         let unsupported = || unqualified(self.appliance.authority());
         let source = &self.appliance.writes().ok_or_else(unsupported)?.source;
         let identity = source.identity(call)?;
         if !appliance::capabilities().iter().any(|capability| {
-            matches_route(capability, unit)
+            matches_route(capability, unit, operation)
                 && capability.version == identity.version
                 && capability.build.as_deref() == Some(&identity.build)
         }) {
@@ -151,7 +233,7 @@ pub fn has_deferred_group_route(preview: &Preview) -> bool {
     deferred_unit(preview).is_some_and(|unit| {
         appliance::capabilities()
             .iter()
-            .any(|capability| matches_route(capability, unit))
+            .any(|capability| matches_route(capability, unit, FORWARD))
     })
 }
 
@@ -170,8 +252,12 @@ fn deferred_unit(preview: &Preview) -> Option<&bigip_adaptor::port::Unit> {
     .then_some(unit)
 }
 
-fn matches_route(capability: &appliance::Capability, unit: &bigip_adaptor::port::Unit) -> bool {
-    capability.operation == "config-sync-deferred-switch"
+fn matches_route(
+    capability: &appliance::Capability,
+    unit: &bigip_adaptor::port::Unit,
+    operation: &str,
+) -> bool {
+    capability.operation == operation
         && capability.kind == unit.key.kind.path()
         && capability.route == unit.route
         && capability.build.is_some()
@@ -182,6 +268,15 @@ fn unqualified(authority: &str) -> Problem {
         Class::Unsupported,
         "bigip.qualify.capability",
         "a deferred group switch needs an exact-build direct fenced route",
+    )
+    .device(authority)
+}
+
+fn deferred_denied(authority: &str) -> Problem {
+    Problem::new(
+        Class::Conflict,
+        "bigip.run.prepared",
+        "the owning ConfigSync coordinator has not authorized this deferred switch",
     )
     .device(authority)
 }

@@ -350,6 +350,7 @@ pub fn record_group_inverse(
         || source != run_id(&participant.request_id)
         || child.state != RunState::Admitted
         || child.id != inverse
+        || child.deferred_estate.as_deref() != Some(record.id.as_str())
         || child.authority != participant.authority
         || child.owner != original.owner
         || child.request_id != request
@@ -365,7 +366,7 @@ pub fn record_group_inverse(
     Ok(())
 }
 
-fn group_compensation_at(record: &EstateRecord, index: usize) -> Option<&Participant> {
+pub(crate) fn group_compensation_at(record: &EstateRecord, index: usize) -> Option<&Participant> {
     let compensation = record.compensation.as_ref()?;
     let (refused, later) = record
         .participants
@@ -431,7 +432,7 @@ fn approved_retry<'a>(record: &EstateRecord, participant: &'a Participant) -> Op
     .then_some(retry.as_str())
 }
 
-fn approved_inverse(record: &EstateRecord, index: usize) -> Option<&str> {
+pub(crate) fn approved_inverse(record: &EstateRecord, index: usize) -> Option<&str> {
     let group = group_compensation_at(record, index)?;
     let source = group.run.as_deref()?;
     let inverse = group.revert.as_deref()?;
