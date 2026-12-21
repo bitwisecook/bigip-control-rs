@@ -8,7 +8,10 @@ RUST_API := $(DOC_TARGET)/doc/bigip_control.json
 # bigip-control re-exports the other packages, thus the inventory reads all of them.
 # Each package comes after the packages that it uses, because docs-native must keep that order.
 RUST_PACKAGES := bigip-planner bigip-adaptor bigip-profiler bigip-estate bigip-orchestrator bigip-journal bigip-secrets bigip-control
-RUST_API_PACKAGES := bigip-object bigip-driver-rest $(RUST_PACKAGES)
+RUST_API_PACKAGES := bigip-object bigip-archive bigip-application bigip-call bigip-execution \
+	bigip-transport bigip-transport-asm-shell bigip-transport-file bigip-transport-https \
+	bigip-transport-shell-over-rest bigip-transport-ssh bigip-driver-archive bigip-driver-rest \
+	bigip-driver-tmctl bigip-driver-tmsh bigip-driver-tmstat bigip-driver-tmui $(RUST_PACKAGES)
 REST_REQUESTS := $(DOC_TARGET)/rest-request-coverage.json
 REST_HTTPS_REPORTS ?=
 REST_HTTPS_ARGS = $(foreach report,$(REST_HTTPS_REPORTS),--rest-https-requests "$(report)")

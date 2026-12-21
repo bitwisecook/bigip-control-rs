@@ -79,6 +79,40 @@ class ReExportTest(unittest.TestCase):
         )
 
 
+    def test_a_glob_expands_public_items_and_keeps_explicit_shadowing(self):
+        facade = package("facade", {
+            1: item("adaptor", "module", {"items": [2, 3]}),
+            2: item("Store", "trait", {"items": []}),
+            3: item(None, "use", {"is_glob": True, "id": 90, "name": "driver", "source": "driver"}),
+        }, [(90, ["driver"])])
+        driver = package("driver", {
+            1: item("Store", "struct", {"kind": {"plain": {"fields": [2]}}, "impls": []}),
+            2: item("member", "struct_field", {}),
+            3: item("open", "function", {}),
+            4: dict(item("private", "function", {}), visibility="crate"),
+        })
+        facade["index"]["0"]["inner"]["module"]["items"] = [1]
+        driver["index"]["0"]["inner"]["module"]["items"] = [1, 3, 4]
+        self.assertEqual(
+            {name: entry["kind"] for name, entry in coverage.public_api(facade, {"driver": driver}.get).items()},
+            {"adaptor": "module", "adaptor::Store": "trait", "adaptor::open": "function"},
+        )
+        with self.assertRaisesRegex(ValueError, "cannot resolve glob re-export.*driver"):
+            coverage.public_api(facade)
+
+    def test_a_local_glob_flattens_the_target_module(self):
+        facade = package("facade", {
+            1: item("driver", "module", {"items": [2]}),
+            2: item("open", "function", {}),
+            3: item(None, "use", {"is_glob": True, "id": 1, "name": "driver", "source": "self::driver"}),
+        })
+        facade["index"]["0"]["inner"]["module"]["items"] = [1, 3]
+        self.assertEqual(
+            {name: entry["kind"] for name, entry in coverage.public_api(facade).items()},
+            {"driver": "module", "driver::open": "function", "open": "function"},
+        )
+
+
 class CoverageTest(unittest.TestCase):
     def audit(self, unavailable, *, proof=PROOF, rendered_anchor=True):
         settings = {"languages": {"wasm": "browser"}, "unavailable": unavailable, "proof": [proof]}

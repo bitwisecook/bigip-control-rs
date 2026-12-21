@@ -32,8 +32,11 @@ class Crate:
     def get(self, item_id):
         return self.index.get(str(item_id))
 
-    def imported(self, item_id):
-        """Return an item that another package defines, from the JSON of that package."""
+    def resolve(self, item_id):
+        """Return the defining package and item, using its public rustdoc JSON."""
+        local = self.get(item_id)
+        if local and local["crate_id"] == 0:
+            return self, local
         entry = self.paths.get(str(item_id))
         other = entry and self.open_crate(entry["path"][0])
         target = other and other.get(other.defined.get(tuple(entry["path"])))
@@ -67,29 +70,51 @@ def public_api(data, read=lambda _name: None):
             ids = shape.get("tuple", shape.get("plain", {}).get("fields", []))
             children(crate, path, ids, public_only=public_only)
 
+    def module_children(crate, module, path, shadowed=frozenset(), expanding=frozenset()):
+        if id(module) in expanding:
+            return
+        explicit = []
+        globs = []
+        for item_id in module["inner"]["module"]["items"]:
+            item = crate.get(item_id)
+            if not item or item["visibility"] != "public":
+                continue
+            use = item["inner"].get("use")
+            if use and use["is_glob"]:
+                globs.append(use)
+            else:
+                name = use["name"] if use else item["name"]
+                explicit.append((name or str(item_id), item))
+        # A declaration or explicit import wins over a glob in the same module.
+        shadowing = shadowed | {name for name, _ in explicit}
+        for use in globs:
+            target = crate.resolve(use["id"])
+            if not target or "module" not in target[1]["inner"]:
+                raise ValueError(f"cannot resolve glob re-export from public Rustdoc JSON: {use['source']}")
+            module_children(*target, path, shadowing, expanding | {id(module)})
+        for name, item in explicit:
+            if name not in shadowed:
+                walk(crate, item, (*path, name))
+
     def walk(crate, item, path):
         if item["crate_id"] != 0:
             return
         (kind, body), = item["inner"].items()
         if kind == "use":
-            if body["is_glob"]:
-                raise ValueError(f"glob re-export needs an explicit inventory rule: {body['source']}")
-            target = crate.get(body["id"])
-            alias = (*path[:-1], body["name"])
-            if target and target["crate_id"] == 0:
-                walk(crate, target, alias)
-            elif imported := crate.imported(body["id"]):
-                walk(*imported, alias)
+            if target := crate.resolve(body["id"]):
+                walk(*target, path)
             else:
-                items["::".join(alias)] = {"kind": "external re-export", "source": body["source"]}
+                items["::".join(path)] = {"kind": "external re-export", "source": body["source"]}
             return
         if path:
             items["::".join(path)] = {
                 "kind": kind,
                 "source": (item["span"] or {}).get("filename"),
             }
-        if kind in {"module", "trait"}:
-            children(crate, path, body["items"], public_only=kind == "module")
+        if kind == "module":
+            module_children(crate, item, path)
+        if kind == "trait":
+            children(crate, path, body["items"], public_only=False)
         if kind == "struct":
             fields(crate, path, body["kind"], public_only=True)
         if kind == "union":
@@ -155,7 +180,7 @@ def inventory(rustdoc, settings, read=lambda _name: None):
             "title": title,
             "driver": "managed list" if title in TMSH_READS else "catalogue only",
         }
-    archive = "archive::Format::"
+    archive = "driver::archive::Format::"
     for name, entry in public.items():
         if not name.startswith(archive) or entry["kind"] != "variant":
             continue
