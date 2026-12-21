@@ -78,8 +78,7 @@ def language_slug(language):
 
 def archive_api(language, format_name):
     if language == "Python":
-        name = FORMATS[format_name][0]
-        return (f"Python API for {name}", f"bigip_control.transport.{name}", "")
+        return ("Python API for ArchiveDriver", "bigip_control.ArchiveDriver", "")
     if language == "Tcl":
         name = FORMATS[format_name][0]
         return (f"TclOO API for {name}", name, "")
