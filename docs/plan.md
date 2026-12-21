@@ -104,6 +104,7 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
   - [x] Retire the legacy Rust device/model facades, public direct secret writers, and Python `transport.SCF` and `transport.QKView`. Use the canonical HTTP exchange, raw tmsh driver and archive reader.
   - [x] Retire Python `transport.SSH`, `transport.TMSH` and `transport.IControlRest`. Verify native REST and tmsh drivers through the managed, inspection, raw and connected-estate paths.
   - [x] Remove Go adaptor `Tmsh` and `Route` read wrappers. Verify canonical driver calls through loopback and native HTTP callbacks.
+  - [x] Remove Go adaptor `TmshWriter` in the audit branch. Verify the direct writer through loopback HTTPS and the native callback.
   - [x] Remove Ruby `Client#rest` and `RestClient`. Verify direct route factories through native callbacks and representative HTTPS routes.
   - [x] Remove the Tcl adaptor and connected-route offline target wrappers. Verify catalogue formatting and connected REST reads on Tcl 8.6 and 9.0.
   - [ ] Retire remaining SDK client, managed and interface names across the other binding entry points.
