@@ -2,16 +2,22 @@
 
 use std::sync::{Arc, Mutex};
 
+use bigip_adaptor::codec::rest::RestCodec;
+use bigip_adaptor::port::{Outcome, Receipt, Transactions};
+use bigip_call::Native;
 use bigip_control::application::declared::{ApplicationPath, Declaration};
 use bigip_control::blocking::{Adaptor, Providers};
 use bigip_control::driver::rest::RestDriver;
 use bigip_control::transport::Connection;
-use bigip_control::{Adoption, Call, Class, ObjectRef, Problem};
+use bigip_control::{Adoption, Call, Class, Delivery, ObjectRef, Problem, RetryClass};
+use bigip_execution::{FileStore, Store};
 use bigip_transport::{HttpExchange, HttpReply, HttpRequest};
 use serde_json::{Value as Json, json};
 
 const COLLECTION: &str = "/mgmt/shared/declarative/app-service";
 const SHOP: &str = "/mgmt/shared/declarative/app-service/~P~shop";
+const POOL: &str = "/mgmt/tm/ltm/pool/~P~shop~web?expandSubcollections=true";
+const DIAGNOSTIC_SENTINEL: &str = "synthetic-declared-readback-secret";
 
 #[derive(Clone, Copy, Default, PartialEq, Eq)]
 enum Removal {
@@ -28,12 +34,43 @@ enum Replacement {
     Deferred,
 }
 
+#[derive(Clone, Copy, Default, PartialEq, Eq)]
+enum ReadbackFault {
+    #[default]
+    None,
+    Application,
+    Pool,
+}
+
+fn readback_error() -> Problem {
+    Problem::new(
+        Class::Unavailable,
+        "bigip.transport.failed",
+        DIAGNOSTIC_SENTINEL,
+    )
+    .step(RetryClass::Read)
+    .delivered(Delivery::Answered)
+    .native(Native {
+        status: Some(503),
+        message_id: Some("01234567".into()),
+        text: Some(DIAGNOSTIC_SENTINEL.into()),
+        ..Native::default()
+    })
+    .caused_by(
+        Problem::new(Class::Unavailable, "bigip.rest.503", DIAGNOSTIC_SENTINEL).native(Native {
+            text: Some(DIAGNOSTIC_SENTINEL.into()),
+            ..Native::default()
+        }),
+    )
+}
+
 #[derive(Default)]
 struct Appliance {
     declaration: Option<Json>,
     methods: Vec<String>,
     lose_reply: bool,
     replacement: Replacement,
+    readback_fault: ReadbackFault,
     removal: Removal,
     move_on_delete: bool,
     on_other_member: bool,
@@ -50,6 +87,15 @@ impl HttpExchange for Exchange {
             body: serde_json::to_vec(&body).unwrap(),
         };
         match (request.method.as_str(), request.path.as_str()) {
+            ("GET", SHOP)
+                if appliance.readback_fault == ReadbackFault::Application
+                    && appliance
+                        .methods
+                        .last()
+                        .is_some_and(|method| method == "PUT") =>
+            {
+                Err(readback_error())
+            }
             ("GET", SHOP) => Ok(appliance.declaration.as_ref().map_or_else(
                 || reply(404, json!({"code": 404})),
                 |document| reply(200, document.clone()),
@@ -74,7 +120,10 @@ impl HttpExchange for Exchange {
                     "Version":{"description":"21.1.0.4"}, "Build":{"description":"0.0.3"}
                 }}}}}),
             )),
-            ("GET", "/mgmt/tm/ltm/pool/~P~shop~web?expandSubcollections=true") => {
+            ("GET", POOL) if appliance.readback_fault == ReadbackFault::Pool => {
+                Err(readback_error())
+            }
+            ("GET", POOL) => {
                 let properties =
                     &appliance.declaration.as_ref().unwrap()["resources"][0]["properties"];
                 Ok(reply(200, properties.clone()))
@@ -287,6 +336,7 @@ fn deployment_creates_and_converges_through_the_checked_journal() {
 fn lost_replacement_stays_in_doubt_while_a_declared_property_differs() {
     let appliance = Arc::new(Mutex::new(Appliance {
         replacement: Replacement::Deferred,
+        readback_fault: ReadbackFault::Application,
         ..Appliance::default()
     }));
     let directory =
@@ -296,7 +346,7 @@ fn lost_replacement_stays_in_doubt_while_a_declared_property_differs() {
         Adaptor::open([("edge", rest)], Providers::journal(&directory).unwrap()).unwrap()
     };
     let call = Call::new();
-    {
+    let (run_id, unit) = {
         let adaptor = open();
         let device = adaptor.device("edge").unwrap();
         let mut create = device
@@ -310,11 +360,43 @@ fn lost_replacement_stays_in_doubt_while_a_declared_property_differs() {
             .declared_workload(&declaration("new"), "payments", Some("update-shop"))
             .unwrap();
         replace.load(&call).unwrap();
-        assert!(replace.commit(&call).is_err());
-    }
+        let preview = replace.preview();
+        let unit = preview.units_for_execution()[0].clone();
+        let problem = replace.commit(&call).unwrap_err();
+        let run = adaptor.run_for_request("update-shop").unwrap();
+        assert_redacted_pending(&problem, &run, &directory);
+        (run.id().to_owned(), unit)
+    };
 
+    appliance.lock().unwrap().readback_fault = ReadbackFault::Pool;
     let adaptor = open();
     let run = adaptor.run_for_request("update-shop").unwrap();
+    assert_eq!(run.id(), run_id);
+    let problem = run.outcome(&call).unwrap_err();
+    assert_redacted_pending(&problem, &run, &directory);
+
+    let codec = RestCodec::new(Exchange(Arc::clone(&appliance)));
+    let outcome = codec.resolve(
+        &call,
+        &unit,
+        run.id(),
+        "fixture-check",
+        Some(&Receipt::Declaration { sent: true }),
+    );
+    let Outcome::InDoubt { cause, .. } = outcome else {
+        panic!("fixture readback error must leave the attempt in doubt");
+    };
+    assert!(!format!("{cause:?}").contains(DIAGNOSTIC_SENTINEL));
+    assert_eq!(cause.class, Class::Unavailable);
+    assert_eq!(cause.code, "bigip.transport.failed");
+    assert_eq!(cause.delivery, Delivery::Answered);
+    assert_eq!(cause.retry_class, Some(RetryClass::Read));
+    assert_eq!(cause.retry, readback_error().retry);
+    assert_eq!(cause.native.status, Some(503));
+    assert_eq!(cause.native.message_id.as_deref(), Some("01234567"));
+    assert_eq!(cause.cause.as_ref().unwrap().code, "bigip.rest.503");
+
+    appliance.lock().unwrap().readback_fault = ReadbackFault::None;
     assert!(run.outcome(&call).is_err());
     assert_eq!(run.status().unwrap().state, "in-doubt");
 
@@ -326,6 +408,30 @@ fn lost_replacement_stays_in_doubt_while_a_declared_property_differs() {
     assert_eq!(run.status().unwrap().attempts, 1);
     assert_eq!(appliance.lock().unwrap().methods, ["POST", "PUT"]);
     std::fs::remove_dir_all(&directory).unwrap();
+}
+
+fn assert_redacted_pending(
+    error: &bigip_control::Error,
+    run: &bigip_control::blocking::Run,
+    directory: &std::path::Path,
+) {
+    assert_eq!(error.problem().code, "bigip.transport.failed");
+    assert!(!format!("{error:?} {error}").contains(DIAGNOSTIC_SENTINEL));
+    assert!(
+        !bigip_control::record::record(error)
+            .to_string()
+            .contains(DIAGNOSTIC_SENTINEL)
+    );
+    let store = FileStore::open(directory).unwrap();
+    let stored = store.get(run.id()).unwrap().unwrap();
+    assert!(
+        !serde_json::to_string(&stored)
+            .unwrap()
+            .contains(DIAGNOSTIC_SENTINEL)
+    );
+    let status = run.status().unwrap();
+    assert_eq!(status.state, "in-doubt");
+    assert_eq!(status.attempts, 1);
 }
 
 #[test]

@@ -176,7 +176,10 @@ impl<E: HttpExchange> DeclaredCodec<E> {
                 revision: None,
             });
         };
-        let reply = self.requests.read(call, name)?;
+        let reply = self
+            .requests
+            .read(call, name)
+            .map_err(safe_readback_error)?;
         let Some(reply) = reply else {
             return Ok(Readback {
                 shows: false,
@@ -196,7 +199,8 @@ impl<E: HttpExchange> DeclaredCodec<E> {
             let collection = requests::member_collection(member);
             Ok(self
                 .requests
-                .object(call, &collection, path)?
+                .object(call, &collection, path)
+                .map_err(safe_readback_error)?
                 .map(|properties| ObservedResource {
                     kind: member.kind.clone(),
                     path: path.into(),
@@ -283,6 +287,18 @@ impl<E: HttpExchange> DeclaredCodec<E> {
             },
         }
     }
+}
+
+fn safe_readback_error(mut error: Problem) -> Problem {
+    // Appliance and carrier diagnostics can echo values, including on a
+    // reopened connection that has never sent the declaration.
+    let mut cause = Some(&mut error);
+    while let Some(problem) = cause {
+        "Declarative API readback failed".clone_into(&mut problem.message);
+        problem.native.text = None;
+        cause = problem.cause.as_deref_mut();
+    }
+    error
 }
 
 struct Readback {
