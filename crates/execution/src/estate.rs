@@ -69,7 +69,7 @@ pub enum Phase {
     Refused,
     /// Its switch was possibly applied; a recovery resolves it.
     InDoubt,
-    /// Its switch committed, and a switch back reverted it.
+    /// Its compensation is verified, including a participant with no effect.
     Reverted,
 }
 

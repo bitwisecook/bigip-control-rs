@@ -1440,12 +1440,19 @@ fn recover_independent_inverse(
     let inverse_id = bigip_execution::run_id(&request);
     let authority = &participant.authority;
     if participant.revert.is_none() {
-        let Some(source) = store
-            .get(source)?
-            .filter(|run| run.authority == *authority && run.state == RunState::Committed)
-        else {
+        let Some(source) = store.get(source)?.filter(|run| run.authority == *authority) else {
             return Ok(());
         };
+        if source.state == RunState::Satisfied {
+            if independent_no_effect_verified(adaptor, &participant, &source, call)? {
+                record.participants[index].phase = Phase::Reverted;
+                store.put_estate(record)?;
+            }
+            return Ok(());
+        }
+        if source.state != RunState::Committed {
+            return Ok(());
+        }
         let mut tx = outcome_of(adaptor, authority, &source)?.inverse_draft()?;
         let Ok(preview) = tx.qualify(call) else {
             return Ok(());
@@ -1490,7 +1497,13 @@ fn independent_inverse_verified(
     use bigip_adaptor::port::{Outcome, Unit, verify};
 
     let Some(inverse) = participant.revert.as_deref() else {
-        return Ok(false);
+        let Some(source) = participant.run.as_deref() else {
+            return Ok(false);
+        };
+        let Some(source) = adaptor.0.store.get(source)? else {
+            return Ok(false);
+        };
+        return independent_no_effect_verified(adaptor, participant, &source, call);
     };
     let Some(run) = adaptor.0.store.get(inverse)?.filter(|run| {
         run.state == RunState::Committed
@@ -1526,6 +1539,51 @@ fn independent_inverse_verified(
             if readback.drift.is_empty() && readback.clear.is_empty()
                 && readback.digest.as_deref() == Some(digest)
     ))
+}
+
+/// A satisfied participant can be compensated without an inverse only when
+/// its admitted plan and execution history prove that it owned no effects.
+fn independent_no_effect_verified(
+    adaptor: &Adaptor,
+    participant: &bigip_execution::estate::Participant,
+    source: &bigip_execution::RunRecord,
+    call: &Call,
+) -> Result<bool, Error> {
+    if participant.traffic.is_some()
+        || participant.sync.is_some()
+        || source.state != RunState::Satisfied
+        || source.authority != participant.authority
+        || source.request_id != participant.request_id
+        || source.id != bigip_execution::run_id(&participant.request_id)
+        || source.creation_claims.is_some()
+        || !source.units.is_empty()
+        || !source.attempts.is_empty()
+        || !source.locks.is_empty()
+        || source.done != 0
+        || source.cause.is_some()
+        || source.winner.is_some()
+    {
+        return Ok(false);
+    }
+    let Some(edits) = source
+        .edits
+        .iter()
+        .map(bigip_execution::json_edit)
+        .collect::<Option<Vec<_>>>()
+    else {
+        return Ok(false);
+    };
+    bigip_execution::check_typed_intent(
+        source.typed_intent.as_deref(),
+        source.owner.as_deref(),
+        &edits,
+        None,
+    )?;
+    let appliance = adaptor.appliance(&participant.authority)?;
+    let approved = bigip_adaptor::Preview::from_units(vec![]);
+    Ok(appliance
+        .refresh(call, &approved, &edits)
+        .is_ok_and(|fresh| fresh.is_ready() && fresh.units_for_execution().is_empty()))
 }
 
 fn reverse_group(

@@ -1302,6 +1302,85 @@ mod sync_group {
     }
 
     #[test]
+    fn grouped_revert_rechecks_a_satisfied_independent_participant_before_restoring_the_group()
+    -> Result<(), Error> {
+        use bigip_execution::{FileStore, RunState, Store};
+
+        if std::env::var_os("BIGIP_DEFERRED_INVERSE_FIXTURE_CAPABILITY").is_none() {
+            return Ok(());
+        }
+        let directory = Directory(std::env::temp_dir().join(format!(
+            "bigip-grouped-revert-independent-noop-{}",
+            std::process::id()
+        )));
+        let (estate, ha, peer, dns) = lab(&directory.0)?;
+        ha.forward_ack.store(true, SeqCst);
+        let call = Call::new();
+        let mut stage = stage();
+        stage.devices.extend(["later".into(), "refusal".into()]);
+        let mut tx = estate.transaction("revert-independent-noop", &stage);
+        tx.policy(ReleasePolicy::Revert).sync_group(
+            "east-a",
+            audit(),
+            Some(FLOATING.into()),
+            true,
+        )?;
+        tx.edit_each(|authority, tx| {
+            tx.edit(&pool(POOL), |pool| {
+                pool.member(WEB1)
+                    .set_ratio(if authority == "later" { 2 } else { 6 });
+            });
+        })?;
+        let prepared = tx.prepare(&call)?;
+        let id = prepared.id().to_owned();
+        ha.refusal.fault("PATCH", "/mgmt/tm/transaction/", false);
+        assert!(matches!(prepared.commit(&call), Err(Error::InDoubt(_))));
+        let store = FileStore::open(&directory.0)?;
+        let pending = store.get_estate(&id)?.unwrap();
+        let independent = &pending.participants[1];
+        let source = store.get(independent.run.as_ref().unwrap())?.unwrap();
+        assert_eq!(source.state, RunState::Satisfied);
+        assert_eq!(independent.phase, Phase::Reverted);
+        assert!(independent.revert.is_none());
+        assert_eq!(ha.later.state().commits, 0);
+        assert_eq!(ha.pushes.load(SeqCst), 1);
+
+        drop(tx);
+        drop(estate);
+        let reopened = connect(&directory.0, &ha, &peer, &dns)?;
+        let change_independent_ratio = |ratio| {
+            ha.later
+                .state()
+                .pools
+                .get_mut(POOL)
+                .unwrap()
+                .members
+                .get_mut(WEB1)
+                .unwrap()
+                .ratio = ratio;
+        };
+        change_independent_ratio(3);
+        assert_eq!(reopened.recover(&call)?[0].state, EstateState::Decided);
+        let still_pending = store.get_estate(&id)?.unwrap();
+        assert!(still_pending.participants[0].revert.is_none());
+        assert_eq!(ratio(&ha.writer), 6);
+        assert_eq!(ha.pushes.load(SeqCst), 1);
+
+        change_independent_ratio(2);
+        assert_eq!(reopened.recover(&call)?[0].state, EstateState::Decided);
+        assert_eq!(ratio(&ha.writer), 2);
+        assert_eq!(ha.pushes.load(SeqCst), 2);
+        ha.reverse_converged.store(true, SeqCst);
+        assert_eq!(reopened.recover(&call)?[0].state, EstateState::Partial);
+        let settled = store.get_estate(&id)?.unwrap();
+        assert_eq!(settled.participants[1].phase, Phase::Reverted);
+        assert!(settled.participants[1].revert.is_none());
+        assert_eq!(ha.later.state().commits, 0);
+        assert!(dns.gtm_pool_enabled(BLUE) && !dns.gtm_pool_enabled(GREEN));
+        Ok(())
+    }
+
+    #[test]
     fn grouped_revert_proves_a_lost_independent_inverse_before_restoring_the_group()
     -> Result<(), Error> {
         use bigip_execution::{FileStore, RunState, Store};
