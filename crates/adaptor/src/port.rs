@@ -946,6 +946,13 @@ pub enum Receipt {
         /// The request may have been sent.
         sent: bool,
     },
+    /// One native provisioning command.
+    Provisioning {
+        /// The request may have been sent.
+        sent: bool,
+        /// The native command returned success before readback.
+        acknowledged: bool,
+    },
     /// A Declarative Onboarding submission.
     Onboarding {
         /// The UUID from the response to this attempt.
@@ -1016,6 +1023,7 @@ impl Receipt {
             | Self::LxBlock { sent, .. }
             | Self::LxCreation { sent, .. }
             | Self::LxInputUpdate { sent, .. }
+            | Self::Provisioning { sent, .. }
             | Self::Onboarding { sent, .. }
             | Self::WafBulk { sent, .. }
             | Self::Apply { sent, .. }
@@ -1065,6 +1073,9 @@ impl Receipt {
                 sent,
             } => json!({"lx_input_update": {
                 "generation": generation, "state": state, "sent": sent,
+            }}),
+            Self::Provisioning { sent, acknowledged } => json!({"provisioning": {
+                "sent": sent, "acknowledged": acknowledged,
             }}),
             Self::Onboarding { task, device, sent } => json!({"onboarding": {
                 "task": task.as_ref().map(crate::baseline::onboarding::TaskId::as_str),
@@ -1160,6 +1171,7 @@ impl Receipt {
                 state: serde_json::from_value(body.get("state")?.clone()).ok()?,
                 sent: sent("sent")?,
             },
+            "provisioning" => read_provisioning_receipt(body)?,
             "onboarding" => read_onboarding_receipt(body)?,
             "waf_bulk" => Self::WafBulk {
                 task: body["task"].as_str()?.to_owned(),
@@ -1190,6 +1202,12 @@ impl Receipt {
             _ => return None,
         })
     }
+}
+
+fn read_provisioning_receipt(body: &Json) -> Option<Receipt> {
+    let sent = body["sent"].as_bool()?;
+    let acknowledged = body["acknowledged"].as_bool()?;
+    (sent || !acknowledged).then_some(Receipt::Provisioning { sent, acknowledged })
 }
 
 fn read_onboarding_receipt(body: &Json) -> Option<Receipt> {

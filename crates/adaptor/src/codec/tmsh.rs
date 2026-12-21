@@ -1033,6 +1033,20 @@ fn provisioning_step(op: &Operation) -> Option<Step> {
     })
 }
 
+fn checked_provision_command(unit: &Unit) -> Option<String> {
+    let [op] = unit.operations.as_slice() else {
+        return None;
+    };
+    let step = provisioning_step(op)?;
+    if unit.key != op.target || unit.steps.as_slice() != std::slice::from_ref(&step) {
+        return None;
+    }
+    let Step::Tmsh { command } = step else {
+        return None;
+    };
+    Some(command)
+}
+
 fn provision_unit(change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
     let [op] = change.operations.as_slice() else {
         return Err(provisioning_unsupported());
@@ -1428,18 +1442,18 @@ fn fence_record(text: &str) -> Option<(String, String)> {
 }
 
 impl<C: TmshCarrier> TmshCodec<C> {
-    fn provision_ready(&self, call: &Call) -> Result<(), Problem> {
-        let ready = self.baseline_readiness(call)?;
-        if ready.is_some_and(|state| {
-            state.mcp_phase.as_deref() == Some("running") && state.provision == Some(true)
-        }) {
-            return Ok(());
-        }
-        Err(Problem::new(
-            Class::Unavailable,
-            "bigip.commit.unknown",
-            "the device has not reported readiness for provisioning",
-        ))
+    fn provision_ready(&self, call: &Call) -> Result<crate::baseline::Readiness, Problem> {
+        self.baseline_readiness(call)?
+            .filter(|state| {
+                state.mcp_phase.as_deref() == Some("running") && state.provision == Some(true)
+            })
+            .ok_or_else(|| {
+                Problem::new(
+                    Class::Unavailable,
+                    "bigip.commit.unknown",
+                    "the device has not reported readiness for provisioning",
+                )
+            })
     }
 
     fn provision_submit(
@@ -1456,20 +1470,9 @@ impl<C: TmshCarrier> TmshCodec<C> {
         if let Some(refused) = crate::port::unguarded(unit) {
             return refused;
         }
-        let [op] = unit.operations.as_slice() else {
+        let Some(command) = checked_provision_command(unit) else {
             return not_sent(provisioning_unsupported());
         };
-        let Some(Step::Tmsh { command }) = provisioning_step(op) else {
-            return not_sent(provisioning_unsupported());
-        };
-        if unit.key != op.target
-            || unit.steps
-                != [Step::Tmsh {
-                    command: command.clone(),
-                }]
-        {
-            return not_sent(provisioning_unsupported());
-        }
         if let Err(cause) = self.provision_ready(call) {
             return not_sent(cause);
         }
@@ -1496,11 +1499,11 @@ impl<C: TmshCarrier> TmshCodec<C> {
                 .target(unit.key.to_string()),
             };
         }
-        let receipt = Receipt::Single {
-            step: 1,
+        let sent = Receipt::Provisioning {
             sent: true,
+            acknowledged: false,
         };
-        if let Err(cause) = recorder.receipt(attempt, &receipt) {
+        if let Err(cause) = recorder.receipt(attempt, &sent) {
             return not_sent(cause);
         }
         let request = TmshRequest {
@@ -1508,25 +1511,75 @@ impl<C: TmshCarrier> TmshCodec<C> {
             input: None,
             secret: false,
         };
-        let doubt = |cause: Problem| Outcome::InDoubt {
-            next_check: next_check(),
-            receipt: Some(receipt.clone()),
-            cause: cause.delivered(Delivery::MaybeDelivered),
-        };
         match self
             .driver
             .run(call, &request, bigip_call::RetryClass::Once)
         {
-            Err(cause) if cause.delivery == Delivery::NotSent => not_sent(cause),
-            Err(cause) => doubt(cause),
-            Ok(_) => match self.provision_ready(call) {
-                Ok(()) => match crate::port::verify(self, call, unit, attempt) {
-                    Outcome::InDoubt { cause, .. } => doubt(cause),
-                    outcome => outcome,
-                },
-                Err(cause) => doubt(cause),
-            },
+            Err(cause) if cause.delivery == Delivery::NotSent => return not_sent(cause),
+            Err(cause) => return provision_pending(Some(&sent), cause),
+            Ok(_) => {}
         }
+        let acknowledged = Receipt::Provisioning {
+            sent: true,
+            acknowledged: true,
+        };
+        if let Err(cause) = recorder.receipt(attempt, &acknowledged) {
+            return provision_pending(Some(&sent), cause);
+        }
+        self.provision_resolve(call, unit, attempt, Some(&acknowledged))
+    }
+
+    fn provision_resolve(
+        &self,
+        call: &Call,
+        unit: &Unit,
+        attempt: &str,
+        receipt: Option<&Receipt>,
+    ) -> Outcome {
+        let acknowledged = match receipt {
+            Some(Receipt::Provisioning {
+                sent: true,
+                acknowledged,
+            }) => *acknowledged,
+            Some(Receipt::Single {
+                step: 1,
+                sent: true,
+            }) => false,
+            _ => return provision_pending(receipt, provisioning_unsupported()),
+        };
+        if checked_provision_command(unit).is_none() {
+            return provision_pending(receipt, provisioning_unsupported());
+        }
+        let readback =
+            match crate::audit::audit(self, call, unit, attempt, crate::audit::Settled::Unfenced) {
+                Outcome::Committed { readback, .. } => readback,
+                Outcome::InDoubt { cause, .. } => return provision_pending(receipt, cause),
+                _ => return provision_pending(receipt, provisioning_unsupported()),
+            };
+        match self.provision_ready(call) {
+            Ok(ready) if ready.configuration_ready() && acknowledged => Outcome::Committed {
+                attempt: attempt.into(),
+                readback,
+            },
+            Ok(ready) if ready.configuration_ready() => Outcome::Satisfied { readback },
+            Ok(_) => provision_pending(
+                receipt,
+                Problem::new(
+                    Class::Unavailable,
+                    "bigip.commit.unknown",
+                    "the module level matches but configuration readiness has not returned",
+                ),
+            ),
+            Err(cause) => provision_pending(receipt, cause),
+        }
+    }
+}
+
+fn provision_pending(receipt: Option<&Receipt>, cause: Problem) -> Outcome {
+    Outcome::InDoubt {
+        next_check: next_check(),
+        receipt: receipt.cloned(),
+        cause: cause.delivered(Delivery::MaybeDelivered),
     }
 }
 
@@ -1853,28 +1906,7 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
             );
         }
         if unit.route == PROVISION_ROUTE {
-            let result = match self.provision_ready(call) {
-                Ok(()) => {
-                    crate::audit::audit(self, call, unit, attempt, crate::audit::Settled::Unfenced)
-                }
-                Err(cause) => Outcome::InDoubt {
-                    receipt: None,
-                    next_check: next_check(),
-                    cause: cause.delivered(Delivery::MaybeDelivered),
-                },
-            };
-            return match result {
-                // Readback proves the desired level, but cannot attribute it to a command.
-                Outcome::Committed { readback, .. } => Outcome::Satisfied { readback },
-                Outcome::InDoubt {
-                    next_check, cause, ..
-                } => Outcome::InDoubt {
-                    receipt: receipt.cloned(),
-                    next_check,
-                    cause,
-                },
-                outcome => outcome,
-            };
+            return self.provision_resolve(call, unit, attempt, receipt);
         }
         if matches!(receipt, Some(Receipt::Merge { .. })) || unit.route == MERGE_ROUTE {
             // A merge has no fence: the readback alone tells whether it

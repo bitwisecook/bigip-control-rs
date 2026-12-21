@@ -387,6 +387,8 @@ fn selects_a_driver_that_observes_the_baseline() {
 #[derive(Default)]
 struct ProvisionFixture {
     level: std::sync::atomic::AtomicBool,
+    configuration_unready: std::sync::atomic::AtomicBool,
+    provisioning_unready: std::sync::atomic::AtomicBool,
     writes: std::sync::atomic::AtomicUsize,
     lose_reply: bool,
     drop_before_effect: bool,
@@ -405,7 +407,34 @@ impl TmshCarrier for ProvisionFixture {
                 }
             }
             Some("show /sys mcp-state") => RUNNING,
-            Some("show /sys ready field-fmt") => "sys bigip-ready {\n provision-ready yes\n}\n",
+            Some("show /sys ready field-fmt") => {
+                match (
+                    self.configuration_unready.load(SeqCst),
+                    self.provisioning_unready.load(SeqCst),
+                ) {
+                    (false, false) => {
+                        "sys bigip-ready {
+ config-ready yes
+ provision-ready yes
+}
+"
+                    }
+                    (true, false) => {
+                        "sys bigip-ready {
+ config-ready no
+ provision-ready yes
+}
+"
+                    }
+                    (_, true) => {
+                        "sys bigip-ready {
+ config-ready yes
+ provision-ready no
+}
+"
+                    }
+                }
+            }
             Some("show sys version") => {
                 "Sys::Version\nMain Package\n  Version    21.1.0\n  Build    0.0.1\n"
             }
@@ -552,6 +581,75 @@ fn lost_provisioning_reply_is_recovered_by_readback_without_replay() {
         }
         assert_eq!(fixture.writes.load(SeqCst), 1);
     }
+}
+
+#[test]
+fn acknowledged_provisioning_waits_for_applied_level_and_configuration_readiness() {
+    use bigip_adaptor::{
+        codec::tmsh::TmshCodec,
+        port::{Outcome, Receipt, Transactions},
+    };
+    use bigip_control::baseline::ProvisionLevel;
+    use std::sync::{Arc, atomic::Ordering::SeqCst};
+
+    let fixture = Arc::new(ProvisionFixture {
+        drop_before_effect: true,
+        ..ProvisionFixture::default()
+    });
+    let device = provisioning_device(fixture.clone());
+    let call = Call::new();
+    let mut transaction = device
+        .provisioning("ltm", ProvisionLevel::Nominal, None)
+        .unwrap();
+    transaction.load(&call).unwrap();
+    let preview = transaction.preview();
+    let unit = &preview.units_for_execution()[0];
+    let record = ProvisionReceipt::default();
+    let codec = TmshCodec::new(fixture.clone());
+    let initial = codec.submit(&call, unit, "run", "attempt", &record);
+    let Some(Receipt::Provisioning {
+        sent: true,
+        acknowledged: true,
+    }) = record.0.lock().unwrap().as_ref().cloned()
+    else {
+        panic!("native acknowledgement was not recorded");
+    };
+    let receipt =
+        Receipt::from_json(&record.0.lock().unwrap().as_ref().unwrap().to_json()).unwrap();
+    assert!(
+        matches!(initial, Outcome::InDoubt { receipt: Some(ref saved), .. } if saved == &receipt)
+    );
+    drop(codec);
+
+    let reopened = TmshCodec::new(fixture.clone());
+    fixture.level.store(true, SeqCst);
+    fixture.configuration_unready.store(true, SeqCst);
+    assert!(matches!(
+        reopened.resolve(&call, unit, "run", "attempt", Some(&receipt)),
+        Outcome::InDoubt { receipt: Some(ref saved), .. } if saved == &receipt
+    ));
+    fixture.configuration_unready.store(false, SeqCst);
+    fixture.provisioning_unready.store(true, SeqCst);
+    assert!(matches!(
+        reopened.resolve(&call, unit, "run", "attempt", Some(&receipt)),
+        Outcome::InDoubt { receipt: Some(ref saved), .. } if saved == &receipt
+    ));
+
+    fixture.provisioning_unready.store(false, SeqCst);
+    let result = reopened.resolve(&call, unit, "run", "attempt", Some(&receipt));
+    assert!(
+        matches!(result, Outcome::Committed { ref attempt, ref readback } if attempt == "attempt" && readback.drift.is_empty()),
+        "{result:?}"
+    );
+    let legacy = Receipt::Single {
+        step: 1,
+        sent: true,
+    };
+    assert!(matches!(
+        reopened.resolve(&call, unit, "run", "attempt", Some(&legacy)),
+        Outcome::Satisfied { .. }
+    ));
+    assert_eq!(fixture.writes.load(SeqCst), 1);
 }
 
 struct RestProvisioning;
