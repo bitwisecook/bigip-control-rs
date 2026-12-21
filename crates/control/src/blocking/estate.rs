@@ -860,8 +860,8 @@ fn switch_all(
 ) -> Result<Vec<(String, CommitOutcome)>, Error> {
     if record.compensation.is_some() {
         return Err(Problem::new(
-            Class::Unsupported,
-            "bigip.estate.compensation",
+            Class::Integrity,
+            "bigip.estate.run",
             "the stage recorded a compensation decision and cannot proceed forward",
         )
         .into());
