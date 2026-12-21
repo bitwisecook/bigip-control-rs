@@ -157,6 +157,10 @@ def c_package(package, scratch, env):
         run(compiler, "-std=c11" if compiler == "cc" else "-std=c++17",
             "-I", native / "include", example, library, "-lpthread", "-ldl", "-lm", "-o", binary)
         assert run(binary, capture=True, env=env).strip() == expected
+    run("cc", "-std=c11", "-I", native / "include",
+        BINDING / "c/tests/model/pool_member_endpoint_test.c", library, "-lpthread", "-ldl", "-lm",
+        "-o", binary)
+    run(binary, env=env)
     for compiler, source in (("cc", "adaptor/archive.c"), ("c++", "adaptor/archive.cpp")):
         example = BINDING / ("c" if compiler == "cc" else "cpp") / "examples" / source
         run(compiler, "-std=c11" if compiler == "cc" else "-std=c++17",

@@ -429,13 +429,15 @@ fn block_names(object: Object<'_>, name: &str) -> Option<Value> {
     (complete && !names.is_empty()).then(|| json!(names))
 }
 
-/// The address and port that a member sends traffic to, in the folder of the
-/// member, such as `/Common/10.0.0.1:80`. The name of a member is an address
-/// or a node name, and a service. The address of the node gives the address,
-/// and the name gives the folder, the port and a route domain that the address
-/// leaves out.
 fn member_endpoint(member: Object<'_>) -> Option<Endpoint> {
-    let name = member.name()?;
+    let address = known(member, "address").map(|address| address.to_string());
+    resolve_pool_member_endpoint(member.name()?, address.as_deref())
+}
+
+/// Resolves a member's configured name and optional address to an IP endpoint.
+/// The name supplies the folder, port and any route domain the address omits.
+#[must_use]
+pub fn resolve_pool_member_endpoint(name: &str, address: Option<&str>) -> Option<Endpoint> {
     let named = Endpoint::parse(name).ok();
     let (folder, port, route_domain) = if let Some(host) = &named {
         (host.folder.clone()?, host.port, host.route_domain.clone())
@@ -444,8 +446,8 @@ fn member_endpoint(member: Object<'_>) -> Option<Endpoint> {
         let path = ObjectPath::parse_qualified(node).ok()?;
         (path.folder, Some(Port::try_parse(service)?.port), None)
     };
-    let resolved = known(member, "address")
-        .and_then(|address| Endpoint::parse(&address.to_string()).ok())
+    let resolved = address
+        .and_then(|address| Endpoint::parse(address).ok())
         .filter(|host| {
             host.folder.is_none() && host.port.is_none() && matches!(host.address, Address::Ip(_))
         });

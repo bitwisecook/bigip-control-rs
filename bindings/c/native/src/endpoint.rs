@@ -6,7 +6,9 @@ use std::{
     net::IpAddr,
 };
 
-use bigip_conf_tree::value::{Address, Destination};
+use bigip_conf_tree::value::{
+    Address, Destination, Endpoint as ManagedEndpoint, Folder, RouteDomain,
+};
 
 use crate::ffi::{Out, OwnedText, Result, reply, string};
 
@@ -37,31 +39,49 @@ impl TryFrom<Destination> for Endpoint {
     type Error = Box<dyn std::error::Error>;
 
     fn try_from(value: Destination) -> Result<Self> {
-        let (address, family, scoped_domain, ip_bytes) = match value.address {
+        let port =
+            (!value.port.spelling.is_empty()).then_some((value.port.port, value.port.spelling));
+        Self::new(value.address, value.folder, value.route_domain, port)
+    }
+}
+
+impl Endpoint {
+    fn new(
+        address: Address,
+        folder: Option<Folder>,
+        route_domain: Option<RouteDomain>,
+        port: Option<(u16, String)>,
+    ) -> Result<Self> {
+        let (address, family, scoped_domain, ip_bytes) = match address {
             Address::Ip(ip) => {
                 let (family, bytes) = ip_octets(ip.addr);
                 (ip.addr.to_string(), family, ip.route_domain, bytes)
             }
             Address::Fqdn(name) => (name.to_string(), 0, None, [0; 16]),
         };
-        let route_domain = value.route_domain.map(|domain| domain.id).or(scoped_domain);
-        let folder = value
-            .folder
+        let route_domain = route_domain.map(|domain| domain.id).or(scoped_domain);
+        let folder = folder
             .map(|folder| CString::new(folder.to_string()))
             .transpose()?;
-        let port_spelling = (!value.port.spelling.is_empty())
-            .then(|| CString::new(value.port.spelling))
-            .transpose()?;
+        let (port, port_spelling) = match port {
+            Some((port, spelling)) => (port, CString::new(spelling)?.into()),
+            None => (0, OwnedText::default()),
+        };
         Ok(Self {
             address: CString::new(address)?.into(),
             folder: folder.map_or_default(OwnedText::from),
-            port_spelling: port_spelling.map_or_default(OwnedText::from),
+            port_spelling,
             route_domain: route_domain.unwrap_or_default(),
-            port: value.port.port,
+            port,
             has_route_domain: route_domain.is_some(),
             family,
             ip_bytes,
         })
+    }
+
+    fn from_member(value: ManagedEndpoint) -> Result<Self> {
+        let port = value.port.map(|port| (port, port.to_string()));
+        Self::new(value.address, value.folder, value.route_domain, port)
     }
 }
 
@@ -79,6 +99,29 @@ pub unsafe extern "C" fn bigip_endpoint_parse(
         // SAFETY: the caller passes a readable C string.
         Destination::parse(unsafe { string(source) }?)?.try_into()
     })
+}
+
+/// Resolves a configured pool member without reading a device.
+///
+/// # Safety
+/// Non-null inputs must be readable C strings.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_pool_member_endpoint(
+    name: *const c_char,
+    address: *const c_char,
+) -> Option<Box<Endpoint>> {
+    if name.is_null() {
+        return None;
+    }
+    // SAFETY: the caller passes readable strings or NULL.
+    let name = unsafe { string(name) }.ok()?;
+    let address = if address.is_null() {
+        None
+    } else {
+        Some(unsafe { string(address) }.ok()?)
+    };
+    let endpoint = bigip_control::projection::resolve_pool_member_endpoint(name, address)?;
+    Endpoint::from_member(endpoint).ok().map(Box::new)
 }
 
 /// Releases an endpoint. Null is safe.

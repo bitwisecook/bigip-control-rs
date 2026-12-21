@@ -10,6 +10,51 @@ package native
 */
 import "C"
 
+import (
+	"net/netip"
+
+	"github.com/bitwisecook/bigip-control-rs/bindings/go/model"
+)
+
+// PoolMemberEndpoint resolves a pool member's name and loaded address without
+// another read. An invalid address means unresolved. The Boolean reports
+// whether a port was present, including an explicit wildcard port of zero.
+func (part Part) PoolMemberEndpoint() (model.Address, uint16, bool) {
+	var args memory
+	defer args.release()
+	name := args.text(part.Name, "member name")
+	var address *C.char
+	if part.Observation != nil {
+		if field, ok := part.Observation.Field("address"); ok && field.State == Known {
+			address = args.text(field.Value.String(), "member address")
+		}
+	}
+	if args.err != nil {
+		return model.Address{}, 0, false
+	}
+	endpoint := C.bigip_pool_member_endpoint(name, address)
+	if endpoint == nil {
+		return model.Address{}, 0, false
+	}
+	defer C.bigip_endpoint_free(endpoint)
+	var octets [16]byte
+	for index, octet := range endpoint.ip_bytes {
+		octets[index] = byte(octet)
+	}
+	var ip netip.Addr
+	switch endpoint.family {
+	case 4:
+		ip = netip.AddrFrom4([4]byte(octets[:4]))
+	case 6:
+		ip = netip.AddrFrom16(octets)
+	}
+	resolved := model.NewAddress(ip)
+	if endpoint.has_route_domain {
+		resolved = resolved.In(model.RouteDomain(endpoint.route_domain))
+	}
+	return resolved, uint16(endpoint.port), endpoint.port_spelling != nil
+}
+
 // field copies a field that the library lends.
 func field(source *C.bigip_field) Field {
 	if source == nil {

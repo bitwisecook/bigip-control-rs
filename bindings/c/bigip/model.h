@@ -45,6 +45,15 @@ typedef struct {
  */
 const bigip_endpoint *bigip_endpoint_parse(const char *source, char **error);
 
+/**
+ * Resolves the endpoint of a configured pool member without device I/O.
+ * @param name Qualified member name including its service.
+ * @param address Configured address, or NULL to use the address in the name.
+ * @return Endpoint to free with bigip_endpoint_free(), or NULL if unresolved.
+ * If a port is present, port_spelling contains its decimal representation.
+ */
+const bigip_endpoint *bigip_pool_member_endpoint(const char *name, const char *address);
+
 /** Frees an endpoint and its strings. NULL is safe. */
 void bigip_endpoint_free(const bigip_endpoint *endpoint);
 
