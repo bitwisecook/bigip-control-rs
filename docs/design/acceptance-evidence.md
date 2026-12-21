@@ -25,20 +25,23 @@ repeatable check to run on the next pinned candidate.
 | Gate | Current evidence and next action |
 | --- | --- |
 | Published revisions and workspace | The steward confirmed both dependency tags and a clean, locked all-feature and all-target workspace check on `5aab2345`. On the integrated control SHA, confirm both sibling commits and run the [Rust workflow](../../.github/workflows/ci.yml), including workspace lint and tests, documentation and WebAssembly target checks. Retain the failing command, first failing test or job, and rerun result for any recovery. |
-| Management bindings, manuals and packages | The steward confirmed the earlier manuals-coverage and GCC failures passed on `5aab2345`. Manuals run `50802112246` exposed a separate JSDoc 4.0.4 imported `Drivers` type failure. The published correction rendered the reference and resolved the Drivers link locally with JSDoc 4.0.4. The [hosted manuals job](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50804290802/job/156785986134) advanced to the Wasm reference and failed there. TypeDoc 0.28.15 with TypeScript 5.9.3 exited 4 for four public types referenced by `BrowserArchive`: `Device`, `RunStatus`, `Run` and `WaitOptions`. The published correction on `d7da7e86` maps all four browser types to their generated TypeScript pages. The steward rendered both TypeDoc references and checked all four links locally. The hosted workflows are pending. Verify the [management workflow](../../.github/workflows/bindings.yml) and [package and manuals workflow](../../.github/workflows/packages.yml) on that same control SHA. Reproduce package checks in clean consumers with the built artifact and record package digest, public entry points, platform, runtime, commands and scope. Attach additional installed checks to milestone 6. |
+| Management bindings, manuals and packages | The steward confirmed the earlier manuals-coverage and GCC failures passed on `5aab2345`. Manuals run `50802112246` exposed a separate JSDoc 4.0.4 imported `Drivers` type failure. The published correction rendered the reference and resolved the Drivers link locally with JSDoc 4.0.4. The [hosted manuals job](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50804290802/job/156785986134) advanced to the Wasm reference and failed there. TypeDoc 0.28.15 with TypeScript 5.9.3 exited 4 for four public types referenced by `BrowserArchive`: `Device`, `RunStatus`, `Run` and `WaitOptions`. The published correction on `d7da7e86` maps all four browser types to their generated TypeScript pages. The steward rendered both TypeDoc references and checked all four links locally. See the hosted results below for each tested revision. Verify the [management workflow](../../.github/workflows/bindings.yml) and [package and manuals workflow](../../.github/workflows/packages.yml) on that same control SHA. Reproduce package checks in clean consumers with the built artifact and record package digest, public entry points, platform, runtime, commands and scope. Attach additional installed checks to milestone 6. |
 | Terraform and Ansible | Current detached Terraform and Ansible verification is local-only until publishable host revisions exist. Pin each published host separately and confirm its generated catalogue digest against the selected SDK. Repeat host fixtures and installed-provider or collection checks for import, preview, apply and journal recovery before booking live parity. Keep replacement, nested entries, generated writes and outstanding onboarding and engine cases open until they have matching evidence. |
 | Live | Use the [lab inventory and reservations](../../WHITEBOARD.md#reservations) to align each run with its approved guest, objects and starting state. Capture exact build, role, carrier, operations, receipt and observations, including native effects, refusal, recovery and verified cleanup. Link preserved evidence and report pending journals and other retained resources to the steward. |
 | Publication | Record the resulting remote revision of every accepted repository and rerun affected gates on those published revisions. Release remains open while any milestone or required acceptance check lacks evidence. The separate f5q-rs migration and then TypeScript work follow the rearchitecture gates. |
 
 ## Hosted results
 
-The table records the 2026-12-21 13:02 UTC check of each published revision.
+The table records the 2026-12-21 13:13 UTC check of each published revision.
 
 | Control revision | Rust | Management bindings | Binding packages and manuals |
 | --- | --- | --- | --- |
 | `3b93a691` | [Passed](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50804290971) | [Pending](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50804290906) | [Failed in the Wasm TypeDoc step](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50804290802). The package jobs were skipped. |
-| `deb05fc3` | [Failed in Clippy](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50805345315/job/156789552905) | [Failed in Check Rust builds](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50805345275/job/156789551794) | [Pending](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50805345334) |
-| `d7da7e86` | [Pending](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50806265882) | [Pending](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50806265823) | [Pending](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50806265887) |
+| `deb05fc3` | [Failed in Clippy](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50805345315/job/156789552905) | [Failed in Check Rust builds](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50805345275/job/156789551794) | [Failed in Wasm TypeDoc](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50805345334/job/156789552472) |
+| `d7da7e86` | [Failed on the HA fixture lint](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50806265882/job/156792703310) | [Failed on the Declarative workload fixture lint](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50806265823/job/156792703348) | [Failed in Tcl reference validation](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50806265887/job/156792703637) |
+| `dbbc6cf7` | [Failed on the HA fixture lint](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50806879800/job/156794803949) | [Failed on the HA fixture lint](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50806879825/job/156794804012) | [Failed in Tcl reference validation](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50806880025/job/156794804691) |
+| `f822b0ae` | [Pending](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50807990472) | [Pending](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50807990369) | [Pending](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50807990408) |
+| `a0fb7929` | [Pending](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50808057053) | [Pending](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50808057040) | [Pending](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50808056990) |
 
 Both `deb05fc3` failures report `clippy::too_many_lines` in
 `grouped_revert_reopens_multiple_independent_inverses_in_reverse_order` in
@@ -46,6 +49,30 @@ Both `deb05fc3` failures report `clippy::too_many_lines` in
 the restart, reverse-order and dispatch assertions when shortening the
 fixture. Rerun its exact-build case and locked all-target Clippy before
 checking both hosted workflows on the correction SHA.
+
+The `d7da7e86` Management bindings job reports
+`clippy::struct_excessive_bools` on the test-only `Appliance` in
+`crates/control/tests/declared_workload.rs`. The corrective fixture keeps the
+lost-reply, property readback and member-attribution assertions. Rerun the
+targeted suite and default-feature all-target Clippy. The steward replayed
+both strict CI Clippy selections, five Declarative tests, the 25-case HA
+overlay and the hold-only fixture before publishing both corrections at
+`f822b0ae`.
+
+The `d7da7e86` and `dbbc6cf7` manuals jobs rendered both TypeDoc references,
+then `make docs-native` exited 2 with missing `Profile.html`. A focused
+Tcl 8.6.19 replay confirmed that the object reference selects four missing
+Tcl class pages: `Profile.html`, `DnsServerVirtual.html`, `FirewallPolicy.html`
+and `WafPolicy.html`. The accessor descriptions exist in `Adaptor.html`.
+Correct those four links and rerun the full manuals job.
+
+## Targeted package and fixture checks
+
+| Scope | Revision and result |
+| --- | --- |
+| C and C++ on macOS ARM64 | The release package helper passed on published control `3b93a691`, with Rust 1.100.1, Apple Clang 21, and sibling commits `0bb9549f` and `5559b052`. Three clean C consumers compiled against the extracted headers and linked the packaged static library for adaptor transactions, secret resolution and transport callbacks. Fixtures exercised lifetime, cancellation, recovery, redaction and structured refusal. A bridge request for protocol version 999 returned `bigip.protocol.version`. The C/C++ tarball SHA-256 was `634a2bacf894ec29d03e1156c52f31b596624f78537235ae0ef7d76d890408af`. Incompatible native ABI negotiation, other platforms and replay on the selected release revision remain open. |
+| Go on macOS ARM64 | The installed native adaptor suite passed 29 top-level cases on candidate `98f83ffd` with Go 1.27.5. The installed bridge request and loopback HTTPS driver checks also passed. The steward independently replayed the installed checks and published the isolated header discovery and Go environment fixes at `dbbc6cf7`. Other package platforms are open. |
+| Software install recovery | The steward independently replayed 18 software and onboarding tests and strict targeted all-feature Clippy for the receipt fix, published at `0d3afd45` and recorded in `e9bcbb99`. Live file custody, install effects, writer exclusion and reboot remain open. |
 
 ## Installed coverage for the later TypeScript design
 
