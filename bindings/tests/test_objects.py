@@ -14,7 +14,7 @@ from pathlib import Path
 import subprocess
 from urllib.parse import parse_qs, urlsplit
 
-from test_rest_fixture import AUTHORIZATION, IDENTITY, Handler, serve_https
+from test_rest_fixture import IDENTITY, TokenHandler, serve_https
 
 OBJECTS = Path(__file__).resolve().parents[2] / "fixtures/objects"
 COLLECTIONS = json.loads((OBJECTS / "checkout.json").read_text(encoding="utf-8"))
@@ -23,10 +23,10 @@ MONITORS = "/mgmt/tm/ltm/monitor"
 PAGE = 2
 
 
-class ObjectHandler(Handler):
+class ObjectHandler(TokenHandler):
     def do_GET(self):
         target = urlsplit(self.path)
-        if self.headers.get("Authorization") != AUTHORIZATION:
+        if not self.authenticated():
             self.send(HTTPStatus.UNAUTHORIZED)
             return
         if target.path in IDENTITY:
