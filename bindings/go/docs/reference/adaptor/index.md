@@ -7,7 +7,7 @@
 - [iControl REST driver](rest.md)
 - [rest.InspectREST](rest.md#inspect-a-catalogued-route)
 - [tmsh over SSH](ssh.md)
-- [tmsh.Read and Adaptor.TmshWriter](../../index.md#use-any-tmsh-component)
+- [tmsh.Read and tmsh.NewTmshWriter](../../index.md#use-any-tmsh-component)
 - [Checked secret updates](../../index.md#use-secrets)
 - [SCF, UCS and QKView](archive.md)
 - [Managed object reference](../../../../../reference/go/objects/index.html)

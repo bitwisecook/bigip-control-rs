@@ -7,16 +7,9 @@ import (
 	"context"
 
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/driver/declared"
-	"github.com/bitwisecook/bigip-control-rs/bindings/go/driver/tmsh"
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/model"
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/transport"
 )
-
-// TmshWriter returns a writer for the device of the adaptor. It does not open a
-// connection.
-func (adaptor Adaptor) TmshWriter() tmsh.TmshWriter {
-	return tmsh.NewTmshWriter(adaptor.client, adaptor.full())
-}
 
 type declaredInput struct {
 	Driver   *transport.ReadDriver `json:"driver,omitempty"`

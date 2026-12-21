@@ -15,7 +15,6 @@ import (
 	"strings"
 
 	bigip "github.com/bitwisecook/bigip-control-rs/bindings/go"
-	"github.com/bitwisecook/bigip-control-rs/bindings/go/adaptor"
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/driver/tmsh"
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/transport"
 )
@@ -56,13 +55,12 @@ func run(ctx context.Context, pool, description string) error {
 		return err
 	}
 	client := bigip.Client{}
-	device := adaptor.New(client, "site", driver)
 	if err := show(ctx, client, driver, pool); err != nil {
 		return err
 	}
 	change := tmsh.TmshCommand{Verb: tmsh.TmshModify, Component: "ltm pool", Name: pool,
 		Arguments: tmsh.TmshWords("description", description)}
-	writer := device.TmshWriter()
+	writer := tmsh.NewTmshWriter(client, driver)
 	// The device finds the errors, and changes nothing.
 	if err := writer.Transaction(ctx, tmsh.TmshValidate, change); err != nil {
 		return err

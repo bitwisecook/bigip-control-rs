@@ -14,7 +14,6 @@ import (
 	"time"
 
 	bigip "github.com/bitwisecook/bigip-control-rs/bindings/go"
-	"github.com/bitwisecook/bigip-control-rs/bindings/go/adaptor"
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/driver/tmsh"
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/secret"
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/transport"
@@ -31,8 +30,7 @@ func TestTmshChange(t *testing.T) {
 	verify := false
 	driver.Port, driver.VerifyTLS = uint16(port), &verify
 	client := bigip.Client{}
-	site := adaptor.New(client, "fixture", driver)
-	writer := site.TmshWriter()
+	writer := tmsh.NewTmshWriter(client, driver)
 	writer.Limit = 90 * time.Second
 	ctx := context.Background()
 
@@ -66,7 +64,7 @@ func TestTmshChange(t *testing.T) {
 	driver.Secrets = secret.SecretResolverFunc(func(context.Context, secret.SecretLookup) ([]byte, error) {
 		return []byte("sentinel-hunter2"), nil
 	})
-	writer = adaptor.New((bigip.Client{}), "fixture", driver).TmshWriter()
+	writer = tmsh.NewTmshWriter(client, driver)
 	refused(tmsh.TmshNotSent, "Use SSH", run(password))
 
 	ended, cancel := context.WithCancel(ctx)
@@ -158,7 +156,7 @@ func checkTmshChanges(t *testing.T, ctx context.Context, writer tmsh.TmshWriter)
 }
 
 func TestTmshWithoutBridge(t *testing.T) {
-	writer := adaptor.New(bigip.Client{Executable: "does-not-exist"}, "east", transport.REST("192.0.2.1", "a", "b")).TmshWriter()
+	writer := tmsh.NewTmshWriter(bigip.Client{Executable: "does-not-exist"}, transport.REST("192.0.2.1", "a", "b"))
 	_, err := writer.Run(context.Background(), tmsh.TmshCommand{Verb: tmsh.TmshReboot})
 	var failure *tmsh.TmshError
 	if !errors.As(err, &failure) || failure.Delivery != tmsh.TmshNotSent {

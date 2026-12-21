@@ -276,7 +276,7 @@ From `bindings/go/examples`, run `go run ./driver/tmsh-change /Common/web "Web s
   `Delivery`. The cause can be a `*SecretError`.
 - A `SecretToken` can be an argument. Only SSH accepts it.
 
-[Go API reference](../../../go-api/adaptor/Adaptor.html#TmshWriter) · [Rules and limits](../../protocol/docs/tmsh.md)
+`tmsh.NewTmshWriter` · [Rules and limits](../../protocol/docs/tmsh.md)
 
 ## Write a driver in Go
 

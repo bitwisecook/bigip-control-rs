@@ -17,7 +17,6 @@ import (
 	bigip "github.com/bitwisecook/bigip-control-rs/bindings/go"
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/internal/seal"
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/model"
-	"github.com/bitwisecook/bigip-control-rs/bindings/go/secret"
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/transport"
 )
 
@@ -29,18 +28,13 @@ type Adaptor struct {
 	// and would show the password. It shows only the address of a function.
 	driver    *seal.Sealed[transport.ReadDriver]
 	authority string
-	// These are pointers, because a resolver and a transport are not always
-	// comparable, and fmt can show their fields.
-	secrets   *secret.SecretResolver
+	// Keep a pointer because fmt can show the fields of a transport.
 	transport *http.RoundTripper
 }
 
 // New returns an adaptor for an authority. It does not open a connection.
 func New(client bigip.Client, authority string, driver transport.ReadDriver) Adaptor {
 	adaptor := Adaptor{client: client, authority: authority}
-	if secrets := driver.Secrets; secrets != nil {
-		adaptor.secrets = &secrets
-	}
 	if transport := driver.Transport; transport != nil {
 		adaptor.transport = &transport
 	}
@@ -58,15 +52,6 @@ func (adaptor Adaptor) connected() transport.ReadDriver {
 	driver := adaptor.settings()
 	if adaptor.transport != nil {
 		driver.Transport = *adaptor.transport
-	}
-	return driver
-}
-
-// full returns the driver with its transport and its resolver.
-func (adaptor Adaptor) full() transport.ReadDriver {
-	driver := adaptor.connected()
-	if adaptor.secrets != nil {
-		driver.Secrets = *adaptor.secrets
 	}
 	return driver
 }

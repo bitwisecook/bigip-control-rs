@@ -226,16 +226,18 @@ func TestTmsh(t *testing.T) {
 			Body: io.NopCloser(strings.NewReader(`{"kind":"tm:util:bash:runstate","command":"run",` +
 				`"commandResult":"done\n` + trailer + `\n"}`))}, nil
 	}}
-	site := connect(lab)
-	help, err := tmsh.Read(ctx, bigip.Client{Executable: "must-not-start"}, fixtureDriver(lab), tmsh.TmshQuery{Action: tmsh.TmshHelp, Component: "ltm"})
+	client := bigip.Client{Executable: "must-not-start"}
+	driver := fixtureDriver(lab)
+	help, err := tmsh.Read(ctx, client, driver, tmsh.TmshQuery{Action: tmsh.TmshHelp, Component: "ltm"})
 	if err != nil || help.Text != "done" {
 		t.Fatalf("got %+v, %v", help, err)
 	}
+	writer := tmsh.NewTmshWriter(client, driver)
 	save := tmsh.TmshCommand{Verb: tmsh.TmshSave, Component: "sys config"}
-	if output, err := site.TmshWriter().Run(ctx, save); err != nil || output != "done" {
+	if output, err := writer.Run(ctx, save); err != nil || output != "done" {
 		t.Fatalf("got %q, %v", output, err)
 	}
-	_, err = site.TmshWriter().Run(ctx, save)
+	_, err = writer.Run(ctx, save)
 	checkText(t, err)
 	var failure *tmsh.TmshError
 	if !errors.As(err, &failure) || failure.Delivery != tmsh.TmshMaybeDelivered || !errors.Is(err, offline) {
