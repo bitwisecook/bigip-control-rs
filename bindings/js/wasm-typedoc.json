@@ -14,6 +14,7 @@
       "DeclaredResource": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/interfaces/DeclaredResource.html",
       "DecodedBytecode": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/classes/DecodedBytecode.html",
       "DeploymentOutcome": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/interfaces/DeploymentOutcome.html",
+      "Device": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/classes/Device.html",
       "DesiredManifest": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/interfaces/DesiredManifest.html",
       "DnsPool": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/classes/DnsPool.html",
       "Driver": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/types/Driver.html",
@@ -39,11 +40,14 @@
       "ReadDiagnostic": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/interfaces/ReadDiagnostic.html",
       "ReplayReport": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/interfaces/ReplayReport.html",
       "RuleTiming": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/interfaces/RuleTiming.html",
+      "Run": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/classes/Run.html",
       "Rule": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/classes/Rule.html",
+      "RunStatus": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/interfaces/RunStatus.html",
       "SecretLookup": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/interfaces/SecretLookup.html",
       "SecretMapFields": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/interfaces/SecretMapFields.html",
       "SecretReason": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/types/SecretReason.html",
       "VirtualServer": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/classes/VirtualServer.html",
+      "WaitOptions": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/interfaces/WaitOptions.html",
       "WideIp": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/classes/WideIp.html"
     }
   }
