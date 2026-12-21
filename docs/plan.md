@@ -36,6 +36,7 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
   - [x] Install the reviewed DO extension offline on lab1 and verify pinned Ansible preview and the unqualified apply gate.
   - [x] Record an attributed live DO task and reopen its durable journal after a dropped task read. Verify terminal-task classification and recovery without a second deployment.
   - [x] In an exact-build fixture, submit a DO deployment through the public transaction API, reopen by request ID, and settle the named task without resolving the protected document or sending another POST.
+  - [x] Reopen the exact-build DO fixture by request ID and verify journal redaction and ownership preview from the stored NTP entry. Omission exposes possible restores, and recovery sends only the original POST.
   - [ ] Prove successful live deployment and settlement. Qualify effects, ownership and exclusion across independent writers.
 - [ ] **Extension packages**
   - [x] Put RPM install, upgrade and removal in onboarding. Verify staged digests, same-appliance task attribution and the iApps LX dependency gate in fixtures.
@@ -58,6 +59,7 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
 - [ ] **Declarative API workloads**
   - [x] Put deployment, readback and retirement behind checked workload transactions. Verify retirement and one-DELETE recovery with both hosts on isolated lab1.
   - [x] In the public Python fixture, reopen the original Declarative API run for an identical request. Refuse changed declarations and retirement under the same request ID before sending another write.
+  - [x] Reopen the Declarative API replacement fixture after a lost PUT reply. Keep the receipt in doubt while a declared property differs, then settle as satisfied once readback shows it. The fixture verifies a single PUT.
   - [ ] Finish protected-input support and qualify further builds, roles, workload effects and restore coverage.
 
 ### Drivers and checked execution
