@@ -84,8 +84,12 @@ verified 76,017 inventory entries, 8,241 scripted REST requests and 44 Rustdoc
 proof targets. The first strict hosted replay then stopped on three pre-existing
 archive Rustdoc warnings. Archive `e91d7b5` fixes those documentation links and
 is published under `bigip-connections-v1.1`. The strict locked local archive
-HTML and full 25-package inventory builds passed on the updated pin. The full
-hosted site proof and HTTPS runtime reports remain open.
+HTML and full 25-package inventory builds passed on the updated pin.
+The [hosted manuals build](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50828078252/job/156867870032)
+and [Pages deployment](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50828078252/job/156882382019)
+passed on `d9b73c40` after correcting nine generated proof destinations and
+five corresponding labels. HTTPS runtime reports and full package/platform
+qualification remain open.
 
 The [Management bindings job on `3b93a691`](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50804290906/job/156785986229)
 hit the 180-second deadline in the first Node route-target fixture on Ubuntu
@@ -104,7 +108,11 @@ The four Node-only cases now allow at most 360 seconds per client. Other clients
 keep the 180-second default. All four Node 18/26 JavaScript and TypeScript
 variants matched all 5,157 targets locally in 121.18 to 122.31 seconds with the
 locked debug bridge. An explicit short deadline and a deliberate mismatch still
-failed. Hosted management binding acceptance remains open.
+failed. Hosted `3be7238c` passed the offline catalogue stage and advanced to a
+later Node step that invoked retired test files. Revision `088563fd` uses the
+current eight layered native test files. Both Node runtimes passed 36 cases
+locally without skips, and the TypeScript entry ran successfully. Full hosted
+Management binding acceptance remains open.
 
 ## Workspace replay
 
