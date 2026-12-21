@@ -874,6 +874,7 @@ impl Transfer {
                     .download_route(&file.area)
                     .ok_or_else(|| no_carrier(file, "read"))?;
                 let mut out = Vec::new();
+                let mut expected_total = None;
                 loop {
                     let (part, total) = rest.download_part(
                         call,
@@ -884,6 +885,14 @@ impl Transfer {
                     )?;
                     if total > limit {
                         return Err(too_large(file, limit));
+                    }
+                    if *expected_total.get_or_insert(total) != total {
+                        return Err(Problem::new(
+                            Class::Integrity,
+                            "bigip.file.range",
+                            format!("{} changed size during the REST download", file.path),
+                        )
+                        .delivered(Delivery::Answered));
                     }
                     if part.is_empty() && (out.len() as u64) < total {
                         return Err(short(file));

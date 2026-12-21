@@ -335,6 +335,71 @@ fn an_upload_checks_the_digest_on_the_device() {
 }
 
 #[test]
+fn a_rest_download_rejects_a_changed_total_between_parts() {
+    struct Parts(Mutex<std::collections::VecDeque<(String, HttpReply)>>);
+
+    impl HttpExchange for Parts {
+        fn exchange(&self, _call: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
+            let (range, reply) = self.0.lock().unwrap().pop_front().expect("extra request");
+            assert_eq!(request.method, "GET");
+            assert_eq!(
+                request.path,
+                "/mgmt/shared/file-transfer/ucs-downloads/snapshot.ucs"
+            );
+            assert_eq!(request.headers, [("Content-Range".into(), range)]);
+            Ok(reply)
+        }
+    }
+
+    let initial = REST_PART + 8;
+    for (changed, limit, code, class) in [
+        (REST_PART + 4, initial, "bigip.file.range", Class::Integrity),
+        (
+            REST_PART + 16,
+            REST_PART + 16,
+            "bigip.file.range",
+            Class::Integrity,
+        ),
+        (REST_PART + 16, initial, "bigip.file.limit", Class::Invalid),
+    ] {
+        let part = |start, end, total| HttpReply {
+            status: 200,
+            headers: vec![("Content-Range".into(), format!("{start}-{end}/{total}"))],
+            body: vec![0; end - start + 1],
+        };
+        let parts = Arc::new(Parts(Mutex::new(
+            [
+                (
+                    format!("0-{}/0", REST_PART - 1),
+                    part(0, REST_PART - 1, initial),
+                ),
+                (
+                    format!("{REST_PART}-{}/0", 2 * REST_PART - 1),
+                    part(REST_PART, changed - 1, changed),
+                ),
+            ]
+            .into(),
+        )));
+        let access = admin_tmsh();
+        let transfer = Transfer::new(&access).with_rest(parts.clone(), &access);
+        let file = transfer
+            .file(&Area::new("ucs"), &FileName::new("snapshot.ucs").unwrap())
+            .unwrap();
+        let result = transfer.download(&Call::default(), &file, limit as u64);
+        let Err(refused) = result else {
+            panic!("a download that changed size returned a file and digest");
+        };
+        assert_eq!(
+            refused.code, code,
+            "total changed to {changed}, limit {limit}"
+        );
+        assert_eq!(refused.class, class);
+        assert_eq!(refused.delivery, Delivery::Answered);
+        assert!(parts.0.lock().unwrap().is_empty());
+    }
+}
+
+#[test]
 fn a_shell_download_rejects_growth_after_reading_the_size() {
     let disk = Arc::new(Disk::default());
     let transfer = every_carrier(&disk, &admin_tmsh());
