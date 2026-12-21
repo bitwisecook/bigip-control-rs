@@ -64,7 +64,8 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
   - [x] Compare exact pool-member rows from tmctl and the offline driver against the same frozen TMM segments on both lab guests.
   - [x] Verify populated serving-listener statistics on active lab2 after estate failover and ConfigSync. Match the exact virtual and pool-member rows from tmctl and the offline driver against the same frozen segments.
   - [x] Verify five settled listener counters through live REST, tmsh and tmctl and the subsequent frozen TMM sample. Exercise tmsh and tmctl over pinned REST-shell.
-  - [ ] Finish the SSH carrier matrix and verify device-clock and counter-epoch evidence.
+  - [x] Verify tmsh and tmctl through the SDK SSH carrier against the same serving listener, pinned REST-shell results and four frozen TMM segments on lab2.
+  - [ ] Extend the carrier and role matrix beyond the serving-listener check and qualify device-clock and counter-epoch evidence.
 - [ ] **12a. Access.** Keep the verified session, role, grant and SSH carrier paths. Finish role-by-role qualification, scoped saves and checked named-field secret writes over SSH.
 - [ ] **12b. Content and files.** Keep the layered transfer, digest, snapshot and artefact paths. Fixtures verify bounded shell ranges even when a file grows after sizing. Finish field-by-field live evidence and administrator/partition-role coverage.
 - [ ] **12c. Transactions.** Keep unit, receipt, fence and recovery fixtures. Finish the live drop/restart/concurrency matrix, including WAF bulk and access apply.
@@ -89,7 +90,7 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
   - [x] Verify an exact-qualified single-unit inverse for an already switched independent participant. Recover a lost inverse reply before restoring the group in fixtures.
   - [x] Bind an opted-in Unix authority namespace to one physical journal and verify split-journal refusal and replacement detection before writes.
   - [x] Expose the opt-in namespace through Python `Providers.journal` for sync and async adaptors. Verify reopen and split-journal refusal in the rebuilt public binding.
-  - [ ] Recover Revert past an independent participant whose admitted plan was empty. Verify a fresh no-effect check after restart and hold on drift.
+  - [x] In fixtures, recover Revert past an independent participant whose admitted plan was empty. Verify a fresh no-effect check after restart and hold on drift.
   - [ ] Qualify grouped retry and revert across independently configured hosts and unmanaged writers. Cover multiple independent inverses and other open shapes in the [estate recovery matrix](design/estate-recovery-matrix.md), then qualify live refusal of the following participant.
   - [ ] Verify delegated live DNS cutover against an eligible writer and the actual serving cohort.
 - [ ] **12h. Retries and errors**
@@ -131,7 +132,8 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
 - [ ] **Milestone 5.** Prove the customer estate extension with placement, allocation and naming in Rust and one binding.
 - [ ] **Milestone 6.** Complete installed-language qualification and its shared runtime checks.
 - [ ] **Milestone 7.** Prove both boundaries at estate scale, including independent peers, sync, delegated traffic and coordinator recovery.
-- [ ] Publish the matching shared-model revision, update dependency pins and verify a fresh cross-repository build.
+- [x] Publish the matching shared-object revision on shared-model main and pin the integration tag.
+- [ ] Verify a fresh cross-repository build and the complete acceptance suite from published revisions.
 - [ ] **10. f5q-rs.** Move queries onto adaptor views and shared archives in a separate migration. Verify archive, REST and tmsh behavior.
 - [ ] **TypeScript binding, after the rearchitecture.** Start after the milestones, release gates and f5q-rs migration pass. Use the [existing typed Node.js entry points](../bindings/js/typescript.md) as the baseline.
   - [ ] Write and review a TypeScript API design before implementation. Use end-to-end onboarding and workload examples to justify names, module boundaries, type inference and narrowing, option objects, and runtime validation. Review promises, cancellation with `AbortSignal`, resource lifetime, structured errors, and precise representations for values such as counters.
