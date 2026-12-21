@@ -426,14 +426,21 @@ console.log(invoke({json.dumps(REQUEST)}));"""
         run(sys.executable, ROOT / "bindings/tests/test_rule_timing.py", "--", "node",
             BINDING / "wasm/test/profile/timing.mjs", entry, browser, env=env)
     else:
-        example = installed / "example.mjs"
+        consumer = installed / "consumer"
+        package_dir = consumer / "node_modules" / "bigip-control"
+        package_dir.parent.mkdir(parents=True)
+        (installed / "package").rename(package_dir)
+        example = consumer / "example.mjs"
         text = (BINDING / "js/examples/layers.mjs").read_text()
-        example.write_text(text.replace("../index.mjs", "./package/index.mjs"))
+        example.write_text(text.replace("../index.mjs", "bigip-control"))
         assert_response(run("node", example, request_file(scratch), env=env, capture=True))
         for declaration in ("index.d.mts", "client.d.mts", *(f"{layer}/index.d.mts" for layer in JS_LAYERS)):
-            if not (installed / "package" / declaration).is_file():
+            if not (package_dir / declaration).is_file():
                 raise RuntimeError(f"The npm package is missing {declaration}")
-        entry = (installed / "package/index.mjs").as_uri()
+        native = consumer / "native.mjs"
+        shutil.copy(BINDING / "js/test/installed/native.mjs", native)
+        run("node", native, cwd=consumer, env=env)
+        entry = (package_dir / "index.mjs").as_uri()
         smoke = f"""import {{ createClient }} from {json.dumps(entry)};
 const endpoint = createClient().endpoint("/Common/App/[2001:db8::1%0]:any");
 if (endpoint.folder.path !== "/Common/App" || endpoint.port !== 0 || endpoint.routeDomain !== 0) {{
@@ -451,9 +458,9 @@ if (endpoint.folder.path !== "/Common/App" || endpoint.port !== 0 || endpoint.ro
             ("driver/tmsh_change", "test_tmsh_change.py", "--example"),
             ("transport/driver", "test_driver.py"),
         ):
-            sample = installed / f"{Path(name).name}.mjs"
+            sample = consumer / f"{Path(name).name}.mjs"
             text = (BINDING / f"js/examples/{name}.mjs").read_text()
-            sample.write_text(text.replace("../../index.mjs", "./package/index.mjs"))
+            sample.write_text(text.replace("../../index.mjs", "bigip-control"))
             run(sys.executable, ROOT / "bindings/tests" / fixture, *options, "--", "node", sample, env=env)
 
 
