@@ -26,22 +26,26 @@ repeatable check to run on the next pinned candidate.
 | --- | --- |
 | Published revisions and workspace | The steward confirmed both dependency tags and a clean, locked all-feature and all-target workspace check on `5aab2345`. On the integrated control SHA, confirm both sibling commits and run the [Rust workflow](../../.github/workflows/ci.yml), including workspace lint and tests, documentation and WebAssembly target checks. Retain the failing command, first failing test or job, and rerun result for any recovery. |
 | Management bindings, manuals and packages | The steward confirmed the earlier manuals-coverage and GCC failures passed on `5aab2345`. Manuals run `50802112246` exposed a separate JSDoc 4.0.4 imported `Drivers` type failure. The published correction rendered the reference and resolved the Drivers link locally with JSDoc 4.0.4. The [hosted manuals job](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50804290802/job/156785986134) advanced to the Wasm reference and failed there. TypeDoc 0.28.15 with TypeScript 5.9.3 exited 4 for four public types referenced by `BrowserArchive`: `Device`, `RunStatus`, `Run` and `WaitOptions`. The published correction on `d7da7e86` maps all four browser types to their generated TypeScript pages. The steward rendered both TypeDoc references and checked all four links locally. See the hosted results below for each tested revision. Verify the [management workflow](../../.github/workflows/bindings.yml) and [package and manuals workflow](../../.github/workflows/packages.yml) on that same control SHA. Reproduce package checks in clean consumers with the built artifact and record package digest, public entry points, platform, runtime, commands and scope. Attach additional installed checks to milestone 6. |
-| Terraform and Ansible | Current detached Terraform and Ansible verification is local-only until publishable host revisions exist. Pin each published host separately and confirm its generated catalogue digest against the selected SDK. Repeat host fixtures and installed-provider or collection checks for import, preview, apply and journal recovery before booking live parity. Keep replacement, nested entries, generated writes and outstanding onboarding and engine cases open until they have matching evidence. |
+| Terraform and Ansible | The steward independently verified local Terraform `3e431b22` and Ansible `fd4bf42c` against SDK candidate `98f83ffd`. Both repositories still need canonical remotes and current-SDK replay before these results can count toward published acceptance. Pin each published host separately and confirm its generated catalogue digest against the selected SDK. Repeat host fixtures and installed-provider or collection checks for import, preview, apply and journal recovery before booking live parity. Keep replacement, nested entries, generated writes and outstanding onboarding and engine cases open until they have matching evidence. |
 | Live | Use the [lab inventory and reservations](../../WHITEBOARD.md#reservations) to align each run with its approved guest, objects and starting state. Capture exact build, role, carrier, operations, receipt and observations, including native effects, refusal, recovery and verified cleanup. Link preserved evidence and report pending journals and other retained resources to the steward. |
 | Publication | Record the resulting remote revision of every accepted repository and rerun affected gates on those published revisions. Release remains open while any milestone or required acceptance check lacks evidence. The separate f5q-rs migration and then TypeScript work follow the rearchitecture gates. |
 
 ## Hosted results
 
-The table records the 2026-12-21 13:13 UTC check of each published revision.
+The table records the 2026-12-21 13:36 UTC check of each published revision.
 
 | Control revision | Rust | Management bindings | Binding packages and manuals |
 | --- | --- | --- | --- |
-| `3b93a691` | [Passed](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50804290971) | [Pending](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50804290906) | [Failed in the Wasm TypeDoc step](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50804290802). The package jobs were skipped. |
+| `3b93a691` | [Passed](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50804290971) | [Node catalogue timeout](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50804290906/job/156785986229) | [Failed in the Wasm TypeDoc step](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50804290802). The package jobs were skipped. |
 | `deb05fc3` | [Failed in Clippy](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50805345315/job/156789552905) | [Failed in Check Rust builds](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50805345275/job/156789551794) | [Failed in Wasm TypeDoc](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50805345334/job/156789552472) |
 | `d7da7e86` | [Failed on the HA fixture lint](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50806265882/job/156792703310) | [Failed on the Declarative workload fixture lint](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50806265823/job/156792703348) | [Failed in Tcl reference validation](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50806265887/job/156792703637) |
 | `dbbc6cf7` | [Failed on the HA fixture lint](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50806879800/job/156794803949) | [Failed on the HA fixture lint](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50806879825/job/156794804012) | [Failed in Tcl reference validation](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50806880025/job/156794804691) |
-| `f822b0ae` | [Pending](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50807990472) | [Pending](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50807990369) | [Pending](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50807990408) |
-| `a0fb7929` | [Pending](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50808057053) | [Pending](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50808057040) | [Pending](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50808056990) |
+| `f822b0ae` | [Passed](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50807990472) | [Pending](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50807990369) | [Failed in Tcl reference validation](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50807990408/job/156798538642) |
+| `a0fb7929` | [Passed](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50808057053) | [Pending](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50808057040) | [Failed](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50808056990) |
+| `09f04b32` | [Passed](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50809170569) | [Pending](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50809170542) | [Failed in Tcl reference validation](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50809170464/job/156802544207) |
+| `e2615274` | [Passed](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50809670169) | [Pending](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50809670255) | [Failed in Python archive reference validation](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50809670280/job/156804272755) |
+| `c7645990` | [Passed](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50810160699) | [Pending](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50810160746) | [Failed in Python archive reference validation](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50810160755/job/156805933132) |
+| `a89185ab` | [Pending](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50812150331) | [Pending](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50812150367) | [Pending](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50812150264) |
 
 Both `deb05fc3` failures report `clippy::too_many_lines` in
 `grouped_revert_reopens_multiple_independent_inverses_in_reverse_order` in
@@ -64,15 +68,30 @@ then `make docs-native` exited 2 with missing `Profile.html`. A focused
 Tcl 8.6.19 replay confirmed that the object reference selects four missing
 Tcl class pages: `Profile.html`, `DnsServerVirtual.html`, `FirewallPolicy.html`
 and `WafPolicy.html`. The accessor descriptions exist in `Adaptor.html`.
-The correction links those four Tcl entry points to the generated adaptor
-methods, with all ten object destinations verified locally. The next hosted
-manuals run reached a stale Python archive link to
-`bigip_control.transport.SCF.html`. The archive format pages now point to the
-`bigip_control.ArchiveDriver` class page generated by Sphinx. Full hosted
+The correction published at `e2615274` links the four Tcl entry points to
+the generated adaptor methods, with all ten object destinations verified
+locally. Hosted runs on `e2615274` and `c7645990` advanced to a missing
+`bigip_control.transport.SCF.html` reference. The steward published
+`a89185ab` after verifying that all three Python archive pages link to the
+`bigip_control.ArchiveDriver` class generated by Sphinx 8.2.3. Full hosted
 manual validation remains open.
 
+The [Management bindings job on `3b93a691`](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50804290906/job/156785986229)
+hit the 180-second deadline in the first Node route-target fixture on Ubuntu
+with Node 26.15.0 and the debug bridge. The same checker passed all 5157
+templates in 127.46 seconds on macOS ARM64 at `3b93a691` with Node 26.15.1
+and the release bridge. The steward reproduced the serial timeout on
+`c7645990` with its locked debug bridge. Preserve the full catalogue and
+both JavaScript and TypeScript paths on Node 18 and 26 in the CI replay.
 
-The locked, offline all-feature workspace replay on published `a0fb7929` passed 833 cases in the sandbox. Four targets had 18 failures from denied localhost socket binds. Every affected case passed a loopback-enabled replay from the same compiled test targets.
+## Workspace replay
+
+On published `a0fb7929`, the locked all-feature workspace run passed 833
+cases directly. The four targets initially blocked by the local socket
+sandbox passed another 18 cases on the same binaries with localhost
+permission. On published `09f04b32`, a single locked offline all-feature
+workspace run with socket permission passed all 854 tests. Full all-feature
+all-target strict Clippy and all 854 workspace tests passed on `c7645990`.
 
 ## Targeted package and fixture checks
 
