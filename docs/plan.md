@@ -97,7 +97,8 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
   - [x] Expose the opt-in namespace through Python `Providers.journal` for sync and async adaptors. Verify reopen and split-journal refusal in the rebuilt public binding.
   - [x] In fixtures, recover Revert past an independent participant whose admitted plan was empty. Verify a fresh no-effect check after restart and hold on drift.
   - [x] On the isolated HA pair, use separately launched SDK processes on one management host and one scoped journal. Verify split-journal refusal, exclusion on both peers before decision and during an unresolved push, one-push recovery, and restored admission after release.
-  - [ ] Qualify grouped retry and revert across independently configured hosts and unmanaged writers. Cover multiple independent inverses and other open shapes in the [estate recovery matrix](design/estate-recovery-matrix.md), then qualify live refusal of the following participant.
+  - [x] Reopen a refused estate fixture after a lost independent inverse reply. Verify reverse switch order, recheck both restored participants before the group inverse, and verify exact peer revision and serving readiness with one forward and one reverse push while DNS stays on its original cohort.
+  - [ ] Qualify grouped retry and revert across independently configured hosts and unmanaged writers. Qualify multiple independent inverses live and cover the other open shapes in the [estate recovery matrix](design/estate-recovery-matrix.md), then qualify live refusal of the following participant.
   - [ ] Verify delegated live DNS cutover against an eligible writer and the actual serving cohort.
 - [ ] **12h. Retries and errors**
   - [x] Verify that the Go native binding preserves a BIG-IP role denial on HTTP 401, including native status, message ID, answered delivery and no retry.
