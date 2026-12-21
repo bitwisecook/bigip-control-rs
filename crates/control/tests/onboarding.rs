@@ -312,6 +312,7 @@ const DEPLOY: &str = "/mgmt/shared/declarative-onboarding";
 
 struct DeploymentExchange {
     reads: Exchange,
+    document: Json,
     posts: std::sync::atomic::AtomicUsize,
     lose_post_reply: bool,
     member: Mutex<&'static str>,
@@ -344,7 +345,7 @@ impl HttpExchange for DeploymentExchange {
         assert_eq!(request.method, "POST");
         assert_eq!(request.path, DEPLOY);
         let submitted: Json = serde_json::from_slice(&request.body).unwrap();
-        assert_eq!(submitted["Common"]["license"]["regKey"], "fixture-licence");
+        assert_eq!(submitted, self.document);
         self.posts.fetch_add(1, SeqCst);
         if self.lose_post_reply {
             return Err(bigip_transport::lost_reply(
@@ -410,7 +411,7 @@ fn deploy_fixture(
     lose_post_reply: bool,
     document: Json,
 ) -> (Device, Arc<DeploymentExchange>) {
-    let exchange = deployment_exchange(replies, lose_post_reply);
+    let exchange = deployment_exchange(replies, lose_post_reply, document.clone());
     let rest = RestDriver::new(Connection::exchange(Arc::clone(&exchange)));
     let adaptor = Adaptor::open(
         [("edge", Drivers::from(rest))],
@@ -423,9 +424,11 @@ fn deploy_fixture(
 fn deployment_exchange(
     replies: Vec<ScriptedReply>,
     lose_post_reply: bool,
+    document: Json,
 ) -> Arc<DeploymentExchange> {
     Arc::new(DeploymentExchange {
         reads: Exchange(Arc::new(Mutex::new(replies.into_iter().rev().collect()))),
+        document,
         posts: std::sync::atomic::AtomicUsize::new(0),
         lose_post_reply,
         member: Mutex::new("local"),
@@ -443,6 +446,11 @@ fn qualified_deployment_settles_through_the_public_run_api_after_restart() {
     let directory = FixtureDirectory(path);
     // Load the draft, qualify it, requalify at execution, and check again
     // after resolving the protected document.
+    let mut document = deploy_document();
+    document["Common"]["chunk3_ntp"] = json!({"class": "NTP", "timezone": "Etc/UTC"});
+    let observed = inspection(json!({
+        "currentNTP": {"class": "NTP", "timezone": "Etc/UTC"}
+    }));
     let mut replies = (0..4).flat_map(|_| empty_baseline()).collect::<Vec<_>>();
     replies.extend([
         (
@@ -455,14 +463,23 @@ fn qualified_deployment_settles_through_the_public_run_api_after_restart() {
             200,
             json!({"id": ID, "result": {"status": "OK", "code": 200}}),
         ),
-        (INSPECT, 200, inspection(json!({}))),
+        (INSPECT, 200, observed.clone()),
+        (
+            LATEST,
+            200,
+            json!({
+                "id": ID,
+                "result": {"status": "OK", "code": 200},
+                "declaration": document
+            }),
+        ),
+        (INSPECT, 200, observed),
     ]);
-    let exchange = deployment_exchange(replies, false);
+    let exchange = deployment_exchange(replies, false, document.clone());
     let open = |providers| {
         let driver = RestDriver::new(Connection::exchange(Arc::clone(&exchange)));
         Adaptor::open([("edge", Drivers::from(driver))], providers).unwrap()
     };
-    let document = deploy_document();
     let adaptor = open(
         Providers::journal(&directory.0)
             .unwrap()
@@ -503,7 +520,25 @@ fn qualified_deployment_settles_through_the_public_run_api_after_restart() {
     assert!(outcome.is_committed());
     assert_eq!(outcome.audit().unwrap()["verdict"], "incomplete");
     assert_eq!(run.outcome(&call).unwrap().attempt(), outcome.attempt());
-    assert_eq!(store.get(&id).unwrap().unwrap().state, RunState::Committed);
+    let settled = store.get(&id).unwrap().unwrap();
+    assert_eq!(settled.state, RunState::Committed);
+    assert!(!serde_json::to_string(&settled).unwrap().contains("Etc/UTC"));
+
+    let device = adaptor.device("edge").unwrap();
+    let preview = device
+        .onboarding_preview(&call, &deploy_document())
+        .unwrap();
+    let History::Applied(owned) = preview.previous else {
+        panic!("expected ownership from the stored DO declaration");
+    };
+    let ntp = entry("chunk3_ntp", "NTP");
+    let timezone = std::collections::BTreeSet::from(["timezone".to_owned()]);
+    assert_eq!(owned[&ntp], timezone);
+    assert_eq!(
+        preview.possible_restores.unwrap(),
+        std::collections::BTreeMap::from([(ntp, timezone.clone())])
+    );
+    assert_eq!(preview.observed[&entry("currentNTP", "NTP")], timezone);
     assert_eq!(exchange.posts.load(SeqCst), 1);
     assert_eq!(exchange.reads.0.lock().unwrap().len(), 0);
 }
