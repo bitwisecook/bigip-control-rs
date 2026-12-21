@@ -256,10 +256,10 @@ def go_package(package, scratch, env):
     run("go", "test", "./...", cwd=BINDING / "go",
         env=dict(go_env, CGO_LDFLAGS=f"-L{libraries}",
                  BIGIP_TEST_BRIDGE=shutil.which("bigip-control-bridge", path=env["PATH"])))
-    run("go", "mod", "download", GO_MODULE, cwd=consumer, env=go_env)
     # Resolve the C headers and archive through the downloaded module.
-    installed_env = dict(go_env, GOFLAGS="", CGO_CPPFLAGS="", CGO_CFLAGS="", CGO_LDFLAGS="",
-                         CPATH="", C_INCLUDE_PATH="")
+    installed_env = dict(go_env, GOENV="off", GOFLAGS="", CGO_CPPFLAGS="", CGO_CFLAGS="",
+                         CGO_LDFLAGS="", CPATH="", C_INCLUDE_PATH="")
+    run("go", "mod", "download", GO_MODULE, cwd=consumer, env=installed_env)
     run("go", "test", f"{GO_MODULE}/adaptor/native", cwd=consumer, env=installed_env)
     assert_response(run("go", "run", ".", request_file(scratch), cwd=consumer, env=go_env, capture=True))
     run("go", "build", "-o", scratch / "go-driver", "./driver", cwd=consumer, env=go_env)
