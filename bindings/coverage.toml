@@ -130,7 +130,7 @@ tmsh_delivery = [
     "rust:driver::tmsh::change::ChangeError::delivery",
 ]
 declared_declaration = [
-    "rust:declared",
+    "rust:application::declared",
     "rust:application::declared::ApplicationPath",
     "rust:application::declared::ApplicationPath::name",
     "rust:application::declared::ApplicationPath::new",
@@ -605,49 +605,49 @@ archive_topology = [
 
 [[proof]]
 language = "rust"
-items = ["rust:routes::RouteCatalogue::v21"]
+items = ["rust:driver::rest::routes::RouteCatalogue::v21"]
 symbol = "RouteCatalogue::v21"
-manual = "rustdoc/bigip_control/routes/struct.RouteCatalogue.html#method.v21"
+manual = "rustdoc/bigip_control/driver/rest/routes/struct.RouteCatalogue.html#method.v21"
 example = "crates/control/examples/route_catalogue.rs"
 test = "crates/drivers/rest/tests/routes.rs"
 
 [[proof]]
 language = "rust"
-items = ["rust:routes::RouteCatalogue::endpoints"]
+items = ["rust:driver::rest::routes::RouteCatalogue::endpoints"]
 symbol = "RouteCatalogue::endpoints"
-manual = "rustdoc/bigip_control/routes/struct.RouteCatalogue.html#method.endpoints"
+manual = "rustdoc/bigip_control/driver/rest/routes/struct.RouteCatalogue.html#method.endpoints"
 example = "crates/control/examples/route_catalogue.rs"
 test = "crates/drivers/rest/tests/routes.rs"
 
 [[proof]]
 language = "rust"
-items = ["rust:routes::RouteCatalogue::endpoint"]
+items = ["rust:driver::rest::routes::RouteCatalogue::endpoint"]
 symbol = "RouteCatalogue::endpoint"
-manual = "rustdoc/bigip_control/routes/struct.RouteCatalogue.html#method.endpoint"
+manual = "rustdoc/bigip_control/driver/rest/routes/struct.RouteCatalogue.html#method.endpoint"
 example = "crates/control/examples/route_catalogue.rs"
 test = "crates/drivers/rest/tests/routes.rs"
 
 [[proof]]
 language = "rust"
-items = ["rust:routes::Endpoint::bind"]
+items = ["rust:driver::rest::routes::Endpoint::bind"]
 symbol = "Endpoint::bind"
-manual = "rustdoc/bigip_control/routes/struct.Endpoint.html#method.bind"
+manual = "rustdoc/bigip_control/driver/rest/routes/struct.Endpoint.html#method.bind"
 example = "crates/control/examples/route_catalogue.rs"
 test = "crates/drivers/rest/tests/routes.rs"
 
 [[proof]]
 language = "rust"
-items = ["rust:routes::EndpointPath::with_query"]
+items = ["rust:driver::rest::routes::EndpointPath::with_query"]
 symbol = "EndpointPath::with_query"
-manual = "rustdoc/bigip_control/routes/struct.EndpointPath.html#method.with_query"
+manual = "rustdoc/bigip_control/driver/rest/routes/struct.EndpointPath.html#method.with_query"
 example = "crates/control/examples/route_catalogue.rs"
 test = "crates/drivers/rest/tests/routes.rs"
 
 [[proof]]
 language = "rust"
-items = ["rust:routes::EndpointPath::as_str"]
+items = ["rust:driver::rest::routes::EndpointPath::as_str"]
 symbol = "EndpointPath::as_str"
-manual = "rustdoc/bigip_control/routes/struct.EndpointPath.html#method.as_str"
+manual = "rustdoc/bigip_control/driver/rest/routes/struct.EndpointPath.html#method.as_str"
 example = "crates/control/examples/route_catalogue.rs"
 test = "crates/drivers/rest/tests/routes.rs"
 
@@ -658,22 +658,6 @@ symbol = "RestDriver::inspect_endpoint"
 manual = "rustdoc/bigip_control/driver/rest/struct.RestDriver.html#method.inspect_endpoint"
 example = "crates/control/examples/inspect_rest.rs"
 test = "crates/drivers/rest/tests/routes.rs"
-
-[[proof]]
-language = "rust"
-items = ["rust:projection::MonitorPolicy::impl FromStr::from_str"]
-symbol = "MonitorPolicy::from_str"
-manual = "rustdoc/bigip_control/projection/enum.MonitorPolicy.html#method.from_str"
-example = "crates/control/examples/layers.rs"
-test = "crates/adaptor/tests/archive_cases.rs"
-
-[[proof]]
-language = "rust"
-items = ["rust:projection::MonitorPolicy::projection"]
-symbol = "MonitorPolicy::projection"
-manual = "rustdoc/bigip_control/projection/enum.MonitorPolicy.html#method.projection"
-example = "crates/control/examples/layers.rs"
-test = "crates/adaptor/tests/archive_cases.rs"
 
 [[proof]]
 language = "rust"
@@ -3835,27 +3819,6 @@ test = "bindings/wasm/test/driver/declared.mjs"
 
 [[unavailable]]
 language = "wasm"
-family = "Rust API"
-reason = "The browser package has no connection to a device."
-manual = "wasm-api/interfaces/BrowserClient.html#plandeclared"
-test = "bindings/wasm/test/driver/declared.mjs"
-
-[[unavailable]]
-language = "wasm"
-family = "Rust API"
-reason = "The browser package has no connection to a device."
-manual = "wasm-api/interfaces/BrowserClient.html#plandeclared"
-test = "bindings/wasm/test/driver/declared.mjs"
-
-[[unavailable]]
-language = "wasm"
-family = "Rust API"
-reason = "The browser package has no connection to a device."
-manual = "wasm-api/interfaces/BrowserClient.html#plandeclared"
-test = "bindings/wasm/test/driver/declared.mjs"
-
-[[unavailable]]
-language = "wasm"
 family = "Binding protocol"
 items = ["operation:declared_applications", "operation:declared_application", "operation:declared_check", "operation:declared_rehearse"]
 reason = "The browser package has no connection to a device."
@@ -4664,9 +4627,9 @@ test = "bindings/tests/test_rest_manual.py"
 
 [[proof]]
 language = "rust"
-items = ["rust:routes::InspectMethod::Head"]
+items = ["rust:driver::rest::routes::InspectMethod::Head"]
 symbol = "InspectMethod::Head"
-manual = "rustdoc/bigip_control/routes/enum.InspectMethod.html#variant.Head"
+manual = "rustdoc/bigip_control/driver/rest/routes/enum.InspectMethod.html#variant.Head"
 example = "crates/control/examples/inspect_rest.rs"
 test = "bindings/tests/test_rest_manual.py"
 
@@ -4688,7 +4651,7 @@ test = "bindings/tests/test_rest_manual.py"
 
 [[proof]]
 language = "javascript"
-items = ["rust:routes::InspectMethod::Head"]
+items = ["rust:driver::rest::routes::InspectMethod::Head"]
 symbol = "Route.head"
 manual = "javascript-api/Route.html#head"
 example = "bindings/js/examples/driver/inspect_rest.mjs"
@@ -4696,7 +4659,7 @@ test = "bindings/tests/test_rest_manual.py"
 
 [[proof]]
 language = "typescript"
-items = ["rust:routes::InspectMethod::Head"]
+items = ["rust:driver::rest::routes::InspectMethod::Head"]
 symbol = "Route.head"
 manual = "typescript-api/classes/Route.html#head"
 example = "bindings/js/examples/driver/inspect_rest.mts"
@@ -4704,7 +4667,7 @@ test = "bindings/tests/test_rest_manual.py"
 
 [[proof]]
 language = "ruby"
-items = ["rust:routes::InspectMethod::Head"]
+items = ["rust:driver::rest::routes::InspectMethod::Head"]
 symbol = "BigIP::RestRoute#head"
 manual = "ruby-api/BigIP/RestRoute.html#method-i-head"
 example = "bindings/ruby/examples/driver/inspect_rest.rb"
@@ -4712,7 +4675,7 @@ test = "bindings/tests/test_rest_manual.py"
 
 [[proof]]
 language = "c"
-items = ["rust:routes::InspectMethod::Head"]
+items = ["rust:driver::rest::routes::InspectMethod::Head"]
 symbol = "bigip_session_inspect_rest (HEAD)"
 manual = "c-family-api/driver_8h.html#inspect_rest_c"
 example = "bindings/c/examples/driver/inspect_rest.c"
@@ -4720,7 +4683,7 @@ test = "bindings/tests/test_rest_manual.py"
 
 [[proof]]
 language = "cpp"
-items = ["rust:routes::InspectMethod::Head"]
+items = ["rust:driver::rest::routes::InspectMethod::Head"]
 symbol = "bigip::ReadSession::inspect (HEAD)"
 manual = "c-family-api/classbigip_1_1ReadSession.html#inspect_rest_cpp"
 example = "bindings/cpp/examples/driver/inspect_rest.cpp"
@@ -4728,7 +4691,7 @@ test = "bindings/tests/test_rest_manual.py"
 
 [[proof]]
 language = "java"
-items = ["rust:routes::InspectMethod::Head"]
+items = ["rust:driver::rest::routes::InspectMethod::Head"]
 symbol = "ReadSession.inspect (HEAD)"
 manual = "java-api/io/github/bitwisecook/bigip/adaptor/ReadSession.html#inspect(io.github.bitwisecook.bigip.adaptor.ReadSession.RestMethod,java.lang.String,java.util.List,java.util.Map)"
 example = "bindings/java/examples/driver/BigipInspectRest.java"

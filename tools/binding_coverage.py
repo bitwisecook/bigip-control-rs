@@ -149,7 +149,8 @@ def public_api(data, read=lambda _name: None):
 
 def operations():
     source = PROTOCOL.read_text(encoding="utf-8")
-    dispatch = source.split("match operation {", 1)[1].split('        _ =>', 1)[0]
+    public_dispatch = source.split("pub fn invoke_value(", 1)[1]
+    dispatch = public_dispatch.split("match operation {", 1)[1].split('\n        _ =>', 1)[0]
     return {
         method
         for line in re.findall(r'^        ("\w+"(?:\s+\| "\w+")*) =>', dispatch, re.M)

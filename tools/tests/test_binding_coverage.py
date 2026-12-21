@@ -113,6 +113,35 @@ class ReExportTest(unittest.TestCase):
         )
 
 
+    def test_operations_come_from_the_public_dispatch(self):
+        source = """
+fn invoke_with_drivers(operation: &str) {
+    match operation {
+        "connected_only" => (),
+        _ => (),
+    }
+}
+pub fn invoke_value(operation: &str) {
+    match operation {
+        "monitor_policy"
+        | "endpoint_parse" => {
+            match operation.len() {
+                1 => (),
+                _ => (),
+            }
+        },
+        "rest_bind" => (),
+        _ => (),
+    }
+}
+"""
+        with tempfile.TemporaryDirectory() as work:
+            protocol = Path(work) / "protocol.rs"
+            protocol.write_text(source)
+            with patch.object(coverage, "PROTOCOL", protocol):
+                self.assertEqual(coverage.operations(), {"monitor_policy", "endpoint_parse", "rest_bind"})
+
+
 class CoverageTest(unittest.TestCase):
     def audit(self, unavailable, *, proof=PROOF, rendered_anchor=True):
         settings = {"languages": {"wasm": "browser"}, "unavailable": unavailable, "proof": [proof]}
