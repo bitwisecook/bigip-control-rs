@@ -1529,23 +1529,8 @@ mod sync_group {
         assert_eq!(ratio(&ha.later.device), 6);
         assert_eq!(ratio(&ha.writer), 6);
 
-        let inverse_sends = || {
-            (
-                ha.successor.inverse_sends.load(SeqCst),
-                ha.later.inverse_sends.load(SeqCst),
-                ha.inverse_sends.load(SeqCst),
-            )
-        };
-        let assert_old_dns =
-            || {
-                assert!(dns.gtm_pool_enabled(BLUE) && !dns.gtm_pool_enabled(GREEN));
-                // Native preparation and cleanup may commit lock markers.
-                assert!(dns.state().log.iter().all(|(method, path)|
-                !path.starts_with("/mgmt/tm/gtm/") || method == "GET"
-            ));
-            };
-        assert_eq!(inverse_sends(), (1, 0, 0));
-        assert_old_dns();
+        assert_eq!(inverse_sends(&ha), (1, 0, 0));
+        assert_old_dns(&dns);
         drop(tx);
         drop(estate);
 
@@ -1555,7 +1540,7 @@ mod sync_group {
             store.get(successor_inverse)?.unwrap().state,
             RunState::InDoubt
         );
-        assert_eq!(inverse_sends(), (1, 0, 0));
+        assert_eq!(inverse_sends(&ha), (1, 0, 0));
         ha.successor.block_replies.store(false, SeqCst);
         assert_eq!(reopened.recover(&call)?[0].state, EstateState::Decided);
         let verified = store.get_estate(&id)?.unwrap();
@@ -1568,8 +1553,43 @@ mod sync_group {
             store.get(successor_inverse)?.unwrap().state,
             RunState::Committed
         );
-        assert_eq!(inverse_sends(), (1, 0, 0));
+        assert_eq!(inverse_sends(&ha), (1, 0, 0));
         drop(reopened);
+
+        let reopened = connect(&directory.0, &ha, &peer, &dns)?;
+        recover_earlier_inverse(&reopened, &store, &id, &ha, &dns, &call)?;
+        drop(reopened);
+        verify_reverse_readiness(&directory, &store, &id, &ha, &peer, &dns, &call)
+    }
+
+    fn inverse_sends(ha: &Ha) -> (u32, u32, u32) {
+        (
+            ha.successor.inverse_sends.load(SeqCst),
+            ha.later.inverse_sends.load(SeqCst),
+            ha.inverse_sends.load(SeqCst),
+        )
+    }
+
+    fn assert_old_dns(dns: &Device) {
+        assert!(dns.gtm_pool_enabled(BLUE) && !dns.gtm_pool_enabled(GREEN));
+        // Native preparation and cleanup may commit lock markers.
+        assert!(
+            dns.state()
+                .log
+                .iter()
+                .all(|(method, path)| !path.starts_with("/mgmt/tm/gtm/") || method == "GET")
+        );
+    }
+
+    fn recover_earlier_inverse(
+        reopened: &Estate,
+        store: &bigip_execution::FileStore,
+        id: &str,
+        ha: &Ha,
+        dns: &Device,
+        call: &Call,
+    ) -> Result<(), Error> {
+        use bigip_execution::{RunState, Store};
 
         let change_ratio = |device: &Device, ratio| {
             device
@@ -1582,18 +1602,17 @@ mod sync_group {
                 .unwrap()
                 .ratio = ratio;
         };
-        let reopened = connect(&directory.0, &ha, &peer, &dns)?;
         change_ratio(&ha.successor.device, 3);
-        assert_eq!(reopened.recover(&call)?[0].state, EstateState::Decided);
-        assert_eq!(inverse_sends(), (1, 0, 0));
+        assert_eq!(reopened.recover(call)?[0].state, EstateState::Decided);
+        assert_eq!(inverse_sends(ha), (1, 0, 0));
         assert_eq!(ratio(&ha.later.device), 6);
         assert_eq!(ratio(&ha.writer), 6);
         assert_eq!(ha.pushes.load(SeqCst), 1);
-        assert_old_dns();
+        assert_old_dns(dns);
 
         change_ratio(&ha.successor.device, 2);
-        assert_eq!(reopened.recover(&call)?[0].state, EstateState::Decided);
-        let verified = store.get_estate(&id)?.unwrap();
+        assert_eq!(reopened.recover(call)?[0].state, EstateState::Decided);
+        let verified = store.get_estate(id)?.unwrap();
         assert_eq!(verified.participants[1].phase, Phase::Reverted);
         let earlier_inverse = verified.participants[1].revert.as_deref().unwrap();
         assert_eq!(
@@ -1601,32 +1620,45 @@ mod sync_group {
             RunState::Committed
         );
         assert!(verified.participants[0].revert.is_none());
-        assert_eq!(inverse_sends(), (1, 1, 0));
+        assert_eq!(inverse_sends(ha), (1, 1, 0));
 
         change_ratio(&ha.later.device, 3);
-        assert_eq!(reopened.recover(&call)?[0].state, EstateState::Decided);
-        assert_eq!(inverse_sends(), (1, 1, 0));
+        assert_eq!(reopened.recover(call)?[0].state, EstateState::Decided);
+        assert_eq!(inverse_sends(ha), (1, 1, 0));
         assert_eq!(ratio(&ha.writer), 6);
         assert_eq!(ha.pushes.load(SeqCst), 1);
-        assert_old_dns();
+        assert_old_dns(dns);
 
         change_ratio(&ha.later.device, 2);
-        assert_eq!(reopened.recover(&call)?[0].state, EstateState::Decided);
-        let pending = store.get_estate(&id)?.unwrap();
+        assert_eq!(reopened.recover(call)?[0].state, EstateState::Decided);
+        let pending = store.get_estate(id)?.unwrap();
         let reverse = pending.participants[0].revert_sync.as_ref().unwrap();
         assert_eq!(reverse.before.expected, revision(11));
         assert_eq!(reverse.expected, Some(revision(12)));
         assert_eq!(ratio(&ha.writer), 2);
-        assert_eq!(inverse_sends(), (1, 1, 1));
+        assert_eq!(inverse_sends(ha), (1, 1, 1));
         assert_eq!(ha.pushes.load(SeqCst), 2);
+
+        Ok(())
+    }
+
+    fn verify_reverse_readiness(
+        directory: &Directory,
+        store: &bigip_execution::FileStore,
+        id: &str,
+        ha: &Arc<Ha>,
+        peer: &Device,
+        dns: &Device,
+        call: &Call,
+    ) -> Result<(), Error> {
+        use bigip_execution::Store;
 
         ha.active_b.store(true, SeqCst);
         ha.unready_b.store(true, SeqCst);
         ha.reverse_converged.store(true, SeqCst);
-        drop(reopened);
-        let reopened = connect(&directory.0, &ha, &peer, &dns)?;
-        assert_eq!(reopened.recover(&call)?[0].state, EstateState::Decided);
-        let pending = store.get_estate(&id)?.unwrap();
+        let reopened = connect(&directory.0, ha, peer, dns)?;
+        assert_eq!(reopened.recover(call)?[0].state, EstateState::Decided);
+        let pending = store.get_estate(id)?.unwrap();
         assert_eq!(pending.participants[0].phase, Phase::Switched);
         assert!(
             pending.participants[0]
@@ -1636,13 +1668,13 @@ mod sync_group {
                 .serving
                 .is_none()
         );
-        assert_eq!(inverse_sends(), (1, 1, 1));
+        assert_eq!(inverse_sends(ha), (1, 1, 1));
         assert_eq!(ha.pushes.load(SeqCst), 2);
-        assert_old_dns();
+        assert_old_dns(dns);
 
         ha.unready_b.store(false, SeqCst);
-        assert_eq!(reopened.recover(&call)?[0].state, EstateState::Partial);
-        let settled = store.get_estate(&id)?.unwrap();
+        assert_eq!(reopened.recover(call)?[0].state, EstateState::Partial);
+        let settled = store.get_estate(id)?.unwrap();
         assert!(
             settled.participants[..3]
                 .iter()
@@ -1657,11 +1689,11 @@ mod sync_group {
             let status = &evidence.peers[authority];
             assert_eq!(status.local, local);
             assert_eq!(status.members[local], Some(revision(12)));
-            assert!(bigip_execution::estate::check_reserved(&store, authority, None).is_ok());
+            assert!(bigip_execution::estate::check_reserved(store, authority, None).is_ok());
         }
-        assert_eq!(inverse_sends(), (1, 1, 1));
+        assert_eq!(inverse_sends(ha), (1, 1, 1));
         assert_eq!(ha.pushes.load(SeqCst), 2);
-        assert_old_dns();
+        assert_old_dns(dns);
         Ok(())
     }
 
