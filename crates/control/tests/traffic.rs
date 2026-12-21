@@ -302,11 +302,8 @@ mod sync_group {
     struct Ha {
         writer: Device,
         refusal: Device,
-        later: Device,
-        lose_later_inverse_reply: AtomicBool,
-        later_inverse_started: AtomicBool,
-        block_later_replies: AtomicBool,
-        later_inverse_sends: AtomicU32,
+        later: Arc<Independent>,
+        successor: Arc<Independent>,
         block_dns_cleanup: AtomicBool,
         converged: AtomicBool,
         restoring: AtomicBool,
@@ -317,6 +314,7 @@ mod sync_group {
         inverse_sends: AtomicU32,
         pushes: AtomicU32,
         active_b: AtomicBool,
+        unready_b: AtomicBool,
         split: AtomicBool,
         markers_advance_revision: AtomicBool,
         markers_changed_revision: AtomicBool,
@@ -346,27 +344,44 @@ mod sync_group {
         }
     }
 
-    struct IndependentExchange(Arc<Ha>);
+    struct Independent {
+        device: Device,
+        lose_inverse_reply: AtomicBool,
+        block_replies: AtomicBool,
+        inverse_sends: AtomicU32,
+    }
+
+    impl Independent {
+        fn new() -> Arc<Self> {
+            Arc::new(Self {
+                device: Device::with_pool(POOL, &[(WEB1, 2)]),
+                lose_inverse_reply: AtomicBool::new(false),
+                block_replies: AtomicBool::new(false),
+                inverse_sends: AtomicU32::new(0),
+            })
+        }
+    }
+
+    struct IndependentExchange(Arc<Independent>);
 
     impl HttpExchange for IndependentExchange {
         fn exchange(&self, call: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
-            let ha = &self.0;
+            let independent = &self.0;
             let inverse = request.method == "PATCH"
                 && request.path.starts_with("/mgmt/tm/transaction/")
-                && (ha.later_inverse_started.load(SeqCst) || ratio(&ha.later) == 6);
+                && (independent.inverse_sends.load(SeqCst) != 0 || ratio(&independent.device) == 6);
             if inverse {
-                ha.later_inverse_started.store(true, SeqCst);
-                ha.later_inverse_sends.fetch_add(1, SeqCst);
+                independent.inverse_sends.fetch_add(1, SeqCst);
             }
-            if ha.block_later_replies.load(SeqCst) {
+            if independent.block_replies.load(SeqCst) {
                 return Err(lost_reply(
                     "independent readback is temporarily unavailable",
                 ));
             }
-            let reply = ha.later.exchange(call, request)?;
-            if inverse && ha.lose_later_inverse_reply.swap(false, SeqCst) {
-                assert_eq!(ratio(&ha.later), 2);
-                ha.block_later_replies.store(true, SeqCst);
+            let reply = independent.device.exchange(call, request)?;
+            if inverse && independent.lose_inverse_reply.swap(false, SeqCst) {
+                assert_eq!(ratio(&independent.device), 2);
+                independent.block_replies.store(true, SeqCst);
                 return Err(lost_reply(
                     "the independent inverse applied and its reply was lost",
                 ));
@@ -408,7 +423,12 @@ mod sync_group {
             } else if command == "show /sys mcp-state" {
                 "-----------------------\nSys::mcpd State:\n-----------------------\nRunning Phase       running\n".into()
             } else if command == "show /sys ready field-fmt" {
-                "sys ready {\n config-ready yes\n}\n".into()
+                let ready = if self.local == B && self.ha.unready_b.load(SeqCst) {
+                    "no"
+                } else {
+                    "yes"
+                };
+                format!("sys ready {{\n config-ready {ready}\n}}\n")
             } else if command.starts_with("cd / ; show cm traffic-group ") {
                 let active_b = self.ha.active_b.load(SeqCst)
                     && (!self.ha.split.load(SeqCst) || self.local == B);
@@ -510,11 +530,8 @@ mod sync_group {
         let ha = Arc::new(Ha {
             writer: writer.clone(),
             refusal: Device::with_pool(POOL, &[(WEB1, 2)]),
-            later: Device::with_pool(POOL, &[(WEB1, 2)]),
-            lose_later_inverse_reply: AtomicBool::new(false),
-            later_inverse_started: AtomicBool::new(false),
-            block_later_replies: AtomicBool::new(false),
-            later_inverse_sends: AtomicU32::new(0),
+            later: Independent::new(),
+            successor: Independent::new(),
             block_dns_cleanup: AtomicBool::new(false),
             converged: AtomicBool::new(false),
             restoring: AtomicBool::new(false),
@@ -525,6 +542,7 @@ mod sync_group {
             inverse_sends: AtomicU32::new(0),
             pushes: AtomicU32::new(0),
             active_b: AtomicBool::new(false),
+            unready_b: AtomicBool::new(false),
             split: AtomicBool::new(false),
             markers_advance_revision: AtomicBool::new(false),
             markers_changed_revision: AtomicBool::new(false),
@@ -564,7 +582,13 @@ mod sync_group {
                 (
                     "later",
                     Drivers::from(RestDriver::new(Connection::exchange(IndependentExchange(
-                        Arc::clone(ha),
+                        Arc::clone(&ha.later),
+                    )))),
+                ),
+                (
+                    "successor",
+                    Drivers::from(RestDriver::new(Connection::exchange(IndependentExchange(
+                        Arc::clone(&ha.successor),
                     )))),
                 ),
                 (
@@ -1213,7 +1237,7 @@ mod sync_group {
         );
         assert!(pending.participants[0].revert.is_none());
         assert_eq!(ratio(&ha.writer), 6);
-        assert_eq!(ratio(&ha.later), 2);
+        assert_eq!(ratio(&ha.later.device), 2);
         assert_eq!(ha.pushes.load(SeqCst), 1);
 
         drop(tx);
@@ -1295,7 +1319,7 @@ mod sync_group {
         assert_eq!(record.participants[3].phase, Phase::Aborted);
         assert!(record.participants[0].revert.is_none());
         assert_eq!(ratio(&ha.writer), 6);
-        assert_eq!(ratio(&ha.later), 6);
+        assert_eq!(ratio(&ha.later.device), 6);
         assert_eq!(ha.pushes.load(SeqCst), 1);
         assert!(dns.gtm_pool_enabled(BLUE) && !dns.gtm_pool_enabled(GREEN));
         Ok(())
@@ -1342,7 +1366,7 @@ mod sync_group {
         assert_eq!(source.state, RunState::Satisfied);
         assert_eq!(independent.phase, Phase::Reverted);
         assert!(independent.revert.is_none());
-        assert_eq!(ha.later.state().commits, 0);
+        assert_eq!(ha.later.device.state().commits, 0);
         assert_eq!(ha.pushes.load(SeqCst), 1);
 
         drop(tx);
@@ -1350,6 +1374,7 @@ mod sync_group {
         let reopened = connect(&directory.0, &ha, &peer, &dns)?;
         let change_independent_ratio = |ratio| {
             ha.later
+                .device
                 .state()
                 .pools
                 .get_mut(POOL)
@@ -1375,7 +1400,7 @@ mod sync_group {
         let settled = store.get_estate(&id)?.unwrap();
         assert_eq!(settled.participants[1].phase, Phase::Reverted);
         assert!(settled.participants[1].revert.is_none());
-        assert_eq!(ha.later.state().commits, 0);
+        assert_eq!(ha.later.device.state().commits, 0);
         assert!(dns.gtm_pool_enabled(BLUE) && !dns.gtm_pool_enabled(GREEN));
         Ok(())
     }
@@ -1394,7 +1419,7 @@ mod sync_group {
         )));
         let (estate, ha, peer, dns) = lab(&directory.0)?;
         ha.forward_ack.store(true, SeqCst);
-        ha.lose_later_inverse_reply.store(true, SeqCst);
+        ha.later.lose_inverse_reply.store(true, SeqCst);
         let call = Call::new();
         let mut stage = stage();
         stage.devices.extend(["later".into(), "refusal".into()]);
@@ -1418,9 +1443,9 @@ mod sync_group {
         assert_eq!(independent.phase, Phase::Switched);
         assert!(bigip_execution::estate::check_reserved(&store, "later", None).is_err());
         assert!(pending.participants[0].revert.is_none());
-        assert_eq!(ratio(&ha.later), 2);
+        assert_eq!(ratio(&ha.later.device), 2);
         assert_eq!(ratio(&ha.writer), 6);
-        assert_eq!(ha.later_inverse_sends.load(SeqCst), 1);
+        assert_eq!(ha.later.inverse_sends.load(SeqCst), 1);
         assert_eq!(ha.pushes.load(SeqCst), 1);
 
         drop(tx);
@@ -1428,10 +1453,10 @@ mod sync_group {
         let reopened = connect(&directory.0, &ha, &peer, &dns)?;
         assert_eq!(reopened.recover(&call)?[0].state, EstateState::Decided);
         assert_eq!(store.get(inverse)?.unwrap().state, RunState::InDoubt);
-        assert_eq!(ha.later_inverse_sends.load(SeqCst), 1);
+        assert_eq!(ha.later.inverse_sends.load(SeqCst), 1);
         assert_eq!(ratio(&ha.writer), 6);
 
-        ha.block_later_replies.store(false, SeqCst);
+        ha.later.block_replies.store(false, SeqCst);
         assert_eq!(reopened.recover(&call)?[0].state, EstateState::Decided);
         let verified = store.get_estate(&id)?.unwrap();
         assert_eq!(store.get(inverse)?.unwrap().state, RunState::Committed);
@@ -1448,8 +1473,195 @@ mod sync_group {
         assert_eq!(settled.participants[0].phase, Phase::Reverted);
         assert_eq!(settled.participants[1].phase, Phase::Reverted);
         assert!(bigip_execution::estate::check_reserved(&store, "later", None).is_ok());
-        assert_eq!(ha.later_inverse_sends.load(SeqCst), 1);
+        assert_eq!(ha.later.inverse_sends.load(SeqCst), 1);
         assert_eq!(ha.pushes.load(SeqCst), 2);
+        Ok(())
+    }
+
+    #[test]
+    fn grouped_revert_reopens_multiple_independent_inverses_in_reverse_order() -> Result<(), Error>
+    {
+        use bigip_execution::{FileStore, RunState, Store};
+
+        if std::env::var_os("BIGIP_INDEPENDENT_INVERSE_FIXTURE_CAPABILITY").is_none() {
+            return Ok(());
+        }
+        let directory = Directory(std::env::temp_dir().join(format!(
+            "bigip-grouped-revert-multiple-inverses-{}",
+            std::process::id()
+        )));
+        let (estate, ha, peer, dns) = lab(&directory.0)?;
+        ha.forward_ack.store(true, SeqCst);
+        ha.successor.lose_inverse_reply.store(true, SeqCst);
+        let call = Call::new();
+        let mut stage = stage();
+        stage
+            .devices
+            .extend(["later".into(), "successor".into(), "refusal".into()]);
+        let mut tx = estate.transaction("revert-multiple-inverses", &stage);
+        tx.policy(ReleasePolicy::Revert).sync_group(
+            "east-a",
+            audit(),
+            Some(FLOATING.into()),
+            true,
+        )?;
+        set_ratio(&mut tx, 6)?;
+        let prepared = tx.prepare(&call)?;
+        let id = prepared.id().to_owned();
+        ha.refusal.fault("PATCH", "/mgmt/tm/transaction/", false);
+        assert!(matches!(prepared.commit(&call), Err(Error::InDoubt(_))));
+        let store = FileStore::open(&directory.0)?;
+        let pending = store.get_estate(&id)?.unwrap();
+        assert_eq!(pending.compensation.unwrap().refused_participant, 3);
+        assert_eq!(pending.participants[3].phase, Phase::Refused);
+        assert_eq!(pending.participants[4].phase, Phase::Aborted);
+        let successor = &pending.participants[2];
+        let successor_inverse = successor.revert.as_deref().unwrap();
+        assert_eq!(successor.phase, Phase::Switched);
+        assert_eq!(
+            store.get(successor_inverse)?.unwrap().state,
+            RunState::InDoubt
+        );
+        assert_eq!(pending.participants[1].phase, Phase::Switched);
+        assert!(pending.participants[1].revert.is_none());
+        assert!(pending.participants[0].revert.is_none());
+        assert_eq!(ratio(&ha.successor.device), 2);
+        assert_eq!(ratio(&ha.later.device), 6);
+        assert_eq!(ratio(&ha.writer), 6);
+
+        let inverse_sends = || {
+            (
+                ha.successor.inverse_sends.load(SeqCst),
+                ha.later.inverse_sends.load(SeqCst),
+                ha.inverse_sends.load(SeqCst),
+            )
+        };
+        let assert_old_dns =
+            || {
+                assert!(dns.gtm_pool_enabled(BLUE) && !dns.gtm_pool_enabled(GREEN));
+                // Native preparation and cleanup may commit lock markers.
+                assert!(dns.state().log.iter().all(|(method, path)|
+                !path.starts_with("/mgmt/tm/gtm/") || method == "GET"
+            ));
+            };
+        assert_eq!(inverse_sends(), (1, 0, 0));
+        assert_old_dns();
+        drop(tx);
+        drop(estate);
+
+        let reopened = connect(&directory.0, &ha, &peer, &dns)?;
+        assert_eq!(reopened.recover(&call)?[0].state, EstateState::Decided);
+        assert_eq!(
+            store.get(successor_inverse)?.unwrap().state,
+            RunState::InDoubt
+        );
+        assert_eq!(inverse_sends(), (1, 0, 0));
+        ha.successor.block_replies.store(false, SeqCst);
+        assert_eq!(reopened.recover(&call)?[0].state, EstateState::Decided);
+        let verified = store.get_estate(&id)?.unwrap();
+        assert_eq!(verified.participants[2].phase, Phase::Reverted);
+        assert_eq!(
+            verified.participants[2].revert.as_deref(),
+            Some(successor_inverse)
+        );
+        assert_eq!(
+            store.get(successor_inverse)?.unwrap().state,
+            RunState::Committed
+        );
+        assert_eq!(inverse_sends(), (1, 0, 0));
+        drop(reopened);
+
+        let change_ratio = |device: &Device, ratio| {
+            device
+                .state()
+                .pools
+                .get_mut(POOL)
+                .unwrap()
+                .members
+                .get_mut(WEB1)
+                .unwrap()
+                .ratio = ratio;
+        };
+        let reopened = connect(&directory.0, &ha, &peer, &dns)?;
+        change_ratio(&ha.successor.device, 3);
+        assert_eq!(reopened.recover(&call)?[0].state, EstateState::Decided);
+        assert_eq!(inverse_sends(), (1, 0, 0));
+        assert_eq!(ratio(&ha.later.device), 6);
+        assert_eq!(ratio(&ha.writer), 6);
+        assert_eq!(ha.pushes.load(SeqCst), 1);
+        assert_old_dns();
+
+        change_ratio(&ha.successor.device, 2);
+        assert_eq!(reopened.recover(&call)?[0].state, EstateState::Decided);
+        let verified = store.get_estate(&id)?.unwrap();
+        assert_eq!(verified.participants[1].phase, Phase::Reverted);
+        let earlier_inverse = verified.participants[1].revert.as_deref().unwrap();
+        assert_eq!(
+            store.get(earlier_inverse)?.unwrap().state,
+            RunState::Committed
+        );
+        assert!(verified.participants[0].revert.is_none());
+        assert_eq!(inverse_sends(), (1, 1, 0));
+
+        change_ratio(&ha.later.device, 3);
+        assert_eq!(reopened.recover(&call)?[0].state, EstateState::Decided);
+        assert_eq!(inverse_sends(), (1, 1, 0));
+        assert_eq!(ratio(&ha.writer), 6);
+        assert_eq!(ha.pushes.load(SeqCst), 1);
+        assert_old_dns();
+
+        change_ratio(&ha.later.device, 2);
+        assert_eq!(reopened.recover(&call)?[0].state, EstateState::Decided);
+        let pending = store.get_estate(&id)?.unwrap();
+        let reverse = pending.participants[0].revert_sync.as_ref().unwrap();
+        assert_eq!(reverse.before.expected, revision(11));
+        assert_eq!(reverse.expected, Some(revision(12)));
+        assert_eq!(ratio(&ha.writer), 2);
+        assert_eq!(inverse_sends(), (1, 1, 1));
+        assert_eq!(ha.pushes.load(SeqCst), 2);
+
+        ha.active_b.store(true, SeqCst);
+        ha.unready_b.store(true, SeqCst);
+        ha.reverse_converged.store(true, SeqCst);
+        drop(reopened);
+        let reopened = connect(&directory.0, &ha, &peer, &dns)?;
+        assert_eq!(reopened.recover(&call)?[0].state, EstateState::Decided);
+        let pending = store.get_estate(&id)?.unwrap();
+        assert_eq!(pending.participants[0].phase, Phase::Switched);
+        assert!(
+            pending.participants[0]
+                .revert_sync
+                .as_ref()
+                .unwrap()
+                .serving
+                .is_none()
+        );
+        assert_eq!(inverse_sends(), (1, 1, 1));
+        assert_eq!(ha.pushes.load(SeqCst), 2);
+        assert_old_dns();
+
+        ha.unready_b.store(false, SeqCst);
+        assert_eq!(reopened.recover(&call)?[0].state, EstateState::Partial);
+        let settled = store.get_estate(&id)?.unwrap();
+        assert!(
+            settled.participants[..3]
+                .iter()
+                .all(|p| p.phase == Phase::Reverted)
+        );
+        let reverse = settled.participants[0].revert_sync.as_ref().unwrap();
+        assert_eq!(reverse.serving.as_deref(), Some("east-b"));
+        let evidence = reverse.evidence.as_ref().unwrap();
+        assert!(evidence.converged);
+        assert_eq!(evidence.expected, revision(12));
+        for (authority, local) in [("east-a", A), ("east-b", B)] {
+            let status = &evidence.peers[authority];
+            assert_eq!(status.local, local);
+            assert_eq!(status.members[local], Some(revision(12)));
+            assert!(bigip_execution::estate::check_reserved(&store, authority, None).is_ok());
+        }
+        assert_eq!(inverse_sends(), (1, 1, 1));
+        assert_eq!(ha.pushes.load(SeqCst), 2);
+        assert_old_dns();
         Ok(())
     }
 
