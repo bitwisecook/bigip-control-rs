@@ -14,7 +14,10 @@ use std::sync::OnceLock;
 
 use bigip_call::{Advice, Call, Class, Problem};
 use bigip_driver_rest::{RestDriver, routes::encode_object_name};
-use bigip_driver_tmsh::TmshDriver;
+use bigip_driver_tmsh::{
+    TmshDriver,
+    query::write::{input_line, write_name},
+};
 use bigip_object::catalogue::{Catalogue, Part, Record};
 use bigip_planner::Operation;
 use bigip_transport::{HttpExchange, TmshCarrier, TmshRequest};
@@ -527,26 +530,41 @@ impl Grants {
         }
     }
 
-    /// The tmsh command that saves the changes of a plan in these partitions.
-    /// A role that saves only its partitions saves only those that the plan
-    /// changed.
-    #[must_use]
-    pub fn save_command(&self, partitions: &BTreeSet<Box<str>>) -> Option<String> {
+    fn save_partition_names(&self, partitions: &BTreeSet<Box<str>>) -> Option<String> {
         if partitions.is_empty() {
             return None;
         }
-        let full = partitions.iter().all(|partition| {
-            self.role_in(partition)
-                .is_some_and(|role| role.save == Save::All)
-        }) && partitions.iter().any(|p| &**p == "Common");
-        if full {
-            return Some("save sys config".into());
+        let mut names = Vec::with_capacity(partitions.len());
+        for partition in partitions {
+            if &**partition == "all-partitions" {
+                return None;
+            }
+            self.role_in(partition)?;
+            write_name(partition, &mut names).ok()?;
         }
-        let names: Vec<&str> = partitions.iter().map(AsRef::as_ref).collect();
-        Some(format!(
-            "save sys config partitions {{ {} }}",
-            names.join(" ")
-        ))
+        input_line(&names)
+    }
+
+    fn can_save_all(&self, partitions: &BTreeSet<Box<str>>) -> bool {
+        self.by_partition
+            .get(&Partition::All)
+            .is_some_and(|role| role.save == Save::All)
+            && partitions.iter().all(|partition| {
+                self.role_in(partition)
+                    .is_some_and(|role| role.save == Save::All)
+            })
+    }
+
+    /// The tmsh command that saves a nonempty scope covered by the session's
+    /// partition grants. A full save requires an all-partition grant.
+    #[must_use]
+    pub fn save_command(&self, partitions: &BTreeSet<Box<str>>) -> Option<String> {
+        let names = self.save_partition_names(partitions)?;
+        if partitions.contains("Common") && self.can_save_all(partitions) {
+            Some("save sys config".into())
+        } else {
+            Some(format!("save sys config partitions {{ {names} }}"))
+        }
     }
 
     /// Whether a REST session can save the changes of a plan in these
@@ -554,10 +572,7 @@ impl Grants {
     /// saves the full configuration can.
     #[must_use]
     pub fn rest_save(&self, partitions: &BTreeSet<Box<str>>) -> bool {
-        partitions.iter().all(|partition| {
-            self.role_in(partition)
-                .is_some_and(|role| role.save == Save::All)
-        })
+        self.can_save_all(partitions) && self.save_partition_names(partitions).is_some()
     }
 }
 

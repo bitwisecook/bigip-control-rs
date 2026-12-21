@@ -338,6 +338,51 @@ fn a_tenant_saves_only_its_partitions() {
     );
     assert!(admin.grants.rest_save(&with_common));
     assert_eq!(admin.grants.save_command(&BTreeSet::new()), None);
+    assert!(!admin.grants.rest_save(&BTreeSet::new()));
+}
+
+#[test]
+fn a_save_requires_a_grant_for_each_named_partition() {
+    let manager = Access::new(
+        account("tenant"),
+        LoginShell::Tmsh,
+        BTreeMap::from([
+            (Partition::named("tenant-a"), "manager".into()),
+            (Partition::named("tenant-b"), "operator".into()),
+        ]),
+    );
+    let allowed = BTreeSet::from(["tenant-a".into(), "tenant-b".into()]);
+    assert_eq!(
+        manager.grants.save_command(&allowed).as_deref(),
+        Some("save sys config partitions { tenant-a tenant-b }")
+    );
+    assert!(!manager.grants.rest_save(&allowed));
+    for denied in [
+        BTreeSet::from(["tenant-c".into()]),
+        BTreeSet::from(["tenant-a".into(), "tenant-c".into()]),
+        BTreeSet::from(["tenant-a".into(), "Common".into()]),
+    ] {
+        assert_eq!(manager.grants.save_command(&denied), None);
+        assert!(!manager.grants.rest_save(&denied));
+    }
+}
+
+#[test]
+fn only_an_all_partition_grant_can_make_a_full_save() {
+    let common = BTreeSet::from(["Common".into()]);
+    let scoped = access("admin", "Common");
+    assert_eq!(
+        scoped.grants.save_command(&common).as_deref(),
+        Some("save sys config partitions { Common }")
+    );
+    assert!(!scoped.grants.rest_save(&common));
+
+    let admin = access("admin", "all-partitions");
+    for invalid in ["", "all", "all-partitions"] {
+        let scope = BTreeSet::from(["Common".into(), invalid.into()]);
+        assert_eq!(admin.grants.save_command(&scope), None);
+        assert!(!admin.grants.rest_save(&scope));
+    }
 }
 
 #[test]
