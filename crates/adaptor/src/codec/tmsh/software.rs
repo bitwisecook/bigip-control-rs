@@ -3,7 +3,7 @@
 
 //! The one-send software installation path for an inactive boot volume.
 
-use bigip_call::{Call, Class, Delivery, Problem};
+use bigip_call::{Call, Class, Delivery, DeviceIdentity, Problem};
 use bigip_conf_tree::tmsh::show::{Section, field_fmt};
 use bigip_object::{Input, ObjectRef, Value};
 use bigip_planner::baseline::software::{
@@ -23,6 +23,7 @@ use crate::port::{
 use crate::{Batch, Native, Read};
 
 const IMAGES: &str = "list /sys software image";
+const MEMBERS: &str = "list /cm device recursive self-device base-mac";
 pub(super) const VOLUMES: &str = "show /sys software status field-fmt";
 const AFTER: &str = "install-readback";
 
@@ -208,6 +209,36 @@ fn decode(unit: &Unit) -> Result<(Install, After), Problem> {
     Ok((install, after))
 }
 
+fn local_member(text: &str) -> Option<String> {
+    let report = field_fmt(text);
+    if !report.complete {
+        return None;
+    }
+    let mut local = None;
+    for section in &report.sections {
+        section
+            .header
+            .strip_prefix("cm device ")
+            .filter(|name| !name.is_empty())?;
+        match field(section, "self-device")? {
+            "false" => {}
+            "true" if local.is_none() => local = Some(field(section, "base-mac")?),
+            _ => return None,
+        }
+    }
+    let mac = local?;
+    let octets = mac.split(':').collect::<Vec<_>>();
+    if octets.len() != 6
+        || !octets
+            .iter()
+            .all(|octet| octet.len() == 2 && octet.bytes().all(|byte| byte.is_ascii_hexdigit()))
+        || octets.iter().all(|octet| *octet == "00")
+    {
+        return None;
+    }
+    Some(format!("baseMac:{}", mac.to_ascii_lowercase()))
+}
+
 fn pending(message: &str) -> Problem {
     Problem::new(Class::Unavailable, "bigip.commit.unknown", message)
 }
@@ -292,9 +323,45 @@ impl<C: TmshCarrier> TmshCodec<C> {
         Ok(())
     }
 
-    fn check_install(&self, call: &Call, unit: &Unit) -> Result<(), Problem> {
+    fn install_device(&self, call: &Call) -> Result<DeviceIdentity, Problem> {
+        let reply = self.software_read(call, MEMBERS)?;
+        let member = local_member(&reply.stdout)
+            .ok_or_else(|| incomplete("software install cannot identify one local device"))?;
+        let running = crate::Source::identity(self, call)?;
+        if running.version.is_empty() || running.build.is_empty() {
+            return Err(incomplete(
+                "software install cannot identify the running build",
+            ));
+        }
+        Ok(DeviceIdentity {
+            member,
+            version: running.version,
+            build: running.build,
+        })
+    }
+
+    fn verify_install_device(&self, call: &Call, device: &DeviceIdentity) -> Result<(), Problem> {
+        if self.install_device(call)? != *device {
+            return Err(Problem::new(
+                Class::Integrity,
+                "bigip.device.identity-changed",
+                "the software installation belongs to another device or build",
+            ));
+        }
+        Ok(())
+    }
+
+    fn check_install(&self, call: &Call, unit: &Unit) -> Result<DeviceIdentity, Problem> {
         let (install, after) = decode(unit)?;
         self.require_software_connection()?;
+        let device = self.install_device(call)?;
+        if after.running.release.as_ref().is_none_or(|release| {
+            release.version != device.version || release.build != device.build
+        }) {
+            return Err(incomplete(
+                "the running build differs from the reviewed volume",
+            ));
+        }
         self.image_digest(call, &install)?;
         // Check the volume after hashing the ISO, which may take a while.
         let current = crate::read_codec(
@@ -313,7 +380,8 @@ impl<C: TmshCarrier> TmshCodec<C> {
                 "the software install readback changed before submission",
             ));
         }
-        Ok(())
+        self.verify_install_device(call, &device)?;
+        Ok(device)
     }
 
     pub(super) fn submit_software(
@@ -330,15 +398,16 @@ impl<C: TmshCarrier> TmshCodec<C> {
         if let Some(refused) = crate::port::unguarded(unit) {
             return refused;
         }
-        if let Err(cause) = self.check_install(call, unit) {
-            return not_sent(cause);
-        }
+        let device = match self.check_install(call, unit) {
+            Ok(device) => device,
+            Err(cause) => return not_sent(cause),
+        };
         let [Step::Tmsh { command }] = unit.steps.as_slice() else {
             return not_sent(incomplete("the software unit has no install command"));
         };
-        let receipt = Receipt::Single {
-            step: 1,
-            sent: true,
+        let receipt = Receipt::SoftwareInstall {
+            device: Some(device.clone()),
+            acknowledged: false,
         };
         if let Err(cause) = call
             .check()
@@ -365,9 +434,9 @@ impl<C: TmshCarrier> TmshCodec<C> {
                 );
             }
         }
-        let acknowledged = Receipt::Single {
-            step: 2,
-            sent: true,
+        let acknowledged = Receipt::SoftwareInstall {
+            device: Some(device),
+            acknowledged: true,
         };
         if let Err(cause) = recorder.receipt(attempt, &acknowledged) {
             return in_doubt(&receipt, cause);
@@ -392,13 +461,17 @@ impl<C: TmshCarrier> TmshCodec<C> {
                 ),
             };
         };
-        if !matches!(receipt, Receipt::Single { step: 2, .. }) {
+        let Receipt::SoftwareInstall {
+            device: Some(device),
+            acknowledged: true,
+        } = receipt
+        else {
             return in_doubt(
                 receipt,
-                pending("the software installation has no attributable acknowledgement"),
+                pending("the software installation has no device-bound acknowledgement"),
             );
-        }
-        match self.software_result(call, unit, attempt) {
+        };
+        match self.software_result(call, unit, attempt, device) {
             Ok(readback) => Outcome::Committed {
                 attempt: attempt.into(),
                 readback,
@@ -412,10 +485,13 @@ impl<C: TmshCarrier> TmshCodec<C> {
         call: &Call,
         unit: &Unit,
         attempt: &str,
+        device: &DeviceIdentity,
     ) -> Result<Evidence, Problem> {
         self.require_software_connection()?;
         let (install, after) = decode(unit)?;
+        self.verify_install_device(call, device)?;
         let current = volumes(&self.software_read(call, VOLUMES)?.stdout)?;
+        self.verify_install_device(call, device)?;
         let mut running = current.iter().filter(|volume| volume.active == Some(true));
         if running.next() != Some(&after.running) || running.next().is_some() {
             return Err(pending(

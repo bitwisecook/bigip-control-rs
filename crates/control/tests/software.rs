@@ -14,6 +14,8 @@ use bigip_control::{Call, Class, Delivery, Problem};
 use bigip_transport::{TmshCarrier, TmshReply, TmshRequest};
 
 const IMAGE: &str = "BIGIP-21.1.0.4.0.0.3.iso";
+const MEMBER: &str = "02:00:00:00:00:01";
+const OTHER_MEMBER: &str = "02:00:00:00:00:02";
 const SHA256: &str = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
 const COMMAND: &str =
     "install /sys software image BIGIP-21.1.0.4.0.0.3.iso volume HD1.2 create-volume";
@@ -32,6 +34,8 @@ struct Fixture {
     sends: AtomicU8,
     reply: Reply,
     digest: Mutex<&'static str>,
+    member: Mutex<&'static str>,
+    volume_reads: AtomicU8,
     receipt: Mutex<Option<Receipt>>,
 }
 
@@ -42,6 +46,8 @@ impl Fixture {
             sends: AtomicU8::new(0),
             reply,
             digest: Mutex::new(SHA256),
+            member: Mutex::new(MEMBER),
+            volume_reads: AtomicU8::new(0),
             receipt: Mutex::new(None),
         })
     }
@@ -64,24 +70,35 @@ impl TmshCarrier for Fixture {
             Some("list /sys software image") => format!(
                 "sys software image {IMAGE} {{\n build 0.0.3\n product BIG-IP\n version 21.1.0.4\n verified yes\n}}\n"
             ),
-            Some("show /sys software status field-fmt") => match self.state.load(SeqCst) {
-                0 => format!("{ACTIVE}{EMPTY}"),
-                1 => format!(
-                    "{ACTIVE}{}",
-                    INSTALLED.replace("status complete", "status installing 10.000 pct")
-                ),
-                2 => format!("{ACTIVE}{INSTALLED}"),
-                3 => format!("{ACTIVE}{}", EMPTY.replace("active no", "active yes")),
-                _ => panic!("unexpected fixture state"),
-            },
+            Some("list /cm device recursive self-device base-mac") => format!(
+                "cm device /Common/edge {{\n self-device true\n base-mac {}\n}}\n",
+                *self.member.lock().unwrap()
+            ),
+            Some("show /sys software status field-fmt") => {
+                self.volume_reads.fetch_add(1, SeqCst);
+                match self.state.load(SeqCst) {
+                    0 => format!("{ACTIVE}{EMPTY}"),
+                    1 => format!(
+                        "{ACTIVE}{}",
+                        INSTALLED.replace("status complete", "status installing 10.000 pct")
+                    ),
+                    2 => format!("{ACTIVE}{INSTALLED}"),
+                    3 => format!("{ACTIVE}{}", EMPTY.replace("active no", "active yes")),
+                    _ => panic!("unexpected fixture state"),
+                }
+            }
             Some(COMMAND) => {
-                assert_eq!(
-                    *self.receipt.lock().unwrap(),
-                    Some(Receipt::Single {
-                        step: 1,
-                        sent: true
-                    })
-                );
+                let recorded = self.receipt.lock().unwrap();
+                let Some(Receipt::SoftwareInstall {
+                    device: Some(device),
+                    acknowledged: false,
+                }) = recorded.as_ref()
+                else {
+                    panic!("expected a device-bound receipt before sending");
+                };
+                assert_eq!(device.member, format!("baseMac:{MEMBER}"));
+                assert_eq!(device.version, "21.1.0.4");
+                assert_eq!(device.build, "0.0.3");
                 assert_eq!(self.sends.fetch_add(1, SeqCst), 0);
                 if matches!(self.reply, Reply::Lose) {
                     self.state.store(2, SeqCst);
@@ -265,6 +282,65 @@ fn recovery_observes_an_acknowledged_install_and_never_resends_an_uncertain_one(
         }
         assert_eq!(fixture.sends.load(SeqCst), 1);
     }
+}
+
+#[test]
+fn matching_inventory_can_settle_only_on_the_original_install_member() {
+    let call = Call::new();
+    let fixture = Fixture::new(Reply::Acknowledge);
+    let unit = draft_unit(&fixture);
+    let codec = TmshCodec::new(fixture.clone());
+    assert!(matches!(
+        codec.submit(&call, &unit, "run", "attempt", &*fixture),
+        Outcome::InDoubt { .. }
+    ));
+    let saved = fixture.receipt.lock().unwrap().clone().unwrap().to_json();
+    let receipt = Receipt::from_json(&saved).unwrap();
+    // The old decoder only reads step and sent in the single envelope.
+    let old_wire = serde_json::json!({"single": {
+        "step": saved["single"]["step"],
+        "sent": saved["single"]["sent"],
+    }});
+    assert_eq!(
+        Receipt::from_json(&old_wire),
+        Some(Receipt::Single {
+            step: 3,
+            sent: true,
+        })
+    );
+    let foreign = Fixture::new(Reply::Acknowledge);
+    *foreign.member.lock().unwrap() = OTHER_MEMBER;
+    foreign.state.store(2, SeqCst);
+    let wrong = TmshCodec::new(foreign.clone());
+    assert!(matches!(
+        wrong.resolve(&call, &unit, "run", "attempt", Some(&receipt)),
+        Outcome::InDoubt { cause, .. } if cause.code == "bigip.device.identity-changed"
+    ));
+    assert_eq!(foreign.volume_reads.load(SeqCst), 0);
+    assert_eq!(foreign.sends.load(SeqCst), 0);
+
+    fixture.state.store(2, SeqCst);
+    let reopened = TmshCodec::new(fixture.clone());
+    let reads_before = fixture.volume_reads.load(SeqCst);
+    for unbound in [
+        serde_json::json!({"single": {"step": 2, "sent": true}}),
+        old_wire,
+        serde_json::json!({"single": {
+            "step": 3, "sent": true, "software_install": {"acknowledged": true},
+        }}),
+    ] {
+        let unbound = Receipt::from_json(&unbound).unwrap();
+        assert!(matches!(
+            reopened.resolve(&call, &unit, "run", "attempt", Some(&unbound)),
+            Outcome::InDoubt { cause, .. } if cause.code == "bigip.commit.unknown"
+        ));
+    }
+    assert_eq!(fixture.volume_reads.load(SeqCst), reads_before);
+    assert!(matches!(
+        reopened.resolve(&call, &unit, "run", "attempt", Some(&receipt)),
+        Outcome::Committed { .. }
+    ));
+    assert_eq!(fixture.sends.load(SeqCst), 1);
 }
 
 struct BootPreviewFixture {

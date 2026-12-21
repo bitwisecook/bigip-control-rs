@@ -988,6 +988,13 @@ pub enum Receipt {
         /// True once the merge was sent, or possibly sent.
         sent: bool,
     },
+    /// A possibly submitted software install pinned to its appliance.
+    SoftwareInstall {
+        /// The member and running build, if recorded before the command.
+        device: Option<DeviceIdentity>,
+        /// The install command returned its expected acknowledgement.
+        acknowledged: bool,
+    },
     /// One command outside a transaction.
     Single {
         /// The index of the step.
@@ -1006,6 +1013,9 @@ pub enum Receipt {
     },
 }
 
+// Older install codecs hold this step in doubt and accept only step 2.
+const SOFTWARE_INSTALL_RECEIPT_STEP: u64 = 3;
+
 impl Receipt {
     /// True when a change was sent, or possibly sent: the attempt then goes
     /// to `resolve` and is never sent again.
@@ -1014,7 +1024,7 @@ impl Receipt {
         match self {
             Self::Rest { commit_sent, .. } => *commit_sent,
             Self::Tmsh { submit_sent } => *submit_sent,
-            Self::DeclarationRetirement { .. } => true,
+            Self::DeclarationRetirement { .. } | Self::SoftwareInstall { .. } => true,
             Self::Declaration { sent }
             | Self::ExtensionPackage { sent, .. }
             | Self::Iapp { sent, .. }
@@ -1093,6 +1103,13 @@ impl Receipt {
             }}),
             Self::Merge { objects, sent } => json!({"merge": {
                 "objects": objects.iter().map(key_json).collect::<Vec<_>>(), "sent": sent,
+            }}),
+            Self::SoftwareInstall {
+                device,
+                acknowledged,
+            } => json!({"single": {
+                "step": SOFTWARE_INSTALL_RECEIPT_STEP, "sent": true,
+                "software_install": {"device": device, "acknowledged": acknowledged},
             }}),
             Self::Single { step, sent } => json!({"single": {"step": step, "sent": sent}}),
             Self::Form { at, sent } => json!({"form": {"at": at, "sent": sent}}),
@@ -1191,10 +1208,7 @@ impl Receipt {
                     .collect::<Option<_>>()?,
                 sent: sent("sent")?,
             },
-            "single" => Self::Single {
-                step: usize::try_from(body["step"].as_u64()?).ok()?,
-                sent: sent("sent")?,
-            },
+            "single" => read_single_receipt(body)?,
             "form" => Self::Form {
                 at: body["at"].as_u64()?,
                 sent: sent("sent")?,
@@ -1208,6 +1222,21 @@ fn read_provisioning_receipt(body: &Json) -> Option<Receipt> {
     let sent = body["sent"].as_bool()?;
     let acknowledged = body["acknowledged"].as_bool()?;
     (sent || !acknowledged).then_some(Receipt::Provisioning { sent, acknowledged })
+}
+
+fn read_single_receipt(body: &Json) -> Option<Receipt> {
+    if let Some(install) = body.get("software_install") {
+        return Some(Receipt::SoftwareInstall {
+            device: read_appliance_identity(&install["device"]),
+            acknowledged: body["step"].as_u64() == Some(SOFTWARE_INSTALL_RECEIPT_STEP)
+                && body["sent"].as_bool() == Some(true)
+                && install["acknowledged"].as_bool() == Some(true),
+        });
+    }
+    Some(Receipt::Single {
+        step: usize::try_from(body["step"].as_u64()?).ok()?,
+        sent: body["sent"].as_bool()?,
+    })
 }
 
 fn read_onboarding_receipt(body: &Json) -> Option<Receipt> {
