@@ -59,3 +59,49 @@ func TestALoadGivesATypedView(t *testing.T) {
 		t.Fatal("an unknown kind has a key")
 	}
 }
+
+func TestPoolMemberEndpointUsesLoadedArchiveFields(t *testing.T) {
+	const source = `
+ltm pool /Common/backend {
+    members {
+        /Common/192.0.2.8%0:8443 { }
+        /Common/node:any { address 2001:db8::8%7 }
+        /Common/unresolved:8443 { }
+    }
+}
+`
+	file := connection(t)(native.Bytes("fixture.scf", []byte(source)))
+	_, device := open(t, native.Drivers{"east-a": {native.ArchiveDriver{Connection: file}}}, native.Providers{})
+	poolKey := key(t, device, "ltm/pool", "/Common/backend")
+	view, err := device.Load(context.Background(), native.LoadOptions{Keys: []native.Key{poolKey}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	pool, ok := view.Get(poolKey)
+	if !ok {
+		t.Fatal("pool is unavailable")
+	}
+	if err := view.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	for _, want := range []struct {
+		name, address string
+		port          uint16
+		hasPort       bool
+	}{
+		{"/Common/192.0.2.8%0:8443", "192.0.2.8%0", 8443, true},
+		{"/Common/node:any", "2001:db8::8%7", 0, true},
+		{"/Common/unresolved:8443", "", 0, false},
+	} {
+		member, ok := pool.Part(want.name)
+		if !ok {
+			t.Fatalf("member %s is unavailable", want.name)
+		}
+		address, port, hasPort := (native.Part{Name: want.name, Observation: member}).PoolMemberEndpoint()
+		if address.String() != want.address || port != want.port || hasPort != want.hasPort {
+			t.Errorf("%s: endpoint = (%q, %d, %t), want (%q, %d, %t)",
+				want.name, address.String(), port, hasPort, want.address, want.port, want.hasPort)
+		}
+	}
+}
