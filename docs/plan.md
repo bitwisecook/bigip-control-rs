@@ -27,6 +27,7 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
   - [x] In fixtures, persist tmsh provisioning acknowledgement, require the exact module level and restored device readiness, and recover without resending. Verify that old and lost-ack receipts settle as readback-only.
   - [ ] Qualify provisioning and DNS/NTP effects, finish typed network and trust writes, and verify exclusion across independent writers.
   - [x] Preview a digest-bound software install into an inactive slot. Implement checked boot and rollback with a one-send receipt and same-writer recovery in fixtures.
+  - [x] Bind an acknowledged install receipt to its original physical member and running build. Fixtures refuse matching volume inventory on a different member and hold legacy or downgraded receipts in doubt without replay.
   - [ ] Qualify live software install and file custody, an exclusive reboot writer and recovery from an installed alternate slot.
   - [x] Verify manual ConfigSync with peer revision and active-member readback, including loss and recovery through both hosts in the lab.
   - [ ] Finish checked trust, group and failover lifecycle writes and qualify recovery beyond the manual ConfigSync path.
