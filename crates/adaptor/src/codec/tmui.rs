@@ -684,7 +684,10 @@ fn resolve_at(
     now: u64,
 ) -> Outcome {
     let drift = match crate::port::verify(source, call, unit, attempt) {
-        Outcome::Committed { readback, .. } if !readback.drift.is_empty() => readback.drift,
+        Outcome::Committed { readback, .. } if readback.drift.is_empty() => {
+            return crate::audit::settle(source, call, unit, attempt, readback);
+        }
+        Outcome::Committed { readback, .. } => readback.drift,
         other => return other,
     };
     let limit = match limit(call) {
