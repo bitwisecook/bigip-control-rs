@@ -40,6 +40,14 @@ change which routes are available and the shapes of the fields.
   carriers that can write and read it, the REST file routes, and the areas
   that each reader of a file accepts for an administrator and for a role of
   one partition.
+- `waf.toml` is the reviewed layer of the WAF part. A pack can add coverage of
+  the GUI: a record `gui-control` of the part `waf` for each control of the
+  Security menu, with the facts `page`, `control`, `build` and `field`. The
+  field is a field ID, such as `asm/policy#enforcement-mode`, or the ID of a
+  kind for a control that makes or deletes an object. The tests of
+  bigip-adaptor fail on a record that does not resolve. The public catalogue
+  has no such record yet, as each one needs a scan or a capture of the pages
+  of a device.
 - `catalogue.toml` lists the inputs of the compiler, with the origin and the
   scope of each one.
 

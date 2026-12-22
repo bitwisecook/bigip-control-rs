@@ -714,6 +714,18 @@ impl<C: TmshCarrier> Source for TmshCodec<C> {
             .iter()
             .filter(|k| !k.as_str().starts_with("zonerunner ") && !crate::codec::tmui::is_tmui(k))
         {
+            if let Some(waf) = self
+                .asm
+                .as_ref()
+                .filter(|_| crate::codec::asm::is_waf(kind))
+            {
+                // A policy is read with its parts.
+                if kind.as_str() == "asm policy" {
+                    waf.read_all(call, kind, &mut batch)
+                        .map_err(|problem| problem.operation("adaptor.load"))?;
+                }
+                continue;
+            }
             // tmsh lists a family, such as `ltm monitor`, as nothing: each
             // kind in it is listed alone.
             let kinds: Vec<Kind> = match kind.as_str().strip_suffix(" *") {

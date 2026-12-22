@@ -47,6 +47,9 @@ const ATTEMPT_MARK: &str = "bigip_attempt";
 const FOLLOW: Duration = Duration::from_secs(120);
 /// The placeholder of the policy in a step.
 pub const POLICY: &str = "{policy}";
+/// The start of the placeholder of a link to an entity by its name, such as
+/// `{link:asm/signature-sets:Generic}`.
+const LINK: &str = "{link:";
 /// The size of a page of parts.
 const PAGE: usize = 500;
 
@@ -376,19 +379,21 @@ fn steps(owner: &ObjectRef, ops: &[&Operation]) -> Result<Vec<Step>, Problem> {
         match (&op.change, op.field.as_deref()) {
             (Change::Create(fields), None) if target.parent.is_some() => {
                 let mut body = json!({});
+                for (name, value) in fields {
+                    let rest = rest_name(&target.kind, name);
+                    body[rest] =
+                        waf_change(&target.kind, target, name, &Change::Set(value.clone()))?;
+                }
+                // The name of the part gives its key, over the fields.
                 for (rest, value) in
                     key_values(&target.kind, target.name.as_deref().unwrap_or_default())
                 {
-                    body[&*rest] = json!(value);
-                }
-                for (name, value) in fields {
-                    let rest = rest_name(&target.kind, name);
-                    body[rest] = crate::codec::rest::rest_change(
-                        &target.kind,
-                        target,
-                        name,
-                        &Change::Set(value.clone()),
-                    )?;
+                    body[&*rest] = match link_target(&target.kind, &rest) {
+                        Some(route) => {
+                            json!({"link": format!("{LINK}{route}:{}}}", encode(&value))})
+                        }
+                        None => json!(value),
+                    };
                 }
                 let collection = path
                     .rsplit_once('/')
@@ -399,7 +404,7 @@ fn steps(owner: &ObjectRef, ops: &[&Operation]) -> Result<Vec<Step>, Problem> {
                 steps.push(rest_step("DELETE", path, Json::Null));
             }
             (change, Some(field)) => {
-                let value = crate::codec::rest::rest_change(&target.kind, target, field, change)?;
+                let value = waf_change(&target.kind, target, field, change)?;
                 add_patch(&mut patches, path, &rest_name(&target.kind, field), value);
             }
             _ => {
@@ -416,6 +421,29 @@ fn steps(owner: &ObjectRef, ops: &[&Operation]) -> Result<Vec<Step>, Problem> {
             .map(|(path, body)| rest_step("PATCH", path, body)),
     );
     Ok(steps)
+}
+
+/// The JSON of a change of a field. The service checks the type of each value,
+/// so the default of a flag is a flag, not its word.
+fn waf_change(kind: &Kind, key: &ObjectRef, name: &str, change: &Change) -> Result<Json, Problem> {
+    let value = crate::codec::rest::rest_change(kind, key, name, change)?;
+    let known = crate::schema().get(kind).and_then(|k| k.get(name));
+    Ok(match (known.map(|field| &field.form), value.as_str()) {
+        (Some(Form::Flag), Some("true")) => json!(true),
+        (Some(Form::Flag), Some("false")) => json!(false),
+        _ => value,
+    })
+}
+
+/// The collection that a link field of the service points to, such as
+/// `asm/signature-sets`.
+fn link_target(kind: &Kind, rest: &str) -> Option<String> {
+    let known = crate::schema().get(kind)?;
+    let field = known.fields.iter().find(|field| &*field.rest == rest)?;
+    match &field.form {
+        Form::Link(kinds) => Some(kinds.first()?.path().clone()),
+        _ => None,
+    }
 }
 
 fn rest_name(kind: &Kind, field: &str) -> String {
@@ -626,15 +654,63 @@ impl<X: HttpExchange> AsmCodec<X> {
                 };
                 path = path.replace(&marker, &id);
             }
-            let body = serde_json::from_str(
-                &body
-                    .to_string()
-                    .replace(POLICY, &format!("https://localhost{base}")),
-            )
-            .unwrap_or_else(|_| body.clone());
+            let mut body = body.clone();
+            for value in body
+                .as_object_mut()
+                .into_iter()
+                .flat_map(|b| b.values_mut())
+            {
+                self.fill_link(call, unit, &base, value)?;
+            }
             steps.push(rest_step(method, path, body));
         }
         Ok(steps)
+    }
+
+    /// Puts the address of an entity in a reference that has a placeholder.
+    /// Text of the change is never a reference, so it stays as it is.
+    fn fill_link(
+        &self,
+        call: &Call,
+        unit: &Unit,
+        base: &str,
+        value: &mut Json,
+    ) -> Result<(), Problem> {
+        let Some(link) = value.get("link").and_then(Json::as_str) else {
+            return Ok(());
+        };
+        let path = if link == POLICY {
+            base.to_owned()
+        } else if let Some((route, name)) = link
+            .strip_prefix(LINK)
+            .and_then(|rest| rest.strip_suffix('}'))
+            .and_then(|rest| rest.split_once(':'))
+        {
+            let name = decode(name);
+            let route = format!("/mgmt/tm/{route}");
+            let filter = encode(&format!("name eq '{name}'"));
+            let reply = self.driver.get(
+                call,
+                &format!("{route}?%24filter={filter}&%24select=id,name"),
+            )?;
+            let items = reply["items"].as_array().into_iter().flatten();
+            let id = items
+                .filter(|item| item["name"] == *name)
+                .find_map(|item| item["id"].as_str())
+                .ok_or_else(|| {
+                    Problem::new(
+                        Class::Conflict,
+                        "bigip.waf.part",
+                        format!("{} needs {name}, which is not in {route}", unit.key),
+                    )
+                    .delivered(Delivery::NotSent)
+                })?;
+            format!("{route}/{id}")
+        } else {
+            return Ok(());
+        };
+        value["link"] = json!(format!("https://localhost{path}"));
+        Ok(())
     }
 
     /// The identifier of the part that a placeholder such as

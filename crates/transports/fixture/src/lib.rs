@@ -672,6 +672,7 @@ fn cycle_route(method: &str, route: &str) -> bool {
     let read = method == "GET"
         && [
             "/mgmt/tm/asm/policies",
+            "/mgmt/tm/asm/signature-sets",
             "/mgmt/tm/apm/profile/access",
             "/mgmt/tm/apm/policy/",
         ]
@@ -1502,7 +1503,7 @@ impl State {
                     None => error(404, &format!("no policy {id}")),
                 }
             }
-            ("GET", r) if r.starts_with("/mgmt/tm/asm/policies") => {
+            ("GET", r) if r.starts_with("/mgmt/tm/asm/") => {
                 let query = request.path.split_once('?').map_or("", |(_, q)| q);
                 match self.waf.get(r, query) {
                     Some(Ok(value)) => reply(200, &value),

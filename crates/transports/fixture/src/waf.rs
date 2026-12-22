@@ -30,15 +30,28 @@ pub struct Policy {
 pub struct Policies {
     /// The policies by identifier.
     pub by_id: BTreeMap<String, Policy>,
+    /// The signature sets of the device: the name by identifier.
+    pub signature_sets: BTreeMap<String, String>,
     /// The number of applies that the service ran.
     pub applies: u32,
     next_part: u64,
 }
 
 const POLICIES: &str = "/mgmt/tm/asm/policies";
+const SIGNATURE_SETS: &str = "/mgmt/tm/asm/signature-sets";
+
+/// The identifier at the end of the link of a reference.
+fn link_id(reference: &Value) -> String {
+    let link = reference["link"].as_str().unwrap_or_default();
+    let path = link.split('?').next().unwrap_or_default();
+    path.rsplit('/').next().unwrap_or_default().to_owned()
+}
 
 /// The fields that make a part unique in its collection.
 fn key_of(segment: &str, item: &Value) -> Vec<String> {
+    if segment == "signature-sets" {
+        return vec![link_id(&item["signatureSetReference"])];
+    }
     let fields: &[&str] = match segment {
         "urls" => &["protocol", "name"],
         _ => &["name"],
@@ -91,6 +104,16 @@ impl Policies {
     /// A read of the policies route, or `None` for another route.
     #[must_use]
     pub fn get(&self, route: &str, query: &str) -> Option<Result<Value, (u16, String)>> {
+        if route == SIGNATURE_SETS {
+            let wanted = filter_path(query);
+            let items: Vec<Value> = self
+                .signature_sets
+                .iter()
+                .filter(|(_, name)| wanted.as_ref().is_none_or(|w| w == *name))
+                .map(|(id, name)| json!({"id": id, "name": name}))
+                .collect();
+            return Some(Ok(json!({"items": items})));
+        }
         let rest = route.strip_prefix(POLICIES)?;
         if rest.is_empty() {
             let wanted = filter_path(query);
@@ -150,12 +173,13 @@ impl Policies {
         let part = words.next();
         self.next_part += 1;
         let next = format!("part{}", self.next_part);
+        let sets = &self.signature_sets;
         let policy = self
             .by_id
             .get_mut(id)
             .ok_or_else(|| format!("Policy {id} not found"))?;
         match (method, segment, part) {
-            ("PATCH", None, None) => merge(&mut policy.fields, body),
+            ("PATCH", None, None) => merge(&mut policy.fields, body)?,
             ("POST", Some(segment), None) => {
                 let items = policy.parts.entry(segment.into()).or_default();
                 let key = key_of(segment, body);
@@ -167,6 +191,13 @@ impl Policies {
                 }
                 let mut item = body.clone();
                 item["id"] = json!(next);
+                if segment == "signature-sets" {
+                    // A set is named by its link only; the reply adds the name.
+                    let set = sets
+                        .get(&key[0])
+                        .ok_or("Could not find the signature set")?;
+                    item["signatureSetReference"]["name"] = json!(set);
+                }
                 if segment == "urls" {
                     if item.get("protocol").is_none() {
                         item["protocol"] = json!("http");
@@ -185,7 +216,7 @@ impl Policies {
                 if method == "DELETE" {
                     items.remove(at);
                 } else if let Some(fields) = items[at].as_object_mut() {
-                    merge(fields, body);
+                    merge(fields, body)?;
                 }
             }
             _ => return Err(format!("unsupported command {method} {uri}")),
@@ -230,6 +261,10 @@ impl Policies {
                 .map(|mut item| {
                     if let Some(fields) = item.as_object_mut() {
                         fields.remove("id");
+                        // A document names a signature set.
+                        if let Some(set) = fields.remove("signatureSetReference") {
+                            fields.insert("name".into(), set["name"].clone());
+                        }
                     }
                     item
                 })
@@ -289,6 +324,16 @@ impl Policies {
                         .map(|mut item| {
                             self.next_part += 1;
                             item["id"] = json!(format!("part{}", self.next_part));
+                            if segment == "signature-sets" {
+                                let name = item.as_object_mut().and_then(|f| f.remove("name"));
+                                let name = name.unwrap_or_default();
+                                let set = self.signature_sets.iter().find(|(_, n)| name == **n);
+                                let id = set.map_or("unknown", |(id, _)| id);
+                                item["signatureSetReference"] = json!({
+                                    "link": format!("https://localhost{SIGNATURE_SETS}/{id}"),
+                                    "name": name,
+                                });
+                            }
                             item
                         })
                         .collect();
@@ -315,10 +360,19 @@ impl Policies {
     }
 }
 
-fn merge(fields: &mut Map<String, Value>, body: &Value) {
+/// Changes the fields. As the service does, it refuses a value of another type.
+fn merge(fields: &mut Map<String, Value>, body: &Value) -> Result<(), String> {
     for (name, value) in body.as_object().into_iter().flatten() {
+        let same = |old: &Value| std::mem::discriminant(old) == std::mem::discriminant(value);
+        if fields
+            .get(name)
+            .is_some_and(|old| !old.is_null() && !same(old))
+        {
+            return Err(format!("The value of '{name}' has the wrong type."));
+        }
         fields.insert(name.clone(), value.clone());
     }
+    Ok(())
 }
 
 fn policy_json(id: &str, policy: &Policy) -> Value {
