@@ -192,6 +192,18 @@ pub trait Source: Send + Sync {
         Ok(None)
     }
 
+    /// Reads the state of each named service, if the source supports it.
+    ///
+    /// # Errors
+    /// The problem of the driver.
+    fn service_states(
+        &self,
+        _call: &Call,
+        _services: &[baseline::services::Service],
+    ) -> Result<Option<baseline::services::States>, Problem> {
+        Ok(None)
+    }
+
     /// Reads the running licence report, if the source supports it.
     ///
     /// # Errors

@@ -31,6 +31,7 @@ use crate::port::{
 use crate::{Batch, DeviceIdentity, Native, ReadPlan, Source};
 
 mod network;
+mod services;
 mod software;
 mod software_boot;
 
@@ -555,6 +556,14 @@ impl<C: TmshCarrier> Source for TmshCodec<C> {
             }
             Err(error) => Err(license::read_error(&error)),
         }
+    }
+
+    fn service_states(
+        &self,
+        call: &Call,
+        services: &[crate::baseline::services::Service],
+    ) -> Result<Option<crate::baseline::services::States>, Problem> {
+        self.read_services(call, services).map(Some)
     }
 
     fn read_statistics(

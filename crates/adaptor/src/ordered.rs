@@ -272,6 +272,23 @@ impl Source for Ordered {
         failure.map_or(Ok(None), Err)
     }
 
+    fn service_states(
+        &self,
+        call: &Call,
+        services: &[crate::baseline::services::Service],
+    ) -> Result<Option<crate::baseline::services::States>, Problem> {
+        let mut failure = None;
+        for driver in &self.drivers {
+            match driver.source.service_states(call, services) {
+                Ok(Some(report)) => return Ok(Some(report)),
+                Ok(None) => {}
+                Err(problem) if not_sent(&problem) => failure = failure.or(Some(problem)),
+                Err(problem) => return Err(problem),
+            }
+        }
+        failure.map_or(Ok(None), Err)
+    }
+
     fn license_status(
         &self,
         call: &Call,

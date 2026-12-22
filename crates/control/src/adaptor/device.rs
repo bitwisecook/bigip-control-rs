@@ -147,6 +147,22 @@ impl Device {
         pool::run(move || device.baseline_readiness(&call)).await
     }
 
+    /// Reads whether the device and the services of one purpose are ready.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::service_readiness`].
+    pub async fn service_readiness(
+        &self,
+        call: &Call,
+        purpose: crate::baseline::services::Purpose,
+    ) -> Result<crate::baseline::services::ServiceReadiness, Error> {
+        if self.0.place() == Place::Caller {
+            return self.0.service_readiness(call, purpose);
+        }
+        let (device, call) = (self.0.clone(), call.clone());
+        pool::run(move || device.service_readiness(&call, purpose)).await
+    }
+
     /// Reads this endpoint's view of a `ConfigSync` group.
     ///
     /// # Errors
