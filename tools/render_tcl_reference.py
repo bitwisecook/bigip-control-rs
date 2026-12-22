@@ -296,8 +296,8 @@ def render_rest(root, page, language):
                 elif language == "C++":
                     api = ("C++ API for Driver::inspect", "classbigip_1_1Driver", "inspect_rest_cpp")
                 elif language == "Java":
-                    api = ("Java API for ReadSession.inspect", "io/github/bitwisecook/bigip/adaptor/ReadSession",
-                           "inspect(io.github.bitwisecook.bigip.adaptor.ReadSession.RestMethod,java.lang.String,java.util.List,java.util.Map)")
+                    api = ("Java API for RestDriver.inspect", "io/github/bitwisecook/bigip/driver/RestDriver",
+                           "inspect(io.github.bitwisecook.bigip.driver.RestMethod,java.lang.String,java.util.List,java.util.Map)")
                 elif language == "JavaScript":
                     api = (f"JavaScript API for Route.{method.lower()}", "Route", method.lower())
                 elif language == "TypeScript":
@@ -362,8 +362,8 @@ def tmsh_topology_api(language):
     if language == "C++":
         return ("C++ API for Device::load", "classbigip_1_1Device", "device_load_cpp")
     if language == "Java":
-        return ("Java API for ReadSession.observe", "io/github/bitwisecook/bigip/adaptor/ReadSession",
-                "observe(java.lang.String,java.lang.String,java.lang.String...)")
+        return ("Java API for Device.load", "io/github/bitwisecook/bigip/adaptor/Device",
+                "load(io.github.bitwisecook.bigip.adaptor.LoadOptions)")
     if language == "Ruby":
         return ("Ruby API for Device#load", "BigIP/Device", "method-i-load")
     if language == "TypeScript":

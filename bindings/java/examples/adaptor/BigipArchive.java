@@ -1,61 +1,74 @@
 // SPDX-License-Identifier: MIT
 
-import java.io.IOException;
-import java.net.Inet6Address;
 import java.nio.file.Path;
 import java.util.Locale;
-import io.github.bitwisecook.bigip.adaptor.Archive;
-import io.github.bitwisecook.bigip.model.Endpoint;
+import java.util.stream.Collectors;
+import io.github.bitwisecook.bigip.adaptor.Device;
+import io.github.bitwisecook.bigip.adaptor.FieldState;
+import io.github.bitwisecook.bigip.adaptor.LoadOptions;
+import io.github.bitwisecook.bigip.adaptor.Observation;
+import io.github.bitwisecook.bigip.driver.ArchiveDriver;
+import io.github.bitwisecook.bigip.driver.ArchiveFormat;
+import io.github.bitwisecook.bigip.model.MonitorPolicy;
+import io.github.bitwisecook.bigip.model.gtm.PoolA;
+import io.github.bitwisecook.bigip.model.gtm.WideipA;
+import io.github.bitwisecook.bigip.model.ltm.Pool;
+import io.github.bitwisecook.bigip.model.ltm.Rule;
+import io.github.bitwisecook.bigip.model.ltm.Virtual;
+import io.github.bitwisecook.bigip.transport.Connection;
 
+/** Reads a virtual server with its pool, monitors and iRules from an archive. */
 public class BigipArchive {
-    private static Archive.Fields read(Archive archive, String kind, String path, String... fields)
-        throws IOException {
-        return archive.observe(kind, path, fields).value().orElseThrow();
+    private static final String MONITOR = "ltm/monitor/";
+
+    /** Shows the mode of a wide IP or a DNS pool, and the names of its pools or members. */
+    private static void printAnswers(Observation found, String mode) {
+        System.out.println(found.key().kind() + " " + mode + found.parts().values().stream()
+            .map(part -> " " + part.key().name()).collect(Collectors.joining()));
     }
 
-    public static void main(String[] args) throws IOException {
-        if (args.length < 2) throw new IllegalArgumentException("usage: BigipArchive scf|ucs|qkview path [folder]");
-        var format = Archive.Format.valueOf(args[0].toUpperCase(Locale.ROOT));
-        var folder = args.length > 2 ? args[2] : "/Tenant/App";
-        try (var archive = Archive.open(Path.of(args[1]), format)) {
-            var virtual = read(archive, "ltm/virtual", folder + "/checkout", "destination", "pool", "rule_paths");
-            var destination = virtual.field("destination").text();
-            var endpoint = Endpoint.parse(destination);
-            if (!(endpoint.host() instanceof Endpoint.Ip ip) || !(ip.address() instanceof Inet6Address) ||
-                endpoint.routeDomain().orElseThrow() != 0 || endpoint.port().orElseThrow().number() != 443) {
-                throw new IllegalStateException("Unexpected native destination");
-            }
-            System.out.println(destination);
-            var poolPath = virtual.field("pool").text();
-            var rulePath = virtual.field("rule_paths").elements().get(0).text();
-            System.out.println(poolPath);
-            System.out.println(rulePath);
-            var rule = read(archive, "ltm/rule", rulePath, "source");
-            System.out.println(rule.field("source").text());
-
-            var pool = read(archive, "ltm/pool", poolPath, "members", "member_endpoints", "monitor_policy");
-            System.out.println(pool.field("members").elements().get(0).text());
-            var member = pool.field("member_endpoints").elements().get(0).object();
-            System.out.println(member.field("name").text());
-            System.out.println(member.field("endpoint").text());
-            var policy = pool.field("monitor_policy").object();
-            System.out.println(policy.field("mode").text());
-            var monitor = read(archive, "ltm/monitor/tcp", policy.field("monitors").elements().get(0).text(),
-                "type", "interval", "timeout");
-            System.out.println(monitor.field("type").text());
-            System.out.println(monitor.field("interval").number());
-            System.out.println(monitor.field("timeout").number());
-
-            var wideIp = read(archive, "gtm/wideip/a", folder + "/checkout.example.test", "pools", "record_type");
-            var dnsPoolPath = wideIp.field("pools").elements().get(0).text();
-            var dnsPool = read(archive, "gtm/pool/a", dnsPoolPath, "record_type", "members");
-            System.out.println(dnsPoolPath);
-            System.out.println(wideIp.field("record_type").text());
-            System.out.println(dnsPool.field("record_type").text());
-            System.out.println(dnsPool.field("members").elements().get(0).text());
-
-            var omitted = archive.observe("ltm/virtual", folder + "/without-rules", "rule_paths");
-            System.out.println(omitted.value().isPresent() ? "present" : "unknown");
+    static void print(Device device, String folder) {
+        var view = device.load(LoadOptions.kind(Virtual.KIND).follow("default-pool.monitor", "rules"));
+        var virtual = new Virtual(view.get(device.key(Virtual.KIND, folder + "/checkout")).orElseThrow());
+        var pool = new Pool(view.get(device.key(Pool.KIND, virtual.defaultPool().orElseThrow())).orElseThrow());
+        System.out.println(virtual.observation().value("destination").orElseThrow());
+        System.out.println(pool.name());
+        for (var name : virtual.rules().orElseThrow()) {
+            var rule = view.get(device.key(Rule.KIND, name)).orElseThrow();
+            System.out.println(name);
+            System.out.println(rule.value("code").orElseThrow());
         }
+        pool.members().forEach((name, member) -> System.out.println(name + " " + member.node().orElseThrow()));
+
+        var policy = MonitorPolicy.parse(pool.monitor().orElseThrow());
+        System.out.println(policy.mode().name().toLowerCase(Locale.ROOT));
+        view.objects().forEach((key, monitor) -> {
+            // A monitor name does not tell its kind.
+            if (!key.kind().startsWith(MONITOR) || !policy.monitors().contains(key.name())) return;
+            System.out.println(String.join(" ", key.kind().substring(MONITOR.length()),
+                monitor.value("interval").orElseThrow().toString(), monitor.value("timeout").orElseThrow().toString()));
+        });
+
+        var key = device.key(WideipA.KIND, folder + "/checkout.example.test");
+        var wideIp = device.load(key).get(key).orElseThrow();
+        printAnswers(wideIp, new WideipA(wideIp).poolLbMode().orElseThrow());
+        PoolA.allIn(device.load(LoadOptions.kind(PoolA.KIND))).values().forEach(found ->
+            printAnswers(found.observation(), found.loadBalancingMode().orElseThrow()));
+
+        // A QKView can leave data out. Then the field is unread, and Virtual.rules() throws.
+        var omitted = view.get(device.key(Virtual.KIND, folder + "/without-rules")).orElseThrow().field("rules");
+        System.out.println(omitted.filter(field -> field.state() == FieldState.UNSET).isPresent()
+            ? "no rules" : "rules are unread");
+    }
+
+    public static void main(String[] args) {
+        BigipConnect.run(() -> {
+            if (args.length < 2) throw new IllegalArgumentException("usage: BigipArchive scf|ucs|qkview PATH [FOLDER]");
+            var driver = new ArchiveDriver(Connection.file(Path.of(args[1])))
+                .withFormat(ArchiveFormat.valueOf(args[0].toUpperCase(Locale.ROOT)));
+            try (var adaptor = BigipConnect.open(driver)) {
+                print(adaptor.device("site"), args.length > 2 ? args[2] : "/Tenant/App");
+            }
+        });
     }
 }

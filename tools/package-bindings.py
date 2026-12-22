@@ -279,6 +279,7 @@ def java_package(package, scratch, env):
     shutil.copy(library, package)
     shutil.copy(ROOT / "LICENSE", classes)
     run("jar", "--create", "--file", jar, "-C", classes, ".")
+    shutil.copytree(BINDING / "java/examples", package.parent / "java/examples")
     example = scratch / "java-example"
     example.mkdir()
     run("javac", "-cp", jar, "-d", example, BINDING / "java/examples/BigipLayers.java")
@@ -287,7 +288,8 @@ def java_package(package, scratch, env):
     output = run("java", "--enable-native-access=ALL-UNNAMED", f"-Djava.library.path={package}", "-cp", jar,
                  BINDING / "java/examples/model/BigipEndpoint.java", env=env, capture=True)
     assert "IP address, 16 bytes" in output and "Port 0 (any)" in output
-    run("javac", "--release", "17", "-encoding", "UTF-8", "-cp", jar, "-d", example,
+    run("javac", "--release", "21", "-encoding", "UTF-8", "-cp", jar, "-d", example,
+        BINDING / "java/examples/BigipConnect.java",
         BINDING / "java/examples/adaptor/BigipArchive.java", BINDING / "java/test/adaptor/ArchiveTest.java",
         BINDING / "java/examples/orchestrator/BigipRollout.java", BINDING / "java/test/orchestrator/RolloutTest.java",
         BINDING / "java/examples/estate/BigipEstate.java", BINDING / "java/test/estate/EstateTest.java",
@@ -301,7 +303,7 @@ def java_package(package, scratch, env):
         BINDING / "java/test/secret/SecretsTest.java", BINDING / "java/examples/transport/BigipDriver.java",
         BINDING / "java/test/transport/DriverTest.java", BINDING / "java/examples/driver/BigipTmshChange.java",
         BINDING / "java/test/driver/TmshChangeTest.java")
-    run(sys.executable, ROOT / "bindings/tests/test_archive_fixture.py", "--", "java",
+    run(sys.executable, ROOT / "bindings/tests/test_archive_fixture.py", "--loaded", "--", "java",
         "--enable-native-access=ALL-UNNAMED", "-Xcheck:jni", "-ea", f"-Djava.library.path={package}",
         "-cp", f"{jar}{os.pathsep}{example}", "ArchiveTest", env=env)
     run("java", "--enable-native-access=ALL-UNNAMED", "-Xcheck:jni", "-ea", f"-Djava.library.path={package}",
@@ -325,15 +327,15 @@ def java_package(package, scratch, env):
     run(sys.executable, ROOT / "bindings/tests/test_rule_timing.py", "--", "java",
         "--enable-native-access=ALL-UNNAMED", "-Xcheck:jni", "-ea", f"-Djava.library.path={package}",
         "-cp", f"{jar}{os.pathsep}{example}", "BigipRuleTiming", env=env)
-    run(sys.executable, ROOT / "bindings/tests/test_timing_sample.py", "--check-codes", "--", "java",
+    run(sys.executable, ROOT / "bindings/tests/test_timing_sample.py", "--taxonomy-codes", "--", "java",
         "--enable-native-access=ALL-UNNAMED", "-Xcheck:jni", "-ea", f"-Djava.library.path={package}",
         "-cp", f"{jar}{os.pathsep}{example}", "BigipSampleTiming", env=env)
-    run(sys.executable, ROOT / "bindings/tests/test_connection_sample.py", "--check-codes", "--", "java",
+    run(sys.executable, ROOT / "bindings/tests/test_connection_sample.py", "--taxonomy-codes", "--", "java",
         "--enable-native-access=ALL-UNNAMED", "-Xcheck:jni", "-ea", f"-Djava.library.path={package}",
         "-cp", f"{jar}{os.pathsep}{example}", "BigipSampleConnections", env=env)
     run("java", "--enable-native-access=ALL-UNNAMED", "-Xcheck:jni", "-ea", f"-Djava.library.path={package}",
         "-cp", f"{jar}{os.pathsep}{example}", "DeclaredTest", env=env)
-    run(sys.executable, ROOT / "bindings/tests/test_declared.py", "--read-only", "--check-codes", "--", "java",
+    run(sys.executable, ROOT / "bindings/tests/test_declared.py", "--taxonomy-codes", "--", "java",
         "--enable-native-access=ALL-UNNAMED", "-Xcheck:jni", "-ea", f"-Djava.library.path={package}",
         "-cp", f"{jar}{os.pathsep}{example}", "BigipDeclared", env=env)
     run("java", "--enable-native-access=ALL-UNNAMED", "-Xcheck:jni", "-ea", f"-Djava.library.path={package}",

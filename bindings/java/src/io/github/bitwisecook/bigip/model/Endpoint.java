@@ -47,11 +47,10 @@ public record Endpoint(Host host, Optional<String> folder, OptionalLong routeDom
     /**
      * Parses a BIG-IP address and port. It does not connect to a device or use DNS.
      *
-     * <p>Extract the SDK for your platform and save the example as
-     * {@code BigipEndpoint.java} in its root folder. With JDK 17 or newer, run
+     * <p>Extract the SDK for your platform. In its root folder, run
      * <pre>{@code
      * java --enable-native-access=ALL-UNNAMED -Djava.library.path=packages \
-     *   -cp packages/bigip-control-0.1.0.jar BigipEndpoint.java
+     *   -cp packages/bigip-control-0.1.0.jar java/examples/model/BigipEndpoint.java
      * }</pre>
      *
      * {@snippet file="model/BigipEndpoint.java"}
@@ -64,10 +63,24 @@ public record Endpoint(Host host, Optional<String> folder, OptionalLong routeDom
         return Native.parse(NativeText.encode(source, "destination"));
     }
 
+    /**
+     * Resolves the endpoint of a configured pool member. It does not connect to a device or use DNS.
+     *
+     * @param name full name of the member with its service, such as {@code /Common/192.0.2.10:443}
+     * @param address configured address. Without it, the name has the address
+     * @return the endpoint, or empty if it is not known, such as for a DNS name without an address
+     */
+    public static Optional<Endpoint> poolMember(String name, Optional<String> address) {
+        return Optional.ofNullable(Native.poolMember(NativeText.encode(name, "member name"),
+            address.map(text -> NativeText.encode(text, "address")).orElse(null)));
+    }
+
     private static final class Native {
         static { System.loadLibrary("bigip_control_jni"); }
 
         private static native Endpoint parse(byte[] source);
+        /** Returns null if the endpoint is not known. */
+        private static native Endpoint poolMember(byte[] name, byte[] address);
 
         private static Endpoint decode(byte[] name, byte[] bytes, byte[] folder,
                                        long domain, int port, byte[] spelling) throws UnknownHostException {
@@ -81,10 +94,6 @@ public record Endpoint(Host host, Optional<String> folder, OptionalLong routeDom
             return new Endpoint(host, Optional.ofNullable(folder).map(NativeText::decode),
                 domain < 0 ? OptionalLong.empty() : OptionalLong.of(domain),
                 spelling == null ? Optional.empty() : Optional.of(new Port(port, NativeText.decode(spelling))));
-        }
-
-        private static void invalid(byte[] message) {
-            throw new IllegalArgumentException(message == null ? "Invalid destination" : NativeText.decode(message));
         }
     }
 }

@@ -1,0 +1,45 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+package io.github.bitwisecook.bigip.adaptor;
+
+/** Runs one raw request of a driver. Only the packages of this binding use it. */
+public final class RawRequest {
+    private RawRequest() {}
+
+    /**
+     * Native work of one request.
+     *
+     * @param <T> type of the result
+     */
+    @FunctionalInterface
+    public interface Work<T> {
+        /**
+         * Does the native call.
+         *
+         * @param providers native providers
+         * @param call native call, which an interrupt of the program cancels
+         * @return the result
+         */
+        T run(long providers, long call);
+    }
+
+    /**
+     * Runs the work on a thread of the binding, and waits for it.
+     *
+     * @param <T> type of the result
+     * @param providers secrets and credentials. The request uses no journal
+     * @param work native work
+     * @return the result
+     */
+    public static <T> T run(Providers providers, Work<T> work) {
+        return NativeCall.await(NativeCall.start(NativeCall.DIRECT, call -> {
+            long pointer = providers.openWithoutJournal();
+            try {
+                return work.run(pointer, call);
+            } finally {
+                Native.providersFree(pointer);
+            }
+        }), "The wait stopped. If the request is a change that was sent, it can still occur");
+    }
+}

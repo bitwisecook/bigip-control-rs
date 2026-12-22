@@ -2,6 +2,7 @@
 
 #include "io_github_bitwisecook_bigip_adaptor_Estate_Native.h"
 #include "plan-object.h"
+#include "tree.h"
 
 #define ESTATE "io/github/bitwisecook/bigip/adaptor/Estate"
 
@@ -190,50 +191,21 @@ JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_adaptor_Estate_00024N
     return plan_identity(env, &object);
 }
 
-JNIEXPORT jlong JNICALL Java_io_github_bitwisecook_bigip_adaptor_Estate_00024Native_previewReaders(
-    JNIEnv *env, jclass type, jbyteArray source, jobjectArray names, jlongArray sessions, jlongArray archives
+JNIEXPORT jlong JNICALL Java_io_github_bitwisecook_bigip_adaptor_Estate_00024Native_previewDrivers(
+    JNIEnv *env, jclass type, jlong drivers, jlong providers, jbyteArray source, jlong call
 ) {
+    (void)type;
     char *bytes = jni_copy_text(env, source);
     if (bytes == NULL) return 0;
-    const jsize count = (*env)->GetArrayLength(env, names);
-    bigip_estate_reader *readers = calloc(count == 0 ? 1 : (size_t)count, sizeof(*readers));
-    if (readers == NULL) {
-        free(bytes);
-        jni_throw(env, "java/lang/OutOfMemoryError", "BIG-IP estate readers");
-        return 0;
+    const bigip_bytes manifest = {(const uint8_t *)bytes, (size_t)(*env)->GetArrayLength(env, source)};
+    bigip_estate_preview *preview = NULL;
+    bigip_error *error = NULL;
+    if (bigip_drivers_preview(POINTER(const bigip_drivers, drivers), POINTER(const bigip_providers, providers),
+                              manifest, CALL(call), &preview, &error) != BIGIP_SUCCEEDED) {
+        throw_error(env, error);
     }
-    const bigip_estate_preview *preview = NULL;
-    jsize read = 0;
-    while (read < count) {
-        jlong session, archive;
-        (*env)->GetLongArrayRegion(env, sessions, read, 1, &session);
-        if ((*env)->ExceptionCheck(env)) break;
-        (*env)->GetLongArrayRegion(env, archives, read, 1, &archive);
-        if ((*env)->ExceptionCheck(env)) break;
-        jbyteArray name = (*env)->GetObjectArrayElement(env, names, read);
-        if (name == NULL) break;
-        size_t length = (size_t)(*env)->GetArrayLength(env, name);
-        char *authority = jni_copy_text(env, name);
-        (*env)->DeleteLocalRef(env, name);
-        if (authority == NULL) break;
-        readers[read++] = (bigip_estate_reader){
-            {(const uint8_t *)authority, length},
-            (const bigip_session *)(intptr_t)session,
-            (const bigip_archive *)(intptr_t)archive
-        };
-    }
-    if (read == count) {
-        const bigip_bytes document = {(const uint8_t *)bytes, (size_t)(*env)->GetArrayLength(env, source)};
-        char *error = NULL;
-        preview = bigip_estate_preview_readers(document, readers, (size_t)count, &error);
-        if (preview == NULL) jni_fail(env, type, error);
-    } else if (!(*env)->ExceptionCheck(env)) {
-        jni_throw(env, "java/lang/IllegalArgumentException", "Invalid estate reader authority");
-    }
-    while (read > 0) free((void *)readers[--read].authority.data);
-    free(readers);
     free(bytes);
-    return (jlong)(intptr_t)preview;
+    return HANDLE(preview);
 }
 
 JNIEXPORT jint JNICALL Java_io_github_bitwisecook_bigip_adaptor_Estate_00024Native_diagnosticCount(

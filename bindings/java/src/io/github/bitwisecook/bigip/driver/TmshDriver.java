@@ -5,6 +5,7 @@ package io.github.bitwisecook.bigip.driver;
 
 import java.util.Objects;
 import java.util.Optional;
+import io.github.bitwisecook.bigip.adaptor.Providers;
 import io.github.bitwisecook.bigip.transport.Connection;
 
 /**
@@ -79,4 +80,43 @@ public final class TmshDriver extends Driver {
 
     /** {@return the shell for ZoneRunner, if there is one} */
     public Optional<Connection> shell() { return shell; }
+
+    /**
+     * Reads any tmsh component, over a connection that needs no password from the program.
+     *
+     * @param query what to read
+     * @return the output
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the query is not valid or tmsh
+     *     refuses it
+     */
+    public Tmsh.Output read(Tmsh.Query query) { return read(query, Providers.inMemory()); }
+
+    /**
+     * Reads any tmsh component: its configuration, its state or its manual page.
+     *
+     * {@snippet file="driver/BigipTmshChange.java"}
+     *
+     * @param query what to read
+     * @param providers credentials of the account
+     * @return the output
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the query is not valid or tmsh
+     *     refuses it
+     */
+    public Tmsh.Output read(Tmsh.Query query, Providers providers) { return request(providers, query::run); }
+
+    /**
+     * Gives a writer that changes the device, over a connection that needs no password from the
+     * program.
+     *
+     * @return the writer
+     */
+    public TmshWriter writer() { return writer(Providers.inMemory()); }
+
+    /**
+     * Gives a writer that changes the device. No I/O.
+     *
+     * @param providers credentials of the account, and the resolver of the secrets in the commands
+     * @return the writer
+     */
+    public TmshWriter writer(Providers providers) { return new TmshWriter(this, providers); }
 }

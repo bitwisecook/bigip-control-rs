@@ -1,47 +1,56 @@
 // SPDX-License-Identifier: MIT
 
-import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Locale;
-import io.github.bitwisecook.bigip.adaptor.Archive;
+import io.github.bitwisecook.bigip.adaptor.FieldState;
+import io.github.bitwisecook.bigip.adaptor.View;
+import io.github.bitwisecook.bigip.driver.ArchiveDriver;
+import io.github.bitwisecook.bigip.driver.ArchiveFormat;
+import io.github.bitwisecook.bigip.errors.BigipException;
+import io.github.bitwisecook.bigip.errors.NotLoadedException;
+import io.github.bitwisecook.bigip.model.ltm.Virtual;
+import io.github.bitwisecook.bigip.transport.Connection;
 
 public class ArchiveTest {
-    public static void main(String[] args) throws IOException {
-        var format = Archive.Format.valueOf(args[0].toUpperCase(Locale.ROOT));
-        var scratch = Files.createTempDirectory("bigip-java-archive-");
-        var copy = scratch.resolve("snapshot-\uD83C\uDF10");
-        try {
-            Files.copy(Path.of(args[1]), copy);
-            var archive = Archive.open(copy, format);
-            Archive.Observation saved;
-            try (archive) {
-                saved = archive.observe("ltm/virtual", "/Tenant/App/checkout", "destination");
-                var absentPool = archive.observe("ltm/virtual", "/Tenant/App/without-rules", "pool");
-                // A QKView can leave data out, so a missing pool is not known there.
-                if (format == Archive.Format.QKVIEW) assert absentPool.value().isEmpty();
-                else assert absentPool.value().orElseThrow().field("pool") == Archive.NullValue.INSTANCE;
-                var missing = archive.observe("ltm/virtual", "/Tenant/App/missing", "destination");
-                assert missing.value().isEmpty() && missing.revision().isEmpty();
-                try {
-                    archive.observe("ltm/virtual", "unqualified", "destination");
-                    throw new AssertionError("Invalid archive object name accepted");
-                } catch (IOException expected) {
-                    assert !expected.getMessage().isBlank();
-                }
-            }
-            archive.close();
-            assert saved.revision().orElseThrow().startsWith("archive:");
-            assert saved.value().orElseThrow().field("destination").text().equals("/Tenant/App/[2001:db8::10%0]:443");
-            try {
-                archive.observe("ltm/virtual", "/Tenant/App/checkout", "destination");
-                throw new AssertionError("Closed archive accepted a read");
-            } catch (IllegalStateException expected) {
-                assert expected.getMessage().contains("closed");
-            }
+    public static void main(String[] args) throws Exception {
+        var format = ArchiveFormat.valueOf(args[0].toUpperCase(Locale.ROOT));
+        var copy = Files.createTempFile("bigip-control-java-", ".é");
+        copy.toFile().deleteOnExit();
+        Files.copy(Path.of(args[1]), copy, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+
+        View view;
+        try (var adaptor = BigipConnect.open(new ArchiveDriver(Connection.file(copy)).withFormat(format))) {
+            var device = adaptor.device("site");
+            view = device.load(device.key(Virtual.KIND, "/Tenant/App/checkout"),
+                device.key(Virtual.KIND, "/Tenant/App/without-rules"));
         } finally {
-            Files.deleteIfExists(copy);
-            Files.delete(scratch);
+            Files.delete(copy);
+        }
+        // The view does not need the adaptor or the file.
+        var virtuals = Virtual.allIn(view);
+        assert virtuals.get("/Tenant/App/checkout").rules().orElseThrow().size() == 1;
+        var omitted = virtuals.get("/Tenant/App/without-rules");
+        try {
+            assert omitted.rules().isEmpty() && format != ArchiveFormat.QKVIEW;
+            assert omitted.fieldState("rules") == FieldState.UNSET;
+        } catch (NotLoadedException unread) {
+            assert format == ArchiveFormat.QKVIEW : "an " + format + " gives each field";
+        }
+        try {
+            view.keys().clear();
+            throw new AssertionError("the keys of a view were mutable");
+        } catch (UnsupportedOperationException expected) {
+            assert List.of(1, 2).contains(view.size());
+        }
+
+        var other = format == ArchiveFormat.SCF ? ArchiveFormat.UCS : ArchiveFormat.SCF;
+        try (var adaptor = BigipConnect.open(new ArchiveDriver(Connection.file(Path.of(args[1]))).withFormat(other))) {
+            adaptor.device("site").load(adaptor.device("site").key(Virtual.KIND, "/Tenant/App/checkout"));
+            throw new AssertionError("another format was accepted");
+        } catch (BigipException expected) {
+            assert !expected.code().isEmpty();
         }
         BigipArchive.main(args);
     }

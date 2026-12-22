@@ -13,10 +13,10 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.TreeMap;
 import io.github.bitwisecook.bigip.NativeText;
+import io.github.bitwisecook.bigip.driver.Driver;
 import io.github.bitwisecook.bigip.model.ObjectIdentity;
 import io.github.bitwisecook.bigip.secret.SecretAgent;
 import io.github.bitwisecook.bigip.secret.SecretToken;
-import io.github.bitwisecook.bigip.transport.NativeHandle;
 
 /**
  * Compares an estate with its manifest, and runs deployments on a fixture in memory. It
@@ -24,9 +24,6 @@ import io.github.bitwisecook.bigip.transport.NativeHandle;
  */
 public final class Estate {
     private Estate() {}
-
-    /** Open archive or session that supplies one authority of a preview. */
-    public sealed interface Reader permits Archive, ReadSession {}
 
     /**
      * Read that failed during a preview.
@@ -39,13 +36,13 @@ public final class Estate {
                                  Optional<String> classification, Optional<String> delivery) {}
 
     /**
-     * Estate preview and the reads that failed. It stays valid after the readers close.
+     * Estate preview and the reads that failed. It does not depend on the drivers.
      * @param steps steps, in dependency order
      * @param diagnostics reads that failed
      */
-    public record ReaderPreview(List<PreviewStep> steps, List<ReadDiagnostic> diagnostics) {
+    public record DriverPreview(List<PreviewStep> steps, List<ReadDiagnostic> diagnostics) {
         /** Keeps immutable copies of the lists. */
-        public ReaderPreview {
+        public DriverPreview {
             steps = List.copyOf(steps);
             diagnostics = List.copyOf(diagnostics);
         }
@@ -208,69 +205,77 @@ public final class Estate {
     }
 
     /**
-     * Compares an estate manifest with the readers of its authorities. If a read fails
-     * or an authority has no reader, the steps that depend on it are blocked.
+     * Compares an estate manifest with the drivers of its authorities, over connections that need no
+     * password from the program.
+     *
+     * @param manifest path of the estate manifest
+     * @param drivers for each authority, one REST, tmsh or archive driver
+     * @return the steps and the reads that failed
+     * @throws IOException if the manifest is not readable
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the manifest or an authority name
+     *     is not valid
+     */
+    public static DriverPreview preview(Path manifest, Map<String, ? extends Iterable<? extends Driver>> drivers)
+        throws IOException {
+        return preview(manifest, drivers, Providers.inMemory());
+    }
+
+    /**
+     * Compares an estate manifest with the drivers of its authorities. It only reads. If a read
+     * fails or an authority has no driver, the steps that depend on it are blocked.
      *
      * <p>Extract the Java SDK. Download
      * <a href="../../../../../../fixtures/estate/checkout-rehearsal.json">checkout-rehearsal.json</a>
-     * and <a href="../../../../../../fixtures/estate/checkout.scf">checkout.scf</a>.
-     * Save the example as {@code BigipEstateReaders.java} and run
+     * and <a href="../../../../../../fixtures/estate/checkout.scf">checkout.scf</a>. Then run
      * <pre>{@code
      * jq '.manifest' checkout-rehearsal.json > checkout-manifest.json
      * java --enable-native-access=ALL-UNNAMED -Djava.library.path=packages \
-     *   -cp packages/bigip-control-0.1.0.jar BigipEstateReaders.java checkout-manifest.json checkout.scf
+     *   -cp packages/bigip-control-0.1.0.jar java/examples/estate/BigipEstateReaders.java \
+     *   checkout-manifest.json checkout.scf
      * }</pre>
-     * The archive supplies the east authority. The DNS authority has no reader, thus
+     * The archive supplies the east authority. The DNS authority has no driver, thus
      * the preview blocks the DNS publication.
      * <img src="../../../../../../bindings/java/examples/estate-readers.svg"
      *      alt="Java reads east from SCF and reports unavailable DNS observations before publication.">
      * {@snippet file="estate/BigipEstateReaders.java"}
      *
      * @param manifest path of the estate manifest
-     * @param readers open archives or sessions, by authority name
+     * @param drivers for each authority, one REST, tmsh or archive driver
+     * @param providers credentials of the accounts, and the resolver of an archive passphrase
      * @return the steps and the reads that failed
      * @throws IOException if the manifest is not readable
-     * @throws IllegalArgumentException if the manifest or an authority name is not
-     *     valid
-     * @throws IllegalStateException if a reader is closed
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the manifest or an authority name
+     *     is not valid
      */
-    public static ReaderPreview preview(Path manifest, Map<String, ? extends Reader> readers) throws IOException {
-        return preview(Files.readAllBytes(manifest), readers);
+    public static DriverPreview preview(Path manifest, Map<String, ? extends Iterable<? extends Driver>> drivers,
+                                        Providers providers) throws IOException {
+        return preview(Files.readAllBytes(manifest), drivers, providers);
     }
 
     /**
-     * Compares an estate manifest with the readers of its authorities.
+     * Compares an estate manifest with the drivers of its authorities. It only reads.
      *
      * @param manifest estate manifest in UTF-8 JSON
-     * @param readers open archives or sessions, by authority name
+     * @param drivers for each authority, one REST, tmsh or archive driver
+     * @param providers credentials of the accounts, and the resolver of an archive passphrase
      * @return the steps and the reads that failed
-     * @throws IllegalArgumentException if the manifest or an authority name is not
-     *     valid
-     * @throws IllegalStateException if a reader is closed
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the manifest or an authority name
+     *     is not valid
      */
-    public static ReaderPreview preview(byte[] manifest, Map<String, ? extends Reader> readers) {
-        Objects.requireNonNull(manifest);
-        var sources = Map.copyOf(readers);
-        var borrowed = new NativeHandle[sources.size()];
-        var names = new byte[sources.size()][];
-        var archives = new long[sources.size()];
-        var sessions = new long[sources.size()];
-        int count = 0;
-        long preview;
+    public static DriverPreview preview(byte[] manifest, Map<String, ? extends Iterable<? extends Driver>> drivers,
+                                        Providers providers) {
+        Objects.requireNonNull(manifest, "manifest");
+        long natives = AsyncAdaptor.openDrivers(drivers);
         try {
-            for (var source : sources.entrySet()) {
-                names[count] = NativeText.encode(source.getKey(), "authority");
-                var reader = source.getValue();
-                boolean archive = reader instanceof Archive;
-                var handle = reader instanceof Archive snapshot ? snapshot.estateHandle()
-                    : ((ReadSession) reader).estateHandle();
-                (archive ? archives : sessions)[count] = handle.borrow();
-                borrowed[count++] = handle;
-            }
-            preview = Native.previewReaders(manifest, names, sessions, archives);
+            return RawRequest.run(Objects.requireNonNull(providers, "providers"), (provided, call) ->
+                readPreview(Native.previewDrivers(natives, provided, manifest, call)));
         } finally {
-            while (count > 0) borrowed[--count].returnBorrow();
+            io.github.bitwisecook.bigip.adaptor.Native.driversFree(natives);
         }
+    }
+
+    /** Copies a native preview, and frees it. */
+    private static DriverPreview readPreview(long preview) {
         try {
             var steps = readSteps(preview);
             int size = Native.diagnosticCount(preview);
@@ -278,7 +283,7 @@ public final class Estate {
             for (int index = 0; index < size; index++) {
                 diagnostics.add(Native.diagnostic(preview, index));
             }
-            return new ReaderPreview(steps, diagnostics);
+            return new DriverPreview(steps, diagnostics);
         } finally {
             Native.freePreview(preview);
         }
@@ -433,7 +438,7 @@ public final class Estate {
         static { System.loadLibrary("bigip_control_jni"); }
 
         private static native long preview(byte[] document);
-        private static native long previewReaders(byte[] document, byte[][] names, long[] sessions, long[] archives);
+        private static native long previewDrivers(long drivers, long providers, byte[] manifest, long call);
         private static native int diagnosticCount(long preview);
         private static native ReadDiagnostic diagnostic(long preview, int index);
         private static native void freePreview(long preview);

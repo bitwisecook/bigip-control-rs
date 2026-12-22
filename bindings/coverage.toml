@@ -1686,8 +1686,8 @@ test = "bindings/tests/test_archive_fixture.py"
 [[proof]]
 language = "java"
 group = "archive_topology"
-symbol = "Archive.open and Archive.observe"
-manual = "java-api/io/github/bitwisecook/bigip/adaptor/Archive.html#open(java.nio.file.Path,io.github.bitwisecook.bigip.adaptor.Archive.Format)"
+symbol = "ArchiveDriver and Device.load"
+manual = "java-api/io/github/bitwisecook/bigip/driver/ArchiveDriver.html"
 example = "bindings/java/examples/adaptor/BigipArchive.java"
 test = "bindings/java/test/adaptor/ArchiveTest.java"
 
@@ -1990,7 +1990,7 @@ test = "bindings/tests/test_tmsh_fixture.py"
 [[proof]]
 language = "java"
 items = ["tmsh:modules/ltm/ltm_virtual.html"]
-symbol = "ReadSession.observe"
+symbol = "Device.load"
 manual = "reference/java/tmsh/topics/ltm/ltm_virtual.html#java"
 example = "bindings/java/examples/driver/BigipTmsh.java"
 test = "bindings/java/test/driver/TmshTest.java"
@@ -1998,7 +1998,7 @@ test = "bindings/java/test/driver/TmshTest.java"
 [[proof]]
 language = "java"
 items = ["tmsh:modules/ltm/ltm_pool.html"]
-symbol = "ReadSession.observe"
+symbol = "Device.load"
 manual = "reference/java/tmsh/topics/ltm/ltm_pool.html#java"
 example = "bindings/java/examples/driver/BigipTmsh.java"
 test = "bindings/java/test/driver/TmshTest.java"
@@ -2006,7 +2006,7 @@ test = "bindings/java/test/driver/TmshTest.java"
 [[proof]]
 language = "java"
 items = ["tmsh:modules/ltm/ltm_rule.html"]
-symbol = "ReadSession.observe"
+symbol = "Device.load"
 manual = "reference/java/tmsh/topics/ltm/ltm_rule.html#java"
 example = "bindings/java/examples/driver/BigipTmsh.java"
 test = "bindings/java/test/driver/TmshTest.java"
@@ -2014,7 +2014,7 @@ test = "bindings/java/test/driver/TmshTest.java"
 [[proof]]
 language = "java"
 items = ["tmsh:modules/ltm/ltm_monitor_tcp.html"]
-symbol = "ReadSession.observe"
+symbol = "Device.load"
 manual = "reference/java/tmsh/topics/ltm/ltm_monitor_tcp.html#java"
 example = "bindings/java/examples/driver/BigipTmsh.java"
 test = "bindings/java/test/driver/TmshTest.java"
@@ -2100,7 +2100,7 @@ test = "bindings/tests/test_rest_manual.py"
 [[proof]]
 language = "java"
 items = ["rest:GET /mgmt/tm/ltm/virtual"]
-symbol = "ReadSession.inspect (GET)"
+symbol = "RestDriver.inspect (GET)"
 manual = "reference/java/rest/routes/mgmt-tm-ltm-virtual-fbc81f82d3/get.html#java"
 example = "bindings/java/examples/driver/BigipInspectRest.java"
 test = "bindings/tests/test_rest_manual.py"
@@ -2108,7 +2108,7 @@ test = "bindings/tests/test_rest_manual.py"
 [[proof]]
 language = "java"
 items = ["rest:GET /mgmt/tm/ltm/virtual/{resource-id}"]
-symbol = "ReadSession.inspect (GET)"
+symbol = "RestDriver.inspect (GET)"
 manual = "reference/java/rest/routes/mgmt-tm-ltm-virtual-resource-id-cf58872671/get.html#java"
 example = "bindings/java/examples/driver/BigipInspectRest.java"
 test = "bindings/tests/test_rest_manual.py"
@@ -2116,7 +2116,7 @@ test = "bindings/tests/test_rest_manual.py"
 [[proof]]
 language = "java"
 items = ["rest:OPTIONS /mgmt/tm/ltm/virtual"]
-symbol = "ReadSession.inspect (OPTIONS)"
+symbol = "RestDriver.inspect (OPTIONS)"
 manual = "reference/java/rest/routes/mgmt-tm-ltm-virtual-fbc81f82d3/options.html#java"
 example = "bindings/java/examples/driver/BigipInspectRest.java"
 test = "bindings/tests/test_rest_manual.py"
@@ -2124,7 +2124,7 @@ test = "bindings/tests/test_rest_manual.py"
 [[proof]]
 language = "java"
 items = ["rest:OPTIONS /mgmt/tm/ltm/virtual/{resource-id}"]
-symbol = "ReadSession.inspect (OPTIONS)"
+symbol = "RestDriver.inspect (OPTIONS)"
 manual = "reference/java/rest/routes/mgmt-tm-ltm-virtual-resource-id-cf58872671/options.html#java"
 example = "bindings/java/examples/driver/BigipInspectRest.java"
 test = "bindings/tests/test_rest_manual.py"
@@ -2196,8 +2196,8 @@ test = "bindings/tests/test_rest_target.py"
 [[proof]]
 language = "java"
 items = ["operation:rest_bind"]
-symbol = "ReadSession.restRequestTarget"
-manual = "java-api/io/github/bitwisecook/bigip/adaptor/ReadSession.html#restRequestTarget(java.lang.String,java.util.List,java.util.Map)"
+symbol = "RestDriver.requestTarget"
+manual = "java-api/io/github/bitwisecook/bigip/driver/RestDriver.html#requestTarget(java.lang.String,java.util.List,java.util.Map)"
 example = "bindings/java/examples/driver/BigipRestTarget.java"
 test = "bindings/tests/test_rest_target.py"
 
@@ -2228,8 +2228,8 @@ test = "bindings/tests/test_timing_sample.py"
 [[proof]]
 language = "java"
 items = ["rust:stats::rest::RestSamples::rule_timing"]
-symbol = "ReadSession.sampleRuleTiming"
-manual = "java-api/io/github/bitwisecook/bigip/adaptor/ReadSession.html#sampleRuleTiming(java.lang.String)"
+symbol = "RestDriver.sampleRuleTiming"
+manual = "java-api/io/github/bitwisecook/bigip/driver/RestDriver.html#sampleRuleTiming(java.lang.String)"
 example = "bindings/java/examples/profile/BigipSampleTiming.java"
 test = "bindings/tests/test_timing_sample.py"
 
@@ -2308,8 +2308,8 @@ test = "bindings/tests/test_connection_sample.py"
 [[proof]]
 language = "java"
 items = ["rust:stats::rest::RestSamples::connections"]
-symbol = "ReadSession.sampleConnections"
-manual = "java-api/io/github/bitwisecook/bigip/adaptor/ReadSession.html#sampleConnections(int)"
+symbol = "RestDriver.sampleConnections"
+manual = "java-api/io/github/bitwisecook/bigip/driver/RestDriver.html#sampleConnections(int)"
 example = "bindings/java/examples/profile/BigipSampleConnections.java"
 test = "bindings/tests/test_connection_sample.py"
 
@@ -3666,24 +3666,24 @@ test = "bindings/java/test/driver/DeclaredTest.java"
 [[proof]]
 language = "java"
 items = ["operation:declared_applications"]
-symbol = "ReadSession.declaredApplications"
-manual = "java-api/io/github/bitwisecook/bigip/adaptor/ReadSession.html#declaredApplications()"
+symbol = "RestDriver.declaredApplications"
+manual = "java-api/io/github/bitwisecook/bigip/driver/RestDriver.html#declaredApplications()"
 example = "bindings/java/examples/driver/BigipDeclared.java"
 test = "bindings/tests/test_declared.py"
 
 [[proof]]
 language = "java"
 items = ["operation:declared_application"]
-symbol = "ReadSession.declaredApplication"
-manual = "java-api/io/github/bitwisecook/bigip/adaptor/ReadSession.html#declaredApplication(java.lang.String)"
+symbol = "RestDriver.declaredApplication"
+manual = "java-api/io/github/bitwisecook/bigip/driver/RestDriver.html#declaredApplication(java.lang.String)"
 example = "bindings/java/examples/driver/BigipDeclared.java"
 test = "bindings/tests/test_declared.py"
 
 [[proof]]
 language = "java"
 items = ["operation:declared_check"]
-symbol = "ReadSession.checkDeclared"
-manual = "java-api/io/github/bitwisecook/bigip/adaptor/ReadSession.html#checkDeclared(io.github.bitwisecook.bigip.driver.Declared.Plan)"
+symbol = "RestDriver.checkDeclared"
+manual = "java-api/io/github/bitwisecook/bigip/driver/RestDriver.html#checkDeclared(io.github.bitwisecook.bigip.driver.Declared.Plan)"
 example = "bindings/java/examples/driver/BigipDeclared.java"
 test = "bindings/tests/test_declared.py"
 
@@ -4420,8 +4420,8 @@ test = "bindings/tests/test_rest_pool_members.py"
 [[proof]]
 language = "java"
 items = ["rest:GET /mgmt/tm/ltm/pool/{resource-id}/members"]
-symbol = "ReadSession.poolMembers"
-manual = "java-api/io/github/bitwisecook/bigip/adaptor/ReadSession.html#poolMembers(java.lang.String)"
+symbol = "Pool.members"
+manual = "java-api/io/github/bitwisecook/bigip/model/ltm/Pool.html#members()"
 example = "bindings/java/examples/adaptor/BigipPoolMembers.java"
 test = "bindings/tests/test_rest_pool_members.py"
 
@@ -4516,8 +4516,8 @@ test = "bindings/tests/test_rest_pool_members.py"
 [[proof]]
 language = "java"
 items = ["rest:GET /mgmt/tm/ltm/pool/{resource-id}"]
-symbol = "ReadSession.poolConfiguration"
-manual = "java-api/io/github/bitwisecook/bigip/adaptor/ReadSession.html#poolConfiguration(java.lang.String)"
+symbol = "Pool"
+manual = "java-api/io/github/bitwisecook/bigip/model/ltm/Pool.html"
 example = "bindings/java/examples/adaptor/BigipPoolMembers.java"
 test = "bindings/tests/test_rest_pool_members.py"
 
@@ -4596,8 +4596,8 @@ test = "bindings/tests/test_rest_monitor_timing.py"
 [[proof]]
 language = "java"
 items = ["rest:GET /mgmt/tm/ltm/monitor/tcp/{resource-id}"]
-symbol = "ReadSession.monitorTiming"
-manual = "java-api/io/github/bitwisecook/bigip/adaptor/ReadSession.html#monitorTiming(java.lang.String)"
+symbol = "MonitorTcp"
+manual = "java-api/io/github/bitwisecook/bigip/model/ltm/MonitorTcp.html"
 example = "bindings/java/examples/adaptor/BigipMonitorTiming.java"
 test = "bindings/tests/test_rest_monitor_timing.py"
 
@@ -4692,8 +4692,8 @@ test = "bindings/tests/test_rest_manual.py"
 [[proof]]
 language = "java"
 items = ["rust:driver::rest::routes::InspectMethod::Head"]
-symbol = "ReadSession.inspect (HEAD)"
-manual = "java-api/io/github/bitwisecook/bigip/adaptor/ReadSession.html#inspect(io.github.bitwisecook.bigip.adaptor.ReadSession.RestMethod,java.lang.String,java.util.List,java.util.Map)"
+symbol = "RestDriver.inspect (HEAD)"
+manual = "java-api/io/github/bitwisecook/bigip/driver/RestDriver.html#inspect(io.github.bitwisecook.bigip.driver.RestMethod,java.lang.String,java.util.List,java.util.Map)"
 example = "bindings/java/examples/driver/BigipInspectRest.java"
 test = "bindings/tests/test_rest_manual.py"
 
@@ -5256,8 +5256,8 @@ test = "bindings/js/test/driver/tmsh-change.fixture.mjs"
 language = "java"
 group = "tmsh_read_call"
 items = ["operation:tmsh_read"]
-symbol = "ReadSession.tmsh"
-manual = "java-api/io/github/bitwisecook/bigip/adaptor/ReadSession.html"
+symbol = "TmshDriver.read"
+manual = "java-api/io/github/bitwisecook/bigip/driver/TmshDriver.html#read(io.github.bitwisecook.bigip.driver.Tmsh.Query)"
 example = "bindings/java/examples/driver/BigipTmshChange.java"
 test = "bindings/java/test/driver/TmshChangeTest.java"
 
@@ -5321,8 +5321,8 @@ test = "bindings/java/test/driver/TmshChangeTest.java"
 [[proof]]
 language = "java"
 group = "tmsh_delivery"
-symbol = "Tmsh.ChangeException"
-manual = "java-api/io/github/bitwisecook/bigip/driver/Tmsh.ChangeException.html"
+symbol = "BigipException.delivery"
+manual = "java-api/io/github/bitwisecook/bigip/errors/BigipException.html#delivery()"
 example = "bindings/java/examples/driver/BigipTmshChange.java"
 test = "bindings/java/test/driver/TmshChangeTest.java"
 

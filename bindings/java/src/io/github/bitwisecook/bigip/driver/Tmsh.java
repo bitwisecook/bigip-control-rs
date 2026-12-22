@@ -3,21 +3,17 @@
 
 package io.github.bitwisecook.bigip.driver;
 
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.function.Consumer;
 import io.github.bitwisecook.bigip.NativeText;
 import io.github.bitwisecook.bigip.secret.SecretToken;
-import io.github.bitwisecook.bigip.transport.NativeExchange;
 
 /**
  * Requests and results of tmsh, the command line of BIG-IP. A {@link Query} reads any component with
- * {@link io.github.bitwisecook.bigip.adaptor.ReadSession#tmsh ReadSession.tmsh}. A {@link Command} changes the device
- * with a {@link TmshWriter}.
+ * {@link TmshDriver#read(Query)}. A {@link Command} changes the device with a {@link TmshWriter}.
  *
  * {@snippet file="driver/BigipTmshChange.java"}
  */
@@ -194,17 +190,8 @@ public final class Tmsh {
 
         private byte[][] encode() { return request(component, folder, name, pattern, null, arguments); }
 
-        /**
-         * Runs the query on a native connection. Only the packages of this binding use it.
-         *
-         * @param connection native session or writer
-         * @param isWriter true if the connection is a writer
-         * @return the output
-         * @throws IOException if the query fails
-         */
-        public Output run(long connection, boolean isWriter) throws IOException {
-            NativeExchange.forget();
-            return Output.take(Native.read(connection, isWriter, action, withoutDefaults, encode()));
+        Output run(long driver, long providers, long call) {
+            return Output.take(Native.read(driver, providers, action, withoutDefaults, encode(), call));
         }
     }
 
@@ -336,8 +323,6 @@ public final class Tmsh {
         int queryAction() { return query == null ? 0 : query.action; }
 
         boolean queryWithoutDefaults() { return query != null && query.withoutDefaults; }
-
-        void tokens(Consumer<SecretToken> found) { Tmsh.tokens(arguments, found); }
     }
 
     /**
@@ -399,42 +384,10 @@ public final class Tmsh {
         int code() { return ordinal() + 1; }
     }
 
-    /** How far a change came. */
-    public enum Delivery {
-        /** The device did not get the change. */ NOT_SENT,
-        /** The result is not known. Read the objects before you send another change. */ MAYBE_DELIVERED,
-        /** The device refused the change. */ ANSWERED
-    }
-
-    /** The device did not confirm a change. The message has no value of a secret. */
-    public static final class ChangeException extends IOException {
-        private static final long serialVersionUID = 1;
-        /** How far the change came. */
-        private final Delivery delivery;
-
-        ChangeException(Delivery delivery, String message) {
-            super(message);
-            this.delivery = delivery;
-        }
-
-        /**
-         * Returns how far the change came.
-         * @return the delivery
-         */
-        public Delivery delivery() { return delivery; }
-    }
-
     private static List<Argument> with(List<Argument> arguments, Argument argument) {
         var longer = new ArrayList<>(arguments);
         longer.add(Objects.requireNonNull(argument, "argument"));
         return List.copyOf(longer);
-    }
-
-    private static void tokens(List<Argument> arguments, Consumer<SecretToken> found) {
-        for (var argument : arguments) {
-            if (argument instanceof Argument.Secret secret) found.accept(secret.token());
-            if (argument instanceof Argument.Block block) tokens(block.arguments(), found);
-        }
     }
 
     private static byte[] optional(String text, String argument) {
@@ -465,7 +418,7 @@ public final class Tmsh {
         }
     }
 
-    static byte[][] token(SecretToken token) {
+    private static byte[][] token(SecretToken token) {
         return new byte[][] {NativeText.encode(token.secret(), "secret"),
             optional(token.source().orElse(null), "source"), optional(token.version().orElse(null), "version")};
     }
@@ -473,8 +426,8 @@ public final class Tmsh {
     static final class Native {
         static { System.loadLibrary("bigip_control_jni"); }
 
-        private static native long read(long connection, boolean isWriter, int action, boolean withoutDefaults,
-                                        byte[][] query) throws IOException;
+        private static native long read(long driver, long providers, int action, boolean withoutDefaults,
+                                        byte[][] query, long call);
         private static native byte[] text(long output);
         /** Returns the options or the warnings. */
         private static native byte[][] lines(long output, boolean options);
@@ -482,30 +435,11 @@ public final class Tmsh {
         private static native byte[][][] entries(long output);
         private static native void free(long output);
 
-        static native long openRest(byte[] host, byte[] username, byte[] password, int port, boolean verifyTls)
-            throws IOException;
-        static native long openSsh(byte[] host, byte[] username, byte[] password, byte[] knownHosts, int port)
-            throws IOException;
-        /** Takes a driver of {@link NativeExchange}. */
-        static native long openDriver(long driver) throws IOException;
-        static native void freeWriter(long writer);
-        /** Each secret has three parts of a token and the value. */
-        static native long run(long writer, int verb, byte[][] command, int queryAction, boolean withoutDefaults,
-                               byte[][] query, double limit, byte[][] secrets) throws IOException;
-        static native void transaction(long writer, int[] verbs, byte[][][] commands, int mode, double limit,
-                                       byte[][] secrets) throws IOException;
-        static native void merge(long writer, byte[] configuration, int mode, double limit) throws IOException;
-
-        private static void fail(byte[] message) throws IOException {
-            throw NativeExchange.explain(new IOException(text(message)));
-        }
-
-        private static void refuse(byte[] message, int delivery) throws IOException {
-            throw NativeExchange.explain(new ChangeException(Delivery.values()[delivery - 1], text(message)));
-        }
-
-        private static String text(byte[] message) {
-            return message == null ? "tmsh request failed" : NativeText.decode(message);
-        }
+        static native long run(long driver, long providers, int verb, byte[][] command, int queryAction,
+                               boolean withoutDefaults, byte[][] query, double limit, long call);
+        static native void transaction(long driver, long providers, int[] verbs, byte[][][] commands, int mode,
+                                       double limit, long call);
+        static native void merge(long driver, long providers, byte[] configuration, int mode, double limit,
+                                 long call);
     }
 }

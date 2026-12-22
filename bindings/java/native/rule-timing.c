@@ -96,20 +96,21 @@ static jobject sample_result(JNIEnv *env, const bigip_timing_sample *sample) {
 }
 
 JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_profile_RuleTiming_00024Native_sample(
-    JNIEnv *env, jclass type, jlong session, jbyteArray rule
+    JNIEnv *env, jclass type, jlong driver, jlong providers, jbyteArray rule, jlong call
 ) {
+    (void)type;
     char *path = jni_copy_text(env, rule);
     if (path == NULL) return NULL;
-    bigip_timing_status status;
-    char *error = NULL;
-    const bigip_timing_sample *sample = bigip_session_sample_rule_timing(
-        (const bigip_session *)(intptr_t)session, path, &status, &error);
-    free(path);
-    if (sample == NULL) {
-        fail_sample(env, type, status, error);
-        return NULL;
+    bigip_timing_sample *sample = NULL;
+    bigip_error *error = NULL;
+    jobject result = NULL;
+    if (bigip_driver_sample_rule_timing(POINTER(const bigip_driver, driver), POINTER(const bigip_providers, providers),
+                                        path, CALL(call), &sample, &error) != BIGIP_SUCCEEDED) {
+        throw_error(env, error);
+    } else {
+        result = sample_result(env, sample);
     }
-    jobject result = sample_result(env, sample);
+    free(path);
     bigip_timing_sample_free(sample);
     return result;
 }

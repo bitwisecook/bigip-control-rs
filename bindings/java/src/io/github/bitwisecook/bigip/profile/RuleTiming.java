@@ -8,7 +8,6 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import io.github.bitwisecook.bigip.NativeText;
-import io.github.bitwisecook.bigip.transport.NativeExchange;
 
 import static io.github.bitwisecook.bigip.profile.NativeStats.counter;
 
@@ -74,15 +73,16 @@ public record RuleTiming(String path, Optional<BigInteger> generation, List<Even
     }
 
     /**
-     * Samples the timing of a rule through a native session. Only the packages of this binding use it.
+     * Samples the timing of a rule through a native driver. Only the packages of this binding use it.
      *
-     * @param session native session
+     * @param driver native driver
+     * @param providers native providers
      * @param rule full path of the iRule
+     * @param call native call
      * @return the sample
-     * @throws TimingSample.ReadException if the read fails
      */
-    public static TimingSample sample(long session, String rule) throws TimingSample.ReadException {
-        var result = Native.sample(session, NativeText.encode(rule, "rule path"));
+    public static TimingSample sample(long driver, long providers, String rule, long call) {
+        var result = Native.sample(driver, providers, NativeText.encode(rule, "rule path"), call);
         return new TimingSample(new TimingSample.Device(NativeText.decode(result.member),
             NativeText.decode(result.version), NativeText.decode(result.build)), decode(rule, result.timing));
     }
@@ -106,22 +106,11 @@ public record RuleTiming(String path, Optional<BigInteger> generation, List<Even
         static { System.loadLibrary("bigip_control_jni"); }
 
         private static native NativeTiming parse(byte[] rule, byte[] document);
-        private static native NativeSample sample(long session, byte[] rule) throws TimingSample.ReadException;
+        private static native NativeSample sample(long driver, long providers, byte[] rule, long call);
 
         private static void fail(byte[] message) {
             throw new IllegalArgumentException(message == null
                 ? "Cannot decode BIG-IP rule timing" : NativeText.decode(message));
-        }
-
-        private static void failSample(int code, byte[] message) throws TimingSample.ReadException {
-            var failure = switch (code) {
-                case 2 -> TimingSample.Failure.DENIED;
-                case 3 -> TimingSample.Failure.UNAUTHENTICATED;
-                case 4 -> TimingSample.Failure.WRONG_DEVICE;
-                default -> TimingSample.Failure.DRIVER_ERROR;
-            };
-            throw NativeExchange.explain(new TimingSample.ReadException(failure,
-                message == null ? "Cannot sample BIG-IP rule timing" : NativeText.decode(message)));
         }
     }
 }

@@ -17,7 +17,8 @@ import java.util.OptionalLong;
  * @param key key of the object
  * @param source source of the facts, such as {@code rest} or {@code archive}
  * @param presence whether the object exists
- * @param revision revision of the object, if the source gives one
+ * @param revision revision of the object, if the source gives one. It is an unsigned number:
+ *     {@link Long#toUnsignedString(long)} shows it
  * @param fields each field by catalogue name, in name order
  * @param parts each part by name, such as the members of a pool, in order
  * @param sources the driver of each field that another driver of the device gave, because the

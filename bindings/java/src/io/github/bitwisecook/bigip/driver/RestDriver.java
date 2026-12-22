@@ -3,9 +3,19 @@
 
 package io.github.bitwisecook.bigip.driver;
 
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.TreeMap;
+import io.github.bitwisecook.bigip.NativeText;
+import io.github.bitwisecook.bigip.adaptor.Providers;
+import io.github.bitwisecook.bigip.profile.ConnectionSample;
+import io.github.bitwisecook.bigip.profile.RuleTiming;
+import io.github.bitwisecook.bigip.profile.TimingSample;
 import io.github.bitwisecook.bigip.transport.Connection;
+import io.github.bitwisecook.bigip.transport.RestResponse;
 
 /**
  * The iControl REST driver over a connection, for reads and writes.
@@ -45,4 +55,203 @@ public final class RestDriver extends Driver {
 
     /** {@return the tmui driver, if there is one} */
     public Optional<TmuiDriver> tmui() { return tmui; }
+
+    /**
+     * Sends a read-only request to a route of the v21 catalogue, over a connection that needs no
+     * password from the program.
+     *
+     * @param method HTTP method
+     * @param route template of the route
+     * @param parameters values for the template segments, in path order and without URL encoding
+     * @param query query parameters, without URL encoding
+     * @return the response, also for an HTTP error status
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the request is not valid or the
+     *     device gave no response
+     */
+    public RestResponse inspect(RestMethod method, String route, List<String> parameters, Map<String, String> query) {
+        return inspect(method, route, parameters, query, Providers.inMemory());
+    }
+
+    /**
+     * Sends a read-only request to a route of the v21 catalogue.
+     *
+     * {@snippet file="driver/BigipRest.java"}
+     *
+     * @param method HTTP method
+     * @param route template of the route
+     * @param parameters values for the template segments, in path order and without URL encoding
+     * @param query query parameters, without URL encoding
+     * @param providers credentials of the account
+     * @return the response, also for an HTTP error status
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the request is not valid or the
+     *     device gave no response
+     */
+    public RestResponse inspect(RestMethod method, String route, List<String> parameters, Map<String, String> query,
+                                Providers providers) {
+        int code = method.code();
+        var template = NativeText.encode(route, "route template");
+        var keys = keys(parameters);
+        var pairs = pairs(query);
+        var parts = request(providers, (driver, provided, call) ->
+            Native.inspect(driver, provided, code, template, keys, pairs, call));
+        var headers = Arrays.copyOfRange(parts, 2, parts.length, byte[][].class);
+        return new RestResponse(((Long) parts[0]).intValue(), headers, (byte[]) parts[1]);
+    }
+
+    /**
+     * Returns the encoded path and query of a v21 route. It does not connect to a device.
+     *
+     * {@snippet file="driver/BigipRestTarget.java"}
+     *
+     * @param route template of the route
+     * @param parameters values for the template segments, in path order and without URL encoding
+     * @param query query parameters, without URL encoding
+     * @return the request target, without the host
+     * @throws IllegalArgumentException if the template or a parameter is not valid
+     */
+    public static String requestTarget(String route, List<String> parameters, Map<String, String> query) {
+        return NativeText.decode(Native.requestTarget(NativeText.encode(route, "route template"), keys(parameters),
+            pairs(query)));
+    }
+
+    private static byte[][] keys(List<String> parameters) {
+        return parameters.stream().map(value -> NativeText.encode(value, "route parameter")).toArray(byte[][]::new);
+    }
+
+    private static byte[][] pairs(Map<String, String> query) {
+        var pairs = new byte[Math.multiplyExact(query.size(), 2)][];
+        int i = 0;
+        for (var entry : new TreeMap<>(query).entrySet()) {
+            pairs[i++] = NativeText.encode(entry.getKey(), "query name");
+            pairs[i++] = NativeText.encode(entry.getValue(), "query value");
+        }
+        return pairs;
+    }
+
+    /**
+     * Reads the timing counters of an iRule, over a connection that needs no password from the
+     * program.
+     *
+     * @param rule full path of the iRule
+     * @return the counters and the device that they came from
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the read fails
+     */
+    public TimingSample sampleRuleTiming(String rule) { return sampleRuleTiming(rule, Providers.inMemory()); }
+
+    /**
+     * Reads the timing counters of an iRule.
+     *
+     * {@snippet file="profile/BigipSampleTiming.java"}
+     *
+     * @param rule full path of the iRule
+     * @param providers credentials of the account
+     * @return the counters and the device that they came from
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the read fails. It is an
+     *     {@link io.github.bitwisecook.bigip.errors.IntegrityException} if the device changes during
+     *     the read
+     */
+    public TimingSample sampleRuleTiming(String rule, Providers providers) {
+        return request(providers, (driver, provided, call) -> RuleTiming.sample(driver, provided, rule, call));
+    }
+
+    /**
+     * Reads the connections to a listener port, over a connection that needs no password from the
+     * program.
+     *
+     * @param listenerPort listener port, from 0 to 65535
+     * @return the connections and the device that they came from
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the read fails
+     */
+    public ConnectionSample sampleConnections(int listenerPort) {
+        return sampleConnections(listenerPort, Providers.inMemory());
+    }
+
+    /**
+     * Reads the connections to a listener port.
+     *
+     * {@snippet file="profile/BigipSampleConnections.java"}
+     *
+     * @param listenerPort listener port, from 0 to 65535
+     * @param providers credentials of the account
+     * @return the connections and the device that they came from
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the read fails. It is an
+     *     {@link io.github.bitwisecook.bigip.errors.IntegrityException} if the device changes during
+     *     the read
+     * @throws IllegalArgumentException if the port is out of range
+     */
+    public ConnectionSample sampleConnections(int listenerPort, Providers providers) {
+        if (listenerPort < 0 || listenerPort > 65535) throw new IllegalArgumentException("Invalid listener port");
+        return request(providers, (driver, provided, call) ->
+            ConnectionSample.sample(driver, provided, listenerPort, call));
+    }
+
+    /**
+     * Reads the path of each application of the Declarative API, over a connection that needs no
+     * password from the program.
+     *
+     * @return the paths and the device that reported them
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the read fails
+     */
+    public Declared.Applications declaredApplications() { return declaredApplications(Providers.inMemory()); }
+
+    /**
+     * Reads the path of each application of the Declarative API.
+     *
+     * {@snippet file="driver/BigipDeclared.java"}
+     *
+     * @param providers credentials of the account
+     * @return the paths and the device that reported them
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the read fails
+     */
+    public Declared.Applications declaredApplications(Providers providers) {
+        return request(providers, Declared::list);
+    }
+
+    /**
+     * Reads an application of the Declarative API as it is now, over a connection that needs no
+     * password from the program.
+     *
+     * @param application path of the application, such as {@code /Common/shop}
+     * @return the application, and the device that reported it
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the path is not valid or the read
+     *     fails
+     */
+    public Declared.ApplicationRead declaredApplication(String application) {
+        return declaredApplication(application, Providers.inMemory());
+    }
+
+    /**
+     * Reads an application of the Declarative API as it is now.
+     *
+     * @param application path of the application, such as {@code /Common/shop}
+     * @param providers credentials of the account
+     * @return the application, and the device that reported it
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the path is not valid or the read
+     *     fails
+     */
+    public Declared.ApplicationRead declaredApplication(String application, Providers providers) {
+        return request(providers, (driver, provided, call) -> Declared.read(driver, provided, application, call));
+    }
+
+    /**
+     * Finds what prevents a plan on this device, over a connection that needs no password from the
+     * program. It changes nothing.
+     *
+     * @param plan plan for one application
+     * @return the reasons, and the current state of the previous declaration
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if a read fails
+     */
+    public Declared.Check checkDeclared(Declared.Plan plan) { return checkDeclared(plan, Providers.inMemory()); }
+
+    /**
+     * Finds what prevents a plan on this device. It changes nothing.
+     *
+     * @param plan plan for one application
+     * @param providers credentials of the account
+     * @return the reasons, and the current state of the previous declaration
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if a read fails
+     */
+    public Declared.Check checkDeclared(Declared.Plan plan, Providers providers) {
+        return request(providers, (driver, provided, call) -> Declared.check(driver, provided, plan, call));
+    }
 }

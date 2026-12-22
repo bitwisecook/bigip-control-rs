@@ -3,7 +3,11 @@
 
 import java.net.Inet6Address;
 import java.util.Arrays;
+import java.util.List;
+import java.util.Optional;
+import java.util.OptionalInt;
 import io.github.bitwisecook.bigip.model.Endpoint;
+import io.github.bitwisecook.bigip.model.MonitorPolicy;
 
 public class EndpointTest {
     public static void main(String[] args) {
@@ -26,6 +30,26 @@ public class EndpointTest {
         assert dns.host().equals(new Endpoint.Fqdn("origin.example.test"));
         assert dns.folder().isEmpty() && dns.routeDomain().isEmpty() && dns.port().isEmpty();
         assert Endpoint.parse("192.0.2.3%4294967295:443").routeDomain().orElseThrow() == 4294967295L;
+
+        var member = Endpoint.poolMember("/Common/192.0.2.10%7:443", Optional.empty()).orElseThrow();
+        assert member.routeDomain().orElseThrow() == 7 && member.port().orElseThrow().number() == 443;
+        var resolved = Endpoint.poolMember("/Common/web:443", Optional.of("192.0.2.10")).orElseThrow();
+        assert resolved.host().equals(Endpoint.parse("192.0.2.10").host()) && resolved.port().equals(member.port());
+        assert Endpoint.poolMember("/Common/pending:443", Optional.empty()).isEmpty();
+
+        assert MonitorPolicy.parse("min 1 of { /Common/tcp /P/http }").equals(new MonitorPolicy(
+            MonitorPolicy.Mode.AT_LEAST, OptionalInt.of(1), List.of("/Common/tcp", "/P/http")));
+        assert MonitorPolicy.parse("default").mode() == MonitorPolicy.Mode.INHERIT;
+        assert MonitorPolicy.parse("none").equals(new MonitorPolicy(
+            MonitorPolicy.Mode.DISABLED, OptionalInt.empty(), List.of()));
+        for (String invalid : new String[] {"", "min 0 of { /Common/tcp }"}) {
+            try {
+                MonitorPolicy.parse(invalid);
+                throw new AssertionError("Invalid monitor policy accepted");
+            } catch (IllegalArgumentException expected) {
+                assert !expected.getMessage().isBlank();
+            }
+        }
 
         for (String invalid : new String[] {"[invalid]:443", "::1\0foo", "\ud800"}) {
             try {

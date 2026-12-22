@@ -25,7 +25,7 @@ public class DeclaredTest {
     }
 
     private static Declared.ApplyException fails(Declared.Plan plan, Optional<Declared.Declaration> current,
-                                                 Declared.Fault fault) throws Declared.RequestException {
+                                                 Declared.Fault fault) {
         try {
             Declared.rehearse(plan, current, fault);
             throw new AssertionError("The rehearsal did not fail");
@@ -35,7 +35,7 @@ public class DeclaredTest {
         }
     }
 
-    public static void main(String[] args) throws Declared.RequestException {
+    public static void main(String[] args) {
         var plan = Declared.plan(described("before"), described("café"));
         assert plan.application().equals("/Common/shop") && plan.action() == Declared.Action.REPLACE;
         assert plan.changes().equals(List.of(new Declared.Change(new Declared.Member("tm:ltm:pool", "web"),
@@ -81,7 +81,6 @@ public class DeclaredTest {
         assert applied.action() == Declared.Action.REPLACE && applied.comparison().orElseThrow().isConfirmed();
         var blocked = fails(plan, Optional.of(shop("/Common/other", "{\"name\":\"web\"}")), Declared.Fault.NONE);
         assert blocked.outcome() == Declared.Outcome.BLOCKED && blocked.delivery() == Declared.Delivery.NOT_SENT;
-        assert blocked.failure() == Declared.Failure.DEPLOYMENT_BLOCKED;
         assert blocked.blockers().get(0).reason() == Declared.BlockerReason.ABSENT;
         var refused = fails(plan, Optional.empty(), Declared.Fault.REFUSE);
         assert refused.outcome() == Declared.Outcome.REFUSED && refused.delivery() == Declared.Delivery.ANSWERED;

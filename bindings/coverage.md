@@ -106,8 +106,8 @@ have an address that is not resolved.
   optionals that own their data. [C API](c/docs/index.md) · [C++ API](cpp/docs/index.md)
 - **Java** gives typed destinations as records. An IP address is an
   `InetAddress`, a name is an FQDN variant, and the folder, route domain and port
-  are optional. Results from an archive own their strings, numbers, lists and
-  fields, so they stay valid after you close the reader. [Java API](java/docs/index.md)
+  are optional. It has loaded views, a typed class of each kind and
+  raw calls of the REST and tmsh drivers. A view stays valid after the adaptor closes. [Java API](java/docs/index.md)
 - **Ruby** has `IPAddr` endpoints, and loaded views with the REST, tmsh and
   archive drivers. It also has monitor policies, estate fixture results and
   preflight checks. [Ruby API](ruby/docs/index.md)

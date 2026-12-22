@@ -94,14 +94,14 @@ static jobject sample_result(JNIEnv *env, const bigip_connection_sample *sample)
 }
 
 JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_profile_ConnectionSample_00024Native_sample(
-    JNIEnv *env, jclass type, jlong session, jint port
+    JNIEnv *env, jclass type, jlong driver, jlong providers, jint port, jlong call
 ) {
-    bigip_read_status status;
-    char *error = NULL;
-    const bigip_connection_sample *sample = bigip_session_sample_connections(
-        (const bigip_session *)(intptr_t)session, (uint16_t)port, &status, &error);
-    if (sample == NULL) {
-        fail_sample(env, type, status, error);
+    (void)type;
+    bigip_connection_sample *sample = NULL;
+    bigip_error *error = NULL;
+    if (bigip_driver_sample_connections(POINTER(const bigip_driver, driver), POINTER(const bigip_providers, providers),
+                                        (uint16_t)port, CALL(call), &sample, &error) != BIGIP_SUCCEEDED) {
+        throw_error(env, error);
         return NULL;
     }
     jobject result = sample_result(env, sample);

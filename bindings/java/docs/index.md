@@ -8,10 +8,9 @@
 
 [Manual index](../../README.md) · [Source](../src/io/github/bitwisecook/bigip/package-info.java)
 
-The Java binding has two parts. `Adaptor`, `Endpoint`, `Archive`, `ReadSession`,
-`TmshWriter`, `RuleTiming`, `Estate` and `Application` use a native library in your process.
-`Client` sends requests to the bigip-control-bridge program. Put the bridge on PATH
-when using `Client`. The binding needs Java 21 or newer,
+The Java binding has two parts. `Client` sends requests to the bigip-control-bridge program.
+All the other classes use a native library in your process.
+Put the bridge on PATH when you use `Client`. The binding needs Java 21 or newer,
 because the front door uses virtual threads. To make the manual, use JDK 21
 or newer. From the binding folder, run
 `javadoc --snippet-path examples -d api $(find src -name '*.java')`.
@@ -37,18 +36,14 @@ folders with the same names.
 |---|---|
 | `io.github.bitwisecook.bigip` | `Client`, which sends requests to bigip-control-bridge |
 | `io.github.bitwisecook.bigip.transport` | `Connection`, the transport to one authority. `Exchange`, `AsyncExchange`, `RestRequest` and `RestResponse`, for the HTTP client that you write, and `FixtureDevice` for tests |
-| `io.github.bitwisecook.bigip.driver` | `Driver`, `RestDriver`, `TmshDriver`, `TmctlDriver`, `ArchiveDriver` with `ArchiveFormat`, and `TmuiDriver`. Also `Tmsh`, `TmshWriter` and `Declared` |
-| `io.github.bitwisecook.bigip.model` | `Endpoint`, `ObjectIdentity` and `ObjectPath`, and the base of the generated classes: `BigipObject`, `TypedObject`, `Edit`, `PartsEdit`, `Access` and `Catalogue` |
+| `io.github.bitwisecook.bigip.driver` | `Driver`, `RestDriver`, `TmshDriver`, `TmctlDriver`, `ArchiveDriver` with `ArchiveFormat`, and `TmuiDriver`. Also `RestMethod`, `Tmsh`, `TmshWriter` and `Declared` |
+| `io.github.bitwisecook.bigip.model` | `Endpoint`, `MonitorPolicy`, `ObjectIdentity` and `ObjectPath`, and the base of the generated classes: `BigipObject`, `TypedObject`, `Edit`, `PartsEdit`, `Access` and `Catalogue` |
 | `io.github.bitwisecook.bigip.model.ltm` and one package for each other module | The generated classes of the catalogue, such as `Pool` and `PoolEdit` |
-| `io.github.bitwisecook.bigip.adaptor` | The front door: `Adaptor`, `AsyncAdaptor`, `Device`, `Transaction`, `Prepared`, `Run`, `Outcome`, `View` and `Providers`. Also `ReadSession`, `Archive` and `Estate` |
+| `io.github.bitwisecook.bigip.adaptor` | The front door: `Adaptor`, `AsyncAdaptor`, `Device`, `Transaction`, `Prepared`, `Run`, `Outcome`, `View` and `Providers`. Also `Estate` |
 | `io.github.bitwisecook.bigip.errors` | `BigipException` and its subtypes, one for each class of the taxonomy |
 | `io.github.bitwisecook.bigip.application` | `Application` |
 | `io.github.bitwisecook.bigip.secret` | `SecretToken`, `SecretMap`, `SecretAgent` and the resolvers |
 | `io.github.bitwisecook.bigip.profile` | `RuleTiming`, `TimingSample` and `ConnectionSample` |
-
-`Estate` is in the adaptor package, because `Estate.Reader` permits only `Archive`
-and `ReadSession`. A sealed interface and the classes that it permits must be in
-one package.
 
 ## Open the front door
 
@@ -207,14 +202,6 @@ try (var tx = device.transaction()) {
 
 The test `bindings/java/test/model/KindsTest.java` shows each call.
 
-## Old names
-
-These names stay for one minor version, and the compiler gives a warning.
-
-| Old name | New name |
-|---|---|
-| `ReadSession.openSsh`, `openRest` and `openTmshOverRest`, with checked exceptions | `Adaptor.open` with a driver for each authority, and the unchecked `BigipException` |
-
 ## API reference
 
 - [Typed endpoints and runnable example](../../../java-api/io/github/bitwisecook/bigip/model/Endpoint.html#parse(java.lang.String))
@@ -224,49 +211,80 @@ These names stay for one minor version, and the compiler gives a warning.
 
 [Operations and error codes](../../protocol/docs/README.md)
 
-## Read a topology snapshot
+## Run the examples
 
-Open an SCF, UCS or QKView file with `Archive.open` in a try-with-resources
-statement. The native library reads the archive and returns Java strings,
-unsigned numbers, lists and named fields. An observation stays valid after the
-archive closes.
+The SDK has the source of each example in `java/examples`. Extract the SDK, and
+compile the examples from its root folder. Then run one by its class name:
 
-The [Java archive
-reference](../../../java-api/io/github/bitwisecook/bigip/adaptor/Archive.html) contains
-the example and the command to run it.
+```sh
+export CLASSPATH=packages/bigip-control-0.1.0.jar:java/classes
+javac -d java/classes $(find java/examples -name '*.java')
+java --enable-native-access=ALL-UNNAMED -Djava.library.path=packages BigipEndpoint
+```
 
-## Read managed objects over SSH
+An example that connects to a device reads `BIGIP_HOST`, `BIGIP_USERNAME` and
+`BIGIP_PASSWORD`. Set `BIGIP_REST_PORT` or `BIGIP_SSH_PORT` for another port. For SSH,
+set `BIGIP_KNOWN_HOSTS` to the path of your OpenSSH known-hosts file. These examples
+share one helper, which makes the driver and the `Providers`:
 
-`ReadSession.openSsh` makes a read-only tmsh session. Use `observe` to read
-fields. Examine the state of the observation before you use its value and
-revision.
+<!-- example: source bindings/java/examples/BigipConnect.java -->
 
-The [Java SSH
-reference](../../../java-api/io/github/bitwisecook/bigip/adaptor/ReadSession.html#openSsh(java.lang.String,java.lang.String,java.lang.String,java.nio.file.Path,int))
-contains a complete program. The program reads a virtual server and follows its
-iRules, pool members and TCP monitors.
+## Read a saved configuration
+
+Give an `ArchiveDriver` the path of an SCF, UCS or QKView, and open the adaptor with
+it. `device.load` then gives a view, as from a device. The view stays valid after the
+adaptor closes. A field that the file does not contain is not read, so its getter
+throws `NotLoadedException`.
+
+Run `BigipArchive PATH` with the path of the file.
+
+<!-- example: source bindings/java/examples/adaptor/BigipArchive.java -->
+
+[Java API reference](../../../java-api/io/github/bitwisecook/bigip/driver/ArchiveDriver.html)
+
+## Read a topology through tmsh
+
+The program reads a virtual server, and follows the links to its pool, its iRules and
+its TCP monitors. Run `BigipTmsh /Common/checkout` with the full path of the virtual
+server. Set `BIGIP_TMSH_TRANSPORT=rest` to use tmsh through iControl REST instead of SSH.
+
+<!-- example: source bindings/java/examples/driver/BigipTmsh.java -->
+
+## Use the raw layer of a driver
+
+Views and transactions are the usual way to use a device. `RestDriver` and
+`TmshDriver` also have methods for one native request each: `inspect`,
+`sampleRuleTiming`, `sampleConnections` and the declared applications of iControl REST,
+and `read` and `writer` of tmsh. They need no adaptor. Give them the `Providers` that
+have the credentials of the account.
+
+- Each call opens its own connection, and records nothing in the journal.
+- An interrupt cancels the call, keeps the interrupt flag and throws
+  `CancellationException`.
+- A failure is a `BigipException`, as at the front door.
 
 ## Inspect iControl REST routes
 
-Use `ReadSession.openRest` and `inspect` with GET, HEAD or OPTIONS. The response
-contains the HTTP status, all the headers and the original bytes of the body. It
-stays valid after the session closes.
+`RestDriver.inspect` sends GET, HEAD or OPTIONS to a route of the catalogue. The
+response contains the HTTP status, all the headers and the original bytes of the body.
+An HTTP error status is also a response.
 
-The [Java REST
-reference](../../../java-api/io/github/bitwisecook/bigip/adaptor/ReadSession.html#openRest(java.lang.String,java.lang.String,java.lang.String,int))
-contains an example for the virtual server collection and one virtual server.
+<!-- example: source bindings/java/examples/driver/BigipRest.java -->
+
+[Java API reference](../../../java-api/io/github/bitwisecook/bigip/driver/RestDriver.html#inspect(io.github.bitwisecook.bigip.driver.RestMethod,java.lang.String,java.util.List,java.util.Map))
 
 ## Preview a REST request target
 
-Use `ReadSession.restRequestTarget` with path components and a query map that
-have no URL encoding. It does not connect to a device. The [Java route preview
-reference](../../../java-api/io/github/bitwisecook/bigip/adaptor/ReadSession.html#restRequestTarget(java.lang.String,java.util.List,java.util.Map))
-contains an example.
+`RestDriver.requestTarget` takes path components and a query map that have no URL
+encoding, and returns the encoded target. It does not connect to a device.
+
+<!-- example: source bindings/java/examples/driver/BigipRestTarget.java -->
+
+[Java API reference](../../../java-api/io/github/bitwisecook/bigip/driver/RestDriver.html#requestTarget(java.lang.String,java.util.List,java.util.Map))
 
 ## Decode a saved timing response
 
-Put the jar on the class path and its JNI library on `java.library.path`. Give
-the example the full path of the iRule and the saved stats file. Each counter is
+Give the example the full path of the iRule and the saved stats file. Each counter is
 an `Optional<BigInteger>`, which is empty if the reply does not contain the
 counter.
 
@@ -274,25 +292,21 @@ counter.
 
 ## Sample timing from a connected rule
 
-Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Put the SDK jar on the
-class path and its JNI library on `java.library.path`. Give the example the full
-path of an iRule that has timing enabled. The sample contains the identity of
-the device and the counters. It stays valid after the session closes.
+Give the example the full path of an iRule that has timing enabled. The sample
+contains the identity of the device and the counters.
 
 <!-- example: source bindings/java/examples/profile/BigipSampleTiming.java -->
 
-[Java sampling reference](../../../java-api/io/github/bitwisecook/bigip/adaptor/ReadSession.html#sampleRuleTiming(java.lang.String))
+[Java sampling reference](../../../java-api/io/github/bitwisecook/bigip/driver/RestDriver.html#sampleRuleTiming(java.lang.String))
 
 ## Sample a connection table
 
-Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Put the SDK jar on the
-class path and its JNI library on `java.library.path`. Give the example a
-listener port. An address is an `InetAddress`. A counter is a `BigInteger`,
+Give the example a listener port. An address is an `InetAddress`. A counter is a `BigInteger`,
 because a `long` has a sign.
 
 <!-- example: source bindings/java/examples/profile/BigipSampleConnections.java -->
 
-[Java sampling reference](../../../java-api/io/github/bitwisecook/bigip/adaptor/ReadSession.html#sampleConnections(int))
+[Java sampling reference](../../../java-api/io/github/bitwisecook/bigip/driver/RestDriver.html#sampleConnections(int))
 
 ## Plan a declared application
 
@@ -300,9 +314,7 @@ The Declarative API of BIG-IP 21.1 holds all the objects of one application in o
 declaration. The example compares two declarations. Then it reads the
 applications on the device, and shows what prevents the plan.
 
-Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Put the SDK jar on the
-class path and its JNI library on `java.library.path`. Give the example the path of
-an application, such as `/Common/shop`.
+Give the example the path of an application, such as `/Common/shop`.
 
 `Declared.plan` opens no connection. The properties of an object are JSON text.
 Draft changes with `Device.declaredWorkload` and a durable journal.
@@ -310,7 +322,8 @@ Load the baseline and review the preview before committing.
 
 `Declared.compare` compares a declaration with a saved response. `Declared.rehearse`
 runs a plan on a device in memory. A `Declared.DeclarationException` has the reason,
-and a `Declared.ApplyException` has the outcome.
+and a `Declared.ApplyException` has the outcome of a rehearsal. The reads of
+`RestDriver` throw a `BigipException`.
 
 <!-- example: source bindings/java/examples/driver/BigipDeclared.java -->
 
@@ -324,8 +337,7 @@ Add the write to a transaction using `Transaction.secret` and explicitly call
 immediately before the write. The example verifies that the device stored a sealed
 password for the monitor.
 
-Put the SDK jar on the class path and its JNI library on `java.library.path`. Compile
-`BigipDriver.java` alongside `BigipWriteSecret.java`. Set `BIGIP_HOST`, `BIGIP_USERNAME`,
+Set `BIGIP_HOST`, `BIGIP_USERNAME`,
 `BIGIP_PASSWORD` and `BIGIP_JOURNAL`. When the BIG-IP certificate uses a private CA,
 set `BIGIP_CA_FILE` to its PEM certificate. Set `SECRETS_DIRECTORY` to the directory
 where the resolver looks for a file named `checkout-probe`. Set `SHOP_CHECKOUT_PROBE`
@@ -373,22 +385,21 @@ Java cannot clear a `String`. A refusal from the agent is a `SecretException` wi
 ## Use any tmsh component
 
 The example reads a pool through tmsh, checks a change on the device, and sends it.
-Set `BIGIP_HOST`, `BIGIP_USERNAME`, `BIGIP_PASSWORD` and `BIGIP_KNOWN_HOSTS`. To use
-iControl REST, set `BIGIP_TMSH_TRANSPORT=rest` instead of the known hosts.
-Put the SDK jar on the class path and its JNI library on `java.library.path`. Then run
+To use iControl REST in place of SSH, set `BIGIP_TMSH_TRANSPORT=rest`. Run
 `BigipTmshChange /Common/web "Web service"`.
 
 <!-- example: source bindings/java/examples/driver/BigipTmshChange.java -->
 
 - **Only the role of the account limits a change**, and nothing is saved until you run
   `save` with the component `sys config`.
-- A `ReadSession` can only read, so `TmshWriter` opens a connection of its own. Close it, or
-  use it in a `try` statement.
+- `TmshDriver.writer` gives a `TmshWriter`. It sends a change with no baseline, preview or
+  journal. Use a transaction of the front door when the catalogue has the kind.
 - `transaction` sends commands together or not at all, `merge` sends configuration text such
   as an iRule, and `edit` gives the text of one object to your function.
 - An `Argument.Block` is a list or a group of settings. An `Argument.Secret` is the place for
-  a secret. Give `withSecrets` the resolver. Only SSH accepts a secret.
-- A `ChangeException` has the `delivery`, which tells how far the change came.
+  a secret. The resolver of the `Providers` gives it. Only SSH accepts a secret.
+- `BigipException.delivery` tells how far a change came. If it is `maybe-delivered`, read the
+  objects before you send another change.
 
 [Java API reference](../../../java-api/io/github/bitwisecook/bigip/driver/TmshWriter.html) · [Rules and limits](../../protocol/docs/tmsh.md)
 
@@ -405,67 +416,46 @@ monitor. Set `BIGIP_HOST`, `BIGIP_USERNAME`, `BIGIP_PASSWORD`, `BIGIP_JOURNAL` a
 
 <!-- example: source bindings/java/examples/transport/BigipDriver.java -->
 
-For reads, pass the exchange to `ReadSession.open`. For checked transactions, pass
-the exchange to `Connection.exchange` and the connection to a `RestDriver`. Supply
-the resolver with `Providers.secrets` when opening the adaptor.
+Give the exchange to `Connection.exchange`, and the connection to a `RestDriver`, for
+reads and for transactions. Supply the resolver with `Providers.secrets`.
 
 - Send each request one time, with a time limit, and do not follow a redirect.
-- If `send` throws an exception, the session reports that the result is not known. The
+- If `send` throws an exception, the error reports that the result is not known. The
   exception is the cause, and its text is not in the message.
 - Do not log the body of a request, because it can contain a secret. The library
   overwrites the array of the body when `send` returns.
-- The legacy operations of an estate that change a device need the
-  connection settings of the library, and do not accept your exchange.
 
 [Java API reference](../../../java-api/io/github/bitwisecook/bigip/transport/Exchange.html)
 
 ## Read a pool's configured members
 
-Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. With the jar and the
-native library in `packages`, run the example with the full path of a pool:
+Run `BigipPoolMembers /Tenant/Apps/backend` with the full path of a pool.
 
-```sh
-java --enable-native-access=ALL-UNNAMED -Djava.library.path=packages \
-  -cp packages/bigip-control-0.1.0.jar BigipPoolMembers.java /Tenant/Apps/backend
-```
+`Pool.members` gives the members of a loaded pool, by name. An empty map means that the
+driver confirmed that the pool has no members. `Endpoint.poolMember` makes an endpoint of
+the name and the address of a member. It has an `InetAddress` if the address is not a DNS
+name.
 
-`ReadSession.poolMembers` returns the members. Each member has a name and an
-optional endpoint. The endpoint has an `InetAddress` if the address is not a DNS
-name. An empty list means that the driver confirmed that the pool has no
-members.
-
-Use `--with-monitor` to call `ReadSession.poolConfiguration`. It reads the
-members, the monitor policy and the revision together. If the pool changes while
-the driver reads the pages, the method fails.
+With `--with-monitor`, the example also shows the revision, and the monitor policy that
+`MonitorPolicy.parse` makes of `Pool.monitor`. One load gives all of them. If the pool
+changes while the driver reads the pages, the load fails.
 
 <!-- example: source bindings/java/examples/adaptor/BigipPoolMembers.java -->
 
-[Java API reference](../../../java-api/io/github/bitwisecook/bigip/adaptor/ReadSession.html#poolMembers(java.lang.String))
+[Java API reference](../../../java-api/io/github/bitwisecook/bigip/model/ltm/Pool.html#members())
 
 ## Read TCP monitor timing
 
-Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. The example reads the
-interval, the timeout and the revision together. The two times are in seconds.
-The REST and tmsh drivers read TCP monitors only.
-
-```sh
-java --enable-native-access=ALL-UNNAMED -Djava.library.path=packages -cp packages/bigip-control-0.1.0.jar BigipMonitorTiming.java /Common/tcp-check
-```
+Run `BigipMonitorTiming /Common/tcp-check`. One load of a `MonitorTcp` gives the
+interval, the timeout and the revision. The two times are in seconds.
 
 <!-- example: source bindings/java/examples/adaptor/BigipMonitorTiming.java -->
 
 ## Read a virtual server's configuration
 
-Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Save the example below
-in the SDK folder, then run it:
-
-```sh
-java --enable-native-access=ALL-UNNAMED -Djava.library.path=packages -cp packages/bigip-control-0.1.0.jar BigipVirtualConfiguration.java /Common/frontend
-```
-
-The result contains the listener, the optional path of the pool and the paths of
-the iRules, with one revision. If the driver does not establish all the fields,
-the method fails.
+Run `BigipVirtualConfiguration /Common/frontend`. One load gives the listener, the
+optional path of the pool and the paths of the iRules, with one revision. A field that
+the driver did not read throws `NotLoadedException`.
 
 To read through tmsh with the same HTTPS account, put `--tmsh` at the end.
 

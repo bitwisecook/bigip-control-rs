@@ -3,7 +3,7 @@
 #ifndef BIGIP_JNI_STATISTICS_H
 #define BIGIP_JNI_STATISTICS_H
 
-#include "text.h"
+#include "tree.h"
 
 static inline jlongArray counter_array(JNIEnv *env, const bigip_optional_counter *counters, size_t count) {
     /*
@@ -19,15 +19,6 @@ static inline jlongArray counter_array(JNIEnv *env, const bigip_optional_counter
     jlongArray array = (*env)->NewLongArray(env, (jsize)(count + 1));
     if (array != NULL) (*env)->SetLongArrayRegion(env, array, 0, (jsize)(count + 1), values);
     return (*env)->ExceptionCheck(env) ? NULL : array;
-}
-
-static inline void fail_sample(JNIEnv *env, jclass type, bigip_read_status status, char *error) {
-    jmethodID method = (*env)->GetStaticMethodID(env, type, "failSample", "(I[B)V");
-    if (method != NULL) {
-        jbyteArray message = jni_text(env, error);
-        if (!(*env)->ExceptionCheck(env)) (*env)->CallStaticVoidMethod(env, type, method, (jint)status, message);
-    }
-    bigip_parse_error_free(error);
 }
 
 static inline jbyteArray optional_text(JNIEnv *env, bigip_bytes text) {

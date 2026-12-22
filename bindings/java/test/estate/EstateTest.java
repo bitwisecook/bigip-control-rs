@@ -3,8 +3,11 @@
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.Map;
-import io.github.bitwisecook.bigip.adaptor.Archive;
 import io.github.bitwisecook.bigip.adaptor.Estate;
+import io.github.bitwisecook.bigip.adaptor.Providers;
+import io.github.bitwisecook.bigip.driver.ArchiveDriver;
+import io.github.bitwisecook.bigip.errors.InvalidException;
+import io.github.bitwisecook.bigip.transport.Connection;
 
 public class EstateTest {
     public static void main(String[] args) throws Exception {
@@ -26,13 +29,12 @@ public class EstateTest {
         } catch (UnsupportedOperationException expected) {
             assert result.writes().size() == 6;
         }
-        var closed = Archive.open(path.resolveSibling("checkout.scf"), Archive.Format.SCF);
-        closed.close();
+        var east = new ArchiveDriver(Connection.file(path.resolveSibling("checkout.scf")));
         try {
-            Estate.preview(new byte[0], Map.of("east", closed));
-            throw new AssertionError("closed estate reader was accepted");
-        } catch (IllegalStateException expected) {
-            assert expected.getMessage().equals("Estate reader is closed");
+            Estate.preview(new byte[0], Map.of("east", east), Providers.inMemory());
+            throw new AssertionError("invalid manifest was accepted");
+        } catch (InvalidException expected) {
+            assert !expected.getMessage().isEmpty();
         }
         for (byte[] invalid : new byte[][] {new byte[0], "{}".getBytes(StandardCharsets.UTF_8)}) {
             try {

@@ -92,14 +92,18 @@ final class NativeCall {
      * An interrupt cancels the call, keeps the interrupt flag and throws {@link CancellationException}.
      */
     static <T> T await(Future<T> future) {
+        return await(future, "The wait stopped. A run that was admitted continues: Transaction.run() gives it."
+            + " A request without a run stopped before the admission");
+    }
+
+    /** Waits, and gives the exception of an interrupt this message. */
+    static <T> T await(Future<T> future, String interruption) {
         try {
             return future.get();
         } catch (InterruptedException interrupted) {
             future.cancel(false);
             Thread.currentThread().interrupt();
-            var stopped = new CancellationException(
-                "The wait stopped. A run that was admitted continues: Transaction.run() gives it."
-                    + " A request without a run stopped before the admission");
+            var stopped = new CancellationException(interruption);
             stopped.initCause(interrupted);
             throw stopped;
         } catch (ExecutionException failed) {

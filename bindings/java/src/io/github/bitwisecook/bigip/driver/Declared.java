@@ -3,7 +3,6 @@
 
 package io.github.bitwisecook.bigip.driver;
 
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -12,13 +11,13 @@ import java.util.Optional;
 import java.util.function.Supplier;
 import io.github.bitwisecook.bigip.NativeText;
 import io.github.bitwisecook.bigip.profile.ConnectionSample;
-import io.github.bitwisecook.bigip.transport.NativeExchange;
 
 /**
  * Applications of the BIG-IP 21.1 Declarative API.
  *
  * <p>{@link #plan} compares two declarations and does not connect to a device.
- * {@link io.github.bitwisecook.bigip.adaptor.ReadSession ReadSession} reads the applications and checks a
+ * {@link RestDriver#declaredApplications(io.github.bitwisecook.bigip.adaptor.Providers) RestDriver} reads the
+ * applications and checks a
  * plan.
  *
  * {@snippet file="driver/BigipDeclared.java"}
@@ -290,32 +289,6 @@ public final class Declared {
     public record Applied(ConnectionSample.Device device, String application, Action action,
                           Optional<Comparison> comparison) {}
 
-    /** Cause of a failed request. */
-    public enum Failure {
-        /** The driver did not complete the request. */ DRIVER_ERROR,
-        /** The account does not have permission for the request. */ DENIED,
-        /** The password of the account has expired. */ UNAUTHENTICATED,
-        /** The device changed during the request. */ WRONG_DEVICE,
-        /** A check refused the change. The message gives each reason. */ DEPLOYMENT_BLOCKED
-    }
-
-    /** Failed request for a declared application. */
-    public static class RequestException extends IOException {
-        /** Cause of the failure. */
-        private final Failure failure;
-
-        RequestException(Failure failure, String message) {
-            super(message);
-            this.failure = failure;
-        }
-
-        /**
-         * Returns the cause of the failure.
-         * @return the cause
-         */
-        public Failure failure() { return failure; }
-    }
-
     /** Why a declaration or a plan is not valid. */
     public enum DeclarationReason {
         /** Not a path of an application. */ PATH,
@@ -377,7 +350,7 @@ public final class Declared {
     }
 
     /** Change that did not run, or with a result that is not known. */
-    public static final class ApplyException extends RequestException {
+    public static final class ApplyException extends RuntimeException {
         /** What the change did. */
         private final Outcome outcome;
         /** How far the request came. */
@@ -389,8 +362,8 @@ public final class Declared {
         /** Application after an uncertain change. */
         private final transient Optional<ObservedApplication> observed;
 
-        ApplyException(Failure failure, String message, Outcome outcome, Delivery delivery, Cursor fields) {
-            super(failure, message);
+        ApplyException(String message, Outcome outcome, Delivery delivery, Cursor fields) {
+            super(message);
             this.outcome = outcome;
             this.delivery = delivery;
             application = fields.text();
@@ -461,9 +434,9 @@ public final class Declared {
      * Runs a plan on a device in memory that has the previous declaration of the plan.
      * @param plan plan to run
      * @return the change that the device accepted
-     * @throws RequestException if the check refuses the plan
+     * @throws ApplyException if the check refuses the plan
      */
-    public static Applied rehearse(Plan plan) throws RequestException {
+    public static Applied rehearse(Plan plan) {
         return rehearse(plan, plan.previous(), Fault.NONE);
     }
 
@@ -476,9 +449,8 @@ public final class Declared {
      * @param fault what goes wrong
      * @return the change that the device accepted
      * @throws ApplyException if the check refuses the plan, or because of the fault
-     * @throws RequestException if the request fails in another way
      */
-    public static Applied rehearse(Plan plan, Optional<Declaration> current, Fault fault) throws RequestException {
+    public static Applied rehearse(Plan plan, Optional<Declaration> current, Fault fault) {
         return applied(Native.rehearse(plan.before(), plan.after(),
             current.map(Declaration::encode).orElse(null), fault.ordinal()));
     }
@@ -502,41 +474,18 @@ public final class Declared {
         return new Plan(previous, desired);
     }
 
-    /**
-     * Reads the applications through a native session. Only the packages of this binding use it.
-     *
-     * @param session native session
-     * @return the applications
-     * @throws RequestException if the read fails
-     */
-    public static Applications list(long session) throws RequestException {
-        var result = new Cursor(Native.list(session));
+    static Applications list(long driver, long providers, long call) {
+        var result = new Cursor(Native.list(driver, providers, call));
         return new Applications(result.device(), result.list(result::text));
     }
 
-    /**
-     * Reads one application through a native session. Only the packages of this binding use it.
-     *
-     * @param session native session
-     * @param application path of the application
-     * @return the application, if it exists
-     * @throws RequestException if the read fails
-     */
-    public static ApplicationRead read(long session, String application) throws RequestException {
-        var result = new Cursor(Native.read(session, NativeText.encode(application, "application")));
+    static ApplicationRead read(long driver, long providers, String application, long call) {
+        var result = new Cursor(Native.read(driver, providers, NativeText.encode(application, "application"), call));
         return new ApplicationRead(result.device(), result.application());
     }
 
-    /**
-     * Checks a plan through a native session. Only the packages of this binding use it.
-     *
-     * @param session native session
-     * @param plan plan to check
-     * @return the result of the check
-     * @throws RequestException if the read fails
-     */
-    public static Check check(long session, Plan plan) throws RequestException {
-        var result = new Cursor(Native.check(session, plan.before(), plan.after()));
+    static Check check(long driver, long providers, Plan plan, long call) {
+        var result = new Cursor(Native.check(driver, providers, plan.before(), plan.after(), call));
         return new Check(result.device(), result.blockers(), result.comparison());
     }
 
@@ -598,23 +547,20 @@ public final class Declared {
 
         private static native NativeResult plan(byte[][] previous, byte[][] desired);
         private static native NativeResult compare(byte[][] declaration, byte[] response);
-        private static native NativeResult rehearse(byte[][] previous, byte[][] desired, byte[][] current, int fault)
-            throws RequestException;
-        private static native NativeResult list(long session) throws RequestException;
-        private static native NativeResult read(long session, byte[] application) throws RequestException;
-        private static native NativeResult check(long session, byte[][] previous, byte[][] desired)
-            throws RequestException;
+        private static native NativeResult rehearse(byte[][] previous, byte[][] desired, byte[][] current, int fault);
+        private static native NativeResult list(long driver, long providers, long call);
+        private static native NativeResult read(long driver, long providers, byte[] application, long call);
+        private static native NativeResult check(long driver, long providers, byte[][] previous, byte[][] desired,
+                                                 long call);
 
         private static void fail(byte[] message) {
             throw new IllegalArgumentException(
                 message == null ? "Cannot plan the BIG-IP application" : NativeText.decode(message));
         }
 
-        private static void failSample(int code, byte[] message) throws RequestException {
-            throw NativeExchange.explain(new RequestException(failure(code), text(message)));
-        }
+        private static void failRehearsal(byte[] message) { throw new IllegalStateException(text(message)); }
 
-        private static void failDeclared(int code, byte[] message, NativeResult rows) throws RequestException {
+        private static void failDeclared(byte[] message, NativeResult rows) {
             var result = new Cursor(rows);
             int reason = result.number();
             var fields = new HashMap<String, String>();
@@ -622,18 +568,8 @@ public final class Declared {
             if (reason != 0) {
                 throw new DeclarationException(text(message), DeclarationReason.values()[reason - 1], Map.copyOf(fields));
             }
-            throw new ApplyException(failure(code), text(message), Outcome.values()[result.number() - 1],
+            throw new ApplyException(text(message), Outcome.values()[result.number() - 1],
                 Delivery.values()[result.number() - 1], result);
-        }
-
-        private static Failure failure(int code) {
-            return switch (code) {
-                case 2 -> Failure.DENIED;
-                case 3 -> Failure.UNAUTHENTICATED;
-                case 4 -> Failure.WRONG_DEVICE;
-                case 5 -> Failure.DEPLOYMENT_BLOCKED;
-                default -> Failure.DRIVER_ERROR;
-            };
         }
 
         private static String text(byte[] message) {

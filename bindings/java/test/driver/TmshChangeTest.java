@@ -1,43 +1,38 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-import java.io.IOException;
 import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
-import io.github.bitwisecook.bigip.adaptor.ReadSession;
-import io.github.bitwisecook.bigip.transport.Exchange;
-import io.github.bitwisecook.bigip.transport.RestResponse;
-import io.github.bitwisecook.bigip.secret.SecretException;
-import io.github.bitwisecook.bigip.secret.SecretToken;
-import io.github.bitwisecook.bigip.secret.SecretValue;
+import java.util.concurrent.CancellationException;
+import java.util.concurrent.CountDownLatch;
+import io.github.bitwisecook.bigip.adaptor.Providers;
 import io.github.bitwisecook.bigip.driver.Tmsh;
 import io.github.bitwisecook.bigip.driver.Tmsh.Argument;
 import io.github.bitwisecook.bigip.driver.Tmsh.Command;
-import io.github.bitwisecook.bigip.driver.Tmsh.Delivery;
 import io.github.bitwisecook.bigip.driver.Tmsh.Mode;
 import io.github.bitwisecook.bigip.driver.Tmsh.Query;
 import io.github.bitwisecook.bigip.driver.Tmsh.Verb;
+import io.github.bitwisecook.bigip.driver.TmshDriver;
 import io.github.bitwisecook.bigip.driver.TmshWriter;
+import io.github.bitwisecook.bigip.errors.BigipException;
+import io.github.bitwisecook.bigip.secret.SecretToken;
+import io.github.bitwisecook.bigip.secret.SecretValue;
+import io.github.bitwisecook.bigip.transport.Connection;
+import io.github.bitwisecook.bigip.transport.Exchange;
+import io.github.bitwisecook.bigip.transport.RestResponse;
 
 /** Sends the requests of bindings/tests/test_tmsh_change.py, in their order. */
 public class TmshChangeTest {
-    private interface Call { void run() throws IOException; }
-
-    private static <T extends Exception> T fails(Class<T> type, Call call) {
+    private static BigipException refused(String delivery, String message, Runnable call) {
         try {
             call.run();
-        } catch (Exception error) {
-            if (!type.isInstance(error)) throw new AssertionError("expected " + type, error);
-            assert !String.valueOf(error.getMessage()).contains("hunter2") : "the message has the secret";
-            return type.cast(error);
+        } catch (BigipException error) {
+            assert error.delivery().equals(delivery) && error.getMessage().contains(message) : error.record();
+            assert !error.record().contains("hunter2") : "the record has the secret";
+            return error;
         }
-        throw new AssertionError("expected " + type);
-    }
-
-    private static void refused(Delivery delivery, String message, Call call) {
-        var error = fails(Tmsh.ChangeException.class, call);
-        assert error.delivery() == delivery && error.getMessage().contains(message) : error;
+        throw new AssertionError("expected a failure with " + message);
     }
 
     private static void check(Tmsh.Output output) {
@@ -50,21 +45,20 @@ public class TmshChangeTest {
         assert output.text().startsWith("ltm pool web {") && entry.body().contains("members none") : output;
     }
 
-    private static void checkReads(ReadSession session, TmshWriter writer) throws IOException {
+    private static void checkReads(TmshDriver driver, Providers providers) {
         var pool = Query.list("ltm pool").named("/Common/web");
-        check(session.tmsh(pool));
-        session.tmsh(Query.show("ltm pool").matching("/Common/w*").arguments("members"));
-        session.tmsh(Query.list("ltm pool").inFolder("/Common").withoutDefaults());
-        var help = session.tmsh(Query.help("ltm pool"));
+        check(driver.read(pool, providers));
+        driver.read(Query.show("ltm pool").matching("/Common/w*").arguments("members"), providers);
+        driver.read(Query.list("ltm pool").inFolder("/Common").withoutDefaults(), providers);
+        var help = driver.read(Query.help("ltm pool"), providers);
         assert help.entries().isEmpty() && help.text().equals("done") : help;
-        assert fails(IOException.class, () -> session.tmsh(Query.list("sys nothing").named("a")))
-            .getMessage().contains("01020036:3");
-        fails(IOException.class, () -> session.tmsh(Query.list("ltm pool").named("all")));
-        fails(IOException.class, () -> session.tmsh(Query.list("ltm pool; reboot")));
-        check(writer.read(pool));
+        refused("answered", "01020036:3", () -> driver.read(Query.list("sys nothing").named("a"), providers));
+        refused("not-sent", "", () -> driver.read(Query.list("ltm pool").named("all"), providers));
+        refused("not-sent", "", () -> driver.read(Query.list("ltm pool; reboot"), providers));
+        check(driver.read(pool, providers));
     }
 
-    private static void checkChanges(TmshWriter writer) throws IOException {
+    private static void checkChanges(TmshWriter writer) {
         for (var verb : Verb.values()) assert writer.run(Command.of(verb, "ltm pool").named("a")).equals("done");
         writer.run(Command.reboot());
         writer.run(Command.shutdown());
@@ -82,24 +76,26 @@ public class TmshChangeTest {
         assert writer.edit("ltm pool", "/Common/web", Mode.APPLY, text -> text + "# edited\n");
     }
 
-    private static void checkFailures(TmshWriter writer) {
-        refused(Delivery.ANSWERED, "01020036:3", () -> writer.run(Command.of(Verb.SAVE, "sys config")));
-        refused(Delivery.MAYBE_DELIVERED, "not known", () -> writer.run(Command.of(Verb.RUN, "util ping")));
-        refused(Delivery.NOT_SENT, "more than one object", () -> writer.run(Command.of(Verb.DELETE, "ltm pool").named("all")));
-        refused(Delivery.NOT_SENT, "no commands", () -> writer.transaction(List.of(), Mode.APPLY));
-        refused(Delivery.NOT_SENT, "only create, modify and delete",
+    private static void checkFailures(TmshDriver driver, Providers providers) {
+        var writer = driver.writer(providers);
+        refused("answered", "01020036:3", () -> writer.run(Command.of(Verb.SAVE, "sys config")));
+        refused("maybe-delivered", "", () -> writer.run(Command.of(Verb.RUN, "util ping")));
+        refused("not-sent", "more than one object", () -> writer.run(Command.of(Verb.DELETE, "ltm pool").named("all")));
+        refused("not-sent", "no commands", () -> writer.transaction(List.of(), Mode.APPLY));
+        refused("not-sent", "only create, modify and delete",
             () -> writer.transaction(List.of(Command.reboot()), Mode.APPLY));
         var password = Command.of(Verb.MODIFY, "ltm monitor http").named("p").arguments("password")
             .argument(Argument.secret(SecretToken.named("probe")));
-        assert fails(SecretException.class, () -> writer.run(password)).reason() == SecretException.Reason.NO_RESOLVER;
-        writer.withSecrets(lookup -> Optional.of(SecretValue.of("sentinel-hunter2")));
-        refused(Delivery.NOT_SENT, "Use SSH", () -> writer.run(password));
+        refused("not-sent", "", () -> writer.run(password));
+        var resolver = providers.secrets(lookup -> Optional.of(SecretValue.of("sentinel-hunter2")));
+        refused("not-sent", "SSH", () -> driver.writer(resolver).run(password));
     }
 
     /** A device in memory that answers to each command, or throws an exception. */
-    private static void checkDriver() throws IOException {
+    private static void checkExchange() throws InterruptedException {
         var failedMethod = new String[1];
-        Exchange driver = request -> {
+        var arrived = new CountDownLatch(1);
+        Exchange exchange = request -> {
             var body = switch (request.target()) {
                 case "/mgmt/tm/sys/version" -> "{\"entries\":{\"version\":{\"nestedStats\":{\"entries\":{"
                     + "\"Version\":{\"description\":\"21.1.0.4\"},\"Build\":{\"description\":\"0.0.3\"}}}}}}";
@@ -107,34 +103,46 @@ public class TmshChangeTest {
                 default -> "{\"kind\":\"tm:util:bash:runstate\",\"command\":\"run\",\"commandResult\":\"done"
                     + "\\n__bigip_shell_status=0\\n\"}";
             };
+            if ("block".equals(failedMethod[0])) {
+                arrived.countDown();
+                Thread.sleep(Duration.ofSeconds(5));
+            }
             if (request.method().equals(failedMethod[0])) throw new IllegalStateException("offline");
             return RestResponse.of(200, java.util.Map.of(), body.getBytes());
         };
-        var writer = TmshWriter.open(driver);
-        try (var session = ReadSession.open(driver)) {
-            System.gc(); // the writer keeps the driver
-            assert writer.run(Command.of(Verb.SAVE, "sys config")).equals("done");
-            assert session.tmsh(Query.help("ltm")).text().equals("done");
-            failedMethod[0] = "GET";
-            var checked = fails(Tmsh.ChangeException.class, () -> writer.run(Command.reboot()));
-            assert checked.delivery() == Delivery.NOT_SENT && checked.getCause() instanceof IllegalStateException : checked;
-            failedMethod[0] = "POST";
-            var sent = fails(Tmsh.ChangeException.class, () -> writer.run(Command.reboot()));
-            assert sent.delivery() == Delivery.MAYBE_DELIVERED && sent.getCause() instanceof IllegalStateException : sent;
-        }
-        writer.close();
-        fails(IllegalStateException.class, () -> writer.run(Command.reboot()));
+        var driver = new TmshDriver(Connection.shellOverRest(Connection.exchange(exchange)));
+        var writer = driver.writer();
+        System.gc(); // the driver keeps the exchange
+        assert writer.run(Command.of(Verb.SAVE, "sys config")).equals("done");
+        assert driver.read(Query.help("ltm")).text().equals("done");
+        failedMethod[0] = "POST";
+        var sent = refused("maybe-delivered", "", () -> writer.run(Command.reboot()));
+        assert sent.getCause() instanceof IllegalStateException : sent;
+
+        // An interrupt ends the wait of a request that the device does not answer.
+        failedMethod[0] = "block";
+        var stopped = new Throwable[1];
+        var thread = Thread.ofVirtual().start(() -> {
+            try {
+                driver.read(Query.help("ltm"));
+            } catch (CancellationException cancelled) {
+                stopped[0] = Thread.currentThread().isInterrupted() ? cancelled : null;
+            }
+        });
+        arrived.await();
+        long start = System.nanoTime();
+        thread.interrupt();
+        thread.join();
+        assert stopped[0] != null && System.nanoTime() - start < 4_000_000_000L;
     }
 
-    public static void main(String[] args) throws IOException {
-        checkDriver();
-        int port = Integer.parseInt(System.getenv("BIGIP_REST_PORT"));
-        try (var session = ReadSession.openTmshOverRest("127.0.0.1", "reader", "fixture", port, false);
-             var writer = TmshWriter.openRest("127.0.0.1", "reader", "fixture", port, false)
-                 .within(Duration.ofSeconds(90))) {
-            checkReads(session, writer);
-            checkChanges(writer);
-            checkFailures(writer);
-        }
+    public static void main(String[] args) throws InterruptedException {
+        checkExchange();
+        var https = Connection.https("127.0.0.1:" + System.getenv("BIGIP_REST_PORT"), "reader", false);
+        var driver = new TmshDriver(Connection.shellOverRest(https));
+        var providers = Providers.inMemory().credentials((authority, account) -> Optional.of(SecretValue.of("fixture")));
+        checkReads(driver, providers);
+        checkChanges(driver.writer(providers).within(Duration.ofSeconds(90)));
+        checkFailures(driver, providers);
     }
 }

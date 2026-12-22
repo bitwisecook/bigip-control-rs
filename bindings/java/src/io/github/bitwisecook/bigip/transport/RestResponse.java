@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Map;
 import io.github.bitwisecook.bigip.NativeText;
 
-/** HTTP response of a device. It stays valid after the session closes. */
+/** HTTP response of a device. It does not depend on the driver. */
 public final class RestResponse {
     private final int status;
     private final List<Header> headers;

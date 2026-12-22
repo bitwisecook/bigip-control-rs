@@ -29,21 +29,6 @@ public record ObjectIdentity(String authority, String kind, String name) {
         Objects.requireNonNull(name, "name");
     }
 
-    /**
-     * Makes a key from a deprecated kind.
-     *
-     * @param authority authority that owns the object
-     * @param partition ignored: the partition is the first folder of the name
-     * @param kind object kind
-     * @param name name that the authority recorded
-     * @deprecated Give the kind as text, without the partition.
-     */
-    @Deprecated(forRemoval = true)
-    @SuppressWarnings("removal")
-    public ObjectIdentity(String authority, String partition, ObjectKind kind, String name) {
-        this(authority, kind.text(), name);
-    }
-
     private static ObjectIdentity fromNative(byte[] authority, byte[] kind, byte[] name) {
         return new ObjectIdentity(NativeText.decode(authority), NativeText.decode(kind), NativeText.decode(name));
     }

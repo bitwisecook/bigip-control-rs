@@ -6,7 +6,7 @@ package io.github.bitwisecook.bigip.transport;
 import java.lang.ref.Cleaner;
 import java.util.function.LongConsumer;
 
-/** Native memory that a reader can borrow. Only the packages of this binding use it. */
+/** Native memory that a call can borrow. Only the packages of this binding use it. */
 public final class NativeHandle implements Runnable {
     /** Frees the native memory of handles that nothing uses. Only the packages of this binding use it. */
     public static final Cleaner CLEANER = Cleaner.create();
@@ -35,7 +35,7 @@ public final class NativeHandle implements Runnable {
      * @throws IllegalStateException if the handle is freed
      */
     public synchronized long borrow() {
-        if (pointer == 0) throw new IllegalStateException("Estate reader is closed");
+        if (pointer == 0) throw new IllegalStateException("The native memory is freed");
         borrowers++;
         return pointer;
     }

@@ -131,11 +131,13 @@ static void add_blocker(rows *output, const bigip_declared_blocker *blocker) {
 }
 
 /* Throws the Java exception for a failure that has fields, and releases the error and the failure. */
-static void fail_declared(JNIEnv *env, jclass type, bigip_read_status status, char *error,
-                          const bigip_declared_failure *failure) {
+static void fail_declared(JNIEnv *env, jclass type, char *error, const bigip_declared_failure *failure) {
     bigip_declared_failure_view view;
     if (!bigip_declared_failure_info(failure, &view)) {
-        fail_sample(env, type, status, error);
+        jmethodID fail = (*env)->GetStaticMethodID(env, type, "failRehearsal", "([B)V");
+        jbyteArray message = fail == NULL ? NULL : jni_text(env, error);
+        if (fail != NULL && !(*env)->ExceptionCheck(env)) (*env)->CallStaticVoidMethod(env, type, fail, message);
+        bigip_parse_error_free(error);
         return;
     }
     rows output = {0};
@@ -155,11 +157,11 @@ static void fail_declared(JNIEnv *env, jclass type, bigip_read_status status, ch
     add_application(&output, bigip_declared_failure_observed(failure));
     jobject fields = finish(env, &output);
     jmethodID method = fields == NULL
-        ? NULL : (*env)->GetStaticMethodID(env, type, "failDeclared", "(I[BL" RESULT ";)V");
+        ? NULL : (*env)->GetStaticMethodID(env, type, "failDeclared", "([BL" RESULT ";)V");
     if (method != NULL) {
         jbyteArray message = jni_text(env, error);
         if (!(*env)->ExceptionCheck(env)) {
-            (*env)->CallStaticVoidMethod(env, type, method, (jint)status, message, fields);
+            (*env)->CallStaticVoidMethod(env, type, method, message, fields);
         }
     }
     bigip_declared_failure_free(failure);
@@ -219,7 +221,7 @@ static const bigip_declared_plan *make_plan(JNIEnv *env, jclass type, jobjectArr
         plan = bigip_declared_plan_new(previous == NULL ? NULL : &before.value,
                                        desired == NULL ? NULL : &after.value, &error, &failure);
         if (plan == NULL && failure == NULL) jni_fail(env, type, error);
-        if (failure != NULL) fail_declared(env, type, BIGIP_READ_DRIVER_ERROR, error, failure);
+        if (failure != NULL) fail_declared(env, type, error, failure);
     }
     release(&before);
     release(&after);
@@ -252,14 +254,14 @@ JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_driver_Declared_00024
 }
 
 JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_driver_Declared_00024Native_list(
-    JNIEnv *env, jclass type, jlong session
+    JNIEnv *env, jclass type, jlong driver, jlong providers, jlong call
 ) {
-    bigip_read_status status;
-    char *error = NULL;
-    const bigip_declared_list *list = bigip_session_declared_applications(
-        (const bigip_session *)(intptr_t)session, &status, &error);
-    if (list == NULL) {
-        fail_sample(env, type, status, error);
+    (void)type;
+    bigip_declared_list *list = NULL;
+    bigip_error *error = NULL;
+    if (bigip_driver_declared_applications(POINTER(const bigip_driver, driver), POINTER(const bigip_providers, providers),
+                                           CALL(call), &list, &error) != BIGIP_SUCCEEDED) {
+        throw_error(env, error);
         return NULL;
     }
     rows output = {0};
@@ -276,17 +278,18 @@ JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_driver_Declared_00024
 }
 
 JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_driver_Declared_00024Native_read(
-    JNIEnv *env, jclass type, jlong session, jbyteArray application
+    JNIEnv *env, jclass type, jlong driver, jlong providers, jbyteArray application, jlong call
 ) {
+    (void)type;
     char *path = jni_copy_text(env, application);
     if (path == NULL) return NULL;
-    bigip_read_status status;
-    char *error = NULL;
-    const bigip_declared_read *read = bigip_session_declared_application(
-        (const bigip_session *)(intptr_t)session, path, &status, &error);
+    bigip_declared_read *read = NULL;
+    bigip_error *error = NULL;
+    const bigip_result outcome = bigip_driver_declared_application(
+        POINTER(const bigip_driver, driver), POINTER(const bigip_providers, providers), path, CALL(call), &read, &error);
     free(path);
-    if (read == NULL) {
-        fail_sample(env, type, status, error);
+    if (outcome != BIGIP_SUCCEEDED) {
+        throw_error(env, error);
         return NULL;
     }
     rows output = {0};
@@ -301,17 +304,18 @@ JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_driver_Declared_00024
 }
 
 JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_driver_Declared_00024Native_check(
-    JNIEnv *env, jclass type, jlong session, jobjectArray previous, jobjectArray desired
+    JNIEnv *env, jclass type, jlong driver, jlong providers, jobjectArray previous, jobjectArray desired,
+    jlong call
 ) {
     const bigip_declared_plan *plan = make_plan(env, type, previous, desired);
     if (plan == NULL) return NULL;
-    bigip_read_status status;
-    char *error = NULL;
-    const bigip_declared_check *check = bigip_session_check_declared(
-        (const bigip_session *)(intptr_t)session, plan, &status, &error);
+    bigip_declared_check *check = NULL;
+    bigip_error *error = NULL;
+    const bigip_result outcome = bigip_driver_check_declared(
+        POINTER(const bigip_driver, driver), POINTER(const bigip_providers, providers), plan, CALL(call), &check, &error);
     bigip_declared_plan_free(plan);
-    if (check == NULL) {
-        fail_sample(env, type, status, error);
+    if (outcome != BIGIP_SUCCEEDED) {
+        throw_error(env, error);
         return NULL;
     }
     rows output = {0};
@@ -351,13 +355,12 @@ JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_driver_Declared_00024
     declaration held = {0};
     jobject result = NULL;
     if (copy_declaration(env, current, &held)) {
-        bigip_read_status status;
         char *error = NULL;
         const bigip_declared_failure *failure = NULL;
         const bigip_declared_result *applied = bigip_declared_rehearse(
-            plan, current == NULL ? NULL : &held.value, (bigip_declared_fault)fault, &status, &error, &failure);
+            plan, current == NULL ? NULL : &held.value, (bigip_declared_fault)fault, NULL, &error, &failure);
         if (applied == NULL) {
-            fail_declared(env, type, status, error, failure);
+            fail_declared(env, type, error, failure);
         } else {
             result = finish_change(env, applied);
         }
@@ -387,7 +390,7 @@ JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_driver_Declared_00024
         } else if (failure == NULL) {
             jni_fail(env, type, error);
         } else {
-            fail_declared(env, type, BIGIP_READ_DRIVER_ERROR, error, failure);
+            fail_declared(env, type, error, failure);
         }
     }
     free(body);

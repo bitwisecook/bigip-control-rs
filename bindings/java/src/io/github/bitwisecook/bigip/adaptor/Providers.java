@@ -130,9 +130,15 @@ public final class Providers {
 
     /** Makes the native providers, which the caller frees. */
     long open() {
-        long pointer = journal.isPresent()
+        return fill(journal.isPresent()
             ? Native.providersJournal(NativeText.encode(journal.get().toString(), "directory"))
-            : Native.providersInMemory();
+            : Native.providersInMemory());
+    }
+
+    /** Makes the native providers of a raw request, which has no run. */
+    long openWithoutJournal() { return fill(Native.providersInMemory()); }
+
+    private long fill(long pointer) {
         try {
             secrets.ifPresent(resolver -> Native.providersSetSecrets(pointer, resolver));
             credentials.ifPresent(function -> Native.providersSetCredentials(pointer, function));

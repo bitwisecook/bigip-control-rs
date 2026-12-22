@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 /**
- * The front door, and the readers of a device or a saved configuration.
+ * The front door: views and transactions of a device, and views of a saved configuration.
  *
  * <p>{@link io.github.bitwisecook.bigip.adaptor.Adaptor#open Adaptor.open} takes a driver of
  * {@link io.github.bitwisecook.bigip.driver}, or a list of drivers in order, for each authority. A
@@ -22,9 +22,7 @@
  * null only where its documentation says so. Each failure is an unchecked
  * {@link io.github.bitwisecook.bigip.errors.BigipException}.
  *
- * <p>{@link io.github.bitwisecook.bigip.adaptor.ReadSession},
- * {@link io.github.bitwisecook.bigip.adaptor.Archive} and
- * {@link io.github.bitwisecook.bigip.adaptor.Estate} read a device or a saved configuration, and
- * compare an estate with these readers.
+ * <p>{@link io.github.bitwisecook.bigip.adaptor.Estate} compares an estate with the drivers of its
+ * authorities.
  */
 package io.github.bitwisecook.bigip.adaptor;

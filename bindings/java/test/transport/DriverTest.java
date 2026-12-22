@@ -2,18 +2,21 @@
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 
-import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 import java.util.OptionalInt;
-import io.github.bitwisecook.bigip.profile.ConnectionSample;
-import io.github.bitwisecook.bigip.driver.Declared;
-import io.github.bitwisecook.bigip.adaptor.ReadSession;
-import io.github.bitwisecook.bigip.adaptor.ReadSession.RestMethod;
+import java.util.concurrent.CancellationException;
+import java.util.concurrent.atomic.AtomicInteger;
+import io.github.bitwisecook.bigip.adaptor.Estate;
+import io.github.bitwisecook.bigip.adaptor.Providers;
+import io.github.bitwisecook.bigip.driver.RestDriver;
+import io.github.bitwisecook.bigip.driver.RestMethod;
+import io.github.bitwisecook.bigip.errors.BigipException;
+import io.github.bitwisecook.bigip.errors.InvalidException;
+import io.github.bitwisecook.bigip.transport.Connection;
 import io.github.bitwisecook.bigip.transport.Exchange;
 import io.github.bitwisecook.bigip.transport.RestRequest;
 import io.github.bitwisecook.bigip.transport.RestResponse;
-import io.github.bitwisecook.bigip.profile.TimingSample;
 
 public class DriverTest {
     private static final String SECRET = "sentinel-hunter2";
@@ -47,63 +50,86 @@ public class DriverTest {
         }
     }
 
-    private static <T extends Exception> T fails(Class<T> type, Call call) {
+    private static BigipException fails(Call call) {
         try {
             call.run();
+        } catch (BigipException error) {
+            assert !error.record().contains("sentinel") : "the record has the secret";
+            return error;
         } catch (Exception error) {
-            if (!type.isInstance(error)) throw new AssertionError("expected " + type, error);
-            assert !String.valueOf(error.getMessage()).contains("sentinel") : "the message has the secret";
-            return type.cast(error);
+            throw new AssertionError("expected an error of the library", error);
         }
-        throw new AssertionError("expected " + type);
+        throw new AssertionError("expected an error of the library");
     }
 
-    private static RestResponse version(ReadSession session) throws IOException {
-        return session.inspect(RestMethod.GET, "/mgmt/tm/sys/version", List.of(), Map.of());
+    private static RestResponse version(RestDriver driver) {
+        return driver.inspect(RestMethod.GET, "/mgmt/tm/sys/version", List.of(), Map.of());
     }
 
-    private static void checkReads() throws Exception {
+    private static void checkReads() {
         var device = new Device();
         var offline = new IllegalStateException(SECRET);
-        try (var session = ReadSession.open(device)) {
-            var response = version(session);
-            assert response.status() == 200 && new String(response.body(), UTF_8).contains("21.1.0.1");
-            var cookies = response.headers().stream().filter(header -> header.name().equals("set-cookie"))
-                .map(RestResponse.Header::text).toList();
-            assert cookies.equals(List.of("a=1", "b=é")) && response.headers().size() == 3;
+        var driver = new RestDriver(Connection.exchange(device));
+        var response = version(driver);
+        assert response.status() == 200 && new String(response.body(), UTF_8).contains("21.1.0.1");
+        var cookies = response.headers().stream().filter(header -> header.name().equals("set-cookie"))
+            .map(RestResponse.Header::text).toList();
+        assert cookies.equals(List.of("a=1", "b=é")) && response.headers().size() == 3;
 
-            device.beforeResponse = () -> { throw offline; };
-            assert fails(IOException.class, () -> version(session)).getCause() == offline;
-            assert fails(IOException.class, () -> session.poolMembers("/Common/web")).getCause() == offline;
-            assert fails(TimingSample.ReadException.class, () -> session.sampleRuleTiming("/Common/rule")).getCause() == offline;
-            assert fails(ConnectionSample.ReadException.class, () -> session.sampleConnections(443)).getCause() == offline;
-            assert fails(Declared.RequestException.class, session::declaredApplications).getCause() == offline;
-            assert fails(IOException.class, () -> ReadSession.open(device)).getCause() == offline;
-            // The exception of one call is not the cause of the next one.
-            assert fails(IOException.class, () -> session.inspect(RestMethod.GET, "not a route", List.of(), Map.of())).getCause() == null;
-
-            device.beforeResponse = () -> { throw new InterruptedException(); };
-            assert fails(IOException.class, () -> version(session)).getCause() instanceof InterruptedException;
-            assert Thread.interrupted();
-            device.beforeResponse = () -> {};
-            for (int status : new int[] {-1, 0, 99, 1000, 65736}) {
-                device.status = OptionalInt.of(status);
-                assert fails(IOException.class, () -> version(session)).getCause() instanceof IllegalArgumentException;
-            }
-            device.status = OptionalInt.empty();
-            for (var header : List.of(Map.entry("not a name", "text"), Map.entry("X-Text", "two\nlines"),
-                    Map.entry("X-Text", "a\0b"), Map.entry("X-Text", "€"))) {
-                device.headers = Map.of(header.getKey(), List.of(header.getValue()));
-                assert fails(IOException.class, () -> version(session)).getCause() instanceof IllegalArgumentException;
-            }
-            device.headers = HEADERS;
-            assert version(session).status() == 200;
+        var estate = "{}".getBytes(UTF_8);
+        device.beforeResponse = () -> { throw offline; };
+        for (Call read : List.<Call>of(() -> version(driver), () -> driver.sampleRuleTiming("/Common/rule"),
+                () -> driver.sampleConnections(443), driver::declaredApplications,
+                () -> driver.declaredApplication("/Common/shop"))) {
+            assert fails(read).getCause() == offline;
         }
-        assert fails(IOException.class, () -> ReadSession.open(request -> null)).getCause() instanceof NullPointerException;
-        fails(NullPointerException.class, () -> ReadSession.open(null));
+        // The exception of one call is not the cause of the next one.
+        var invalid = fails(() -> driver.inspect(RestMethod.GET, "not a route", List.of(), Map.of()));
+        assert invalid instanceof InvalidException && invalid.getCause() == null;
+        assert fails(() -> Estate.preview(estate, Map.of("east", driver), Providers.inMemory()))
+            instanceof InvalidException;
+
+        device.beforeResponse = () -> { throw new InterruptedException(); };
+        assert fails(() -> version(driver)).getCause() instanceof InterruptedException;
+        assert !Thread.interrupted() : "the exchange ran on another thread";
+        device.beforeResponse = () -> {};
+        for (int status : new int[] {-1, 0, 99, 1000, 65736}) {
+            device.status = OptionalInt.of(status);
+            assert fails(() -> version(driver)).getCause() instanceof IllegalArgumentException;
+        }
+        device.status = OptionalInt.empty();
+        for (var header : List.of(Map.entry("not a name", "text"), Map.entry("X-Text", "two\nlines"),
+                Map.entry("X-Text", "a\0b"), Map.entry("X-Text", "€"))) {
+            device.headers = Map.of(header.getKey(), List.of(header.getValue()));
+            assert fails(() -> version(driver)).getCause() instanceof IllegalArgumentException;
+        }
+        device.headers = HEADERS;
+        assert version(driver).status() == 200;
+        var silent = new RestDriver(Connection.exchange(request -> null));
+        assert fails(() -> version(silent)).getCause() instanceof NullPointerException;
     }
 
-    public static void main(String[] args) throws Exception {
+    /** An interrupt ends the wait, and the library sends no other request. */
+    private static void checkInterrupt() {
+        var device = new Device();
+        var sent = new AtomicInteger();
+        var driver = new RestDriver(Connection.exchange(device));
+        device.beforeResponse = () -> {
+            sent.incrementAndGet();
+            Thread.sleep(200);
+        };
+        Thread.currentThread().interrupt();
+        try {
+            version(driver);
+            throw new AssertionError("the interrupted request gave a response");
+        } catch (CancellationException expected) {
+            assert Thread.interrupted() : "the interrupt flag is lost";
+        }
+        assert sent.get() <= 1 : "the wait sent more requests";
+    }
+
+    public static void main(String[] args) {
         checkReads();
+        checkInterrupt();
     }
 }

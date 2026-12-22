@@ -78,6 +78,21 @@ public final class AsyncAdaptor implements AutoCloseable {
     /** Opens the native adaptor. */
     static long openNative(Map<String, ? extends Iterable<? extends Driver>> drivers, Providers providers) {
         Objects.requireNonNull(providers, "providers");
+        long natives = openDrivers(drivers);
+        try {
+            long provided = providers.open();
+            try {
+                return Native.adaptorOpen(natives, provided);
+            } finally {
+                Native.providersFree(provided);
+            }
+        } finally {
+            Native.driversFree(natives);
+        }
+    }
+
+    /** Makes the native drivers, which the caller frees. */
+    static long openDrivers(Map<String, ? extends Iterable<? extends Driver>> drivers) {
         long natives = Native.driversNew();
         try {
             for (var entry : drivers.entrySet()) {
@@ -98,14 +113,10 @@ public final class AsyncAdaptor implements AutoCloseable {
                         + "\"class\":\"invalid\",\"message\":\"an authority has an empty list of drivers\"}");
                 }
             }
-            long provided = providers.open();
-            try {
-                return Native.adaptorOpen(natives, provided);
-            } finally {
-                Native.providersFree(provided);
-            }
-        } finally {
+            return natives;
+        } catch (RuntimeException | Error failure) {
             Native.driversFree(natives);
+            throw failure;
         }
     }
 

@@ -22,8 +22,8 @@ import io.github.bitwisecook.bigip.adaptor.Adaptor;
 import io.github.bitwisecook.bigip.adaptor.Providers;
 import io.github.bitwisecook.bigip.driver.RestDriver;
 import io.github.bitwisecook.bigip.errors.BigipException;
+import io.github.bitwisecook.bigip.model.ltm.Pool;
 import io.github.bitwisecook.bigip.transport.Connection;
-import io.github.bitwisecook.bigip.adaptor.ReadSession;
 import io.github.bitwisecook.bigip.transport.Exchange;
 import io.github.bitwisecook.bigip.transport.RestRequest;
 import io.github.bitwisecook.bigip.transport.RestResponse;
@@ -112,15 +112,16 @@ public class BigipDriver {
         }
         try {
             var exchange = connect();
-            try (var session = ReadSession.open(exchange)) {
-                System.out.printf("%s has %d members%n", args[0], session.poolMembers(args[0]).size());
+            var connection = Connection.exchange(exchange).withAccount(required("BIGIP_USERNAME"));
+            try (var adaptor = Adaptor.open(Map.of("site", new RestDriver(connection)))) {
+                var device = adaptor.device("site");
+                var key = device.key(Pool.KIND, args[0]);
+                var pool = new Pool(device.load(key).get(key).orElseThrow());
+                System.out.printf("%s has %d members%n", args[0], pool.members().size());
             }
             write(exchange, new EnvSecretResolver("SHOP_"), "ltm monitor http", args[1], "password", args[2]);
         } catch (BigipException error) {
-            System.err.println(error.code() + ": cannot complete the secret transaction");
-            System.exit(1);
-        } catch (IOException error) {
-            System.err.println("Cannot read the pool");
+            System.err.println(error.code() + ": " + error.getMessage());
             System.exit(1);
         }
     }

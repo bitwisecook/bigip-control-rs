@@ -15,7 +15,7 @@ operations, over SSH and over iControl REST. An archive and a browser have none.
 | JavaScript, TypeScript | `TmshDriver.read` | `TmshDriver.writer` |
 | Ruby | `TmshDriver#read` | `TmshDriver#writer` |
 | Tcl | `Adaptor tmsh` | `Adaptor tmsh_run`, `tmsh_transaction`, `tmsh_merge` and `tmsh_edit` |
-| Java | `ReadSession.tmsh` | `TmshWriter` |
+| Java | `TmshDriver.read` | `TmshDriver.writer` |
 | C | `bigip_driver_tmsh_read` | `bigip_driver_tmsh_run`, `bigip_driver_tmsh_transaction` and `bigip_driver_tmsh_merge` |
 | C++ | `Driver::read` | `Driver::writer` |
 
