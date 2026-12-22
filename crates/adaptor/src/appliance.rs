@@ -471,6 +471,35 @@ impl Appliance {
         .device(&self.authority))
     }
 
+    /// Reads whether the device and the services of one purpose are ready.
+    ///
+    /// # Errors
+    /// The problem of the source, or `unsupported` when none reads services.
+    pub fn service_readiness(
+        &self,
+        call: &Call,
+        purpose: crate::baseline::services::Purpose,
+    ) -> Result<crate::baseline::services::ServiceReadiness, Problem> {
+        let baseline = self.baseline_readiness(call)?;
+        let services = match self.live_source() {
+            Some(source) => source.service_states(call, purpose.services())?,
+            None => None,
+        }
+        .ok_or_else(|| {
+            Problem::new(
+                Class::Unsupported,
+                "bigip.baseline.readiness",
+                "no driver observes device service state",
+            )
+            .device(&self.authority)
+        })?;
+        Ok(crate::baseline::services::ServiceReadiness {
+            purpose,
+            baseline,
+            services,
+        })
+    }
+
     /// Returns the Declarative Onboarding read interface on this authority.
     ///
     /// # Errors

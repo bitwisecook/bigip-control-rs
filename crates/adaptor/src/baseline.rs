@@ -7,6 +7,7 @@ pub mod first_contact;
 pub mod ha;
 pub(crate) mod license;
 pub mod onboarding;
+pub mod services;
 pub use license::LicenseStatus;
 
 use bigip_call::{Class, Problem};

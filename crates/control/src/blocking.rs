@@ -713,6 +713,22 @@ impl Device {
             .baseline_readiness(call)?)
     }
 
+    /// Reads whether the device and the services of one purpose are ready.
+    /// A running process does not prove that the service answers requests.
+    ///
+    /// # Errors
+    /// The problem of the driver, or `unsupported` without a tmsh source.
+    pub fn service_readiness(
+        &self,
+        call: &Call,
+        purpose: crate::baseline::services::Purpose,
+    ) -> Result<crate::baseline::services::ServiceReadiness, Error> {
+        Ok(self
+            .adaptor
+            .appliance(&self.authority)?
+            .service_readiness(call, purpose)?)
+    }
+
     /// Reads this endpoint's view of a `ConfigSync` group.
     ///
     /// # Errors

@@ -54,7 +54,7 @@ pub mod baseline {
             Entry, Extension, Footprint, History, Preview, Task, TaskId, TaskState,
         };
     }
-    pub use bigip_adaptor::baseline::{first_contact, ha};
+    pub use bigip_adaptor::baseline::{first_contact, ha, services};
     pub use bigip_planner::baseline::ProvisionLevel;
     pub use bigip_planner::baseline::network;
     pub use bigip_planner::baseline::{software, software_boot};
