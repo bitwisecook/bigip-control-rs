@@ -496,6 +496,13 @@ impl TmshCarrier for Connection {
             .is_some_and(TmshCarrier::protects_replies)
     }
 
+    fn protects_input(&self) -> bool {
+        self.0
+            .tmsh
+            .as_deref()
+            .is_some_and(TmshCarrier::protects_input)
+    }
+
     fn software_boot_scope(&self, boot_id: &str, command: &str) -> Option<String> {
         self.0
             .tmsh

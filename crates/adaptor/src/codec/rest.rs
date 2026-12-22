@@ -1476,11 +1476,7 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
             crate::copy::access::ACCESS_COPY_ROUTE,
             crate::copy::GENERATION_ROUTE,
         ];
-        (routes.contains(&unit.route.as_str())
-            && !unit
-                .steps
-                .iter()
-                .any(|step| matches!(step, Step::Tmsh { .. } | Step::TmshMerge { .. })))
+        (routes.contains(&unit.route.as_str()) && !unit.steps.iter().any(Step::is_tmsh))
             || (crate::codec::tmui::owns(unit) && self.tmui.is_some())
     }
 

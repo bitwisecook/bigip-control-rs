@@ -113,31 +113,53 @@ impl<C: TmshCarrier> TmshDriver<C> {
         folder: &str,
         lines: &[String],
     ) -> Result<TmshReply, Problem> {
-        let mut input = format!("cd {folder}\ncreate cli transaction\n");
-        for line in lines {
-            input.push_str(line);
-            input.push('\n');
-        }
-        input.push_str("submit cli transaction\n");
-        let reply = self.run(
+        self.input(
             call,
-            &TmshRequest {
-                command: None,
-                input: Some(input),
-                secret: false,
-            },
+            transaction_input(folder, lines),
+            false,
             steps::TRANSACTION.class,
-        )?;
-        if failed(&reply.stdout) {
-            return Err(native_error(
-                &TmshReply {
-                    stderr: reply.stdout.clone(),
-                    ..reply
-                },
-                steps::TRANSACTION.class,
-            ));
+        )
+    }
+
+    /// Runs commands as one `cli transaction`, as [`Self::transaction`]
+    /// does, when a line holds a secret. The carrier must protect the input.
+    /// tmsh can repeat a value in another form than the one it got, so a
+    /// problem keeps its class, its delivery and its message ID, and no text
+    /// of the device or of the carrier.
+    ///
+    /// # Errors
+    /// `bigip.secret.not-allowed` before any send, or as
+    /// [`Self::transaction`].
+    pub fn secret_transaction(
+        &self,
+        call: &Call,
+        folder: &str,
+        lines: &[String],
+    ) -> Result<(), Problem> {
+        self.protects_input()?;
+        let mut request = TmshRequest {
+            command: None,
+            input: Some(transaction_input(folder, lines)),
+            secret: true,
+        };
+        let result = self.run_input(call, &request, steps::TRANSACTION.class);
+        bigip_secrets::zeroize::Zeroize::zeroize(&mut request.input);
+        result.map(drop).map_err(without_text)
+    }
+
+    /// Whether the input of this driver can hold a secret. No I/O.
+    ///
+    /// # Errors
+    /// `bigip.secret.not-allowed` for a carrier that does not protect it.
+    pub fn protects_input(&self) -> Result<(), Problem> {
+        if self.carrier.protects_input() {
+            return Ok(());
         }
-        Ok(reply)
+        Err(bigip_call::secret::problem(
+            "not_allowed",
+            "a secret goes to tmsh only as input over SSH, never in a command line",
+        )
+        .delivered(Delivery::NotSent))
     }
 
     /// Merges configuration text through tmsh input, with
@@ -168,15 +190,22 @@ impl<C: TmshCarrier> TmshDriver<C> {
         secret: bool,
         class: RetryClass,
     ) -> Result<TmshReply, Problem> {
-        let reply = self.run(
-            call,
-            &TmshRequest {
-                command: None,
-                input: Some(input),
-                secret,
-            },
-            class,
-        )?;
+        let request = TmshRequest {
+            command: None,
+            input: Some(input),
+            secret,
+        };
+        self.run_input(call, &request, class)
+    }
+
+    /// Runs a request of the input form, and finds a refusal in its output.
+    fn run_input(
+        &self,
+        call: &Call,
+        request: &TmshRequest,
+        class: RetryClass,
+    ) -> Result<TmshReply, Problem> {
+        let reply = self.run(call, request, class)?;
         if failed(&reply.stdout) {
             return Err(native_error(
                 &TmshReply {
@@ -229,6 +258,42 @@ impl<C: TmshCarrier> TmshDriver<C> {
             }
         }
     }
+}
+
+/// The input of one `cli transaction` in a folder.
+fn transaction_input(folder: &str, lines: &[String]) -> String {
+    const START: &str = "create cli transaction\n";
+    const END: &str = "submit cli transaction\n";
+    // One allocation: a growth would leave a copy of a secret in memory.
+    let size = lines.iter().map(|line| line.len() + 1).sum::<usize>();
+    let mut input = String::with_capacity(folder.len() + 4 + START.len() + size + END.len());
+    input.push_str("cd ");
+    input.push_str(folder);
+    input.push('\n');
+    input.push_str(START);
+    for line in lines {
+        input.push_str(line);
+        input.push('\n');
+    }
+    input.push_str(END);
+    input
+}
+
+/// The problem of an exchange that held a secret, without the text of the
+/// device or of the carrier.
+fn without_text(problem: Problem) -> Problem {
+    let mut hidden = Problem::new(
+        problem.class,
+        &problem.code,
+        "the tmsh transaction did not succeed; its text is not shown, because a line has a secret",
+    )
+    .delivered(problem.delivery);
+    hidden.retry = problem.retry;
+    hidden.retry_class = problem.retry_class;
+    hidden.native.message_id = problem.native.message_id;
+    hidden.native.source = problem.native.source;
+    hidden.native.attempts = problem.native.attempts;
+    hidden
 }
 
 /// The source of a problem of this driver.
@@ -293,5 +358,67 @@ mod tests {
         let problem = native_error(&reply, steps::TRANSACTION.class);
         assert_eq!(problem.class, Class::Refused);
         assert_eq!(problem.native.message_id.as_deref(), Some("01020066"));
+    }
+
+    /// Gives one reply, and keeps the requests as their debug text.
+    struct Carrier {
+        protects: bool,
+        reply: Result<TmshReply, Problem>,
+        sent: std::sync::Mutex<Vec<String>>,
+    }
+
+    impl TmshCarrier for Carrier {
+        fn run(&self, _: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
+            assert!(request.secret && request.command.is_none());
+            assert!(request.input.as_deref().unwrap().contains("dummy-one"));
+            self.sent.lock().unwrap().push(format!("{request:?}"));
+            self.reply.clone()
+        }
+
+        fn protects_input(&self) -> bool {
+            self.protects
+        }
+    }
+
+    fn send(protects: bool, reply: Result<TmshReply, Problem>) -> (Result<(), Problem>, usize) {
+        let driver = TmshDriver::new(Carrier {
+            protects,
+            reply,
+            sent: std::sync::Mutex::default(),
+        });
+        let line = "modify ltm monitor http /P/x { password dummy-one }".to_owned();
+        let result = driver.secret_transaction(&Call::new(), "/P", &[line]);
+        let sent = driver.carrier.sent.lock().unwrap();
+        assert!(!format!("{result:?} {sent:?}").contains("dummy-one"));
+        (result, sent.len())
+    }
+
+    #[test]
+    fn a_secret_transaction_shows_no_text_and_keeps_the_facts() {
+        let (result, sent) = send(true, Ok(TmshReply::default()));
+        assert_eq!((result, sent), (Ok(()), 1));
+
+        let refusal = TmshReply {
+            stdout: "transaction failed: 01070734:3: bad password (dummy-one)\n".into(),
+            ..TmshReply::default()
+        };
+        let problem = send(true, Ok(refusal)).0.unwrap_err();
+        assert_eq!(problem.class, Class::Refused);
+        assert_eq!(problem.delivery, Delivery::Answered);
+        assert_eq!(problem.native.message_id.as_deref(), Some("01070734"));
+        assert_eq!(problem.native.text, None);
+
+        let lost = bigip_transport::lost_reply("closed after dummy-one");
+        let problem = send(true, Err(lost)).0.unwrap_err();
+        assert_eq!(problem.delivery, Delivery::MaybeDelivered);
+        assert_eq!(problem.code, "bigip.transport.lost-reply");
+    }
+
+    #[test]
+    fn a_carrier_that_does_not_protect_the_input_gets_no_secret() {
+        let (result, sent) = send(false, Ok(TmshReply::default()));
+        let problem = result.unwrap_err();
+        assert_eq!(problem.code, "bigip.secret.not-allowed");
+        assert_eq!((problem.delivery, sent), (Delivery::NotSent, 0));
     }
 }
