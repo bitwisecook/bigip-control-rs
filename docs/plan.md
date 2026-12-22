@@ -121,6 +121,7 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
 - [ ] **12h. Retries and errors**
   - [x] Verify that the Go native binding preserves a BIG-IP role denial on HTTP 401, including native status, message ID, answered delivery and no retry.
   - [x] Keep the [Rust error and fault matrix](../fixtures/errors/matrix.json) current in a test: 79 cases on five write and two read routes. Each commit goes once, an error in doubt is never retryable, and recovery sends nothing again.
+  - [ ] Settle a create without a fence by its content. The audit checks only that the object is present, so a merge can report `committed` for an object that another writer made with the same name.
   - [ ] Finish the installed-binding error and fault matrix for the shared taxonomy, retries and durable outcomes.
 - [ ] **12i. Across drivers.** Verify mixed-driver readback in the ordered fixture, including tmsh pool readback before the REST monitor write, REST readback after it and the final digest. The ordered refusal fixture verifies that the preceding tmsh change persists, locks release, and reopening the executor over the same store resends neither write. Live qualification remains open.
 - [ ] **12j. ZoneRunner.** Finish live record, zone, view and option qualification, including a dropped reply on each kind of change.

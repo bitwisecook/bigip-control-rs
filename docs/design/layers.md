@@ -940,7 +940,7 @@ A unit holds only small steps. Content that is large or that has line breaks goe
 | tmsh `cli transaction` | One session. The fence first, then the steps and `submit`, as input. | In doubt if the `submit` line was sent, else not committed | Read the fence in a new session |
 | Merge | Content staged by digest, or the merge of an administrator in an exclusive footprint | In doubt | Read back the objects of the merge. With the guarantee `Atomic`, there is no fence. |
 | Single command | Only for steps outside transactions, such as save or an artefact | In doubt | Read back |
-| Declarative API | One declaration, with its task | In doubt | Read the task, then read back. Not tested yet. |
+| Declarative API | One declaration, answered in the same exchange | In doubt, also after an HTTP 5xx reply | Read back. The declared state means satisfied, because it does not show who made it. |
 | WAF bulk task | Read the stored revision of the policy, then send every request for the policy in one bulk task | In doubt | Read the task by its ID: completed means committed, failure means refused. Then read back. The driver deletes the task after this. |
 | Apply | Record the request and the active revision, then start the apply | In doubt. Never sent again. | The task of the apply, or another record that names the attempt, means applied. A higher active revision alone means only that some apply ran: the attempt stays unresolved. Then read back. |
 

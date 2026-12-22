@@ -2,7 +2,7 @@
 
 The steward coordinates [the plan](docs/plan.md), integration, and lab access here. [PROMPTS.md](PROMPTS.md) has one copyable prompt for every numbered chunk. Workers use this board in the shared checkout even when developing in a separate checkout. The steward reviews handoffs, verifies their scope, and publishes accepted commits directly to remote `main`.
 
-Last steward check-in: 2026-12-22 18:30 UTC.
+Last steward check-in: 2026-12-22 18:36 UTC.
 
 **Release, 2026-12-22 16:28 UTC.** All chunks were paused at the 2026-12-21 checkpoint. James approved resuming wave 1 with no lab work: 7a, 5, 4a, 2a, 3a and 8a. The base revision is control `e1f6bdec`. Work from clean GitHub clones. All other scopes stay paused, and no lab access is released. Candidate 7a lands first. The steward lands the others one at a time and is the only editor of the plan and this board during the wave. Workers send board and plan updates in their handoffs.
 
@@ -12,7 +12,7 @@ Last steward check-in: 2026-12-22 18:30 UTC.
 | --- | --- | --- | --- |
 | 0. Steward | Available for handoff | Ready | Reconcile claims, book lab slots, and check CI on the latest main. Keep the plan and lab inventory current. |
 | 1. HA and estate recovery | Unassigned | Paused | Needs exclusive use of the pair. Multiple independent inverses pass in fixtures and need live qualification. Cross-host exclusion, unmanaged writers, native following-participant refusal and delegated DNS remain open. |
-| 2. Drivers and checked execution | 2a thread | 2a in progress, 2b paused | 2a: WAF codec and GUI coverage, checked named-field secret writes over SSH, and the error and fault matrix, in fixtures. Agree binding files with chunk 5. Secret writes over SSH, WAF coverage and the error matrix landed. An HTTP 5xx commit reply is in doubt until the fence or WAF mark settles it. The declared routes need the same rule and are open. 2b: live role, carrier, sample time, counter epoch and mixed-driver qualification. |
+| 2. Drivers and checked execution | 2a thread | 2a in progress, 2b paused | 2a: WAF codec and GUI coverage, checked named-field secret writes over SSH, and the error and fault matrix, in fixtures. Agree binding files with chunk 5. Secret writes over SSH, WAF coverage and the error matrix landed. An HTTP 5xx commit reply is in doubt until the fence or WAF mark settles it. The declared routes follow the same rule through a readback. A create without a fence must next be settled by its content. 2b: live role, carrier, sample time, counter epoch and mixed-driver qualification. |
 | 3. Device onboarding and baseline | 3a thread | 3a in progress, 3b paused | 3a: typed licence activation and offline reload, network and trust writes, and service-specific readiness, in fixtures and Rust core only. Readiness, network objects, licence and trust landed, which completes 3a. 3b: DO saved effects and writer exclusion, package lifecycle, software install and reboot, live. One positive DO change has settled on lab3. |
 | 4. Workload engines | 4a thread | 4a in progress, 4b paused | 4a: inventory-derived dimensions, cross-authority bridges, pack expansion, content artefacts, and deferred and protected inputs, in fixtures. All four handoffs landed. A follow-up fixes rule source, GTM pool parts and QKView unknowns in loaded views. 4b: live lifecycle, drift and ownership evidence by engine. |
 | 5. SDKs and retirement | Chunk 5 thread | In progress | Retire the remaining legacy names and archive settings, migrate callers, and extend installed checks. Sole owner of `bindings/` during the wave. Candidates 1 and 2 of 6 landed. JavaScript is next. |
@@ -103,6 +103,8 @@ The setup column is the steward's reading of the plan unless the plan names the 
 | LAB-47 | 2b | As LAB-46, with SSH, Advanced WAF and Access | Drop the connection before, during and after the commit of a REST and a tmsh transaction, a WAF bulk task and an access apply. Compare class, delivery and recovery with `fixtures/errors/matrix.json`. | OPEN |
 | LAB-48 | 2b | One guest, a role without rights | Commit with an expired token, without rights and over the rate limit. Compare the status and body with the 401, 403 and 429 rows. | OPEN |
 | LAB-49 | 5 | One guest, administrator, HTTPS and SSH | From Ruby: a raw REST read, a rule timing sample, a tmsh read and a check-mode change. Expect the same results as Python. | OPEN |
+| LAB-50 | 2b | One guest with the Declarative API, disposable partition, administrator | Send a declaration that the device cannot apply, such as a wrong member address. Expect a 4xx and `refused`. If the reply is a 500, record its body. | OPEN |
+| LAB-51 | 2b | As LAB-50, may restart REST | Restart the REST service during a POST, a PUT and a DELETE of a declaration. Expect one request in the audit log, and `satisfied` when the state shows, else `in-doubt`. | OPEN |
 
 ## Inbox
 
@@ -136,6 +138,7 @@ Use `Chunk-ID | UTC | from → to | OPEN / ANSWERED / CLOSED | request or decisi
 | bigip-control-rs | `325347e3` | 2a error and fault matrix |
 | bigip-control-rs | `9abe2318` | Chunk 5 candidate 2, Ruby retirement |
 | bigip-control-rs | `3b9c1f6e` | 2a HTTP 500 commit replies and artefact error text |
+| bigip-control-rs | `0cf0dab4` | 2a HTTP 500 replies on the declared routes |
 | bigip-conf-rs | `fd43f068` | Shared-object tree and current archive pins, not tagged |
 | f5q-rs | `de6b4199` | 8a query source fixtures and pin upgrade plan |
 
