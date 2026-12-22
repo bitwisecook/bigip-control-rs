@@ -54,25 +54,31 @@ function give(slot, answer, sync) {
     throw new TypeError("the exchange gave no answer with a status");
   }
   const headers = headerList(answer.headers ?? {});
+  const deliver = body => {
+    if (!adaptor.slotAnswer(slot, answer.status, headers, body)) {
+      throw new TypeError("the answer of the exchange is not a correct HTTP response");
+    }
+  };
   if (typeof answer.arrayBuffer === "function" && !(answer.body instanceof Uint8Array)) {
     if (sync) throw new TypeError("the sync entry needs a body that is text or bytes");
-    return answer.arrayBuffer().then(bytes => adaptor.slotAnswer(slot, answer.status, headers, new Uint8Array(bytes)));
+    return answer.arrayBuffer().then(bytes => deliver(new Uint8Array(bytes)));
   }
-  return adaptor.slotAnswer(slot, answer.status, headers, bodyOf(answer.body));
+  return deliver(bodyOf(answer.body));
 }
 
 /**
  * The function that the native module calls for each request to an exchange of the program. The exchange sees the
- * AsyncLocalStorage of `Adaptor.open`.
+ * AsyncLocalStorage of the call that made it. `failed` gets the error of the exchange.
  */
-function exchange(send, sync) {
+function exchange(send, sync, failed) {
   return AsyncResource.bind((slot, method, target, headers, body) => {
     const adaptor = load();
     const request = new RestRequest(method, target, Object.freeze(Object.fromEntries(headers)), body);
     slots.set(request, slot);
     const done = () => body?.fill(0);
-    const fail = () => {
+    const fail = error => {
       done();
+      failed?.(error);
       adaptor.slotFail(slot);
     };
     try {
@@ -80,7 +86,7 @@ function exchange(send, sync) {
       if (isThenable(answer)) {
         if (sync) {
           Promise.resolve(answer).catch(() => {});
-          return fail();
+          return fail(new TypeError("the sync entry needs a sync exchange"));
         }
         Promise.resolve(answer).then(value => give(slot, value, false)).then(done, fail);
         return undefined;
@@ -88,8 +94,8 @@ function exchange(send, sync) {
       const given = give(slot, answer, sync);
       if (isThenable(given)) given.then(done, fail);
       else done();
-    } catch {
-      fail();
+    } catch (error) {
+      fail(error);
     }
     return undefined;
   });

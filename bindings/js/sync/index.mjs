@@ -8,6 +8,7 @@
 import "../adaptor/native.mjs";
 import { dispose } from "../adaptor/call.mjs";
 import { OpenAdaptor } from "../adaptor/open-adaptor.mjs";
+import * as drivers from "../transport/transport.mjs";
 
 export { Claim } from "../adaptor/claim.mjs";
 export { Device } from "../adaptor/device.mjs";
@@ -24,9 +25,21 @@ export {
   PartialError, RefusedError, StaleError, UnauthenticatedError, UnavailableError, UnsupportedError, WaitTimeoutError,
   isBigipError, isRetryable,
 } from "../adaptor/errors.mjs";
-export { SecretToken } from "../secret/secret.mjs";
+export { BindingError } from "../errors.mjs";
+export { TmshError } from "../driver/tmsh.mjs";
+export { SecretError, SecretToken } from "../secret/secret.mjs";
 export { Connection } from "../transport/connection.mjs";
-export { ArchiveDriver, RestDriver, TmctlDriver, TmshDriver, TmuiDriver } from "../transport/transport.mjs";
+export { ArchiveDriver, TmctlDriver, TmuiDriver } from "../transport/transport.mjs";
+
+/** The iControl REST driver of the sync entry. Its raw operations wait, and take `{ providers, timeout }`. */
+export class RestDriver extends drivers.RestDriver {
+  get _sync() { return true; }
+}
+
+/** The tmsh driver of the sync entry. `read` and the methods of `writer` wait. */
+export class TmshDriver extends drivers.TmshDriver {
+  get _sync() { return true; }
+}
 
 /**
  * The adaptor of the sync entry. `Adaptor.open(drivers)` opens it, and `adaptor.device(authority)` gives a device.

@@ -382,14 +382,14 @@ def npm_package(package, scratch, env, wasm=False):
                         "./browser": {"types": "./browser.d.mts", "default": "./browser.mjs"},
                     }, "license": "MIT"}
         (stage / "package.json").write_text(json.dumps(manifest))
-        for name in ("browser.mjs", "browser.d.mts", "client.mjs", "client.d.mts", "internal.mjs", "index.d.mts"):
+        for name in ("browser.mjs", "browser.d.mts", "errors.mjs", "errors.d.mts", "internal.mjs", "index.d.mts"):
             shutil.copy(BINDING / "js" / name, stage)
         for layer in JS_LAYERS:
             shutil.copytree(BINDING / "js" / layer, stage / layer)
         shutil.copy(BINDING / "wasm/README.md", stage)
     else:
-        for name in ("package.json", "index.mjs", "index.d.mts", "client.mjs", "client.d.mts", "errors.mjs",
-                     "internal.mjs", "README.md"):
+        for name in ("package.json", "index.mjs", "index.d.mts", "errors.mjs", "errors.d.mts", "internal.mjs",
+                     "README.md"):
             shutil.copy(BINDING / "js" / name, stage)
         for layer in JS_LAYERS:
             shutil.copytree(BINDING / "js" / layer, stage / layer)
@@ -405,14 +405,14 @@ def npm_package(package, scratch, env, wasm=False):
         browser = (installed / "package/browser.mjs").as_uri()
         smoke = f"""import {{ readFileSync }} from "node:fs";
 import {{ initSync, invoke }} from {json.dumps(entry)};
-import {{ createBrowserClient }} from {json.dumps(browser)};
+import {{ Endpoint, MonitorPolicy, useModule }} from {json.dumps(browser)};
 initSync({{ module: readFileSync({module}) }});
-const client = createBrowserClient(invoke);
-const policy = client.monitorPolicy("min 1 of {{ /Common/Checkout/tcp /Common/https }}");
+useModule(invoke);
+const policy = MonitorPolicy.parse("min 1 of {{ /Common/Checkout/tcp /Common/https }}");
 if (policy.mode !== "at_least" || policy.minimum !== 1 || policy.monitors[0].folder.path !== "/Common/Checkout") {{
   throw new Error("The packaged browser shim lost monitor policy fields");
 }}
-const endpoint = client.endpoint("/Common/App/[2001:db8::1%0]:any");
+const endpoint = Endpoint.parse("/Common/App/[2001:db8::1%0]:any");
 if (endpoint.routeDomain !== 0 || endpoint.port !== 0 || endpoint.folder.path !== "/Common/App") {{
   throw new Error("The packaged browser shim lost endpoint fields");
 }}
@@ -420,7 +420,7 @@ console.log(invoke({json.dumps(REQUEST)}));"""
         assert_response(run("node", "--input-type=module", "-", input=smoke, env=env, capture=True))
         archive_example = installed / "package/archive-example.mjs"
         shutil.copy(BINDING / "wasm/examples/adaptor/archive.mjs", archive_example)
-        run(sys.executable, ROOT / "bindings/tests/test_archive_fixture.py", "--", "node",
+        run(sys.executable, ROOT / "bindings/tests/test_archive_fixture.py", "--loaded", "--", "node",
             BINDING / "wasm/test/adaptor/archive.mjs", entry, browser, archive_example.as_uri(), env=env)
         run("node", BINDING / "wasm/test/adaptor/statistics.mjs", entry, browser, env=env)
         estate_example = installed / "package/estate-example.mjs"
@@ -449,17 +449,17 @@ console.log(invoke({json.dumps(REQUEST)}));"""
         text = (BINDING / "js/examples/layers.mjs").read_text()
         example.write_text(text.replace("../index.mjs", "bigip-control"))
         assert_response(run("node", example, request_file(scratch), env=env, capture=True))
-        for declaration in ("index.d.mts", "client.d.mts", *(f"{layer}/index.d.mts" for layer in JS_LAYERS)):
+        for declaration in ("index.d.mts", "errors.d.mts", *(f"{layer}/index.d.mts" for layer in JS_LAYERS)):
             if not (package_dir / declaration).is_file():
                 raise RuntimeError(f"The npm package is missing {declaration}")
         native = consumer / "native.mjs"
         shutil.copy(BINDING / "js/test/installed/native.mjs", native)
         run("node", native, cwd=consumer, env=env)
         entry = (package_dir / "index.mjs").as_uri()
-        smoke = f"""import {{ createClient }} from {json.dumps(entry)};
-const endpoint = createClient().endpoint("/Common/App/[2001:db8::1%0]:any");
+        smoke = f"""import {{ Endpoint }} from {json.dumps(entry)};
+const endpoint = Endpoint.parse("/Common/App/[2001:db8::1%0]:any");
 if (endpoint.folder.path !== "/Common/App" || endpoint.port !== 0 || endpoint.routeDomain !== 0) {{
-  throw new Error("The packaged management client lost endpoint fields");
+  throw new Error("The npm package lost endpoint fields");
 }}
 """
         run("node", "--input-type=module", "-", input=smoke, env=env, capture=True)

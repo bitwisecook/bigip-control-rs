@@ -1,7 +1,7 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-/** The library rejected an operation. A process or JSON failure is an ordinary Error. */
+/** The library rejected an operation. A reply that is not valid is an ordinary Error. */
 export class BindingError extends Error {
   /**
    * @param {string} code Machine-readable rejection code.
@@ -18,7 +18,7 @@ export class BindingError extends Error {
      */
     this.code = code;
     /**
-     * The whole error as the bridge gave it, with the code and the class of the taxonomy, or null.
+     * The whole error as the library gave it, with the code and the class of the taxonomy, or null.
      * @type {object|null}
      */
     this.record = options?.record ?? null;

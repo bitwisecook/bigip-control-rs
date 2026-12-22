@@ -3,12 +3,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-test("the browser surface unwraps results and rejects a connected estate before invoking WASM", async () => {
+test("the browser package gives each request to the WebAssembly module, and has no driver", async () => {
   const exported = await import("../browser.mjs");
-  const { createBrowserClient, BrowserBindingError } = exported;
-  assert.deepEqual(Object.keys(exported).filter(name => /Resolver|Agent|Value|resolve/.test(name)), []);
+  const { BindingError, MonitorPolicy, driverCapabilities, useModule } = exported;
+  assert.deepEqual(Object.keys(exported).filter(name => /Resolver|Agent|SecretValue|resolve|Driver|Adaptor|Connection/.test(name)), []);
+  assert.throws(() => MonitorPolicy.parse("/Common/tcp"), { code: "bigip.call.no-native" });
+  assert.throws(() => useModule({}), TypeError);
+
   const calls = [];
-  const browser = createBrowserClient(request => {
+  useModule(request => {
     calls.push(JSON.parse(request));
     if (calls.at(-1).input === "bad") {
       return JSON.stringify({ version: 1, error: {
@@ -17,33 +20,29 @@ test("the browser surface unwraps results and rejects a connected estate before 
     }
     return JSON.stringify({ version: 1, result: { mode: "all_of", monitors: ["/Common/tcp"] } });
   });
-  assert.deepEqual(browser.driverCapabilities, {
+  assert.deepEqual(driverCapabilities, {
     archive: "read-only", rest: "native-host-required", tmsh: "native-host-required",
   });
-  assert.equal(Object.isFrozen(browser.driverCapabilities), true);
-  assert.equal(browser.monitorPolicy("/Common/tcp").monitors[0].name, "tcp");
-  assert.throws(() => browser.monitorPolicy("bad"), error => error instanceof BrowserBindingError &&
+  assert.equal(Object.isFrozen(driverCapabilities), true);
+  assert.equal(MonitorPolicy.parse("/Common/tcp").monitors[0].name, "tcp");
+  assert.throws(() => MonitorPolicy.parse("bad"), error => error instanceof BindingError &&
     error.code === "bigip.protocol.invalid-request" && error.record.class === "invalid");
-  assert.throws(() => browser.estate({}, { drivers: { east: {} } }), TypeError);
-  assert.throws(() => browser.archive({}).rule("/Common/checkout").sampleTiming(), /requires direct REST/);
-  assert.throws(() => browser.archive({}).sampleConnections(443), /requires direct REST/);
-  assert.throws(() => browser.archive({}).declaredApplications(), /requires direct REST/);
-  assert.equal(calls.length, 2);
-  assert.equal(browser.adaptor, undefined);
+  assert.deepEqual(calls.map(({ operation }) => operation), ["monitor_policy", "monitor_policy"]);
 });
 
-test("the browser client reads an archive through its reader", async () => {
-  const { createBrowserClient } = await import("../browser.mjs");
-  const requests = [];
-  const reader = {
-    observe(text) {
-      requests.push(JSON.parse(text));
-      return JSON.stringify({ observation: { state: "unknown" } });
-    },
+test("a view of the module becomes a view of the package", async () => {
+  const { loadedView, objectKey } = await import("../browser.mjs");
+  const key = { kind: "ltm/pool", name: "/Tenant/App/web" };
+  const member = {
+    key: { kind: "ltm/pool/members", name: "a:80" }, source: "archive", presence: "present", revision: null,
+    fields: { ratio: { state: "known", value: { type: "integer", value: "9007199254740993" } } }, parts: [],
   };
-  const invoke = () => JSON.stringify({ version: 1, error: { code: "unsupported", message: "no bridge here" } });
-  const snapshot = createBrowserClient(invoke).archive(reader);
-  const pool = snapshot.pool("/Tenant/App/web");
-  assert.deepEqual(pool.observe("members"), { observation: { state: "unknown" } });
-  assert.deepEqual(requests[0].fields, ["members"]);
+  const pool = { key, source: "archive", presence: "present", revision: "7",
+    fields: { monitor: { state: "unset" }, other: { state: "opaque", raw: "text" } }, parts: [["a:80", member]] };
+  const view = loadedView({ document: () => JSON.stringify({ authority: "site", objects: [pool] }) });
+  const found = view.get(objectKey(key));
+  assert.equal(found.revision, 7n);
+  assert.equal(found.field("monitor").state, "unset");
+  assert.equal(found.field("other").text, "text");
+  assert.equal(found.parts.get("a:80").field("ratio").value.value, 9007199254740993n);
 });

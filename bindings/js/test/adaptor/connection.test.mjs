@@ -162,9 +162,6 @@ test("a live list rejects an archive and a standalone tmui driver", { skip }, as
   await rejectsWith(Adaptor.open({ "east-a": [] }), "bigip.adaptor.drivers");
   await assert.rejects(Adaptor.open({ "east-a": new TmuiDriver(Connection.fixture(lab)) }), TypeError);
   await assert.rejects(Adaptor.open({ "east-a": [new RestDriver(Connection.fixture(lab)), {}] }), TypeError);
-  // A driver with settings is for the bridge, not for Adaptor.open.
-  await assert.rejects(Adaptor.open({ "east-a": new RestDriver({ host: "bigip", username: "u", password: "p" }) }),
-    TypeError);
   assert.throws(() => Connection.fixture(() => undefined), TypeError);
   assert.throws(() => Connection.exchange({}), TypeError);
   assert.throws(() => new TmshDriver(Connection.fixture(lab), { tmui: Connection.fixture(lab) }), TypeError);
@@ -190,7 +187,9 @@ test("a connection holds no password and gives its authority and account", () =>
     { kind: "rest", connection: { kind: "https", authority: "bigip.example:443", account: "admin" } });
   const driver = new TmshDriver(ssh, { tmui: new TmuiDriver(https), asm: Connection.asmShell(shell), shell });
   assert.equal(driver.connection, ssh);
-  assert.equal(new RestDriver({ host: "bigip", username: "u", password: "p" }).connection, null);
+  for (const Driver of [RestDriver, TmshDriver, ArchiveDriver]) {
+    assert.throws(() => new Driver({ host: "bigip", username: "u", password: "p" }), TypeError);
+  }
   assert.throws(() => Connection.https("bigip.example:443"), TypeError);
   assert.throws(() => new Connection(), TypeError);
 });

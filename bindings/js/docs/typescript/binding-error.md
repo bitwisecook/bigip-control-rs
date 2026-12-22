@@ -1,31 +1,37 @@
 # BindingError
 
-[TypeScript manual](../../typescript.md#api-reference) · [Declarations](../../index.d.mts)
+[TypeScript manual](../../typescript.md#api-reference) · [Declarations](../../errors.d.mts)
 
-The library rejected an operation. A process or JSON failure is an ordinary `Error`.
+The library rejected an operation. A reply that is not valid is an ordinary `Error`.
 
 ```ts
 export class BindingError extends Error {
-  /** Machine-readable rejection code. Inspect the inherited message for context. */
   readonly code: string;
-  constructor(code: string, message: string);
+  readonly detail: DeclaredFailure | null;
+  readonly record: Record<string, unknown> | null;
+  constructor(
+    code: string, message: string, detail?: DeclaredFailure | null,
+    options?: { cause?: unknown; record?: Record<string, unknown> },
+  );
 }
 ```
 
 ## code
 
-```ts
-readonly code: string;
-```
+The namespaced code of the [taxonomy](../../../../docs/design/errors.md#one-taxonomy), such as
+`bigip.read.failed`. The inherited `message` gives the details.
 
-Machine-readable rejection code. The inherited message gives the details.
+## detail
 
-## constructor
+Fields of the error, or null. Only the operations on declared applications give them.
 
-```ts
-constructor(code: string, message: string);
-```
+## record
 
-## Usage
+The whole error as the library gave it, or null. It has the class, the delivery and the retry
+advice of the taxonomy.
 
-The code shows that the failure is a [protocol error](../../../protocol/docs/README.md#errors) and not a process failure. The inherited `message` contains the diagnostic.
+## cause
+
+The error of your exchange, if it failed during the operation.
+
+[Protocol errors](../../../protocol/docs/README.md#errors)

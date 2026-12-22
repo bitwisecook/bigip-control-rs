@@ -2,7 +2,14 @@
 // SPDX-License-Identifier: MIT
 
 import type { FixtureAnswer, FixtureDevice } from "../adaptor/fixture.mjs";
-import type { SecretSource, SecretToken } from "../secret/index.mjs";
+import type { Providers } from "../adaptor/providers.mjs";
+import type { DriverOptions } from "../adaptor/run.mjs";
+import type {
+  DeclaredApplicationRead, DeclaredApplications, DeclaredCheck, DeclaredPlan, Route, TmshOutput, TmshQuery, TmshWriter,
+} from "../driver/index.mjs";
+import type { ObjectPath } from "../model/index.mjs";
+import type { ConnectionSample, TimingSample } from "../profile/index.mjs";
+import type { SecretToken } from "../secret/index.mjs";
 
 /** Archive formats. */
 export type ArchiveFormat = "scf" | "ucs" | "qkview";
@@ -88,79 +95,85 @@ export interface TmshOptions {
   shell?: Connection | null;
 }
 
-/**
- * Read-only driver of an archive (UCS, SCF or QKView). Over a `Connection.file` or a `Connection.bytes`, it is for
- * `Adaptor.open`: without a format it infers one, and the resolver of the providers gives the passphrase for each read
- * of an encrypted UCS. With a path and options, it is for the bridge: the default format is `scf`, and the passphrase
- * decrypts a UCS.
- */
+/** Read-only driver of an archive (UCS, SCF or QKView) over a `Connection.file` or a `Connection.bytes`. */
 export class ArchiveDriver {
   #private;
+  /**
+   * @param options `format` is the expected format; without it, the driver infers the format. `passphrase` is the token
+   * of an encrypted UCS: the resolver of the providers gives its value for each read that needs it.
+   */
   constructor(connection: Connection, options?: { format?: ArchiveFormat; passphrase?: SecretToken });
-  constructor(path: string, options?: { format?: ArchiveFormat; passphrase?: string });
-  /** The connection, or null for a driver with settings. */
-  readonly connection: Connection | null;
-}
-
-/** Settings of a driver for the bridge. The defaults are port 443, TLS verification and a timeout of 30 seconds. */
-export interface RestOptions {
-  host: string;
-  username: string;
-  password: string;
-  port?: number;
-  verifyTLS?: boolean;
-  timeoutSeconds?: number;
-  /** Gets the value of a token for tmsh writer commands. */
-  secrets?: SecretSource | null;
+  readonly connection: Connection;
 }
 
 /**
- * The iControl REST driver. Over a connection, it is for `Adaptor.open`, and the `tmui` option is the tmui driver of
- * the same device. With `RestOptions`, it is for the bridge.
+ * The iControl REST driver. The `tmui` option is the tmui driver of the same device, for the items that only the
+ * Configuration utility writes.
+ *
+ * A program can also use the driver without an adaptor. Each such method takes the `providers`, whose credentials
+ * function gives the password of the account, and `{ signal }`. It rejects with a `BindingError` if a request fails or
+ * the device changes during the read.
+ *
+ * @example
+ * ```ts
+ * const driver = new RestDriver(Connection.https("bigip.example:443", "admin"));
+ * const providers = Providers.inMemory().credentials((authority, account) => vault.password(authority, account));
+ * const response = await driver.route("/mgmt/tm/sys/version").get({}, { providers });
+ * ```
  */
 export class RestDriver {
   #private;
   constructor(connection: Connection, options?: { tmui?: TmuiDriver | null });
-  constructor(options: RestOptions);
-  /** The connection, or null for a driver with settings. */
-  readonly connection: Connection | null;
-  /** Resolver that gets the value of a token. `console.log` does not show it. */
-  readonly secrets: SecretSource | null;
+  readonly connection: Connection;
+  /** A catalogued route. The parameters are in the order of the template. Do not escape them. No I/O until a read. */
+  route(template: string, ...parameters: string[]): Route;
+  /** Read the event counters of an iRule. All the counters come from one device. */
+  sampleRuleTiming(rule: string | ObjectPath, options?: DriverOptions): Promise<TimingSample>;
+  /** Read the two legs of each connection to a listener port, from 0 to 65535. */
+  sampleConnections(listenerPort: number, options?: DriverOptions): Promise<ConnectionSample>;
+  /** Read the path of each application of the Declarative API. */
+  declaredApplications(options?: DriverOptions): Promise<DeclaredApplications>;
+  /** Read an application, such as `/Common/shop`, as it is now. */
+  declaredApplication(application: string | ObjectPath, options?: DriverOptions): Promise<DeclaredApplicationRead>;
+  /** Find what prevents a plan on this device. This changes nothing. */
+  checkDeclared(plan: DeclaredPlan, options?: DriverOptions): Promise<DeclaredCheck>;
 }
 
 /**
- * The tmsh driver. Over a connection, it is for `Adaptor.open`, with the options `tmui`, `asm` and `shell`.
- * `TmshDriver.overSSH` and `TmshDriver.overREST` are for the bridge: only SSH can write a secret there.
+ * The tmsh driver over a `Connection.ssh` or a `Connection.shellOverRest`.
+ *
+ * A program can also use the driver without an adaptor: `read` reads any component, and `writer` changes the device.
+ * The `providers` are as for a `RestDriver`. Only SSH can write a secret with `writer`.
  */
 export class TmshDriver {
   #private;
   constructor(connection: Connection, options?: TmshOptions);
-  static overSSH(
-    options: Pick<RestOptions, "host" | "username" | "password" | "port" | "secrets"> & { knownHosts: string },
-  ): TmshDriver;
-  /** Run tmsh over HTTPS, for the bridge. */
-  static overREST(driver: RestDriver): TmshDriver;
-  /** The connection, or null for a driver with settings. */
-  readonly connection: Connection | null;
-  /** Resolver that gets the value of a token. `console.log` does not show it. */
-  readonly secrets: SecretSource | null;
+  readonly connection: Connection;
+  /**
+   * Read any component of tmsh: its configuration, its state or its manual page.
+   *
+   * @throws `TypeError` if a field of the query is not correct.
+   * @throws `BindingError` if the query is not valid, or tmsh refuses it.
+   */
+  read(query: TmshQuery, options?: DriverOptions): Promise<TmshOutput>;
+  /**
+   * Make a writer that changes the device through tmsh. No I/O.
+   *
+   * @param options `limitSeconds` is the longest time for one change, and is 30 by default. Over iControl REST, a
+   * request also has the limit of its connection. The resolver of the `providers` gives the value of each `SecretToken`.
+   */
+  writer(options?: { limitSeconds?: number; providers?: Providers | null }): TmshWriter;
 }
 
-/** The tmctl statistics driver over a shell connection, for `Adaptor.open`. */
+/** The tmctl statistics driver over a shell connection. */
 export class TmctlDriver {
   #private;
   constructor(connection: Connection);
   readonly connection: Connection;
 }
 
-/** Drivers of the bridge. */
+/** A driver of configuration: of one authority of an `Estate`, for example. */
 export type Driver = ArchiveDriver | RestDriver | TmshDriver;
-
-/** Drivers that an adaptor can use. */
-export type AnyDriver = Driver | Exchange;
-
-/** Result of a read. An `Exchange` gives a Promise, and a driver of the library gives the value. */
-export type Read<D extends AnyDriver, T> = D extends Exchange ? Promise<T> : T;
 
 /** One iControl REST request for an `Exchange`. `console.log` does not show its body. */
 export class RestRequest {
@@ -193,15 +206,10 @@ export type RestSender = (request: RestRequest) => Response | RestAnswer | Promi
 
 /**
  * An exchange that you write, with your own HTTP client: it sends one request and gives the answer. The library makes
- * each `RestRequest`, and decodes and checks each answer. The library operates in this process, and not in a bridge
- * process.
+ * each `RestRequest`, and decodes and checks each answer, in this process.
  *
- * `Connection.exchange(exchange)` takes it, for `Adaptor.open`. The older `createClient().adaptor({ driver })` also
- * takes it: each read of that adaptor gives a Promise, because your function can be `async`. If your function fails,
- * the result is not known. Its error is `cause` of the `BindingError` or the `SecretError`, and its text is not in
- * their message.
- *
- * An `Estate` needs a driver of the library.
+ * `Connection.exchange(exchange)` takes it. If your function fails, the result is not known. For a raw operation of a
+ * driver, its error is `cause` of the `BindingError`, and its text is not in the message.
  *
  * @example
  * ```ts
@@ -215,14 +223,10 @@ export class Exchange {
   #private;
   /**
    * @param send Function that sends one request.
-   * @param options `secrets` is the resolver for tmsh writer commands. Give `verifiesTls: true` if `send` verifies the
-   * certificate of the appliance. The library sends a secret only through an exchange that does, because another host
-   * could read it.
-   * @throws `Error` if the package has no native module for this platform.
+   * @param options Give `verifiesTls: true` if `send` verifies the certificate of the appliance. The library sends a
+   * secret only through an exchange that does, because another host could read it.
    */
-  constructor(send: RestSender, options?: { secrets?: SecretSource | null; verifiesTls?: boolean });
-  /** Resolver that gets the value of a token. `console.log` does not show it. */
-  readonly secrets: SecretSource | null;
+  constructor(send: RestSender, options?: { verifiesTls?: boolean });
   /** True if the function verifies the certificate of the appliance. Only then does the library send a secret through it. */
   readonly verifiesTls: boolean;
 }

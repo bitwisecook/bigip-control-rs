@@ -1,10 +1,9 @@
 // SPDX-License-Identifier: MIT
 
-import { createClient } from "../../index.mjs";
+import { MonitorPolicy } from "../../index.mjs";
 
-const client = createClient(); // bigip-control-bridge on PATH
 const expression = process.argv[2] ?? "min 1 of { /Common/Checkout/tcp /Common/https }";
-const policy = client.monitorPolicy(expression);
+const policy = MonitorPolicy.parse(expression);
 console.log(policy.mode, policy.minimum);
 for (const monitor of policy.monitors) {
   console.log(monitor.partition, monitor.folder.path, monitor.name);

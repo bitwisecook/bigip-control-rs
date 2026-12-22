@@ -3,13 +3,11 @@
 
 //! Offline BIG-IP operations for a browser.
 
-mod adaptor;
 mod front;
 
 use bigip_control::Report;
 use wasm_bindgen::prelude::*;
 
-pub use adaptor::ArchiveReader;
 pub use front::{
     NativeAdaptor, NativeDevice, NativeDrivers, NativeFixture, NativeKey, NativeOutcome, NativeRun,
     NativeTransaction, NativeView, SavedTmstat, use_browser_clock,

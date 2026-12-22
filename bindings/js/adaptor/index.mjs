@@ -2,10 +2,7 @@
 
 import "./native.mjs";
 
-export {
-  Adaptor, DnsPool, ManagedObject, Monitor, MonitorTiming, ObjectLink, Pool, PoolMember, PoolReadback,
-  ProjectionError, Rule, VirtualReadback, VirtualServer, WideIp,
-} from "./adaptor.mjs";
+export { Adaptor } from "./adaptor.mjs";
 export { Claim } from "./claim.mjs";
 export { Device } from "./device.mjs";
 export { FixtureDevice } from "./fixture.mjs";

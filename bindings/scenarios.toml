@@ -89,5 +89,5 @@ image = "bindings/cpp/examples/canary.svg"
 caption = "Java · Application.plan, ReleasePlan.stages and TrafficAllocation.after"
 image = "bindings/java/examples/canary.svg"
 [checkout_canary.examples.wasm]
-caption = "Browser · BrowserClient.planRelease and site allocations"
+caption = "Browser · planRelease and site allocations"
 image = "bindings/wasm/examples/canary.svg"

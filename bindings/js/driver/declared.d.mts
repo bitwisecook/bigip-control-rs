@@ -25,6 +25,10 @@ export class Declaration {
   readonly application: ObjectPath;
   readonly resources: readonly DeclaredResource[];
   readonly settings: Readonly<Record<string, JsonValue>>;
+  /** Plan a creation (no `previous`), a replacement, or a deletion (no `desired`). No I/O. */
+  static plan(declarations: { previous?: Declaration | null; desired?: Declaration | null }): DeclaredPlan;
+  /** Compare this with the JSON body of a response that you saved. No I/O. */
+  compare(response: object): ComparedApplication;
   /** The form that the device accepts. */
   toJSON(): object;
 }
@@ -45,16 +49,24 @@ export interface DeclaredChange extends DeclaredMember {
 export type DeclaredAction = "create" | "replace" | "delete" | "unchanged";
 
 /**
- * Difference between two declarations of one application. It does not prove that a device will accept the desired
- * declaration. For the plan that goes back, exchange the two declarations.
+ * Difference between two declarations of one application. `Declaration.plan` makes it. It does not prove that a device
+ * will accept the desired declaration. For the plan that goes back, exchange the two declarations.
  */
-export interface DeclaredPlan {
+export class DeclaredPlan {
+  private constructor();
   readonly application: ObjectPath;
   readonly action: DeclaredAction;
   /** The desired objects in their order, and then the objects to remove. */
   readonly changes: readonly DeclaredChange[];
   readonly previous: Declaration | null;
   readonly desired: Declaration | null;
+  /**
+   * Run the plan on a device in memory, with the requests and checks of a real one. No I/O. The device has `current`, or
+   * the previous declaration of the plan. It accepts every declaration, so this does not prove that a BIG-IP device does
+   * the same. `refuse` makes the device refuse the change. `lose_response` makes the change and loses its response. A
+   * failure includes its outcome in `BindingError.detail`.
+   */
+  rehearse(options?: { current?: Declaration | null; fault?: "refuse" | "lose_response" | null }): AppliedDeclaration;
 }
 
 /** Paths of the applications, and the device that reported them. */

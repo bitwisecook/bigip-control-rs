@@ -129,6 +129,8 @@ def native_example_setup(language, source, executable):
         build = f"python3 tools/java_binding.py target/inspect-java/classes target/inspect-java/jni {library}"
     elif language == "Ruby":
         build = f"python3 tools/ruby_binding.py {library}"
+    elif language in {"JavaScript", "TypeScript"}:
+        build = f"python3 tools/node_binding.py {library}"
     else:
         return ""
     return f"make setup\ncargo build --locked -p bigip-control-c\n{build}\n"
@@ -156,10 +158,9 @@ def inspect_arguments(path, method):
 def inspection_example(root, path, method, language):
     source, runner = INSPECTION_PROGRAMS[language]
     command = runner + inspect_arguments(path, method)
-    bridge = " Put bigip-control-bridge on PATH." if language in {"JavaScript", "TypeScript"} else ""
     shell = native_example_setup(language, source, runner[0]) + join(command)
     return (
-        f"<h2>Call this route</h2><p>{REST_ENV}{bridge} Run the program from the repository root. "
+        f"<h2>Call this route</h2><p>{REST_ENV} Run the program from the repository root. "
         "Replace the example resource keys with the full keys of your objects. "
         "The program prints the native HTTP status, the headers and the body. Examine the status "
         "and the response before you use the result.</p>"

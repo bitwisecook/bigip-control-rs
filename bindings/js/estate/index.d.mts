@@ -5,6 +5,8 @@ import type { Endpoint, JsonValue, ObjectPath } from "../model/index.mjs";
 import type { Driver } from "../transport/index.mjs";
 import type { SecretMap, SecretToken } from "../secret/index.mjs";
 import type { ObjectId, Observation } from "../adaptor/index.mjs";
+import type { Providers } from "../adaptor/providers.mjs";
+import type { WaitOptions } from "../adaptor/run.mjs";
 
 /** Authority with its kind, its writer and the members that the writer controls. */
 export interface Authority {
@@ -71,8 +73,8 @@ export interface DesiredManifest {
   }>;
 }
 
-/** One connected driver for each authority, or an isolated fixture with optional faults. */
-export type EstateTarget = { drivers: Record<string, Driver> } | {
+/** Observations and faults of an isolated fixture. */
+export interface EstateFixtureOptions {
   observed?: Array<{ id: ObjectId; observation: Observation }>;
   reject?: ObjectId;
   failVerification?: ObjectId;
@@ -83,7 +85,7 @@ export type EstateTarget = { drivers: Record<string, Driver> } | {
    * Without this, they accept each secret.
    */
   agents?: Record<string, SecretMap>;
-};
+}
 
 /** Key of a planned object. `path` and `partition` are null when the authority gives an unqualified name. */
 export class EstateObjectId implements ObjectId {
@@ -125,15 +127,42 @@ export interface DeploymentOutcome {
   observed: Array<{ id: EstateObjectId; observation: Observation }>;
 }
 
-/** Manifest bound to connected drivers or to an isolated fixture. An estate does not write to a device. */
+/** Result of a check. `ready` is true if nothing prevents the deployment. */
+export interface DeploymentCheck {
+  ready: boolean;
+  blockers: Array<{ id: EstateObjectId | null; reason: string }>;
+}
+
+/**
+ * Find the secrets that the agent of each authority must supply. No I/O. Before a deployment, use `SecretAgent.check`
+ * for each of them.
+ */
+export function estateSecrets(manifest: DesiredManifest | Manifest): Map<string, SecretToken[]>;
+
+/** Manifest with one connected driver for each authority. It only reads. */
 export class Estate {
-  /**
-   * Find the secrets that the agent of each authority must supply. This opens no connection. Before a deployment,
-   * use `SecretAgent.check` for each of them.
-   */
-  secrets(): Map<string, SecretToken[]>;
-  preview(): { steps: EstatePreviewStep[]; diagnostics: ReadDiagnostic[] };
-  check(): { ready: boolean; blockers: Array<{ id: EstateObjectId | null; reason: string }> };
+  #private;
+  /** The `providers` have the credentials function, and the resolver for the passphrase of an archive. */
+  constructor(
+    manifest: DesiredManifest | Manifest, drivers: Readonly<Record<string, Driver>> | ReadonlyMap<string, Driver>,
+    options?: { providers?: Providers | null },
+  );
+  /** Compare the manifest with the devices. `diagnostics` contains the reads that failed. */
+  preview(options?: WaitOptions): Promise<{ steps: EstatePreviewStep[]; diagnostics: ReadDiagnostic[] }>;
+  /** Report the reasons that prevent a deployment. Because an estate does not write to a device, there is always one. */
+  check(options?: WaitOptions): Promise<DeploymentCheck>;
+}
+
+/** Manifest with observations that you supply. It applies and compensates in memory, and opens no connection. */
+export class EstateFixture {
+  #private;
+  constructor(manifest: DesiredManifest | Manifest, options?: EstateFixtureOptions);
+  /** Compare the manifest with the observations, in dependency order. */
+  preview(): EstatePreviewStep[];
+  /** Report if the deployment can start, and the reason for each blocker. */
+  check(): DeploymentCheck;
+  /** Apply the changes, and compensate after a failure. */
   deploy(): DeploymentOutcome;
+  /** Apply and compensate. */
   rehearse(): DeploymentOutcome;
 }

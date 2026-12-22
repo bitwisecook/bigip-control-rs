@@ -2,7 +2,12 @@
 
 // The tmsh driver. The package exports it through driver/index.mjs.
 
-import { SecretError, SecretToken, resolveSecret } from "../secret/secret.mjs";
+import { steps } from "../adaptor/call.mjs";
+import { overDriver } from "../adaptor/drivers.mjs";
+import { isBigipError } from "../adaptor/errors.mjs";
+import { BindingError } from "../errors.mjs";
+import { frozen, then } from "../internal.mjs";
+import { SecretError, SecretToken, resolving } from "../secret/secret.mjs";
 
 /**
  * How far a change came. `NotSent`: the device did not get it. `MaybeDelivered`: the result is not known, so read the
@@ -109,46 +114,45 @@ function tmshArguments(values) {
   });
 }
 
-export function tmshQuery(query) { return { action: "list", ...tmshFields(query, queryFields, "TmshQuery") }; }
+function tmshQuery(query) { return { action: "list", ...tmshFields(query, queryFields, "TmshQuery") }; }
 
 function tmshTokens(values) {
   return values.flatMap(value => Array.isArray(value) ? tmshTokens(value) : value instanceof SecretToken ? [value] : []);
 }
 
-/** Adds the delivery to an error that has none, for example because the bridge process stopped. */
+/** Adds the delivery to an error that has none, for example because the library refused the command. */
 function tmshError(error) {
-  const isRefused = typeof error.code === "string" && "detail" in error;
-  const delivery = error.detail?.tmsh?.delivery
-    ?? (isRefused || ["ENOENT", "EACCES"].includes(error.code) ? "NotSent" : "MaybeDelivered");
+  const refused = error instanceof BindingError || isBigipError(error);
+  const delivery = error.detail?.tmsh?.delivery ?? (refused ? "NotSent" : "MaybeDelivered");
   return new TmshError(delivery, error.message, { cause: error.cause ?? error });
 }
 
 /**
- * Changes a device through tmsh. `Adaptor.tmshWriter` makes one.
+ * Changes a device through tmsh. `TmshDriver.writer` makes one.
  *
  * Each method sends its change one time. It does not read the objects before or after, and it does not save the
- * configuration. To save it, run `{ verb: "save", component: "sys config" }`.
+ * configuration. To save it, run `{ verb: "save", component: "sys config" }`. The resolver of the providers gives the
+ * value of each `SecretToken`.
  * @example
- * const writer = adaptor.tmshWriter();
+ * const writer = driver.writer({ providers });
  * const change = { verb: "modify", component: "ltm pool", name: "/Common/web",
  *   arguments: ["members", "add", ["192.0.2.1:80", ["description", "web server 1"]]] };
  * await writer.transaction([change], "validate"); // the device finds the errors, and changes nothing
  * await writer.run(change);
  */
 export class TmshWriter {
-  #adaptor;
+  #driver;
+  #providers;
   #limitSeconds;
+  #sync;
 
-  /**
-   * @param {Adaptor} adaptor Adaptor of the device.
-   * @param {object} [options] Settings.
-   * @param {number} [options.limitSeconds=30] Longest time for one change. Over iControl REST, a request also has the
-   * limit of its connection.
-   */
-  constructor(adaptor, { limitSeconds = 30 } = {}) {
+  constructor(driver, { limitSeconds = 30, providers = null } = {}, sync = false) {
     if (!(limitSeconds > 0 && Number.isFinite(limitSeconds))) throw new RangeError("limitSeconds must be more than zero");
-    this.#adaptor = adaptor;
+    this.#driver = driver;
+    this.#providers = providers;
     this.#limitSeconds = limitSeconds;
+    this.#sync = sync;
+    Object.freeze(this);
   }
 
   /**
@@ -158,9 +162,8 @@ export class TmshWriter {
    * @throws {TmshError} If the command is not valid, or the device did not confirm it.
    * @throws {SecretError} If a secret is not available. Then the device did not get the change.
    */
-  async run(command) {
-    const fields = tmshFields(command, commandFields, "TmshCommand");
-    return this.#change({ action: "run", command: fields }, [fields]);
+  run(command) {
+    return steps(this.#sync, this.#run(command));
   }
 
   /**
@@ -172,10 +175,7 @@ export class TmshWriter {
    * @throws {TmshError} If a command is not valid, or the device did not confirm the transaction.
    * @throws {SecretError} If a secret is not available. Then the device did not get the change.
    */
-  async transaction(commands, mode) {
-    const list = commands.map(command => tmshFields(command, commandFields, "TmshCommand"));
-    await this.#change({ action: "transaction", commands: list, mode }, list);
-  }
+  transaction(commands, mode) { return steps(this.#sync, this.#transaction(commands, mode)); }
 
   /**
    * Merge configuration text, such as the stanzas of an SCF. This is the way to send an iRule. Do not send a secret
@@ -185,7 +185,7 @@ export class TmshWriter {
    * @returns {Promise<void>}
    * @throws {TmshError} If the device did not confirm the merge.
    */
-  async merge(configuration, mode) { await this.#change({ action: "merge", configuration, mode }, []); }
+  merge(configuration, mode) { return steps(this.#sync, this.#merge(configuration, mode)); }
 
   /**
    * Change the text of one object, as the `edit` command of tmsh does. A merge does not remove a member of a list.
@@ -198,37 +198,57 @@ export class TmshWriter {
    * @returns {Promise<boolean>} False if the text is the same. Then the device gets no change.
    * @throws {TmshError} If the read failed, or the device did not confirm the merge.
    */
-  async edit(component, name, mode, edit) {
+  edit(component, name, mode, edit) { return steps(this.#sync, this.#edit(component, name, mode, edit)); }
+
+  * #run(command) {
+    const fields = tmshFields(command, commandFields, "TmshCommand");
+    return yield* this.#change({ action: "run", command: fields }, [fields]);
+  }
+
+  * #transaction(commands, mode) {
+    const list = commands.map(command => tmshFields(command, commandFields, "TmshCommand"));
+    yield* this.#change({ action: "transaction", commands: list, mode }, list);
+  }
+
+  * #merge(configuration, mode) { yield* this.#change({ action: "merge", configuration, mode }, []); }
+
+  * #edit(component, name, mode, edit) {
     let current;
     try {
-      current = (await this.#adaptor.tmsh({ component, name, withoutDefaults: true })).text;
+      current = (yield readTmsh(this.#driver, { component, name, withoutDefaults: true },
+        { providers: this.#providers }, this.#sync)).text;
     } catch (error) {
       if (error instanceof TypeError) throw error;
       throw new TmshError("NotSent", error.message, { cause: error });
     }
-    const text = await edit(current);
+    const text = yield edit(current);
     if (text === current) return false;
-    await this.merge(text, mode);
+    yield* this.#merge(text, mode);
     return true;
   }
 
-  async #change(change, commands) {
+  * #change(change, commands) {
     const tokens = new Map(commands.flatMap(command => tmshTokens(command.arguments ?? []))
       .map(token => [JSON.stringify(token), token]));
     const values = [];
     try {
       const secrets = [];
       for (const token of tokens.values()) {
-        const value = await resolveSecret(this.#adaptor.driver.secrets, token);
+        const value = yield* resolving(this.#providers?._secrets, token);
         values.push(value);
         secrets.push({ token, value: value.reveal() });
       }
       const input = { change, limit_seconds: this.#limitSeconds, secrets };
-      return (await this.#adaptor._request("tmsh_change", input)).output;
+      return (yield overDriver(this.#driver, "tmsh_change", input, { providers: this.#providers }, this.#sync)).output;
     } catch (error) {
-      throw error instanceof SecretError ? error : tmshError(error);
+      throw error instanceof SecretError || error instanceof TypeError ? error : tmshError(error);
     } finally {
       for (const value of values) value.clear();
     }
   }
+}
+
+/** Reads one query through a driver, in the form of the entry. */
+export function readTmsh(driver, query, options, sync) {
+  return then(overDriver(driver, "tmsh_read", { query: tmshQuery(query) }, options, sync), frozen);
 }

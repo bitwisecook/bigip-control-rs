@@ -4,79 +4,68 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const [moduleUrl, browserUrl, exampleUrl, format, path] = process.argv.slice(2);
-const { initSync, invoke, ArchiveReader } = await import(moduleUrl);
-const { createBrowserClient } = await import(browserUrl);
+const { initSync, NativeAdaptor, NativeDrivers } = await import(moduleUrl);
+const { driverCapabilities, loadedView } = await import(browserUrl);
 initSync({ module: readFileSync(new URL("index_bg.wasm", moduleUrl)) });
 
-assert.throws(() => new ArchiveReader(new Uint8Array(), "unknown"), /an archive format is scf, ucs or qkview/);
-assert.throws(() => new ArchiveReader(Uint8Array.of(255), "scf"), /UTF-8/);
-const encryptedHeader = new TextEncoder().encode("-----BEGIN PGP MESSAGE-----");
-assert.throws(() => new ArchiveReader(encryptedHeader, "ucs"), /decrypted UCS/);
-const client = createBrowserClient(invoke);
-assert.deepEqual(client.driverCapabilities, {
-  archive: "read-only", rest: "native-host-required", tmsh: "native-host-required",
-});
-assert.equal(Object.isFrozen(client.driverCapabilities), true);
-assert.equal("rest" in client, false);
-assert.equal("ssh" in client, false);
-assert.equal("tmsh" in client, false);
-assert.throws(() => client.estate({}, { drivers: {} }), /offline fixture/);
+const thrown = (code, text) => error => {
+  const record = JSON.parse(error);
+  return record.code === code && record.message.includes(text);
+};
+const drivers = new NativeDrivers();
+assert.throws(() => drivers.addArchive("a", "a", new Uint8Array(), "unknown"),
+  thrown("bigip.archive.format", "an archive format is scf, ucs or qkview"));
+const refused = (bytes, archiveFormat, code, text) => {
+  const other = new NativeDrivers();
+  other.addArchive("a", "a", bytes, archiveFormat);
+  const adaptor = NativeAdaptor.open(other);
+  assert.throws(() => adaptor.device("a").loadView("ltm/pool", [], "[]", false), thrown(code, text));
+  adaptor.free();
+  other.free();
+};
+refused(Uint8Array.of(255), "scf", "bigip.archive.encoding", "UTF-8");
+refused(new TextEncoder().encode("-----BEGIN PGP MESSAGE-----"), "ucs", "bigip.archive.passphrase", "passphrase");
+assert.equal(driverCapabilities.archive, "read-only");
 
 const bytes = readFileSync(path);
 const { readTopology } = await import(exampleUrl);
 const topology = await readTopology(new Blob([bytes]), format);
-assert.equal(topology.destination, "/Tenant/App/[2001:db8::10%0]:443");
-assert.equal(topology.pool, "/Tenant/App/backend");
-assert.deepEqual(topology.memberNames, ["/Tenant/App/192.0.2.21:8443"]);
-assert.equal(topology.members[0].endpoint, "/Tenant/App/192.0.2.21:8443");
-assert.equal(topology.monitorPolicy.mode, "all_of");
-assert.equal(topology.monitors[0].interval, 5);
-assert.match(topology.rules[0].source, /archive fixture/);
-assert.deepEqual(topology.dns, {
-  recordType: "A", pools: [{ path: "/Tenant/App/dns", recordType: "A", members: ["/Tenant/App/edge:checkout"] }],
-});
-const reader = new ArchiveReader(bytes, format);
+
+drivers.addArchive("site", path, bytes, format);
 bytes.fill(0);
-try {
-  const snapshot = client.archive(reader);
-  assert.throws(() => snapshot.route("/mgmt/tm/ltm/virtual"), /direct REST/);
-  const emptyPool = snapshot.pool("/Tenant/App/empty");
-  assert.deepEqual(emptyPool.members, []);
-  assert.deepEqual(emptyPool.configuredEndpoints, []);
-  const unavailablePool = snapshot.pool("/Tenant/App/unavailable");
-  assert.equal(unavailablePool.observe("member_endpoints").observation.state, "unknown");
-  const virtual = snapshot.virtualServer("/Tenant/App/checkout");
-  const virtualReadback = virtual.readConfiguration();
-  assert.ok(virtualReadback.revision.startsWith("archive:"));
-  assert.equal(Object.isFrozen(virtualReadback.rules), true);
-  console.log(String(virtualReadback.destination));
-  const { pool, rules: [rule] } = virtualReadback;
-  console.log(String(pool.path));
-  console.log(String(rule.path));
-  console.log(rule.source);
-  console.log(String(pool.configuredEndpoints[0]));
-  const configuration = pool.readConfiguration();
-  assert.ok(configuration.revision.startsWith("archive:"));
-  assert.equal(configuration.members[0].parent, pool);
-  assert.deepEqual(configuration.monitorPolicy.monitors.map(String), ["/Tenant/App/check"]);
-  assert.throws(() => unavailablePool.readConfiguration(), /cannot establish configuration/);
-  const [member] = configuration.members;
-  console.log(member.name);
-  console.log(String(member.endpoint));
-  console.log(configuration.monitorPolicy.mode);
-  const [monitor] = pool.monitors;
-  console.log(monitor.type);
-  const timing = monitor.readTiming();
-  assert.ok(timing.revision.startsWith("archive:"));
-  console.log(timing.interval);
-  console.log(timing.timeout);
-  const wideIp = snapshot.wideIp("/Tenant/App/checkout.example.test");
-  const [dnsPool] = wideIp.pools;
-  console.log(String(dnsPool.path));
-  console.log(wideIp.recordType);
-  console.log(dnsPool.recordType);
-  console.log(...dnsPool.memberNames);
-  console.log(snapshot.virtualServer("/Tenant/App/without-rules").observe("rule_paths").observation.state);
-} finally {
-  reader.free();
-}
+const adaptor = NativeAdaptor.open(drivers);
+drivers.free();
+const device = adaptor.device("site");
+const load = (kind, name) => {
+  const native = name === undefined
+    ? device.loadView(kind, [], "[]", false)
+    : device.loadView(null, [device.key(kind, name)], "[]", false);
+  const view = loadedView(native);
+  native.free();
+  return view.values();
+};
+const [empty] = load("ltm/pool", "/Tenant/App/empty");
+assert.equal(empty.key.name, "/Tenant/App/empty");
+assert.equal(empty.presence, "present");
+assert.equal(empty.parts.size, 0);
+assert.equal(load("ltm/pool", "/Tenant/App/missing")[0]?.presence ?? "absent", "absent");
+
+console.log(topology.destination);
+console.log(topology.pool);
+const [rule] = topology.rules;
+console.log(rule.name);
+console.log(rule.source);
+const [pool] = load("ltm/pool", topology.pool);
+assert.deepEqual(topology.members, [...pool.parts.keys()]);
+for (const [name, member] of pool.parts) console.log(name, member.field("node").value.value);
+assert.deepEqual(topology.monitorPolicy.monitors, ["/Tenant/App/check"]);
+console.log(topology.monitorPolicy.mode);
+for (const { kind, interval, timeout } of topology.monitors) console.log(kind.split("/").at(-1), interval, timeout);
+console.log(topology.wideIp.kind, topology.wideIp.poolLbMode);
+// An archive gives its other objects too.
+for (const dns of load("gtm/pool/a").filter(({ key }) => key.kind === "gtm/pool/a"))
+  console.log(dns.key.kind, dns.field("load-balancing-mode").value.value);
+const [omitted] = load("ltm/virtual", "/Tenant/App/without-rules");
+console.log(omitted.field("rules").state === "unset" ? "no rules" : omitted.field("rules").state);
+device.free();
+adaptor.free();

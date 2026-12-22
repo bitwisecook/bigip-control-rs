@@ -27,7 +27,7 @@ that you use.
 | [driver](../crates/control/src/lib.rs) | Native REST, tmsh, statistics and archive interfaces | Use the driver coverage table below to find each interface. |
 | [files](../crates/adaptor/src/files.rs) | Catalogue file areas and typed artefact operations | Native Rust devices expose the file transfer facet. |
 | [application::declared](../crates/application/src/declared.rs) | Applications of the BIG-IP 21.1 Declarative API | All bindings can plan a change. All native bindings can also read the applications, check a plan and apply it. A write is possible only on 21.1.0.4, build 0.0.3. |
-| [estate](../crates/orchestrator/src/estate.rs) | Topology, traffic allocation, virtual transactions and the journal interface | All native bindings can do a check and a rehearsal on an isolated fixture with the shared transaction. All except Ruby can do a preview with connected readers. Python, Go, Tcl, JavaScript and TypeScript can also do a preflight with connected writers. |
+| [estate](../crates/orchestrator/src/estate.rs) | Topology, traffic allocation, virtual transactions and the journal interface | All native bindings can do a check and a rehearsal on an isolated fixture with the shared transaction. All except Ruby can do a preview with connected readers. Python, Go and Tcl can also do a preflight with connected writers. |
 | [Estate transaction](../crates/control/src/blocking/estate.rs) | Durable stage prepare, decision, switch and recovery | Rust and the [C ABI](c/docs/index.md#coordinate-an-estate-stage) expose stage transactions with optional DNS traffic paths. |
 | [journal](../crates/journal/src/lib.rs) | Encrypted checkpoints, so that an interrupted transaction can continue | Only in Rust. |
 | [estate::lifecycle](../crates/planner/src/lifecycle.rs) | Managed identity, observations, checked changes and fences | Plans use the identities and the observations. Python has a managed observation API. |
@@ -111,7 +111,7 @@ have an address that is not resolved.
 - **Ruby** has `IPAddr` endpoints, and loaded views with the REST, tmsh and
   archive drivers. It also has monitor policies, estate fixture results and
   preflight checks. [Ruby API](ruby/docs/index.md)
-- **JavaScript** has classes for managed objects, archives, estates, releases,
+- **JavaScript** has loaded views, typed classes of each kind, estates, releases,
   timing, replay and REST routes. [JavaScript API](js/README.md)
 - **WebAssembly** has typed functions for destinations, monitor policies and
   archives. [WebAssembly API](wasm/README.md)

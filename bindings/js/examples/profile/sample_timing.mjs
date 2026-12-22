@@ -1,20 +1,19 @@
 // SPDX-License-Identifier: MIT
 
-import { BindingError, RestDriver, createClient } from "../../index.mjs";
+import { BindingError, Connection, Providers, RestDriver } from "../../index.mjs";
 
 const [rule] = process.argv.slice(2);
-const { BIGIP_HOST: host, BIGIP_USERNAME: username, BIGIP_PASSWORD: password,
-  BIGIP_REST_PORT: port, BIGIP_REST_TEST_INSECURE: insecure } = process.env;
-if (!rule || !host || !username || password === undefined) {
+const { BIGIP_HOST: host, BIGIP_USERNAME: account, BIGIP_PASSWORD: password, BIGIP_REST_PORT: port = "443",
+  BIGIP_REST_TEST_INSECURE: insecure } = process.env;
+if (!rule || !host || !account || password === undefined) {
   throw new Error("supply BIGIP_HOST, BIGIP_USERNAME, BIGIP_PASSWORD and the rule path");
 }
-const driver = new RestDriver({
-  host, username, password, port: Number(port ?? 443),
-  verifyTLS: !(host === "127.0.0.1" && insecure === "1"),
+const connection = Connection.https(`${host}:${port}`, account, {
+  verifyTls: !(host === "127.0.0.1" && insecure === "1"),
 });
-const appliance = createClient().adaptor({ authority: "site", driver });
+const providers = Providers.inMemory().credentials(() => password);
 try {
-  const { device, timing } = appliance.rule(rule).sampleTiming();
+  const { device, timing } = await new RestDriver(connection).sampleRuleTiming(rule, { providers });
   console.log(device.member, device.version, device.build);
   console.log(timing.warning ?? "-");
   for (const row of timing.events) {

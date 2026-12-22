@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MIT
 
 import init, { invoke } from "bigip-control-wasm";
-import { createBrowserClient } from "bigip-control-wasm/browser";
+import { RuleTiming, useModule } from "bigip-control-wasm/browser";
 
 await init();
-const client = createBrowserClient(invoke);
+useModule(invoke);
 const rule = "/Common/checkout";
 const input = document.createElement("input");
 input.type = "file";
@@ -16,7 +16,7 @@ input.addEventListener("change", async () => {
   const [file] = input.files;
   if (!file) return;
   try {
-    const timing = client.parseRuleTiming(rule, await file.text());
+    const timing = RuleTiming.parse(rule, await file.text());
     output.textContent = timing.events.map(row =>
       [row.event, row.executions, row.minCycles, row.aborts]
         .map(value => value?.toString() ?? "-").join(" "),

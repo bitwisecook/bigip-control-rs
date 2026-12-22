@@ -25,7 +25,7 @@
 enum {
     OP_OPEN = 1, OP_LOAD, OP_TX_LOAD, OP_QUALIFY, OP_SUBMIT, OP_COMMIT, OP_PREPARE,
     OP_STATUS, OP_OUTCOME, OP_STOP, OP_REVERT, OP_RUN, OP_RECOVER, OP_PREPARED_COMMIT, OP_PREPARED_STOP,
-    OP_ADOPT, OP_STATISTICS
+    OP_ADOPT, OP_STATISTICS, OP_INVOKE, OP_INVOKE_DRIVERS
 };
 
 typedef struct {
@@ -39,6 +39,9 @@ typedef struct {
     const char *journal;
     const bigip_secret_resolver *resolver;
     callback *credentials; /* until the providers take it */
+    /* OP_INVOKE has one driver, and OP_INVOKE_DRIVERS has the drivers of OP_OPEN. */
+    bigip_driver *driver;
+    char *request;
     /* OP_LOAD */
     bigip_load_options load;
     bigip_key **keys;
@@ -62,6 +65,22 @@ typedef struct {
     bool done;
 } job;
 
+/* The providers of a job: its journal, or one in memory, with its resolver and its credentials function. */
+static bool job_providers(job *self, bigip_providers **providers) {
+    if (self->journal != NULL) {
+        self->result = bigip_providers_journal(self->journal, providers, &self->error);
+        if (self->result != BIGIP_SUCCEEDED) return false;
+    } else {
+        *providers = bigip_providers_in_memory();
+    }
+    if (self->resolver != NULL) bigip_providers_set_secrets(*providers, self->resolver);
+    if (self->credentials != NULL &&
+        bigip_providers_set_credentials(*providers, program_credentials, self->credentials, library_release)) {
+        self->credentials = NULL;
+    }
+    return true;
+}
+
 static void execute(job *self) {
     void *subject = self->subject != NULL ? self->subject->ptr : NULL;
     const bigip_call *call = call_of(self->call);
@@ -69,19 +88,19 @@ static void execute(job *self) {
     switch (self->op) {
     case OP_OPEN: {
         bigip_providers *providers = NULL;
-        if (self->journal != NULL) {
-            self->result = bigip_providers_journal(self->journal, &providers, error);
-            if (self->result != BIGIP_SUCCEEDED) return;
-        } else {
-            providers = bigip_providers_in_memory();
-        }
-        if (self->resolver != NULL) bigip_providers_set_secrets(providers, self->resolver);
-        if (self->credentials != NULL &&
-            bigip_providers_set_credentials(providers, program_credentials, self->credentials, library_release)) {
-            self->credentials = NULL;
-        }
+        if (!job_providers(self, &providers)) return;
         self->result =
-            bigip_adaptor_open(self->drivers, providers, call_of(self->call), (bigip_adaptor **)&self->out, error);
+            bigip_adaptor_open(self->drivers, providers, call, (bigip_adaptor **)&self->out, error);
+        bigip_providers_free(providers);
+        break;
+    }
+    case OP_INVOKE:
+    case OP_INVOKE_DRIVERS: {
+        bigip_providers *providers = NULL;
+        if (!job_providers(self, &providers)) return;
+        self->result = self->op == OP_INVOKE
+            ? bigip_driver_invoke(self->driver, providers, self->request, call, (char **)&self->out, error)
+            : bigip_drivers_invoke(self->drivers, providers, self->request, call, (char **)&self->out, error);
         bigip_providers_free(providers);
         break;
     }
@@ -157,10 +176,12 @@ static void job_free(napi_env env, job *self) {
     for (size_t i = 0; i < self->key_count; ++i) bigip_key_free(self->keys[i]);
     wait_call_release(self->call);
     bigip_drivers_free(self->drivers);
+    bigip_driver_free(self->driver);
+    free_text(self->request);
     if (self->credentials != NULL) library_release(self->credentials);
     bigip_secret_resolver_free(self->resolver);
     bigip_error_free(self->error);
-    if (self->op == OP_STATISTICS) bigip_text_free(self->out);
+    if (self->op == OP_STATISTICS || self->op == OP_INVOKE || self->op == OP_INVOKE_DRIVERS) bigip_text_free(self->out);
     arena_free(&self->texts);
     free(self);
 }
@@ -189,6 +210,8 @@ static napi_value job_value(napi_env env, job *self) {
         if (kept != NULL) napi_set_named_property(env, value, "handle", kept);
         break;
     }
+    case OP_INVOKE:
+    case OP_INVOKE_DRIVERS:
     case OP_STATISTICS:
         value = string_or_null(env, out);
         bigip_text_free(out);

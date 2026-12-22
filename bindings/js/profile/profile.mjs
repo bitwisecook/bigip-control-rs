@@ -2,7 +2,9 @@
 
 // The profiler. The package exports it through profile/index.mjs.
 
-export function hex(bytes) {
+import { offline } from "../adaptor/call.mjs";
+
+function hex(bytes) {
   return Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("");
 }
 
@@ -19,14 +21,50 @@ export function hex(bytes) {
  * @property {bigint|null} maxCycles Reported maximum CPU cycles.
  */
 
-/**
- * Counters from a rule stats response.
- * @typedef {object} RuleTiming
- * @property {string} path Qualified rule path.
- * @property {bigint|null} generation Configuration generation.
- * @property {EventTiming[]} events Event timing rows.
- * @property {string|null} warning Warning from the device.
- */
+/** Counters from a rule stats response. */
+export class RuleTiming {
+  /**
+   * Decodes the JSON body of a saved rule stats response. No I/O. Give the original text, because `JSON.parse` loses
+   * digits of large counters.
+   * @param {string} rule Qualified rule path.
+   * @param {string} document Original JSON text.
+   * @returns {RuleTiming} Event rows with bigint counters.
+   * @throws {BindingError} If the document is not the response for the rule.
+   */
+  static parse(rule, document) { return new RuleTiming(offline("profile_timing_decode", { rule, document })); }
+
+  constructor({ path, generation, events, warning }) {
+    /**
+     * Qualified rule path.
+     * @type {string}
+     */
+    this.path = path;
+    /**
+     * Configuration generation.
+     * @type {bigint|null}
+     */
+    this.generation = optionalCounter(generation);
+    /**
+     * Event timing rows.
+     * @type {EventTiming[]}
+     */
+    this.events = events.map(row => ({
+      event: row.event,
+      priority: optionalCounter(row.priority),
+      executions: optionalCounter(row.executions),
+      failures: optionalCounter(row.failures),
+      aborts: optionalCounter(row.aborts),
+      minCycles: optionalCounter(row.min_cycles),
+      avgCycles: optionalCounter(row.avg_cycles),
+      maxCycles: optionalCounter(row.max_cycles),
+    }));
+    /**
+     * Warning from the device.
+     * @type {string|null}
+     */
+    this.warning = warning;
+  }
+}
 
 /**
  * Identity of the local device, which is the same before and after the read.
@@ -45,24 +83,6 @@ export function hex(bytes) {
 
 function optionalCounter(value) {
   return value === null ? null : BigInt(value);
-}
-
-export function ruleTiming(timing) {
-  return {
-    path: timing.path,
-    generation: optionalCounter(timing.generation),
-    events: timing.events.map(row => ({
-      event: row.event,
-      priority: optionalCounter(row.priority),
-      executions: optionalCounter(row.executions),
-      failures: optionalCounter(row.failures),
-      aborts: optionalCounter(row.aborts),
-      minCycles: optionalCounter(row.min_cycles),
-      avgCycles: optionalCounter(row.avg_cycles),
-      maxCycles: optionalCounter(row.max_cycles),
-    })),
-    warning: timing.warning,
-  };
 }
 
 /**
@@ -162,4 +182,45 @@ export class DecodedBytecode {
 
   instructionAt(pc) { return this._byPC.get(pc) ?? null; }
   target(instruction) { return instruction.targetPC === null ? null : this.instructionAt(instruction.targetPC); }
+}
+
+/**
+ * Replays captured profiler records. No I/O. Counters and raw times are bigint, so that no digits are lost.
+ * @param {object} capture Records, and the virtual server, the iRule and the event to select from them.
+ * @returns {object}
+ * @throws {BindingError} If the capture is not valid.
+ */
+export function replay(capture) {
+  const report = offline("profile_replay", {
+    virtual_path: capture.virtualPath, rule: capture.rule, event: capture.event,
+    records: capture.records, newest_first: capture.newestFirst,
+  });
+  const stackCounts = rows => rows.map(({ stack, count }) => ({ stack, count: BigInt(count) }));
+  return {
+    frames: report.frames.map(row => ({
+      frame: row.frame, subject: row.subject, parent: row.parent, firstLine: row.first_line,
+      lastLine: row.last_line, flow: row.flow, tmm: row.tmm,
+      firstRawTime: BigInt(row.first_raw_time),
+      lastRawTime: row.last_raw_time === null ? null : BigInt(row.last_raw_time),
+    })),
+    instructions: report.instructions,
+    commandStacks: stackCounts(report.command_stacks),
+    opcodeStacks: stackCounts(report.opcode_stacks),
+    malformedLines: report.malformed_lines, incompleteEvents: report.incomplete_events,
+    unattributedRecords: report.unattributed_records, captureNotices: report.capture_notices,
+  };
+}
+
+/**
+ * Decodes bytecode, and links instructions to source ranges and branch targets. No I/O.
+ * @param {object} bytecode Captured bytecode and its command map as byte arrays.
+ * @returns {DecodedBytecode}
+ * @throws {BindingError} If the bytecode is not valid.
+ */
+export function disassemble(bytecode) {
+  return new DecodedBytecode(offline("profile_disassemble", {
+    code_hex: hex(bytecode.code), source_hex: hex(bytecode.source),
+    command_count: bytecode.commandCount, command_map_hex: hex(bytecode.commandMap),
+    command_map_offsets: bytecode.commandMapOffsets, literal_hex: bytecode.literals?.map(hex),
+  }));
 }

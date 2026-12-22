@@ -6,7 +6,6 @@
 
 | Type | Contract |
 | --- | --- |
-| `ObjectKind` | Deprecated. A kind is text in catalogue form, such as `ltm/pool`. |
 | `JsonValue` | JSON scalar, array or object. Use it for properties that are different for each kind. |
 | `Authority` | Authority kind, writer and member IDs. |
 | `EstateObject` | Object ID, desired properties, IDs of the objects that it depends on, and optional borrowed flag. |

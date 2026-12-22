@@ -1,197 +1,211 @@
 // SPDX-License-Identifier: MIT
 
-// The drivers of the library. The package does not export this module, so that only the other modules
-// of the package can read the settings of a driver.
-//
-// A driver has one of two forms. A driver over a `Connection` is for `Adaptor.open`. A driver with settings is for
-// the bridge, through `createClient()`.
+// The drivers of the library over a connection, for Adaptor.open. The REST and tmsh drivers also have raw operations,
+// which need no adaptor. The package exports them through transport/index.mjs and sync/index.mjs.
 
+import { overDriver } from "../adaptor/drivers.mjs";
+import { declaredComparison, declaredPath, observedApplication } from "../driver/declared.mjs";
+import { Route } from "../driver/rest.mjs";
+import { TmshWriter, readTmsh } from "../driver/tmsh.mjs";
+import { frozen, then } from "../internal.mjs";
+import { ObjectPath } from "../model/_values.mjs";
+import { RuleTiming, connectionTable } from "../profile/profile.mjs";
 import { SecretToken } from "../secret/secret.mjs";
 import { Connection } from "./connection.mjs";
+import { connectDriver, connectionOf } from "./options.mjs";
 
-// The settings of each driver of the library, which hold its password or passphrase. A property would let
-// `console.log` and `JSON.stringify` show them, also through each object that holds the driver.
-export const driverSettings = new WeakMap();
-// The connection and the options of each driver over a Connection: `{ kind, connection, tmui, asm, shell, format,
-// passphrase }`.
-const connected = new WeakMap();
 const inspectSymbol = Symbol.for("nodejs.util.inspect.custom");
 
-/** The settings that the bridge gets for a driver of the library. */
-export function settingsOf(driver) {
-  const settings = driverSettings.get(driver);
-  if (settings === undefined) {
-    throw new TypeError(connected.has(driver)
-      ? "a driver over a Connection is for Adaptor.open: createClient() takes a driver with settings"
-      : "expected a driver of the library");
+/** What a driver shows in `console.log` and `JSON.stringify`. */
+class Driver {
+  constructor(kind, connection, { tmui = null, asm = null, shell = null, format = null, passphrase = null } = {}) {
+    if (!(connection instanceof Connection)) throw new TypeError(`a ${new.target.name} takes a Connection`);
+    if (tmui !== null && !(tmui instanceof TmuiDriver)) throw new TypeError("the tmui option is a TmuiDriver");
+    if (asm !== null && !(asm instanceof Connection)) throw new TypeError("the asm option is a Connection");
+    if (shell !== null && !(shell instanceof Connection)) throw new TypeError("the shell option is a Connection");
+    if (format !== null && typeof format !== "string") throw new TypeError("the format option is a string");
+    if (passphrase !== null && !(passphrase instanceof SecretToken)) {
+      throw new TypeError("the passphrase option is a SecretToken");
+    }
+    connectDriver(this, { kind, connection, tmui, asm, shell, format, passphrase });
   }
-  return settings;
-}
 
-/** The connection and the options of a driver over a Connection, or undefined. */
-export function connectionOf(driver) { return connected.get(driver); }
+  /** @type {Connection} */
+  get connection() { return connectionOf(this).connection; }
 
-function connect(driver, kind, connection, options = {}) {
-  const { tmui = null, asm = null, shell = null, format = null, passphrase = null } = options;
-  if (tmui !== null && !(tmui instanceof TmuiDriver)) throw new TypeError("the tmui option is a TmuiDriver");
-  if (asm !== null && !(asm instanceof Connection)) throw new TypeError("the asm option is a Connection");
-  if (shell !== null && !(shell instanceof Connection)) throw new TypeError("the shell option is a Connection");
-  if (format !== null && typeof format !== "string") throw new TypeError("the format option is a string");
-  if (passphrase !== null && !(passphrase instanceof SecretToken)) {
-    throw new TypeError("the passphrase option is a SecretToken");
+  toJSON() {
+    const { kind, connection, format } = connectionOf(this);
+    return { kind, connection: connection.toJSON(), ...(format && { format }) };
   }
-  connected.set(driver, Object.freeze({ kind, connection, tmui, asm, shell, format, passphrase }));
-}
 
-/** What a driver shows in `console.log` and `JSON.stringify`: never a password or a passphrase. */
-function shownSettings(driver) {
-  const over = connected.get(driver);
-  if (over !== undefined) {
-    return { kind: over.kind, connection: over.connection.toJSON(), ...(over.format && { format: over.format }) };
-  }
-  const { kind, host, port, path, format, tmsh } = settingsOf(driver);
-  return Object.fromEntries(Object.entries({ kind, host, port, path, format, tmsh })
-    .filter(([, value]) => value !== undefined));
+  [inspectSymbol](depth, options, inspect) { return `${this.constructor.name} ${inspect(this.toJSON(), options)}`; }
 }
 
 /** The tmui driver over an HTTPS connection, for the `tmui` option of a `RestDriver` or a `TmshDriver`. */
-export class TmuiDriver {
-  constructor(connection) {
-    if (!(connection instanceof Connection)) throw new TypeError("a TmuiDriver takes a Connection");
-    connect(this, "tmui", connection);
-  }
-
-  /** @type {Connection} */
-  get connection() { return connected.get(this).connection; }
-
-  toJSON() { return shownSettings(this); }
-  [inspectSymbol](depth, options, inspect) { return `TmuiDriver ${inspect(shownSettings(this), options)}`; }
+export class TmuiDriver extends Driver {
+  /** @param {Connection} connection HTTPS connection. */
+  constructor(connection) { super("tmui", connection); }
 }
 
-/** The tmctl statistics driver over a shell connection, for `Adaptor.open`. */
-export class TmctlDriver {
-  constructor(connection) {
-    if (!(connection instanceof Connection)) throw new TypeError("a TmctlDriver takes a Connection");
-    connect(this, "tmctl", connection);
-  }
+/** The tmctl statistics driver over a shell connection. */
+export class TmctlDriver extends Driver {
+  /** @param {Connection} connection Shell connection. */
+  constructor(connection) { super("tmctl", connection); }
+}
 
-  /** @type {Connection} */
-  get connection() { return connected.get(this).connection; }
-
-  toJSON() { return shownSettings(this); }
-  [inspectSymbol](depth, options, inspect) { return `TmctlDriver ${inspect(shownSettings(this), options)}`; }
+/** Read-only driver of an archive (UCS, SCF or QKView) over a `Connection.file` or a `Connection.bytes`. */
+export class ArchiveDriver extends Driver {
+  /**
+   * @param {Connection} connection Connection to the file or to the bytes.
+   * @param {object} [options] Settings.
+   * @param {"scf"|"ucs"|"qkview"} [options.format] Expected format. Without it, the driver infers the format.
+   * @param {SecretToken} [options.passphrase] Passphrase of an encrypted UCS. The resolver of the providers gives its
+   * value for each read that needs it.
+   */
+  constructor(connection, { format, passphrase } = {}) { super("archive", connection, { format, passphrase }); }
 }
 
 /**
- * Read-only driver of an archive (UCS, SCF or QKView). `new ArchiveDriver(connection, { format, passphrase })` reads a
- * `Connection.file` or a `Connection.bytes` for `Adaptor.open`. Without a format the driver infers one. The passphrase
- * is a `SecretToken`, and the resolver of the providers gives its value for each read of an encrypted UCS.
- * `new ArchiveDriver(path, { format, passphrase })` is for the bridge: the default format is `scf`, and the
- * passphrase is the text that decrypts a UCS.
+ * The iControl REST driver.
+ *
+ * A program can also use the driver without an adaptor. Each such method takes the `providers`, whose credentials
+ * function gives the password of the account, and `{ signal }`. It rejects with a `BindingError` if a request fails or
+ * the device changes during the read.
+ * @example
+ * const driver = new RestDriver(Connection.https("bigip.example:443", "admin"));
+ * const providers = Providers.inMemory().credentials((authority, account) => vault.password(authority, account));
+ * const response = await driver.route("/mgmt/tm/sys/version").get({}, { providers });
  */
-export class ArchiveDriver {
-  constructor(path, options = {}) {
-    if (path instanceof Connection) {
-      connect(this, "archive", path, { format: options.format, passphrase: options.passphrase });
-      return;
+export class RestDriver extends Driver {
+  /**
+   * @param {Connection} connection Connection that carries iControl REST.
+   * @param {object} [options] Settings.
+   * @param {TmuiDriver|null} [options.tmui] The tmui driver of the same device, for the items that only the
+   * Configuration utility writes.
+   */
+  constructor(connection, { tmui } = {}) { super("rest", connection, { tmui }); }
+
+  /**
+   * A catalogued route. No I/O until a read.
+   * @param {string} template Route template of the catalogue.
+   * @param {...string} parameters Path parameters in the order of the template. Do not escape them.
+   * @returns {Route}
+   */
+  route(template, ...parameters) { return new Route(this, template, parameters, this._sync); }
+
+  /**
+   * Read the event counters of an iRule. All the counters come from one device.
+   * @param {string|ObjectPath} rule Path of the iRule.
+   * @param {object} [options] Settings.
+   * @param {Providers} [options.providers] The credentials function.
+   * @param {AbortSignal} [options.signal] Stops the wait.
+   * @returns {Promise<TimingSample>}
+   */
+  sampleRuleTiming(rule, options) {
+    return then(this.#raw("profile_timing_sample", { rule: String(rule) }, options),
+      ({ device, timing }) => ({ device, timing: new RuleTiming(timing) }));
+  }
+
+  /**
+   * Read the two legs of each connection to a listener port.
+   * @param {number} listenerPort Listener port from 0 to 65535.
+   * @param {object} [options] Settings.
+   * @param {Providers} [options.providers] The credentials function.
+   * @param {AbortSignal} [options.signal] Stops the wait.
+   * @returns {Promise<ConnectionSample>} Counters and the device identity, which is the same before and after the read.
+   */
+  sampleConnections(listenerPort, options) {
+    if (!Number.isInteger(listenerPort) || listenerPort < 0 || listenerPort > 65535) {
+      throw new RangeError("listenerPort must be an integer from 0 to 65535");
     }
-    const { format = "scf", passphrase } = options;
-    driverSettings.set(this, Object.freeze({
-      kind: "archive", path, format, ...(passphrase === undefined ? {} : { passphrase }),
+    return then(this.#raw("connection_sample", { listener_port: listenerPort }, options),
+      ({ device, table }) => Object.freeze({ device: Object.freeze(device), table: connectionTable(table) }));
+  }
+
+  /**
+   * Read the path of each application of the Declarative API.
+   * @param {object} [options] Settings.
+   * @param {Providers} [options.providers] The credentials function.
+   * @param {AbortSignal} [options.signal] Stops the wait.
+   * @returns {Promise<DeclaredApplications>}
+   */
+  declaredApplications(options) {
+    return then(this.#raw("declared_applications", {}, options), ({ device, applications }) =>
+      frozen({ device, applications: applications.map(path => new ObjectPath(path)) }));
+  }
+
+  /**
+   * Read an application as it is now.
+   * @param {string|ObjectPath} application Path of the application, such as `/Common/shop`.
+   * @param {object} [options] Settings.
+   * @param {Providers} [options.providers] The credentials function.
+   * @param {AbortSignal} [options.signal] Stops the wait.
+   * @returns {Promise<DeclaredApplicationRead>}
+   * @throws {TypeError} If the path is not valid.
+   */
+  declaredApplication(application, options) {
+    return then(this.#raw("declared_application", { application: String(declaredPath(application)) }, options), read =>
+      frozen({ device: read.device, application: observedApplication(read.application) }));
+  }
+
+  /**
+   * Find what prevents a plan on this device. This changes nothing.
+   * @param {DeclaredPlan} plan Plan from `Declaration.plan`.
+   * @param {object} [options] Settings.
+   * @param {Providers} [options.providers] The credentials function.
+   * @param {AbortSignal} [options.signal] Stops the wait.
+   * @returns {Promise<DeclaredCheck>}
+   */
+  checkDeclared({ previous, desired }, options) {
+    return then(this.#raw("declared_check", { previous, desired }, options), check => frozen({
+      device: check.device, ready: check.ready, comparison: declaredComparison(check.comparison),
+      blockers: check.blockers.map(({ reason, message, partition = null, resource = null }) =>
+        ({ reason, message, partition, resource })),
     }));
   }
 
-  /**
-   * The connection, or null for a driver with settings.
-   * @type {Connection|null}
-   */
-  get connection() { return connected.get(this)?.connection ?? null; }
+  get _sync() { return false; }
 
-  toJSON() { return shownSettings(this); }
-  [inspectSymbol](depth, options, inspect) { return `ArchiveDriver ${inspect(shownSettings(this), options)}`; }
+  #raw(operation, input, options) { return overDriver(this, operation, input, options, this._sync); }
 }
 
 /**
- * The iControl REST driver. `new RestDriver(connection, { tmui })` is for `Adaptor.open`: the `tmui` option is a
- * `TmuiDriver` of the same device, for the items that only the Configuration utility writes.
- * `new RestDriver({ host, username, password, ... })` is for the bridge: the defaults are port 443, TLS verification
- * and a timeout of 30 seconds, and `secrets` is the resolver for tmsh writer commands.
+ * The tmsh driver over a `Connection.ssh` or a `Connection.shellOverRest`.
+ *
+ * A program can also use the driver without an adaptor: `read` reads any component, and `writer` changes the device.
+ * The `providers` are as for a `RestDriver`. Only SSH can write a secret with `writer`.
  */
-export class RestDriver {
-  #secrets = null;
-
-  constructor(connection, options) {
-    if (connection instanceof Connection) {
-      connect(this, "rest", connection, { tmui: options?.tmui ?? null });
-      return;
-    }
-    const { host, username, password, port, verifyTLS = true, timeoutSeconds, secrets = null } = connection;
-    driverSettings.set(this, Object.freeze({
-      kind: "rest", host, username, password, port, verify_tls: verifyTLS, timeout_seconds: timeoutSeconds,
-    }));
-    this.#secrets = secrets;
-  }
+export class TmshDriver extends Driver {
+  /**
+   * @param {Connection} connection Shell connection.
+   * @param {object} [options] Settings.
+   * @param {TmuiDriver|null} [options.tmui] As for `RestDriver`.
+   * @param {Connection|null} [options.asm] Carrier of the `/mgmt/tm/asm` routes, such as `Connection.asmShell(shell)`.
+   * @param {Connection|null} [options.shell] Shell of the same device, for ZoneRunner.
+   */
+  constructor(connection, { tmui, asm, shell } = {}) { super("tmsh", connection, { tmui, asm, shell }); }
 
   /**
-   * The connection, or null for a driver with settings.
-   * @type {Connection|null}
+   * Read any component of tmsh: its configuration, its state or its manual page.
+   * @param {TmshQuery} query What to read.
+   * @param {object} [options] Settings.
+   * @param {Providers} [options.providers] The credentials function.
+   * @param {AbortSignal} [options.signal] Stops the wait.
+   * @returns {Promise<TmshOutput>}
+   * @throws {TypeError} If a field of the query is not correct.
+   * @throws {BindingError} If the query is not valid, or tmsh refuses it.
    */
-  get connection() { return connected.get(this)?.connection ?? null; }
-
-  toJSON() { return shownSettings(this); }
-  [inspectSymbol](depth, options, inspect) { return `RestDriver ${inspect(shownSettings(this), options)}`; }
+  read(query, options) { return readTmsh(this, query, options, this._sync); }
 
   /**
-   * Resolver that gets the value of a token. `console.log` does not show it.
-   * @type {SecretSource|null}
+   * Make a writer that changes the device through tmsh. No I/O.
+   * @param {object} [options] Settings.
+   * @param {number} [options.limitSeconds=30] Longest time for one change. Over iControl REST, a request also has the
+   * limit of its connection.
+   * @param {Providers} [options.providers] The credentials function, and the resolver of each `SecretToken`.
+   * @returns {TmshWriter}
    */
-  get secrets() { return this.#secrets; }
-}
+  writer(options) { return new TmshWriter(this, options, this._sync); }
 
-/**
- * The tmsh driver. `new TmshDriver(connection, { tmui, asm, shell })` is for `Adaptor.open`: `tmui` is a `TmuiDriver`,
- * `asm` a carrier of the `/mgmt/tm/asm` routes such as `Connection.asmShell(shell)`, and `shell` a shell of the same
- * device, for ZoneRunner. `TmshDriver.overSSH` and `TmshDriver.overREST` are for the bridge. Only SSH can write a
- * secret there.
- */
-export class TmshDriver {
-  #secrets = null;
-
-  static overSSH({ host, username, password, port, knownHosts, secrets }) {
-    return new TmshDriver({ kind: "ssh", host, username, password, port, known_hosts: knownHosts }, secrets);
-  }
-
-  /**
-   * Run tmsh over HTTPS, for the bridge.
-   * @param {RestDriver} driver HTTPS connection settings.
-   * @returns {TmshDriver}
-   */
-  static overREST(driver) {
-    if (!(driver instanceof RestDriver)) throw new TypeError("expected a direct REST driver");
-    return new TmshDriver({ ...settingsOf(driver), tmsh: true }, driver.secrets);
-  }
-
-  constructor(connection, options = null) {
-    if (connection instanceof Connection) {
-      connect(this, "tmsh", connection, { tmui: options?.tmui, asm: options?.asm, shell: options?.shell });
-      return;
-    }
-    driverSettings.set(this, Object.freeze({ ...connection }));
-    this.#secrets = options;
-  }
-
-  /**
-   * The connection, or null for a driver with settings.
-   * @type {Connection|null}
-   */
-  get connection() { return connected.get(this)?.connection ?? null; }
-
-  toJSON() { return shownSettings(this); }
-  [inspectSymbol](depth, options, inspect) { return `TmshDriver ${inspect(shownSettings(this), options)}`; }
-
-  /**
-   * Resolver that gets the value of a token. `console.log` does not show it.
-   * @type {SecretSource|null}
-   */
-  get secrets() { return this.#secrets; }
+  get _sync() { return false; }
 }

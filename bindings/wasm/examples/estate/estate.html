@@ -16,7 +16,7 @@
 </form>
 <pre id="result" aria-live="polite"></pre>
 <script type="module">
-  import { planRelease, runEstate } from "./estate.mjs";
+  import { planCanary, runEstate } from "./estate.mjs";
 
   const form = document.querySelector("#example");
   const file = document.querySelector("#document");
@@ -26,7 +26,7 @@
     event.preventDefault();
     try {
       const fixture = JSON.parse(await file.files[0].text());
-      const report = mode.value === "plan" ? await planRelease(fixture) : await runEstate(fixture, mode.value);
+      const report = mode.value === "plan" ? await planCanary(fixture) : await runEstate(fixture, mode.value);
       result.textContent = JSON.stringify(report, (_key, value) =>
         value instanceof Map ? Object.fromEntries(value) : value, 2);
     } catch (error) {

@@ -338,22 +338,10 @@ TMSH_TOPOLOGY_PROGRAMS = {
     "Ruby": ("bindings/ruby/examples/driver/tmsh.rb", ["ruby", "-I", "bindings/ruby/lib", "bindings/ruby/examples/driver/tmsh.rb"]),
 }
 
-TMSH_JS_METHODS = {
-    "virtual": ("VirtualServer", "readConfiguration"),
-    "pool": ("Pool", "members"),
-    "rule": ("Rule", "source"),
-    "monitor": ("Monitor", "interval"),
-}
-
 
 def tmsh_topology_example(root, language):
     source, runner = TMSH_TOPOLOGY_PROGRAMS[language]
     setup = usage.native_example_setup(language, source, runner[0])
-    if language in {"JavaScript", "TypeScript"}:
-        setup = (
-            'make setup\ncargo build --locked --bin bigip-control-bridge\n'
-            'export PATH="${CARGO_TARGET_DIR:-target}/debug:$PATH"\n'
-        )
     command = join([*runner, "/Common/checkout"])
     return (
         f"<h2>Read a linked topology</h2><p>{REST_ENV} Run it from the repository root. "
@@ -366,7 +354,7 @@ def tmsh_topology_example(root, language):
     )
 
 
-def tmsh_topology_api(language, kind):
+def tmsh_topology_api(language):
     if language == "Rust":
         return ("Rust API for tmsh Query::run", "bigip_control/driver/tmsh/query/struct.Query", "method.run")
     if language == "C":
@@ -378,10 +366,9 @@ def tmsh_topology_api(language, kind):
                 "observe(java.lang.String,java.lang.String,java.lang.String...)")
     if language == "Ruby":
         return ("Ruby API for Device#load", "BigIP/Device", "method-i-load")
-    cls, member = TMSH_JS_METHODS[kind]
     if language == "TypeScript":
-        return (f"TypeScript API for {cls}.{member}", f"classes/{cls}", member.lower())
-    return (f"JavaScript API for {cls}.{member}", cls, member)
+        return ("TypeScript API for Device.load", "classes/Device", "load")
+    return ("JavaScript API for Device.load", "Device", "load")
 
 
 def render_tmsh(root, page, language):
@@ -397,7 +384,7 @@ def render_tmsh(root, page, language):
                      "for one object, and you give its full path.</p>")
             if language in TMSH_TOPOLOGY_PROGRAMS:
                 body += tmsh_topology_example(root, language)
-                api = tmsh_topology_api(language, kind)
+                api = tmsh_topology_api(language)
             else:
                 body += read_example(language, kind, fields, ssh=True)
                 if kind == "virtual":

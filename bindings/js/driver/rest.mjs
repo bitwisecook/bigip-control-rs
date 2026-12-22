@@ -2,9 +2,11 @@
 
 // The iControl REST driver. The package exports it through driver/index.mjs.
 
+import { offline } from "../adaptor/call.mjs";
+import { overDriver } from "../adaptor/drivers.mjs";
 import { then } from "../internal.mjs";
 
-export function restBinding(template, parameters, query) {
+function restBinding(template, parameters, query) {
   const entries = query instanceof URLSearchParams ? [...query.entries()] : Object.entries(query);
   if (new Set(entries.map(([name]) => name)).size !== entries.length) {
     throw new TypeError("route queries accept one value per name");
@@ -15,29 +17,48 @@ export function restBinding(template, parameters, query) {
   };
 }
 
-/** Read-only catalogue route with its path parameters. */
+/**
+ * Read-only catalogue route with its path parameters, on the connection of a driver. `RestDriver.route` makes it. Each
+ * read takes the `providers`, whose credentials function gives the password of the account, and the options of a wait.
+ */
 export class Route {
-  constructor(adaptor, template, parameters) {
-    this.adaptor = adaptor;
+  #driver;
+  #sync;
+
+  /**
+   * Encodes a v21 route template, its path parameters and a query as a request target. No I/O.
+   * @param {string} template Route template of the catalogue.
+   * @param {string[]} [parameters] Path parameters in the order of the template. Do not escape them.
+   * @param {URLSearchParams|object} [query] Query arguments. Each name can occur only once.
+   * @returns {string}
+   * @throws {BindingError} If the catalogue does not have the route, or a parameter is not correct.
+   */
+  static requestTarget(template, parameters = [], query = {}) {
+    return offline("rest_bind", restBinding(template, parameters, query));
+  }
+
+  constructor(driver, template, parameters, sync) {
+    this.#driver = driver;
+    this.#sync = sync;
     this.template = template;
     this.parameters = Object.freeze([...parameters]);
+    Object.freeze(this);
   }
 
   /** Read the collection or resource. */
-  get(query) { return this._inspect("GET", query); }
+  get(query, options) { return this.#inspect("GET", query, options); }
   /** Read the response headers. */
-  head(query) { return this._inspect("HEAD", query); }
+  head(query, options) { return this.#inspect("HEAD", query, options); }
   /** Read the methods that the device advertises for this route. */
-  options(query) { return this._inspect("OPTIONS", query); }
+  options(query, options) { return this.#inspect("OPTIONS", query, options); }
 
-  /** Encode the request target without a connection to the device. */
-  requestTarget(query) {
-    return this.adaptor.client.restRequestTarget(this.template, this.parameters, query);
-  }
+  /** Encode the request target. No I/O. */
+  requestTarget(query) { return Route.requestTarget(this.template, this.parameters, query); }
 
-  _inspect(method, query = {}) {
+  #inspect(method, query = {}, options = {}) {
     const input = { method, ...restBinding(this.template, this.parameters, query) };
-    return then(this.adaptor._request("rest_inspect", input), response => new RestResponse(response));
+    return then(overDriver(this.#driver, "rest_inspect", input, options, this.#sync),
+      response => new RestResponse(response));
   }
 }
 

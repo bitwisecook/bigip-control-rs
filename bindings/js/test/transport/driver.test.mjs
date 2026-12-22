@@ -8,7 +8,7 @@ import { lookup } from "node:dns/promises";
 import { readFile } from "node:fs/promises";
 import { inspect } from "node:util";
 import { Worker } from "node:worker_threads";
-import { BindingError, Exchange, createClient } from "../../index.mjs";
+import { BindingError, Connection, Exchange, Providers, RestDriver } from "../../index.mjs";
 
 const SECRET = "sentinel-hunter2";
 const entry = new URL("../../index.mjs", import.meta.url).href;
@@ -36,11 +36,7 @@ class Device {
   };
 
   // The device is in this process.
-  adaptor(secrets, verifiesTls = true) {
-    return createClient().adaptor({ authority: "site", driver: new Exchange(this.send, { secrets, verifiesTls }) });
-  }
-
-
+  driver() { return new RestDriver(Connection.exchange(new Exchange(this.send, { verifiesTls: true }))); }
 }
 
 async function fails(promise, type) {
@@ -50,12 +46,12 @@ async function fails(promise, type) {
   return error;
 }
 
-const readVersion = adaptor => adaptor.route("/mgmt/tm/sys/version").get();
+const readVersion = driver => driver.route("/mgmt/tm/sys/version").get();
 
 test("a read gives a Promise, and the error of the driver is the cause", async () => {
   const device = new Device();
-  const adaptor = device.adaptor();
-  const response = await readVersion(adaptor);
+  const driver = device.driver();
+  const response = await readVersion(driver);
   assert.equal(response.status, 200);
   assert.equal(response.text(), version);
   assert.deepEqual(response.headerEntries.filter(([name]) => name === "set-cookie").map(([, value]) => value), ["a=1", "b=é"]);
@@ -64,23 +60,19 @@ test("a read gives a Promise, and the error of the driver is the cause", async (
   const offline = new Error(SECRET);
   device.beforeAnswer = () => { throw offline; };
   for (const read of [
-    () => readVersion(adaptor), () => adaptor.pool("/Common/web").members, () => adaptor.pool("/Common/web").monitors,
-    () => adaptor.virtualServer("/Common/web").poolLink, () => adaptor.rule("/Common/rule").sampleTiming(),
-    () => adaptor.monitor("/Common/probe").readTiming(), () => adaptor.sampleConnections(443),
-    () => adaptor.declaredApplications(), () => adaptor.declaredApplication("/Common/shop"),
+    () => readVersion(driver), () => driver.sampleRuleTiming("/Common/rule"), () => driver.sampleConnections(443),
+    () => driver.declaredApplications(), () => driver.declaredApplication("/Common/shop"),
   ]) {
     const error = await fails(read(), BindingError);
     assert.equal(error.cause, offline, `${read}: ${error.message}`);
   }
   // The error of one call is not the cause of the next one.
-  assert.equal((await fails(adaptor.route("not a route").get(), BindingError)).cause, undefined);
+  assert.equal((await fails(driver.route("not a route").get(), BindingError)).cause, undefined);
 });
 
 test("an answer must be a correct HTTP response", async () => {
-  const send = give => readVersion(createClient().adaptor({
-    authority: "site",
-    driver: new Exchange(({ target }) => target.endsWith("/device") ? { status: 200, body: machine } : give()),
-  }));
+  const send = give => readVersion(new RestDriver(Connection.exchange(
+    ({ target }) => target.endsWith("/device") ? { status: 200, body: machine } : give())));
   for (const answer of [
     undefined, {}, ...[-1, 0, 99, 1000, 65736, "200", NaN].map(status => ({ status })), { status: 200, body: 5 },
     ...[{ "not a name": "text" }, { "X-Text": "two\nlines" }, { "X-Text": "a\0b" }, { "X-Text": "€" }]
@@ -99,36 +91,47 @@ test("an answer must be a correct HTTP response", async () => {
 
 test("operations do not wait for each other", { timeout: 30_000 }, async () => {
   const device = new Device();
-  const adaptor = device.adaptor();
+  const driver = device.driver();
   device.beforeAnswer = async () => { await Promise.all([readFile(new URL(import.meta.url)), lookup("localhost")]); };
   const storage = new AsyncLocalStorage();
-  const answers = await Promise.all(Array.from({ length: 64 }, () => readVersion(adaptor)));
+  const answers = await Promise.all(Array.from({ length: 64 }, () => readVersion(driver)));
   assert.ok(answers.every(({ status }) => status === 200));
   let nested;
   device.beforeAnswer = async () => {
     device.beforeAnswer = () => {};
-    nested = await readVersion(adaptor);
+    nested = await readVersion(driver);
     assert.equal(storage.getStore(), "request 7");
   };
-  assert.equal((await storage.run("request 7", () => readVersion(adaptor))).status, 200);
+  assert.equal((await storage.run("request 7", () => readVersion(driver))).status, 200);
   assert.equal(nested.status, 200);
 });
 
-test("the driver shows nothing, and a change needs a driver of the library", () => {
-  const driver = new Exchange(function sentinel() {}, { secrets: () => SECRET });
-  assert.ok(!/sentinel|secrets/.test(inspect(driver, { depth: 9 }) + JSON.stringify(driver)));
+test("no driver, connection or provider shows a function of the program or its result", async () => {
+  const exchange = new Exchange(function sentinel() {});
+  const providers = Providers.inMemory().credentials(() => SECRET).secrets(() => SECRET);
+  const driver = new RestDriver(Connection.exchange(exchange));
+  for (const holder of [exchange, driver, driver.route("/mgmt/tm/sys/version"), providers, { providers }]) {
+    const text = inspect(holder, { depth: 9, showHidden: true }) + JSON.stringify(holder) + String(holder);
+    assert.ok(!text.includes("sentinel"), text);
+  }
   assert.throws(() => new Exchange(), TypeError);
-  const client = createClient();
-  const estate = client.estate({ sites: [] }, { drivers: { east: driver } });
-  assert.throws(() => estate.preview(), /needs drivers of the library/);
 });
 
-const never = `import { Exchange, createClient } from ${JSON.stringify(entry)};
-const driver = new Exchange(() => { globalThis.started?.(); return new Promise(() => {}); });
-const read = () => createClient().adaptor({ authority: "site", driver }).route("/mgmt/tm/sys/version").get();`;
+test("an abort ends the wait of a raw read with its reason", async () => {
+  const reason = new Error("the program does not wait");
+  const stop = new AbortController();
+  const driver = new RestDriver(Connection.exchange(() => { stop.abort(reason); return new Promise(() => {}); }));
+  const read = signal => driver.route("/mgmt/tm/sys/version").get({}, { signal });
+  await assert.rejects(read(stop.signal), error => error === reason);
+  await assert.rejects(read(stop.signal), error => error === reason);
+});
 
-test("a driver that gives no answer does not keep the program in operation", () => {
-  const run = spawnSync(process.execPath, ["--input-type=module", "-"], { input: `${never}\nread();`, timeout: 20_000 });
+const never = `import { Connection, RestDriver } from ${JSON.stringify(entry)};
+const driver = new RestDriver(Connection.exchange(() => { globalThis.started?.(); return new Promise(() => {}); }));
+const read = signal => driver.route("/mgmt/tm/sys/version").get({}, { signal });`;
+
+test("a signal ends a call to a driver that gives no answer, and then the program can stop", () => {
+  const run = spawnSync(process.execPath, ["--input-type=module", "-"], { input: `${never}\nawait read(AbortSignal.timeout(50)).catch(() => {});`, timeout: 20_000 });
   assert.equal(run.error, undefined);
   assert.equal(run.status, 0, run.stderr.toString());
 });
@@ -145,5 +148,5 @@ setInterval(() => {}, 1000);`;
     await new Promise((resolve, reject) => { worker.once("message", resolve).once("error", reject); });
     assert.equal(await worker.terminate(), 1);
   }
-  assert.equal((await readVersion(new Device().adaptor())).status, 200);
+  assert.equal((await readVersion(new Device().driver())).status, 200);
 });

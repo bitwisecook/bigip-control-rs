@@ -1,20 +1,20 @@
 // SPDX-License-Identifier: MIT
 
-import { BindingError, RestDriver, createClient } from "../../index.mjs";
+import { BindingError, Connection, Providers, RestDriver } from "../../index.mjs";
 
 const [listenerPort] = process.argv.slice(2);
-const { BIGIP_HOST: host, BIGIP_USERNAME: username, BIGIP_PASSWORD: password,
-  BIGIP_REST_PORT: port, BIGIP_REST_TEST_INSECURE: insecure } = process.env;
-if (listenerPort === undefined || !host || !username || password === undefined) {
+const { BIGIP_HOST: host, BIGIP_USERNAME: account, BIGIP_PASSWORD: password, BIGIP_REST_PORT: port = "443",
+  BIGIP_REST_TEST_INSECURE: insecure } = process.env;
+if (listenerPort === undefined || !host || !account || password === undefined) {
   throw new Error("supply BIGIP_HOST, BIGIP_USERNAME, BIGIP_PASSWORD and the listener port");
 }
-const driver = new RestDriver({
-  host, username, password, port: Number(port ?? 443),
-  verifyTLS: !(host === "127.0.0.1" && insecure === "1"),
+const connection = Connection.https(`${host}:${port}`, account, {
+  verifyTls: !(host === "127.0.0.1" && insecure === "1"),
 });
-const appliance = createClient().adaptor({ authority: "site", driver });
+const providers = Providers.inMemory().credentials(() => password);
 try {
-  const { device, table } = appliance.sampleConnections(Number(listenerPort));
+  const sample = await new RestDriver(connection).sampleConnections(Number(listenerPort), { providers });
+  const { device, table } = sample;
   console.log(device.member, device.version, device.build);
   if (table.warning !== null) console.log(table.warning);
   for (const row of table.connections) {

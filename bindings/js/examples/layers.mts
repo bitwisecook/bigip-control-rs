@@ -2,12 +2,12 @@
 // SPDX-License-Identifier: MIT
 
 import { readFileSync } from "node:fs";
-import { BindingError, invoke, type ReplayInput } from "../index.mjs";
+import { BindingError, invoke, type EstateInput, type Release, type ReplayInput } from "../index.mjs";
 
 type Request =
   | { operation: "monitor_policy"; input: string }
-  | { operation: "estate_preview"; input: object }
-  | { operation: "application_plan"; input: object }
+  | { operation: "estate_preview"; input: EstateInput }
+  | { operation: "application_plan"; input: Release }
   | { operation: "profile_replay"; input: ReplayInput }
   | { operation: "profile_disassemble"; input: string };
 

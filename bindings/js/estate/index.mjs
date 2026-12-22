@@ -1,3 +1,5 @@
 // SPDX-License-Identifier: MIT
 
-export { Estate, EstateObjectId } from "./estate.mjs";
+import "../adaptor/native.mjs";
+
+export { Estate, EstateFixture, EstateObjectId, estateSecrets } from "./estate.mjs";

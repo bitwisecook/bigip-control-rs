@@ -14,7 +14,11 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError, TryLockError};
 use std::time::Duration;
 
 use bigip_control::blocking::{self, Driver, Providers};
-use bigip_control::driver::{archive::ArchiveDriver, rest::RestDriver, tmstat};
+use bigip_control::driver::{
+    archive::{self, ArchiveDriver},
+    rest::RestDriver,
+    tmstat,
+};
 use bigip_control::stats::{Facet, Reading, SourceId};
 use bigip_control::transport::{Connection, file::Bytes};
 use bigip_control::{
@@ -137,7 +141,7 @@ fn observation_out(observation: &Observation) -> Json {
             Presence::Absent => "absent",
             Presence::Unknown(_) => "unknown",
         },
-        "revision": observation.provenance.revision,
+        "revision": observation.provenance.revision.map(|r| r.to_string()),
         "fields": fields,
         "parts": observation
             .parts
@@ -255,14 +259,29 @@ impl NativeDrivers {
         Self::default()
     }
 
-    /// Adds an archive, read-only, from its bytes.
+    /// Adds an archive, read-only, from its bytes. `format` is `scf`, `ucs`
+    /// or `qkview`. Without it, the contents select the format.
+    ///
+    /// # Errors
+    /// The record of the error for a format with another name.
     #[wasm_bindgen(js_name = addArchive)]
-    pub fn add_archive(&mut self, authority: &str, name: &str, bytes: &[u8]) {
+    pub fn add_archive(
+        &mut self,
+        authority: &str,
+        name: &str,
+        bytes: &[u8],
+        format: Option<String>,
+    ) -> Result<(), JsValue> {
+        let format = js(format
+            .map(|format| archive::parse_format(&format))
+            .transpose()
+            .map_err(Error::from))?;
         let driver = ArchiveDriver::new(Connection::bytes(name, bytes.to_vec()));
         self.0
             .entry(authority.into())
             .or_default()
-            .push(driver.into());
+            .push(Driver::archive(&driver, format, None));
+        Ok(())
     }
 
     /// Adds a fixture device. It shares the state of the fixture.

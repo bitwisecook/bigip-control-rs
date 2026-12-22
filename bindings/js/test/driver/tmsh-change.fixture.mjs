@@ -5,7 +5,7 @@
 
 import assert from "node:assert/strict";
 import {
-  ArchiveDriver, BindingError, Exchange, RestDriver, SecretError, SecretToken, TmshError, createClient,
+  BindingError, Connection, Providers, SecretError, SecretToken, TmshDriver, TmshError,
 } from "../../index.mjs";
 
 async function fails(call, type, text) {
@@ -29,23 +29,22 @@ function checkPool(output) {
   assert.deepEqual(entry.settings, [["load-balancing-mode", "round-robin"], ["members", "none"]]);
 }
 
-const settings = { host: "127.0.0.1", username: "reader", password: "fixture", verifyTLS: false,
-  port: Number(process.env.BIGIP_REST_PORT) };
-const adaptorOf = driver => createClient().adaptor({ authority: "fixture", driver });
-const adaptor = adaptorOf(new RestDriver(settings));
-const writer = adaptor.tmshWriter({ limitSeconds: 90 });
-const read = async (query, source = adaptor) => source.tmsh(query);
+const https = Connection.https(`127.0.0.1:${process.env.BIGIP_REST_PORT}`, "reader", { verifyTls: false });
+const driver = new TmshDriver(Connection.shellOverRest(https));
+const providers = Providers.inMemory().credentials(() => "fixture");
+const writer = driver.writer({ limitSeconds: 90, providers });
+const read = query => driver.read(query, { providers });
 
 const pool = { component: "ltm pool", name: "/Common/web" };
-checkPool(adaptor.tmsh(pool));
-adaptor.tmsh({ action: "show", component: "ltm pool", pattern: "/Common/w*", arguments: ["members"] });
-adaptor.tmsh({ component: "ltm pool", folder: "/Common", withoutDefaults: true });
-const help = adaptor.tmsh({ action: "help", component: "ltm pool" });
+checkPool(await read(pool));
+await read({ action: "show", component: "ltm pool", pattern: "/Common/w*", arguments: ["members"] });
+await read({ component: "ltm pool", folder: "/Common", withoutDefaults: true });
+const help = await read({ action: "help", component: "ltm pool" });
 assert.equal(help.entries, null);
 assert.equal(help.text, "done");
 await fails(() => read({ component: "sys nothing", name: "a" }), BindingError, "01020036:3");
 await fails(() => read({ component: "ltm pool", name: "all" }), BindingError, "more than one object");
-checkPool(adaptor.tmsh(pool));
+checkPool(await read(pool));
 
 for (const verb of ["cp", "create", "delete", "generate", "install", "load", "modify", "mv", "publish", "reset-stats",
   "restart", "revoke", "run", "save", "send-mail", "start", "stop", "uninstall"]) {
@@ -76,30 +75,30 @@ await fails(() => writer.run({ verb: "reboot", slot: "1" }), TypeError, "has no 
 const password = { verb: "modify", component: "ltm monitor http", name: "p",
   arguments: ["password", new SecretToken("probe")] };
 assert.equal((await fails(() => writer.run(password), SecretError, "resolver")).reason, "no_resolver");
-const withSecrets = adaptorOf(new RestDriver({ ...settings, secrets: () => "sentinel-hunter2" })).tmshWriter();
+const withSecrets = driver.writer({ providers: providers.secrets(() => "sentinel-hunter2") });
 await refused("NotSent", "Use SSH", () => withSecrets.run(password));
-assert.throws(() => adaptorOf(new ArchiveDriver("bigip.conf")).tmshWriter(), TypeError);
+assert.throws(() => driver.writer({ limitSeconds: 0 }), RangeError);
 
-const noBridge = createClient({ executable: "does-not-exist" }).adaptor({ authority: "a", driver: new RestDriver(settings) });
-await refused("NotSent", "", () => noBridge.tmshWriter().run({ verb: "reboot" }));
+const reason = new Error("the program does not wait");
+const asked = new AbortController();
+const waiting = Providers.inMemory().credentials(() => { asked.abort(reason); return new Promise(() => {}); });
+assert.equal(await driver.read(pool, { providers: waiting, signal: asked.signal }).catch(error => error), reason);
 
-// A driver of the user gets the same request. This one is offline after the first change.
-if (process.env.BIGIP_NATIVE_TEST !== "0") {
-  let isOffline = false;
-  const answers = {
-    "/mgmt/tm/sys/version": { entries: { version: { nestedStats: { entries: {
-      Version: { description: "21.1.0.4" }, Build: { description: "0.0.3" } } } } } },
-    "/mgmt/tm/cm/device": { items: [{ selfDevice: true, machineId: "lab" }] },
-    "/mgmt/tm/util/bash": { kind: "tm:util:bash:runstate", command: "run",
-      commandResult: "done\n__bigip_shell_status=0\n" },
-  };
-  const own = adaptorOf(new Exchange(({ target, method }) => {
-    if (isOffline && method === "POST") throw new Error("sentinel-hunter2");
-    return { status: 200, headers: { "Content-Type": "application/json" }, body: JSON.stringify(answers[target]) };
-  }));
-  assert.equal((await own.tmsh({ action: "help", component: "ltm" })).text, "done");
-  assert.equal(await own.tmshWriter().run({ verb: "save", component: "sys config" }), "done");
-  isOffline = true;
-  const lost = await refused("MaybeDelivered", "not known", () => own.tmshWriter().run({ verb: "reboot" }));
-  assert.equal(lost.cause.message, "sentinel-hunter2");
-}
+// An exchange of the program gets the same request. This one is offline after the first change.
+let isOffline = false;
+const answers = {
+  "/mgmt/tm/sys/version": { entries: { version: { nestedStats: { entries: {
+    Version: { description: "21.1.0.4" }, Build: { description: "0.0.3" } } } } } },
+  "/mgmt/tm/cm/device": { items: [{ selfDevice: true, machineId: "lab" }] },
+  "/mgmt/tm/util/bash": { kind: "tm:util:bash:runstate", command: "run",
+    commandResult: "done\n__bigip_shell_status=0\n" },
+};
+const own = new TmshDriver(Connection.shellOverRest(Connection.exchange(({ target, method }) => {
+  if (isOffline && method === "POST") throw new Error("sentinel-hunter2");
+  return { status: 200, headers: { "Content-Type": "application/json" }, body: JSON.stringify(answers[target]) };
+})));
+assert.equal((await own.read({ action: "help", component: "ltm" })).text, "done");
+assert.equal(await own.writer().run({ verb: "save", component: "sys config" }), "done");
+isOffline = true;
+const lost = await refused("MaybeDelivered", "not known", () => own.writer().run({ verb: "reboot" }));
+assert.equal(lost.cause.message, "sentinel-hunter2");

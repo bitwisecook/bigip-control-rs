@@ -6,7 +6,7 @@
 /**
  * Why a secret is not available.
  *
- * - `no_resolver`: the driver has no resolver, or the agent has none for the kind of the source.
+ * - `no_resolver`: the providers have no resolver, or the agent has none for the kind of the source.
  * - `not_found`: the resolver does not have the secret.
  * - `resolver_failed`: the resolver failed.
  * - `invalid_value`: the value is empty, is not text or starts with `$M$`.
@@ -79,10 +79,15 @@ export interface SecretMapFields {
 
 /**
  * Says where an agent gets each secret, and which application can use it. You maintain the map on the agent. It
- * has no secret value. Make one with `ManagementClient.secretMap`.
+ * has no secret value. `SecretMap.parse` makes one.
  */
 export class SecretMap {
   private constructor();
+  /**
+   * Read the secret map of an agent from TOML text, or from an object with the same fields. No I/O. An error does not
+   * repeat the text, because the text can have a secret in the wrong place.
+   */
+  static parse(source: string | SecretMapFields): SecretMap;
   /** Kind of each source, by the name of the source. */
   readonly sources: ReadonlyMap<string, string>;
   /** Names that a token can use without a source. */
@@ -156,11 +161,11 @@ export class ChainSecretResolver implements SecretResolver {
  *
  * @example
  * ```ts
- * const agent = new SecretAgent(client.secretMap(readFileSync("agent.toml", "utf8")), {
+ * const agent = new SecretAgent(SecretMap.parse(readFileSync("agent.toml", "utf8")), {
  *   vault: ({ settings, location }) => readVault(settings.address, location),
  * });
  * await agent.check("checkout", new SecretToken("checkout-probe")); // before the first write
- * const driver = new RestDriver({ host, username, password, secrets: agent.forApplication("checkout") });
+ * const providers = Providers.inMemory().secrets(agent.forApplication("checkout"));
  * ```
  */
 export class SecretAgent {
@@ -168,7 +173,7 @@ export class SecretAgent {
   constructor(map: SecretMap, resolvers: Record<string, SecretSource>);
   readonly map: SecretMap;
   /**
-   * Resolver for the driver that writes for one application. If the source does not have the secret, it gives null,
+   * Resolver for the providers of one application. If the source does not have the secret, it gives null,
    * so that a `ChainSecretResolver` asks the next resolver. Each other failure stops the chain.
    */
   forApplication(application: string): SecretResolverFunction;

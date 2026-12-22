@@ -47,12 +47,12 @@ REFERENCE_LANGUAGES = render_tcl_reference.MANAGED_REFERENCE_LANGUAGES
 # for each type.
 JS_ADAPTOR_TYPES = ("errors", "key", "view", "claim", "preview", "run", "transaction", "device", "fixture", "profile",
                     "providers")
-JS_MODULES = ("index", "client", "errors", "internal", "transport/index", "transport/transport", "driver/index",
+JS_MODULES = ("index", "errors", "internal", "transport/index", "transport/transport", "driver/index",
               "driver/rest", "driver/tmsh", "driver/declared", "model/index", "adaptor/index", "adaptor/adaptor",
               *(f"adaptor/{name}" for name in (*JS_ADAPTOR_TYPES, "call", "open-adaptor")),
               "application/index", "application/application", "estate/index", "estate/estate", "secret/index",
               "secret/secret", "profile/index", "profile/profile")
-JS_DECLARATIONS = ("index", "client", "transport/index", "driver/index", "driver/rest", "driver/tmsh",
+JS_DECLARATIONS = ("index", "errors", "transport/index", "driver/index", "driver/rest", "driver/tmsh",
                    "driver/declared", "model/index", "adaptor/index", *(f"adaptor/{name}" for name in JS_ADAPTOR_TYPES),
                    "application/index", "estate/index", "secret/index", "profile/index")
 MANUALS = {

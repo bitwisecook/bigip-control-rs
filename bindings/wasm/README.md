@@ -18,12 +18,12 @@ to its path.
 
 `make bundle` produces a Wasm package. Install the package file from the bundle
 with `npm install /path/to/wasm-package.tgz`. Initialise the generated module
-and pass its `invoke` export to the browser client. Use this module as the entry
+and give its `invoke` export to `useModule`, one time. Use this module as the entry
 point of your browser bundler.
 
 <!-- example: source bindings/wasm/examples/model/endpoint.mjs -->
 
-The browser client parses endpoints and monitor policies, runs estate fixtures,
+`bigip-control-wasm/browser` parses endpoints and monitor policies, runs estate fixtures,
 plans rollouts and decodes profiling data. It uses only data in memory, so it
 does not use device credentials.
 
@@ -33,7 +33,7 @@ To build the API documentation, run
 
 ## Driver availability
 
-Initialise the browser module. Then read `client.driverCapabilities`.
+`driverCapabilities` shows which drivers the package has.
 
 The archive driver reads the bytes of a saved configuration. These functions
 are possible only from a native host:
@@ -54,7 +54,7 @@ availability on the page.
 
 ## Preview a REST request target
 
-Call `client.restRequestTarget` with a v21 template, path keys and optional
+Call `Route.requestTarget` with a v21 template, path keys and optional
 query values. Do not escape the keys. The package contains a compact list of
 templates.
 
@@ -66,13 +66,13 @@ request target and does not open a connection.
 ## Plan a declared application
 
 The Declarative API of BIG-IP 21.1 holds all the objects of one application in one
-declaration. `client.planDeclared` compares two declarations and shows each
+declaration. `Declaration.plan` compares two declarations and shows each
 change. It opens no connection.
 
 Use this module as the entry point of your browser bundler. It shows the plan on
 the page.
 
-`client.compareDeclared` compares a declaration with a saved response. The `detail` of
+`declaration.compare` compares a declaration with a saved response. The `detail` of
 an error has the `reason`. This package cannot connect to a device or rehearse a plan.
 
 <!-- example: source bindings/wasm/examples/driver/declared.mjs -->
@@ -81,7 +81,7 @@ an error has the `reason`. This package cannot connect to a device or rehearse a
 
 ## Find the source of each secret
 
-A plan has a token in place of each secret. `secrets` lists the tokens for each
+A plan has a token in place of each secret. `estateSecrets` lists the tokens for each
 authority, and a secret map gives the source and the location of each one. The map
 contains no secret. This module cannot get or write a value, because a page is not a
 safe place for one. Only the driver of a native language does that.
@@ -99,7 +99,7 @@ Use this module as the entry point of your browser bundler. Select the
 [sample rule stats JSON](../../fixtures/profiler/rule-timing.json), or supply a
 saved stats body for the rule path in the script.
 
-`parseRuleTiming` reads the original text, because `JSON.parse` loses digits of
+`RuleTiming.parse` reads the original text, because `JSON.parse` loses digits of
 large counters. Event counters are `bigint` values. A counter that is not in the
 response is `null`. The browser decodes the file locally.
 
@@ -111,39 +111,19 @@ This example reads a browser `File` that contains an SCF, UCS or QKView. You
 must give the format as `scf`, `ucs` or `qkview`. Decrypt the bytes of a UCS
 before you pass them.
 
-The reader indexes the snapshot one time. Then it gives the same linked virtual
-servers, pools, monitors, iRules, DNS pools and wide IPs as the other bindings.
-The example copies the result values. Then it frees the WebAssembly reader.
+`NativeDrivers.addArchive` takes the bytes, and `NativeAdaptor.open` opens an adaptor
+over them. `NativeDevice.loadView` loads objects by kind or by key and follows the
+links that you name. `loadedView` copies the result into the same `View` as in the
+[Node.js guide](../js/README.md#open-an-adaptor), which stays usable after you free the
+native view.
 
-In the snapshot, an explicit `members { }` block gives an empty list. If the
-block is absent or ambiguous, the membership is unknown, although the pool
-exists.
-
-### Virtual server configuration
-
-The archive example calls `VirtualServer.readConfiguration()`. It reads the
-listener, the optional default pool and the ordered iRule links at one revision.
-The pool configuration is a different read with its own revision. If the virtual
-server projection is incomplete, the read throws a `ProjectionError`.
-
-### Members and revision
-
-The `readConfiguration()` method of the pool returns `members`, `monitorPolicy`
-and the snapshot `revision` together. A member always keeps its configured name.
-If the archive does not give its address, the endpoint is `null`.
-
-### Monitor policy
-
-`monitorPolicy` has the configured mode, the quorum and the qualified monitor
-paths. If the archive cannot establish the members or the policy,
-`readConfiguration()` throws a `ProjectionError`.
-
-### Monitor timing
-
-For each monitor of the pool, `readTiming()` returns the configured interval and
-timeout in seconds, and the snapshot revision. If a field is not available, or
-is larger than the exact integer range of JavaScript, the read throws a
-`ProjectionError`.
+- A field has a `state`. Test it before you read the value. A field that the archive
+  does not state is not `known`, and an explicit empty list is an empty list.
+- The members of a pool are the `parts` of the pool.
+- `MonitorPolicy.parse` gives the mode, the quorum and the qualified monitor paths of
+  the field `monitor`.
+- The native classes throw the JSON record of an error as a string. Its `code`, `class`
+  and `message` are those of the [taxonomy](../../docs/design/errors.md#one-taxonomy).
 
 <!-- example: source bindings/wasm/examples/adaptor/archive.mjs -->
 

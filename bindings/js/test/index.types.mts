@@ -1,26 +1,20 @@
 // SPDX-License-Identifier: MIT
 
 import {
-  ArchiveDriver, ChainSecretResolver, DotEnvSecretResolver, EnvSecretResolver, Exchange, RestDriver, SecretAgent,
-  SecretError, SecretToken, createClient,
-  type Adaptor, type DesiredManifest, type Endpoint, type NativeMonitorPolicy, type ObjectLink, type Pool,
-  type PoolMember, type ReleasePlan, type SecretLookup, type SecretResolver, type SecretResolverFunction,
-  type Transaction, type Key, type TmshCommand, type TmshOutput, type TmshWriter,
+  ArchiveDriver, ChainSecretResolver, Connection, DotEnvSecretResolver, Endpoint, EnvSecretResolver, Estate, EstateFixture,
+  Exchange, MonitorPolicy, Providers, RestDriver, SecretAgent, SecretError, SecretMap, SecretToken, TmshDriver,
+  estateSecrets, planRelease,
+  type DesiredManifest, type Ingress, type Key, type ReleasePlan, type SecretLookup, type SecretResolver,
+  type SecretResolverFunction, type TmshCommand, type TmshOutput, type TmshWriter, type Transaction,
 } from "../index.mjs";
+import { RestDriver as SyncRestDriver, TmshDriver as SyncTmshDriver } from "../sync/index.mjs";
 
-const client = createClient();
-const parsedEndpoint: Endpoint = client.endpoint("/Common/App/[2001:db8::1%0]:any");
-const routeDomain: number | null = parsedEndpoint.routeDomain;
-void routeDomain;
-const policy: NativeMonitorPolicy = client.monitorPolicy("min 1 of { /Common/tcp /Common/https }");
-const monitorPath: string = policy.monitors[0].folder.path;
-void monitorPath;
-const adaptor = client.adaptor({ authority: "east", driver: new ArchiveDriver("checkout.scf") });
-const virtual = adaptor.virtualServer("/Common/checkout");
-const link: ObjectLink<Pool> | null = virtual.poolLink;
-const address: Endpoint | null | undefined = link?.target.members[0]?.endpoint;
+export const routeDomain: number | null = Endpoint.parse("/Common/App/[2001:db8::1%0]:any").routeDomain;
+export const monitorPath: string = MonitorPolicy.parse("min 1 of { /Common/tcp /Common/https }").monitors[0].folder.path;
 
-const map = client.secretMap({ sources: { vault: { kind: "vault", allow: [{ application: "a", locations: ["*"] }], port: 8200 } } });
+const map = SecretMap.parse({
+  sources: { vault: { kind: "vault", allow: [{ application: "a", locations: ["*"] }], port: 8200 } },
+});
 const agent = new SecretAgent(map, { vault: async ({ settings, location }) => `${settings.address}${location}` });
 export async function write(send: (body: Uint8Array) => Promise<void>): Promise<string | undefined> {
   try {
@@ -40,9 +34,8 @@ class StoreSecretResolver implements SecretResolver {
 }
 const found: SecretResolverFunction = ({ settings }) => settings.value;
 const secrets = new ChainSecretResolver(new EnvSecretResolver("SHOP_"), new DotEnvSecretResolver(), new StoreSecretResolver(), found);
-const connection = { host: "bigip", username: "deploy", password: "fixture" };
-const appliance = client.adaptor({ authority: "east", driver: new RestDriver({ ...connection, secrets }) });
-export const driver = new RestDriver({ ...connection, secrets: agent.forApplication("checkout") });
+const providers = Providers.inMemory().secrets(secrets).credentials(async () => "fixture");
+export const applicationProviders = Providers.inMemory().secrets(agent.forApplication("checkout"));
 export function draftPassword(transaction: Transaction, key: Key): void {
   transaction.secret(key, ["password"], new SecretToken("checkout-probe"));
   // @ts-expect-error: a transaction accepts a token, not a cleartext password.
@@ -50,17 +43,23 @@ export function draftPassword(transaction: Transaction, key: Key): void {
 }
 // @ts-expect-error: a number is not a secret.
 void new ChainSecretResolver(() => 5);
-export const tokens: SecretToken[] | undefined = client.estate({} as DesiredManifest, { agents: { east: map } }).secrets().get("east");
+export const tokens: SecretToken[] | undefined = estateSecrets({} as DesiredManifest).get("east");
 
-// tmsh: a query gives an output, and each change gives a Promise.
+const https = Connection.https("bigip.example:443", "deploy");
+const rest = new RestDriver(https);
+const tmsh = new TmshDriver(Connection.shellOverRest(https));
+// @ts-expect-error: a driver takes a connection, not settings with a password.
+void (() => new RestDriver({ host: "bigip", username: "deploy", password: "fixture" }));
+
 const members: TmshCommand = {
   verb: "modify", component: "ltm pool", name: "/Common/web",
   arguments: ["members", "add", ["192.0.2.1:80", ["description", "web 1"]], "password", new SecretToken("probe")],
 };
 const toFile: TmshCommand = { verb: "save-to-file", query: { action: "show", component: "sys connection" }, file: "connections" };
-export async function changeThroughTmsh(): Promise<string | undefined> {
-  const output: TmshOutput = appliance.tmsh({ component: "ltm pool", pattern: "/Common/w*", withoutDefaults: true });
-  const writer: TmshWriter = appliance.tmshWriter({ limitSeconds: 90 });
+export async function changeThroughTmsh(signal: AbortSignal): Promise<string | undefined> {
+  const query = { component: "ltm pool", pattern: "/Common/w*", withoutDefaults: true };
+  const output: TmshOutput = await tmsh.read(query, { providers, signal });
+  const writer: TmshWriter = tmsh.writer({ limitSeconds: 90, providers });
   await writer.transaction([members], "validate");
   await writer.run({ verb: "reboot" });
   const changed: boolean = await writer.edit("ltm pool", "/Common/web", "apply", (text) => text);
@@ -69,60 +68,54 @@ export async function changeThroughTmsh(): Promise<string | undefined> {
 // @ts-expect-error: reboot has no component.
 export const reboot: TmshCommand = { verb: "reboot", component: "sys" };
 
-// Each read with a driver of the user gives a Promise, and the types of the other drivers do not change.
-const custom = new Exchange(({ method, target, headers, body }) =>
-  fetch(new URL(target, "https://bigip"), { method, headers: { ...headers, authorization: "fixture" }, body }), { secrets });
-void new Exchange(() => ({ status: 200, headers: { "set-cookie": ["a=1", "b=2"], age: undefined }, body: "{}" }));
-const own: Adaptor<Exchange> = client.adaptor({ authority: "east", driver: custom });
-export async function readThroughOwnDriver(): Promise<string[]> {
-  const pool: Pool<Exchange> | null = await own.virtualServer("/Common/checkout").pool;
-  const monitors = await pool?.monitors ?? [];
-  const { timing } = await own.rule("/Common/redirect").sampleTiming();
-  const { status } = await own.route("/mgmt/tm/sys/version").get();
-  const members: PoolMember<Exchange>[] = await own.pool("/Common/web").members;
-  const interval: number = await monitors[0].interval;
-  return [`${timing.path} ${status} ${interval}`, ...members.map(({ name }) => name)];
+// The sync entry gives the result, and takes a limit in place of a signal.
+export function changeWithoutPromises(): string {
+  const { status } = new SyncRestDriver(https).route("/mgmt/tm/sys/version").get({}, { providers, timeout: 500 });
+  const writer = new SyncTmshDriver(Connection.shellOverRest(https)).writer({ providers });
+  return `${status} ${writer.run({ verb: "reboot" })}`;
 }
-export const plainAdaptor: Adaptor = appliance;
-export const plainMembers: PoolMember[] = appliance.pool("/Common/web").members;
+// @ts-expect-error: a sync read takes no signal.
+void (() => new SyncRestDriver(https).sampleConnections(443, { signal: AbortSignal.timeout(1) }));
+
+const custom = new RestDriver(Connection.exchange(new Exchange(({ method, target, headers, body }) =>
+  fetch(new URL(target, "https://bigip"), { method, headers: { ...headers, authorization: "fixture" }, body }))));
+void new Exchange(() => ({ status: 200, headers: { "set-cookie": ["a=1", "b=2"], age: undefined }, body: "{}" }));
+export async function readThroughOwnExchange(): Promise<string> {
+  const { timing } = await custom.sampleRuleTiming("/Common/redirect");
+  const { status } = await custom.route("/mgmt/tm/sys/version").get();
+  return `${timing.path} ${status}`;
+}
 // @ts-expect-error: the result is a Promise.
-void (() => own.pool("/Common/web").members.length);
-// @ts-expect-error: an estate needs drivers of the library.
-void (() => client.estate({} as DesiredManifest, { drivers: { east: custom } }));
-// @ts-expect-error: a driver of the user is not a driver of the library.
-export const wrongDriver: RestDriver = custom;
-// @ts-expect-error: a driver of the library is not a driver of the user.
-export const wrongCustom: Exchange = new RestDriver(connection);
+void (() => rest.route("/mgmt/tm/sys/version").get().status);
 // @ts-expect-error: an answer has a status.
 void new Exchange(() => ({ body: "{}" }));
 
-if (address) {
-  const numericPort: number | null = address.port;
-  void numericPort;
-}
-
 export function preview(manifest: DesiredManifest): string {
-  return client.estate(manifest).preview().steps[0].action;
+  return new EstateFixture(manifest).preview()[0].action;
 }
 
 export function deploy(manifest: DesiredManifest): string | undefined {
-  const estate = client.estate(manifest);
+  const estate = new EstateFixture(manifest, { agents: { east: map } });
   const check = estate.check();
   if (!check.ready) return check.blockers[0]?.id?.path?.name;
   return estate.deploy().observed[0]?.id.path?.partition;
 }
 
+export async function connected(manifest: DesiredManifest): Promise<boolean> {
+  const estate = new Estate(manifest, { east: rest, west: new ArchiveDriver(Connection.file("west.scf")) }, { providers });
+  // @ts-expect-error: a connected estate only reads.
+  void (() => estate.deploy());
+  const { diagnostics } = await estate.preview();
+  return diagnostics.length === 0 && (await estate.check()).ready;
+}
+
 export function rehearse(manifest: DesiredManifest): boolean {
-  const result = client.estate(manifest, { reject: manifest.publication }).rehearse();
+  const result = new EstateFixture(manifest, { reject: manifest.publication }).rehearse();
   return result.writes.some(write => write.restoring && write.object.path?.partition === "Common");
 }
 
-export function rewire(manifest: DesiredManifest, blue: Pool, green: Pool): ReleasePlan {
-  return client.planRelease({
-    topology: manifest,
-    blueRevision: "blue",
-    greenRevision: "green",
-    ingress: { east: { listener: virtual.id, blue: blue.id, green: green.id } },
-    rollout: { strategy: "blue_green" },
+export function rewire(manifest: DesiredManifest, ingress: Record<string, Ingress>): ReleasePlan {
+  return planRelease({
+    topology: manifest, blueRevision: "blue", greenRevision: "green", ingress, rollout: { strategy: "blue_green" },
   });
 }

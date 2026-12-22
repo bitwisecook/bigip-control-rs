@@ -236,11 +236,9 @@ dependencies = [
 name = "bigip-control-wasm"
 version = "0.1.0"
 dependencies = [
- "bigip-adaptor",
  "bigip-control",
  "bigip-control-protocol",
  "bigip-transport-fixture",
- "serde",
  "serde_json",
  "wasm-bindgen",
 ]

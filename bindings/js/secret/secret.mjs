@@ -2,6 +2,7 @@
 
 // The parts of the secret layer that do not need Node.js. The package does not export this module.
 
+import { offline, steps } from "../adaptor/call.mjs";
 import { frozen } from "../internal.mjs";
 
 /**
@@ -85,16 +86,27 @@ export class SecretToken {
  * @property {string} application Application that uses the secret.
  */
 
+const parsed = Symbol("parsed");
+
 /**
  * Says where an agent gets each secret, and which application can use it. You maintain the map on the agent. It
- * has no secret value. Make one with `ManagementClient.secretMap`.
+ * has no secret value. `SecretMap.parse` makes one.
  */
 export class SecretMap {
   #fields;
 
-  constructor(client, source) {
-    this.client = client;
-    this.#fields = client._request("secret_map", source);
+  /**
+   * Reads the secret map of an agent. No I/O.
+   * @param {string|object} source TOML text, or an object with the same fields.
+   * @returns {SecretMap}
+   * @throws {BindingError} If the map is not correct. The message does not repeat the text, because the text can
+   * have a secret in the wrong place.
+   */
+  static parse(source) { return new SecretMap(parsed, offline("secret_map", source)); }
+
+  constructor(token, fields) {
+    if (token !== parsed) throw new TypeError("use SecretMap.parse(source)");
+    this.#fields = fields;
     /**
      * Kind of each source, by the name of the source.
      * @type {ReadonlyMap<string, string>}
@@ -119,7 +131,7 @@ export class SecretMap {
    */
   lookup(application, token) {
     if (!(token instanceof SecretToken)) throw new TypeError("expected a SecretToken");
-    const [{ lookup, refusal }] = this.client._request("secret_lookup", { map: this, application, tokens: [token] });
+    const [{ lookup, refusal }] = offline("secret_lookup", { map: this, application, tokens: [token] });
     if (refusal !== undefined) throw new SecretError(refusal.reason, refusal.message);
     return frozen(lookup);
   }
@@ -204,10 +216,10 @@ function isPermitted(value) {
   }
 }
 
-async function askResolver(resolver, lookup, token) {
+function* askResolver(resolver, lookup, token) {
   let value;
   try {
-    const found = (await callResolver(resolver, lookup)) ?? null;
+    const found = (yield callResolver(resolver, lookup)) ?? null;
     value = found === null || found instanceof SecretValue ? found : new SecretValue(found);
   } catch (cause) {
     // An agent is also a resolver, and its error already has a reason.
@@ -230,11 +242,14 @@ async function askResolver(resolver, lookup, token) {
  * @returns {Promise<SecretValue>}
  * @throws {SecretError} If the resolver does not give a value that is permitted.
  */
-export async function resolveSecret(resolver, token) {
+export async function resolveSecret(resolver, token) { return steps(false, resolving(resolver, token)); }
+
+/** The steps of `resolveSecret`, for each form. */
+export function* resolving(resolver, token) {
   if (!(token instanceof SecretToken)) throw new TypeError("expected a SecretToken");
-  if (resolver == null) throw new SecretError("no_resolver", `${token} needs a driver with a secret resolver`);
+  if (resolver == null) throw new SecretError("no_resolver", `${token} needs providers with a secret resolver`);
   const { secret: location, source, version } = token;
-  return askResolver(resolver,
+  return yield* askResolver(resolver,
     frozen({ location, source: source ?? "", version, kind: "", settings: {}, application: "" }), token);
 }
 
@@ -264,11 +279,11 @@ export class ChainSecretResolver {
 /**
  * Secret map with a resolver for each kind of source. Use it in an agent that serves more than one application.
  * @example
- * const agent = new SecretAgent(client.secretMap(readFileSync("agent.toml", "utf8")), {
+ * const agent = new SecretAgent(SecretMap.parse(readFileSync("agent.toml", "utf8")), {
  *   vault: ({ settings, location }) => readVault(settings.address, location),
  * });
  * await agent.check("checkout", new SecretToken("checkout-probe")); // before the first write
- * const driver = new RestDriver({ host, username, password, secrets: agent.forApplication("checkout") });
+ * const providers = Providers.inMemory().secrets(agent.forApplication("checkout"));
  */
 export class SecretAgent {
   #resolvers;
@@ -287,7 +302,7 @@ export class SecretAgent {
   }
 
   /**
-   * Resolver for the driver that writes for one application. If the source does not have the secret, it gives null,
+   * Resolver for the providers of one application. If the source does not have the secret, it gives null,
    * so that a `ChainSecretResolver` asks the next resolver. Each other failure stops the chain.
    * @param {string} application Application that uses the secrets.
    * @returns {SecretResolverFunction}
@@ -327,6 +342,6 @@ export class SecretAgent {
     if (resolver === undefined) {
       throw new SecretError("no_resolver", `${token} needs a secret resolver for the kind ${lookup.kind}`);
     }
-    return askResolver(resolver, lookup, token);
+    return steps(false, askResolver(resolver, lookup, token));
   }
 }

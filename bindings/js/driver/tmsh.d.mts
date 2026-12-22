@@ -105,7 +105,7 @@ export class TmshError extends Error {
 }
 
 /**
- * Changes a device through tmsh. Each method sends its change one time. It does not read the objects before or after,
+ * Changes a device through tmsh. `TmshDriver.writer` makes it. Each method sends its change one time. It does not read the objects before or after,
  * and it does not save the configuration. To save it, run `{ verb: "save", component: "sys config" }`.
  *
  * Each method rejects with a `TmshError` if the change is not valid or the device did not confirm it, and with a
@@ -113,7 +113,7 @@ export class TmshError extends Error {
  *
  * @example
  * ```ts
- * const writer = adaptor.tmshWriter();
+ * const writer = driver.writer({ providers });
  * const change: TmshCommand = { verb: "modify", component: "ltm pool", name: "/Common/web",
  *   arguments: ["members", "add", ["192.0.2.1:80", ["description", "web server 1"]]] };
  * await writer.transaction([change], "validate"); // the device finds the errors, and changes nothing

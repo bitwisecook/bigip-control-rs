@@ -19,7 +19,8 @@
       const fields = await readTopology(input.files[0], format.value);
       result.textContent = JSON.stringify(fields, null, 2);
     } catch (error) {
-      result.textContent = error.message;
+      // The module throws the JSON record of its error.
+      result.textContent = error.message ?? JSON.parse(error).message;
     }
   });
 </script>

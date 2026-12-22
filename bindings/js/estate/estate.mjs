@@ -2,9 +2,10 @@
 
 // The estate. The package exports it through estate/index.mjs.
 
-import { ObjectPath } from "../model/index.mjs";
+import { offline } from "../adaptor/call.mjs";
+import { overDrivers } from "../adaptor/drivers.mjs";
+import { ObjectPath } from "../model/_values.mjs";
 import { SecretToken } from "../secret/secret.mjs";
-import { settingsOf } from "../transport/transport.mjs";
 
 /** Key of a planned object in one authority. */
 export class EstateObjectId {
@@ -51,81 +52,112 @@ function deploymentOutcome(result) {
   };
 }
 
-/** Manifest bound to connected drivers or to an isolated fixture. */
+function deploymentCheck({ ready, blockers }) {
+  return {
+    ready, blockers: blockers.map(({ id, reason }) => ({ id: id === null ? null : new EstateObjectId(id), reason })),
+  };
+}
+
+/**
+ * Finds the secrets that the agent of each authority must supply. No I/O. Before a deployment, use `SecretAgent.check`
+ * for each of them.
+ * @param {object} manifest Manifest of the estate.
+ * @returns {Map<string, SecretToken[]>} Secrets, by the name of the authority.
+ * @throws {BindingError} If the manifest is not valid.
+ */
+export function estateSecrets(manifest) {
+  const found = offline("estate_secrets", { manifest: manifestInput(manifest) });
+  return new Map(Object.entries(found).map(([authority, tokens]) =>
+    [authority, tokens.map(({ secret, ...options }) => new SecretToken(secret, options))]));
+}
+
+/**
+ * Manifest with one connected driver for each authority: a `RestDriver`, a `TmshDriver` or an `ArchiveDriver`. It only
+ * reads. Each call gives a Promise, and takes `{ signal }`.
+ */
 export class Estate {
-  constructor(client, manifest, target = {}) {
-    this.client = client;
-    this.manifest = manifest;
-    this.target = target;
+  #manifest;
+  #drivers;
+  #providers;
+
+  /**
+   * @param {object} manifest Manifest of the estate.
+   * @param {Record<string, Driver>|Map<string, Driver>} drivers Driver of each authority.
+   * @param {object} [options] Settings.
+   * @param {Providers} [options.providers] The credentials function, and the resolver for the passphrase of an archive.
+   */
+  constructor(manifest, drivers, { providers = null } = {}) {
+    this.#manifest = manifest;
+    this.#drivers = drivers;
+    this.#providers = providers;
+    Object.freeze(this);
   }
 
-  _input() {
-    const { drivers, observed, reject, failVerification, rollbackAfterApply, blockDrain, agents } = this.target;
-    if (Object.values(drivers ?? {}).some(driver => typeof driver._invoke === "function")) {
-      throw new TypeError("an estate needs drivers of the library");
-    }
-    return drivers === undefined ? {
-      manifest: manifestInput(this.manifest), observed, reject, fail_verification: failVerification,
-      rollback_after_apply: rollbackAfterApply, block_drain: blockDrain, agents,
-    } : {
-      manifest: manifestInput(this.manifest), drivers: Object.fromEntries(
-        Object.entries(drivers).map(([authority, driver]) => [authority, settingsOf(driver)]),
-      ),
+  /**
+   * Compare the manifest with the devices. `diagnostics` contains the reads that failed.
+   * @param {object} [options] Settings.
+   * @param {AbortSignal} [options.signal] Stops the wait.
+   */
+  async preview(options) {
+    const { steps, diagnostics } = await this.#read("estate_preview_drivers", options);
+    return {
+      steps: steps.map(estateStep),
+      diagnostics: diagnostics.map(({ id, code, message, class: classification, delivery }) => ({
+        id: new EstateObjectId(id), code, message, classification, delivery,
+      })),
     };
   }
 
   /**
-   * Find the secrets that the agent of each authority must supply. This opens no connection. Before a deployment,
-   * use `SecretAgent.check` for each of them.
-   * @returns {Map<string, SecretToken[]>} Secrets, by the name of the authority.
+   * Report the reasons that prevent a deployment. Because an estate does not write to a device, there is always one.
+   * @param {object} [options] Settings.
+   * @param {AbortSignal} [options.signal] Stops the wait.
    */
-  secrets() {
-    const found = this.client._request("estate_secrets", { manifest: manifestInput(this.manifest) });
-    return new Map(Object.entries(found).map(([authority, tokens]) =>
-      [authority, tokens.map(({ secret, ...options }) => new SecretToken(secret, options))]));
+  async check(options) { return deploymentCheck(await this.#read("estate_check_deployment", options)); }
+
+  #read(operation, { signal } = {}) {
+    return overDrivers(this.#drivers, operation, { manifest: manifestInput(this.#manifest), drivers: {} },
+      { signal, providers: this.#providers });
+  }
+}
+
+/** Manifest with observations that you supply. It applies and compensates in memory, and opens no connection. */
+export class EstateFixture {
+  #input;
+
+  /**
+   * @param {object} manifest Manifest of the estate.
+   * @param {object} [options] Observations and faults.
+   * @param {object[]} [options.observed] Observations. A missing observation blocks the change of that object.
+   * @param {object} [options.reject] Object whose write the fixture refuses.
+   * @param {object} [options.failVerification] Object whose read after the write differs.
+   * @param {boolean} [options.rollbackAfterApply] Compensate after a complete deployment.
+   * @param {boolean} [options.blockDrain] Refuse to drain the connections.
+   * @param {Record<string, SecretMap>} [options.agents] Secret map of the agent for each authority. The checks then
+   * refuse a secret that its agent does not supply. Without this, they accept each secret.
+   */
+  constructor(manifest, { observed, reject, failVerification, rollbackAfterApply, blockDrain, agents } = {}) {
+    this.#input = {
+      manifest: manifestInput(manifest), observed, reject, fail_verification: failVerification,
+      rollback_after_apply: rollbackAfterApply, block_drain: blockDrain, agents,
+    };
+    Object.freeze(this);
   }
 
-  /** Compare the manifest with the observations. `diagnostics` contains the reads that failed. */
+  /** Compare the manifest with the observations, in dependency order. */
   preview() {
-    if (this.target.drivers !== undefined) {
-      const result = this.client._request("estate_preview_drivers", this._input());
-      return {
-        steps: result.steps.map(estateStep),
-        diagnostics: result.diagnostics.map(({ id, code, message, class: classification, delivery }) => ({
-          id: new EstateObjectId(id), code, message, classification, delivery,
-        })),
-      };
-    }
-    const { manifest, observed } = this._input();
-    const steps = this.client._request("estate_preview", { manifest, observed });
-    return { steps: steps.map(estateStep), diagnostics: [] };
+    const { manifest, observed } = this.#input;
+    return offline("estate_preview", { manifest, observed }).map(estateStep);
   }
 
   /** Report if the deployment can start, and the reason for each blocker. */
-  check() {
-    const { ready, blockers } = this.client._request(
-      this.target.drivers === undefined ? "estate_check_fixture" : "estate_check_deployment", this._input(),
-    );
-    return {
-      ready, blockers: blockers.map(({ id, reason }) => ({ id: id === null ? null : new EstateObjectId(id), reason })),
-    };
-  }
+  check() { return deploymentCheck(offline("estate_check_fixture", this.#input)); }
 
-  /**
-   * Deploy to an isolated fixture. With connected drivers, the call fails with code
-   * `deployment_blocked`, because an estate does not write to a device.
-   */
-  deploy() {
-    return deploymentOutcome(this.client._request(
-      this.target.drivers === undefined ? "estate_deploy_fixture" : "estate_deploy", this._input(),
-    ));
-  }
+  /** Apply the changes, and compensate after a failure. */
+  deploy() { return deploymentOutcome(offline("estate_deploy_fixture", this.#input)); }
 
-  /** Apply and compensate against an isolated fixture. Connected drivers cause a TypeError. */
-  rehearse() {
-    if (this.target.drivers !== undefined) throw new TypeError("rehearsal requires a fixture");
-    return deploymentOutcome(this.client._request("estate_rehearse", this._input()));
-  }
+  /** Apply and compensate. */
+  rehearse() { return deploymentOutcome(offline("estate_rehearse", this.#input)); }
 }
 
 export function manifestInput(manifest) {

@@ -34,8 +34,9 @@ duration, use the timing functions.
 ## Set up the examples
 
 Run these commands from the repository root. The process bindings find
-`bigip-control-bridge` on `PATH`. Python, Tcl and the browser do not use the
-bridge.
+`bigip-control-bridge` on `PATH`. Python, Ruby, Tcl, JavaScript and the
+browser do not use the bridge. The [Node.js guide](js/README.md) tells how to build its
+native module.
 
 ```sh
 bash tools/sync-bigip-conf-tree-rs.sh

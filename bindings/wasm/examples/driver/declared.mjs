@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 
 import init, { invoke } from "bigip-control-wasm";
-import { Declaration, createBrowserClient } from "bigip-control-wasm/browser";
+import { Declaration, useModule } from "bigip-control-wasm/browser";
 
 const shop = description => new Declaration("/Common/shop", [{
   kind: "tm:ltm:pool",
@@ -9,8 +9,8 @@ const shop = description => new Declaration("/Common/shop", [{
 }]);
 
 await init();
-const client = createBrowserClient(invoke);
-const plan = client.planDeclared({ previous: shop("before"), desired: shop("after") });
+useModule(invoke);
+const plan = Declaration.plan({ previous: shop("before"), desired: shop("after") });
 const output = document.createElement("pre");
 output.textContent = [
   `${plan.action} ${plan.application}`,

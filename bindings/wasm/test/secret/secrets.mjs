@@ -9,8 +9,7 @@ const browser = await import(browserUrl);
 initSync({ module: readFileSync(new URL("index_bg.wasm", moduleUrl)) });
 const { explainSecrets } = await import(exampleUrl);
 
-const { SecretError, SecretToken, createBrowserClient } = browser;
-const client = createBrowserClient(invoke);
+const { EstateFixture, SecretError, SecretMap, SecretToken } = browser;
 const toml = `
 [sources.vault-prod]
 kind = "vault"
@@ -33,16 +32,16 @@ assert.deepEqual((await explainSecrets(plan, { east: toml })).sort((left, right)
 ]);
 assert.equal((await explainSecrets(plan, {})).filter(row => row.problem).length, 2);
 
-const map = client.secretMap(toml);
+const map = SecretMap.parse(toml);
 assert.throws(() => map.lookup("bank", new SecretToken("checkout-probe")),
   error => error instanceof SecretError && error.reason === "not_allowed");
-assert.equal(client.estate(plan, { observed }).check().ready, true);
-assert.equal(client.estate(plan, { observed, agents: { east: map } }).check().ready, false);
-assert.throws(() => client.secretMap("token = sentinel-hunter2"),
+assert.equal(new EstateFixture(plan, { observed }).check().ready, true);
+assert.equal(new EstateFixture(plan, { observed, agents: { east: map } }).check().ready, false);
+assert.throws(() => SecretMap.parse("token = sentinel-hunter2"),
   error => error.code === "bigip.protocol.invalid-request" && !error.message.includes("sentinel"));
 
-// A page is not a safe place for a secret, so the package has only the tokens and the map.
-assert.deepEqual(Object.keys(browser).filter(name => /secret|resolver/i.test(name)).sort(), ["SecretError", "SecretMap", "SecretToken"]);
+// A page is not a safe place for a secret, so the package has only the tokens, the map and the names that a plan needs.
+assert.deepEqual(Object.keys(browser).filter(name => /secret|resolver/i.test(name)).sort(), ["SecretError", "SecretMap", "SecretToken", "estateSecrets"]);
 const write = { driver: {}, target: {}, token: { secret: "checkout-probe" }, value: "sentinel-hunter2" };
 const answer = invoke(JSON.stringify({ version: 1, operation: "secret_write", input: write }));
 const rejected = JSON.parse(answer).error;

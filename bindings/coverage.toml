@@ -747,16 +747,16 @@ test = "bindings/tests/test_timing_sample.py"
 [[proof]]
 language = "javascript"
 items = ["operation:profile_timing_sample"]
-symbol = "Rule.sampleTiming"
-manual = "javascript-api/Rule.html#sampleTiming"
+symbol = "RestDriver.sampleRuleTiming"
+manual = "javascript-api/RestDriver.html#sampleRuleTiming"
 example = "bindings/js/examples/profile/sample_timing.mjs"
 test = "bindings/tests/test_timing_sample.py"
 
 [[proof]]
 language = "typescript"
 items = ["operation:profile_timing_sample"]
-symbol = "Rule.sampleTiming"
-manual = "typescript-api/classes/Rule.html#sampletiming"
+symbol = "RestDriver.sampleRuleTiming"
+manual = "typescript-api/classes/RestDriver.html#sampleruletiming"
 example = "bindings/js/examples/profile/sample_timing.mts"
 test = "bindings/tests/test_timing_sample.py"
 
@@ -819,16 +819,16 @@ test = "bindings/tests/test_rule_timing.py"
 [[proof]]
 language = "javascript"
 items = ["operation:profile_timing_decode"]
-symbol = "ManagementClient.parseRuleTiming"
-manual = "javascript-api/ManagementClient.html#parseRuleTiming"
+symbol = "RuleTiming.parse"
+manual = "javascript-api/RuleTiming.html#.parse"
 example = "bindings/js/examples/profile/timing.mjs"
 test = "bindings/js/test/profile/profile.test.mjs"
 
 [[proof]]
 language = "typescript"
 items = ["operation:profile_timing_decode"]
-symbol = "ManagementClient.parseRuleTiming"
-manual = "typescript-api/classes/ManagementClient.html#parseruletiming"
+symbol = "RuleTiming.parse"
+manual = "typescript-api/classes/RuleTiming.html#parse"
 example = "bindings/js/examples/profile/timing.mts"
 test = "bindings/tests/test_rule_timing.py"
 
@@ -843,7 +843,7 @@ test = "bindings/tests/test_rule_timing.py"
 [[proof]]
 language = "wasm"
 items = ["operation:profile_timing_decode"]
-symbol = "BrowserClient.parseRuleTiming"
+symbol = "RuleTiming.parse"
 manual = "wasm-api/index.html#decode-a-saved-timing-response"
 example = "bindings/wasm/examples/profile/timing.mjs"
 test = "bindings/wasm/test/profile/timing.mjs"
@@ -915,48 +915,48 @@ test = "bindings/ruby/test/model/types_test.rb"
 [[proof]]
 language = "wasm"
 items = ["operation:endpoint_parse"]
-symbol = "BrowserClient.endpoint"
-manual = "wasm-api/interfaces/BrowserClient.html#endpoint"
+symbol = "Endpoint.parse"
+manual = "wasm-api/classes/Endpoint.html#parse"
 example = "bindings/wasm/examples/model/endpoint.mjs"
 test = "tools/package-bindings.py"
 
 [[proof]]
 language = "javascript"
 items = ["operation:monitor_policy"]
-symbol = "ManagementClient.monitorPolicy"
-manual = "javascript-api/ManagementClient.html#monitorPolicy"
+symbol = "MonitorPolicy.parse"
+manual = "javascript-api/MonitorPolicy.html#.parse"
 example = "bindings/js/examples/adaptor/monitor_policy.mjs"
-test = "bindings/js/test/adaptor/adaptor.test.mjs"
+test = "bindings/js/test/model/values.test.mjs"
 
 [[proof]]
 language = "typescript"
 items = ["operation:monitor_policy"]
-symbol = "ManagementClient.monitorPolicy"
-manual = "typescript-api/classes/ManagementClient.html#monitorpolicy"
+symbol = "MonitorPolicy.parse"
+manual = "typescript-api/classes/MonitorPolicy.html#parse"
 example = "bindings/js/examples/adaptor/monitor_policy.mts"
 test = "bindings/js/test/index.types.mts"
 
 [[proof]]
 language = "wasm"
 items = ["operation:monitor_policy"]
-symbol = "BrowserClient.monitorPolicy"
-manual = "wasm-api/interfaces/BrowserClient.html#monitorpolicy"
+symbol = "MonitorPolicy.parse"
+manual = "wasm-api/classes/MonitorPolicy.html#parse"
 example = "bindings/wasm/examples/model/endpoint.mjs"
 test = "tools/package-bindings.py"
 
 [[proof]]
 language = "javascript"
 items = ["operation:endpoint_parse"]
-symbol = "ManagementClient.endpoint"
-manual = "javascript-api/ManagementClient.html#endpoint"
+symbol = "Endpoint.parse"
+manual = "javascript-api/Endpoint.html#.parse"
 example = "bindings/js/examples/model/endpoint.mjs"
-test = "bindings/js/test/adaptor/adaptor.test.mjs"
+test = "bindings/js/test/model/values.test.mjs"
 
 [[proof]]
 language = "typescript"
 items = ["operation:endpoint_parse"]
-symbol = "ManagementClient.endpoint"
-manual = "typescript-api/classes/ManagementClient.html#endpoint"
+symbol = "Endpoint.parse"
+manual = "typescript-api/classes/Endpoint.html#parse"
 example = "bindings/js/examples/model/endpoint.mts"
 test = "bindings/js/test/index.types.mts"
 
@@ -1023,8 +1023,8 @@ site_diagram = ["bindings/tcl/examples/estate.svg"]
 [[proof]]
 language = "javascript"
 items = ["operation:estate_rehearse"]
-symbol = "Estate.rehearse"
-manual = "javascript-api/Estate.html#rehearse"
+symbol = "EstateFixture.rehearse"
+manual = "javascript-api/EstateFixture.html#rehearse"
 example = "bindings/js/examples/estate/estate.mjs"
 test = "bindings/js/test/estate/estate.test.mjs"
 scenario = "multi-device"
@@ -1033,8 +1033,8 @@ site_diagram = ["bindings/js/examples/javascript-estate.svg"]
 [[proof]]
 language = "typescript"
 items = ["operation:estate_rehearse"]
-symbol = "Estate.rehearse"
-manual = "typescript-api/classes/Estate.html#rehearse"
+symbol = "EstateFixture.rehearse"
+manual = "typescript-api/classes/EstateFixture.html#rehearse"
 example = "bindings/js/examples/estate/estate.mts"
 test = "bindings/js/test/index.types.mts"
 scenario = "multi-device"
@@ -1043,8 +1043,8 @@ site_diagram = ["bindings/js/examples/typescript-estate.svg"]
 [[proof]]
 language = "javascript"
 items = ["operation:estate_preview"]
-symbol = "Estate.preview"
-manual = "javascript-api/Estate.html#preview"
+symbol = "EstateFixture.preview"
+manual = "javascript-api/EstateFixture.html#preview"
 example = "bindings/js/examples/estate/estate.mjs"
 test = "bindings/js/test/estate/estate.test.mjs"
 scenario = "multi-device"
@@ -1053,8 +1053,8 @@ site_diagram = ["bindings/js/examples/javascript-estate.svg"]
 [[proof]]
 language = "javascript"
 items = ["operation:estate_check_fixture"]
-symbol = "Estate.check"
-manual = "javascript-api/Estate.html#check"
+symbol = "EstateFixture.check"
+manual = "javascript-api/EstateFixture.html#check"
 example = "bindings/js/examples/estate/estate.mjs"
 test = "bindings/js/test/estate/estate.test.mjs"
 scenario = "multi-device"
@@ -1063,8 +1063,8 @@ site_diagram = ["bindings/js/examples/javascript-estate.svg"]
 [[proof]]
 language = "javascript"
 items = ["operation:estate_deploy_fixture"]
-symbol = "Estate.deploy"
-manual = "javascript-api/Estate.html#deploy"
+symbol = "EstateFixture.deploy"
+manual = "javascript-api/EstateFixture.html#deploy"
 example = "bindings/js/examples/estate/estate.mjs"
 test = "bindings/js/test/estate/estate.test.mjs"
 scenario = "multi-device"
@@ -1073,8 +1073,8 @@ site_diagram = ["bindings/js/examples/javascript-estate.svg"]
 [[proof]]
 language = "typescript"
 items = ["operation:estate_preview"]
-symbol = "Estate.preview"
-manual = "typescript-api/classes/Estate.html#preview"
+symbol = "EstateFixture.preview"
+manual = "typescript-api/classes/EstateFixture.html#preview"
 example = "bindings/js/examples/estate/estate.mts"
 test = "bindings/js/test/index.types.mts"
 scenario = "multi-device"
@@ -1083,8 +1083,8 @@ site_diagram = ["bindings/js/examples/typescript-estate.svg"]
 [[proof]]
 language = "typescript"
 items = ["operation:estate_check_fixture"]
-symbol = "Estate.check"
-manual = "typescript-api/classes/Estate.html#check"
+symbol = "EstateFixture.check"
+manual = "typescript-api/classes/EstateFixture.html#check"
 example = "bindings/js/examples/estate/estate.mts"
 test = "bindings/js/test/index.types.mts"
 scenario = "multi-device"
@@ -1093,8 +1093,8 @@ site_diagram = ["bindings/js/examples/typescript-estate.svg"]
 [[proof]]
 language = "typescript"
 items = ["operation:estate_deploy_fixture"]
-symbol = "Estate.deploy"
-manual = "typescript-api/classes/Estate.html#deploy"
+symbol = "EstateFixture.deploy"
+manual = "typescript-api/classes/EstateFixture.html#deploy"
 example = "bindings/js/examples/estate/estate.mts"
 test = "bindings/js/test/index.types.mts"
 scenario = "multi-device"
@@ -1263,8 +1263,8 @@ site_diagram = ["bindings/java/examples/canary.svg"]
 [[proof]]
 language = "wasm"
 items = ["operation:estate_preview"]
-symbol = "BrowserEstate.preview"
-manual = "wasm-api/interfaces/BrowserEstate.html#preview"
+symbol = "EstateFixture.preview"
+manual = "wasm-api/classes/EstateFixture.html#preview"
 example = "bindings/wasm/examples/estate/estate.mjs"
 test = "bindings/wasm/test/estate/estate.mjs"
 scenario = "multi-device"
@@ -1273,8 +1273,8 @@ site_diagram = ["bindings/wasm/examples/estate.svg"]
 [[proof]]
 language = "wasm"
 items = ["operation:estate_check_fixture"]
-symbol = "BrowserEstate.check"
-manual = "wasm-api/interfaces/BrowserEstate.html#check"
+symbol = "EstateFixture.check"
+manual = "wasm-api/classes/EstateFixture.html#check"
 example = "bindings/wasm/examples/estate/estate.mjs"
 test = "bindings/wasm/test/estate/estate.mjs"
 scenario = "multi-device"
@@ -1283,8 +1283,8 @@ site_diagram = ["bindings/wasm/examples/estate.svg"]
 [[proof]]
 language = "wasm"
 items = ["operation:estate_deploy_fixture"]
-symbol = "BrowserEstate.deploy"
-manual = "wasm-api/interfaces/BrowserEstate.html#deploy"
+symbol = "EstateFixture.deploy"
+manual = "wasm-api/classes/EstateFixture.html#deploy"
 example = "bindings/wasm/examples/estate/estate.mjs"
 test = "bindings/wasm/test/estate/estate.mjs"
 scenario = "multi-device"
@@ -1293,8 +1293,8 @@ site_diagram = ["bindings/wasm/examples/estate.svg"]
 [[proof]]
 language = "wasm"
 items = ["operation:estate_rehearse"]
-symbol = "BrowserEstate.rehearse"
-manual = "wasm-api/interfaces/BrowserEstate.html#rehearse"
+symbol = "EstateFixture.rehearse"
+manual = "wasm-api/classes/EstateFixture.html#rehearse"
 example = "bindings/wasm/examples/estate/estate.mjs"
 test = "bindings/wasm/test/estate/estate.mjs"
 scenario = "multi-device"
@@ -1303,8 +1303,8 @@ site_diagram = ["bindings/wasm/examples/estate.svg"]
 [[proof]]
 language = "wasm"
 items = ["operation:application_plan"]
-symbol = "BrowserClient.planRelease"
-manual = "wasm-api/interfaces/BrowserClient.html#planrelease"
+symbol = "planRelease"
+manual = "wasm-api/functions/planRelease.html"
 example = "bindings/wasm/examples/estate/estate.mjs"
 test = "bindings/wasm/test/estate/estate.mjs"
 scenario = "multi-device"
@@ -1675,7 +1675,7 @@ test = "bindings/tests/test_archive_fixture.py"
 [[proof]]
 language = "wasm"
 group = "archive_topology"
-symbol = "ArchiveReader and BrowserClient.archive"
+symbol = "NativeDrivers.addArchive and loadedView"
 manual = "wasm-api/index.html#read-a-topology-snapshot"
 example = "bindings/wasm/examples/adaptor/archive.mjs"
 test = "bindings/wasm/test/adaptor/archive.mjs"
@@ -1819,8 +1819,8 @@ test = "bindings/tests/test_tmsh_fixture.py"
 [[proof]]
 language = "javascript"
 items = ["tmsh:modules/ltm/ltm_pool.html"]
-symbol = "Pool.members"
-manual = "reference/javascript/tmsh/topics/ltm/ltm_pool.html#javascript"
+symbol = "Device.load"
+manual = "javascript-api/Device.html#load"
 example = "bindings/js/examples/driver/tmsh.mjs"
 test = "bindings/tests/test_tmsh_fixture.py"
 
@@ -1851,8 +1851,8 @@ test = "bindings/tests/test_tmsh_fixture.py"
 [[proof]]
 language = "typescript"
 items = ["tmsh:modules/ltm/ltm_pool.html"]
-symbol = "Pool.members"
-manual = "reference/typescript/tmsh/topics/ltm/ltm_pool.html#typescript"
+symbol = "Device.load"
+manual = "typescript-api/classes/Device.html#load"
 example = "bindings/js/examples/driver/tmsh.mts"
 test = "bindings/tests/test_tmsh_fixture.py"
 
@@ -2177,7 +2177,7 @@ test = "bindings/tests/test_rest_target.py"
 [[proof]]
 language = "javascript"
 items = ["operation:rest_bind"]
-symbol = "ManagementClient.restRequestTarget"
+symbol = "Route.requestTarget"
 manual = "javascript-api/index.html#rest-request-target"
 example = "bindings/js/examples/driver/rest_target.mjs"
 test = "bindings/tests/test_rest_target.py"
@@ -2185,7 +2185,7 @@ test = "bindings/tests/test_rest_target.py"
 [[proof]]
 language = "typescript"
 items = ["operation:rest_bind"]
-symbol = "ManagementClient.restRequestTarget"
+symbol = "Route.requestTarget"
 manual = "typescript-api/index.html#preview-a-rest-request-target"
 example = "bindings/js/examples/driver/rest_target.mts"
 test = "bindings/tests/test_rest_target.py"
@@ -2225,7 +2225,7 @@ test = "bindings/tests/test_rest_target.py"
 [[proof]]
 language = "wasm"
 items = ["operation:rest_bind"]
-symbol = "BrowserClient.restRequestTarget"
+symbol = "Route.requestTarget"
 manual = "wasm-api/index.html#preview-a-rest-request-target"
 example = "bindings/wasm/examples/driver/rest-target.mjs"
 test = "bindings/wasm/test/driver/rest-target.mjs"
@@ -2297,16 +2297,16 @@ test = "bindings/tests/test_connection_sample.py"
 [[proof]]
 language = "javascript"
 items = ["operation:connection_sample"]
-symbol = "Adaptor.sampleConnections"
-manual = "javascript-api/Adaptor.html#sampleConnections"
+symbol = "RestDriver.sampleConnections"
+manual = "javascript-api/RestDriver.html#sampleConnections"
 example = "bindings/js/examples/profile/sample_connections.mjs"
 test = "bindings/tests/test_connection_sample.py"
 
 [[proof]]
 language = "typescript"
 items = ["operation:connection_sample"]
-symbol = "Adaptor.sampleConnections"
-manual = "typescript-api/classes/Adaptor.html#sampleconnections"
+symbol = "RestDriver.sampleConnections"
+manual = "typescript-api/classes/RestDriver.html#sampleconnections"
 example = "bindings/js/examples/profile/sample_connections.mts"
 test = "bindings/tests/test_connection_sample.py"
 
@@ -3040,8 +3040,8 @@ test = "bindings/js/test/driver/declared.test.mjs"
 [[proof]]
 language = "javascript"
 group = "declared_error"
-symbol = "ManagementClient.planDeclared"
-manual = "javascript-api/ManagementClient.html#planDeclared"
+symbol = "Declaration.plan"
+manual = "javascript-api/Declaration.html#.plan"
 example = "bindings/js/examples/driver/declared.mjs"
 test = "bindings/js/test/driver/declared.test.mjs"
 
@@ -3049,64 +3049,64 @@ test = "bindings/js/test/driver/declared.test.mjs"
 language = "javascript"
 group = "declared_plan"
 items = ["operation:declared_plan"]
-symbol = "ManagementClient.planDeclared"
-manual = "javascript-api/ManagementClient.html#planDeclared"
+symbol = "Declaration.plan"
+manual = "javascript-api/Declaration.html#.plan"
 example = "bindings/js/examples/driver/declared.mjs"
 test = "bindings/js/test/driver/declared.test.mjs"
 
 [[proof]]
 language = "javascript"
 group = "declared_observed"
-symbol = "Adaptor.declaredApplication"
-manual = "javascript-api/Adaptor.html#declaredApplication"
+symbol = "RestDriver.declaredApplication"
+manual = "javascript-api/RestDriver.html#declaredApplication"
 example = "bindings/js/examples/driver/declared.mjs"
 test = "bindings/js/test/driver/declared.test.mjs"
 
 [[proof]]
 language = "javascript"
 group = "declared_list"
-symbol = "Adaptor.declaredApplications"
-manual = "javascript-api/Adaptor.html#declaredApplications"
+symbol = "RestDriver.declaredApplications"
+manual = "javascript-api/RestDriver.html#declaredApplications"
 example = "bindings/js/examples/driver/declared.mjs"
 test = "bindings/js/test/driver/declared.test.mjs"
 
 [[proof]]
 language = "javascript"
 group = "declared_read"
-symbol = "Adaptor.declaredApplication"
-manual = "javascript-api/Adaptor.html#declaredApplication"
+symbol = "RestDriver.declaredApplication"
+manual = "javascript-api/RestDriver.html#declaredApplication"
 example = "bindings/js/examples/driver/declared.mjs"
 test = "bindings/js/test/driver/declared.test.mjs"
 
 [[proof]]
 language = "javascript"
 group = "declared_comparison"
-symbol = "ManagementClient.compareDeclared"
-manual = "javascript-api/ManagementClient.html#compareDeclared"
+symbol = "Declaration.compare"
+manual = "javascript-api/Declaration.html#compare"
 example = "bindings/js/examples/driver/declared.mjs"
 test = "bindings/js/test/driver/declared.test.mjs"
 
 [[proof]]
 language = "javascript"
 group = "declared_check"
-symbol = "Adaptor.checkDeclared"
-manual = "javascript-api/Adaptor.html#checkDeclared"
+symbol = "RestDriver.checkDeclared"
+manual = "javascript-api/RestDriver.html#checkDeclared"
 example = "bindings/js/examples/driver/declared.mjs"
 test = "bindings/js/test/driver/declared.test.mjs"
 
 [[proof]]
 language = "javascript"
 group = "declared_applied"
-symbol = "Adaptor.applyDeclared"
-manual = "javascript-api/Adaptor.html#checkDeclared"
+symbol = "DeclaredPlan.rehearse"
+manual = "javascript-api/DeclaredPlan.html#rehearse"
 example = "bindings/js/examples/driver/declared.mjs"
 test = "bindings/js/test/driver/declared.test.mjs"
 
 [[proof]]
 language = "javascript"
 group = "declared_apply_error"
-symbol = "ManagementClient.rehearseDeclared"
-manual = "javascript-api/ManagementClient.html#rehearseDeclared"
+symbol = "DeclaredPlan.rehearse"
+manual = "javascript-api/DeclaredPlan.html#rehearse"
 example = "bindings/js/examples/driver/declared.mjs"
 test = "bindings/js/test/driver/declared.test.mjs"
 
@@ -3114,8 +3114,8 @@ test = "bindings/js/test/driver/declared.test.mjs"
 language = "javascript"
 group = "declared_compare"
 items = ["operation:declared_compare"]
-symbol = "ManagementClient.compareDeclared"
-manual = "javascript-api/ManagementClient.html#compareDeclared"
+symbol = "Declaration.compare"
+manual = "javascript-api/Declaration.html#compare"
 example = "bindings/js/examples/driver/declared.mjs"
 test = "bindings/js/test/driver/declared.test.mjs"
 
@@ -3123,32 +3123,32 @@ test = "bindings/js/test/driver/declared.test.mjs"
 language = "javascript"
 group = "declared_rehearse"
 items = ["operation:declared_rehearse"]
-symbol = "ManagementClient.rehearseDeclared"
-manual = "javascript-api/ManagementClient.html#rehearseDeclared"
+symbol = "DeclaredPlan.rehearse"
+manual = "javascript-api/DeclaredPlan.html#rehearse"
 example = "bindings/js/examples/driver/declared.mjs"
 test = "bindings/js/test/driver/declared.test.mjs"
 
 [[proof]]
 language = "javascript"
 items = ["operation:declared_applications"]
-symbol = "Adaptor.declaredApplications"
-manual = "javascript-api/Adaptor.html#declaredApplications"
+symbol = "RestDriver.declaredApplications"
+manual = "javascript-api/RestDriver.html#declaredApplications"
 example = "bindings/js/examples/driver/declared.mjs"
 test = "bindings/tests/test_declared.py"
 
 [[proof]]
 language = "javascript"
 items = ["operation:declared_application"]
-symbol = "Adaptor.declaredApplication"
-manual = "javascript-api/Adaptor.html#declaredApplication"
+symbol = "RestDriver.declaredApplication"
+manual = "javascript-api/RestDriver.html#declaredApplication"
 example = "bindings/js/examples/driver/declared.mjs"
 test = "bindings/tests/test_declared.py"
 
 [[proof]]
 language = "javascript"
 items = ["operation:declared_check"]
-symbol = "Adaptor.checkDeclared"
-manual = "javascript-api/Adaptor.html#checkDeclared"
+symbol = "RestDriver.checkDeclared"
+manual = "javascript-api/RestDriver.html#checkDeclared"
 example = "bindings/js/examples/driver/declared.mjs"
 test = "bindings/tests/test_declared.py"
 
@@ -3157,7 +3157,7 @@ language = "javascript"
 family = "Rust API"
 group = "declared_traits"
 reason = "A Rust trait has no equivalent in this language. The fields and the methods of the type are available."
-manual = "javascript-api/Adaptor.html#checkDeclared"
+manual = "javascript-api/RestDriver.html#checkDeclared"
 test = "bindings/js/test/driver/declared.test.mjs"
 
 [[unavailable]]
@@ -3165,7 +3165,7 @@ language = "javascript"
 family = "Rust API"
 group = "declared_rehearsal_check"
 reason = "The rehearsal operation includes its own checks. The binding does not expose a separate check on the simulated appliance."
-manual = "javascript-api/Adaptor.html#checkDeclared"
+manual = "javascript-api/RestDriver.html#checkDeclared"
 test = "bindings/js/test/driver/declared.test.mjs"
 
 [[proof]]
@@ -3188,8 +3188,8 @@ test = "bindings/js/test/driver/declared.test.mjs"
 language = "typescript"
 group = "declared_plan"
 items = ["operation:declared_plan"]
-symbol = "ManagementClient.planDeclared"
-manual = "typescript-api/classes/ManagementClient.html#plandeclared"
+symbol = "Declaration.plan"
+manual = "typescript-api/classes/Declaration.html#plan"
 example = "bindings/js/examples/driver/declared.mts"
 test = "bindings/js/test/driver/declared.test.mjs"
 
@@ -3253,8 +3253,8 @@ test = "bindings/js/test/driver/declared.test.mjs"
 language = "typescript"
 group = "declared_compare"
 items = ["operation:declared_compare"]
-symbol = "ManagementClient.compareDeclared"
-manual = "typescript-api/classes/ManagementClient.html#comparedeclared"
+symbol = "Declaration.compare"
+manual = "typescript-api/classes/Declaration.html#compare"
 example = "bindings/js/examples/driver/declared.mts"
 test = "bindings/js/test/driver/declared.test.mjs"
 
@@ -3262,32 +3262,32 @@ test = "bindings/js/test/driver/declared.test.mjs"
 language = "typescript"
 group = "declared_rehearse"
 items = ["operation:declared_rehearse"]
-symbol = "ManagementClient.rehearseDeclared"
-manual = "typescript-api/classes/ManagementClient.html#rehearsedeclared"
+symbol = "DeclaredPlan.rehearse"
+manual = "typescript-api/classes/DeclaredPlan.html#rehearse"
 example = "bindings/js/examples/driver/declared.mts"
 test = "bindings/js/test/driver/declared.test.mjs"
 
 [[proof]]
 language = "typescript"
 items = ["operation:declared_applications"]
-symbol = "Adaptor.declaredApplications"
-manual = "typescript-api/classes/Adaptor.html#declaredapplications"
+symbol = "RestDriver.declaredApplications"
+manual = "typescript-api/classes/RestDriver.html#declaredapplications"
 example = "bindings/js/examples/driver/declared.mts"
 test = "bindings/tests/test_declared.py"
 
 [[proof]]
 language = "typescript"
 items = ["operation:declared_application"]
-symbol = "Adaptor.declaredApplication"
-manual = "typescript-api/classes/Adaptor.html#declaredapplication"
+symbol = "RestDriver.declaredApplication"
+manual = "typescript-api/classes/RestDriver.html#declaredapplication"
 example = "bindings/js/examples/driver/declared.mts"
 test = "bindings/tests/test_declared.py"
 
 [[proof]]
 language = "typescript"
 items = ["operation:declared_check"]
-symbol = "Adaptor.checkDeclared"
-manual = "typescript-api/classes/Adaptor.html#checkdeclared"
+symbol = "RestDriver.checkDeclared"
+manual = "typescript-api/classes/RestDriver.html#checkdeclared"
 example = "bindings/js/examples/driver/declared.mts"
 test = "bindings/tests/test_declared.py"
 
@@ -3296,7 +3296,7 @@ language = "typescript"
 family = "Rust API"
 group = "declared_traits"
 reason = "A Rust trait has no equivalent in this language. The fields and the methods of the type are available."
-manual = "typescript-api/classes/Adaptor.html#checkdeclared"
+manual = "typescript-api/classes/RestDriver.html#checkdeclared"
 test = "bindings/js/test/driver/declared.test.mjs"
 
 [[unavailable]]
@@ -3304,7 +3304,7 @@ language = "typescript"
 family = "Rust API"
 group = "declared_rehearsal_check"
 reason = "The rehearsal operation includes its own checks. The binding does not expose a separate check on the simulated appliance."
-manual = "typescript-api/classes/Adaptor.html#checkdeclared"
+manual = "typescript-api/classes/RestDriver.html#checkdeclared"
 test = "bindings/js/test/driver/declared.test.mjs"
 
 [[proof]]
@@ -3735,8 +3735,8 @@ test = "bindings/wasm/test/driver/declared.mjs"
 [[proof]]
 language = "wasm"
 group = "declared_error"
-symbol = "BrowserBindingError"
-manual = "wasm-api/classes/BrowserBindingError.html"
+symbol = "BindingError"
+manual = "wasm-api/classes/BindingError.html"
 example = "bindings/wasm/examples/driver/declared.mjs"
 test = "bindings/wasm/test/driver/declared.mjs"
 
@@ -3744,24 +3744,24 @@ test = "bindings/wasm/test/driver/declared.mjs"
 language = "wasm"
 group = "declared_plan"
 items = ["operation:declared_plan"]
-symbol = "BrowserClient.planDeclared"
-manual = "wasm-api/interfaces/BrowserClient.html#plandeclared"
+symbol = "Declaration.plan"
+manual = "wasm-api/classes/Declaration.html#plan"
 example = "bindings/wasm/examples/driver/declared.mjs"
 test = "bindings/wasm/test/driver/declared.mjs"
 
 [[proof]]
 language = "wasm"
 group = "declared_observed"
-symbol = "BrowserClient.compareDeclared"
-manual = "wasm-api/interfaces/BrowserClient.html#comparedeclared"
+symbol = "Declaration.compare"
+manual = "wasm-api/classes/Declaration.html#compare"
 example = "bindings/wasm/examples/driver/declared.mjs"
 test = "bindings/wasm/test/driver/declared.mjs"
 
 [[proof]]
 language = "wasm"
 group = "declared_comparison"
-symbol = "BrowserClient.compareDeclared"
-manual = "wasm-api/interfaces/BrowserClient.html#comparedeclared"
+symbol = "Declaration.compare"
+manual = "wasm-api/classes/Declaration.html#compare"
 example = "bindings/wasm/examples/driver/declared.mjs"
 test = "bindings/wasm/test/driver/declared.mjs"
 
@@ -3769,8 +3769,8 @@ test = "bindings/wasm/test/driver/declared.mjs"
 language = "wasm"
 group = "declared_compare"
 items = ["operation:declared_compare"]
-symbol = "BrowserClient.compareDeclared"
-manual = "wasm-api/interfaces/BrowserClient.html#comparedeclared"
+symbol = "Declaration.compare"
+manual = "wasm-api/classes/Declaration.html#compare"
 example = "bindings/wasm/examples/driver/declared.mjs"
 test = "bindings/wasm/test/driver/declared.mjs"
 
@@ -3779,7 +3779,7 @@ language = "wasm"
 family = "Rust API"
 group = "declared_traits"
 reason = "A Rust trait has no equivalent in this language. The fields and the methods of the type are available."
-manual = "wasm-api/interfaces/BrowserClient.html#plandeclared"
+manual = "wasm-api/classes/Declaration.html#plan"
 test = "bindings/wasm/test/driver/declared.mjs"
 
 [[unavailable]]
@@ -3787,7 +3787,7 @@ language = "wasm"
 family = "Rust API"
 group = "declared_rehearsal_check"
 reason = "The rehearsal operation includes its own checks. The binding does not expose a separate check on the simulated appliance."
-manual = "wasm-api/interfaces/BrowserClient.html#plandeclared"
+manual = "wasm-api/classes/Declaration.html#plan"
 test = "bindings/wasm/test/driver/declared.mjs"
 
 [[unavailable]]
@@ -3795,7 +3795,7 @@ language = "wasm"
 family = "Rust API"
 group = "declared_list"
 reason = "The browser package has no connection to a device."
-manual = "wasm-api/interfaces/BrowserClient.html#plandeclared"
+manual = "wasm-api/classes/Declaration.html#plan"
 test = "bindings/wasm/test/driver/declared.mjs"
 
 [[unavailable]]
@@ -3803,7 +3803,7 @@ language = "wasm"
 family = "Rust API"
 group = "declared_read"
 reason = "The browser package has no connection to a device."
-manual = "wasm-api/interfaces/BrowserClient.html#plandeclared"
+manual = "wasm-api/classes/Declaration.html#plan"
 test = "bindings/wasm/test/driver/declared.mjs"
 
 [[unavailable]]
@@ -3811,7 +3811,7 @@ language = "wasm"
 family = "Rust API"
 group = "declared_check"
 reason = "The browser package has no connection to a device."
-manual = "wasm-api/interfaces/BrowserClient.html#plandeclared"
+manual = "wasm-api/classes/Declaration.html#plan"
 test = "bindings/wasm/test/driver/declared.mjs"
 
 [[unavailable]]
@@ -3819,7 +3819,7 @@ language = "wasm"
 family = "Rust API"
 group = "declared_applied"
 reason = "The browser package has no connection to a device."
-manual = "wasm-api/interfaces/BrowserClient.html#plandeclared"
+manual = "wasm-api/classes/Declaration.html#plan"
 test = "bindings/wasm/test/driver/declared.mjs"
 
 [[unavailable]]
@@ -3827,7 +3827,7 @@ language = "wasm"
 family = "Rust API"
 group = "declared_apply_error"
 reason = "The browser package has no connection to a device."
-manual = "wasm-api/interfaces/BrowserClient.html#plandeclared"
+manual = "wasm-api/classes/Declaration.html#plan"
 test = "bindings/wasm/test/driver/declared.mjs"
 
 [[unavailable]]
@@ -3835,7 +3835,7 @@ language = "wasm"
 family = "Rust API"
 group = "declared_rehearse"
 reason = "The browser package has no connection to a device."
-manual = "wasm-api/interfaces/BrowserClient.html#plandeclared"
+manual = "wasm-api/classes/Declaration.html#plan"
 test = "bindings/wasm/test/driver/declared.mjs"
 
 [[unavailable]]
@@ -3843,7 +3843,7 @@ language = "wasm"
 family = "Binding protocol"
 items = ["operation:declared_applications", "operation:declared_application", "operation:declared_check", "operation:declared_rehearse"]
 reason = "The browser package has no connection to a device."
-manual = "wasm-api/interfaces/BrowserClient.html#plandeclared"
+manual = "wasm-api/classes/Declaration.html#plan"
 test = "bindings/wasm/test/driver/declared.mjs"
 
 [[proof]]
@@ -4201,8 +4201,8 @@ test = "bindings/tests/test_secrets.py"
 [[proof]]
 language = "javascript"
 items = ["operation:secret_map"]
-symbol = "ManagementClient.secretMap"
-manual = "javascript-api/ManagementClient.html#secretMap"
+symbol = "SecretMap.parse"
+manual = "javascript-api/SecretMap.html#.parse"
 example = "bindings/js/examples/secret/secrets.mjs"
 test = "bindings/tests/test_secrets.py"
 
@@ -4217,8 +4217,8 @@ test = "bindings/tests/test_secrets.py"
 [[proof]]
 language = "javascript"
 items = ["rust:estate::Plan::secrets", "operation:estate_secrets"]
-symbol = "Estate.secrets"
-manual = "javascript-api/Estate.html#secrets"
+symbol = "estateSecrets"
+manual = "javascript-api/global.html#estateSecrets"
 example = "bindings/js/examples/secret/secrets.mjs"
 test = "bindings/tests/test_secrets.py"
 
@@ -4241,8 +4241,8 @@ test = "bindings/tests/test_secrets.py"
 [[proof]]
 language = "typescript"
 items = ["operation:secret_map"]
-symbol = "ManagementClient.secretMap"
-manual = "typescript-api/classes/ManagementClient.html#secretmap"
+symbol = "SecretMap.parse"
+manual = "typescript-api/classes/SecretMap.html#parse"
 example = "bindings/js/examples/secret/secrets.mts"
 test = "bindings/tests/test_secrets.py"
 
@@ -4257,8 +4257,8 @@ test = "bindings/tests/test_secrets.py"
 [[proof]]
 language = "typescript"
 items = ["rust:estate::Plan::secrets", "operation:estate_secrets"]
-symbol = "Estate.secrets"
-manual = "typescript-api/classes/Estate.html#secrets"
+symbol = "estateSecrets"
+manual = "typescript-api/functions/estateSecrets.html"
 example = "bindings/js/examples/secret/secrets.mts"
 test = "bindings/tests/test_secrets.py"
 
@@ -4361,8 +4361,8 @@ test = "bindings/tests/test_secrets.py"
 [[proof]]
 language = "wasm"
 items = ["operation:secret_map"]
-symbol = "BrowserClient.secretMap"
-manual = "wasm-api/interfaces/BrowserClient.html#secretmap"
+symbol = "SecretMap.parse"
+manual = "wasm-api/classes/SecretMap.html#parse"
 example = "bindings/wasm/examples/secret/secrets.mjs"
 test = "bindings/wasm/test/secret/secrets.mjs"
 
@@ -4377,8 +4377,8 @@ test = "bindings/wasm/test/secret/secrets.mjs"
 [[proof]]
 language = "wasm"
 items = ["rust:estate::Plan::secrets", "operation:estate_secrets"]
-symbol = "BrowserEstate.secrets"
-manual = "wasm-api/interfaces/BrowserEstate.html#secrets"
+symbol = "estateSecrets"
+manual = "wasm-api/functions/estateSecrets.html"
 example = "bindings/wasm/examples/secret/secrets.mjs"
 test = "bindings/wasm/test/secret/secrets.mjs"
 
@@ -4425,16 +4425,16 @@ test = "bindings/tests/test_rest_pool_members.py"
 [[proof]]
 language = "javascript"
 items = ["rest:GET /mgmt/tm/ltm/pool/{resource-id}/members"]
-symbol = "Pool.members"
-manual = "javascript-api/Pool.html#members"
+symbol = "Device.load"
+manual = "javascript-api/Device.html#load"
 example = "bindings/js/examples/adaptor/pool_members.mjs"
 test = "bindings/tests/test_rest_pool_members.py"
 
 [[proof]]
 language = "typescript"
 items = ["rest:GET /mgmt/tm/ltm/pool/{resource-id}/members"]
-symbol = "Pool.members"
-manual = "typescript-api/classes/Pool.html#members"
+symbol = "Device.load"
+manual = "typescript-api/classes/Device.html#load"
 example = "bindings/js/examples/adaptor/pool_members.mts"
 test = "bindings/tests/test_rest_pool_members.py"
 
@@ -4505,16 +4505,16 @@ test = "bindings/tests/test_rest_pool_members.py"
 [[proof]]
 language = "javascript"
 items = ["rest:GET /mgmt/tm/ltm/pool/{resource-id}"]
-symbol = "Pool.readConfiguration"
-manual = "javascript-api/Pool.html#readConfiguration"
+symbol = "Device.load"
+manual = "javascript-api/Device.html#load"
 example = "bindings/js/examples/adaptor/pool_members.mjs"
 test = "bindings/tests/test_rest_pool_members.py"
 
 [[proof]]
 language = "typescript"
 items = ["rest:GET /mgmt/tm/ltm/pool/{resource-id}"]
-symbol = "Pool.readConfiguration"
-manual = "typescript-api/classes/Pool.html#readconfiguration"
+symbol = "Device.load"
+manual = "typescript-api/classes/Device.html#load"
 example = "bindings/js/examples/adaptor/pool_members.mts"
 test = "bindings/tests/test_rest_pool_members.py"
 
@@ -4585,16 +4585,16 @@ test = "bindings/tests/test_rest_monitor_timing.py"
 [[proof]]
 language = "javascript"
 items = ["rest:GET /mgmt/tm/ltm/monitor/tcp/{resource-id}"]
-symbol = "Monitor.readTiming"
-manual = "javascript-api/Monitor.html#readTiming"
+symbol = "Device.load"
+manual = "javascript-api/Device.html#load"
 example = "bindings/js/examples/adaptor/monitor_timing.mjs"
 test = "bindings/tests/test_rest_monitor_timing.py"
 
 [[proof]]
 language = "typescript"
 items = ["rest:GET /mgmt/tm/ltm/monitor/tcp/{resource-id}"]
-symbol = "Monitor.readTiming"
-manual = "typescript-api/classes/Monitor.html#readtiming"
+symbol = "Device.load"
+manual = "typescript-api/classes/Device.html#load"
 example = "bindings/js/examples/adaptor/monitor_timing.mts"
 test = "bindings/tests/test_rest_monitor_timing.py"
 
@@ -5129,8 +5129,8 @@ test = "bindings/ruby/test/driver/tmsh_change_test.rb"
 language = "javascript"
 group = "tmsh_read_call"
 items = ["operation:tmsh_read"]
-symbol = "Adaptor.tmsh"
-manual = "javascript-api/Adaptor.html#tmsh"
+symbol = "TmshDriver.read"
+manual = "javascript-api/TmshDriver.html#read"
 example = "bindings/js/examples/driver/tmsh_change.mjs"
 test = "bindings/js/test/driver/tmsh-change.fixture.mjs"
 
@@ -5161,8 +5161,8 @@ test = "bindings/js/test/driver/tmsh-change.fixture.mjs"
 [[proof]]
 language = "javascript"
 group = "tmsh_writer_parts"
-symbol = "Adaptor.tmshWriter"
-manual = "javascript-api/Adaptor.html#tmshWriter"
+symbol = "TmshDriver.writer"
+manual = "javascript-api/TmshDriver.html#writer"
 example = "bindings/js/examples/driver/tmsh_change.mjs"
 test = "bindings/js/test/driver/tmsh-change.fixture.mjs"
 
@@ -5203,8 +5203,8 @@ test = "bindings/js/test/driver/tmsh-change.fixture.mjs"
 language = "typescript"
 group = "tmsh_read_call"
 items = ["operation:tmsh_read"]
-symbol = "Adaptor.tmsh"
-manual = "typescript-api/classes/Adaptor.html#tmsh"
+symbol = "TmshDriver.read"
+manual = "typescript-api/classes/TmshDriver.html#read"
 example = "bindings/js/examples/driver/tmsh_change.mts"
 test = "bindings/js/test/driver/tmsh-change.fixture.mjs"
 
@@ -5235,8 +5235,8 @@ test = "bindings/js/test/driver/tmsh-change.fixture.mjs"
 [[proof]]
 language = "typescript"
 group = "tmsh_writer_parts"
-symbol = "Adaptor.tmshWriter"
-manual = "typescript-api/classes/Adaptor.html#tmshwriter"
+symbol = "TmshDriver.writer"
+manual = "typescript-api/classes/TmshDriver.html#writer"
 example = "bindings/js/examples/driver/tmsh_change.mts"
 test = "bindings/js/test/driver/tmsh-change.fixture.mjs"
 

@@ -12,8 +12,8 @@ operations, over SSH and over iControl REST. An archive and a browser have none.
 | Rust | `driver::tmsh::query::Query::run` | `tmsh::Writer` |
 | Python | `Adaptor.tmsh` | `tmsh.Writer` |
 | Go | `Adaptor.Tmsh` | `Adaptor.TmshWriter` |
-| JavaScript, TypeScript | `Adaptor.tmsh` | `Adaptor.tmshWriter` |
-| Ruby | `ReadAdaptor#tmsh` | `ReadAdaptor#tmsh_writer` |
+| JavaScript, TypeScript | `TmshDriver.read` | `TmshDriver.writer` |
+| Ruby | `TmshDriver#read` | `TmshDriver#writer` |
 | Tcl | `Adaptor tmsh` | `Adaptor tmsh_run`, `tmsh_transaction`, `tmsh_merge` and `tmsh_edit` |
 | Java | `ReadSession.tmsh` | `TmshWriter` |
 | C | `bigip_session_tmsh` | `bigip_tmsh_run`, `bigip_tmsh_transaction`, `bigip_tmsh_merge` and `bigip_tmsh_edit` |

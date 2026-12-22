@@ -1,81 +1,73 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-import { ManagementClient } from "./client.mjs";
+import { bindWebAssembly } from "./adaptor/call.mjs";
+import { Key, keyBrand } from "./adaptor/key.mjs";
 import { statisticsFacet } from "./adaptor/statistics.mjs";
+import { View } from "./adaptor/view.mjs";
 
-export { Declaration } from "./driver/declared.mjs";
+export { planRelease } from "./application/application.mjs";
+export { Declaration, DeclaredPlan } from "./driver/declared.mjs";
+export { Route } from "./driver/rest.mjs";
+export { BindingError } from "./errors.mjs";
+export { EstateFixture, EstateObjectId, estateSecrets } from "./estate/estate.mjs";
+export { Endpoint, Folder, MonitorPolicy, ObjectPath } from "./model/_values.mjs";
+export { DecodedBytecode, RuleTiming, disassemble, replay } from "./profile/profile.mjs";
 export { SecretError, SecretMap, SecretToken } from "./secret/secret.mjs";
 
-/** Reads a statistics facet from saved tmstat segments and a retained WebAssembly view. */
-export function readSavedStatistics(view, kind, segments) {
-  return statisticsFacet(view.statistics(kind, segments));
-}
-
-const driverCapabilities = Object.freeze({
+/** Management drivers that the browser package has. */
+export const driverCapabilities = Object.freeze({
   archive: "read-only",
   rest: "native-host-required",
   tmsh: "native-host-required",
 });
 
-/** The WebAssembly module rejected an operation. */
-export class BrowserBindingError extends Error {
-  /**
-   * @param {string} code Protocol error code.
-   * @param {string} message Reason for the rejection.
-   * @param {import("./driver/index.mjs").DeclarationFailure|null} [detail] Fields of the error of a declaration.
-   * @param {object|null} [record] The error record from WebAssembly.
-   */
-  constructor(code, message, detail = null, record = null) {
-    super(message);
-    this.code = code;
-    this.detail = detail;
-    this.record = record;
+/**
+ * Gives the initialised WebAssembly module to this package. Call it one time, before the other names.
+ * @param {function(string): string} invoke The `invoke` export of the module.
+ */
+export function useModule(invoke) {
+  if (typeof invoke !== "function") throw new TypeError("expected the invoke export of the WebAssembly module");
+  bindWebAssembly(invoke);
+}
+
+function value(raw) {
+  switch (raw.type) {
+  case "integer": return { type: "integer", value: BigInt(raw.value) };
+  case "list": return { type: "list", items: raw.value.map(value), text: null };
+  default: return raw;
   }
 }
 
+function field([name, raw]) {
+  switch (raw.state) {
+  case "known": return { name, state: "known", value: value(raw.value) };
+  case "opaque": return { name, state: "opaque", text: raw.raw };
+  default: return { name, state: raw.state };
+  }
+}
+
+function observation({ key, source, presence, revision, fields, parts }) {
+  return {
+    kind: key.kind, name: key.name, source, presence, revision: revision === null ? null : BigInt(revision),
+    fields: Object.entries(fields).map(field), parts: parts.map(([name, part]) => [name, observation(part)]),
+  };
+}
+
+/** The key of a `NativeKey`, for a loaded view. */
+export function objectKey({ kind, name }) { return new Key(keyBrand, kind, name); }
+
 /**
- * Create a client for an initialised WebAssembly module. It has only offline
- * operations: REST and tmsh connections are possible only from a native host.
- * @param {function(string): string} invoke The `invoke` export of the module.
+ * Copies a `NativeView` into a view that never changes. The view stays usable after `free()` of the native view.
+ * @param {{document(): string}} native View from `NativeDevice.loadView`.
+ * @returns {View}
  */
-export function createBrowserClient(invoke) {
-  const client = new ManagementClient((operation, input) => {
-    const response = JSON.parse(invoke(JSON.stringify({ version: 1, operation, input })));
-    if (response?.version !== 1 || typeof response !== "object"
-        || Object.hasOwn(response, "result") === Object.hasOwn(response, "error")) {
-      throw new Error("Invalid BIG-IP response envelope");
-    }
-    if (Object.hasOwn(response, "error")) {
-      throw new BrowserBindingError(response.error.code, response.error.message, response.error.detail, response.error);
-    }
-    return response.result;
-  });
-  return Object.freeze({
-    driverCapabilities,
-    restRequestTarget: client.restRequestTarget.bind(client),
-    endpoint: client.endpoint.bind(client),
-    endpoints: client.endpoints.bind(client),
-    monitorPolicy: client.monitorPolicy.bind(client),
-    planRelease: client.planRelease.bind(client),
-    planDeclared: client.planDeclared.bind(client),
-    compareDeclared: client.compareDeclared.bind(client),
-    secretMap: client.secretMap.bind(client),
-    parseRuleTiming: client.parseRuleTiming.bind(client),
-    replay: client.replay.bind(client),
-    disassemble: client.disassemble.bind(client),
-    archive(reader, { authority = "default" } = {}) {
-      const archive = new ManagementClient((operation, input) => {
-        if (operation === "managed_observe") {
-          const { id, fields } = input;
-          return JSON.parse(reader.observe(JSON.stringify({ id, fields })));
-        }
-        return client._request(operation, input);
-      });
-      return archive.adaptor({ authority, driver: reader });
-    },
-    estate(manifest, target = {}) {
-      if (target.drivers !== undefined) throw new TypeError("The browser estate requires an offline fixture");
-      return Object.freeze(client.estate(manifest, Object.freeze({ ...target })));
-    },
-  });
+export function loadedView(native) {
+  const { authority, objects } = JSON.parse(native.document());
+  return new View({ authority, observations: objects.map(observation) });
+}
+
+/** Reads a statistics facet from saved tmstat segments and a retained WebAssembly view. */
+export function readSavedStatistics(view, kind, segments) {
+  return statisticsFacet(view.statistics(kind, segments));
 }

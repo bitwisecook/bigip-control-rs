@@ -252,24 +252,24 @@ jobs:
           python bindings/tests/test_estate_readers.py -- "$RUNNER_TEMP/c-estate-readers"
           python bindings/tests/test_estate_readers.py -- "$RUNNER_TEMP/cpp-estate-readers"
       - name: Check JavaScript and TypeScript management
-        env:
-          BIGIP_TEST_BRIDGE: ${{ github.workspace }}/bigip-control-rs/target/debug/bigip-control-bridge
         run: |
-          node --test bindings/js/test/browser.test.mjs bindings/js/test/{adaptor,driver,estate,profile,secret}/*.test.mjs bindings/js/test/transport/settings.test.mjs
-          npm exec --yes --package=node@18.20.8 -- node --test bindings/js/test/browser.test.mjs bindings/js/test/{adaptor,driver,estate,profile,secret}/*.test.mjs bindings/js/test/transport/settings.test.mjs
+          python tools/node_binding.py "$CARGO_TARGET_DIR/debug/libbigip_control_c.a"
+          node --test bindings/js/test/browser.test.mjs bindings/js/test/{adaptor,driver,estate,model,profile,secret}/*.test.mjs
+          npm exec --yes --package=node@18.20.8 -- node --test bindings/js/test/browser.test.mjs bindings/js/test/{adaptor,driver,estate,model,profile,secret}/*.test.mjs
           npm exec --yes --package=typescript@5.9.3 -- tsc --project bindings/js/tsconfig.check.json
           export PATH="$CARGO_TARGET_DIR/debug:$PATH"
-          python bindings/tests/test_rest_fixture.py -- node --test --test-name-pattern 'native REST carrier' bindings/js/test/driver/rest.test.mjs
-          python bindings/tests/test_rest_fixture.py -- npm exec --yes --package=node@18.20.8 -- node --test --test-name-pattern 'native REST carrier' bindings/js/test/driver/rest.test.mjs
+          python bindings/tests/test_rest_fixture.py -- node --test --test-name-pattern 'the async HTTPS' bindings/js/test/driver/rest.test.mjs
+          python bindings/tests/test_rest_fixture.py -- node --test --test-name-pattern 'the sync HTTPS' bindings/js/test/driver/rest.test.mjs
+          python bindings/tests/test_rest_fixture.py -- npm exec --yes --package=node@18.20.8 -- node --test --test-name-pattern 'the async HTTPS' bindings/js/test/driver/rest.test.mjs
           python bindings/tests/test_rest_fixture.py -- node bindings/js/test/driver/rest.fixture.mts
           transpiled="$RUNNER_TEMP/ts-rest-fixture"
           npm exec --yes --package=typescript@5.9.3 -- tsc --target ES2022 --module NodeNext --strict --rootDir bindings/js --outDir "$transpiled" bindings/js/test/driver/rest.fixture.mts bindings/js/test/driver/rest-catalogue.fixture.mts bindings/js/examples/adaptor/archive.mts bindings/js/examples/driver/tmsh.mts bindings/js/examples/driver/rest_target.mts
-          cp -R bindings/js/{index,client,errors,internal}.mjs bindings/js/{transport,driver,model,adaptor,application,estate,secret,profile} "$transpiled/"
+          cp -R bindings/js/{index,errors,internal}.mjs bindings/js/{transport,driver,model,adaptor,application,estate,secret,profile,native} "$transpiled/"
           python bindings/tests/test_rest_fixture.py -- npm exec --yes --package=node@18.20.8 -- node "$transpiled/test/driver/rest.fixture.mjs"
-          python bindings/tests/test_archive_fixture.py -- node bindings/js/examples/adaptor/archive.mjs
-          python bindings/tests/test_archive_fixture.py -- npm exec --yes --package=node@18.20.8 -- node bindings/js/examples/adaptor/archive.mjs
-          python bindings/tests/test_archive_fixture.py -- node bindings/js/examples/adaptor/archive.mts
-          python bindings/tests/test_archive_fixture.py -- npm exec --yes --package=node@18.20.8 -- node "$transpiled/examples/adaptor/archive.mjs"
+          python bindings/tests/test_archive_fixture.py --loaded -- node bindings/js/examples/adaptor/archive.mjs
+          python bindings/tests/test_archive_fixture.py --loaded -- npm exec --yes --package=node@18.20.8 -- node bindings/js/examples/adaptor/archive.mjs
+          python bindings/tests/test_archive_fixture.py --loaded -- node bindings/js/examples/adaptor/archive.mts
+          python bindings/tests/test_archive_fixture.py --loaded -- npm exec --yes --package=node@18.20.8 -- node "$transpiled/examples/adaptor/archive.mjs"
           ssh_fixture="$CARGO_TARGET_DIR/debug/examples/tmsh_fixture"
           python bindings/tests/test_tmsh_fixture.py --check-topology-output "$ssh_fixture" -- node bindings/js/examples/driver/tmsh.mjs /Tenant/App/checkout
           python bindings/tests/test_tmsh_https.py -- node bindings/js/examples/driver/tmsh.mjs /Tenant/App/checkout
@@ -303,9 +303,7 @@ jobs:
           "$transpiled/node_modules/.bin/tsc" --types node --typeRoots "$transpiled/node_modules/@types" \
             --target ES2022 --module NodeNext --strict --rootDir bindings/js --outDir "$transpiled" \
             bindings/js/examples/estate/estate.mts bindings/js/examples/profile/timing.mts bindings/js/examples/profile/sample_timing.mts bindings/js/examples/profile/sample_connections.mts bindings/js/examples/driver/declared.mts bindings/js/examples/secret/secrets.mts bindings/js/examples/secret/write_secret.mts bindings/js/examples/driver/tmsh_change.mts bindings/js/examples/transport/driver.mts bindings/js/test/driver/rest-catalogue-https.fixture.mts bindings/js/examples/adaptor/pool_members.mts bindings/js/examples/adaptor/monitor_timing.mts bindings/js/examples/adaptor/virtual_configuration.mts bindings/js/examples/driver/inspect_rest.mts
-          cp -R bindings/js/{index,client,errors,internal}.mjs bindings/js/{transport,driver,model,adaptor,application,estate,secret,profile} "$transpiled/"
-          python tools/node_binding.py "$CARGO_TARGET_DIR/debug/libbigip_control_c.a"
-          cp -R bindings/js/native "$transpiled/"
+          cp -R bindings/js/{index,errors,internal}.mjs bindings/js/{transport,driver,model,adaptor,application,estate,secret,profile,native} "$transpiled/"
           fixture=fixtures/estate/checkout-rehearsal.json
           for mode in deploy rollback; do
             node bindings/js/examples/estate/estate.mjs "$fixture" "$mode" > "$RUNNER_TEMP/js-estate.log"
@@ -361,22 +359,22 @@ jobs:
           python bindings/tests/test_driver.py -- npm exec --yes --package=node@18.20.8 -- node bindings/js/examples/transport/driver.mjs
           python bindings/tests/test_driver.py -- node bindings/js/examples/transport/driver.mts
           python bindings/tests/test_driver.py -- npm exec --yes --package=node@18.20.8 -- node "$transpiled/examples/transport/driver.mjs"
-          python bindings/tests/test_rest_pool_members.py --configuration -- node bindings/js/examples/adaptor/pool_members.mjs
-          python bindings/tests/test_rest_pool_members.py --configuration -- npm exec --yes --package=node@18.20.8 -- node bindings/js/examples/adaptor/pool_members.mjs
-          python bindings/tests/test_rest_pool_members.py --configuration -- node bindings/js/examples/adaptor/pool_members.mts
-          python bindings/tests/test_rest_pool_members.py --configuration -- npm exec --yes --package=node@18.20.8 -- node "$transpiled/examples/adaptor/pool_members.mjs"
-          python bindings/tests/test_rest_monitor_timing.py --safe-integers -- node bindings/js/examples/adaptor/monitor_timing.mjs
-          python bindings/tests/test_rest_virtual_configuration.py -- node bindings/js/examples/adaptor/virtual_configuration.mjs
-          python bindings/tests/test_tmsh_https.py --virtual-configuration -- node bindings/js/examples/adaptor/virtual_configuration.mjs /Tenant/App/checkout --tmsh
-          python bindings/tests/test_rest_monitor_timing.py --safe-integers -- npm exec --yes --package=node@18.20.8 -- node bindings/js/examples/adaptor/monitor_timing.mjs
-          python bindings/tests/test_rest_virtual_configuration.py -- npm exec --yes --package=node@18.20.8 -- node bindings/js/examples/adaptor/virtual_configuration.mjs
-          python bindings/tests/test_tmsh_https.py --virtual-configuration -- npm exec --yes --package=node@18.20.8 -- node bindings/js/examples/adaptor/virtual_configuration.mjs /Tenant/App/checkout --tmsh
-          python bindings/tests/test_rest_monitor_timing.py --safe-integers -- node bindings/js/examples/adaptor/monitor_timing.mts
-          python bindings/tests/test_rest_virtual_configuration.py -- node bindings/js/examples/adaptor/virtual_configuration.mts
-          python bindings/tests/test_tmsh_https.py --virtual-configuration -- node bindings/js/examples/adaptor/virtual_configuration.mts /Tenant/App/checkout --tmsh
-          python bindings/tests/test_rest_monitor_timing.py --safe-integers -- npm exec --yes --package=node@18.20.8 -- node "$transpiled/examples/adaptor/monitor_timing.mjs"
-          python bindings/tests/test_rest_virtual_configuration.py -- npm exec --yes --package=node@18.20.8 -- node "$transpiled/examples/adaptor/virtual_configuration.mjs"
-          python bindings/tests/test_tmsh_https.py --virtual-configuration -- npm exec --yes --package=node@18.20.8 -- node "$transpiled/examples/adaptor/virtual_configuration.mjs" /Tenant/App/checkout --tmsh
+          python bindings/tests/test_rest_pool_members.py --loaded --configuration -- node bindings/js/examples/adaptor/pool_members.mjs
+          python bindings/tests/test_rest_pool_members.py --loaded --configuration -- npm exec --yes --package=node@18.20.8 -- node bindings/js/examples/adaptor/pool_members.mjs
+          python bindings/tests/test_rest_pool_members.py --loaded --configuration -- node bindings/js/examples/adaptor/pool_members.mts
+          python bindings/tests/test_rest_pool_members.py --loaded --configuration -- npm exec --yes --package=node@18.20.8 -- node "$transpiled/examples/adaptor/pool_members.mjs"
+          python bindings/tests/test_rest_monitor_timing.py --loaded -- node bindings/js/examples/adaptor/monitor_timing.mjs
+          python bindings/tests/test_rest_virtual_configuration.py --loaded -- node bindings/js/examples/adaptor/virtual_configuration.mjs
+          python bindings/tests/test_tmsh_https.py --loaded --virtual-configuration -- node bindings/js/examples/adaptor/virtual_configuration.mjs /Tenant/App/checkout --tmsh
+          python bindings/tests/test_rest_monitor_timing.py --loaded -- npm exec --yes --package=node@18.20.8 -- node bindings/js/examples/adaptor/monitor_timing.mjs
+          python bindings/tests/test_rest_virtual_configuration.py --loaded -- npm exec --yes --package=node@18.20.8 -- node bindings/js/examples/adaptor/virtual_configuration.mjs
+          python bindings/tests/test_tmsh_https.py --loaded --virtual-configuration -- npm exec --yes --package=node@18.20.8 -- node bindings/js/examples/adaptor/virtual_configuration.mjs /Tenant/App/checkout --tmsh
+          python bindings/tests/test_rest_monitor_timing.py --loaded -- node bindings/js/examples/adaptor/monitor_timing.mts
+          python bindings/tests/test_rest_virtual_configuration.py --loaded -- node bindings/js/examples/adaptor/virtual_configuration.mts
+          python bindings/tests/test_tmsh_https.py --loaded --virtual-configuration -- node bindings/js/examples/adaptor/virtual_configuration.mts /Tenant/App/checkout --tmsh
+          python bindings/tests/test_rest_monitor_timing.py --loaded -- npm exec --yes --package=node@18.20.8 -- node "$transpiled/examples/adaptor/monitor_timing.mjs"
+          python bindings/tests/test_rest_virtual_configuration.py --loaded -- npm exec --yes --package=node@18.20.8 -- node "$transpiled/examples/adaptor/virtual_configuration.mjs"
+          python bindings/tests/test_tmsh_https.py --loaded --virtual-configuration -- npm exec --yes --package=node@18.20.8 -- node "$transpiled/examples/adaptor/virtual_configuration.mjs" /Tenant/App/checkout --tmsh
           python bindings/tests/test_rest_manual.py --language JavaScript -- node bindings/js/examples/driver/inspect_rest.mjs
           python bindings/tests/test_rest_manual.py --language JavaScript -- npm exec --yes --package=node@18.20.8 -- node bindings/js/examples/driver/inspect_rest.mjs
           python bindings/tests/test_rest_manual.py --language TypeScript -- node bindings/js/examples/driver/inspect_rest.mts

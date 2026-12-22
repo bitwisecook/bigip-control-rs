@@ -4,7 +4,7 @@
 
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { SecretAgent, SecretError, createClient, type Manifest, type SecretLookup } from "../../index.mjs";
+import { SecretAgent, SecretError, SecretMap, estateSecrets, type Manifest, type SecretLookup } from "../../index.mjs";
 
 // Reads a secret that another program, such as Vault Agent, writes to a file.
 async function mountedFile({ settings, location }: SecretLookup): Promise<Uint8Array | null> {
@@ -19,11 +19,10 @@ async function mountedFile({ settings, location }: SecretLookup): Promise<Uint8A
 
 const [mapPath, manifestPath] = process.argv.slice(2);
 if (manifestPath === undefined) throw new Error("usage: secrets.mts agent.toml manifest.json");
-const client = createClient();
-const agent = new SecretAgent(client.secretMap(await readFile(mapPath, "utf8")), { file: mountedFile });
+const agent = new SecretAgent(SecretMap.parse(await readFile(mapPath, "utf8")), { file: mountedFile });
 const manifest: Manifest = JSON.parse(await readFile(manifestPath, "utf8"));
 
-for (const [authority, tokens] of client.estate(manifest).secrets()) {
+for (const [authority, tokens] of estateSecrets(manifest)) {
   for (const token of tokens) {
     try {
       const value = await agent.get(manifest.application, token);

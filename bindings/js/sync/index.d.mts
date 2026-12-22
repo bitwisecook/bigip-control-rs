@@ -23,7 +23,13 @@
  * @module
  */
 
-import type { ConnectionKind, Exchange, RestAnswer, RestRequest } from "../transport/index.mjs";
+import type { ArchiveFormat, ConnectionKind, Exchange, RestAnswer, RestRequest } from "../transport/index.mjs";
+import type {
+  DeclaredApplicationRead, DeclaredApplications, DeclaredCheck, DeclaredPlan, Query, RestResponse, TmshCommand,
+  TmshMode, TmshOutput, TmshQuery,
+} from "../driver/index.mjs";
+import type { ObjectPath } from "../model/index.mjs";
+import type { ConnectionSample, TimingSample } from "../profile/index.mjs";
 import type { FoundSecret, SecretLookup, SecretToken, SecretValue } from "../secret/index.mjs";
 import type { AdoptOptions, Claim, RelinquishOptions } from "../adaptor/claim.mjs";
 import type { LoadOptions, Statistics } from "../adaptor/device.mjs";
@@ -49,7 +55,9 @@ export { Change, InPlaceOwner, IrreversibleStep, OrderedGroup, Preview, StoredPr
 export { RunStatus } from "../adaptor/run.mjs";
 export { FieldInput, FieldPath, Pending, Scalar, TransactionOptions } from "../adaptor/transaction.mjs";
 export { Field, ObservedObject, SourceDifference, SourceValue, Value, View } from "../adaptor/view.mjs";
-export { SecretToken } from "../secret/index.mjs";
+export { TmshError } from "../driver/index.mjs";
+export { BindingError } from "../errors.mjs";
+export { SecretError, SecretToken } from "../secret/index.mjs";
 
 /** What an exchange of the sync entry gives: never a Promise. A `Response` of `fetch` needs the main entry. */
 export type SyncExchangeAnswer = RestAnswer | FixtureAnswer;
@@ -102,14 +110,57 @@ export class TmuiDriver {
   readonly connection: Connection;
 }
 
-/** The iControl REST driver over a connection. */
+/** Options of a raw operation of a driver: its providers, whose credentials function gives the password, and the wait. */
+export interface SyncDriverOptions extends SyncOptions {
+  providers?: Providers | null;
+}
+
+/** Read-only catalogue route, on the connection of a driver. `RestDriver.route` makes it. */
+export interface SyncRoute {
+  readonly template: string;
+  readonly parameters: readonly string[];
+  /** Read the collection or resource. */
+  get(query?: Query, options?: SyncDriverOptions): RestResponse;
+  /** Read the response headers. */
+  head(query?: Query, options?: SyncDriverOptions): RestResponse;
+  /** Read the methods that the device advertises for this route. */
+  options(query?: Query, options?: SyncDriverOptions): RestResponse;
+  /** Encode the request target. No I/O. */
+  requestTarget(query?: Query): string;
+}
+
+/** The iControl REST driver over a connection, with the raw operations of the main entry. */
 export class RestDriver {
   #private;
   constructor(connection: Connection, options?: { tmui?: TmuiDriver | null });
   readonly connection: Connection;
+  /** A catalogued route. The parameters are in the order of the template. No I/O until a read. */
+  route(template: string, ...parameters: string[]): SyncRoute;
+  /** Read the event counters of an iRule. */
+  sampleRuleTiming(rule: string | ObjectPath, options?: SyncDriverOptions): TimingSample;
+  /** Read the two legs of each connection to a listener port, from 0 to 65535. */
+  sampleConnections(listenerPort: number, options?: SyncDriverOptions): ConnectionSample;
+  /** Read the path of each application of the Declarative API. */
+  declaredApplications(options?: SyncDriverOptions): DeclaredApplications;
+  /** Read an application, such as `/Common/shop`, as it is now. */
+  declaredApplication(application: string | ObjectPath, options?: SyncDriverOptions): DeclaredApplicationRead;
+  /** Find what prevents a plan on this device. This changes nothing. */
+  checkDeclared(plan: DeclaredPlan, options?: SyncDriverOptions): DeclaredCheck;
 }
 
-/** The tmsh driver over a connection. */
+/** Changes a device through tmsh. `TmshDriver.writer` makes it. The methods are those of the main entry. */
+export interface SyncTmshWriter {
+  /** Run one command, and give the text that tmsh wrote. */
+  run(command: TmshCommand): string;
+  /** Run commands in one transaction. */
+  transaction(commands: readonly TmshCommand[], mode: TmshMode): void;
+  /** Merge configuration text. */
+  merge(configuration: string, mode: TmshMode): void;
+  /** Change the text of one object. It gives false if the text is the same. */
+  edit(component: string, name: string | ObjectPath, mode: TmshMode, edit: (text: string) => string): boolean;
+}
+
+/** The tmsh driver over a connection, with the raw operations of the main entry. */
 export class TmshDriver {
   #private;
   constructor(
@@ -117,6 +168,10 @@ export class TmshDriver {
     options?: { tmui?: TmuiDriver | null; asm?: Connection | null; shell?: Connection | null },
   );
   readonly connection: Connection;
+  /** Read any component of tmsh. */
+  read(query: TmshQuery, options?: SyncDriverOptions): TmshOutput;
+  /** Make a writer that changes the device through tmsh. No I/O. */
+  writer(options?: { limitSeconds?: number; providers?: Providers | null }): SyncTmshWriter;
 }
 
 /** The tmctl statistics driver over a shell connection. */
@@ -129,7 +184,7 @@ export class TmctlDriver {
 /** The archive driver over a connection: read-only. */
 export class ArchiveDriver {
   #private;
-  constructor(connection: Connection);
+  constructor(connection: Connection, options?: { format?: ArchiveFormat; passphrase?: SecretToken });
   readonly connection: Connection;
 }
 

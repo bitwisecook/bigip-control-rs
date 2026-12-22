@@ -3,6 +3,8 @@
 
 import { readFile } from "node:fs/promises";
 
+import "../adaptor/native.mjs";
+
 export {
   ChainSecretResolver, SecretAgent, SecretError, SecretMap, SecretToken, SecretValue, resolveSecret,
 } from "./secret.mjs";

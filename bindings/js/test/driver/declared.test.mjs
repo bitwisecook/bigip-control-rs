@@ -2,49 +2,47 @@
 
 import test from "node:test";
 import assert from "node:assert/strict";
-import { Declaration, ManagementClient, RestDriver, createClient } from "../../index.mjs";
+import { Connection, Declaration, RestDriver } from "../../index.mjs";
 
-const bridge = process.env.BIGIP_TEST_BRIDGE;
-const client = createClient({ executable: bridge });
 
 const shop = (description, application = "/Common/shop", settings = {}) =>
   new Declaration(application, [{ kind: "tm:ltm:pool", properties: { name: "web", description } }], settings);
 
-test("a declared plan shows its changes and can go back", { skip: !bridge }, () => {
-  const plan = client.planDeclared({ previous: shop("before"), desired: shop("after") });
+test("a declared plan shows its changes and can go back", () => {
+  const plan = Declaration.plan({ previous: shop("before"), desired: shop("after") });
   assert.equal(plan.application.name, "shop");
   assert.equal(plan.action, "replace");
   assert.deepEqual(plan.changes, [{ kind: "tm:ltm:pool", name: "web", action: "update", properties: ["description"] }]);
-  assert.equal(client.planDeclared({ previous: plan.desired, desired: plan.previous }).action, "replace");
-  assert.equal(client.planDeclared({ desired: shop("after") }).action, "create");
-  assert.equal(client.planDeclared({ previous: shop("after") }).action, "delete");
-  assert.equal(client.planDeclared({ previous: shop("after"), desired: shop("after") }).action, "unchanged");
+  assert.equal(Declaration.plan({ previous: plan.desired, desired: plan.previous }).action, "replace");
+  assert.equal(Declaration.plan({ desired: shop("after") }).action, "create");
+  assert.equal(Declaration.plan({ previous: shop("after") }).action, "delete");
+  assert.equal(Declaration.plan({ previous: shop("after"), desired: shop("after") }).action, "unchanged");
   for (const pair of [{}, { previous: shop("after"), desired: shop("after", "/Common/other") }]) {
-    assert.throws(() => client.planDeclared(pair), { code: "bigip.protocol.invalid-request" });
+    assert.throws(() => Declaration.plan(pair), { code: "bigip.protocol.invalid-request" });
   }
 });
 
-test("a saved response is compared with a declaration", { skip: !bridge }, () => {
+test("a saved response is compared with a declaration", () => {
   const properties = { fullPath: "/Common/shop/web", description: "other" };
   const response = { name: "/Common/shop", partition: "Common", resources: [{ kind: "tm:ltm:pool", properties }] };
-  const { application, comparison } = client.compareDeclared(shop("after"), response);
+  const { application, comparison } = shop("after").compare(response);
   assert.equal(application.resources[0].path.name, "web");
   assert.equal(comparison.unconfirmed[0].doubt, "different");
-  assert.throws(() => client.compareDeclared(shop("after", "/Common/other"), response), { code: "bigip.protocol.invalid-request" });
+  assert.throws(() => shop("after", "/Common/other").compare(response), { code: "bigip.protocol.invalid-request" });
 });
 
-test("a rehearsal runs each action and gives each failure its fields", { skip: !bridge }, () => {
+test("a rehearsal runs each action and gives each failure its fields", () => {
   for (const [previous, desired, action] of [
     [null, shop("after"), "create"], [shop("before"), shop("after"), "replace"],
     [shop("after"), shop("after"), "unchanged"], [shop("after"), null, "delete"],
   ]) {
-    const applied = client.rehearseDeclared(client.planDeclared({ previous, desired }));
+    const applied = Declaration.plan({ previous, desired }).rehearse();
     assert.equal(applied.action, action);
     assert.ok(applied.comparison === null || applied.comparison.confirmed);
   }
-  const plan = client.planDeclared({ previous: shop("before"), desired: shop("after") });
+  const plan = Declaration.plan({ previous: shop("before"), desired: shop("after") });
   const failure = options => {
-    try { client.rehearseDeclared(plan, options); } catch (error) { return error.detail; }
+    try { plan.rehearse(options); } catch (error) { return error.detail; }
     throw new Error("expected a failure");
   };
   const blocked = failure({ current: shop("other", "/Common/other") });
@@ -54,14 +52,14 @@ test("a rehearsal runs each action and gives each failure its fields", { skip: !
   assert.deepEqual([lost.outcome, lost.delivery, lost.observed.resources.length], ["uncertain", "MaybeDelivered", 2]);
 });
 
-test("an object can have other fields", { skip: !bridge }, () => {
+test("an object can have other fields", () => {
   const rule = text => new Declaration("/Common/shop", [
     { kind: "tm:ltm:rule", properties: { name: "web" }, fromData: { text } },
   ]);
-  assert.deepEqual(client.planDeclared({ previous: rule("a"), desired: rule("b") }).changes[0].properties, ["fromData"]);
+  assert.deepEqual(Declaration.plan({ previous: rule("a"), desired: rule("b") }).changes[0].properties, ["fromData"]);
 });
 
-test("a declaration that is not valid has its reason and fields", { skip: !bridge }, () => {
+test("a declaration that is not valid has its reason and fields", () => {
   const declare = (kind, properties) => ({ desired: new Declaration("/Common/shop", [{ kind, properties }]) });
   const web = { kind: "tm:ltm:pool", name: "web" };
   for (const [pair, detail] of [
@@ -70,7 +68,7 @@ test("a declaration that is not valid has its reason and fields", { skip: !bridg
     [declare("pool", { name: "web" }), { reason: "kind", kind: "pool" }],
     [declare(web.kind, { name: "web", generation: 1 }), { reason: "read_only", ...web, property: "generation" }],
   ]) {
-    assert.throws(() => client.planDeclared(pair), error => {
+    assert.throws(() => Declaration.plan(pair), error => {
       assert.deepEqual(error.detail, detail);
       return true;
     });
@@ -84,19 +82,25 @@ test("a declaration refuses a bad path and a setting that replaces a field", () 
     ["example", "name", "partition", "resources"]);
 });
 
-test("a declared check has typed blockers and a comparison", async () => {
-  const { ManagementClient } = await import("../../client.mjs");
-  const web = { kind: "tm:ltm:pool", name: "web" };
-  const stub = new ManagementClient(() => ({
-    device: { member: "machineId:one", version: "21.1.0", build: "0.0.26" }, ready: false,
-    blockers: [{ reason: "missing_partition", partition: "Store", message: "no Store" },
-      { reason: "missing_resource", resource: web, message: "no web" }],
-    comparison: { missing: [], unexpected: [], unconfirmed: [{ ...web, property: "monitor", doubt: "not_reported" }], incomplete: true },
+test("a declared check reads the device and has typed blockers", async () => {
+  const answers = {
+    "/mgmt/tm/sys/version": { entries: { version: { nestedStats: { entries: {
+      Version: { description: "21.1.0" }, Build: { description: "0.0.26" } } } } } },
+    "/mgmt/tm/cm/device": { items: [{ selfDevice: true, machineId: "one" }] },
+    "/mgmt/shared/declarative/app-service": [],
+  };
+  const requests = [];
+  const rest = new RestDriver(Connection.exchange(({ method, target }) => {
+    requests.push(method);
+    const body = answers[target];
+    return { status: body ? 200 : 404, headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body ?? { code: 404, message: "The requested object was not found." }) };
   }));
-  const rest = stub.adaptor({ authority: "site", driver: new RestDriver({ host: "a", username: "b", password: "c" }) });
-  const check = rest.checkDeclared({ previous: shop("before"), desired: null });
-  assert.deepEqual(check.blockers.map(({ partition, resource }) => [partition, resource]), [["Store", null], [null, web]]);
-  assert.equal(check.comparison.confirmed, false);
-  assert.equal(check.comparison.incomplete, true);
-  assert.ok(Object.isFrozen(check.comparison.unconfirmed[0]));
+  const check = await rest.checkDeclared(Declaration.plan({ previous: shop("before"), desired: null }));
+  assert.deepEqual([check.device.version, check.device.build, check.ready], ["21.1.0", "0.0.26", false]);
+  assert.ok(check.blockers.some(({ reason, resource }) => reason === "absent" && resource === null));
+  assert.equal(check.comparison, null);
+  assert.ok(Object.isFrozen(check.blockers[0]));
+  assert.ok(requests.every(method => method === "GET"));
+  assert.equal((await rest.declaredApplication("/Common/shop")).application, null);
 });

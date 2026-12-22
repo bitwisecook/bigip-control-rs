@@ -7,12 +7,28 @@
 // import of Node, so that the browser can load them.
 
 import { bindingError, makeError } from "./errors.mjs";
+import { openEnvelope } from "../errors.mjs";
 
 /** The host of Node.js, or null. */
 export let host = null;
 
 /** Node.js gives the native module and the functions that call the program. adaptor/native.mjs calls this. */
 export function bindHost(value) { host ??= value; }
+
+/** The `invoke` export of the WebAssembly module, or null. */
+let webAssembly = null;
+
+/** The browser package gives the WebAssembly module. */
+export function bindWebAssembly(invoke) { webAssembly = invoke; }
+
+/** One request of the binding protocol, as JSON. */
+export function envelope(operation, input) { return JSON.stringify({ version: 1, operation, input }); }
+
+/** Runs one operation that needs no device, in this process, and gives its result. No I/O. */
+export function offline(operation, input) {
+  const request = envelope(operation, input);
+  return openEnvelope(webAssembly === null ? unwrap(native().invoke(request)) : webAssembly(request));
+}
 
 /** The functions of the native module. */
 export function native() {
@@ -72,6 +88,41 @@ export function io(sync, options, start) {
   if (!sync) return waited(start, options?.signal);
   const timeout = limit(options?.timeout);
   return unwrap(start(true, timeout > 0 ? native().callNew(timeout) : null));
+}
+
+const isThenable = value => typeof value?.then === "function";
+
+/**
+ * Runs the steps of a call in one form. A generator gives each value that can be a Promise with `yield`. The async form
+ * waits for each one, and the sync form refuses a Promise.
+ */
+export function steps(sync, generator) {
+  if (!sync) return stepsAsync(generator);
+  let step = generator.next();
+  while (!step.done) {
+    if (isThenable(step.value)) {
+      Promise.resolve(step.value).catch(() => {});
+      step = generator.throw(asyncInSync("function"));
+    } else {
+      step = generator.next(step.value);
+    }
+  }
+  return step.value;
+}
+
+async function stepsAsync(generator) {
+  let step = generator.next();
+  while (!step.done) {
+    let value;
+    try {
+      value = await step.value;
+    } catch (error) {
+      step = generator.throw(error);
+      continue;
+    }
+    step = generator.next(value);
+  }
+  return step.value;
 }
 
 export function path(value) {

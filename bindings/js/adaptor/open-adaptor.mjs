@@ -3,12 +3,11 @@
 
 // The state of an open adaptor, which the Adaptor class of each entry holds.
 
-import { asyncInSync, host, io, isAsyncFunction, native, unwrap } from "./call.mjs";
+import { io, native, unwrap } from "./call.mjs";
 import { Device } from "./device.mjs";
-import { nativeDrivers } from "./drivers.mjs";
+import { nativeDrivers, nativeProviders } from "./drivers.mjs";
 import { bindingError } from "./errors.mjs";
 import { keyBrand } from "./key.mjs";
-import { Providers } from "./providers.mjs";
 import { Run, status } from "./run.mjs";
 
 /** The state of an open adaptor, for the Adaptor class of each form. */
@@ -25,23 +24,9 @@ export class OpenAdaptor {
   /** Opens an adaptor. Drivers are keyed by authority, in an object or a Map. */
   static open(drivers, { providers = null, signal, timeout } = {}, sync = false) {
     const list = nativeDrivers(drivers, sync);
-    if (providers !== null && !(providers instanceof Providers)) throw new TypeError("expected Providers");
-    let resolver = providers?._secrets ?? null;
-    if (resolver !== null) {
-      const resolve = typeof resolver === "function" ? resolver : resolver.resolve.bind(resolver);
-      if (sync && isAsyncFunction(typeof resolver === "function" ? resolver : resolver.resolve)) {
-        throw asyncInSync("resolver");
-      }
-      resolver = host?.resolver(resolve, sync) ?? null;
-    }
-    let credentials = providers?._credentials ?? null;
-    if (credentials !== null) {
-      if (sync && isAsyncFunction(credentials)) throw asyncInSync("credentials function");
-      credentials = host?.credentials(credentials, sync) ?? null;
-    }
-    const journal = providers?._journal ?? null;
+    const [resolver, credentials] = nativeProviders(providers, sync);
     return io(sync, { signal, timeout }, (form, call) =>
-      native().adaptorOpen(form, call, list, journal, resolver, credentials));
+      native().adaptorOpen(form, call, list, providers?._journal ?? null, resolver, credentials));
   }
 
   /** The device of an authority. No I/O. */

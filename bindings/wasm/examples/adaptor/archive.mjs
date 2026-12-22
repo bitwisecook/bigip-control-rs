@@ -1,37 +1,71 @@
 // SPDX-License-Identifier: MIT
 
-import init, { ArchiveReader, invoke } from "bigip-control-wasm";
-import { createBrowserClient } from "bigip-control-wasm/browser";
+import init, { NativeAdaptor, NativeDrivers, invoke, useBrowserClock } from "bigip-control-wasm";
+import { MonitorPolicy, loadedView, objectKey, useModule } from "bigip-control-wasm/browser";
 
+let started = null;
+
+function start() {
+  started ??= init().then(() => {
+    useModule(invoke);
+    useBrowserClock();
+  });
+  return started;
+}
+
+function valueOf(field) {
+  switch (field.state) {
+  case "known": return field.value.type === "list" ? field.value.items.map(item => item.value) : field.value.value;
+  case "unset": return null;
+  default: throw new Error(`${field.name} is ${field.state}`);
+  }
+}
+
+/** Reads a virtual server with the objects that it uses, and a wide IP. */
 export async function readTopology(file, format, folder = "/Tenant/App") {
-  await init();
-  const reader = new ArchiveReader(new Uint8Array(await file.arrayBuffer()), format);
+  await start();
+  const drivers = new NativeDrivers();
+  drivers.addArchive("archive", file.name ?? "archive", new Uint8Array(await file.arrayBuffer()), format);
+  const adaptor = NativeAdaptor.open(drivers);
+  const device = adaptor.device("archive");
+  const load = (kind, name, follow = []) => {
+    const native = device.loadView(null, [device.key(kind, name)], JSON.stringify(follow), false);
+    try {
+      return loadedView(native);
+    } finally {
+      native.free();
+    }
+  };
   try {
-    const snapshot = createBrowserClient(invoke).archive(reader);
-    const virtual = snapshot.virtualServer(`${folder}/checkout`).readConfiguration();
-    const pool = virtual.pool;
-    const configuration = pool?.readConfiguration();
-    const wideIp = snapshot.wideIp(`${folder}/checkout.example.test`);
+    const view = load("ltm/virtual", `${folder}/checkout`, ["default-pool.monitor", "rules"]);
+    const find = (kind, name) => {
+      const found = view.get(objectKey({ kind, name }));
+      if (found?.presence !== "present") throw new Error(`the archive has no ${kind} ${name}`);
+      return found;
+    };
+    const virtual = find("ltm/virtual", `${folder}/checkout`);
+    const pool = find("ltm/pool", valueOf(virtual.field("default-pool")));
+    const policy = MonitorPolicy.parse(valueOf(pool.field("monitor")) ?? "");
+    const used = policy.monitors.map(String);
+    const wideIp = load("gtm/wideip/a", `${folder}/checkout.example.test`).values()[0];
     return {
-      destination: String(virtual.destination),
-      pool: pool ? String(pool.path) : null,
-      memberNames: pool ? pool.observe("members").observation.value?.members ?? null : [],
-      members: configuration?.members.map(member => ({
-        name: member.name, endpoint: member.endpoint?.toString() ?? null,
-      })) ?? [],
-      monitorPolicy: configuration?.monitorPolicy ?? null,
-      monitors: pool?.monitors.map(monitor => ({
-        path: String(monitor.path), type: monitor.type, ...monitor.readTiming(),
-      })) ?? [],
-      rules: virtual.rules.map(rule => ({ path: String(rule.path), source: rule.source })),
-      dns: {
-        recordType: wideIp.recordType,
-        pools: wideIp.pools.map(pool => ({
-          path: String(pool.path), recordType: pool.recordType, members: pool.memberNames,
+      destination: valueOf(virtual.field("destination")),
+      pool: pool.key.name,
+      members: [...pool.parts.values()].map(member => member.key.name),
+      monitorPolicy: { mode: policy.mode, monitors: used },
+      // A monitor name does not tell its kind.
+      monitors: view.values().filter(({ key }) => key.kind.startsWith("ltm/monitor/") && used.includes(key.name))
+        .map(monitor => ({
+          kind: monitor.key.kind, name: monitor.key.name,
+          interval: Number(valueOf(monitor.field("interval"))), timeout: Number(valueOf(monitor.field("timeout"))),
         })),
-      },
+      rules: (valueOf(virtual.field("rules")) ?? []).map(name =>
+        ({ name, source: valueOf(find("ltm/rule", name).field("code")) })),
+      wideIp: { kind: wideIp.key.kind, poolLbMode: valueOf(wideIp.field("pool-lb-mode")) },
     };
   } finally {
-    reader.free();
+    device.free();
+    adaptor.free();
+    drivers.free();
   }
 }

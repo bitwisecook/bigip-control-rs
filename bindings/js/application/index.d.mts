@@ -75,3 +75,6 @@ export interface ReleasePlan {
   greenRevision: string;
   stages: ReleaseStage[];
 }
+
+/** Plan the traffic stages of a release, or of a saved release document. No I/O. */
+export function planRelease(release: NativeRelease | Release): ReleasePlan;

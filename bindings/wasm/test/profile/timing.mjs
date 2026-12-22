@@ -5,10 +5,11 @@ import { readFileSync } from "node:fs";
 
 const [moduleUrl, browserUrl, rule, path] = process.argv.slice(2);
 const { initSync, invoke } = await import(moduleUrl);
-const { createBrowserClient } = await import(browserUrl);
+const { RuleTiming, useModule } = await import(browserUrl);
 initSync({ module: readFileSync(new URL("index_bg.wasm", moduleUrl)) });
 
-const timing = createBrowserClient(invoke).parseRuleTiming(rule, readFileSync(path, "utf8"));
+useModule(invoke);
+const timing = RuleTiming.parse(rule, readFileSync(path, "utf8"));
 const [row] = timing.events;
 assert.equal(timing.generation, 12n);
 assert.equal(typeof row.executions, "bigint");

@@ -97,7 +97,10 @@ export interface EventTiming {
 }
 
 /** Counters from a rule stats response. */
-export interface RuleTiming {
+export class RuleTiming {
+  private constructor();
+  /** Decode a saved rule stats response. Give the original text, because `JSON.parse` loses digits of large counters. */
+  static parse(rule: string, document: string): RuleTiming;
   path: string;
   generation: bigint | null;
   events: EventTiming[];
@@ -221,3 +224,9 @@ export class DecodedBytecode {
   instructionAt(pc: number): NativeInstruction | null;
   target(instruction: NativeInstruction): NativeInstruction | null;
 }
+
+/** Replay captured profiler records. No I/O. */
+export function replay(capture: Capture): ReplayReport;
+
+/** Decode bytecode, and link instructions to source ranges and branch targets. No I/O. */
+export function disassemble(bytecode: Bytecode): DecodedBytecode;

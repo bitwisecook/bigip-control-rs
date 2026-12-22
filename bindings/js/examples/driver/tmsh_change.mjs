@@ -2,41 +2,46 @@
 
 // Reads the description of a pool through tmsh, and changes it.
 
-import { RestDriver, TmshDriver, TmshError, createClient } from "../../index.mjs";
+import {
+  Connection, Providers, TmshDriver, TmshError,
+} from "../../index.mjs";
 
-const { env } = process;
 const [pool, description] = process.argv.slice(2);
-const { BIGIP_HOST: host, BIGIP_USERNAME: username, BIGIP_PASSWORD: password } = env;
-if (description === undefined || !host || !username || password === undefined) {
+const { BIGIP_HOST: host, BIGIP_USERNAME: account, BIGIP_PASSWORD: password } = process.env;
+if (pool === undefined || description === undefined || !host || !account || password === undefined) {
   throw new Error("supply BIGIP_HOST, BIGIP_USERNAME, BIGIP_PASSWORD, and the pool and its description");
 }
 
-const driver = env.BIGIP_TMSH_TRANSPORT === "rest"
-  ? TmshDriver.overREST(new RestDriver({
-    host, username, password, port: Number(env.BIGIP_REST_PORT ?? 443),
-    verifyTLS: !(host === "127.0.0.1" && env.BIGIP_REST_TEST_INSECURE === "1"),
-  }))
-  : TmshDriver.overSSH({
-    host, username, password, port: Number(env.BIGIP_SSH_PORT ?? 22), knownHosts: env.BIGIP_KNOWN_HOSTS ?? "",
-  });
-const appliance = createClient().adaptor({ authority: "site", driver });
+function shell(host, account) {
+  const { env } = process;
+  if (env.BIGIP_TMSH_TRANSPORT !== "rest") {
+    return Connection.ssh(`${host}:${env.BIGIP_SSH_PORT ?? 22}`, account, env.BIGIP_KNOWN_HOSTS ?? "");
+  }
+  return Connection.shellOverRest(Connection.https(`${host}:${env.BIGIP_REST_PORT ?? 443}`, account, {
+    verifyTls: !(host === "127.0.0.1" && env.BIGIP_REST_TEST_INSECURE === "1"),
+  }));
+}
 
-function show({ entries }) {
+const driver = new TmshDriver(shell(host, account));
+const providers = Providers.inMemory().credentials(() => password);
+const query = { component: "ltm pool", name: pool };
+const change = {
+  verb: "modify", component: "ltm pool", name: pool, arguments: ["description", description],
+};
+
+async function show() {
+  const { entries } = await driver.read(query, { providers });
   for (const { settings } of entries ?? []) {
     console.log(`${pool} has description ${new Map(settings).get("description")}`);
   }
 }
 
-const query = { component: "ltm pool", name: pool };
-const change = {
-  verb: "modify", component: "ltm pool", name: pool, arguments: ["description", description],
-};
 try {
-  show(appliance.tmsh(query));
-  const writer = appliance.tmshWriter();
+  await show();
+  const writer = driver.writer({ providers });
   await writer.transaction([change], "validate"); // the device finds the errors, and changes nothing
   await writer.run(change);
-  show(appliance.tmsh(query));
+  await show();
 } catch (error) {
   if (!(error instanceof TmshError)) throw error;
   console.error(`${error.delivery}: ${error.message}`);

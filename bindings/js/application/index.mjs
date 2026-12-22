@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
 
-// This layer has only types. `ManagementClient.planRelease` plans a release.
+import "../adaptor/native.mjs";
 
-export {};
+export { planRelease } from "./application.mjs";

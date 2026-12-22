@@ -2,8 +2,9 @@
 
 // The Declarative API driver. The package exports it through driver/index.mjs.
 
+import { offline } from "../adaptor/call.mjs";
 import { frozen } from "../internal.mjs";
-import { ObjectPath } from "../model/index.mjs";
+import { ObjectPath } from "../model/_values.mjs";
 
 export function declaredPath(application) {
   const path = new ObjectPath(String(application));
@@ -46,6 +47,29 @@ export class Declaration {
     Object.freeze(this);
   }
 
+  /**
+   * Plans a creation (no `previous`), a replacement, or a deletion (no `desired`). No I/O.
+   * @param {object} declarations Declarations of one application, with the same settings.
+   * @param {Declaration|null} [declarations.previous] Declaration that made the application.
+   * @param {Declaration|null} [declarations.desired] Declaration that the plan applies.
+   * @returns {DeclaredPlan}
+   * @throws {BindingError} If a declaration is not valid, or the two do not make a plan.
+   */
+  static plan({ previous = null, desired = null }) {
+    return new DeclaredPlan(offline("declared_plan", { previous, desired }), previous, desired);
+  }
+
+  /**
+   * Compares this with a response for its application that you saved. No I/O.
+   * @param {object} response JSON body of the response.
+   * @returns {ComparedApplication}
+   * @throws {BindingError} If the declaration is not valid, or the response is not for its application.
+   */
+  compare(response) {
+    const { application, comparison } = offline("declared_compare", { declaration: this, response });
+    return frozen({ application: observedApplication(application), comparison: declaredComparison(comparison) });
+  }
+
   /** The form that the device accepts. */
   toJSON() {
     const { partition, name } = this.application;
@@ -63,15 +87,64 @@ export class Declaration {
  */
 
 /**
- * Difference between two declarations of one application. It does not prove that a device will accept the
- * desired declaration. For the plan that goes back, exchange the two declarations.
- * @typedef {object} DeclaredPlan
- * @property {ObjectPath} application Path of the application.
- * @property {"create"|"replace"|"delete"|"unchanged"} action Request of the plan. `unchanged` sends none.
- * @property {DeclaredChange[]} changes The desired objects in their order, and then the objects to remove.
- * @property {Declaration|null} previous Declaration that made the application.
- * @property {Declaration|null} desired Declaration that the plan applies.
+ * Difference between two declarations of one application. `Declaration.plan` makes it. It does not prove that a device
+ * will accept the desired declaration. For the plan that goes back, exchange the two declarations.
  */
+export class DeclaredPlan {
+  constructor({ application, action, changes }, previous, desired) {
+    /**
+     * Path of the application.
+     * @type {ObjectPath}
+     * @readonly
+     */
+    this.application = new ObjectPath(application);
+    /**
+     * Request of the plan. `unchanged` sends none.
+     * @type {"create"|"replace"|"delete"|"unchanged"}
+     * @readonly
+     */
+    this.action = action;
+    /**
+     * The desired objects in their order, and then the objects to remove.
+     * @type {ReadonlyArray<DeclaredChange>}
+     * @readonly
+     */
+    this.changes = frozen(changes);
+    /**
+     * Declaration that made the application.
+     * @type {Declaration|null}
+     * @readonly
+     */
+    this.previous = previous;
+    /**
+     * Declaration that the plan applies.
+     * @type {Declaration|null}
+     * @readonly
+     */
+    this.desired = desired;
+    Object.freeze(this);
+  }
+
+  /**
+   * Runs the plan on a device in memory, with the requests and checks of a real one. No I/O. The device accepts every
+   * declaration, so this does not prove that a BIG-IP device does the same.
+   * @param {object} [options] State of the device.
+   * @param {Declaration|null} [options.current] Application on the device. The default is the previous
+   * declaration of the plan.
+   * @param {"refuse"|"lose_response"|null} [options.fault] `refuse` makes the device refuse the change.
+   * `lose_response` makes the change and loses its response.
+   * @returns {AppliedDeclaration}
+   * @throws {BindingError} With the rehearsal outcome in its detail.
+   */
+  rehearse({ current = null, fault = null } = {}) {
+    const { previous, desired } = this;
+    const { device, application, action, comparison } =
+      offline("declared_rehearse", { previous, desired, current, fault });
+    return frozen({
+      device, application: new ObjectPath(application), action, comparison: declaredComparison(comparison),
+    });
+  }
+}
 
 /**
  * Paths of the applications, and the device that reported them.
@@ -178,20 +251,11 @@ export class Declaration {
  * @typedef {DeclarationFailure|ApplyFailure} DeclaredFailure
  */
 
-export function declaredPlan(client, { previous = null, desired = null }) {
-  const plan = client._request("declared_plan", { previous, desired });
-  return frozen({ ...plan, application: new ObjectPath(plan.application), previous, desired });
-}
-
 export function declaredComparison(comparison) {
   if (comparison === null) return null;
   const { missing, unexpected, unconfirmed, incomplete } = comparison;
   const confirmed = !(incomplete || missing.length + unexpected.length + unconfirmed.length);
   return { missing, unexpected, unconfirmed, incomplete, confirmed };
-}
-
-export function appliedDeclaration({ device, application, action, comparison }) {
-  return frozen({ device, application: new ObjectPath(application), action, comparison: declaredComparison(comparison) });
 }
 
 export function observedApplication(observed) {

@@ -1,47 +1,72 @@
 // SPDX-License-Identifier: MIT
 
-import { createClient, RestDriver, TmshDriver } from "../../index.mjs";
+// Reads a virtual server and each object that it uses with tmsh, over SSH or the REST utility.
 
-const { BIGIP_HOST: host, BIGIP_USERNAME: username, BIGIP_PASSWORD: password,
-  BIGIP_KNOWN_HOSTS: knownHosts, BIGIP_SSH_PORT: sshPort, BIGIP_REST_PORT: restPort,
-  BIGIP_TMSH_TRANSPORT: transport = "ssh", BIGIP_REST_TEST_INSECURE: insecure } = process.env;
-if (!host || !username || password === undefined) {
+import {
+  Adaptor, Connection, Endpoint, MonitorPolicy, Providers, TmshDriver,
+} from "../../index.mjs";
+import { MonitorTcp, Pool, Virtual } from "../../model/ltm.mjs";
+
+const { BIGIP_HOST: host, BIGIP_USERNAME: account, BIGIP_PASSWORD: password } = process.env;
+if (!host || !account || password === undefined) {
   throw new Error("Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD");
 }
 
-let driver;
-switch (transport) {
-  case "ssh": {
-    if (!knownHosts) throw new Error("Set BIGIP_KNOWN_HOSTS");
-    const port = Number(sshPort ?? 22);
-    if (!Number.isInteger(port) || port < 1 || port > 65535) throw new RangeError("Invalid BIGIP_SSH_PORT");
-    driver = TmshDriver.overSSH({ host, username, password, knownHosts, port });
-    break;
+function shell(host, account) {
+  const { env } = process;
+  if (env.BIGIP_TMSH_TRANSPORT !== "rest") {
+    return Connection.ssh(`${host}:${env.BIGIP_SSH_PORT ?? 22}`, account, env.BIGIP_KNOWN_HOSTS ?? "");
   }
-  case "rest":
-    driver = TmshDriver.overREST(new RestDriver({
-      host, username, password, port: Number(restPort ?? 443),
-      verifyTLS: !(host === "127.0.0.1" && insecure === "1"),
-    }));
-    break;
-  default:
-    throw new Error("BIGIP_TMSH_TRANSPORT must be ssh or rest");
+  return Connection.shellOverRest(Connection.https(`${host}:${env.BIGIP_REST_PORT ?? 443}`, account, {
+    verifyTls: !(host === "127.0.0.1" && env.BIGIP_REST_TEST_INSECURE === "1"),
+  }));
 }
-const appliance = createClient().adaptor({ authority: host, driver });
-const configuration = appliance.virtualServer(process.argv[2] ?? "/Common/checkout").readConfiguration();
-const { destination, pool, rules } = configuration;
+
+function present(view, key) {
+  const found = view.get(key);
+  if (found?.presence !== "present") throw new Error(`${key} is ${found?.presence}`);
+  return found;
+}
+
+function source(rule) {
+  const code = rule.field("code");
+  return code.state === "known" && code.value.type === "text" ? code.value.value : null;
+}
+
+function memberFields(name, member) {
+  return {
+    name, address: member.address ?? member.node?.split("/").at(-1) ?? null, port: Number(/\d+$/.exec(name)?.[0]),
+  };
+}
+
+const providers = Providers.inMemory().credentials(() => password);
+const adaptor = await Adaptor.open({ site: new TmshDriver(shell(host, account)) }, { providers });
+const device = adaptor.device("site");
+const key = Virtual.keyOf(device, process.argv[2] ?? "/Common/checkout");
+const virtual = new Virtual(present(await device.load({ keys: [key] }), key));
+const destination = Endpoint.parse(virtual.destination ?? "");
+
+// One load reads the pool and the iRules, by name.
+const rules = (virtual.rules ?? []).map(name => device.key("ltm/rule", name));
+const poolKey = virtual.defaultPool === null ? null : Pool.keyOf(device, virtual.defaultPool);
+const keys = poolKey === null ? rules : [...rules, poolKey];
+const used = keys.length === 0 ? null : await device.load({ keys });
+const pool = poolKey === null || used === null ? null : new Pool(present(used, poolKey));
+const policy = pool?.monitor == null ? null : MonitorPolicy.parse(pool.monitor);
+// This program knows that its monitors are TCP monitors. A monitor name does not tell its kind.
+const monitors = (policy?.monitors ?? []).map(path => MonitorTcp.keyOf(device, String(path)));
+const timing = monitors.length === 0 ? [] : [...MonitorTcp.allIn(await device.load({ keys: monitors })).values()];
 
 console.log(JSON.stringify({
   destination: { address: destination.address, routeDomain: destination.routeDomain, port: destination.port },
-  rules: rules.map(rule => ({ path: String(rule.path), source: rule.source })),
+  rules: used === null ? [] : rules.map(rule => ({ path: rule.name, source: source(present(used, rule)) })),
   pool: pool && {
-    path: String(pool.path),
-    members: pool.members.map(({ name, endpoint }) => ({
-      name, address: endpoint?.address ?? null, port: endpoint?.port ?? null,
-    })),
-    monitorMode: pool.monitorPolicy.mode,
-    monitors: pool.monitors.map(monitor => ({
-      path: String(monitor.path), type: monitor.type, interval: monitor.interval, timeout: monitor.timeout,
+    path: pool.name,
+    members: [...pool.members].map(([name, member]) => memberFields(name, member)),
+    monitorMode: policy?.mode ?? null,
+    monitors: timing.map(monitor => ({
+      path: monitor.name, type: "tcp", interval: Number(monitor.interval), timeout: Number(monitor.timeout),
     })),
   },
 }));
+await adaptor.close();

@@ -1,24 +1,23 @@
 // SPDX-License-Identifier: MIT
 
 import { readFileSync } from "node:fs";
-import { createClient } from "../../index.mjs";
+import { EstateFixture } from "../../index.mjs";
 
 const [path, mode] = process.argv.slice(2);
 if (!path || !["deploy", "rollback"].includes(mode)) {
-  throw new Error("usage: node javascript_estate.mjs CHECKOUT_FIXTURE.json deploy|rollback");
+  throw new Error("usage: estate.mjs CHECKOUT_FIXTURE.json deploy|rollback");
 }
 const fixture = JSON.parse(readFileSync(path, "utf8"));
 const manifest = {
   ...fixture.manifest,
   sites: fixture.manifest.sites.map(({ name, listener, dns_member: dnsMember }) => ({ name, listener, dnsMember })),
 };
-const client = createClient(); // bigip-control-bridge on PATH
-const estate = client.estate(manifest, {
+const estate = new EstateFixture(manifest, {
   observed: fixture.observed,
   reject: mode === "rollback" ? manifest.publication : undefined,
 });
 
-for (const step of estate.preview().steps) {
+for (const step of estate.preview()) {
   if (step.action === "blocked") throw new Error(`${step.id.name}: ${step.reason}`);
 }
 const check = estate.check();

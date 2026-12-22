@@ -14,12 +14,10 @@ publish = false
 crate-type = ["cdylib"]
 
 [dependencies]
-bigip-adaptor = { path = "../../crates/adaptor" }
 bigip-control = { path = "../../crates/control" }
 bigip-control-protocol = { path = "../protocol" }
 bigip-transport-fixture = { path = "../../crates/transports/fixture" }
 wasm-bindgen = "=0.2.130"
-serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 
 [lints.rust]

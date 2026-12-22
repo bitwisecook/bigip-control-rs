@@ -27,7 +27,8 @@ static bool adaptor_init(napi_env env, napi_value exports) {
         napi_callback function;
     } functions[] = {
         {"adaptorOpen", adaptor_open}, {"adaptorDevice", adaptor_device}, {"adaptorRun", adaptor_run},
-        {"adaptorRecover", adaptor_recover}, {"deviceKey", device_key}, {"deviceLoad", device_load},
+        {"adaptorRecover", adaptor_recover}, {"invoke", invoke}, {"driverInvoke", driver_invoke},
+        {"driversInvoke", drivers_invoke}, {"deviceKey", device_key}, {"deviceLoad", device_load},
         {"deviceStatistics", device_statistics},
         {"deviceTransaction", device_transaction}, {"deviceDeclaredWorkload", device_declared_workload},
         {"deviceRestore", device_restore}, {"deviceAdopt", device_adopt},

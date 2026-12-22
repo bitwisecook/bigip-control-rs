@@ -26,54 +26,64 @@ static napi_value adaptor_run(napi_env env, napi_callback_info info) {
     return run_job(env, self, sync);
 }
 
+/* Gives a job its resolver and its credentials function, each of them or null. */
+static bool provider_args(napi_env env, job *self, napi_value resolver, napi_value credentials, bool sync) {
+    if (!is_nullish(env, resolver)) {
+        callback *target = new_callback(env, resolver, RESOLVER, sync);
+        if (target == NULL) return false;
+        self->resolver = bigip_secret_resolver_new(program_resolve, target, library_release, NULL);
+        if (self->resolver == NULL) {
+            library_release(target);
+            napi_throw_error(env, NULL, "the library refused the resolver");
+            return false;
+        }
+    }
+    return is_nullish(env, credentials) ||
+           (self->credentials = new_callback(env, credentials, CREDENTIALS, sync)) != NULL;
+}
+
+/* Gives a job its drivers, from a list of [authority, driver] in order. */
+static bool driver_args(napi_env env, job *self, napi_value list, bool sync, bigip_error **error) {
+    uint32_t length = 0;
+    if (napi_get_array_length(env, list, &length) != napi_ok) {
+        napi_throw_type_error(env, NULL, "expected the drivers");
+        return false;
+    }
+    self->drivers = bigip_drivers_new();
+    for (uint32_t i = 0; i < length; ++i) {
+        napi_value entry;
+        if (napi_get_element(env, list, i, &entry) != napi_ok ||
+            !add_driver(env, self->drivers, entry, sync, &self->texts, error)) {
+            return false;
+        }
+    }
+    return true;
+}
+
 /* adaptorOpen(sync, call, drivers, journal, resolver, credentials): drivers are [authority, driver], in order. */
 static napi_value adaptor_open(napi_env env, napi_callback_info info) {
     size_t count = 6;
     napi_value args[6];
     bool sync, ok;
     wait_call *call;
-    uint32_t length = 0;
     if (napi_get_cb_info(env, info, &count, args, NULL, NULL) != napi_ok || count < 6 ||
         !form_of(env, args, &sync, &call)) {
-        return NULL;
-    }
-    if (napi_get_array_length(env, args[2], &length) != napi_ok) {
-        napi_throw_type_error(env, NULL, "expected the drivers");
         return NULL;
     }
     job *self = new_job(env, OP_OPEN, NULL, 0);
     if (self == NULL) return NULL;
     self->call = wait_call_retain(call);
-    self->drivers = bigip_drivers_new();
-    for (uint32_t i = 0; i < length; ++i) {
-        napi_value entry;
-        bigip_error *error = NULL;
-        if (napi_get_element(env, args[2], i, &entry) != napi_ok ||
-            !add_driver(env, self->drivers, entry, sync, &self->texts, &error)) {
-            job_free(env, self);
-            return error != NULL ? failed(env, error) : NULL;
-        }
+    bigip_error *error = NULL;
+    if (!driver_args(env, self, args[2], sync, &error)) {
+        job_free(env, self);
+        return error != NULL ? failed(env, error) : NULL;
     }
     self->journal = optional_text(env, args[3], &self->texts, &ok);
     if (!ok) {
         job_free(env, self);
         return NULL;
     }
-    if (!is_nullish(env, args[4])) {
-        callback *target = new_callback(env, args[4], RESOLVER, sync);
-        if (target == NULL) {
-            job_free(env, self);
-            return NULL;
-        }
-        self->resolver = bigip_secret_resolver_new(program_resolve, target, library_release, NULL);
-        if (self->resolver == NULL) {
-            library_release(target);
-            job_free(env, self);
-            napi_throw_error(env, NULL, "the library refused the resolver");
-            return NULL;
-        }
-    }
-    if (!is_nullish(env, args[5]) && (self->credentials = new_callback(env, args[5], CREDENTIALS, sync)) == NULL) {
+    if (!provider_args(env, self, args[4], args[5], sync)) {
         job_free(env, self);
         return NULL;
     }
@@ -95,4 +105,58 @@ static napi_value adaptor_device(napi_env env, napi_callback_info info) {
     const bigip_result result = bigip_adaptor_device(adaptor->ptr, authority, &device, &error);
     arena_free(&texts);
     return result == BIGIP_SUCCEEDED ? pair(env, NULL, wrap(env, H_DEVICE, device)) : failed(env, error);
+}
+
+/*
+ * driverInvoke(sync, call, driver, resolver, credentials, request) and driversInvoke(sync, call, drivers, ...) run one
+ * request of the binding protocol, and give its reply. The request can have the value of a secret.
+ */
+static napi_value invoke_over(napi_env env, napi_callback_info info, int op) {
+    size_t count = 6;
+    napi_value args[6];
+    bool sync;
+    wait_call *call;
+    if (napi_get_cb_info(env, info, &count, args, NULL, NULL) != napi_ok || count < 6 ||
+        !form_of(env, args, &sync, &call)) {
+        return NULL;
+    }
+    job *self = new_job(env, op, NULL, 0);
+    if (self == NULL) return NULL;
+    self->call = wait_call_retain(call);
+    bigip_error *error = NULL;
+    const bool driven = op == OP_INVOKE ? driver_arg(env, args[2], sync, &self->texts, &self->driver, &error)
+                                        : driver_args(env, self, args[2], sync, &error);
+    if (!driven || !provider_args(env, self, args[3], args[4], sync)) {
+        job_free(env, self);
+        return error != NULL ? failed(env, error) : NULL;
+    }
+    if ((self->request = utf8(env, args[5])) == NULL) {
+        job_free(env, self);
+        napi_throw_type_error(env, NULL, "expected a request");
+        return NULL;
+    }
+    return run_job(env, self, sync);
+}
+
+static napi_value driver_invoke(napi_env env, napi_callback_info info) { return invoke_over(env, info, OP_INVOKE); }
+static napi_value drivers_invoke(napi_env env, napi_callback_info info) {
+    return invoke_over(env, info, OP_INVOKE_DRIVERS);
+}
+
+/* invoke(request) runs one request that needs no device, on this thread. */
+static napi_value invoke(napi_env env, napi_callback_info info) {
+    ARGS(1)
+    char *request = utf8(env, args[0]);
+    if (request == NULL) {
+        napi_throw_type_error(env, NULL, "expected a request");
+        return NULL;
+    }
+    char *reply = NULL;
+    bigip_error *error = NULL;
+    const bigip_result result = bigip_driver_invoke(NULL, NULL, request, NULL, &reply, &error);
+    free_text(request);
+    if (result != BIGIP_SUCCEEDED) return failed(env, error);
+    napi_value value = string_or_null(env, reply);
+    bigip_text_free(reply);
+    return pair(env, NULL, value);
 }

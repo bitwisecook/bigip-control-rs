@@ -6,8 +6,8 @@
 
 [API and driver coverage](../coverage.md)
 
-Use Node.js 18 or later. Build `bigip-control-bridge` as the
-[binding index](../README.md) describes. Import `index.mjs` from an ESM
+Use Node.js 18 or later. Build the native module as the
+[Node.js guide](README.md) describes. Import `index.mjs` from an ESM
 TypeScript file. If you set `module` and `moduleResolution` to `NodeNext`,
 TypeScript finds the [API declarations](index.d.mts) next to the module.
 
@@ -22,9 +22,7 @@ if (policy.mode === "at_least") {
 
 The operation name selects the return type. Profiling counters are decimal
 strings. For arithmetic, convert them to `bigint`. `BindingError.code` shows why
-the library rejected an operation. The optional `{ executable, timeout }`
-argument selects the local binary and sets the process timeout in milliseconds.
-For the runtime interface, see the [Node.js guide](README.md).
+the library rejected an operation. For the runtime interface, see the [Node.js guide](README.md).
 
 Each layer has a module with its declarations, for example
 `bigip-control/adaptor`. The [Node.js guide](README.md#modules-by-layer) gives
@@ -33,7 +31,7 @@ the list. `index.mjs` exports the declarations of all layers.
 ## Open an adaptor
 
 `Adaptor.open` is the front door. The [Node.js guide](README.md#open-an-adaptor)
-tells how to build the native module.
+tells what each call does.
 
 ```typescript
 import { Adaptor, Connection, InDoubtError, Providers, RestDriver, type View } from "./index.mjs";
@@ -77,8 +75,8 @@ The sync entry is `bigip-control/sync`, with the declarations in
 sync resolver, so an `async` function does not compile. `using` closes an
 adaptor or a transaction.
 
-`ManagementClient.adaptor` and the properties that read the device for each
-access have the `@deprecated` tag. They go in the next minor version.
+The [raw operations](README.md#raw-operations-of-a-driver) of a driver take
+`DriverOptions`. In the sync entry, they take `SyncDriverOptions`.
 
 ## Typed classes for each kind
 
@@ -112,31 +110,29 @@ edit.clearDescription();
 - [Planning inputs and profiling types](docs/typescript/operation-types.md)
 
 - [`ObjectId`](docs/typescript/adaptor/object-id.md)
-- [`MonitorPolicy`](docs/typescript/adaptor/monitor-policy.md)
+- [`MonitorPolicyFields`](docs/typescript/adaptor/monitor-policy.md)
 - [`PlanStep`](docs/typescript/estate/plan-step.md)
 - [`PreviewStep`](docs/typescript/estate/preview-step.md)
 - [`WeightedTarget`](docs/typescript/application/weighted-target.md)
 - [`ApplicationPlan`](docs/typescript/application/application-plan.md)
 - [`ReplayInput`](docs/typescript/profile/replay-input.md)
 - [`Replay`](docs/typescript/profile/replay.md)
-- [`Options`](docs/typescript/options.md)
 - [`BindingError`](docs/typescript/binding-error.md)
 - [`invoke`](docs/typescript/invoke.md)
 
 ## Typed estate deployment
 
-From the repository root, build the bridge and run the checkout rehearsal with
-Node.js and `tsx`. The fixture contains an isolated LTM writer and an isolated
-DNS writer.
+Run the checkout rehearsal with Node.js and `tsx`. The fixture contains an isolated
+LTM writer and an isolated DNS writer.
 
 ```sh
-make setup
-cargo build --locked --bin bigip-control-bridge
-export PATH="${CARGO_TARGET_DIR:-target}/debug:$PATH"
 npx tsx bindings/js/examples/estate/estate.mts fixtures/estate/checkout-rehearsal.json rollback
 ```
 
-To deploy the fixture without a publication failure, pass `deploy`.
+To deploy the fixture without a publication failure, pass `deploy`. An
+`EstateFixture` opens no connection. An `Estate` has a connected driver for each
+authority, and only reads: `await estate.preview()` compares the manifest with the
+devices, and `await estate.check()` gives the reasons that prevent a deployment.
 
 <!-- example: source bindings/js/examples/estate/estate.mts -->
 
@@ -149,33 +145,31 @@ name and its `path` is null.
 
 The package has declarations for these parts of the library:
 
-- the linked object model and the read-only drivers
+- the adaptor, its views and the typed classes of each kind
+- the drivers and their connections
 - HTTP inspection
 - estate outcomes and rollout stages
 - bytecode with source ranges and jump targets
 
 ## Parse a destination
 
-Put `bigip-control-bridge` on PATH. Then run
-`npx tsx bindings/js/examples/model/endpoint.mts`. To use your own destination, pass
-an endpoint as the first argument. The address, route domain, wildcard spelling
+Run `npx tsx bindings/js/examples/model/endpoint.mts`. To use your own destination,
+pass an endpoint as the first argument. The address, route domain, wildcard spelling
 and folder each have their own type.
 
 <!-- example: source bindings/js/examples/model/endpoint.mts -->
 
 ## Read a pool monitor policy
 
-Put `bigip-control-bridge` on PATH. Then run
-`npx tsx bindings/js/examples/adaptor/monitor_policy.mts`. To use your own policy, pass
-a quoted tmsh monitor expression as the first argument. The policy gives each
+Run `npx tsx bindings/js/examples/adaptor/monitor_policy.mts`. To use your own policy,
+pass a quoted tmsh monitor expression as the first argument. The policy gives each
 explicit monitor as a qualified object path.
 
 <!-- example: source bindings/js/examples/adaptor/monitor_policy.mts -->
 
 ## Inspect virtual-server routes
 
-Put `bigip-control-bridge` on PATH. Set `BIGIP_HOST`, `BIGIP_USERNAME` and
-`BIGIP_PASSWORD`. Then run
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Then run
 `npx tsx bindings/js/examples/driver/rest.mts /Common/checkout`.
 
 In the query of a typed route, each name can occur only once. The response has
@@ -186,22 +180,23 @@ array.
 
 ## Read a topology snapshot
 
-Put `bigip-control-bridge` on PATH. Run the script from the repository root.
-Use a Node.js version that strips TypeScript types.
+Run the script from the repository root. Use a Node.js version that strips
+TypeScript types.
 
 ```sh
 node bindings/js/examples/adaptor/archive.mts scf fixtures/archive-objects.scf
 ```
 
 Pass a format, a snapshot path and an optional object folder. The sample
-objects are in `/Tenant/App`. The archive driver reads SCF, UCS and QKView.
+objects are in `/Tenant/App`. One load reads the virtual server and follows its
+links. The [typed classes](README.md#typed-classes-for-each-kind) read the
+fields.
 
 <!-- example: source bindings/js/examples/adaptor/archive.mts -->
 
 ## Read managed objects over SSH
 
-Put `bigip-control-bridge` on PATH. Set `BIGIP_HOST`, `BIGIP_USERNAME` and
-`BIGIP_PASSWORD`.
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`.
 Set `BIGIP_KNOWN_HOSTS` to your OpenSSH known-hosts file. If the SSH service
 does not use the default port, set `BIGIP_SSH_PORT`.
 
@@ -213,13 +208,12 @@ read has a time limit of 30 seconds.
 node bindings/js/examples/driver/tmsh.mts /Common/checkout
 ```
 
-The example reads an LTM virtual server and follows the links to its pool,
-iRules and TCP monitors. The result includes the route domain number, if it is
-explicit. It also includes the names of the pool members and their available
-endpoints. The probe intervals and timeouts are in seconds.
+The example loads an LTM virtual server. Then it loads the pool and the iRules
+that the virtual server uses, and the TCP monitors of the pool. The probe
+intervals and timeouts are in seconds.
 
-To select `TmshDriver.overREST()`, set `BIGIP_TMSH_TRANSPORT=rest`. This
-transport uses the same credentials with HTTPS on port 443. To use a different
+To use `Connection.shellOverRest`, set `BIGIP_TMSH_TRANSPORT=rest`. This
+connection sends the tmsh commands with HTTPS on port 443. To use a different
 port, set `BIGIP_REST_PORT`.
 
 ```sh
@@ -230,9 +224,8 @@ BIGIP_TMSH_TRANSPORT=rest node bindings/js/examples/driver/tmsh.mts /Common/chec
 
 ## Preview a REST request target
 
-Put `bigip-control-bridge` on PATH. The script prints the encoded target of a
-nested pool-member route. It does not open a connection. You can pass a
-qualified pool path.
+The script prints the encoded target of a nested pool-member route. It does not open a
+connection. You can pass a qualified pool path.
 
 ```sh
 node bindings/js/examples/driver/rest_target.mts
@@ -242,10 +235,10 @@ node bindings/js/examples/driver/rest_target.mts
 
 ## Decode a saved timing response
 
-Put `bigip-control-bridge` on PATH. Then run
+Run
 `node bindings/js/examples/profile/timing.mts /Common/checkout fixtures/profiler/rule-timing.json`.
-Use a Node.js version that strips TypeScript types. For Node.js 18, compile the
-script first with TypeScript and the Node type declarations.
+Use a Node.js version that strips TypeScript types. For Node.js 18, compile the script
+first with TypeScript and the Node type declarations.
 
 `RuleTiming` has one row for each event. The optional counters have the type
 `bigint | null`.
@@ -254,22 +247,21 @@ script first with TypeScript and the Node type declarations.
 
 ## Sample timing from a connected rule
 
-Put `bigip-control-bridge` on PATH. Set `BIGIP_HOST`, `BIGIP_USERNAME` and
-`BIGIP_PASSWORD`. Then run
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Then run
 `node bindings/js/examples/profile/sample_timing.mts /Common/checkout` on Node.js 26.
 
-A `TimingSample` has the device identity and the event counters. The counters
-have the type `bigint | null`. The driver compares the device identity before
-and after the read. If the device changes, the method throws a `BindingError`
-with the code `bigip.device.identity-changed`.
+`RestDriver#sampleRuleTiming` gives the device identity, the software version, the
+event counters and the warning from the device. The counters have the type `bigint | null`. The driver compares the device
+identity before and after the read. If the device changes, the Promise rejects with a
+`BindingError` with the code `bigip.device.identity-changed`.
 
 <!-- example: source bindings/js/examples/profile/sample_timing.mts -->
 
 ## Sample a connection table
 
-Put `bigip-control-bridge` on PATH. Set `BIGIP_HOST`, `BIGIP_USERNAME` and
-`BIGIP_PASSWORD`. Then run
-`node bindings/js/examples/profile/sample_connections.mts 19960` with your listener port.
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Then run
+`node bindings/js/examples/profile/sample_connections.mts 19960` with your listener
+port.
 
 The sample has the device identity, the two legs of each connection and exact
 `bigint` counters. The driver compares the device identity before and after the
@@ -283,17 +275,16 @@ The Declarative API of BIG-IP 21.1 holds all the objects of one application in o
 declaration. The example compares two declarations. Then it reads the
 applications on the device, and shows what prevents the plan.
 
-Put `bigip-control-bridge` on PATH. Set `BIGIP_HOST`, `BIGIP_USERNAME` and
-`BIGIP_PASSWORD`. Then run
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Then run
 `node bindings/js/examples/driver/declared.mts /Common/shop`.
 
-`ManagementClient.planDeclared` opens no connection. For the plan that goes back,
+`Declaration.plan` opens no connection. For the plan that goes back,
 exchange the two declarations.
 Draft changes with `device.declaredWorkload(document, { owner, requestId })`.
 Use a durable journal, load the baseline and review the preview before committing.
 Inspect the outcome and its run after the commit.
 
-`compareDeclared` compares a declaration with a saved response. `rehearseDeclared`
+`declaration.compare` compares a declaration with a saved response. `plan.rehearse`
 runs a plan on a device in memory. The `detail` of a `BindingError` has the `reason`
 or the `outcome`.
 
@@ -344,12 +335,12 @@ class VaultSecretResolver implements SecretResolver {
   }
 }
 
-const driver = new RestDriver({ host, username, password, secrets: new VaultSecretResolver(address, token) });
+const providers = Providers.inMemory().secrets(new VaultSecretResolver(address, token));
 ```
 
 An agent that serves more than one application also has a map of names and
 permissions. `SecretAgent` takes a `SecretSource` for each kind of source in the map,
-and `forApplication` gives the resolver for a driver. The next example makes sure
+and `forApplication` gives the resolver for one application. The next example makes sure
 that an agent can supply the secrets of a plan. It shows the size of each value, or
 the reason for a refusal.
 
@@ -370,7 +361,6 @@ which can have a part of the answer from the store. Thus write only `reason` and
 The example reads a pool through tmsh, checks a change on the device, and sends it.
 Set `BIGIP_HOST`, `BIGIP_USERNAME`, `BIGIP_PASSWORD` and `BIGIP_KNOWN_HOSTS`. To use
 iControl REST, set `BIGIP_TMSH_TRANSPORT=rest` instead of the known hosts.
-Put `bigip-control-bridge` on PATH.
 
 ```sh
 node bindings/js/examples/driver/tmsh_change.mts /Common/web "Web service"
@@ -385,8 +375,7 @@ node bindings/js/examples/driver/tmsh_change.mts /Common/web "Web service"
 - `transaction` sends commands together or not at all, `merge` sends configuration text such
   as an iRule, and `edit` gives the text of one object to your function.
 - A `TmshError` has the `delivery`, which tells how far the change came.
-- With an `Exchange`, `tmsh` gives a promise. The methods of a `TmshWriter` always
-  give one.
+- `TmshDriver#read` and each method of a `TmshWriter` give a Promise.
 
 [Rules and limits](../protocol/docs/tmsh.md)
 
@@ -413,50 +402,37 @@ The example uses `fetch`. It reads a pool and writes a password to a monitor. Se
   it, the constructor throws an error. [Build the
   module](../../docs/build-bindings.md#native-modules-for-your-own-driver) for other
   platforms. There is no such driver in a browser.
-- Operations that do not use a device continue to use the bridge.
 - The legacy `Estate` needs a driver of the library.
 
 ## Read a pool's configured members
 
-Put `bigip-control-bridge` on PATH. Set `BIGIP_HOST`, `BIGIP_USERNAME` and
-`BIGIP_PASSWORD`. Then run
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Then run
 `node bindings/js/examples/adaptor/pool_members.mts /Tenant/Apps/backend`.
-Use a Node.js version that strips TypeScript types. For an earlier version,
-compile the script to JavaScript first.
 
-The getter returns a typed array of `PoolMember` objects. Each `endpoint` is an
-`Endpoint`, or `null` if the address is unresolved. If the page data does not
-show that the collection is complete, the read throws a `BindingError`.
-
-To use `Pool.readConfiguration()`, pass `--with-monitor`. The typed
-`PoolReadback` has the observation revision, the members and the monitor
-policy. If the pool changes during the read, it throws a `ProjectionError`.
+One load reads the pool with its members. If the device does not show that the
+member list is complete, the field `members` is not `known`. The device can omit
+the address of a member. Then the name of its node has the address. To print the
+monitor policy and the revision of the pool, pass `--with-monitor`.
 
 <!-- example: source bindings/js/examples/adaptor/pool_members.mts -->
 
 ## Read TCP monitor timing
 
-Put `bigip-control-bridge` on PATH. Set `BIGIP_HOST`, `BIGIP_USERNAME` and
-`BIGIP_PASSWORD`. Then run
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Then run
 `node bindings/js/examples/adaptor/monitor_timing.mts /Common/tcp-check`.
-Use a Node.js version that strips TypeScript types. For an earlier version,
-compile the script to JavaScript first.
 
-`Monitor.readTiming()` returns a typed result with the observation revision. The
-durations are exact integers in seconds. If a duration is larger than the exact
-integer range of JavaScript, the method throws a `ProjectionError`.
+The example prints the interval and the timeout in seconds, and the revision of the
+monitor. Each one is a `bigint`.
 
 <!-- example: source bindings/js/examples/adaptor/monitor_timing.mts -->
 
 ## Read a virtual server's configuration
 
-Put `bigip-control-bridge` on PATH. Set `BIGIP_HOST`, `BIGIP_USERNAME` and
-`BIGIP_PASSWORD`. Then run
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Then run
 `node bindings/js/examples/adaptor/virtual_configuration.mts /Common/frontend`.
 
-`readConfiguration()` returns the typed listener, the optional pool and the
-ordered iRules with one revision. To use tmsh over HTTPS, add `--tmsh`. If the
-driver cannot establish all the fields, the read throws a `ProjectionError`.
+The view has the listener, the optional pool and the ordered iRules with one
+revision. To use tmsh over HTTPS, add `--tmsh`.
 
 <!-- example: source bindings/js/examples/adaptor/virtual_configuration.mts -->
 
@@ -464,10 +440,9 @@ driver cannot establish all the fields, the read throws a `ProjectionError`.
 
 [Browse iControl REST routes and their methods](../../reference/typescript/rest/index.html).
 
-Put `bigip-control-bridge` on PATH. Set `BIGIP_HOST`, `BIGIP_USERNAME` and
-`BIGIP_PASSWORD`.
-From the repository root, run the script with a method, a route template and the
-resource keys. Do not escape the keys.
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. From the repository root, run
+the script with a method, a route template and the resource keys. Do not escape the
+keys.
 
 ```sh
 npx tsx bindings/js/examples/driver/inspect_rest.mts GET '/mgmt/tm/ltm/virtual/{resource-id}' /Common/frontend

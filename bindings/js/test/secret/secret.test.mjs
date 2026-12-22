@@ -9,12 +9,10 @@ import { fileURLToPath } from "node:url";
 import { inspect } from "node:util";
 import {
   ArgumentSecretResolver, ChainSecretResolver, DotEnvSecretResolver, EnvSecretResolver,
-  KeyValueSecretResolver, SecretAgent, SecretError, SecretToken, SecretValue,
-  createClient, resolveSecret,
+  KeyValueSecretResolver, SecretAgent, SecretError, SecretMap, SecretToken, SecretValue,
+  EstateFixture, estateSecrets, resolveSecret,
 } from "../../index.mjs";
 
-const bridge = process.env.BIGIP_TEST_BRIDGE;
-const client = createClient({ executable: bridge });
 const root = new URL("../../../../", import.meta.url);
 const fixture = path => JSON.parse(readFileSync(new URL(path, root), "utf8"));
 
@@ -60,11 +58,11 @@ test("a secret token is a part of a plan, and its value is hidden", () => {
   for (const wrong of [undefined, 5, "half \ud83d"]) assert.throws(() => new SecretValue(wrong), TypeError);
 });
 
-test("a secret map finds a source and does not repeat its text in an error", { skip: !bridge }, () => {
-  const map = client.secretMap(secretMap);
+test("a secret map finds a source and does not repeat its text in an error", () => {
+  const map = SecretMap.parse(secretMap);
   assert.deepEqual([...map.sources], [["vault-prod", "vault"]]);
   assert.deepEqual(map.names, ["checkout-probe"]);
-  assert.deepEqual(client.secretMap(map.toJSON()).toJSON(), map.toJSON());
+  assert.deepEqual(SecretMap.parse(map.toJSON()).toJSON(), map.toJSON());
   assert.deepEqual(map.lookup("checkout", probe), {
     source: "vault-prod", kind: "vault", settings: { address: "https://vault.shop.example:8200" },
     location: "kv/shop/probe#password", version: "3", application: "checkout",
@@ -75,12 +73,12 @@ test("a secret map finds a source and does not repeat its text in an error", { s
   assert.throws(() => map.lookup("checkout", new SecretToken(`${secret}!`)), refusal("invalid_token"));
   assert.throws(() => map.lookup("checkout", secret), TypeError);
   for (const text of [`token = ${secret}`, `${secretMap}password = "${secret}"`, { sources: secret }]) {
-    assert.throws(() => client.secretMap(text), error => error.code === "bigip.protocol.invalid-request" && !error.message.includes(secret));
+    assert.throws(() => SecretMap.parse(text), error => error.code === "bigip.protocol.invalid-request" && !error.message.includes(secret));
   }
 });
 
-test("an agent gets a secret from the resolver for its source", { skip: !bridge }, async () => {
-  const map = client.secretMap(secretMap);
+test("an agent gets a secret from the resolver for its source", async () => {
+  const map = SecretMap.parse(secretMap);
   const agent = resolver => new SecretAgent(map, { vault: resolver });
   await agent(() => secret).check("checkout", probe);
   await assert.rejects(new SecretAgent(map, {}).get("checkout", probe), refusal("no_resolver"));
@@ -94,8 +92,8 @@ test("an agent gets a secret from the resolver for its source", { skip: !bridge 
   await assert.rejects(resolveSecret(agent(() => secret).forApplication("bank"), probe), refusal("not_allowed"));
 });
 
-test("a chain asks the next resolver only if the source of an agent does not have the secret", { skip: !bridge }, async () => {
-  const map = client.secretMap(secretMap);
+test("a chain asks the next resolver only if the source of an agent does not have the secret", async () => {
+  const map = SecretMap.parse(secretMap);
   const chain = (resolvers, application = "checkout") =>
     new ChainSecretResolver(new SecretAgent(map, resolvers).forApplication(application), () => "last");
   const absent = { vault: () => null };
@@ -221,16 +219,16 @@ test("a chain stops at the first value or failure", async () => {
   await assert.rejects(resolveSecret(broken, new SecretToken("absent")), refusal("resolver_failed"));
 });
 
-test("an estate finds its secrets and checks them with the map of each agent", { skip: !bridge }, () => {
+test("an estate finds its secrets and checks them with the map of each agent", () => {
   const document = fixture("fixtures/estate/checkout-rehearsal.json");
   const desired = manifest(document.manifest);
   desired.objects = desired.objects.map(object =>
     (object.id.kind === "ltm/virtual" ? { ...object, desired: { ...object.desired, password: new SecretToken("other") } } : object));
   const target = { observed: document.observed };
-  const estate = client.estate(desired, target);
-  assert.deepEqual([...estate.secrets()], [["east", [new SecretToken("other")]]]);
+  const estate = new EstateFixture(desired, target);
+  assert.deepEqual([...estateSecrets(desired)], [["east", [new SecretToken("other")]]]);
   assert.equal(estate.check().ready, true);
-  const { ready, blockers } = client.estate(desired, { ...target, agents: { east: client.secretMap(secretMap) } }).check();
+  const { ready, blockers } = new EstateFixture(desired, { ...target, agents: { east: SecretMap.parse(secretMap) } }).check();
   assert.equal(ready, false);
   assert.match(blockers[0].reason, /the secret map has no secret other/);
 });

@@ -3,6 +3,8 @@
 
 // A durable run, its status and its outcome, and the options of each async call.
 
+import type { Providers } from "./providers.mjs";
+
 /** The status of a run, from the journal. */
 export interface RunStatus {
   readonly id: string;
@@ -17,6 +19,11 @@ export interface RunStatus {
  */
 export interface WaitOptions {
   signal?: AbortSignal;
+}
+
+/** Options of a raw operation of a driver: its providers, whose credentials function gives the password, and the wait. */
+export interface DriverOptions extends WaitOptions {
+  providers?: Providers | null;
 }
 
 /** A durable run. `adaptor.run(id)` finds it from another process. */
