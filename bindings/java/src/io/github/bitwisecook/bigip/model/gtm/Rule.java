@@ -52,7 +52,7 @@ public final class Rule extends TypedObject {
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
     public Optional<String> definition() {
-        return readText("definition");
+        return readText("code");
     }
 
     /**

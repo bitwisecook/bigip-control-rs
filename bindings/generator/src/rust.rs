@@ -330,16 +330,17 @@ fn edit_type(out: &mut String, interface: &Interface, module: &Module, kind: &Ki
         let set = format!("set{}", clear.strip_prefix("clear").unwrap_or(&clear));
         let (argument, value) = write(field.form);
         separate(&mut body);
-        let _ = writeln!(body, "    /// Sets `{}`.\n    ///", field.id);
+        let _ = writeln!(body, "    /// Sets `{}`.\n    ///", field.label);
         body.push_str(&doc(&field.doc(), "    "));
         let _ = writeln!(
             body,
             "    pub fn {set}(&mut self, {argument}) -> &mut Self {{\n        \
              self.0.set(\"{id}\", {value});\n        self\n    }}\n\n    \
-             /// Clears `{id}`.\n    \
+             /// Clears `{label}`.\n    \
              pub fn {clear}(&mut self) -> &mut Self {{\n        \
              self.0.clear(\"{id}\");\n        self\n    }}",
-            id = field.id
+            id = field.id,
+            label = field.label
         );
     }
     if !body.is_empty() {

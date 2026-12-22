@@ -79,7 +79,7 @@
     Script {
         kind cli/script access manage
         fields {
-            definition {definition code 1 clear_definition {} {}}
+            definition {code code 1 clear_definition {} {}}
             app_service {app-service text 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
             ignore_verification {ignore-verification text 1 clear_ignore_verification {} {}}

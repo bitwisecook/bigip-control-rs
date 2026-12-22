@@ -254,7 +254,7 @@ fn edits(out: &mut String, interface: &Interface, kind: &Kind) {
              /** Gives `{}` back its default. */\n\
              static inline bigip_result {class}_{clear}({class}_edit edit, bigip_error **error) {{\n    \
              return bigip_model_clear(&edit.edit, {field_id}, error);\n}}",
-            field.id, field.id
+            field.label, field.label
         );
     }
     out.push('\n');

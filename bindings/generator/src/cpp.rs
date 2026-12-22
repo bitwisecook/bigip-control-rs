@@ -63,6 +63,7 @@ fn namespace(module: &Module) -> String {
     let name = module.name(CPP);
     let as_field = Field {
         id: module.name.clone(),
+        label: module.name.clone(),
         form: Form::Text,
         to: Vec::new(),
         default: None,
@@ -234,7 +235,7 @@ fn edit_class(out: &mut String, interface: &Interface, kind: &Kind) {
         let _ = writeln!(
             out,
             "    /** Sets `{}`. */\n    void {name}({parameter}) {{ assign_(\"{}\", {value}); }}",
-            field.id, field.id
+            field.label, field.id
         );
         if field.form == Form::Flag {
             // A text would convert to a flag.
@@ -243,7 +244,7 @@ fn edit_class(out: &mut String, interface: &Interface, kind: &Kind) {
         let _ = writeln!(
             out,
             "    /** Gives `{}` back its default. */\n    void {}() {{ unset_(\"{}\"); }}",
-            field.id,
+            field.label,
             field.clear_name(CPP),
             field.id
         );

@@ -84,8 +84,14 @@ base64.workspace = true
 bigip-archive-input.workspace = true
 bigip-conf-tree.workspace = true
 bigip-transport-fixture.workspace = true
+flate2 = "1"
 serde.workspace = true
 serde_json.workspace = true
+tar = "0.4"
+
+[[test]]
+name = "loaded_views"
+required-features = ["model-cli", "model-gtm", "model-ltm"]
 
 [[test]]
 name = "model"

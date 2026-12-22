@@ -296,7 +296,7 @@ fn edit_types(
         let _ = writeln!(
             out,
             "  /** Clears `{}`. */\n  {}(): void;",
-            field.id,
+            field.label,
             field.clear_name(JS)
         );
     }

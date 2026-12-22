@@ -219,7 +219,7 @@ class Script : public ::bigip::model::Object {
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit Script(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "Script") {}
     /** Definition. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> definition() const { return text_("definition"); }
+    ::std::optional<::std::string> definition() const { return text_("code"); }
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** description. @throws bigip::not_loaded_error If the load did not read it. */
@@ -263,9 +263,9 @@ class ScriptEdit : public ::bigip::model::Edit {
     ScriptEdit(::bigip::Transaction &transaction, ::bigip::KeyView key, ::std::vector<::std::string> path = {})
         : ::bigip::model::Edit(transaction, key, kind, "ScriptEdit", ::std::move(path)) {}
     /** Sets `definition`. */
-    void definition(::std::string_view value) { assign_("definition", ::bigip::Value(value)); }
+    void definition(::std::string_view value) { assign_("code", ::bigip::Value(value)); }
     /** Gives `definition` back its default. */
-    void clear_definition() { unset_("definition"); }
+    void clear_definition() { unset_("code"); }
     /** Sets `app-service`. */
     void app_service(::std::string_view value) { assign_("app-service", ::bigip::Value(value)); }
     /** Gives `app-service` back its default. */

@@ -520,7 +520,7 @@ fn setter_methods(out: &mut String, field: &Field, id: &str, doc: &str, imports:
     );
     out.push_str(&comment(&format!(
         "Clears <code>{}</code>: the field takes its default.",
-        html(&field.id)
+        html(&field.label)
     )));
     let _ = writeln!(out, "    public void {clear}() {{ clearField({id}); }}");
 }

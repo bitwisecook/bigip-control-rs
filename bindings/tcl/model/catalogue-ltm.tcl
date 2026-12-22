@@ -3893,7 +3893,7 @@
     Rule {
         kind ltm/rule access manage
         fields {
-            definition {definition code 1 clear_definition {} {}}
+            definition {code code 1 clear_definition {} {}}
             action {action text 1 clear_action {} {}}
             app_service {app-service text 1 clear_app_service {} {}}
             definition_checksum {definition-checksum text 1 clear_definition_checksum {} {}}

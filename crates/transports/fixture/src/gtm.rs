@@ -10,7 +10,13 @@ use std::collections::BTreeMap;
 use serde_json::{Value, json};
 
 /// The kinds that the fixture keeps, by their REST path.
-pub const KINDS: [&str; 4] = ["gtm/wideip/a", "gtm/pool/a", "gtm/server", "ltm/rule"];
+pub const KINDS: [&str; 5] = [
+    "gtm/wideip/a",
+    "gtm/pool/a",
+    "gtm/server",
+    "gtm/rule",
+    "ltm/rule",
+];
 
 /// The objects of each kind, by full path, in the REST form.
 pub type Objects = BTreeMap<String, BTreeMap<String, Value>>;

@@ -310,7 +310,7 @@ fn edit_signature(out: &mut String, interface: &Interface, kind: &Kind) {
         let _ = writeln!(
             out,
             "{IN}# Clears <tt>{}</tt>.\n{IN}def {}: () -> self",
-            field.id,
+            field.label,
             method(&field.clear_name(RB))
         );
     }

@@ -249,7 +249,7 @@ fn edit_stub(
             out,
             "    def {}(self) -> None:\n        \"\"\"Clears ``{}``.\"\"\"",
             field.clear_name(PY),
-            field.id
+            field.label
         );
     }
 }

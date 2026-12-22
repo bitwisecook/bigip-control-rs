@@ -160,7 +160,7 @@ fn options_of(interface: &Interface, kind: &Kind, part: bool) -> Result<Vec<Opt>
         });
     }
     for field in kind.fields.iter().filter(|f| f.editable()) {
-        let name = names.add(&field.id, hosts::field(&field.id, reserved))?;
+        let name = names.add(&field.id, hosts::field(&field.label, reserved))?;
         let (ty, elements, options, part_kind) = match field.form {
             Form::Parts => {
                 let part = hosts::part(interface, field)?;
