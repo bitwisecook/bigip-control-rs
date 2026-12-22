@@ -24,15 +24,19 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
 - [ ] **Native onboarding**
   - [x] Verify first contact and password replacement with pinned HTTPS and lost-reply recovery. Expose both through the hosts.
   - [x] Read readiness and running licence evidence. Verify Admin and Operator readiness on both lab guests.
-  - [ ] Finish typed licence activation and offline reload, plus service-specific readiness and additional role coverage.
+  - [x] In fixtures, read service-specific readiness for the next onboarding step. Unrecognised service output stays unknown.
+  - [x] In fixtures, activate a registration key or reload a licence text with one send and no replay. Previews, journals and errors hold tokens and digests only.
+  - [ ] Qualify licence activation, offline reload, service-specific readiness and additional role coverage live. The licence file format and the device replies come from documents, not from a device.
   - [x] Preview and recover module provisioning and management DNS/NTP edits. Verify the scoped Ansible NTP recovery in the lab.
   - [x] In fixtures, persist tmsh provisioning acknowledgement, require the exact module level and restored device readiness, and recover without resending. Verify that old and lost-ack receipts settle as readback-only.
-  - [ ] Qualify provisioning and DNS/NTP effects, finish typed network and trust writes, and verify exclusion across independent writers.
+  - [x] In fixtures, create or modify one VLAN, self IP or static route through a single tmsh command. The receipt names the appliance, and a lost reply is never replayed. Replacements and objects of an application service are refused. The write stays refused until a capability record exists.
+  - [ ] Qualify provisioning, DNS/NTP and network object effects, and verify exclusion across independent writers.
   - [x] Preview a digest-bound software install into an inactive slot. Implement checked boot and rollback with a one-send receipt and same-writer recovery in fixtures.
   - [x] Bind an acknowledged install receipt to its original physical member and running build. Fixtures refuse matching volume inventory on a different member and hold legacy or downgraded receipts in doubt without replay.
   - [ ] Qualify live software install and file custody, an exclusive reboot writer and recovery from an installed alternate slot.
   - [x] Verify manual ConfigSync with peer revision and active-member readback, including loss and recovery through both hosts in the lab.
-  - [ ] Finish checked trust, group and failover lifecycle writes and qualify recovery beyond the manual ConfigSync path.
+  - [x] In fixtures, add one peer to the trust domain with a pinned certificate fingerprint, one send and recovery by membership.
+  - [ ] Finish checked trust removal, group and failover lifecycle writes. Qualify trust and recovery beyond the manual ConfigSync path live.
 - [ ] **Declarative Onboarding**
   - [x] Separate DO from workload declarations. Expose the hostname/class footprint, possible restores, task queries and protected deployment through the core and both hosts.
   - [x] Require a durable, exclusive authority journal. Preserve the appliance identity and task ID in the receipt. Verify restart recovery and refusal to replay missing or foreign receipts.
@@ -54,7 +58,8 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
   - [x] Compile YAML/JSON, literal dimensions, placement and ownership into checked units. Verify borrowed dependencies, create claims, inverse, convergence and journal recovery.
   - [x] Stage native workloads across authorities through the estate, Ansible and Terraform. Verify a dropped switch reply and manual sync in the lab.
   - [x] Compile site instances from selected estate unit labels and reviewed role-to-authority bindings. [Native workload fixtures](../crates/control/tests/native_workload.rs) verify local links and refuse missing or ambiguous placement and cross-authority links.
-  - [ ] Finish inventory-derived dimensions, cross-authority bridges, pack expansion, content artefacts, deferred inputs and live readiness coverage.
+  - [x] In fixtures, cover inventory-derived dimensions, bridges to existing DNS entries, pack expansion, iRule artefacts and deferred inputs. A deferred input or a missing bridge entry stops the stage before a write.
+  - [ ] Create bridge entries, add other bridge kinds and content formats, and qualify iRule creation and live readiness.
 - [ ] **Classic iApps**
   - [x] Preview creation, reconfiguration and retirement from a reviewed template or service. Keep protected inputs out of previews and journals. Verify that creation recovery requires the exact acknowledged service, template and generation, and never repeats the POST.
   - [x] Verify in fixtures that creation and reconfiguration require the installed reviewed template generation, the exact acknowledged service generation and readiness flags. Recovery sends one write and keeps protected values out of the evidence.
@@ -69,7 +74,8 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
   - [x] Reopen the Declarative API replacement fixture after a lost PUT reply. Keep the receipt in doubt while a declared property differs, then settle as satisfied once readback shows it. The fixture verifies a single PUT.
   - [x] Reopen a lost-PUT Declarative run with readback faults and verify that native and nested diagnostic text stays out of surfaced errors and durable records. Keep structured cause metadata and settle the same attempt after exact readback, with one PUT.
   - [x] Bind a Declarative replacement receipt to its original appliance member, release and build. The [public workload fixture](../crates/control/tests/declared_workload.rs) holds mismatched or unbound unresolved receipts in doubt, confirms an original-member readback on both sides of the read and sends one PUT. Completed historical runs remain readable.
-  - [ ] Finish protected-input support and qualify further builds, roles, workload effects and restore coverage. Require attributable proof of the applied version. A fixture with two protected versions and the same public readback must stay in doubt after resolver-free reopen without replay.
+  - [x] In fixtures, resolve versioned protected inputs just before the send. Two protected versions with the same public readback stay in doubt after a resolver-free reopen, without replay.
+  - [ ] Qualify protected inputs, further builds, roles, workload effects and restore coverage live. Require attributable proof of the applied version.
 
 ### Drivers and checked execution
 
@@ -82,11 +88,11 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
   - [x] Verify tmsh and tmctl through the SDK SSH carrier against the same serving listener, pinned REST-shell results and four frozen TMM segments on lab2.
   - [x] On lab2, distinguish tmctl's aggregate label, which advanced with the device read clock, from the stable native TMM segment label. The SDK kept sample time and counter epoch absent on these routes.
   - [ ] Extend the carrier and role matrix beyond the serving-listener check and qualify device-clock and counter-epoch evidence.
-- [ ] **12a. Access.** Keep the verified session, role, grant and SSH carrier paths. Fixtures refuse empty or ungranted save scopes and reserve full saves for an all-partition grant. Finish live role-by-role qualification, scoped saves and checked named-field secret writes over SSH.
+- [ ] **12a. Access.** Keep the verified session, role, grant and SSH carrier paths. Fixtures refuse empty or ungranted save scopes and reserve full saves for an all-partition grant. In fixtures, a named secret field of an existing object goes once over SSH as tmsh input, inside the fenced transaction, and no record holds it. Finish live role-by-role qualification, scoped saves and these secret writes.
 - [ ] **12b. Content and files.** Keep the layered transfer, digest, snapshot and artefact paths. Fixtures verify bounded shell ranges even when a file grows after sizing, and refuse a REST download whose reported size changes between parts. Finish field-by-field live evidence and administrator/partition-role coverage.
 - [ ] **12c. Transactions.** Keep unit, receipt, fence and recovery fixtures. The WAF bulk fixture holds an ambiguous attempt mark and settles only after a unique matching task appears, without posting again. Finish the live drop/restart/concurrency matrix, including WAF bulk and access apply.
 - [ ] **12d. Apply cycles.** Verify Access and LTM activation and recovery for the remaining lab routes and field effects.
-- [ ] **12e. Advanced WAF.** Finish codec/GUI coverage and lab apply, inverse, and policy comparison across carriers and documents.
+- [ ] **12e. Advanced WAF.** Fixtures cover each writable policy field and part on HTTPS and asm over shell, against the exported document. The GUI check has nothing to test until a device scan gives the `gui-control` records. Finish GUI coverage and lab apply, inverse, and policy comparison across carriers and documents.
 - [ ] **12f. Virtual transactions.** Demonstrate one mixed-policy prepare, switch and finish in the lab with failures in each phase and fence refusal.
 - [ ] **12g. Estate transactions**
   - [ ] Qualify native following-participant refusal. The standalone pilot stopped at native `UPDATING` before target validation. Acknowledged discard and restoration verified the appliance baseline. Resolve the original SDK receipt through a supported disposition before repeating the pilot.
@@ -131,7 +137,8 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
   - [x] Remove the Tcl adaptor and connected-route offline target wrappers. Verify catalogue formatting and connected REST reads on Tcl 8.6 and 9.0.
   - [ ] Retire remaining SDK client, managed and interface names across the other binding entry points.
   - [x] Move Python encrypted UCS projections, typed views and connected-estate reads onto native protected resolution. Retire `transport.UCS`.
-  - [ ] Retire the remaining duplicate managed projections and move the other bindings off legacy archive connection settings.
+  - [x] Give the archive driver of every native binding an expected format and a protected passphrase.
+  - [ ] Retire the remaining duplicate managed projections and the legacy archive connection settings.
   - [x] Run a clean installed Node.js ARM64 consumer against the public package. Verify package-name imports, exact integers, callback classification, protected input and redaction, cancellation before send, lifecycle and durable recovery.
   - [x] Run the macOS ARM64 Go native adaptor suite from a downloaded module with its shipped C headers and archive. Verify typed views, lifecycle, structured denial, protected resolution and redaction, cancellation, and checked commit/revert.
   - [x] Verify the native C and Go pool-member endpoint resolver and the managed SCF example against installed artifacts. The example uses the same endpoint semantics as the managed projection and runs without the bridge.
@@ -160,7 +167,7 @@ Use the [acceptance evidence matrix](design/acceptance-evidence.md) to review mi
 - [x] Publish the matching shared-object revision on shared-model main and pin the integration tag.
 - [x] Bootstrap the published sibling pins and pass a locked, offline workspace check across all features and targets from a clean checkout.
 - [ ] Run the complete acceptance suite from published revisions.
-- [ ] **10. f5q-rs.** Move queries onto adaptor views and shared archives in a separate migration. The read-only inventory is complete. Confirm published sibling pins before implementation. Verify archive, REST and tmsh projection parity, absent and unknown fields, source metadata, and existing local text mutation behavior.
+- [ ] **10. f5q-rs.** Move queries onto adaptor views and shared archives in a separate migration. The [query source inventory and fixtures](https://github.com/bitwisecook/f5q-rs/blob/main/docs/design/f5/f5-query-sources.md) are on f5q-rs main at `de6b4199`. REST has no source for a whole configuration. Confirm published sibling pins, including a control tag at the acceptance gate, before implementation. Verify archive, REST and tmsh projection parity, absent and unknown fields, source metadata, and existing local text mutation behavior.
 - [ ] **TypeScript binding, after the rearchitecture.** Start after the milestones, release gates and f5q-rs migration pass. Use the [existing typed Node.js entry points](../bindings/js/typescript.md) as the baseline.
   - [ ] Write and review a TypeScript API design before implementation. Use end-to-end onboarding and workload examples to justify names, module boundaries, type inference and narrowing, option objects, and runtime validation. Review promises, cancellation with `AbortSignal`, resource lifetime, structured errors, and precise representations for values such as counters.
   - [ ] Verify the installed package in clean TypeScript consumer projects. Check package-name imports, strict compilation, invalid options, narrowing for readiness, previews, outcomes and errors, and counters beyond `2^53`. For onboarding and workloads, verify caller request ID recovery after cancellation or a lost acknowledgement, with device-effect counts and no secret re-resolution where applicable.
