@@ -892,15 +892,8 @@ impl Device {
         call: &Call,
         object: &crate::baseline::network_objects::NetworkObject,
     ) -> Result<crate::baseline::network_objects::Observed, Error> {
-        use bigip_planner::baseline::{
-            network_objects::NetworkObject,
-            step::{self, DeviceStep as _},
-        };
-        let key = object.key();
-        let view = self.load(call, Read::keys([key.clone()]))?;
-        view.observation(&key)
-            .and_then(|found| step::observed::<NetworkObject>(&key, found))
-            .ok_or_else(|| step::incomplete("no network object was read").into())
+        use bigip_planner::baseline::{network_objects::NetworkObject, step::DeviceStep as _};
+        self.step_state::<NetworkObject>(call, &object.key())
     }
 
     /// Drafts one VLAN, self IP or route. A satisfied object needs no command.
@@ -913,11 +906,78 @@ impl Device {
         object: &crate::baseline::network_objects::NetworkObject,
         request_id: Option<&str>,
     ) -> Result<Transaction, Error> {
-        let edit = bigip_planner::baseline::step::edit(object)?;
+        self.draft_step(object, request_id)
+    }
+
+    fn step_state<S: bigip_planner::baseline::step::DeviceStep>(
+        &self,
+        call: &Call,
+        key: &ObjectRef,
+    ) -> Result<S::State, Error> {
+        use bigip_planner::baseline::step;
+        let view = self.load(call, Read::keys([key.clone()]))?;
+        view.observation(key)
+            .and_then(|found| step::observed::<S>(key, found))
+            .ok_or_else(|| step::incomplete(format!("no complete state of {key} was read")).into())
+    }
+
+    fn draft_step<S: bigip_planner::baseline::step::DeviceStep>(
+        &self,
+        step: &S,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        let edit = bigip_planner::baseline::step::edit(step)?;
         let mut transaction = self.transaction(request_id);
         transaction.push(edit);
         transaction.bind_intent();
         Ok(transaction)
+    }
+
+    /// Reads the licence evidence that a licence step compares. It holds
+    /// digests of the registration key and of the licence file, not their text.
+    ///
+    /// # Errors
+    /// The problem of the driver, or a carrier that does not protect replies.
+    pub fn license_state(&self, call: &Call) -> Result<crate::baseline::license::Observed, Error> {
+        use bigip_planner::baseline::license;
+        self.step_state::<license::LicenseStep>(call, &license::key())
+    }
+
+    /// Drafts the activation of a registration key or the reload of a licence
+    /// text. [`activation`](crate::baseline::license::activation) and
+    /// [`reload`](crate::baseline::license::reload) make the step. A reload
+    /// needs a tmsh driver with a shell of the same device.
+    ///
+    /// # Errors
+    /// A digest or a date outside the reviewed form.
+    pub fn ensure_license(
+        &self,
+        step: &crate::baseline::license::LicenseStep,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        self.draft_step(step, request_id)
+    }
+
+    /// Reads the trust domain of the device.
+    ///
+    /// # Errors
+    /// The problem of the driver, or an incomplete device list.
+    pub fn trust_domain(&self, call: &Call) -> Result<crate::baseline::trust::Observed, Error> {
+        use bigip_planner::baseline::trust;
+        self.step_state::<trust::AddPeer>(call, &trust::key())
+    }
+
+    /// Drafts the addition of one peer to the trust domain. The step changes
+    /// both devices.
+    ///
+    /// # Errors
+    /// A name, an address or a fingerprint outside the reviewed form.
+    pub fn ensure_trusted_peer(
+        &self,
+        peer: &crate::baseline::trust::AddPeer,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        self.draft_step(peer, request_id)
     }
 
     /// Reads the staged software images and boot volume status through tmsh.

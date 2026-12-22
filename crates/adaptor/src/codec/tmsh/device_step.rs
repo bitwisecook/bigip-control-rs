@@ -6,10 +6,12 @@
 //! The receipt names the appliance before the command goes out. Recovery
 //! reads the state again on that appliance and never sends the command.
 
+use bigip_call::secret::{self, SecretToken};
 use bigip_call::{Call, Class, Delivery, DeviceIdentity, Problem, RetryClass};
 use bigip_object::{Input, ObjectRef, Value};
-use bigip_planner::baseline::network_objects::NetworkObject;
 use bigip_planner::baseline::step::{self, DeviceStep, Review, incomplete};
+use bigip_planner::baseline::{license, network_objects, trust};
+use bigip_secrets::zeroize::Zeroizing;
 use bigip_transport::{TmshCarrier, TmshReply, TmshRequest};
 
 use super::TmshCodec;
@@ -22,6 +24,27 @@ use crate::{Batch, Native, Read};
 
 const BEFORE: &str = "reviewed-state";
 
+/// Evaluates an expression with `$step` as the step type of a kind.
+macro_rules! for_step {
+    ($kind:expr, $step:ident => $then:expr, else $otherwise:expr) => {
+        match $kind {
+            network_objects::KIND => {
+                type $step = network_objects::NetworkObject;
+                $then
+            }
+            license::KIND => {
+                type $step = license::LicenseStep;
+                $then
+            }
+            trust::KIND => {
+                type $step = trust::AddPeer;
+                $then
+            }
+            _ => $otherwise,
+        }
+    };
+}
+
 /// The native form of a device step.
 pub(super) trait NativeStep: DeviceStep {
     /// The name of the step in reads and audits.
@@ -33,8 +56,8 @@ pub(super) trait NativeStep: DeviceStep {
     /// The device scope that the step writes.
     fn footprint(&self) -> String;
 
-    /// The command from the reviewed state. It holds no secret.
-    fn command(&self, before: &Self::State) -> Result<String, Problem>;
+    /// The native step from the reviewed state. It names a secret by token.
+    fn native(&self, before: &Self::State) -> Result<Step, Problem>;
 
     /// Reads the state of the key.
     fn read<C: TmshCarrier>(
@@ -43,22 +66,96 @@ pub(super) trait NativeStep: DeviceStep {
         key: &ObjectRef,
     ) -> Result<Self::State, Problem>;
 
-    /// Sends the command once.
+    /// Gets the secret of the step and checks that its carrier protects it,
+    /// before the journal records a possible send.
+    fn secret<C: TmshCarrier>(
+        &self,
+        _codec: &TmshCodec<C>,
+    ) -> Result<Option<Zeroizing<String>>, Problem> {
+        Ok(None)
+    }
+
+    /// Sends the step once. An error of a step with a secret has no text of
+    /// the device.
     fn send<C: TmshCarrier>(
         &self,
         codec: &TmshCodec<C>,
         call: &Call,
-        command: String,
-    ) -> Result<TmshReply, Problem> {
-        codec.driver.run(
-            call,
-            &TmshRequest {
-                command: Some(command),
-                input: None,
-                secret: false,
-            },
-            RetryClass::Once,
-        )
+        before: &Self::State,
+        _secret: Option<&str>,
+    ) -> Result<(), Problem> {
+        let Step::Tmsh { command } = self.native(before)? else {
+            return Err(incomplete("the device step has no tmsh command"));
+        };
+        let request = TmshRequest {
+            command: Some(command),
+            input: None,
+            secret: false,
+        };
+        acknowledged(&codec.driver.run(call, &request, RetryClass::Once)?)
+    }
+}
+
+/// A tmsh change acknowledges with an empty reply.
+fn acknowledged(reply: &TmshReply) -> Result<(), Problem> {
+    if reply.exit == Some(0) && reply.stdout.trim().is_empty() {
+        return Ok(());
+    }
+    Err(pending("tmsh did not give the expected acknowledgement")
+        .delivered(Delivery::MaybeDelivered))
+}
+
+/// The problem of an exchange with a secret, without any text of the device
+/// or of the carrier.
+pub(super) fn redacted(problem: Problem) -> Problem {
+    let mut hidden = Problem::new(
+        problem.class,
+        &problem.code,
+        "the device step did not succeed; its text is not shown, because the request has a secret",
+    )
+    .delivered(problem.delivery);
+    hidden.retry = problem.retry;
+    hidden.retry_class = problem.retry_class;
+    hidden.native.message_id = problem.native.message_id;
+    hidden
+}
+
+impl<C: TmshCarrier> TmshCodec<C> {
+    /// The value of a token as text.
+    pub(super) fn step_secret(&self, token: &SecretToken) -> Result<Zeroizing<String>, Problem> {
+        let refuse = |reason: &str, message: String| {
+            secret::problem(reason, message).delivered(Delivery::NotSent)
+        };
+        let value = bigip_secrets::resolve(self.resolver()?, token)
+            .map_err(|error| refuse(error.reason(), error.to_string()))?;
+        value
+            .reveal_text()
+            .map(|text| Zeroizing::new(text.to_owned()))
+            .map_err(|_| {
+                refuse(
+                    "invalid_value",
+                    format!("the value for {token} is not text"),
+                )
+            })
+    }
+
+    /// Sends one tmsh command that holds a secret, as input.
+    pub(super) fn send_step_secret(
+        &self,
+        call: &Call,
+        command: &Zeroizing<String>,
+    ) -> Result<(), Problem> {
+        self.driver.protects_input()?;
+        let reply = self
+            .driver
+            .input(
+                call,
+                format!("{}\n", command.as_str()),
+                true,
+                RetryClass::Once,
+            )
+            .map_err(redacted)?;
+        acknowledged(&reply)
     }
 }
 
@@ -103,9 +200,7 @@ fn build<S: NativeStep>(change: &ChangeSet) -> Result<Unit, Problem> {
         fence: String::new(),
         guard: vec![],
         joined: vec![],
-        steps: vec![Step::Tmsh {
-            command: request.command(&before)?,
-        }],
+        steps: vec![request.native(&before)?],
         footprint: vec![request.footprint()],
         expect: vec![Expect {
             target: key,
@@ -121,7 +216,7 @@ fn build<S: NativeStep>(change: &ChangeSet) -> Result<Unit, Problem> {
     })
 }
 
-fn decode<S: NativeStep>(unit: &Unit) -> Result<(S, S::State, String), Problem> {
+fn decode<S: NativeStep>(unit: &Unit) -> Result<(S, S::State), Problem> {
     let invalid = || incomplete("the device step does not match its reviewed state");
     let request: S = step::from_operations(&unit.operations)?;
     let [
@@ -135,25 +230,27 @@ fn decode<S: NativeStep>(unit: &Unit) -> Result<(S, S::State, String), Problem> 
         return Err(invalid());
     };
     let before: S::State = serde_json::from_str(text).map_err(|_| invalid())?;
-    let command = request.command(&before)?;
     if unit.key != request.key()
         || *target != unit.key
         || field.as_deref() != Some(BEFORE)
         || !unit.guard.is_empty()
         || !unit.joined.is_empty()
         || request.review(&before)? == Review::Satisfied
-        || unit.steps
-            != [Step::Tmsh {
-                command: command.clone(),
-            }]
+        || unit.steps != [request.native(&before)?]
     {
         return Err(invalid());
     }
-    Ok((request, before, command))
+    Ok((request, before))
 }
 
 pub(super) fn units(change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
-    Ok(vec![build::<NetworkObject>(change)?])
+    let kind = change.operations.first().map(|op| op.target.kind.path());
+    let unit = for_step!(
+        kind.as_deref().unwrap_or_default(),
+        S => build::<S>(change),
+        else Err(incomplete("unknown device step"))
+    )?;
+    Ok(vec![unit])
 }
 
 impl<C: TmshCarrier> TmshCodec<C> {
@@ -175,7 +272,11 @@ impl<C: TmshCarrier> TmshCodec<C> {
         batch: &mut Batch,
     ) -> Result<(), Problem> {
         self.require_step_connection()?;
-        let state = serde_json::json!(NetworkObject::read(self, call, key)?);
+        let state = for_step!(
+            key.kind.path().as_str(),
+            S => serde_json::json!(S::read(self, call, key)?),
+            else return Err(incomplete("unknown device step"))
+        );
         let mut input = Input::new(key.kind.clone(), key.name.as_deref().unwrap_or_default());
         input
             .words
@@ -194,7 +295,11 @@ impl<C: TmshCarrier> TmshCodec<C> {
         attempt: &str,
         recorder: &dyn Recorder,
     ) -> Outcome {
-        self.submit_as::<NetworkObject>(call, unit, attempt, recorder)
+        for_step!(
+            unit.key.kind.path().as_str(),
+            S => self.submit_as::<S>(call, unit, attempt, recorder),
+            else not_sent(incomplete("unknown device step"))
+        )
     }
 
     pub(super) fn resolve_step(
@@ -204,7 +309,15 @@ impl<C: TmshCarrier> TmshCodec<C> {
         attempt: &str,
         receipt: Option<&Receipt>,
     ) -> Outcome {
-        self.resolve_as::<NetworkObject>(call, unit, attempt, receipt)
+        for_step!(
+            unit.key.kind.path().as_str(),
+            S => self.resolve_as::<S>(call, unit, attempt, receipt),
+            else Outcome::InDoubt {
+                next_check: next_check(),
+                receipt: receipt.cloned(),
+                cause: incomplete("unknown device step"),
+            }
+        )
     }
 
     /// The digest and the state of the key, from one read.
@@ -229,12 +342,12 @@ impl<C: TmshCarrier> TmshCodec<C> {
         if let Some(refused) = crate::port::unguarded(unit) {
             return refused;
         }
-        let checked = decode::<S>(unit).and_then(|(request, _, command)| {
+        let checked = decode::<S>(unit).and_then(|(request, before)| {
             self.require_step_connection()?;
             let device = self.step_device(call)?;
-            Ok((request, command, device))
+            Ok((request, before, device))
         });
-        let (request, command, device) = match checked {
+        let (request, before, device) = match checked {
             Ok(checked) => checked,
             Err(cause) => return not_sent(cause),
         };
@@ -252,6 +365,10 @@ impl<C: TmshCarrier> TmshCodec<C> {
             }
             Err(cause) => return not_sent(cause),
         }
+        let secret = match request.secret(self) {
+            Ok(secret) => secret,
+            Err(cause) => return not_sent(cause),
+        };
         let possible = Receipt::DeviceStep {
             device: Some(device.clone()),
             acknowledged: false,
@@ -263,14 +380,15 @@ impl<C: TmshCarrier> TmshCodec<C> {
         {
             return not_sent(cause);
         }
-        match request.send(self, call, command) {
-            Ok(reply) if reply.exit == Some(0) && reply.stdout.trim().is_empty() => {}
-            Ok(_) => {
-                return in_doubt(
-                    &possible,
-                    pending("tmsh did not give the expected acknowledgement"),
-                );
-            }
+        let sent = request.send(
+            self,
+            call,
+            &before,
+            secret.as_ref().map(|text| text.as_str()),
+        );
+        drop(secret);
+        match sent {
+            Ok(()) => {}
             Err(cause) if cause.delivery == Delivery::NotSent => return not_sent(cause),
             Err(cause) => return self.step_refusal::<S>(call, unit, &device, &possible, cause),
         }
@@ -351,13 +469,18 @@ impl<C: TmshCarrier> TmshCodec<C> {
         device: &DeviceIdentity,
         acknowledged: bool,
     ) -> Result<Evidence, Problem> {
-        let (request, before, _) = decode::<S>(unit)?;
+        let (request, before) = decode::<S>(unit)?;
         self.require_step_connection()?;
         self.verify_step_device(call, device)?;
         let (digest, now) = self.step_state::<S>(call, unit)?;
         self.verify_step_device(call, device)?;
         if request.review(&now)? != Review::Satisfied {
             return Err(pending("the device does not yet show the reviewed state"));
+        }
+        if !acknowledged && !request.proves(&before, &now) {
+            return Err(pending(
+                "the device shows the reviewed state, but not that the step finished",
+            ));
         }
         let current = serde_json::json!(now).to_string();
         Ok(Evidence {

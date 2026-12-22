@@ -33,11 +33,13 @@ use crate::port::{
 use crate::{Batch, DeviceIdentity, Native, ReadPlan, Source};
 
 mod device_step;
+mod license;
 mod network;
 mod network_objects;
 mod services;
 mod software;
 mod software_boot;
+mod trust;
 
 /// The route of a fenced `cli transaction`.
 pub const ROUTE: &str = "route:tmsh-transaction:1";

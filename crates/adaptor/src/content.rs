@@ -280,11 +280,7 @@ impl Content {
                     std::slice::from_ref(op),
                 )
                 .is_ok())
-            || (kind == bigip_planner::baseline::network_objects::KIND
-                && bigip_planner::baseline::step::from_operations::<
-                    bigip_planner::baseline::network_objects::NetworkObject,
-                >(std::slice::from_ref(op))
-                .is_ok())
+            || bigip_planner::baseline::step::is_operation(op)
         {
             return Ok(());
         }

@@ -359,8 +359,15 @@ pub fn schema() -> &'static Schema {
             .fold(KindSchema::new(network::KIND), |schema, field| {
                 schema.field(Field::new(field, Form::Text))
             });
-        let network_object = KindSchema::new(bigip_planner::baseline::network_objects::KIND)
-            .field(Field::new(bigip_planner::baseline::step::STATE, Form::Text));
+        let steps = [
+            bigip_planner::baseline::network_objects::KIND,
+            bigip_planner::baseline::license::KIND,
+            bigip_planner::baseline::trust::KIND,
+        ]
+        .map(|kind| {
+            KindSchema::new(kind)
+                .field(Field::new(bigip_planner::baseline::step::STATE, Form::Text))
+        });
         let mut schema = Schema::new(
             catalogue
                 .kinds()
@@ -372,8 +379,8 @@ pub fn schema() -> &'static Schema {
                     software,
                     software_boot,
                     network,
-                    network_object,
                 ])
+                .chain(steps)
                 .chain(iapps),
         );
         schema.supplied = catalogue.supplied;
