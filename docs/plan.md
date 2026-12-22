@@ -139,7 +139,9 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
   - [x] Remove the Tcl adaptor and connected-route offline target wrappers. Verify catalogue formatting and connected REST reads on Tcl 8.6 and 9.0.
   - [x] Retire the Ruby client, managed objects, legacy archive settings and bridge process. Raw operations run on the native REST and tmsh drivers.
   - [x] Retire the JavaScript, TypeScript and browser clients and their managed objects. Raw operations and connected estates run on the native drivers.
-  - [x] Retire the C++ sessions, archives, writers and old error classes. Raw operations in C and C++ run on the drivers. The old C session functions stay only until the Java binding stops using them.
+  - [x] Retire the C++ sessions, archives, writers and old error classes. Raw operations in C and C++ run on the drivers. The old C session functions are gone too.
+  - [x] Retire the Java sessions, archives, exchanges and checked exceptions. Java and Kotlin use the drivers.
+  - [x] Stop a cancelled raw tmsh change over SSH before it goes out. A cancel after the send says `maybe-delivered`.
   - [ ] Retire remaining SDK client, managed and interface names across the other binding entry points.
   - [x] Move Python encrypted UCS projections, typed views and connected-estate reads onto native protected resolution. Retire `transport.UCS`.
   - [x] Give the archive driver of every native binding an expected format and a protected passphrase.
