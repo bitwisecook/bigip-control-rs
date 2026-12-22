@@ -645,3 +645,353 @@ fn workload_draft_and_baseline_refuse_protected_fields_without_disclosing_them()
     assert!(!tx.preview().is_ready());
     assert_eq!(appliance.lock().unwrap().methods, Vec::<String>::new());
 }
+
+const PROTECTED_VALUES: [&str; 2] = ["fixture-probe-value-one", "fixture-probe-value-two"];
+const SEALED: &str = "$M$fixture$c2VhbGVk";
+const MONITOR: &str = "/mgmt/tm/ltm/monitor/http/~P~shop~probe?expandSubcollections=true";
+
+/// An appliance that keeps the applied probe password to itself. Its public
+/// readback is the same for each version.
+#[derive(Default)]
+struct ProtectedAppliance {
+    applied: Option<String>,
+    writes: Vec<String>,
+    /// Drops the reply of the next write, and applies the write or not.
+    lose_reply: Option<bool>,
+    refuse: bool,
+    clear_text: bool,
+}
+
+struct ProtectedExchange {
+    appliance: Arc<Mutex<ProtectedAppliance>>,
+    verified: bool,
+}
+
+impl HttpExchange for ProtectedExchange {
+    fn protects_secrets(&self) -> bool {
+        self.verified
+    }
+
+    fn exchange(&self, _: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
+        let mut appliance = self.appliance.lock().unwrap();
+        let reply = |status, body: Json| {
+            Ok(HttpReply {
+                status,
+                headers: vec![],
+                body: serde_json::to_vec(&body).unwrap(),
+            })
+        };
+        let shown = appliance.applied.as_ref().map(|value| {
+            json!({
+                "name": "probe", "fullPath": "/P/shop/probe", "username": "probe",
+                "password": if appliance.clear_text { value.as_str() } else { SEALED },
+            })
+        });
+        match (request.method.as_str(), request.path.as_str()) {
+            ("GET", SHOP) => match shown {
+                Some(properties) => reply(
+                    200,
+                    json!({"name": "/P/shop", "partition": "P", "resources": [
+                        {"kind": "tm:ltm:monitor:http", "properties": properties}
+                    ]}),
+                ),
+                None => reply(404, json!({"code": 404})),
+            },
+            ("GET", MONITOR) => reply(200, shown.unwrap()),
+            ("GET", COLLECTION) => reply(
+                200,
+                if shown.is_some() {
+                    json!([{"name": "shop", "partition": "P"}])
+                } else {
+                    json!([])
+                },
+            ),
+            ("GET", "/mgmt/tm/cm/device") => reply(
+                200,
+                json!({"items": [{"selfDevice": true, "machineId": "fixture"}]}),
+            ),
+            ("GET", "/mgmt/tm/sys/version") => reply(
+                200,
+                json!({"entries":{"version":{"nestedStats":{"entries":{
+                    "Version":{"description":"21.1.0.4"}, "Build":{"description":"0.0.3"}
+                }}}}}),
+            ),
+            (method @ ("POST" | "PUT"), COLLECTION | SHOP) => {
+                let body: Json = serde_json::from_slice(&request.body).unwrap();
+                let sent = body["resources"][0]["properties"]["password"]
+                    .as_str()
+                    .expect("the request holds the resolved value")
+                    .to_owned();
+                appliance.writes.push(format!("{method} {sent}"));
+                if appliance.refuse {
+                    return reply(400, json!({"code": 400, "message": format!("bad {sent}")}));
+                }
+                let lost = appliance.lose_reply.take();
+                if lost != Some(false) {
+                    appliance.applied = Some(sent);
+                }
+                if lost.is_some() {
+                    return Err(bigip_transport::lost_reply("fixture dropped the reply"));
+                }
+                reply(200, json!({}))
+            }
+            other => panic!("unexpected Declarative API request: {other:?}"),
+        }
+    }
+}
+
+fn protected_adaptor(
+    appliance: &Arc<Mutex<ProtectedAppliance>>,
+    providers: Providers,
+    verified: bool,
+) -> Adaptor {
+    let driver = RestDriver::new(Connection::exchange(ProtectedExchange {
+        appliance: Arc::clone(appliance),
+        verified,
+    }));
+    Adaptor::open([("edge", driver)], providers).unwrap()
+}
+
+/// Gives each version of `checkout-probe`, and counts the lookups.
+fn probe_resolver(lookups: &Arc<Mutex<usize>>) -> Arc<dyn bigip_control::secret::SecretResolver> {
+    let lookups = Arc::clone(lookups);
+    Arc::new(move |lookup: &bigip_control::secret::SecretLookup| {
+        *lookups.lock().unwrap() += 1;
+        Ok(match lookup.version.as_deref() {
+            Some("1") => Some(PROTECTED_VALUES[0].to_owned().into()),
+            Some("2") => Some(PROTECTED_VALUES[1].to_owned().into()),
+            _ => None,
+        })
+    })
+}
+
+fn probe_declaration(token: &Json) -> Declaration {
+    Declaration::parse(
+        &json!({"partition": "P", "name": "shop", "resources": [
+            {"kind": "tm:ltm:monitor:http", "properties":
+                {"name": "probe", "username": "probe", "password": token}}
+        ]})
+        .to_string(),
+    )
+    .unwrap()
+}
+
+fn probe_version(version: &str) -> Declaration {
+    probe_declaration(&json!({"secret": "checkout-probe", "version": version}))
+}
+
+fn assert_no_protected_text(text: &str) {
+    for value in PROTECTED_VALUES.iter().chain([&SEALED]) {
+        assert!(!text.contains(value), "{text}");
+    }
+}
+
+fn journal_text(directory: &std::path::Path) -> String {
+    let mut text = String::new();
+    let mut folders = vec![directory.to_owned()];
+    while let Some(folder) = folders.pop() {
+        for entry in std::fs::read_dir(folder).unwrap() {
+            let path = entry.unwrap().path();
+            if path.is_dir() {
+                folders.push(path);
+            } else {
+                text.push_str(&String::from_utf8_lossy(&std::fs::read(path).unwrap()));
+            }
+        }
+    }
+    text
+}
+
+#[test]
+fn protected_versions_with_one_public_readback_stay_in_doubt_without_replay() {
+    for applied in [true, false] {
+        let appliance = Arc::new(Mutex::new(ProtectedAppliance::default()));
+        let lookups = Arc::new(Mutex::new(0));
+        let directory = std::env::temp_dir().join(format!(
+            "bigip-declared-protected-{applied}-{}",
+            std::process::id()
+        ));
+        let call = Call::new();
+        let run_id = {
+            let providers = Providers::journal(&directory)
+                .unwrap()
+                .secrets(probe_resolver(&lookups));
+            let adaptor = protected_adaptor(&appliance, providers, true);
+            let device = adaptor.device("edge").unwrap();
+            let mut create = device
+                .declared_workload(&probe_version("1"), "payments", Some("create-shop"))
+                .unwrap();
+            create.load(&call).unwrap();
+            assert!(create.commit(&call).unwrap().is_committed());
+
+            appliance.lock().unwrap().lose_reply = Some(applied);
+            let mut replace = device
+                .declared_workload(&probe_version("2"), "payments", Some("rotate-probe"))
+                .unwrap();
+            replace.load(&call).unwrap();
+            let preview = replace.preview();
+            assert!(preview.is_ready(), "{:?}", preview.blockers);
+            assert_eq!(preview.irreversible.len(), 1);
+            assert_no_protected_text(&format!("{preview:?} {}", replace.stored()));
+            assert_eq!(
+                replace.commit(&call).unwrap_err().problem().code,
+                "bigip.qualify.irreversible"
+            );
+            replace.accept_irreversible();
+            let error = replace.commit(&call).unwrap_err();
+            assert_no_protected_text(&format!("{error:?} {error}"));
+            adaptor
+                .run_for_request("rotate-probe")
+                .unwrap()
+                .id()
+                .to_owned()
+        };
+        let expected = [
+            format!("POST {}", PROTECTED_VALUES[0]),
+            format!("PUT {}", PROTECTED_VALUES[1]),
+        ];
+        assert_eq!(appliance.lock().unwrap().writes, expected);
+        assert_eq!(*lookups.lock().unwrap(), 2);
+
+        // The two outcomes give the same readback, and the reopened adaptor
+        // has no resolver.
+        for _ in 0..2 {
+            let adaptor =
+                protected_adaptor(&appliance, Providers::journal(&directory).unwrap(), true);
+            let run = adaptor.run_for_request("rotate-probe").unwrap();
+            assert_eq!(run.id(), run_id);
+            let error = run.outcome(&call).unwrap_err();
+            assert_eq!(error.problem().code, "bigip.commit.unknown");
+            assert_no_protected_text(&format!("{error:?} {error}"));
+            assert_eq!(run.status().unwrap().state, "in-doubt");
+            assert_eq!(run.status().unwrap().attempts, 1);
+        }
+        assert_eq!(appliance.lock().unwrap().writes, expected);
+        assert_eq!(*lookups.lock().unwrap(), 2);
+        let journal = journal_text(&directory);
+        assert_no_protected_text(&journal);
+        assert!(journal.contains("checkout-probe"));
+        std::fs::remove_dir_all(&directory).unwrap();
+    }
+}
+
+#[test]
+fn an_acknowledged_protected_declaration_reports_the_input_as_unconfirmed() {
+    let appliance = Arc::new(Mutex::new(ProtectedAppliance::default()));
+    let lookups = Arc::new(Mutex::new(0));
+    let providers = Providers::in_memory().secrets(probe_resolver(&lookups));
+    let adaptor = protected_adaptor(&appliance, providers, true);
+    let device = adaptor.device("edge").unwrap();
+    let call = Call::new();
+    let mut create = device
+        .declared_workload(&probe_version("1"), "payments", None)
+        .unwrap();
+    create.load(&call).unwrap();
+    assert!(create.commit(&call).unwrap().is_committed());
+
+    // The same declaration is sent again: no readback proves its version.
+    let mut again = device
+        .declared_workload(&probe_version("1"), "payments", None)
+        .unwrap();
+    again.load(&call).unwrap();
+    assert_eq!(again.preview().units.len(), 1);
+
+    appliance.lock().unwrap().clear_text = true;
+    let mut exposed = device
+        .declared_workload(&probe_version("2"), "payments", None)
+        .unwrap();
+    // A baseline with clear text cannot go in a plan.
+    let loaded = exposed.load(&call);
+    assert_no_protected_text(&format!("{loaded:?} {:?}", exposed.preview()));
+    assert!(!exposed.preview().is_ready());
+}
+
+#[test]
+fn a_protected_value_that_the_device_shows_is_an_error_after_the_write() {
+    let appliance = Arc::new(Mutex::new(ProtectedAppliance {
+        clear_text: true,
+        ..ProtectedAppliance::default()
+    }));
+    let lookups = Arc::new(Mutex::new(0));
+    let providers = Providers::in_memory().secrets(probe_resolver(&lookups));
+    let adaptor = protected_adaptor(&appliance, providers, true);
+    let device = adaptor.device("edge").unwrap();
+    let call = Call::new();
+    let mut create = device
+        .declared_workload(&probe_version("1"), "payments", None)
+        .unwrap();
+    create.load(&call).unwrap();
+    let error = create.commit(&call).unwrap_err();
+    assert_eq!(error.problem().code, "bigip.secret.not-encrypted");
+    assert_no_protected_text(&format!("{error:?} {error}"));
+}
+
+#[test]
+fn a_protected_declaration_needs_a_version_a_resolver_and_a_verified_transport() {
+    let appliance = Arc::new(Mutex::new(ProtectedAppliance::default()));
+    let lookups = Arc::new(Mutex::new(0));
+    let call = Call::new();
+    for (providers, verified, version, code, looked_up) in [
+        (
+            Providers::in_memory(),
+            true,
+            "1",
+            "bigip.secret.no-resolver",
+            0,
+        ),
+        (
+            Providers::in_memory().secrets(probe_resolver(&lookups)),
+            false,
+            "1",
+            "bigip.secret.not-allowed",
+            0,
+        ),
+        (
+            Providers::in_memory().secrets(probe_resolver(&lookups)),
+            true,
+            "9",
+            "bigip.secret.not-found",
+            1,
+        ),
+    ] {
+        let adaptor = protected_adaptor(&appliance, providers, verified);
+        let device = adaptor.device("edge").unwrap();
+        let mut tx = device
+            .declared_workload(&probe_version(version), "payments", None)
+            .unwrap();
+        tx.load(&call).unwrap();
+        assert_eq!(tx.commit(&call).unwrap_err().problem().code, code);
+        assert_eq!(*lookups.lock().unwrap(), looked_up, "{code}");
+    }
+    let adaptor = protected_adaptor(&appliance, Providers::in_memory(), true);
+    let unversioned = probe_declaration(&json!({"secret": "checkout-probe"}));
+    let error = adaptor
+        .device("edge")
+        .unwrap()
+        .declared_workload(&unversioned, "payments", None)
+        .unwrap_err();
+    assert_eq!(error.problem().class, Class::Invalid);
+    assert_eq!(error.problem().code, "bigip.secret.version");
+    assert_eq!(appliance.lock().unwrap().writes, [] as [String; 0]);
+}
+
+#[test]
+fn a_refused_protected_declaration_does_not_repeat_its_value() {
+    let appliance = Arc::new(Mutex::new(ProtectedAppliance {
+        refuse: true,
+        ..ProtectedAppliance::default()
+    }));
+    let lookups = Arc::new(Mutex::new(0));
+    let providers = Providers::in_memory().secrets(probe_resolver(&lookups));
+    let adaptor = protected_adaptor(&appliance, providers, true);
+    let call = Call::new();
+    let mut create = adaptor
+        .device("edge")
+        .unwrap()
+        .declared_workload(&probe_version("1"), "payments", Some("refused"))
+        .unwrap();
+    create.load(&call).unwrap();
+    let error = create.commit(&call).unwrap_err();
+    assert_no_protected_text(&format!("{error:?} {error}"));
+    assert_eq!(appliance.lock().unwrap().writes.len(), 1);
+}

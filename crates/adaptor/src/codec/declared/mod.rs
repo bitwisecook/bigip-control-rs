@@ -34,6 +34,7 @@ pub mod steps {
 mod check;
 mod compare;
 mod plan;
+mod protected;
 #[cfg(not(target_family = "wasm"))]
 mod rehearsal;
 mod requests;
@@ -46,11 +47,14 @@ pub use compare::{
     Unconfirmed,
 };
 pub use plan::{Action, Change, Plan, PlanError, ResourceAction};
+pub use protected::check as check_protected;
+pub(crate) use protected::is_protected;
 #[cfg(not(target_family = "wasm"))]
 pub use rehearsal::{Applied, ApplyError, Fault, Rehearsal};
 pub use requests::application_paths;
 
 use std::collections::BTreeSet;
+use std::sync::Arc;
 
 use bigip_application::declared::{
     ApplicationPath, Declaration, Member, Resource, is_read_only_property,
@@ -102,6 +106,13 @@ impl<E: HttpExchange> DeclaredCodec<E> {
         self
     }
 
+    /// Resolves the secret tokens of a declaration just before its one send.
+    #[must_use]
+    pub fn with_secrets(mut self, resolver: Arc<dyn bigip_secrets::SecretResolver>) -> Self {
+        self.requests = self.requests.with_secrets(resolver);
+        self
+    }
+
     /// Lists the paths of declared applications and identifies the appliance that reported them.
     ///
     /// # Errors
@@ -143,8 +154,7 @@ impl<E: HttpExchange> DeclaredCodec<E> {
     ) -> Result<(), Problem> {
         let name = key.name.as_deref().unwrap_or_default();
         if let Some(reply) = self.requests.read(call, name)? {
-            check_protected_inputs(key, &reply)?;
-            batch.inputs.push(native(key, &reply));
+            batch.inputs.push(native(key, &reply)?);
         } else {
             self.confirm_absence(call, name)?;
             batch.absent.push(key.clone());
@@ -173,6 +183,7 @@ impl<E: HttpExchange> DeclaredCodec<E> {
             return Ok(Readback {
                 shows: observed.is_none(),
                 drift: observed.map_or_else(Vec::new, |_| vec![name.to_owned()]),
+                clear: vec![],
                 revision: None,
             });
         };
@@ -205,6 +216,7 @@ impl<E: HttpExchange> DeclaredCodec<E> {
             return Ok(Readback {
                 shows: false,
                 drift: vec![name.to_owned()],
+                clear: vec![],
                 revision: None,
             });
         };
@@ -239,9 +251,21 @@ impl<E: HttpExchange> DeclaredCodec<E> {
                 .iter()
                 .map(|u| format!("{name}.{}.{}", u.resource, u.property)),
         );
+        // No readback names the version of a protected input.
+        let protected = protected::pointers(&serde_json::json!(desired));
+        let clear = protected::clear(&protected, &observed);
+        drift.extend(
+            protected
+                .iter()
+                .filter(|pointer| !pointer.starts_with("/resources/"))
+                .map(|pointer| format!("{name}{pointer}")),
+        );
         Ok(Readback {
-            shows: comparison.missing.is_empty() && comparison.unconfirmed.is_empty(),
+            shows: comparison.missing.is_empty()
+                && comparison.unconfirmed.is_empty()
+                && protected.is_empty(),
             drift,
+            clear,
             revision: revision(&reply),
         })
     }
@@ -329,13 +353,16 @@ fn redact_diagnostic(mut error: Problem, message: &str) -> Problem {
 struct Readback {
     shows: bool,
     drift: Vec<String>,
+    /// Protected inputs that the device shows as clear text.
+    clear: Vec<String>,
     revision: Option<u64>,
 }
 
 /// The native record of one application. The device lists the resources in
 /// no fixed order, so the record sorts them by kind and path: two reads of
-/// the same application give the same text.
-fn native(key: &ObjectRef, reply: &Json) -> Native {
+/// the same application give the same text. The record holds a digest in place
+/// of each value that the device encrypted.
+fn native(key: &ObjectRef, reply: &Json) -> Result<Native, Problem> {
     let mut reply = reply.clone();
     if let Some(resources) = reply["resources"].as_array_mut() {
         resources.sort_by_cached_key(|r| {
@@ -348,12 +375,20 @@ fn native(key: &ObjectRef, reply: &Json) -> Native {
             )
         });
     }
+    let sealed = protected::seal(&mut reply);
+    check_protected_inputs(key, &reply)?;
     let mut input = Input::new(Kind::new(KIND), key.name.as_deref().unwrap_or_default());
+    if !sealed.is_empty() {
+        input.lists.insert(
+            bigip_planner::DECLARED_PROTECTED.into(),
+            sealed.into_iter().map(Into::into).collect(),
+        );
+    }
     input.words.insert(FIELD.into(), reply.to_string().into());
-    Native {
+    Ok(Native {
         input,
         revision: revision(&reply),
-    }
+    })
 }
 
 /// The highest generation of the objects of an application. The device gives
@@ -406,15 +441,7 @@ fn declaration_of(key: &ObjectRef, text: &str) -> Result<Declaration, Problem> {
 }
 
 fn check_protected_inputs(key: &ObjectRef, document: &Json) -> Result<(), Problem> {
-    match bigip_call::secret::tokens(document) {
-        Ok(tokens) if tokens.is_empty() => Ok(()),
-        _ => Err(Problem::new(
-            Class::Unsupported,
-            "bigip.units.secret",
-            "protected inputs cannot be included in a Declarative API transaction or its baseline",
-        )
-        .target(key.to_string())),
-    }
+    protected::check(document).map_err(|problem| problem.target(key.to_string()))
 }
 
 /// The declaration that makes an observed application again: each resource
@@ -508,7 +535,9 @@ fn step(key: &ObjectRef, op: &Operation, baseline: &Observation) -> Result<Optio
                 })
                 .is_some_and(|observed| {
                     let comparison = observed.compare(&declaration);
-                    comparison.missing.is_empty() && comparison.unconfirmed.is_empty()
+                    comparison.missing.is_empty()
+                        && comparison.unconfirmed.is_empty()
+                        && protected::pointers(&serde_json::json!(declaration)).is_empty()
                 });
             if shown {
                 return Ok(None);
@@ -643,7 +672,7 @@ impl<E: HttpExchange> DeclaredCodec<E> {
                         revision: read.revision,
                         digest: None,
                         drift: read.drift,
-                        clear: vec![],
+                        clear: read.clear,
                         audit: None,
                     },
                 },
@@ -666,6 +695,20 @@ impl<E: HttpExchange> DeclaredCodec<E> {
                 proof: Proof::NotSent,
                 cause,
             },
+            // A refusal can echo the values that the request held.
+            Err(cause) if is_protected(unit) => {
+                let cause = redact_diagnostic(cause, "the protected declaration was not accepted");
+                if cause.delivery == Delivery::Answered
+                    && !matches!(cause.native.status, Some(502 | 504))
+                {
+                    Outcome::Refused {
+                        step: None,
+                        problem: cause,
+                    }
+                } else {
+                    self.outcome(call, unit, &receipt, cause)
+                }
+            }
             // After a gateway error the change can still complete.
             Err(cause)
                 if cause.delivery == Delivery::Answered

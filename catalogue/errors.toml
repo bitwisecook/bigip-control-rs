@@ -1257,6 +1257,12 @@ facts = { class = "invalid", advice = "never", template = "a passphrase needs a 
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.secret.version"
+facts = { class = "invalid", advice = "never", template = "a protected input needs a secret token with a version" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.session.handle"
 facts = { class = "any", advice = "never", template = "the broker has no session for the handle: it expired, it was revoked, or it is of another broker" }
 
@@ -1534,7 +1540,7 @@ facts = { class = "invalid", advice = "never", template = "" }
 part = "errors"
 record = "code"
 id = "bigip.units.secret"
-facts = { class = "unsupported", advice = "never", template = "the tmsh codec does not write a secret yet: use the REST route" }
+facts = { class = "unsupported", advice = "never", template = "this route does not write the secret: use a REST route and a secret token" }
 
 [[record]]
 part = "errors"

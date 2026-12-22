@@ -1316,8 +1316,9 @@ impl Device {
     /// No I/O.
     ///
     /// # Errors
-    /// The owner must be nonempty. Protected values and unresolved secret
-    /// tokens cannot be included in this transaction.
+    /// The owner must be nonempty. A protected input must be a secret token
+    /// with a version, which the driver resolves only in the sent request. A
+    /// readback cannot confirm its version, so a lost reply stays in doubt.
     pub fn declared_workload(
         &self,
         declaration: &crate::application::declared::Declaration,
@@ -1335,17 +1336,7 @@ impl Device {
             .into());
         }
         let document = serde_json::json!(declaration);
-        match crate::secret::tokens(&document) {
-            Ok(tokens) if tokens.is_empty() => {}
-            _ => {
-                return Err(Problem::new(
-                    Class::Unsupported,
-                    "bigip.units.secret",
-                    "protected inputs are unsupported in Declarative API workload transactions",
-                )
-                .into());
-            }
-        }
+        bigip_adaptor::codec::declared::check_protected(&document)?;
         let key = ObjectRef::new(KIND, &declaration.application().to_string());
         let mut tx = self.transaction(request_id);
         tx.set_owner(owner);

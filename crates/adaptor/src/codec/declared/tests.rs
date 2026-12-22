@@ -554,8 +554,8 @@ mod codec {
     fn two_reads_in_another_order_give_the_same_baseline() {
         let web = reported("tm:ltm:pool", "/Store/shop/web", json!({}));
         let api = reported("tm:ltm:pool", "/Store/shop/api", json!({}));
-        let one = native(&key(), &device(&json!([web.clone(), api.clone()])));
-        let two = native(&key(), &device(&json!([api, web])));
+        let one = native(&key(), &device(&json!([web.clone(), api.clone()]))).unwrap();
+        let two = native(&key(), &device(&json!([api, web]))).unwrap();
         assert_eq!(one.input.words, two.input.words);
     }
 
@@ -573,7 +573,7 @@ mod codec {
             "password": {"secret": "checkout-probe"}}}]);
         let fields = BTreeMap::from([(FIELD.into(), text(&secret))]);
         let problem = units(&change(baseline(None), Edit::Create(fields), None)).unwrap_err();
-        assert_eq!(problem.code, "bigip.units.secret");
+        assert_eq!(problem.code, "bigip.secret.version");
     }
 }
 

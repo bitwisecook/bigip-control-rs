@@ -179,6 +179,11 @@ impl Edit {
     }
 }
 
+/// The field of an observed Declarative API application that names the
+/// protected inputs which its readback does not give. It is absent when there
+/// is none.
+pub const DECLARED_PROTECTED: &str = "protected-inputs";
+
 /// How a plan knows which version of a secret is on the device.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SecretEvidence {
@@ -667,11 +672,24 @@ impl Planner<'_> {
             ),
         };
         if !same {
+            let inverse = if object.fields.contains_key(DECLARED_PROTECTED) {
+                self.plan.irreversible.push(blocker(
+                    Class::Unsupported,
+                    "bigip.preview.irreversible",
+                    format!(
+                        "the replacement of {key} cannot be undone: the observed application has protected inputs that a declaration cannot give back"
+                    ),
+                    key,
+                ));
+                Change::Irreversible
+            } else {
+                restore(&before)
+            };
             self.plan.operations.push(Operation {
                 target: object.key.clone(),
                 field: Some(field),
                 change,
-                inverse: restore(&before),
+                inverse,
             });
         }
         self.plan.differences.push(Difference {

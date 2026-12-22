@@ -141,7 +141,11 @@ impl<E: HttpExchange> RestCodec<E> {
 
     /// The codec of the Declarative API over the same session.
     fn declared(&self) -> crate::codec::declared::DeclaredCodec<&E> {
-        crate::codec::declared::DeclaredCodec::new(self.driver.exchange())
+        let codec = crate::codec::declared::DeclaredCodec::new(self.driver.exchange());
+        match self.driver.secrets() {
+            Some(resolver) => codec.with_secrets(resolver),
+            None => codec,
+        }
     }
 
     /// The driver.

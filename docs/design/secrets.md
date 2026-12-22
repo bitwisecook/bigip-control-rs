@@ -353,6 +353,13 @@ source = "vault-prod"
 secret = "kv/shop/partner-tls"
 ```
 
+A Declarative API application takes the same tokens in its resource properties, and each token needs a version. The driver puts the value in the one request that it sends. BIG-IP does not report which version it has, so:
+
+- a lost reply stays in doubt, also after a restart without a resolver, and the library does not send the request again
+- an acknowledged write commits, and its readback lists the field as unconfirmed
+- a new request with the same version sends the declaration again
+- a replacement of an application with an encrypted field has no inverse, and the plan must accept it
+
 ### Rotation
 
 **A certificate and key** get new objects, with the version in their names. The old pair does not change:

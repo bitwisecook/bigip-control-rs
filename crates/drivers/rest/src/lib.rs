@@ -165,6 +165,12 @@ impl<E: HttpExchange> RestDriver<E> {
         self
     }
 
+    /// The resolver for the secret tokens in its bodies, if it has one.
+    #[must_use]
+    pub fn secrets(&self) -> Option<Arc<dyn SecretResolver>> {
+        self.secrets.clone()
+    }
+
     /// The exchange.
     pub fn exchange(&self) -> &E {
         &self.exchange
@@ -938,15 +944,32 @@ impl<E: HttpExchange> RestDriver<E> {
             let reply = self.send(call, &request, steps::STEP.class)?;
             return Ok(Queued { reply });
         }
+        let reply = self.send_filled(call, request, body, steps::STEP.class)?;
+        Ok(Queued { reply })
+    }
+
+    /// Sends one JSON body with the value of each secret token in its place.
+    ///
+    /// # Errors
+    /// As [`Self::send`], or a secret problem that is `not-sent` when the
+    /// transport or the resolver cannot supply a token.
+    pub fn send_filled(
+        &self,
+        call: &Call,
+        request: HttpRequest,
+        body: &Value,
+        class: RetryClass,
+    ) -> Result<Value, Problem> {
         let (mut text, values) = self.filled(body)?;
         if !values.is_empty() {
             self.sent_secret
                 .store(true, std::sync::atomic::Ordering::SeqCst);
         }
-        let result = self.send(call, &request.json(&text), steps::STEP.class);
+        let mut request = request.json(&text);
+        let result = self.send(call, &request, class);
         zeroize::Zeroize::zeroize(&mut text);
-        let reply = result.map_err(|problem| hide(problem, &values))?;
-        Ok(Queued { reply })
+        zeroize::Zeroize::zeroize(&mut request.body);
+        result.map_err(|problem| hide(problem, &values))
     }
 
     /// The body as text, with the value of each secret token in its place,

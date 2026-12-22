@@ -5,9 +5,12 @@
 //! driver. Each returns the native reply. A read is sent again after a
 //! transport failure; a write is sent once.
 
+use std::sync::Arc;
+
 use bigip_application::declared::{ApplicationPath, Member};
 use bigip_call::{Call, Class, Delivery, DeviceIdentity, Problem};
 use bigip_driver_rest::{RestDriver, routes::encode_object_name};
+use bigip_secrets::SecretResolver;
 use bigip_transport::{HttpExchange, HttpRequest};
 use serde::Deserialize;
 use serde_json::Value;
@@ -67,6 +70,12 @@ impl<E: HttpExchange> Requests<E> {
         }
     }
 
+    /// Resolves the secret tokens of a body just before its one send.
+    pub fn with_secrets(mut self, resolver: Arc<dyn SecretResolver>) -> Self {
+        self.rest = self.rest.with_secrets(resolver);
+        self
+    }
+
     pub fn applications(&self, call: &Call) -> Result<Vec<String>, Problem> {
         application_paths(&self.rest.get(call, APPLICATIONS)?).map_err(|error| {
             Problem::new(
@@ -118,7 +127,8 @@ impl<E: HttpExchange> Requests<E> {
     }
 
     /// Sends one native request of a codec step: a method, a path and a body.
-    /// A null body sends none.
+    /// A null body sends none. The value of each secret token goes in the sent
+    /// copy only.
     ///
     /// # Errors
     /// The problem of the REST driver with its delivery.
@@ -130,12 +140,11 @@ impl<E: HttpExchange> Requests<E> {
         body: &Value,
     ) -> Result<Value, Problem> {
         let request = HttpRequest::new(method, path);
-        let request = if body.is_null() {
-            request
-        } else {
-            request.json(&body.to_string())
-        };
-        self.rest.send(call, &request, steps::DEPLOY.class)
+        if body.is_null() {
+            return self.rest.send(call, &request, steps::DEPLOY.class);
+        }
+        self.rest
+            .send_filled(call, request, body, steps::DEPLOY.class)
     }
 
     /// Reads one object that an application made, by its REST collection and

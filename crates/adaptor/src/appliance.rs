@@ -708,6 +708,7 @@ impl Appliance {
             unit.operations
                 .iter()
                 .any(|op| matches!(op.change, bigip_planner::Change::Secret(_)))
+                || crate::codec::declared::is_protected(unit)
         };
         for unit in preview.units_for_execution().iter().filter(|u| secret(u)) {
             writes
