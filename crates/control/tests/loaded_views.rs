@@ -412,3 +412,61 @@ fn a_short_name_from_rest_is_not_readable_and_keeps_its_text() -> Result<(), Err
     );
     Ok(())
 }
+
+#[test]
+fn a_field_that_a_qkview_leaves_out_is_unread_and_not_unset() -> Result<(), Error> {
+    let pool = ObjectRef::new("ltm/pool", "/P/checkout");
+    let server = ObjectRef::new("ltm/virtual", "/P/web");
+    let text = "\
+ltm pool /P/checkout {
+    members {
+        /P/web1:443 {
+            address 192.0.2.1
+        }
+    }
+}
+ltm virtual /P/web {
+    destination /P/192.0.2.10:443
+}
+";
+    let keys = [pool.clone(), server.clone()];
+    let unread = |result: Result<_, Error>| -> bool {
+        result.is_err_and(|error| error.problem().code == "bigip.view.not-loaded")
+    };
+    let views = archives(text, &keys);
+    for (format, view) in &views {
+        let missing = *format == Format::Qkview;
+        let checkout: ltm::Pool = model::get(view, &pool)?;
+        let member: ltm::PoolMembers = checkout.members()["/P/web1:443"];
+        let web: ltm::Virtual = model::get(view, &server)?;
+        for result in [
+            checkout.description(),
+            member.description(),
+            web.description(),
+            web.default_pool(),
+        ] {
+            if missing {
+                assert!(unread(result), "{format:?}");
+            } else {
+                assert_eq!(result?, None, "{format:?}");
+            }
+        }
+        for (key, field) in [(&pool, "members"), (&server, "rules")] {
+            let state = view.observation(key).unwrap().field(field);
+            let given = field == "members";
+            assert_eq!(state.is_read(), given || !missing, "{format:?} {field}");
+        }
+        // The text states these, the name gives the node, and the pack gives
+        // the default.
+        assert_eq!(member.node()?.as_deref(), Some("/P/web1"));
+        assert_eq!(
+            checkout.load_balancing_mode()?.as_deref(),
+            Some("round-robin")
+        );
+    }
+    let (_, device) = rest(&[]);
+    let view = device.load(&Call::new(), std::slice::from_ref(&pool))?;
+    let checkout: ltm::Pool = model::get(&view, &pool)?;
+    assert_eq!(checkout.description()?, None);
+    Ok(())
+}

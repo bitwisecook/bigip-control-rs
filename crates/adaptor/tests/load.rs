@@ -439,8 +439,10 @@ fn an_encrypted_archive_opens_with_its_passphrase() {
     };
     let passphrase = std::fs::read_to_string(fixtures.join("sample.passphrase")).unwrap();
     let virtuals = Read::kind(VIRTUAL).follow("default-pool").whole();
-    let plain = read(ArchiveCodec::new(bytes("sample.ucs")), &virtuals).unwrap();
-    let encrypted = ArchiveCodec::new(bytes("sample-encrypted.ucs")).passphrase(&passphrase);
+    // The sample has no version file, so only its caller knows that it is a UCS.
+    let ucs = |name| ArchiveCodec::new(bytes(name)).format(bigip_driver_archive::Format::Ucs);
+    let plain = read(ucs("sample.ucs"), &virtuals).unwrap();
+    let encrypted = ucs("sample-encrypted.ucs").passphrase(&passphrase);
     let encrypted = read(encrypted, &virtuals).unwrap();
     assert!(
         plain

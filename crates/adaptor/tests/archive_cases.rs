@@ -242,7 +242,7 @@ fn typed_ltm_preserves_unavailable_archive_fields() {
     ));
     assert!(matches!(
         read("ltm/virtual", virtual_server, "pool"),
-        Projected::Present { value, .. } if value["pool"].is_null()
+        Projected::Unknown
     ));
     assert!(matches!(
         read("ltm/virtual", virtual_server, "rule_paths"),

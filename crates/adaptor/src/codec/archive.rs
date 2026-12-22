@@ -240,7 +240,7 @@ fn read_set(set: &ConfigSet, plan: &ReadPlan) -> Batch {
     #[cfg(feature = "certificates")]
     let certificates = bigip_driver_archive::certificates::files(set);
     for native in &mut batch.inputs {
-        not_given(&mut native.input);
+        not_given(&mut native.input, set.format);
         #[cfg(feature = "certificates")]
         certificate::fill(&mut native.input, &certificates);
     }
@@ -253,10 +253,17 @@ fn read_set(set: &ConfigSet, plan: &ReadPlan) -> Batch {
 }
 
 /// Marks each field that the device sets and the text does not give, in an
-/// object and in its parts.
-fn not_given(input: &mut Input) {
+/// object and in its parts. A `QKView` can leave data out, so a missing field
+/// there is not known either. A field with a default keeps the default, and
+/// the name of a part still gives the field that it is named after.
+fn not_given(input: &mut Input, format: Format) {
     if let Some(known) = crate::schema().get(&input.kind) {
-        for field in known.fields.iter().filter(|field| field.device) {
+        let unproved = |field: &bigip_object::Field| {
+            format == Format::Qkview
+                && field.omitted.is_none()
+                && known.named_after.as_deref() != Some(&*field.name)
+        };
+        for field in known.fields.iter().filter(|f| f.device || unproved(f)) {
             let name = &*field.name;
             let given = input.words.contains_key(name)
                 || input.lists.contains_key(name)
@@ -266,7 +273,9 @@ fn not_given(input: &mut Input) {
             }
         }
     }
-    input.parts.iter_mut().for_each(not_given);
+    for part in &mut input.parts {
+        not_given(part, format);
+    }
 }
 
 /// The fields of a certificate file, from the file in the archive.
