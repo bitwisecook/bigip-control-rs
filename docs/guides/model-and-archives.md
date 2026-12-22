@@ -39,7 +39,8 @@ projection before you select a write.
 A reference is a full path, such as `/Common/web`. If an archive or tmsh gives
 a name without its folder, the reader uses the folder of that text. A REST
 reply does not show the folder, so a typed read of such a reference gives
-`bigip.view.not-loaded`, and the observation keeps the text.
+`bigip.view.not-loaded`, and the observation keeps the text. An interface is in
+no partition, so its full name is a bare name, such as `1.1`.
 
 A QKView can leave data out, so a field that it does not state is unread, and
 not unset. A field with a catalogue default still gives that default. In an SCF

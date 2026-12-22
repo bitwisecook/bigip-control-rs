@@ -519,13 +519,20 @@ fn a_whole_archive_proves_what_is_missing() {
 }
 
 #[test]
-fn tmsh_names_without_the_first_slash_are_full() {
+fn tmsh_names_without_the_first_slash_are_full_and_an_interface_has_no_folder() {
     use bigip_adaptor::{ReadPlan, assemble, codec::tmsh::read_text};
     use bigip_object::FieldState;
 
     let server = ObjectRef::new("ltm/virtual", "/P/web");
+    let trunk = ObjectRef::new("net/trunk", "/uplink");
+    let interface = ObjectRef::new("net/interface", "1.1");
     let pool = ObjectRef::new("gtm/pool/a", "/P/answers");
-    let names = vec![server.clone(), pool.clone()];
+    let names = vec![
+        server.clone(),
+        trunk.clone(),
+        interface.clone(),
+        pool.clone(),
+    ];
     let text = "\
 ltm virtual P/web {
     pool P/checkout
@@ -540,6 +547,12 @@ gtm pool a P/answers {
         }
     }
 }
+net trunk uplink {
+    interfaces {
+        1.1
+    }
+}
+net interface 1.1 { }
 ";
     let plan = ReadPlan {
         names,
@@ -555,6 +568,8 @@ gtm pool a P/answers {
         FieldState::explicit(Value::Text("/P/checkout".into()))
     );
     assert_eq!(field(&server, "rules"), names("/Common/redirect"));
+    assert_eq!(field(&trunk, "interfaces"), names("1.1"));
+    assert!(view.observation(&interface).is_some());
     let members: Vec<_> = view.observation(&pool).unwrap().parts.values().collect();
     assert_eq!(members[0].key.name.as_deref(), Some("/Common/edge:web"));
 }
