@@ -1407,10 +1407,17 @@ impl<C: TmshCarrier> TmshCodec<C> {
     }
 
     /// Checks that tmsh takes the option of each secret of the unit, before
-    /// a value exists: the option goes without a value, which changes
-    /// nothing. tmsh would write the value of an option that it refuses, by
-    /// the build or by the role, to its logs.
-    fn check_secret_options(&self, call: &Call, unit: &Unit) -> Result<bool, Problem> {
+    /// a value exists: the option goes without a value. tmsh would write the
+    /// value of an option that it refuses, by the build or by the role, to
+    /// its logs. Only the answer that the value is missing lets the secret go.
+    /// The outcome is the end of the attempt.
+    fn check_secret_options(&self, call: &Call, unit: &Unit) -> Result<bool, Box<Outcome>> {
+        let not_sent = |cause: Problem| {
+            Box::new(Outcome::NotCommitted {
+                proof: Proof::NotSent,
+                cause: cause.delivered(Delivery::NotSent),
+            })
+        };
         let mut found = false;
         for step in unit.each().flat_map(|one| &one.steps) {
             let Step::TmshSecret {
@@ -1420,31 +1427,49 @@ impl<C: TmshCarrier> TmshCodec<C> {
                 continue;
             };
             if !found {
-                self.carries_secrets()?;
+                self.carries_secrets().map_err(not_sent)?;
             }
+            // After the first check, an earlier option had a clear answer, so
+            // it changed nothing.
             found = true;
             let request = TmshRequest {
                 command: Some(format!("{command} {option}")),
                 input: None,
                 secret: false,
             };
-            match self
+            let answer = self
                 .driver
-                .run(call, &request, crate::steps::TMSH_READ.class)
-            {
-                Ok(_) => {}
-                Err(problem) if asks_for_a_value(&problem) => {}
-                Err(problem) if problem.delivery == Delivery::Answered => {
-                    return Err(secret::problem(
-                        "not_allowed",
-                        format!("tmsh does not say that it takes {option} here, so the secret was not sent"),
-                    )
-                    .target(unit.key.to_string())
-                    .delivered(Delivery::NotSent)
-                    .native(*problem.native));
+                .run(call, &request, crate::steps::TMSH_READ.class);
+            let problem = match answer {
+                Err(problem) if asks_for_a_value(&problem) => continue,
+                Err(problem) if problem.delivery == Delivery::NotSent => {
+                    return Err(not_sent(problem));
                 }
-                Err(problem) => return Err(problem.delivered(Delivery::NotSent)),
-            }
+                Err(problem) if problem.delivery == Delivery::Answered => {
+                    return Err(not_sent(
+                        secret::problem(
+                            "not_allowed",
+                            format!("tmsh does not say that it takes {option} here, so the secret was not sent"),
+                        )
+                        .target(unit.key.to_string())
+                        .native(*problem.native),
+                    ));
+                }
+                // The device took a `modify` of the field with no value, or
+                // possibly did. It is outside the fence, so nothing proves
+                // that the field is as it was.
+                Ok(_) => format!("tmsh accepted {option} without a value"),
+                Err(_) => format!("the answer to {option} without a value was lost"),
+            };
+            return Err(Box::new(Outcome::Refused {
+                step: None,
+                problem: secret::problem(
+                    "refused",
+                    format!("{problem}, so the check may have changed the field; the secret was not sent"),
+                )
+                .target(unit.key.to_string())
+                .delivered(Delivery::MaybeDelivered),
+            }));
         }
         Ok(found)
     }
@@ -1991,7 +2016,7 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
         };
         let secret = match self.check_secret_options(call, unit) {
             Ok(secret) => secret,
-            Err(cause) => return not_sent(cause),
+            Err(outcome) => return *outcome,
         };
         let lines = match crate::copy::with_generations(unit, |partition, name| {
             self.group_exists(call, partition, name)

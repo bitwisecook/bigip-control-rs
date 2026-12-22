@@ -17,7 +17,7 @@ use bigip_call::secret::{SecretLookup, SecretToken};
 use bigip_execution::{Executor, MemoryStore, RunRecord, RunState, Store as _};
 use bigip_object::{ObjectRef, Value};
 use bigip_planner::{Edit, FieldPath};
-use bigip_transport_fixture::{Device, Point, Shown};
+use bigip_transport_fixture::{Bare, Device, Point, Shown};
 
 const POOL: &str = "/P/checkout";
 const PROBE: &str = "/P/probe";
@@ -228,12 +228,54 @@ fn quotes_and_separators_in_a_value_arrive_as_they_are() {
 #[test]
 fn an_option_that_the_role_cannot_use_stops_before_the_value() {
     let bench = bench(Some(VALUE));
-    bench.device.state().hidden_password_option = true;
+    bench.device.state().bare_password = Bare::Unexpected;
     let record = bench.drive();
     assert_eq!(record.state, RunState::NotCommitted, "{record:#?}");
     assert_eq!(code(&record), "bigip.secret.not-allowed");
     assert_eq!(bench.resolved(), 0);
     assert_eq!(bench.sends(), [""; 0]);
+}
+
+/// The end of a run whose check of the option possibly changed the field: no
+/// lookup, no send, and no claim that nothing changed.
+fn assert_check_may_have_changed(bench: &Bench, record: &RunRecord) {
+    assert_eq!(record.state, RunState::Refused, "{record:#?}");
+    assert_eq!(record.proof, None);
+    assert_eq!(code(record), "bigip.secret.refused");
+    let (_, message) = record.cause.as_ref().unwrap();
+    assert!(message.contains("may have changed the field"), "{message}");
+    assert_eq!(bench.resolved(), 0);
+    assert_eq!(bench.sends(), [""; 0]);
+}
+
+#[test]
+fn an_option_that_the_device_accepts_without_a_value_stops_the_run() {
+    let bench = bench(Some(VALUE));
+    {
+        let mut state = bench.device.state();
+        state.bare_password = Bare::Clears;
+        state.monitors.get_mut(PROBE).unwrap().password = Some("earlier".into());
+    }
+    let store = MemoryStore::default();
+    let record = bench.drive_with(&store, &[secret_edit()]);
+    assert_check_may_have_changed(&bench, &record);
+    assert_eq!(bench.password(), None, "the fixture cleared the field");
+    // The run has ended: a recovery has nothing to do and changes no word.
+    let reopened = Executor::new(&store, &bench.appliance);
+    let recovered = reopened.recover(&Call::new(), Duration::ZERO).unwrap();
+    assert!(recovered.iter().all(|run| *run == record), "{recovered:#?}");
+    assert_check_may_have_changed(&bench, &store.get(&record.id).unwrap().unwrap());
+}
+
+#[test]
+fn a_lost_answer_to_the_option_without_a_value_stops_the_run() {
+    let bench = bench(Some(VALUE));
+    for _ in 0..20 {
+        let option = format!("{PROBE} password");
+        bench.device.fault_at("TMSH", &option, Point::AfterApply);
+    }
+    let record = bench.drive();
+    assert_check_may_have_changed(&bench, &record);
 }
 
 #[test]
