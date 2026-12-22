@@ -203,6 +203,9 @@ fn document_rejects_wrong_slots_and_placement_and_baseline_writes() {
     for kind in [
         "net/vlan",
         "net/vlan/interfaces",
+        "sys/network-object",
+        "sys/license/step",
+        "cm/device-trust",
         "sys/ntp",
         "sys/software/image",
     ] {
