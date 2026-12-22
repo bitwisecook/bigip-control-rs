@@ -12,6 +12,7 @@ import "C"
 
 import (
 	"runtime"
+	"sort"
 	"unsafe"
 
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/secret"
@@ -395,6 +396,25 @@ func (driver configuredArchiveDriver) make(authority string) (*C.bigip_driver, e
 		func(c *C.bigip_connection, out **C.bigip_driver, problem **C.bigip_error) C.bigip_result {
 			return C.bigip_driver_archive_with_options(c, format, token, out, problem)
 		})
+}
+
+// table makes the drivers of the library. The caller frees them.
+func (drivers Drivers) table() (*C.bigip_drivers, error) {
+	table := C.bigip_drivers_new()
+	var args memory
+	defer args.release()
+	authorities := make([]string, 0, len(drivers))
+	for authority := range drivers {
+		authorities = append(authorities, authority)
+	}
+	sort.Strings(authorities)
+	for _, authority := range authorities {
+		if err := addDrivers(table, &args, authority, drivers[authority]); err != nil {
+			C.bigip_drivers_free(table)
+			return nil, err
+		}
+	}
+	return table, nil
 }
 
 // addDrivers adds the drivers of an authority, in order.

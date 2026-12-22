@@ -1,40 +1,49 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
+//go:build cgo
+
 package tmsh_test
 
 import (
 	"context"
 	"errors"
+	"net"
 	"os"
 	"reflect"
-	"strconv"
 	"strings"
 	"testing"
 	"time"
 
-	bigip "github.com/bitwisecook/bigip-control-rs/bindings/go"
+	"github.com/bitwisecook/bigip-control-rs/bindings/go/adaptor/native"
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/driver/tmsh"
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/secret"
-	"github.com/bitwisecook/bigip-control-rs/bindings/go/transport"
 )
 
 // TestTmshChange sends the requests of bindings/tests/test_tmsh_change.py, in
 // their order.
 func TestTmshChange(t *testing.T) {
-	port, err := strconv.ParseUint(os.Getenv("BIGIP_REST_PORT"), 10, 16)
-	if err != nil || os.Getenv("BIGIP_TMSH_CHANGE_TEST") == "" {
+	port := os.Getenv("BIGIP_REST_PORT")
+	if port == "" || os.Getenv("BIGIP_TMSH_CHANGE_TEST") == "" {
 		t.Skip("requires bindings/tests/test_tmsh_change.py")
 	}
-	driver := transport.REST("127.0.0.1", "reader", "fixture")
-	verify := false
-	driver.Port, driver.VerifyTLS = uint16(port), &verify
-	client := bigip.Client{}
-	writer := tmsh.NewTmshWriter(client, driver)
+	https, err := native.HTTPS(net.JoinHostPort("127.0.0.1", port), "reader", native.TLSOptions{InsecureSkipVerify: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	shell, err := native.ShellOverREST(https)
+	if err != nil {
+		t.Fatal(err)
+	}
+	driver := native.TmshDriver{Connection: shell}
+	providers := native.Providers{Credentials: func(context.Context, string, string) ([]byte, error) {
+		return []byte("fixture"), nil
+	}}
+	writer := driver.Writer(providers)
 	writer.Limit = 90 * time.Second
 	ctx := context.Background()
 
-	checkTmshReads(t, ctx, client, driver)
+	checkTmshReads(t, ctx, driver, providers)
 	checkTmshChanges(t, ctx, writer)
 
 	refused := func(delivery tmsh.TmshDelivery, text string, err error) {
@@ -61,10 +70,10 @@ func TestTmshChange(t *testing.T) {
 	if err := run(password); !errors.As(err, &missing) || missing.Reason != secret.SecretNoResolver {
 		t.Errorf("a command used a secret without a resolver: %v", err)
 	}
-	driver.Secrets = secret.SecretResolverFunc(func(context.Context, secret.SecretLookup) ([]byte, error) {
+	providers.Secrets = secret.SecretResolverFunc(func(context.Context, secret.SecretLookup) ([]byte, error) {
 		return []byte("sentinel-hunter2"), nil
 	})
-	writer = tmsh.NewTmshWriter(client, driver)
+	writer = driver.Writer(providers)
 	refused(tmsh.TmshNotSent, "Use SSH", run(password))
 
 	ended, cancel := context.WithCancel(ctx)
@@ -73,7 +82,7 @@ func TestTmshChange(t *testing.T) {
 	refused(tmsh.TmshNotSent, "canceled", err)
 }
 
-func checkTmshReads(t *testing.T, ctx context.Context, client bigip.Client, driver transport.ReadDriver) {
+func checkTmshReads(t *testing.T, ctx context.Context, driver native.TmshDriver, providers native.Providers) {
 	t.Helper()
 	checkPool := func(output tmsh.TmshOutput, err error) {
 		t.Helper()
@@ -86,16 +95,16 @@ func checkTmshReads(t *testing.T, ctx context.Context, client bigip.Client, driv
 		}
 	}
 	pool := tmsh.TmshQuery{Component: "ltm pool", Name: "/Common/web"}
-	checkPool(tmsh.Read(ctx, client, driver, pool))
+	checkPool(driver.Read(ctx, providers, pool))
 	for _, query := range []tmsh.TmshQuery{
 		{Action: tmsh.TmshShow, Component: "ltm pool", Pattern: "/Common/w*", Arguments: tmsh.TmshWords("members")},
 		{Component: "ltm pool", Folder: "/Common", WithoutDefaults: true},
 	} {
-		if _, err := tmsh.Read(ctx, client, driver, query); err != nil {
+		if _, err := driver.Read(ctx, providers, query); err != nil {
 			t.Fatal(err)
 		}
 	}
-	help, err := tmsh.Read(ctx, client, driver, tmsh.TmshQuery{Action: tmsh.TmshHelp, Component: "ltm pool"})
+	help, err := driver.Read(ctx, providers, tmsh.TmshQuery{Action: tmsh.TmshHelp, Component: "ltm pool"})
 	if err != nil || help.Entries != nil || help.Text != "done" {
 		t.Fatalf("unexpected manual page: %+v, %v", help, err)
 	}
@@ -103,14 +112,14 @@ func checkTmshReads(t *testing.T, ctx context.Context, client bigip.Client, driv
 		"01020036:3":           {Component: "sys nothing", Name: "a"},
 		"more than one object": {Component: "ltm pool", Name: "all"},
 	} {
-		if _, err := tmsh.Read(ctx, client, driver, query); err == nil || !strings.Contains(err.Error(), text) {
+		if _, err := driver.Read(ctx, providers, query); err == nil || !strings.Contains(err.Error(), text) {
 			t.Errorf("expected %q, got %v", text, err)
 		}
 	}
-	checkPool(tmsh.Read(ctx, client, driver, pool))
+	checkPool(driver.Read(ctx, providers, pool))
 }
 
-func checkTmshChanges(t *testing.T, ctx context.Context, writer tmsh.TmshWriter) {
+func checkTmshChanges(t *testing.T, ctx context.Context, writer native.TmshWriter) {
 	t.Helper()
 	must := func(err error) {
 		t.Helper()
@@ -152,14 +161,5 @@ func checkTmshChanges(t *testing.T, ctx context.Context, writer tmsh.TmshWriter)
 		if changed != (addition != "") {
 			t.Errorf("an edit that adds %q returned %t", addition, changed)
 		}
-	}
-}
-
-func TestTmshWithoutBridge(t *testing.T) {
-	writer := tmsh.NewTmshWriter(bigip.Client{Executable: "does-not-exist"}, transport.REST("192.0.2.1", "a", "b"))
-	_, err := writer.Run(context.Background(), tmsh.TmshCommand{Verb: tmsh.TmshReboot})
-	var failure *tmsh.TmshError
-	if !errors.As(err, &failure) || failure.Delivery != tmsh.TmshNotSent {
-		t.Errorf("expected a change that was not sent, got %v", err)
 	}
 }

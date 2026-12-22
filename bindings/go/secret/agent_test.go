@@ -148,16 +148,16 @@ func TestSecretAgent(t *testing.T) {
 			object.Desired, _ = json.Marshal(map[string]any{"password": secret.SecretToken{Secret: "other"}})
 		}
 	}
-	needed, err := estate.New(client, fixture).Secrets(ctx)
+	needed, err := estate.EstateSecrets(ctx, client, fixture.Manifest)
 	if err != nil || !slices.Equal(needed["east"], []secret.SecretToken{{Secret: "other"}}) {
 		t.Fatalf("secrets %v: %v", needed, err)
 	}
-	check, err := estate.New(client, fixture).Check(ctx)
+	check, err := estate.CheckDeployment(ctx, client, fixture)
 	if err != nil || !check.Ready {
 		t.Fatalf("check %+v: %v", check, err)
 	}
 	fixture.Agents = map[string]*secret.SecretMap{"east": secrets}
-	check, err = estate.New(client, fixture).Check(ctx)
+	check, err = estate.CheckDeployment(ctx, client, fixture)
 	if err != nil || check.Ready || !strings.Contains(check.Blockers[0].Reason, "the secret map has no secret other") {
 		t.Fatalf("check %+v: %v", check, err)
 	}

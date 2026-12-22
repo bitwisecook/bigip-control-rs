@@ -13,35 +13,32 @@ import (
 	"log"
 	"os"
 	"sort"
-	"strconv"
 
+	"example.org/bigip-layers/connect"
 	bigip "github.com/bitwisecook/bigip-control-rs/bindings/go"
-	"github.com/bitwisecook/bigip-control-rs/bindings/go/adaptor"
+	"github.com/bitwisecook/bigip-control-rs/bindings/go/adaptor/native"
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/model"
-	"github.com/bitwisecook/bigip-control-rs/bindings/go/transport"
 )
 
-var options = adaptor.LoadOptions{
-	Follow: []string{"default-pool.members.node", "default-pool.monitor", "rules"},
-	Whole:  true,
+func open() (native.Driver, error) {
+	if len(os.Args) == 2 {
+		file, err := native.File(os.Args[1])
+		return native.ArchiveDriver{Connection: file}.WithOptions(native.ArchiveOptions{Format: "scf"}), err
+	}
+	return connect.REST()
 }
 
-func driver() (transport.ReadDriver, error) {
-	if len(os.Args) == 2 {
-		return transport.Archive(os.Args[1], transport.SCF), nil
+func load(ctx context.Context, driver native.Driver) (*model.View, error) {
+	view, err := connect.Load(ctx, driver, native.LoadOptions{
+		Kind:   "ltm/virtual",
+		Follow: []string{"default-pool.members.node", "default-pool.monitor", "rules"},
+		Whole:  true,
+	})
+	if err != nil {
+		return nil, err
 	}
-	host := os.Getenv("BIGIP_HOST")
-	driver := transport.REST(host, os.Getenv("BIGIP_USERNAME"), os.Getenv("BIGIP_PASSWORD"))
-	if setting := os.Getenv("BIGIP_REST_PORT"); setting != "" {
-		port, err := strconv.ParseUint(setting, 10, 16)
-		if err != nil {
-			return driver, err
-		}
-		driver.Port = uint16(port)
-	}
-	verify := host != "127.0.0.1" || os.Getenv("BIGIP_REST_TEST_INSECURE") != "1"
-	driver.VerifyTLS = &verify
-	return driver, nil
+	defer view.Close()
+	return view.Model(bigip.Client{})
 }
 
 // named returns the name of the target, or the reason why the link does not
@@ -226,12 +223,11 @@ func run(ctx context.Context) error {
 	if len(os.Args) > 2 {
 		return errors.New("usage: objects [CONFIGURATION], or set BIGIP_HOST")
 	}
-	source, err := driver()
+	driver, err := open()
 	if err != nil {
 		return err
 	}
-	device := adaptor.New(bigip.Client{}, "site", source)
-	view, err := device.Load(ctx, "ltm/virtual", options)
+	view, err := load(ctx, driver)
 	if err != nil {
 		return err
 	}
@@ -243,7 +239,7 @@ func run(ctx context.Context) error {
 			return err
 		}
 	}
-	again, err := device.Load(ctx, "ltm/virtual", options)
+	again, err := load(ctx, driver)
 	if err != nil {
 		return err
 	}
@@ -267,6 +263,7 @@ func run(ctx context.Context) error {
 }
 
 func main() {
+	log.SetFlags(0)
 	if err := run(context.Background()); err != nil {
 		log.Fatal(err)
 	}

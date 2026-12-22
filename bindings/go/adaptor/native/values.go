@@ -531,6 +531,10 @@ type WaitError struct {
 	// Run is the ID of the run if it was admitted when the wait ended, or empty.
 	// [Transaction.Run] gives the run later, and [Adaptor.Run] finds it by ID.
 	Run string
+	// Delivery is how far a raw request had come when the wait ended: not-sent or
+	// maybe-delivered. After maybe-delivered, read the objects before you send
+	// another change.
+	Delivery string
 
 	err error
 }

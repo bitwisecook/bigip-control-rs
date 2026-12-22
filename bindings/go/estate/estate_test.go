@@ -1,6 +1,8 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
+//go:build cgo
+
 package estate_test
 
 import (
@@ -11,10 +13,9 @@ import (
 	"testing"
 
 	bigip "github.com/bitwisecook/bigip-control-rs/bindings/go"
-	"github.com/bitwisecook/bigip-control-rs/bindings/go/adaptor"
+	"github.com/bitwisecook/bigip-control-rs/bindings/go/adaptor/native"
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/estate"
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/model"
-	"github.com/bitwisecook/bigip-control-rs/bindings/go/transport"
 )
 
 func TestEstateRehearsalAndReadOnlyDrivers(t *testing.T) {
@@ -81,15 +82,13 @@ func TestEstateRehearsalAndReadOnlyDrivers(t *testing.T) {
 		t.Fatalf("drain barrier = %+v, %v", draining, err)
 	}
 
-	driver := transport.ReadDriver{Kind: transport.ArchiveDriver, Format: "scf", Path: filepath.Join(root, "checkout.scf")}
-	result, err := adaptor.Observe(ctx, client, adaptor.ObserveInput{Driver: driver, ID: input.Manifest.Sites[0].Listener, Fields: []string{"pool"}})
-	if err != nil || result.Observation.State != model.Present || string(result.Observation.Value) != `{"pool":"/Common/checkout-backend"}` {
-		t.Fatalf("observation = %+v, %v", result, err)
+	snapshot, err := native.File(filepath.Join(root, "checkout.scf"))
+	if err != nil {
+		t.Fatal(err)
 	}
-	preview, err := estate.PreviewEstateWithDrivers(ctx, client, estate.ConnectedEstateInput{
-		Manifest: input.Manifest,
-		Drivers:  map[string]transport.ReadDriver{"east": driver},
-	})
+	defer snapshot.Close()
+	drivers := native.Drivers{"east": {native.ArchiveDriver{Connection: snapshot}.WithOptions(native.ArchiveOptions{Format: "scf"})}}
+	preview, err := drivers.PreviewEstate(ctx, native.Providers{}, input.Manifest)
 	if err != nil || len(preview.Steps) != 6 || len(preview.Diagnostics) != 3 ||
 		preview.Steps[5].Action != estate.Blocked {
 		t.Fatalf("connected preview = %+v, %v", preview, err)

@@ -14,6 +14,7 @@ import (
 )
 
 func main() {
+	log.SetFlags(0)
 	pool := "/Common/app/pool"
 	if len(os.Args) > 1 {
 		pool = os.Args[1]

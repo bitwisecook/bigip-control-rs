@@ -1,6 +1,9 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
+// Package transport has the port for your own sender of iControl REST requests:
+// an [Exchange], which native.Exchange of the package adaptor/native makes a
+// connection of. The other connections are in that package.
 package transport
 
 import (

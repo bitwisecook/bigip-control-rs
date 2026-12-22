@@ -20,6 +20,7 @@ func display(counter *uint64) string {
 }
 
 func main() {
+	log.SetFlags(0)
 	if len(os.Args) != 3 {
 		log.Fatal("usage: timing RULE STATS.json")
 	}

@@ -13,7 +13,6 @@ import "C"
 import (
 	"context"
 	"runtime"
-	"sort"
 	"unsafe"
 
 	bigip "github.com/bitwisecook/bigip-control-rs/bindings/go"
@@ -43,26 +42,41 @@ type Providers struct {
 	Credentials CredentialsFunc
 }
 
+// install gives the resolver and the credentials function to the providers of
+// the library.
+func (providers Providers) install(held *C.bigip_providers) error {
+	if providers.Secrets != nil {
+		resolver, err := newResolver(providers.Secrets)
+		if err != nil {
+			return err
+		}
+		set := C.bigip_providers_set_secrets(held, resolver)
+		C.bigip_secret_resolver_free(resolver)
+		if !set {
+			return &bigip.Error{Code: "bigip.go.fault", Class: bigip.ClassInternal, Message: "the providers refused the resolver"}
+		}
+	}
+	if providers.Credentials != nil {
+		if err := setCredentials(held, providers.Credentials); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 // Adaptor is an open adaptor: the devices of its drivers, and the runs of its
 // journal.
 type Adaptor struct{ h *handle }
 
 // Open opens an adaptor for the drivers of each authority.
 func Open(ctx context.Context, drivers Drivers, providers Providers) (*Adaptor, error) {
-	table := C.bigip_drivers_new()
+	table, err := drivers.table()
+	if err != nil {
+		return nil, err
+	}
 	defer C.bigip_drivers_free(table)
 	var args memory
 	defer args.release()
-	authorities := make([]string, 0, len(drivers))
-	for authority := range drivers {
-		authorities = append(authorities, authority)
-	}
-	sort.Strings(authorities)
-	for _, authority := range authorities {
-		if err := addDrivers(table, &args, authority, drivers[authority]); err != nil {
-			return nil, err
-		}
-	}
 	var held *C.bigip_providers
 	var problem *C.bigip_error
 	if providers.Journal != "" {
@@ -77,21 +91,8 @@ func Open(ctx context.Context, drivers Drivers, providers Providers) (*Adaptor, 
 		held = C.bigip_providers_in_memory()
 	}
 	defer C.bigip_providers_free(held)
-	if providers.Secrets != nil {
-		resolver, err := newResolver(providers.Secrets)
-		if err != nil {
-			return nil, err
-		}
-		set := C.bigip_providers_set_secrets(held, resolver)
-		C.bigip_secret_resolver_free(resolver)
-		if !set {
-			return nil, &bigip.Error{Code: "bigip.go.fault", Class: bigip.ClassInternal, Message: "the providers refused the resolver"}
-		}
-	}
-	if providers.Credentials != nil {
-		if err := setCredentials(held, providers.Credentials); err != nil {
-			return nil, err
-		}
+	if err := providers.install(held); err != nil {
+		return nil, err
 	}
 	found, err := wait(ctx, nil, &memory{}, func(call *C.bigip_call, out *unsafe.Pointer, problem **C.bigip_error) C.bigip_result {
 		return C.bigip_adaptor_open(table, held, call, (**C.bigip_adaptor)(unsafe.Pointer(out)), problem)

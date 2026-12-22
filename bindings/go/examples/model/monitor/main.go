@@ -13,6 +13,7 @@ import (
 )
 
 func main() {
+	log.SetFlags(0)
 	expression := "min 1 of { /Common/Checkout/tcp /Common/https }"
 	if len(os.Args) > 1 {
 		expression = os.Args[1]

@@ -8,14 +8,12 @@ import (
 	"fmt"
 	"log"
 	"os"
-	"strconv"
 	"strings"
 
+	"example.org/bigip-layers/connect"
 	bigip "github.com/bitwisecook/bigip-control-rs/bindings/go"
-	"github.com/bitwisecook/bigip-control-rs/bindings/go/adaptor"
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/driver/declared"
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/model"
-	"github.com/bitwisecook/bigip-control-rs/bindings/go/transport"
 )
 
 func shop(application model.ObjectPath, description string) *declared.Declaration {
@@ -44,26 +42,17 @@ func main() {
 }
 
 func run(application model.ObjectPath) error {
-	host := os.Getenv("BIGIP_HOST")
-	driver := transport.REST(host, os.Getenv("BIGIP_USERNAME"), os.Getenv("BIGIP_PASSWORD"))
-	if setting := os.Getenv("BIGIP_REST_PORT"); setting != "" {
-		port, err := strconv.ParseUint(setting, 10, 16)
-		if err != nil {
-			return err
-		}
-		driver.Port = uint16(port)
+	driver, err := connect.REST()
+	if err != nil {
+		return err
 	}
-	verify := host != "127.0.0.1" || os.Getenv("BIGIP_REST_TEST_INSECURE") != "1"
-	driver.VerifyTLS = &verify
-
-	ctx, client := context.Background(), bigip.Client{}
-	device := adaptor.New(client, "site", driver)
+	ctx, client, providers := context.Background(), bigip.Client{}, connect.Providers()
 	plan, err := declared.PlanDeclared(ctx, client, shop(application, "before"), shop(application, "after"))
 	if err != nil {
 		return err
 	}
 
-	list, err := device.DeclaredApplications(ctx)
+	list, err := driver.DeclaredApplications(ctx, providers)
 	if err != nil {
 		return err
 	}
@@ -71,7 +60,7 @@ func run(application model.ObjectPath) error {
 	for _, path := range list.Applications {
 		fmt.Println(path)
 	}
-	read, err := device.DeclaredApplication(ctx, application)
+	read, err := driver.DeclaredApplication(ctx, providers, application)
 	if err != nil {
 		return err
 	}
@@ -83,7 +72,7 @@ func run(application model.ObjectPath) error {
 	for _, change := range plan.Changes {
 		fmt.Println(change.Kind, change.Name, strings.Join(change.Properties, " "))
 	}
-	check, err := device.CheckDeclared(ctx, plan)
+	check, err := driver.CheckDeclared(ctx, providers, plan)
 	if err != nil {
 		return err
 	}

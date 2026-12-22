@@ -5,37 +5,20 @@
 package main
 
 import (
-	"cmp"
 	"context"
 	"errors"
 	"fmt"
 	"log"
 	"os"
-	"strconv"
 	"strings"
 
-	bigip "github.com/bitwisecook/bigip-control-rs/bindings/go"
+	"example.org/bigip-layers/connect"
+	"github.com/bitwisecook/bigip-control-rs/bindings/go/adaptor/native"
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/driver/tmsh"
-	"github.com/bitwisecook/bigip-control-rs/bindings/go/transport"
 )
 
-func openDriver() (transport.ReadDriver, error) {
-	host, username, password := os.Getenv("BIGIP_HOST"), os.Getenv("BIGIP_USERNAME"), os.Getenv("BIGIP_PASSWORD")
-	driver := transport.TMSHOverSSH(host, username, password, os.Getenv("BIGIP_KNOWN_HOSTS"))
-	setting := cmp.Or(os.Getenv("BIGIP_SSH_PORT"), "22")
-	if os.Getenv("BIGIP_TMSH_TRANSPORT") == "rest" {
-		driver = transport.REST(host, username, password)
-		verify := host != "127.0.0.1" || os.Getenv("BIGIP_REST_TEST_INSECURE") != "1"
-		driver.VerifyTLS = &verify
-		setting = cmp.Or(os.Getenv("BIGIP_REST_PORT"), "443")
-	}
-	port, err := strconv.ParseUint(setting, 10, 16)
-	driver.Port = uint16(port)
-	return driver, err
-}
-
-func show(ctx context.Context, client bigip.Client, driver transport.ReadDriver, pool string) error {
-	output, err := tmsh.Read(ctx, client, driver, tmsh.TmshQuery{Component: "ltm pool", Name: pool})
+func show(ctx context.Context, driver native.TmshDriver, pool string) error {
+	output, err := driver.Read(ctx, connect.Providers(), tmsh.TmshQuery{Component: "ltm pool", Name: pool})
 	if err != nil {
 		return err
 	}
@@ -50,17 +33,16 @@ func show(ctx context.Context, client bigip.Client, driver transport.ReadDriver,
 }
 
 func run(ctx context.Context, pool, description string) error {
-	driver, err := openDriver()
+	driver, err := connect.TMSH(os.Getenv("BIGIP_TMSH_TRANSPORT"))
 	if err != nil {
 		return err
 	}
-	client := bigip.Client{}
-	if err := show(ctx, client, driver, pool); err != nil {
+	if err := show(ctx, driver, pool); err != nil {
 		return err
 	}
 	change := tmsh.TmshCommand{Verb: tmsh.TmshModify, Component: "ltm pool", Name: pool,
 		Arguments: tmsh.TmshWords("description", description)}
-	writer := tmsh.NewTmshWriter(client, driver)
+	writer := driver.Writer(connect.Providers())
 	// The device finds the errors, and changes nothing.
 	if err := writer.Transaction(ctx, tmsh.TmshValidate, change); err != nil {
 		return err
@@ -68,7 +50,7 @@ func run(ctx context.Context, pool, description string) error {
 	if _, err := writer.Run(ctx, change); err != nil {
 		return err
 	}
-	return show(ctx, client, driver, pool)
+	return show(ctx, driver, pool)
 }
 
 func main() {

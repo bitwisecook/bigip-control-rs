@@ -10,10 +10,7 @@
 // of that type, so each part is always present when it is necessary.
 package wire
 
-import (
-	"encoding/json"
-	"reflect"
-)
+import "encoding/json"
 
 var (
 	// Encode writes a request of the binding protocol. Package bigip sets it.
@@ -21,10 +18,6 @@ var (
 	// Decode reads a reply of the binding protocol into the pointer result.
 	// Package bigip sets it.
 	Decode func(reply []byte, result any) error
-
-	// Credentials returns the password and the passphrase of a driver. found is
-	// false if the value is not a driver. Package transport sets it.
-	Credentials func(value reflect.Value) (password string, passphrase *string, found bool)
 
 	// TmshFailure returns the error for the detail of a failed change through
 	// tmsh, or nil for a failure of another type. Package tmsh sets it.

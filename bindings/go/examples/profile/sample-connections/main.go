@@ -9,9 +9,7 @@ import (
 	"os"
 	"strconv"
 
-	bigip "github.com/bitwisecook/bigip-control-rs/bindings/go"
-	"github.com/bitwisecook/bigip-control-rs/bindings/go/adaptor"
-	"github.com/bitwisecook/bigip-control-rs/bindings/go/transport"
+	"example.org/bigip-layers/connect"
 )
 
 func display(counter *uint64) string {
@@ -22,25 +20,19 @@ func display(counter *uint64) string {
 }
 
 func main() {
+	log.SetFlags(0)
 	if len(os.Args) != 2 {
 		log.Fatal("usage: sample-connections LISTENER_PORT")
 	}
-	host := os.Getenv("BIGIP_HOST")
-	driver := transport.REST(host, os.Getenv("BIGIP_USERNAME"), os.Getenv("BIGIP_PASSWORD"))
-	if setting := os.Getenv("BIGIP_REST_PORT"); setting != "" {
-		port, err := strconv.ParseUint(setting, 10, 16)
-		if err != nil {
-			log.Fatal(err)
-		}
-		driver.Port = uint16(port)
+	driver, err := connect.REST()
+	if err != nil {
+		log.Fatal(err)
 	}
-	verify := host != "127.0.0.1" || os.Getenv("BIGIP_REST_TEST_INSECURE") != "1"
-	driver.VerifyTLS = &verify
 	port, err := strconv.ParseUint(os.Args[1], 10, 16)
 	if err != nil {
 		log.Fatal(err)
 	}
-	sample, err := adaptor.New((bigip.Client{}), "site", driver).SampleConnections(context.Background(), uint16(port))
+	sample, err := driver.SampleConnections(context.Background(), connect.Providers(), uint16(port))
 	if err != nil {
 		log.Fatal(err)
 	}

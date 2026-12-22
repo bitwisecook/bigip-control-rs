@@ -6,8 +6,8 @@
 package native
 
 /*
-#cgo CFLAGS: -I${SRCDIR}/../../../c -I${SRCDIR}/../../transport/native
-#cgo LDFLAGS: -L${SRCDIR}/../../transport/native -lbigip-control
+#cgo CFLAGS: -I${SRCDIR} -I${SRCDIR}/../../../c
+#cgo LDFLAGS: -L${SRCDIR} -lbigip-control
 #cgo linux LDFLAGS: -lpthread -ldl -lm
 #include <stdlib.h>
 #include "callbacks.h"
@@ -193,7 +193,7 @@ func (m *memory) fail(message string) {
 	}
 }
 
-// release frees each block, then runs each cleanup.
+// release runs each cleanup, then frees each block.
 func (m *memory) release() {
 	for _, cleanup := range m.cleanup {
 		cleanup()
@@ -325,8 +325,8 @@ func ended(ctx context.Context, problem *C.bigip_error) error {
 	if err := ctx.Err(); err != nil {
 		cause = err
 	}
-	// The error lends the run ID, so copy it before the free.
-	waited := &WaitError{Run: goText(C.bigip_error_run(problem)), err: cause}
+	// The error lends its texts, so copy them before the free.
+	waited := &WaitError{Run: goText(C.bigip_error_run(problem)), Delivery: goText(C.bigip_error_delivery(problem)), err: cause}
 	C.bigip_error_free(problem)
 	return waited
 }

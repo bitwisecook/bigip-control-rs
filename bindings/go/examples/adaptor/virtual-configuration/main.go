@@ -1,5 +1,8 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
+// Command virtual-configuration reads the destination, the pool and the iRules
+// of a virtual server in one load.
 package main
 
 import (
@@ -7,65 +10,68 @@ import (
 	"flag"
 	"fmt"
 	"log"
-	"os"
-	"strconv"
 
-	bigip "github.com/bitwisecook/bigip-control-rs/bindings/go"
-	"github.com/bitwisecook/bigip-control-rs/bindings/go/adaptor"
-	"github.com/bitwisecook/bigip-control-rs/bindings/go/transport"
+	"example.org/bigip-layers/connect"
+	"github.com/bitwisecook/bigip-control-rs/bindings/go/adaptor/native"
+	"github.com/bitwisecook/bigip-control-rs/bindings/go/model"
 )
 
+func open(tmsh bool) (native.Driver, error) {
+	if tmsh {
+		return connect.TMSH("rest")
+	}
+	return connect.REST()
+}
+
+func run(ctx context.Context, name string, tmsh bool) error {
+	driver, err := open(tmsh)
+	if err != nil {
+		return err
+	}
+	virtual, err := connect.Object(ctx, driver, native.Key{Kind: "ltm/virtual", Name: name})
+	if err != nil {
+		return err
+	}
+	found, err := connect.Value(virtual, "destination")
+	if err != nil {
+		return err
+	}
+	destination, err := model.ParseDestination(found.String())
+	if err != nil {
+		return err
+	}
+	pool, err := connect.Optional(virtual, "default-pool")
+	if err != nil {
+		return err
+	}
+	rules, err := connect.Optional(virtual, "rules")
+	if err != nil {
+		return err
+	}
+	domain := "-"
+	if id, ok := destination.RouteDomain(); ok {
+		domain = fmt.Sprint(id)
+	}
+	fmt.Println(destination.Addr(), domain, destination.Port(), connect.Revision(virtual))
+	if pool.IsNull() {
+		fmt.Println("pool -")
+	} else {
+		fmt.Println("pool", pool)
+	}
+	for _, rule := range rules.Items() {
+		fmt.Println("rule", rule)
+	}
+	return nil
+}
+
 func main() {
+	log.SetFlags(0)
 	tmsh := flag.Bool("tmsh", false, "read through tmsh over HTTPS")
 	flag.Parse()
 	if flag.NArg() != 1 {
 		log.Fatal("usage: virtual-configuration [-tmsh] QUALIFIED_VIRTUAL")
 	}
-	host := os.Getenv("BIGIP_HOST")
-	driver := transport.REST(host, os.Getenv("BIGIP_USERNAME"), os.Getenv("BIGIP_PASSWORD"))
-	if setting := os.Getenv("BIGIP_REST_PORT"); setting != "" {
-		port, err := strconv.ParseUint(setting, 10, 16)
-		if err != nil {
-			log.Fatal(err)
-		}
-		driver.Port = uint16(port)
-	}
-	verify := host != "127.0.0.1" || os.Getenv("BIGIP_REST_TEST_INSECURE") != "1"
-	driver.VerifyTLS = &verify
-	if *tmsh {
-		connection, err := transport.TMSHOverREST(driver)
-		if err != nil {
-			log.Fatal(err)
-		}
-		driver = connection
-	}
-	virtual, err := adaptor.New((bigip.Client{}), "site", driver).VirtualServer(flag.Arg(0))
-	if err != nil {
+	if err := run(context.Background(), flag.Arg(0), *tmsh); err != nil {
 		log.Fatal(err)
-	}
-	readback, err := virtual.ReadConfiguration(context.Background())
-	if err != nil {
-		log.Fatal(err)
-	}
-	endpoint := readback.Destination
-	address := endpoint.Hostname()
-	if ip := endpoint.IP(); ip.IsValid() {
-		address = ip.String()
-	}
-	domain, port := "-", "-"
-	if id, ok := endpoint.RouteDomain(); ok {
-		domain = fmt.Sprint(id)
-	}
-	if number, ok := endpoint.Port(); ok {
-		port = fmt.Sprint(number)
-	}
-	fmt.Println(address, domain, port, readback.Revision)
-	pool := "-"
-	if readback.Pool != nil {
-		pool = string(readback.Pool.Path())
-	}
-	fmt.Println("pool", pool)
-	for _, rule := range readback.Rules {
-		fmt.Println("rule", rule.Path())
 	}
 }

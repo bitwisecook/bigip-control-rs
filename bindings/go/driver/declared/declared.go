@@ -3,8 +3,8 @@
 
 // Package declared is the driver of the BIG-IP 21.1 Declarative API. It plans
 // a change to an application, compares a declaration with a response, and
-// rehearses a plan on a device in memory. The adaptor reads the applications of
-// a device, checks a plan on it and applies a plan.
+// rehearses a plan on a device in memory. A native.RestDriver, in the package
+// adaptor/native, reads the applications of a device and checks a plan on it.
 package declared
 
 import (

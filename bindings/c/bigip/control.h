@@ -377,6 +377,12 @@ bigip_result bigip_device_statistics_tagged(const bigip_device *device, const bi
 void bigip_view_free(bigip_view *view);
 const char *bigip_view_authority(const bigip_view *view);
 size_t bigip_view_count(const bigip_view *view);
+/**
+ * The view as JSON: each object with its values, its links and its parts, and what the view covers.
+ * It is for a binding in another language, which makes its typed objects from it. Free it with
+ * bigip_text_free().
+ */
+bigip_result bigip_view_json(const bigip_view *view, char **json, bigip_error **error);
 /** Object by index, in key order, or NULL. */
 const bigip_observation *bigip_view_at(const bigip_view *view, size_t index);
 /** Object of a key, or NULL if the view does not have it. */

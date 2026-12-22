@@ -621,7 +621,7 @@ pub unsafe extern "C" fn bigip_providers_set_credentials(
 #[unsafe(no_mangle)]
 pub extern "C" fn bigip_providers_free(_: Option<Box<ProvidersHandle>>) {}
 
-fn encode(error: &serde_json::Error) -> bigip_control::Error {
+pub(super) fn encode(error: &serde_json::Error) -> bigip_control::Error {
     Problem::new(Class::Internal, "bigip.c.panic", error.to_string()).into()
 }
 

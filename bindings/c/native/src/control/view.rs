@@ -6,13 +6,16 @@
 use std::ffi::{CString, c_char};
 
 use bigip_control::{FieldState, Observation, Presence};
+use bigip_control_protocol::model::ViewMessage;
 
 use crate::ffi::Out;
 
-use super::error::{borrowed, text};
+use super::connection::encode;
+use super::error::{ErrorOut, borrowed, invalid, text, text_out};
 use super::key::KeyHandle;
 use super::preview::copy;
 use super::value::{CValue, OwnedValue, VALUE_TEXT, text_in};
+
 /// The state of a field.
 pub const FIELD_KNOWN: u32 = 0;
 pub const FIELD_NULL: u32 = 1;
@@ -202,6 +205,19 @@ pub extern "C" fn bigip_view_authority(view: Option<&ViewHandle>) -> *const c_ch
 #[unsafe(no_mangle)]
 pub extern "C" fn bigip_view_count(view: Option<&ViewHandle>) -> usize {
     view.map_or(0, |v| v.observations.len())
+}
+
+/// The view as JSON, for the typed model of a binding.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_view_json(
+    view: Option<&ViewHandle>,
+    out: Out<'_, *mut c_char>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    text_out(out, error, || {
+        let view = view.ok_or_else(|| invalid("missing view"))?;
+        serde_json::to_string(&ViewMessage::new(&view.view)).map_err(|error| encode(&error))
+    })
 }
 
 /// An object by index, or NULL.

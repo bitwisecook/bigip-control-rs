@@ -7,13 +7,8 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"os/exec"
-	"reflect"
-	"slices"
-	"strconv"
-	"strings"
 
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/internal/wire"
 )
@@ -59,8 +54,6 @@ func (client Client) Invoke(ctx context.Context, operation string, input any, re
 	if err != nil {
 		return err
 	}
-	// The request can contain a password or the value of a secret.
-	defer clear(request)
 	cmd := exec.CommandContext(ctx, executable, "binding")
 	cmd.Stdin = bytes.NewReader(request)
 	data, err := cmd.Output()
@@ -70,123 +63,13 @@ func (client Client) Invoke(ctx context.Context, operation string, input any, re
 	return decodeReply(data, result)
 }
 
-// encodeRequest writes the request to the library. The public form of a
-// transport.ReadDriver has no password or passphrase, so this function puts them
-// back in the request only.
+// encodeRequest writes the request to the library.
 func encodeRequest(operation string, input any) ([]byte, error) {
-	encoded, err := json.Marshal(struct {
+	return json.Marshal(struct {
 		Version   int    `json:"version"`
 		Operation string `json:"operation"`
 		Input     any    `json:"input"`
 	}{1, operation, input})
-	if err != nil {
-		return nil, err
-	}
-	var credentials []credential
-	findCredentials(reflect.ValueOf(input), []string{"input"}, &credentials)
-	if len(credentials) == 0 {
-		return encoded, nil
-	}
-	defer clear(encoded)
-	decoder := json.NewDecoder(bytes.NewReader(encoded))
-	decoder.UseNumber()
-	var request any
-	if err := decoder.Decode(&request); err != nil {
-		return nil, err
-	}
-	for _, credential := range credentials {
-		if err := credential.put(request); err != nil {
-			return nil, err
-		}
-	}
-	return json.Marshal(request)
-}
-
-// credential is the password and the passphrase of one driver in a request, and
-// the path to its JSON object.
-type credential struct {
-	path       []string
-	password   string
-	passphrase *string
-}
-
-// findCredentials finds each driver in value, by the JSON names of the fields
-// that hold it. Package transport tells which values are drivers.
-func findCredentials(value reflect.Value, path []string, found *[]credential) {
-	switch value.Kind() {
-	case reflect.Interface, reflect.Pointer:
-		if !value.IsNil() {
-			findCredentials(value.Elem(), path, found)
-		}
-	case reflect.Struct:
-		if wire.Credentials != nil {
-			if password, passphrase, isDriver := wire.Credentials(value); isDriver {
-				if password != "" || passphrase != nil {
-					*found = append(*found, credential{path, password, passphrase})
-				}
-				return
-			}
-		}
-		for index := range value.NumField() {
-			field := value.Type().Field(index)
-			if !field.IsExported() {
-				continue
-			}
-			name, _, _ := strings.Cut(field.Tag.Get("json"), ",")
-			switch {
-			case name == "-":
-				continue
-			case name == "" && field.Anonymous:
-				findCredentials(value.Field(index), path, found)
-				continue
-			case name == "":
-				name = field.Name
-			}
-			findCredentials(value.Field(index), append(slices.Clip(path), name), found)
-		}
-	case reflect.Map:
-		if value.Type().Key().Kind() != reflect.String {
-			return
-		}
-		entries := value.MapRange()
-		for entries.Next() {
-			findCredentials(entries.Value(), append(slices.Clip(path), entries.Key().String()), found)
-		}
-	case reflect.Slice, reflect.Array:
-		for index := range value.Len() {
-			findCredentials(value.Index(index), append(slices.Clip(path), strconv.Itoa(index)), found)
-		}
-	}
-}
-
-// put writes the credential into the decoded request.
-func (credential credential) put(request any) error {
-	node := request
-	for _, name := range credential.path {
-		switch parent := node.(type) {
-		case map[string]any:
-			node = parent[name]
-		case []any:
-			index, err := strconv.Atoi(name)
-			if err != nil || index < 0 || index >= len(parent) {
-				return errors.New("the request has no place for the password of a driver")
-			}
-			node = parent[index]
-		default:
-			return errors.New("the request has no place for the password of a driver")
-		}
-	}
-	fields, ok := node.(map[string]any)
-	if !ok {
-		return errors.New("the request has no place for the password of a driver")
-	}
-	if credential.password != "" {
-		fields["password"] = credential.password
-	}
-	if credential.passphrase != nil {
-		fields["passphrase"] = *credential.passphrase
-	}
-	return nil
 }
 
 // init gives the request and the reply to the packages of the layers.

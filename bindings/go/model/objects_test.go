@@ -1,6 +1,8 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
+//go:build cgo
+
 package model_test
 
 import (
@@ -13,9 +15,8 @@ import (
 	"testing"
 
 	bigip "github.com/bitwisecook/bigip-control-rs/bindings/go"
-	"github.com/bitwisecook/bigip-control-rs/bindings/go/adaptor"
+	"github.com/bitwisecook/bigip-control-rs/bindings/go/adaptor/native"
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/model"
-	"github.com/bitwisecook/bigip-control-rs/bindings/go/transport"
 )
 
 const checkoutConfiguration = "../../../fixtures/objects/checkout.conf"
@@ -30,9 +31,18 @@ func loadCheckout(t *testing.T, whole bool) *model.View {
 	if err != nil {
 		t.Fatal(err)
 	}
-	device := adaptor.New(bigip.Client{Executable: bridge}, "east", transport.Archive(path, transport.SCF))
-	options := adaptor.LoadOptions{Follow: []string{"default-pool.members"}, Whole: whole}
-	return must[*model.View](t)(device.Load(context.Background(), "ltm/virtual", options))
+	file := must[*native.Connection](t)(native.File(path))
+	defer file.Close()
+	ctx, drivers := context.Background(), native.Drivers{"east": {native.ArchiveDriver{Connection: file}}}
+	adaptor := must[*native.Adaptor](t)(native.Open(ctx, drivers, native.Providers{}))
+	defer adaptor.Close()
+	device := must[*native.Device](t)(adaptor.Device("east"))
+	defer device.Close()
+	loaded := must[*native.View](t)(device.Load(ctx, native.LoadOptions{
+		Kind: "ltm/virtual", Follow: []string{"default-pool.members"}, Whole: whole,
+	}))
+	defer loaded.Close()
+	return must[*model.View](t)(loaded.Model(bigip.Client{Executable: bridge}))
 }
 
 func must[T any](t *testing.T) func(T, error) T {

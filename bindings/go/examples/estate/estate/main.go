@@ -10,9 +10,9 @@ import (
 	"os"
 
 	bigip "github.com/bitwisecook/bigip-control-rs/bindings/go"
+	"github.com/bitwisecook/bigip-control-rs/bindings/go/adaptor/native"
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/application"
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/estate"
-	"github.com/bitwisecook/bigip-control-rs/bindings/go/transport"
 )
 
 func run(args []string) (any, error) {
@@ -42,27 +42,28 @@ func run(args []string) (any, error) {
 		if len(args) != 3 {
 			return nil, fmt.Errorf("preview requires an SCF snapshot")
 		}
-		return estate.PreviewEstateWithDrivers(ctx, client, estate.ConnectedEstateInput{
-			Manifest: input.Manifest,
-			Drivers: map[string]transport.ReadDriver{
-				"east": {Kind: transport.ArchiveDriver, Format: "scf", Path: args[2]},
-			},
-		})
+		snapshot, err := native.File(args[2])
+		if err != nil {
+			return nil, err
+		}
+		defer snapshot.Close()
+		drivers := native.Drivers{"east": {native.ArchiveDriver{Connection: snapshot}}}
+		return drivers.PreviewEstate(ctx, native.Providers{}, input.Manifest)
 	case "deploy", "rollback":
 		mode := estate.TransactionComplete
 		if args[0] == "rollback" {
 			input.Reject = &input.Manifest.Publication
 			mode = estate.TransactionRolledBack
 		}
-		estate := estate.New(client, estate.FixtureBackend(input))
-		check, err := estate.Check(ctx)
+		fixture := estate.FixtureBackend(input)
+		check, err := estate.CheckDeployment(ctx, client, fixture)
 		if err != nil {
 			return nil, err
 		}
 		if !check.Ready {
 			return nil, fmt.Errorf("deployment blocked: %v", check.Blockers)
 		}
-		result, err := estate.Deploy(ctx)
+		result, err := estate.Deploy(ctx, client, fixture)
 		if err == nil && (result.Mode != mode || len(result.Pending) != 0) {
 			return result, fmt.Errorf("fixture did not reach %s", mode)
 		}

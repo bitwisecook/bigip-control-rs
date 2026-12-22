@@ -1,5 +1,7 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
+// Command pool-members reads the members of a pool in one load.
 package main
 
 import (
@@ -7,74 +9,70 @@ import (
 	"fmt"
 	"log"
 	"os"
-	"strconv"
 
+	"example.org/bigip-layers/connect"
 	bigip "github.com/bitwisecook/bigip-control-rs/bindings/go"
-	"github.com/bitwisecook/bigip-control-rs/bindings/go/adaptor"
-	"github.com/bitwisecook/bigip-control-rs/bindings/go/transport"
+	"github.com/bitwisecook/bigip-control-rs/bindings/go/adaptor/native"
+	"github.com/bitwisecook/bigip-control-rs/bindings/go/model"
 )
 
+func run(ctx context.Context, name string, withMonitor bool) error {
+	driver, err := connect.REST()
+	if err != nil {
+		return err
+	}
+	pool, err := connect.Object(ctx, driver, native.Key{Kind: "ltm/pool", Name: name})
+	if err != nil {
+		return err
+	}
+	if _, err := connect.Value(pool, "members"); err != nil {
+		return err
+	}
+	for _, member := range pool.Parts() {
+		address, number, hasPort := member.PoolMemberEndpoint()
+		if !address.IsValid() {
+			fmt.Println(member.Name, "-")
+			continue
+		}
+		domain, port := "-", "-"
+		if value, ok := address.RouteDomain(); ok {
+			domain = fmt.Sprint(value)
+		}
+		if hasPort {
+			port = fmt.Sprint(number)
+		}
+		fmt.Println(member.Name, address.Addr, domain, port)
+	}
+	if !withMonitor {
+		return nil
+	}
+	expression, err := connect.Value(pool, "monitor")
+	if err != nil {
+		return err
+	}
+	policy, err := model.ParseMonitorPolicy(ctx, bigip.Client{}, expression.String())
+	if err != nil {
+		return err
+	}
+	fmt.Print("policy ", policy.Mode)
+	if policy.Minimum != 0 {
+		fmt.Print(":", policy.Minimum)
+	}
+	fmt.Println()
+	fmt.Println("revision", connect.Revision(pool))
+	for _, monitor := range policy.Monitors {
+		fmt.Println("monitor", monitor)
+	}
+	return nil
+}
+
 func main() {
+	log.SetFlags(0)
 	withMonitor := len(os.Args) == 3 && os.Args[2] == "--with-monitor"
 	if len(os.Args) != 2 && !withMonitor {
 		log.Fatal("usage: pool-members QUALIFIED_POOL [--with-monitor]")
 	}
-	host := os.Getenv("BIGIP_HOST")
-	driver := transport.REST(host, os.Getenv("BIGIP_USERNAME"), os.Getenv("BIGIP_PASSWORD"))
-	if setting := os.Getenv("BIGIP_REST_PORT"); setting != "" {
-		port, err := strconv.ParseUint(setting, 10, 16)
-		if err != nil {
-			log.Fatal(err)
-		}
-		driver.Port = uint16(port)
-	}
-	verify := host != "127.0.0.1" || os.Getenv("BIGIP_REST_TEST_INSECURE") != "1"
-	driver.VerifyTLS = &verify
-	pool, err := adaptor.New((bigip.Client{}), "site", driver).Pool(os.Args[1])
-	if err != nil {
+	if err := run(context.Background(), os.Args[1], withMonitor); err != nil {
 		log.Fatal(err)
-	}
-	ctx := context.Background()
-	var members []adaptor.PoolMember
-	var policy, revision string
-	var monitors []string
-	if withMonitor {
-		config, err := pool.ReadConfiguration(ctx)
-		if err != nil {
-			log.Fatal(err)
-		}
-		members = config.Members
-		revision = config.Revision
-		monitors = config.MonitorPolicy.Monitors
-		policy = config.MonitorPolicy.Mode
-		if config.MonitorPolicy.Minimum != 0 {
-			policy = fmt.Sprintf("%s:%d", policy, config.MonitorPolicy.Minimum)
-		}
-	} else {
-		members, err = pool.Members(ctx)
-		if err != nil {
-			log.Fatal(err)
-		}
-	}
-	for _, member := range members {
-		if member.Endpoint == nil {
-			fmt.Println(member.Name, "-")
-			continue
-		}
-		scope, port := "-", "-"
-		if value, ok := member.Endpoint.RouteDomain(); ok {
-			scope = fmt.Sprint(value)
-		}
-		if value, ok := member.Endpoint.Port(); ok {
-			port = fmt.Sprint(value)
-		}
-		fmt.Println(member.Name, member.Endpoint.IP(), scope, port)
-	}
-	if withMonitor {
-		fmt.Println("policy", policy)
-		fmt.Println("revision", revision)
-		for _, monitor := range monitors {
-			fmt.Println("monitor", monitor)
-		}
 	}
 }

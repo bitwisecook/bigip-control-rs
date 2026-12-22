@@ -73,6 +73,7 @@ func run(ctx context.Context, mapPath, manifestPath string) error {
 }
 
 func main() {
+	log.SetFlags(0)
 	if len(os.Args) != 3 {
 		log.Fatal("usage: secrets agent.toml manifest.json")
 	}

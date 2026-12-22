@@ -1,21 +1,25 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
+//go:build cgo
+
 package rest_test
 
 import (
 	"bytes"
 	"context"
+	"errors"
+	"net"
 	"net/http"
 	"net/url"
 	"os"
 	"reflect"
-	"strconv"
+	"strings"
 	"testing"
 
 	bigip "github.com/bitwisecook/bigip-control-rs/bindings/go"
+	"github.com/bitwisecook/bigip-control-rs/bindings/go/adaptor/native"
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/driver/rest"
-	"github.com/bitwisecook/bigip-control-rs/bindings/go/transport"
 )
 
 func TestVirtualRouteFixture(t *testing.T) {
@@ -23,21 +27,19 @@ func TestVirtualRouteFixture(t *testing.T) {
 	if value == "" {
 		t.Skip("run with the loopback HTTPS fixture")
 	}
-	port, err := strconv.ParseUint(value, 10, 16)
-	if err != nil {
-		t.Fatal(err)
-	}
 	ctx := context.Background()
-	verifyTLS := false
-	driver := transport.REST("127.0.0.1", "reader", "fixture")
-	driver.Port, driver.VerifyTLS = uint16(port), &verifyTLS
-	client := bigip.Client{}
-	const path = "/mgmt/tm/ltm/virtual"
-	collection, err := rest.NewRoute(client, driver, path)
+	connection, err := native.HTTPS(net.JoinHostPort("127.0.0.1", value), "reader", native.TLSOptions{InsecureSkipVerify: true})
 	if err != nil {
 		t.Fatal(err)
 	}
-	reply, err := collection.Get(ctx, url.Values{"$select": {"name,partition,destination,pool"}, "$top": {"10"}})
+	defer connection.Close()
+	driver := native.RestDriver{Connection: connection}
+	providers := native.Providers{Credentials: func(context.Context, string, string) ([]byte, error) {
+		return []byte("fixture"), nil
+	}}
+	const path = "/mgmt/tm/ltm/virtual"
+	collection := rest.RESTInspection{Route: path, Query: url.Values{"$select": {"name,partition,destination,pool"}, "$top": {"10"}}}
+	reply, err := driver.Inspect(ctx, providers, collection)
 	if err != nil || reply.StatusCode != http.StatusOK {
 		t.Fatalf("collection GET: %d %v", reply.StatusCode, err)
 	}
@@ -49,11 +51,8 @@ func TestVirtualRouteFixture(t *testing.T) {
 		t.Fatalf("collection cookies: %v", got)
 	}
 	const key = "/Tenant/Apps/checkout"
-	instance, err := rest.NewRoute(client, driver, path+"/{resource-id}", key)
-	if err != nil {
-		t.Fatal(err)
-	}
-	reply, err = instance.Get(ctx, nil)
+	instance := rest.RESTInspection{Route: path + "/{resource-id}", Parameters: []string{key}}
+	reply, err = driver.Inspect(ctx, providers, instance)
 	if err != nil || reply.StatusCode != http.StatusOK {
 		t.Fatalf("instance GET: %d %v", reply.StatusCode, err)
 	}
@@ -65,27 +64,30 @@ func TestVirtualRouteFixture(t *testing.T) {
 		!bytes.HasSuffix(reply.Body, []byte("}  ")) {
 		t.Fatalf("instance bytes changed: %q", reply.Body)
 	}
-	for _, route := range []rest.Route{collection, instance} {
-		reply, err := route.Options(ctx, nil)
+	for _, inspection := range []rest.RESTInspection{{Route: path}, instance} {
+		inspection.Method = http.MethodOptions
+		reply, err := driver.Inspect(ctx, providers, inspection)
 		if err != nil || reply.StatusCode != http.StatusNoContent || reply.Header.Get("Allow") != "GET, OPTIONS" || len(reply.Body) != 0 {
 			t.Fatalf("OPTIONS: %+v %v", reply, err)
 		}
 	}
 }
 
-func TestRESTInspectRejectsMutationBeforeConnecting(t *testing.T) {
-	bridge := os.Getenv("BIGIP_TEST_BRIDGE")
-	if bridge == "" {
-		t.Skip("set BIGIP_TEST_BRIDGE to the built bridge to replay fixtures")
+func TestInspectRefusesAChangeAndARepeatedQuery(t *testing.T) {
+	connection, err := native.HTTPS("test.invalid:443", "reader", native.TLSOptions{})
+	if err != nil {
+		t.Fatal(err)
 	}
-	client := bigip.Client{Executable: bridge}
-	_, err := rest.InspectREST(context.Background(), client, rest.RESTInspection{
-		Driver: transport.ReadDriver{Kind: transport.RESTDriver, Host: "test.invalid", Username: "reader", Password: "fixture"},
-		Method: "POST",
-		Route:  "/mgmt/tm/ltm/virtual",
-	})
-	rejection, ok := err.(*bigip.APIError)
-	if !ok || rejection.Code != "bigip.protocol.invalid-request" {
-		t.Fatalf("inspect POST = %v", err)
+	defer connection.Close()
+	driver := native.RestDriver{Connection: connection}
+	inspection := rest.RESTInspection{Method: http.MethodPost, Route: "/mgmt/tm/ltm/virtual"}
+	_, err = driver.Inspect(context.Background(), native.Providers{}, inspection)
+	var rejection *bigip.APIError
+	if !errors.As(err, &rejection) || rejection.Code != "bigip.protocol.invalid-request" {
+		t.Errorf("inspect POST = %v", err)
+	}
+	inspection = rest.RESTInspection{Route: "/mgmt/tm/ltm/virtual", Query: url.Values{"$top": {"1", "2"}}}
+	if _, err := driver.Inspect(context.Background(), native.Providers{}, inspection); err == nil || !strings.Contains(err.Error(), "$top") {
+		t.Errorf("a repeated query parameter = %v", err)
 	}
 }
