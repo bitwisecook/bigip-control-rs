@@ -151,6 +151,18 @@ pub enum Shown {
     Masked,
 }
 
+/// What tmsh does with an option that has no value.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum Bare {
+    /// It says that the value is missing.
+    #[default]
+    Missing,
+    /// It does not take the option, as for a role that cannot write it.
+    Unexpected,
+    /// It accepts the command and clears the field.
+    Clears,
+}
+
 /// The state of the device.
 #[derive(Debug, Default)]
 pub struct State {
@@ -168,9 +180,8 @@ pub struct State {
     pub shown: Shown,
     /// True if the device refuses a password, and repeats it in its message.
     pub refuse_passwords: bool,
-    /// True if tmsh does not take the option `password`, as for a role that
-    /// cannot write it.
-    pub hidden_password_option: bool,
+    /// What tmsh does with the option `password` without a value.
+    pub bare_password: Bare,
     transactions: BTreeMap<u64, (String, Vec<Command>)>,
     next_transaction: u64,
     faults: Vec<Fault>,
@@ -2138,16 +2149,23 @@ impl Device {
         }
     }
 
-    /// The answer to an option of a monitor without its value. Nothing
-    /// changes.
+    /// The answer to an option of a monitor without its value.
     fn tmsh_option(&self, name: &str, option: &str) -> TmshReply {
-        let state = self.state();
-        let stderr = if !state.monitors.contains_key(name) {
-            format!("01020036:3: The requested monitor ({name}) was not found.")
-        } else if option != "password" || state.hidden_password_option {
-            format!("Syntax Error: \"{option}\" unexpected argument")
-        } else {
-            format!("Syntax Error: \"{option}\" missing value")
+        let mut state = self.state();
+        let bare = state.bare_password;
+        let stderr = match (state.monitors.get_mut(name), option, bare) {
+            (None, ..) => format!("01020036:3: The requested monitor ({name}) was not found."),
+            (Some(_), "password", Bare::Missing) => {
+                format!("Syntax Error: \"{option}\" missing value")
+            }
+            (Some(monitor), "password", Bare::Clears) => {
+                monitor.password = None;
+                return TmshReply {
+                    exit: Some(0),
+                    ..TmshReply::default()
+                };
+            }
+            _ => format!("Syntax Error: \"{option}\" unexpected argument"),
         };
         TmshReply {
             stdout: String::new(),
