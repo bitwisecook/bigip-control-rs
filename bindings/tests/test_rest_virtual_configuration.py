@@ -9,7 +9,7 @@ from ipaddress import ip_address
 import os
 import subprocess
 
-from test_rest_fixture import AUTHORIZATION, IDENTITY, Handler, serve_https
+from test_rest_fixture import IDENTITY, TokenHandler, serve_https
 
 VIRTUAL = "/Tenant/Apps/frontend"
 TARGET = "/mgmt/tm/ltm/virtual/~Tenant~Apps~frontend?expandSubcollections=true"
@@ -24,13 +24,13 @@ COMPLETE = {
 REVISION = "machineId:sdk-fixture:21.1.0:0.0.26:9"
 
 
-class VirtualHandler(Handler):
+class VirtualHandler(TokenHandler):
     def __init__(self, response, requests, *args):
         self.response = response
         super().__init__(requests, *args)
 
     def do_GET(self):
-        if self.headers.get("Authorization") != AUTHORIZATION:
+        if not self.authenticated():
             self.send(HTTPStatus.UNAUTHORIZED)
             return
         if self.path in IDENTITY:
