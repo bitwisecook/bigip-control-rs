@@ -2,13 +2,13 @@
 
 [languages]
 rust = "Rust 1.100.1+"
-python = "Python 3.10+"
+python = "Python 3.11+"
 go = "Go 1.22+"
 tcl = "Tcl 8.6, 9.0, 9.1"
 c = "C11 on POSIX"
 cpp = "C++17 on POSIX"
 ruby = "Ruby 2.7+"
-java = "Java 17+"
+java = "Java 21+"
 javascript = "Node.js 18+"
 typescript = "TypeScript ES2022 on Node.js 18+"
 wasm = "wasm-bindgen browser module"
@@ -17,13 +17,13 @@ wasm = "wasm-bindgen browser module"
 # encodes request targets offline and has no HTTPS transport.
 [rest_https_runtimes]
 rust = ["rust"]
-python = ["python-3.10", "python-3.14"]
+python = ["python-3.11", "python-3.14"]
 go = ["go-1.22", "go-1.27"]
 tcl = ["tclsh8.6", "tclsh9.0", "tclsh9.1"]
 c = ["c"]
 cpp = ["cpp"]
 ruby = ["ruby-2.7", "ruby-3.4", "ruby-4.0"]
-java = ["java-17", "java-27"]
+java = ["java-21", "java-27"]
 javascript = ["javascript-node18", "javascript-node26"]
 typescript = ["typescript-node18", "typescript-node26"]
 

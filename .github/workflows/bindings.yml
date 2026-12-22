@@ -643,10 +643,10 @@ jobs:
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
       - name: Check the Java binding on the supported minimum
         env:
-          BIGIP_REST_HTTPS_REPORT: ${{ runner.temp }}/rest-https/java-17.json
+          BIGIP_REST_HTTPS_REPORT: ${{ runner.temp }}/rest-https/java-21.json
         run: bash bindings/tests/test-bindings.sh java
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with:

@@ -30,7 +30,7 @@ Install the tools for the packages that you want to build:
 | --- | --- |
 | C and C++ | A C and C++ compiler and an archiver |
 | Go | Go and a C compiler |
-| Java | JDK 17+ |
+| Java | JDK 21+ |
 | Ruby | Ruby with its headers, RubyGems, Make and a C compiler |
 | Tcl | The Tcl 8.6 and Tcl 9.0 SDKs and Tcllib, for the complete package |
 | JavaScript | Node with its headers, npm and a C compiler |
@@ -123,7 +123,7 @@ bindings, put the `bin` directory of the tarball on `PATH`.
 | Language | Package and installation |
 | --- | --- |
 | Rust | Extract the Cargo source archive. From the directory that contains the extracted sibling repositories, run `cargo build --locked --manifest-path bigip-control-rs/Cargo.toml`. Use the Rust crate through a Cargo path dependency. |
-| Python | Run `python3 -m pip install packages/*.whl`. The abi3 wheel supports CPython 3.10+ and uses the native extension. The Linux wheel targets the glibc ABI of the build host. |
+| Python | Run `python3 -m pip install packages/*.whl`. The abi3 wheel supports CPython 3.11+ and uses the native extension. The Linux wheel targets the glibc ABI of the build host. |
 | Ruby | Run `gem install --local packages/*.gem`, then `require "bigip"`. The gem is for the platform of the bundle. |
 | Tcl | Install Tcl 8.6, 9.0 or 9.1 and Tcllib. Extract the Tcl archive to a directory on `auto_path` or `TCLLIBPATH`. Then run `package require bigip::binding`. |
 | Java | Add the JAR to your classpath. For the typed `io.github.bitwisecook.bigip.model.Endpoint` and `io.github.bitwisecook.bigip.adaptor.Archive` APIs, add `-Djava.library.path=/path/to/packages --enable-native-access=ALL-UNNAMED` to the JVM command. |
