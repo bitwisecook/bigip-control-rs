@@ -32,12 +32,11 @@ static void refuses(bigip_declared_resource resource, bigip_declaration_reason r
 }
 
 static void fails(const bigip_declared_plan *plan, const bigip_declaration *current, bigip_declared_fault fault,
-                  bigip_read_status expected, bigip_declared_outcome outcome, bigip_declared_delivery delivery) {
+                  bigip_declared_outcome outcome, bigip_declared_delivery delivery) {
     const bigip_declared_failure *failure = NULL;
     char *error = NULL;
-    bigip_read_status status;
-    assert(!bigip_declared_rehearse(plan, current, fault, &status, &error, &failure));
-    assert(error && status == expected);
+    assert(!bigip_declared_rehearse(plan, current, fault, &error, &failure));
+    assert(error);
     bigip_declared_failure_view view;
     assert(bigip_declared_failure_info(failure, &view) && view.reason == 0);
     assert(view.outcome == outcome && view.delivery == delivery && is(view.application, "/Common/shop"));
@@ -59,7 +58,7 @@ int main(void) {
 
     const bigip_declared_plan *plan = bigip_declared_plan_new(&previous, &desired, NULL, NULL);
     const bigip_declared_result *applied =
-        bigip_declared_rehearse(plan, NULL, BIGIP_DECLARED_NO_FAULT, NULL, NULL, NULL);
+        bigip_declared_rehearse(plan, NULL, BIGIP_DECLARED_NO_FAULT, NULL, NULL);
     bigip_declared_result_view result;
     assert(bigip_declared_result_info(applied, &result) && result.action == BIGIP_DECLARED_REPLACE);
     bigip_declared_comparison_view counts;
@@ -67,9 +66,9 @@ int main(void) {
     assert(counts.missing + counts.unexpected + counts.unconfirmed == 0 && !counts.incomplete);
     bigip_declared_result_free(applied);
 
-    fails(plan, &other, BIGIP_DECLARED_NO_FAULT, BIGIP_READ_BLOCKED, BIGIP_DECLARED_BLOCKED, BIGIP_DELIVERY_NOT_SENT);
-    fails(plan, NULL, BIGIP_DECLARED_REFUSE, BIGIP_READ_DRIVER_ERROR, BIGIP_DECLARED_REFUSED, BIGIP_DELIVERY_ANSWERED);
-    fails(plan, NULL, BIGIP_DECLARED_LOSE_RESPONSE, BIGIP_READ_DRIVER_ERROR, BIGIP_DECLARED_UNCERTAIN,
+    fails(plan, &other, BIGIP_DECLARED_NO_FAULT, BIGIP_DECLARED_BLOCKED, BIGIP_DELIVERY_NOT_SENT);
+    fails(plan, NULL, BIGIP_DECLARED_REFUSE, BIGIP_DECLARED_REFUSED, BIGIP_DELIVERY_ANSWERED);
+    fails(plan, NULL, BIGIP_DECLARED_LOSE_RESPONSE, BIGIP_DECLARED_UNCERTAIN,
           BIGIP_DELIVERY_MAYBE_DELIVERED);
     bigip_declared_plan_free(plan);
 

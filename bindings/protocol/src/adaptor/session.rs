@@ -12,16 +12,14 @@ use bigip_adaptor::codec::{
 use bigip_control::{
     Call, ObjectId, Problem,
     driver::{
-        archive::{self, Open},
         rest::RestDriver,
         tmsh::query::{Output, Query},
     },
     estate::{ObservationSource, lifecycle::Observation},
-    transport::{ByteSource, HttpExchange, shell_over_rest::ShellOverRest},
+    transport::{HttpExchange, shell_over_rest::ShellOverRest},
 };
 use serde_json::Value;
 
-use super::{settings::RestSettings, source::https};
 use crate::driver::{pinned_rest::RestBinding, tmsh::describe_read_failure};
 
 /// A connection retained by a C or Python read handle.
@@ -41,9 +39,7 @@ enum Reader {
     },
     Archive(Box<ManagedArchive>),
     #[cfg(feature = "ssh")]
-    Ssh(bigip_control::transport::ssh::SshConnection),
-    #[cfg(feature = "ssh")]
-    ProvidedSsh(std::sync::Arc<bigip_control::transport::ssh::Ssh>),
+    ProvidedSsh(std::sync::Arc<bigip_control::transport::ssh::Ssh>, Call),
 }
 
 impl Session {
@@ -55,38 +51,6 @@ impl Session {
         ManagedArchive::open(&Call::new(), codec)
             .map(Box::new)
             .map(|archive| Self(Reader::Archive(archive)))
-    }
-
-    /// Opens an archive with the binding's format and passphrase options.
-    /// # Errors
-    /// The archive or its configuration could not be read.
-    pub fn open_archive(source: &impl ByteSource, options: Open<'_>) -> Result<Self, Problem> {
-        let call = Call::new();
-        let opened = archive::open(&call, source, options)?;
-        let archive = ManagedArchive::from_set(&call, opened.set)?;
-        Ok(Self(Reader::Archive(Box::new(archive))))
-    }
-
-    /// Opens an HTTPS connection pinned to the member and software build.
-    /// # Errors
-    /// The connection or appliance identification failed.
-    pub fn open_rest(connection: &RestSettings) -> Result<Self, ReadError> {
-        let wire =
-            https(connection, Some(256 * 1024 * 1024)).map_err(|reason| ReadError::Invalid {
-                subject: "management endpoint",
-                reason: Box::new(reason),
-            })?;
-        Ok(Self(Reader::Rest {
-            binding: RestBinding::connect(wire)?,
-            shell: connection.tmsh,
-        }))
-    }
-
-    /// Retains the SSH connection for typed reads.
-    #[cfg(feature = "ssh")]
-    #[must_use]
-    pub fn open_ssh(connection: bigip_control::transport::ssh::SshConnection) -> Self {
-        Self(Reader::Ssh(connection))
     }
 
     /// Opens a managed read session over a canonical tmsh connection.
@@ -102,7 +66,7 @@ impl Session {
             if let Some(providers) = providers {
                 providers.configure_connection(connection);
             }
-            return Ok(Self(Reader::ProvidedSsh(ssh.clone())));
+            return Ok(Self(Reader::ProvidedSsh(ssh.clone(), Call::new())));
         }
         let origin = connection
             .shell_rest_origin()
@@ -143,11 +107,12 @@ impl Session {
         }))
     }
 
-    /// Keeps an SSH carrier that asks a credential provider at login.
+    /// Keeps an SSH carrier that asks a credential provider at login. It sends nothing more
+    /// after the call ends.
     #[cfg(feature = "ssh")]
     #[must_use]
-    pub fn over_ssh(ssh: std::sync::Arc<bigip_control::transport::ssh::Ssh>) -> Self {
-        Self(Reader::ProvidedSsh(ssh))
+    pub fn over_ssh(ssh: std::sync::Arc<bigip_control::transport::ssh::Ssh>, call: Call) -> Self {
+        Self(Reader::ProvidedSsh(ssh, call))
     }
 
     pub(crate) fn rest(&self, operation: &'static str) -> Result<&RestBinding, ReadError> {
@@ -168,9 +133,7 @@ impl Session {
             Reader::Rest { binding, .. } => Some(&binding.identity().member),
             Reader::Archive(_) => None,
             #[cfg(feature = "ssh")]
-            Reader::Ssh(connection) => Some(&connection.host),
-            #[cfg(feature = "ssh")]
-            Reader::ProvidedSsh(connection) => Some(connection.host()),
+            Reader::ProvidedSsh(connection, _) => Some(connection.host()),
         }
     }
 
@@ -207,18 +170,11 @@ impl Session {
                 })?
             }
             #[cfg(feature = "ssh")]
-            Reader::Ssh(connection) => {
-                if writer.is_some_and(|expected| expected != connection.host) {
-                    return Err(ReadError::WrongWriter);
-                }
-                managed_read(&Call::new(), connection, id, projection)?
-            }
-            #[cfg(feature = "ssh")]
-            Reader::ProvidedSsh(connection) => {
+            Reader::ProvidedSsh(connection, call) => {
                 if writer.is_some_and(|expected| expected != connection.host()) {
                     return Err(ReadError::WrongWriter);
                 }
-                managed_read(&Call::new(), connection.as_ref(), id, projection)?
+                managed_read(call, connection.as_ref(), id, projection)?
             }
         };
         Ok(projected.into())
@@ -241,12 +197,8 @@ impl Session {
                 Ok(output)
             }),
             #[cfg(feature = "ssh")]
-            Reader::Ssh(connection) => Ok(query
-                .run(&Call::new(), connection)
-                .map_err(describe_read_failure)?),
-            #[cfg(feature = "ssh")]
-            Reader::ProvidedSsh(connection) => Ok(query
-                .run(&Call::new(), connection.as_ref())
+            Reader::ProvidedSsh(connection, call) => Ok(query
+                .run(call, connection.as_ref())
                 .map_err(describe_read_failure)?),
             Reader::Archive(_) => Err(ReadError::Unsupported {
                 operation: "a tmsh query",

@@ -12,19 +12,27 @@ use std::{
     collections::HashMap,
     net::SocketAddr,
     path::PathBuf,
-    sync::{Arc, Mutex, mpsc},
+    sync::{
+        Arc, Mutex,
+        atomic::{AtomicBool, Ordering},
+        mpsc,
+    },
     time::Duration,
 };
 
 use bigip_control::{
     Call, Delivery, Report,
+    credential::{CredentialSlot, Password},
     driver::tmsh::{
         change::{ChangeError, Command, Mode, Verb, Writer},
         query::Query,
     },
-    transport::ssh::SshConnection,
+    transport::ssh::{Ssh, SshConnection},
 };
-use bigip_control_protocol::driver::tmsh::SshWriter;
+use bigip_control_protocol::{
+    adaptor::{raw::Gate, session::Session as Reads},
+    driver::tmsh::SshWriter,
+};
 use russh::{
     Channel, ChannelId, Preferred, kex,
     keys::{PrivateKey, ssh_key::private::Ed25519Keypair},
@@ -54,6 +62,8 @@ struct Device {
     login: Login,
     answer: Answer,
     received: Arc<Mutex<Vec<Received>>>,
+    /// The call that ends when the device gets this command.
+    ends: Option<(&'static str, Call)>,
 }
 
 impl Device {
@@ -62,6 +72,7 @@ impl Device {
             login,
             answer,
             received: Arc::default(),
+            ends: None,
         }
     }
 
@@ -70,6 +81,9 @@ impl Device {
     }
 
     fn run(&self, command: Option<&str>, input: &str) -> Answer {
+        if let Some((_, call)) = self.ends.as_ref().filter(|(at, _)| command == Some(*at)) {
+            call.cancel();
+        }
         if command == Some("true") {
             return match self.login {
                 Login::Shell => DONE,
@@ -398,6 +412,43 @@ fn a_change_that_is_not_confirmed_has_its_delivery() {
         }
         let sent = usize::from(delivery != Delivery::NotSent);
         assert_eq!(device.received().len(), sent);
+    }
+}
+
+#[test]
+fn a_change_is_not_sent_after_the_end_of_its_call() {
+    const DELETE: &str = "tmsh -q delete ltm pool /Common/web";
+    // The first command of a login finds the login shell.
+    for (ends, sent) in [("true", false), (DELETE, true)] {
+        let call = Call::new();
+        let device = Device {
+            ends: Some((ends, call.clone())),
+            ..Device::new(Login::Shell, DONE)
+        };
+        let (connection, _hosts) = device.serve();
+        let ssh = Ssh::new(
+            &format!("127.0.0.1:{}", connection.port),
+            "admin",
+            &connection.known_hosts,
+            CredentialSlot::with(Arc::new(|_: &Call, _: &str, _: &str| {
+                Ok(Password::new("fixture"))
+            })),
+        )
+        .unwrap();
+        let ssh = Arc::new(ssh);
+        let sending = Arc::new(AtomicBool::new(false));
+        let gate = Gate::new(call.clone(), sending.clone());
+        let writer = Writer::new(SshWriter::provided(ssh.clone(), gate));
+        let changed = writer.run(&delete());
+        assert_eq!(sending.load(Ordering::SeqCst), sent);
+        assert_eq!(device.received().len(), usize::from(sent));
+        assert_eq!(changed.is_ok(), sent);
+        // The call ended, so nothing more goes to the device.
+        let error = writer.run(&delete()).unwrap_err();
+        assert_eq!(error.delivery(), Delivery::NotSent);
+        let session = Reads::over_ssh(ssh, call);
+        assert!(session.read_tmsh(&pools()).is_err());
+        assert_eq!(device.received(), []);
     }
 }
 

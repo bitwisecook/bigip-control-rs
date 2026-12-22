@@ -325,7 +325,6 @@ dependencies = [
 name = "bigip-control-c"
 version = "0.1.0"
 dependencies = [
- "bigip-archive-input",
  "bigip-conf-tree",
  "bigip-control",
  "bigip-control-generator",

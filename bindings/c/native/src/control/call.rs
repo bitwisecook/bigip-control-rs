@@ -4,11 +4,13 @@
 //! Calls: the limit and the cancellation of a wait.
 
 use std::panic::{AssertUnwindSafe, catch_unwind};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use bigip_control::{Call, Class, Problem};
+use bigip_control::{Call, Class, Delivery, Error as CoreError, Problem};
+use bigip_control_protocol::adaptor::raw::Gate;
 
 use super::error::Outcome;
 /// A call: the limit and the cancellation of the waits that use it.
@@ -187,4 +189,28 @@ pub(super) fn wait<T: Send + 'static>(
             }
         }
     }
+}
+
+/// As [`wait`], for a request without a run. When the wait ends early and the request
+/// possibly went to the device, the error says so.
+pub(super) fn wait_for_request<T: Send + 'static>(
+    call: Option<&CallHandle>,
+    work: impl FnOnce(&Gate) -> Outcome<T> + Send + 'static,
+) -> Outcome<T> {
+    let sending = Arc::new(AtomicBool::new(false));
+    let seen = Arc::clone(&sending);
+    wait(
+        call,
+        || None,
+        move |call| work(&Gate::new(call.clone(), sending)),
+    )
+    .map_err(|error| match error {
+        CoreError::Cancelled(problem) if seen.load(Ordering::SeqCst) => Problem {
+            message: "the wait ended, and the device possibly got the request".into(),
+            ..*problem
+        }
+        .delivered(Delivery::MaybeDelivered)
+        .into(),
+        error => error,
+    })
 }

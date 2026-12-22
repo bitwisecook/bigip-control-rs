@@ -82,32 +82,6 @@ const bigip_monitor_policy *bigip_monitor_policy_parse(const char *source, char 
 /** Frees a policy and its strings. NULL is safe. */
 void bigip_monitor_policy_free(const bigip_monitor_policy *policy);
 
-#if defined(__GNUC__) || defined(__clang__)
-#define BIGIP_DEPRECATED(message) __attribute__((deprecated(message)))
-#else
-#define BIGIP_DEPRECATED(message)
-#endif
-
-/**
- * @deprecated Kinds are text in catalogue form, such as "ltm/pool". This name goes in the
- * next minor version.
- */
-typedef const char *bigip_object_kind BIGIP_DEPRECATED("use the kind as text, such as \"ltm/pool\"");
-
-/**
- * @deprecated Write the kind as text, such as "ltm/virtual". These names go in the next minor
- * version. A family kind ends in a star and selects the record type from the fields.
- */
-#define BIGIP_OBJECT_KIND_(name) BIGIP_DEPRECATED("use the kind as text, such as \"ltm/pool\"") \
-    static const char *const name
-BIGIP_OBJECT_KIND_(BIGIP_OBJECT_VIRTUAL) = "ltm/virtual";
-BIGIP_OBJECT_KIND_(BIGIP_OBJECT_POOL) = "ltm/pool";
-BIGIP_OBJECT_KIND_(BIGIP_OBJECT_MONITOR) = "ltm/monitor/tcp";
-BIGIP_OBJECT_KIND_(BIGIP_OBJECT_RULE) = "ltm/rule";
-BIGIP_OBJECT_KIND_(BIGIP_OBJECT_DNS_POOL) = "gtm/pool/*";
-BIGIP_OBJECT_KIND_(BIGIP_OBJECT_WIDE_IP) = "gtm/wideip/*";
-#undef BIGIP_OBJECT_KIND_
-
 /**
  * Key of an object: its authority, its kind and its name. The partition is the first folder
  * of the name.
@@ -119,12 +93,11 @@ typedef struct {
 } bigip_plan_object;
 
 /**
- * State of an observation. BIGIP_READ_VERSIONED_ABSENT is absence with a revision from the
- * authority. No driver reports absence: if it does not find an object, the state is
- * BIGIP_READ_UNKNOWN or the read fails. BIGIP_READ_INVALID is the state of a NULL result.
+ * State of an observation in an estate fixture. BIGIP_READ_VERSIONED_ABSENT is absence with a
+ * revision from the authority.
  */
 typedef uint32_t bigip_read_status;
-enum { BIGIP_READ_INVALID = 0, BIGIP_READ_UNKNOWN, BIGIP_READ_PRESENT,
+enum { BIGIP_READ_UNKNOWN = 1, BIGIP_READ_PRESENT,
        BIGIP_READ_ABSENT, BIGIP_READ_VERSIONED_ABSENT };
 
 #ifdef __cplusplus

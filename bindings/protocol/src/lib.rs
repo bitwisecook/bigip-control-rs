@@ -370,14 +370,14 @@ pub fn invoke_over_driver(
     request: &[u8],
     driver: &ConnectedDriver,
     providers: &bigip_control::blocking::Providers,
-    call: &bigip_control::Call,
+    gate: &adaptor::raw::Gate,
 ) -> serde_json::Result<String> {
     use adaptor::raw::Wire;
 
-    let transport = match Wire::of(driver, providers, call) {
+    let transport = match Wire::of(driver, providers, gate) {
         Err(failure) => return reply(request, |_, _| Err(failure)),
-        Ok(Wire::Ssh(ssh)) => {
-            return invoke_tmsh_over_ssh(request, &driver::tmsh::SshWriter::provided(ssh));
+        Ok(Wire::Ssh(ssh, gate)) => {
+            return invoke_tmsh_over_ssh(request, &driver::tmsh::SshWriter::provided(ssh, gate));
         }
         Ok(Wire::Rest(transport) | Wire::ShellOverRest(transport)) => transport,
     };

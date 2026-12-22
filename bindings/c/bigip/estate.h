@@ -8,7 +8,6 @@
 #include "model.h"
 #include "secret.h"
 #include "transport.h"
-#include "adaptor.h"
 
 #include <stdbool.h>
 #include <stddef.h>
@@ -49,13 +48,6 @@ typedef struct {
  */
 const bigip_estate_preview *bigip_fixture_preview(bigip_bytes document, char **error);
 
-/** Reader for one authority. Set the session or the archive, but not the two. */
-typedef struct {
-    bigip_bytes authority; /**< Name of the authority in the manifest. */
-    const bigip_session *session; /**< Open session, or NULL. */
-    const bigip_archive *archive; /**< Open archive, or NULL. */
-} bigip_estate_reader;
-
 /** Read that failed during a preview. */
 typedef struct {
     bigip_plan_object object; /**< Object that the library did not read. */
@@ -63,16 +55,6 @@ typedef struct {
     bigip_bytes classification; /**< Class of the reply from the device, or empty. */
     bigip_bytes delivery; /**< What is known about the delivery of the request, or empty. */
 } bigip_preview_diagnostic;
-
-/**
- * @anchor estate_preview_readers_c
- * Compares an estate manifest in JSON with the readers of its authorities. No reader reports
- * an owner or proves absence. Thus an object that differs or does not exist is blocked.
- * Keep the readers open during the call. The preview stays valid after you free them. Free it with
- * bigip_fixture_preview_free(). See @ref c_estate_readers_example.
- */
-const bigip_estate_preview *bigip_estate_preview_readers(bigip_bytes manifest,
-    const bigip_estate_reader *readers, size_t count, char **error);
 
 /**
  * @anchor drivers_preview_c

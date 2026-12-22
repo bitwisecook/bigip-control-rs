@@ -28,7 +28,7 @@
  * @ref c_rest_example and @ref c_rest_target_example.
  *
  * bigip.h includes all the headers of the typed API. Each layer has its own header in the
- * folder bigip: model.h, secret.h, transport.h, driver.h, adaptor.h, profile.h,
+ * folder bigip: model.h, secret.h, transport.h, driver.h, control.h, profile.h,
  * application.h and estate.h. call.h has the types that all the layers use. The examples
  * are in folders with the same names as the layers.
  */

@@ -239,22 +239,24 @@ impl SshConnection {
         call: &Call,
         forms: &TmshForms<'_>,
     ) -> Result<(bool, Finished), Problem> {
-        run_prepared_tmsh(&self.login(), call, forms)
+        run_prepared_tmsh(&self.login(), call, forms, &|| call.check())
     }
 }
 
 impl Ssh {
-    /// Executes the prepared form accepted by this account's login shell.
+    /// Executes the prepared form accepted by this account's login shell. After the
+    /// login, `admit` can still refuse to send it.
     ///
     /// # Errors
-    /// The connection, supported form, or exchange failed.
+    /// The connection, supported form, or exchange failed, or `admit` refused.
     #[doc(hidden)]
     pub fn run_prepared_tmsh(
         &self,
         call: &Call,
         forms: &TmshForms<'_>,
+        admit: &dyn Fn() -> Result<(), Problem>,
     ) -> Result<(bool, Finished), Problem> {
-        self.with_login(call, |login| run_prepared_tmsh(login, call, forms))
+        self.with_login(call, |login| run_prepared_tmsh(login, call, forms, admit))
     }
 }
 
@@ -262,9 +264,10 @@ fn run_prepared_tmsh(
     login: &Login<'_>,
     call: &Call,
     forms: &TmshForms<'_>,
+    admit: &dyn Fn() -> Result<(), Problem>,
 ) -> Result<(bool, Finished), Problem> {
     let tmsh_login = std::cell::Cell::new(false);
-    let finished = exchange_once(login, call, async |_, tmsh| {
+    let finished = exchange_admitted(login, call, admit, async |_, tmsh| {
         tmsh_login.set(tmsh);
         let (command, input) = if !tmsh {
             (Some(forms.shell_command), forms.shell_input)
@@ -710,10 +713,20 @@ fn limit(call: &Call) -> Duration {
     call.remaining().unwrap_or(DEFAULT_TIMEOUT)
 }
 
-/// Runs one exchange, and says if the request possibly left this host.
+/// Runs one exchange, and says if the request possibly left this host. A call that
+/// ends during the login sends no request.
 fn exchange_once(
     to: &Login<'_>,
     call: &Call,
+    form: impl AsyncFnOnce(&Session, bool) -> Result<(Option<String>, Option<Vec<u8>>), SshError>,
+) -> Result<Finished, Problem> {
+    exchange_admitted(to, call, &|| call.check(), form)
+}
+
+fn exchange_admitted(
+    to: &Login<'_>,
+    call: &Call,
+    admit: &dyn Fn() -> Result<(), Problem>,
     form: impl AsyncFnOnce(&Session, bool) -> Result<(Option<String>, Option<Vec<u8>>), SshError>,
 ) -> Result<Finished, Problem> {
     call.check()?;
@@ -722,10 +735,15 @@ fn exchange_once(
         let session = connect_with(to).await?;
         let is_tmsh = has_tmsh_login(&session).await?;
         let (command, input) = form(&session, is_tmsh).await?;
+        if let Err(refused) = admit() {
+            return Ok(Err(refused));
+        }
         sent.set(true);
-        exchange_bytes(&session, command.as_deref(), input.as_deref()).await
+        exchange_bytes(&session, command.as_deref(), input.as_deref())
+            .await
+            .map(Ok)
     }));
-    finished.map_err(|error| problem(&error, sent.get()))
+    finished.map_err(|error| problem(&error, sent.get()))?
 }
 
 /// Starts a command, or the login shell if there is none, with bytes as its

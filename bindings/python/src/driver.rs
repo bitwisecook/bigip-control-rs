@@ -205,7 +205,10 @@ pub(crate) fn invoke_tmsh(
         if let Some(providers) = providers {
             providers.0.configure_connection(&connection.0);
         }
-        let writer = bigip_control_protocol::driver::tmsh::SshWriter::provided(ssh.clone());
+        let writer = bigip_control_protocol::driver::tmsh::SshWriter::provided(
+            ssh.clone(),
+            bigip_control_protocol::adaptor::raw::Gate::default(),
+        );
         return py
             .detach(|| bigip_control_protocol::invoke_tmsh_over_ssh(request.as_bytes(), &writer))
             .map_err(value_error);

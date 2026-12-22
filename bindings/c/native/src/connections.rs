@@ -12,9 +12,8 @@ use bigip_control_protocol::adaptor::session::Session as Reader;
 use crate::{
     control::{CallHandle, DriverHandle, ErrorOut, ProvidersHandle, raw::On},
     endpoint::ip_octets,
-    ffi::{Bytes, Out, OwnedText, write_view},
-    profile::{OptionalCounter, ReadDevice, ReadStatus, read_reply},
-    session::Session,
+    ffi::{Bytes, Out, write_view},
+    profile::{OptionalCounter, ReadDevice},
 };
 
 #[repr(C)]
@@ -117,22 +116,6 @@ impl From<&ConnectionSample> for ConnectionInfo {
             has_warning: warning.is_some(),
         }
     }
-}
-
-#[unsafe(no_mangle)]
-pub extern "C" fn bigip_session_sample_connections(
-    session: Option<&Session>,
-    listener_port: u16,
-    status: Out<'_, ReadStatus>,
-    error: Out<'_, OwnedText>,
-) -> Option<Box<ConnectionSample>> {
-    read_reply(
-        session,
-        status,
-        error,
-        "connection sample read failed",
-        |reader| Ok(sample_connections(reader, listener_port)?),
-    )
 }
 
 /// Reads the connections to a listener port through a REST driver.

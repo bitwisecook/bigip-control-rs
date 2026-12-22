@@ -3,10 +3,9 @@
 
 //! Reads of any tmsh component, and changes through tmsh.
 
-use std::ffi::{c_char, c_void};
+use std::ffi::c_char;
 
 use bigip_control::{
-    Delivery,
     driver::tmsh::change::{self as tmsh, ChangeError, Command, Mode, Verb},
     driver::tmsh::query::{Argument, Output, Query},
 };
@@ -23,10 +22,8 @@ use crate::{
         CallHandle, DriverHandle, ErrorOut, ProvidersHandle,
         raw::{On, RawResult, argument},
     },
-    ffi::{Bytes, Out, OwnedText, Result, array, reply, string, write_view},
+    ffi::{Bytes, Out, Result, array, string, write_view},
     secrets::TokenInput,
-    session::Session,
-    writer::Writer,
 };
 
 /// One word, one brace or one token. The braces make the list flat, so a C
@@ -231,38 +228,6 @@ impl From<Output> for OutputHandle {
     }
 }
 
-/// # Safety
-/// The query must be as `bigip/driver.h` describes it.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_session_tmsh(
-    session: Option<&Session>,
-    query: Option<&QueryInput>,
-    error: Out<'_, OwnedText>,
-) -> Option<Box<OutputHandle>> {
-    reply(error, "tmsh read failed", || {
-        let session = session.ok_or("missing managed session")?;
-        // SAFETY: the caller has the same obligation.
-        let query = unsafe { query.ok_or("missing tmsh query")?.query() }?;
-        Ok(session.reader.read_tmsh(&query)?.into())
-    })
-}
-
-/// # Safety
-/// The query must be as `bigip/driver.h` describes it.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_writer_tmsh(
-    writer: Option<&Writer>,
-    query: Option<&QueryInput>,
-    error: Out<'_, OwnedText>,
-) -> Option<Box<OutputHandle>> {
-    reply(error, "tmsh read failed", || {
-        let writer = writer.ok_or("missing writer")?;
-        // SAFETY: the caller has the same obligation.
-        let query = unsafe { query.ok_or("missing tmsh query")?.query() }?;
-        Ok(writer.read(&query)?.into())
-    })
-}
-
 /// Reads any tmsh component through a tmsh driver.
 ///
 /// # Safety
@@ -396,108 +361,6 @@ fn mode(code: u32) -> Result<Mode> {
     }
 }
 
-/// Runs one change, and writes how far it came if it fails. An input that is not
-/// correct was not sent.
-fn change<T>(
-    writer: Option<&Writer>,
-    limit_seconds: f64,
-    delivery: Out<'_, u32>,
-    error: Out<'_, OwnedText>,
-    run: impl FnOnce(&Writer, crate::writer::TmshWriter<'_>) -> Result<T>,
-) -> Option<Box<T>> {
-    let mut reached = Delivery::NotSent;
-    let value = reply(error, "tmsh change failed", || {
-        let device = writer.ok_or("missing writer")?;
-        let mut writer = device.tmsh();
-        if limit_seconds != 0.0 {
-            writer = writer.within(timeout_from_seconds(limit_seconds)?);
-        }
-        run(device, writer).inspect_err(|error| {
-            if let Some(error) = error.downcast_ref::<ChangeError>() {
-                reached = error.delivery();
-            }
-        })
-    });
-    if let Some(delivery) = delivery {
-        delivery.write(match reached {
-            _ if value.is_some() => 0,
-            Delivery::NotSent => 1,
-            Delivery::MaybeDelivered => 2,
-            Delivery::Answered => 3,
-        });
-    }
-    value
-}
-
-/// # Safety
-/// The command must be as `bigip/driver.h` describes it.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_tmsh_run(
-    writer: Option<&Writer>,
-    command: Option<&CommandInput>,
-    limit_seconds: f64,
-    delivery: Out<'_, u32>,
-    error: Out<'_, OwnedText>,
-) -> Option<Box<OutputHandle>> {
-    change(writer, limit_seconds, delivery, error, |_, writer| {
-        // SAFETY: the caller has the same obligation.
-        let command = unsafe { command.ok_or("missing tmsh command")?.command() }?;
-        let text = writer.run(&command)?;
-        Ok(OutputHandle {
-            output: Output {
-                text,
-                warnings: Vec::new(),
-                options: Vec::new(),
-                entries: None,
-            },
-            settings: Vec::new(),
-        })
-    })
-}
-
-/// # Safety
-/// The commands must be as `bigip/driver.h` describes them.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_tmsh_transaction(
-    writer: Option<&Writer>,
-    commands: *const CommandInput,
-    count: usize,
-    submit: u32,
-    limit_seconds: f64,
-    delivery: Out<'_, u32>,
-    error: Out<'_, OwnedText>,
-) -> bool {
-    change(writer, limit_seconds, delivery, error, |_, writer| {
-        // SAFETY: the caller has the same obligation.
-        let commands = unsafe { array(commands, count, "invalid tmsh command array") }?
-            .iter()
-            // SAFETY: the caller has the same obligation.
-            .map(|command| unsafe { command.command() })
-            .collect::<Result<Vec<_>>>()?;
-        Ok(writer.transaction(&commands, mode(submit)?)?)
-    })
-    .is_some()
-}
-
-/// # Safety
-/// The configuration must be a readable buffer.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_tmsh_merge(
-    writer: Option<&Writer>,
-    configuration: Bytes,
-    submit: u32,
-    limit_seconds: f64,
-    delivery: Out<'_, u32>,
-    error: Out<'_, OwnedText>,
-) -> bool {
-    change(writer, limit_seconds, delivery, error, |_, writer| {
-        // SAFETY: the caller has the same obligation.
-        let configuration = std::str::from_utf8(unsafe { configuration.readable() }?)?;
-        Ok(writer.merge(configuration, mode(submit)?)?)
-    })
-    .is_some()
-}
-
 /// Runs one change with the writer of a tmsh driver. The writer has the resolver of the
 /// providers.
 fn send<T: Send + 'static, R>(
@@ -623,70 +486,4 @@ pub unsafe extern "C" fn bigip_driver_tmsh_merge(
         let text = std::str::from_utf8(text).map_err(argument)?.to_owned();
         Ok(move |writer: &tmsh::Writer<RawChanges>| writer.merge(&text, mode))
     })
-}
-
-/// The place for the text that an edit function gives.
-#[derive(Default)]
-pub struct NewText(Option<Vec<u8>>);
-
-/// # Safety
-/// Non-null data must be readable for the length.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_tmsh_new_text_set(
-    text: Option<&mut NewText>,
-    data: *const c_void,
-    length: usize,
-) -> bool {
-    // SAFETY: the caller has the same obligation.
-    let data = unsafe { array(data.cast::<u8>(), length, "invalid text") };
-    let (Some(text), Ok(data)) = (text, data) else {
-        return false;
-    };
-    text.0 = Some(data.to_vec());
-    true
-}
-
-type EditFunction = unsafe extern "C" fn(*mut c_void, Bytes, &mut NewText) -> bool;
-
-/// Does the same as `Writer::edit`, with a function that can fail.
-///
-/// # Safety
-/// The strings must be readable C strings. The function must obey `bigip/driver.h`.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_tmsh_edit(
-    writer: Option<&Writer>,
-    component: *const c_char,
-    name: *const c_char,
-    submit: u32,
-    function: Option<EditFunction>,
-    context: *mut c_void,
-    limit_seconds: f64,
-    changed: Out<'_, bool>,
-    delivery: Out<'_, u32>,
-    error: Out<'_, OwnedText>,
-) -> bool {
-    let result = change(writer, limit_seconds, delivery, error, |device, writer| {
-        let function = function.ok_or("missing edit function")?;
-        let mode = mode(submit)?;
-        // SAFETY: the caller has the same obligation.
-        let (component, name) = unsafe { (string(component)?, string(name)?) };
-        let query = Query::list(component.parse()?)
-            .named(name)
-            .without_defaults();
-        let current = device.read(&query)?.text;
-        let mut answer = NewText::default();
-        // SAFETY: the caller gave this function and its context for this call.
-        if !unsafe { function(context, current.as_bytes().into(), &mut answer) } {
-            return Err("the edit function refused the change".into());
-        }
-        let Some(text) = answer.0.filter(|text| text != current.as_bytes()) else {
-            return Ok(false);
-        };
-        writer.merge(std::str::from_utf8(&text)?, mode)?;
-        Ok(true)
-    });
-    if let Some(changed) = changed {
-        changed.write(result.as_deref().copied().unwrap_or_default());
-    }
-    result.is_some()
 }

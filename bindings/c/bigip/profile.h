@@ -26,12 +26,6 @@ typedef struct bigip_rule_timing bigip_rule_timing;
 /** Timing counters and the device that they came from. */
 typedef struct bigip_timing_sample bigip_timing_sample;
 
-/** Result of a timing read. */
-typedef bigip_read_status bigip_timing_status;
-enum { BIGIP_TIMING_OK = BIGIP_READ_OK, BIGIP_TIMING_DRIVER_ERROR = BIGIP_READ_DRIVER_ERROR,
-       BIGIP_TIMING_DENIED = BIGIP_READ_DENIED, BIGIP_TIMING_UNAUTHENTICATED = BIGIP_READ_UNAUTHENTICATED,
-       BIGIP_TIMING_WRONG_DEVICE = BIGIP_READ_WRONG_DEVICE };
-
 /** Identity of the device of a timing sample. */
 typedef bigip_read_device bigip_timing_device;
 
@@ -75,15 +69,6 @@ size_t bigip_rule_timing_event_count(const bigip_rule_timing *timing);
 /** Copies the counters of one event. */
 bool bigip_rule_timing_event(const bigip_rule_timing *timing, size_t index, bigip_timing_event *output);
 
-/**
- * Reads the timing counters of an iRule through an iControl REST session. If the path of the
- * iRule is not valid, the status is BIGIP_READ_DRIVER_ERROR. If the device changes during the
- * read, the sample fails. The sample stays valid after you free the
- * session. Free it with bigip_timing_sample_free(). The `status` output is optional.
- * See @ref c_sample_timing_example.
- */
-const bigip_timing_sample *bigip_session_sample_rule_timing(
-    const bigip_session *session, const char *rule, bigip_timing_status *status, char **error);
 /**
  * Reads the timing counters of an iRule through a REST driver. If the device changes during the
  * read, the sample fails with the class `integrity`. Free it with bigip_timing_sample_free().
@@ -145,14 +130,6 @@ typedef struct {
     bool has_slot; /**< False if the device reported none. */
 } bigip_connection_row;
 
-/**
- * Reads the connections to a listener port through an iControl REST session. If the device
- * changes during the read, the sample fails. The sample stays valid after you free the
- * session. Free it with bigip_connection_sample_free(). The `status` output is optional.
- * See @ref c_sample_connections_example.
- */
-const bigip_connection_sample *bigip_session_sample_connections(
-    const bigip_session *session, uint16_t listener_port, bigip_read_status *status, char **error);
 /**
  * Reads the connections to a listener port through a REST driver. If the device changes during
  * the read, the sample fails with the class `integrity`. Free it with bigip_connection_sample_free().

@@ -14,7 +14,7 @@ use bigip_control::{
 
 use bigip_control_protocol::driver::rest::inspect_session;
 
-use bigip_control_protocol::adaptor::{session::Session as Reader, settings::RestSettings};
+use bigip_control_protocol::adaptor::session::Session as Reader;
 
 use crate::{
     control::{
@@ -22,17 +22,7 @@ use crate::{
         raw::{On, argument},
     },
     ffi::{Bytes, Out, OwnedText, Result, array, reply, string, write_view},
-    session::Session,
 };
-
-#[repr(C)]
-pub struct RestOptions {
-    host: *const c_char,
-    username: *const c_char,
-    password: *const c_char,
-    port: u16,
-    insecure: bool,
-}
 
 #[repr(C)]
 struct Query {
@@ -105,63 +95,6 @@ impl RestResponse {
     }
 }
 
-/// # Safety
-/// Each non-null string in the options must be a readable C string.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_session_open_rest(
-    options: Option<&RestOptions>,
-    error: Out<'_, OwnedText>,
-) -> Option<Box<Session>> {
-    // SAFETY: the caller has the same obligation.
-    unsafe { open_https(options, error, false) }
-}
-
-/// # Safety
-/// Each non-null string in the options must be a readable C string.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_session_open_tmsh_rest(
-    options: Option<&RestOptions>,
-    error: Out<'_, OwnedText>,
-) -> Option<Box<Session>> {
-    // SAFETY: the caller has the same obligation.
-    unsafe { open_https(options, error, true) }
-}
-
-/// # Safety
-/// Each non-null string in the options must be a readable C string.
-unsafe fn open_https(
-    options: Option<&RestOptions>,
-    error: Out<'_, OwnedText>,
-    tmsh: bool,
-) -> Option<Box<Session>> {
-    reply(error, "REST session failed", || {
-        // SAFETY: the caller has the same obligation.
-        let mut connection = unsafe { connection(options) }?;
-        connection.tmsh = tmsh;
-        let authority = connection.host.clone();
-        let reader = Reader::open_rest(&connection)?;
-        Ok(Session { reader, authority })
-    })
-}
-
-/// # Safety
-/// Each non-null string in the options must be a readable C string.
-pub unsafe fn connection(options: Option<&RestOptions>) -> Result<RestSettings> {
-    let options = options.ok_or("missing REST options")?;
-    // SAFETY: each string in the options is null or a readable C string.
-    let text = |field| unsafe { string(field) };
-    let mut connection = RestSettings::new(
-        text(options.host)?,
-        text(options.username)?,
-        text(options.password)?,
-    );
-    if options.port != 0 {
-        connection.port = options.port;
-    }
-    connection.verify_tls = !options.insecure;
-    Ok(connection)
-}
-
 fn inspect_method(method: u32) -> Result<InspectMethod> {
     match method {
         1 => Ok(InspectMethod::Get),
@@ -206,25 +139,6 @@ pub unsafe extern "C" fn bigip_rest_request_target(
         Ok(OwnedText::from(CString::new(endpoint.as_str())?))
     });
     target.map_or_default(|target| *target)
-}
-
-/// # Safety
-/// The counted arrays of the request must be readable, and each non-null string
-/// in it must be a readable C string.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_session_inspect_rest(
-    session: Option<&Session>,
-    request: Option<&RestRequest>,
-    error: Out<'_, OwnedText>,
-) -> Option<Box<RestResponse>> {
-    reply(error, "REST inspection failed", || {
-        let session = session.ok_or("missing managed session")?;
-        let request = request.ok_or("missing REST request")?;
-        let method = inspect_method(request.method)?;
-        // SAFETY: the caller has the same obligation.
-        let endpoint = unsafe { bind_request(request) }?;
-        RestResponse::of(inspect_session(&session.reader, &endpoint, method)?)
-    })
 }
 
 /// Sends one read of a catalogue route through a REST driver.

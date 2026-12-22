@@ -3,7 +3,10 @@
 
 //! The raw layer over a native driver: typed reads and tmsh changes for one call.
 
-use std::sync::Arc;
+use std::sync::{
+    Arc,
+    atomic::{AtomicBool, Ordering},
+};
 
 use bigip_control::{
     Call, Problem,
@@ -18,15 +21,53 @@ use crate::{
     driver::tmsh::{RestWriter, SshWriter},
 };
 
+/// The call of the caller, and if a change possibly went to the device.
+///
+/// A change is recorded before the check of the call. So when the caller cancels first and
+/// then sees no record, the change is not sent.
+#[derive(Clone, Debug, Default)]
+pub struct Gate {
+    call: Call,
+    sending: Arc<AtomicBool>,
+}
+
+impl Gate {
+    #[must_use]
+    pub fn new(call: Call, sending: Arc<AtomicBool>) -> Self {
+        Self { call, sending }
+    }
+
+    #[must_use]
+    pub fn call(&self) -> &Call {
+        &self.call
+    }
+
+    /// Lets one change go to the device.
+    ///
+    /// # Errors
+    /// The call ended.
+    pub fn admit(&self) -> Result<(), Problem> {
+        let before = self.sending.swap(true, Ordering::SeqCst);
+        self.call.check().inspect_err(|_| {
+            // Only this change was stopped. An earlier one can be on the device.
+            self.sending.store(before, Ordering::SeqCst);
+        })
+    }
+}
+
 /// Sends through the connection of a driver until the call of the caller ends.
 pub(crate) struct Bounded {
     connection: Connection,
-    call: Call,
+    gate: Gate,
 }
 
 impl HttpExchange for Bounded {
     fn exchange(&self, call: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
-        self.call.check()?;
+        if request.method == "GET" {
+            self.gate.call.check()?;
+        } else {
+            self.gate.admit()?;
+        }
         self.connection.exchange(call, request)
     }
 
@@ -42,20 +83,20 @@ impl HttpExchange for Bounded {
 pub(crate) enum Wire {
     Rest(Bounded),
     ShellOverRest(Bounded),
-    Ssh(Arc<Ssh>),
+    Ssh(Arc<Ssh>, Gate),
 }
 
 impl Wire {
     pub(crate) fn of(
         driver: &ConnectedDriver,
         providers: &Providers,
-        call: &Call,
+        gate: &Gate,
     ) -> Result<Self, Failure> {
         let bounded = |connection: &Connection| {
             providers.configure_connection(connection);
             Bounded {
                 connection: connection.clone(),
-                call: call.clone(),
+                gate: gate.clone(),
             }
         };
         match driver {
@@ -66,7 +107,7 @@ impl Wire {
             ConnectedDriver::Tmsh(connection) => {
                 if let Some(ssh) = connection.ssh_carrier() {
                     providers.configure_connection(connection);
-                    return Ok(Self::Ssh(ssh.clone()));
+                    return Ok(Self::Ssh(ssh.clone(), gate.clone()));
                 }
                 let origin = connection.shell_rest_origin().ok_or_else(|| {
                     Failure::invalid("raw tmsh requires an SSH or shell-over-REST connection")
@@ -91,12 +132,12 @@ impl Wire {
 pub fn session(
     driver: &ConnectedDriver,
     providers: &Providers,
-    call: &Call,
+    gate: &Gate,
 ) -> Result<Session, Failure> {
-    Ok(match Wire::of(driver, providers, call)? {
+    Ok(match Wire::of(driver, providers, gate)? {
         Wire::Rest(transport) => Session::over(transport)?,
         Wire::ShellOverRest(transport) => Session::over_shell(transport)?,
-        Wire::Ssh(ssh) => Session::over_ssh(ssh),
+        Wire::Ssh(ssh, gate) => Session::over_ssh(ssh, gate.call),
     })
 }
 
@@ -115,14 +156,14 @@ impl RawChanges {
     pub fn open(
         driver: &ConnectedDriver,
         providers: &Providers,
-        call: &Call,
+        gate: &Gate,
     ) -> Result<Self, Failure> {
-        match Wire::of(driver, providers, call)? {
+        match Wire::of(driver, providers, gate)? {
             Wire::Rest(_) => Err(Failure::invalid("a tmsh change requires a tmsh driver")),
             Wire::ShellOverRest(transport) => {
                 Ok(Self::Rest(Box::new(RestWriter::over(transport)?)))
             }
-            Wire::Ssh(ssh) => Ok(Self::Ssh(SshWriter::provided(ssh))),
+            Wire::Ssh(ssh, gate) => Ok(Self::Ssh(SshWriter::provided(ssh, gate))),
         }
     }
 }

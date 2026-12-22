@@ -1,14 +1,11 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-use std::collections::BTreeMap;
-
 use bigip_control::ObjectId;
 use bigip_control::{
     Report,
     estate::{
-        BlockReason, DeployError, Manifest, Mode, ObservationSource, Plan, PreviewAction,
-        PreviewStep, ReadDiagnostic,
+        BlockReason, DeployError, Manifest, Mode, PreviewAction, PreviewStep, ReadDiagnostic,
         fixture::{ObservedObject, Rehearsal, RehearsalResult, preview_observed},
         lifecycle::Observation,
     },
@@ -17,11 +14,9 @@ use bigip_control::{
 use bigip_control_protocol::adaptor::preview_estate;
 
 use crate::{
-    archive::{Archive, ReadState},
     control::{CallHandle, Drivers, ErrorOut, ProvidersHandle, raw},
-    ffi::{Bytes, Out, OwnedText, Result, array, reply, write_view},
+    ffi::{Bytes, Out, OwnedText, Result, reply, write_view},
     object::PlanObject,
-    session::Session,
 };
 
 struct Blocker {
@@ -96,6 +91,15 @@ pub struct Receipt {
     object: PlanObject,
     restoring: bool,
     applied: bool,
+}
+
+#[derive(Clone, Copy)]
+#[repr(u32)]
+pub enum ReadState {
+    Unknown = 1,
+    Present,
+    Absent,
+    VersionedAbsent,
 }
 
 #[repr(C)]
@@ -404,51 +408,11 @@ pub extern "C" fn bigip_fixture_preview_dependency_at(
 }
 
 #[repr(C)]
-pub struct EstateReader<'a> {
-    authority: Bytes,
-    session: Option<&'a Session>,
-    archive: Option<&'a Archive>,
-}
-
-#[repr(C)]
 pub struct PreviewDiagnostic {
     object: PlanObject,
     message: Bytes,
     classification: Bytes,
     delivery: Bytes,
-}
-
-/// # Safety
-/// The manifest must be readable for its length. Non-null readers must have
-/// `count` entries with live handles and readable authority bytes.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_estate_preview_readers(
-    manifest: Bytes,
-    readers: *const EstateReader<'_>,
-    count: usize,
-    error: Out<'_, OwnedText>,
-) -> Option<Box<FixturePreview>> {
-    reply(error, "estate reader preview failed", || {
-        // SAFETY: the caller passes a readable manifest.
-        let manifest: Manifest = serde_json::from_slice(unsafe { manifest.readable() }?)?;
-        // SAFETY: the caller passes null or `count` entries.
-        let readers = unsafe { array(readers, count, "invalid estate reader array") }?;
-        let mut sources = BTreeMap::new();
-        for reader in readers {
-            // SAFETY: the authority bytes of each entry are readable.
-            let authority = std::str::from_utf8(unsafe { reader.authority.readable() }?)?;
-            let source: &dyn ObservationSource = match (reader.session, reader.archive) {
-                (Some(session), None) => &session.reader,
-                (None, Some(archive)) => archive.reader(),
-                _ => return Err("each authority must have one session or archive".into()),
-            };
-            if sources.insert(authority, source).is_some() {
-                return Err(format!("duplicate estate reader for {authority}").into());
-            }
-        }
-        let preview = Plan::build(manifest)?.preview_readers(&sources)?;
-        Ok(FixturePreview::new(preview.steps, preview.diagnostics))
-    })
 }
 
 /// Compares a manifest with the devices and archives of its authorities.

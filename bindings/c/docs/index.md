@@ -48,7 +48,7 @@ C++ binding](../../cpp/docs/index.md).
 
 `c/bigip.h` includes all the headers of the typed API. Each layer has its own
 header in the folder [bigip](../bigip): `model.h`, `secret.h`, `transport.h`,
-`driver.h`, `adaptor.h`, `control.h`, `profile.h`, `application.h` and
+`driver.h`, `control.h`, `profile.h`, `application.h` and
 `estate.h`. `call.h` has the types that all the layers use. The folder
 `bigip/model` has one generated header for each module of the model. Include
 one layer header if your program uses only that layer. The examples and the

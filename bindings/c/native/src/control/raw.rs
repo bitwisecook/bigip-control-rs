@@ -13,7 +13,7 @@ use bigip_control_protocol::{
 
 use crate::ffi::Out;
 
-use super::call::{CallHandle, wait};
+use super::call::{CallHandle, wait, wait_for_request};
 use super::connection::{DriverHandle, Drivers, ProvidersHandle, Raw};
 use super::error::{ErrorHandle, ErrorOut, FAILED, OK, invalid};
 
@@ -121,8 +121,8 @@ impl On<'_> {
         T: Send + 'static,
         R: FnOnce(&Session) -> RawResult<T> + Send + 'static,
     {
-        self.run(out, error, prepare, |driver, providers, call, read| {
-            read(&raw::session(driver, providers, call)?)
+        self.run(out, error, prepare, |driver, providers, gate, read| {
+            read(&raw::session(driver, providers, gate)?)
         })
     }
 
@@ -137,8 +137,8 @@ impl On<'_> {
         T: Send + 'static,
         R: FnOnce(raw::RawChanges) -> RawResult<T> + Send + 'static,
     {
-        self.run(out, error, prepare, |driver, providers, call, change| {
-            change(raw::RawChanges::open(driver, providers, call)?)
+        self.run(out, error, prepare, |driver, providers, gate, change| {
+            change(raw::RawChanges::open(driver, providers, gate)?)
         })
     }
 
@@ -147,9 +147,7 @@ impl On<'_> {
         out: Out<'_, Option<Box<T>>>,
         error: ErrorOut<'_>,
         prepare: impl FnOnce() -> RawResult<R>,
-        work: impl FnOnce(&ConnectedDriver, &Providers, &bigip_control::Call, R) -> RawResult<T>
-        + Send
-        + 'static,
+        work: impl FnOnce(&ConnectedDriver, &Providers, &raw::Gate, R) -> RawResult<T> + Send + 'static,
     ) -> u32
     where
         T: Send + 'static,
@@ -159,11 +157,9 @@ impl On<'_> {
             let driver = connected(self.driver.ok_or_else(|| invalid("missing driver"))?)?;
             let providers = providers(self.providers);
             let prepared = prepare()?;
-            wait(
-                self.call,
-                || None,
-                move |call| Ok(work(&driver, &providers, call, prepared)),
-            )?
+            wait_for_request(self.call, move |gate| {
+                Ok(work(&driver, &providers, gate, prepared))
+            })?
         })
     }
 }
@@ -191,4 +187,101 @@ where
         let read = prepare()?;
         wait(call, || None, move |_| Ok(read(drivers, &providers)))?
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use std::{
+        sync::{Arc, Mutex},
+        time::Duration,
+    };
+
+    use bigip_control::{
+        Call, Delivery,
+        driver::tmsh::{
+            TmshDriver,
+            change::{Command, Verb, Writer},
+        },
+        transport::{Connection, HttpExchange, HttpReply, HttpRequest},
+    };
+
+    use super::*;
+    use crate::control::call::{bigip_call_cancel, bigip_call_new};
+
+    /// A device that cancels the call of the client when a request has this method.
+    struct Peer {
+        at: &'static str,
+        call: CallHandle,
+        methods: Arc<Mutex<Vec<String>>>,
+    }
+
+    impl HttpExchange for Peer {
+        fn exchange(&self, _: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
+            self.methods.lock().unwrap().push(request.method.clone());
+            if request.method == self.at {
+                bigip_call_cancel(Some(&self.call));
+            }
+            let body = if request.path == "/mgmt/tm/cm/device" {
+                r#"{"items":[{"selfDevice":true,"machineId":"lab"}]}"#
+            } else {
+                r#"{"entries":{"version":{"nestedStats":{"entries":{
+                    "Version":{"description":"21.1.0.1"},"Build":{"description":"0.0.26"}}}}}}"#
+            };
+            Ok(HttpReply {
+                status: 200,
+                headers: Vec::new(),
+                body: body.into(),
+            })
+        }
+    }
+
+    #[test]
+    fn a_cancelled_change_is_not_sent_or_says_that_it_can_be() {
+        for (at, delivery) in [
+            ("GET", Delivery::NotSent),
+            ("POST", Delivery::MaybeDelivered),
+        ] {
+            let call = bigip_call_new(0);
+            let methods = Arc::<Mutex<Vec<String>>>::default();
+            let https = Connection::exchange(Peer {
+                at,
+                call: (*call).clone(),
+                methods: methods.clone(),
+            });
+            let shell = Connection::shell_over_rest(&https).unwrap();
+            let driver = DriverHandle::Adaptor(TmshDriver::new(shell).into(), Raw::Tmsh);
+            drop(https);
+            let on = On {
+                driver: Some(&driver),
+                providers: None,
+                call: Some(&call),
+            };
+            let mut error = std::mem::MaybeUninit::uninit();
+            let status = on.change(None, Some(&mut error), || {
+                Ok(|changes| {
+                    let pool = "ltm pool".parse().map_err(argument)?;
+                    let delete = Command::new(Verb::Delete, pool).named("/Common/web");
+                    let failed = |error: _| {
+                        bigip_control_protocol::driver::tmsh::change_failure(&error).into()
+                    };
+                    Writer::new(changes).run(&delete).map_err(failed)
+                })
+            });
+            assert_eq!(status, FAILED);
+            // SAFETY: a failure writes the error.
+            let error = unsafe { error.assume_init() }.unwrap();
+            assert_eq!(error.delivery.to_str().unwrap(), delivery.as_str());
+            // The worker drops its copy of the exchange when it stops.
+            drop(driver);
+            while Arc::strong_count(&methods) > 1 {
+                std::thread::sleep(Duration::from_millis(1));
+            }
+            let sent = methods
+                .lock()
+                .unwrap()
+                .iter()
+                .any(|method| method == "POST");
+            assert_eq!(sent, delivery == Delivery::MaybeDelivered);
+        }
+    }
 }

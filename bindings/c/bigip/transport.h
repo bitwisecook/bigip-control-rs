@@ -17,89 +17,15 @@ extern "C" {
 
 /**
  * @file
- * Transport layer: the connection settings, sessions and writers, and the iControl REST exchange
- * that you write with your own HTTP client.
+ * Transport layer: the iControl REST exchange that you write with your own HTTP client.
  * The rules of bigip.h for memory and errors apply. Include bigip.h to get all the layers.
  */
-
-/** Read-only connection to a device. */
-typedef struct bigip_session bigip_session;
-
-/** Connection settings for SSH. All strings are necessary. */
-typedef struct {
-    const char *host; /**< Management address or DNS name. */
-    const char *username; /**< SSH account. */
-    const char *password; /**< SSH password. */
-    const char *known_hosts; /**< Path of an OpenSSH known-hosts file. It must contain the host key. */
-    uint16_t port; /**< Zero selects 22. */
-} bigip_ssh_options;
-
-/**
- * Makes a read-only tmsh session over SSH. The connection opens at the first read. The
- * library copies the options. Free the session with bigip_session_free().
- * See @ref c_tmsh_example for a full program.
- */
-const bigip_session *bigip_session_open_ssh(const bigip_ssh_options *options, char **error);
-
-/** Connection settings for HTTPS. Each request has a time limit of 30 seconds. */
-typedef struct {
-    const char *host; /**< Management address or DNS name. */
-    const char *username; /**< BIG-IP account. */
-    const char *password; /**< Account password. */
-    uint16_t port; /**< Zero selects 443. */
-    bool insecure; /**< True disables the validation of the server certificate. */
-} bigip_rest_options;
-
-/**
- * Opens a read-only iControl REST session and reads the identity of the device. Free the
- * session with bigip_session_free().
- */
-const bigip_session *bigip_session_open_rest(const bigip_rest_options *options, char **error);
-
-/**
- * @anchor tmsh_over_https_c
- * Opens a read-only session that runs tmsh through iControl REST. Free the session with
- * bigip_session_free(). See @ref c_tmsh_example.
- */
-const bigip_session *bigip_session_open_tmsh_rest(const bigip_rest_options *options, char **error);
 
 /** One HTTP header. Its bytes belong to the response. */
 typedef struct {
     bigip_bytes name; /**< Header name. */
     bigip_bytes value; /**< Value of the header, as the device sent it. */
 } bigip_rest_header;
-
-/** Closes a session. Read results and samples stay valid. NULL is safe. */
-void bigip_session_free(const bigip_session *session);
-
-/**
- * Connection that can change a device. It is not a bigip_session, which can only read. Only the
- * writer has the secret resolver.
- */
-typedef struct bigip_writer bigip_writer;
-
-/**
- * Opens an iControl REST connection that can write, and reads the identity of the device. The
- * library copies the options.
- * @param options Connection settings. The value of a secret goes to the device in the body of an
- *     HTTPS request, so use `insecure` only for a test.
- * @param secrets Resolver for the secrets that this connection writes, or NULL.
- * @param error Optional output for a message.
- * @return Writer to free with bigip_writer_free(), or NULL.
- */
-const bigip_writer *bigip_writer_open_rest(const bigip_rest_options *options,
-                                           const bigip_secret_resolver *secrets, char **error);
-
-/**
- * Makes a writer that runs tmsh over SSH. The connection opens at the first write. The value of a
- * secret goes to the standard input of tmsh, and never in a command.
- * @param options Connection settings. The library copies them.
- * @param secrets Resolver for the secrets that this connection writes, or NULL.
- * @param error Optional output for a message.
- * @return Writer to free with bigip_writer_free(), or NULL.
- */
-const bigip_writer *bigip_writer_open_ssh(const bigip_ssh_options *options,
-                                          const bigip_secret_resolver *secrets, char **error);
 
 /**
  * iControl REST request that your driver sends. It is valid only during the call of the function.
@@ -188,26 +114,6 @@ void bigip_exchange_set_verifies_tls(const bigip_exchange *driver, bool verifies
  *     argument is NULL or the library has a fault.
  */
 char *bigip_exchange_invoke(const bigip_exchange *driver, const char *request);
-
-/**
- * Opens a read-only session that uses your driver, and reads the identity of the device. Free the
- * session with bigip_session_free().
- */
-const bigip_session *bigip_session_open_driver(const bigip_exchange *driver, char **error);
-
-/**
- * Opens a writer that uses your driver, and reads the identity of the device.
- * @param driver Driver.
- * @param secrets Resolver for the secrets that this connection writes, or NULL. The library puts the
- *     value in the body of the request.
- * @param error Optional output for a message.
- * @return Writer to free with bigip_writer_free(), or NULL.
- */
-const bigip_writer *bigip_writer_open_driver(const bigip_exchange *driver,
-                                             const bigip_secret_resolver *secrets, char **error);
-
-/** Frees a writer. NULL is safe. */
-void bigip_writer_free(const bigip_writer *writer);
 
 #ifdef __cplusplus
 }

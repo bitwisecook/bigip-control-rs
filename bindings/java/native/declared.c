@@ -358,7 +358,7 @@ JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_driver_Declared_00024
         char *error = NULL;
         const bigip_declared_failure *failure = NULL;
         const bigip_declared_result *applied = bigip_declared_rehearse(
-            plan, current == NULL ? NULL : &held.value, (bigip_declared_fault)fault, NULL, &error, &failure);
+            plan, current == NULL ? NULL : &held.value, (bigip_declared_fault)fault, &error, &failure);
         if (applied == NULL) {
             fail_declared(env, type, error, failure);
         } else {

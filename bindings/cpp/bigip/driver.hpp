@@ -646,7 +646,7 @@ inline AppliedDeclaration rehearse_declared(const DeclaredPlan &plan,
     if (current) held.emplace(*current);
     return detail::change_declared([&](auto **error, auto **failure) {
         return bigip_declared_rehearse(plan.plan_.get(), held ? held->get() : nullptr,
-                                       static_cast<bigip_declared_fault>(fault), nullptr, error, failure);
+                                       static_cast<bigip_declared_fault>(fault), error, failure);
     });
 }
 

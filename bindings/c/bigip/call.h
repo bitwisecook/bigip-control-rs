@@ -53,15 +53,6 @@ typedef struct {
     size_t length; /**< Number of bytes. */
 } bigip_bytes;
 
-/**
- * Result of a timing, connection or application read from a device.
- * BIGIP_READ_UNAUTHENTICATED means that the password of the account has expired. The same type name also holds the
- * state of an observation, which has its own BIGIP_READ_* constants.
- */
-typedef uint32_t bigip_read_status;
-enum { BIGIP_READ_OK = 0, BIGIP_READ_DRIVER_ERROR, BIGIP_READ_DENIED,
-       BIGIP_READ_UNAUTHENTICATED, BIGIP_READ_WRONG_DEVICE, BIGIP_READ_BLOCKED };
-
 /** Identity of a device. Its text belongs to the sample. */
 typedef struct {
     bigip_bytes member; /**< Identity of the device. A manifest uses the same text for the writer. */

@@ -22,14 +22,9 @@ use bigip_control::{
 };
 use bigip_control_protocol::invoke_bytes_over;
 
-use bigip_control_protocol::adaptor::session::Session as Reader;
-
 use crate::{
     ffi::{Bytes, Out, OwnedText, Result, array, reply, string},
-    resolver::Resolver,
     rest::Header,
-    session::Session,
-    writer::Writer,
 };
 
 /// A session and a writer each keep their own copy of this, so the caller can
@@ -302,30 +297,6 @@ pub extern "C" fn bigip_exchange_free(_: Option<Box<Driver>>) {}
 
 fn shared(driver: Option<&Driver>) -> Result<Driver> {
     Ok(driver.ok_or("missing REST driver")?.clone())
-}
-
-#[unsafe(no_mangle)]
-pub extern "C" fn bigip_session_open_driver(
-    driver: Option<&Driver>,
-    error: Out<'_, OwnedText>,
-) -> Option<Box<Session>> {
-    reply(error, "REST session failed", || {
-        Ok(Session {
-            reader: Reader::over(shared(driver)?)?,
-            authority: "default".into(),
-        })
-    })
-}
-
-#[unsafe(no_mangle)]
-pub extern "C" fn bigip_writer_open_driver(
-    driver: Option<&Driver>,
-    secrets: Option<&Resolver>,
-    error: Out<'_, OwnedText>,
-) -> Option<Box<Writer>> {
-    reply(error, "REST writer failed", || {
-        Ok(Writer::over_driver(shared(driver)?, secrets)?)
-    })
 }
 
 /// # Safety

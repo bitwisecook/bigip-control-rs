@@ -140,14 +140,6 @@ typedef struct {
 } bigip_declared_list_view;
 
 /**
- * Reads the path of each application of the Declarative API through an iControl REST
- * session. If the device changes during the read, the read fails. The result stays valid
- * after you free the session. Free it with bigip_declared_list_free(). The `status` output
- * is optional.
- */
-const bigip_declared_list *bigip_session_declared_applications(
-    const bigip_session *session, bigip_read_status *status, char **error);
-/**
  * Reads the path of each application of the Declarative API through a REST driver. If the device
  * changes during the read, the read fails. Free the result with bigip_declared_list_free().
  * The providers give the password of the account, and can be NULL. The call can be NULL.
@@ -182,13 +174,6 @@ typedef struct {
     bigip_bytes properties; /**< JSON object. It includes defaults and read-only fields. */
 } bigip_declared_object;
 
-/**
- * Reads one application through an iControl REST session. The read succeeds also if the
- * application does not exist. Free the result with bigip_declared_read_free(). The `status`
- * output is optional.
- */
-const bigip_declared_read *bigip_session_declared_application(
-    const bigip_session *session, const char *application, bigip_read_status *status, char **error);
 /**
  * Reads one application through a REST driver. The read succeeds also if the application does not
  * exist. Free the result with bigip_declared_read_free().
@@ -279,12 +264,6 @@ typedef struct {
 } bigip_declared_blocker;
 
 /**
- * Finds what prevents a plan, through an iControl REST session. It changes nothing. Free the
- * result with bigip_declared_check_free(). The `status` output is optional.
- */
-const bigip_declared_check *bigip_session_check_declared(
-    const bigip_session *session, const bigip_declared_plan *plan, bigip_read_status *status, char **error);
-/**
  * Finds what prevents a plan, through a REST driver. It changes nothing. Free the result with
  * bigip_declared_check_free().
  * The providers give the password of the account, and can be NULL. The call can be NULL.
@@ -326,12 +305,12 @@ enum { BIGIP_DECLARED_NO_FAULT = 0, BIGIP_DECLARED_REFUSE, BIGIP_DECLARED_LOSE_R
  * Runs a plan on a device in memory, with the requests and checks of a real one. It does not
  * connect to a device. The device has the current declaration, or the previous declaration of the
  * plan if it is NULL. It accepts every declaration, so this does not prove that a BIG-IP device
- * does the same. The status and failure outputs are optional. Free a failure with
+ * does the same. The error and failure outputs are optional. Free a failure with
  * bigip_declared_failure_free().
  */
 const bigip_declared_result *bigip_declared_rehearse(
     const bigip_declared_plan *plan, const bigip_declaration *current, bigip_declared_fault fault,
-    bigip_read_status *status, char **error, const bigip_declared_failure **failure);
+    char **error, const bigip_declared_failure **failure);
 /** Frees a result and its comparison. NULL is safe. */
 void bigip_declared_result_free(const bigip_declared_result *result);
 /** Copies the device, the application and the request. */
@@ -413,16 +392,6 @@ const bigip_declared_read *bigip_declared_failure_observed(const bigip_declared_
 
 /** HTTP reply from a device. */
 typedef struct bigip_rest_response bigip_rest_response;
-
-/**
- * @anchor inspect_rest_c
- * Sends a read-only request to a route in the catalogue. An HTTP error status is also a
- * response. The function returns NULL if the request is not valid, the transport fails or
- * the device has the wrong identity. Free the response with bigip_rest_response_free().
- * See @ref c_rest_example for a full program.
- */
-const bigip_rest_response *bigip_session_inspect_rest(
-    const bigip_session *session, const bigip_rest_request *request, char **error);
 
 /**
  * @anchor driver_inspect_rest_c
@@ -535,26 +504,6 @@ typedef struct {
 } bigip_tmsh_setting;
 
 /**
- * Reads any tmsh component: its configuration, its state or its manual page. The session can use
- * SSH, iControl REST or your own driver. An archive has no tmsh.
- * See the @ref c_tmsh_change_example "C tmsh example".
- * @param session Open session.
- * @param query What to read. It cannot have a secret.
- * @param error Optional output for a message.
- * @return Output to free with bigip_tmsh_output_free(), or NULL.
- */
-const bigip_tmsh_output *bigip_session_tmsh(const bigip_session *session, const bigip_tmsh_query *query,
-                                            char **error);
-/**
- * Reads through a connection that can also change the device. See bigip_session_tmsh().
- * @param writer Connection.
- * @param query What to read.
- * @param error Optional output for a message.
- * @return Output to free with bigip_tmsh_output_free(), or NULL.
- */
-const bigip_tmsh_output *bigip_writer_tmsh(const bigip_writer *writer, const bigip_tmsh_query *query,
-                                           char **error);
-/**
  * Reads any tmsh component through a tmsh driver: its configuration, its state or its manual page.
  * The query cannot have a secret. Free the output with bigip_tmsh_output_free().
  * The providers give the password of the account, and can be NULL. The call can be NULL.
@@ -577,64 +526,9 @@ bool bigip_tmsh_output_entry(const bigip_tmsh_output *output, size_t index, bigi
 bool bigip_tmsh_output_setting(const bigip_tmsh_output *output, size_t entry, size_t index,
                                bigip_tmsh_setting *setting);
 
-/**
- * How far a change came: zero after a success, BIGIP_DELIVERY_NOT_SENT, BIGIP_DELIVERY_ANSWERED if
- * the device refused it, or BIGIP_DELIVERY_MAYBE_DELIVERED if the result is not known. Then read
- * the objects before you send another change.
- */
-typedef uint32_t bigip_tmsh_delivery;
-
 /** What the device does with a transaction or a configuration: find the errors, or make all the changes. */
 typedef uint32_t bigip_tmsh_mode;
 enum { BIGIP_TMSH_VALIDATE = 1, BIGIP_TMSH_APPLY };
-
-/**
- * Runs one tmsh command one time. It does not read the objects before or after, and it does not
- * save the configuration. To save it, run BIGIP_TMSH_SAVE with the component `sys config`.
- *
- * Only SSH permits a command with a secret, because iControl REST would show the value in the
- * process list of the device. The resolver of the writer gives the value of a token.
- * @param writer Connection.
- * @param command Command to run.
- * @param limit_seconds Longest time for the command, or zero for 30 seconds. Over iControl REST, a
- *     request also has the limit of its connection.
- * @param delivery Optional output that tells how far the change came.
- * @param error Optional output for a message.
- * @return Output to free with bigip_tmsh_output_free(), which has only text, or NULL.
- */
-const bigip_tmsh_output *bigip_tmsh_run(const bigip_writer *writer, const bigip_tmsh_command *command,
-                                        double limit_seconds, bigip_tmsh_delivery *delivery, char **error);
-/**
- * Runs commands in one transaction. Each one must create, modify or delete one object. If the
- * device refuses the transaction, nothing changed.
- * @param writer Connection.
- * @param commands Array with one command or more.
- * @param count Number of commands.
- * @param mode Only find the errors, or make the changes.
- * @param limit_seconds Longest time, or zero for 30 seconds.
- * @param delivery Optional output that tells how far the change came.
- * @param error Optional output for a message.
- * @return True if the device accepted the transaction.
- */
-bool bigip_tmsh_transaction(const bigip_writer *writer, const bigip_tmsh_command *commands, size_t count,
-                            bigip_tmsh_mode mode, double limit_seconds, bigip_tmsh_delivery *delivery,
-                            char **error);
-/**
- * Merges configuration text, such as the stanzas of an SCF, into the running configuration. This is
- * the way to send an iRule. To change the text of one object, use bigip_tmsh_edit().
- *
- * Over iControl REST, and for an account whose login shell is tmsh, the text is also in the process
- * list of the device for a short time. Do not send a secret there.
- * @param writer Connection.
- * @param configuration UTF-8 text.
- * @param mode Only find the errors, or make the changes.
- * @param limit_seconds Longest time, or zero for 30 seconds.
- * @param delivery Optional output that tells how far the change came.
- * @param error Optional output for a message.
- * @return True if the device accepted the text.
- */
-bool bigip_tmsh_merge(const bigip_writer *writer, bigip_bytes configuration, bigip_tmsh_mode mode,
-                      double limit_seconds, bigip_tmsh_delivery *delivery, char **error);
 
 /**
  * Runs one tmsh command one time through a tmsh driver. It does not read the objects before or
@@ -642,8 +536,9 @@ bool bigip_tmsh_merge(const bigip_writer *writer, bigip_bytes configuration, big
  * component `sys config`.
  *
  * After a failure, bigip_error_delivery() tells how far the change came. If it is
- * `maybe-delivered`, read the objects before you send another change. The end of the call does not
- * stop a change that was sent.
+ * `maybe-delivered`, read the objects before you send another change. If the call ends before the
+ * library sends the change, the library does not send it. The end of the call does not stop a change
+ * that was sent.
  *
  * Only SSH permits a command with a secret, because iControl REST would show the value in the
  * process list of the device. The resolver of the providers gives the value of a token.
@@ -680,44 +575,6 @@ bigip_result bigip_driver_tmsh_transaction(const bigip_driver *driver, const big
 bigip_result bigip_driver_tmsh_merge(const bigip_driver *driver, const bigip_providers *providers,
                                      bigip_bytes configuration, bigip_tmsh_mode mode, double limit_seconds,
                                      const bigip_call *call, bigip_error **error);
-
-/** Place for the new text of an object. It is valid only during the call of the edit function. */
-typedef struct bigip_tmsh_new_text bigip_tmsh_new_text;
-
-/** Copies the new text, which is UTF-8. Returns false if an argument is not correct. */
-bool bigip_tmsh_new_text_set(bigip_tmsh_new_text *result, const void *data, size_t length);
-
-/**
- * Changes the text of one object. There are three answers:
- *
- * - Change the object: give the full new text to bigip_tmsh_new_text_set(), and return true.
- * - Change nothing: return true, and set no text.
- * - Stop with an error: return false.
- *
- * The text is valid only during the call. A C++ exception or longjmp() must not leave the function.
- */
-typedef bool (*bigip_tmsh_edit_function)(void *context, bigip_bytes text, bigip_tmsh_new_text *result);
-
-/**
- * Changes the text of one object, as the `edit` command of tmsh does. It reads the object without
- * the default values, calls your function one time, and merges the new text. If the text is the
- * same, it sends nothing. A merge does not remove a member of a list. Another user can change the
- * object between the read and the merge. The rule of bigip_tmsh_merge() for a secret applies.
- * @param writer Connection.
- * @param component Component, such as `ltm pool`.
- * @param name Name of one object.
- * @param mode Only find the errors, or make the changes.
- * @param function Function that gives the new text.
- * @param context Pointer for the function.
- * @param limit_seconds Longest time for the merge, or zero for 30 seconds.
- * @param changed Optional output: true if the library sent a new text and the device accepted it.
- * @param delivery Optional output that tells how far the change came.
- * @param error Optional output for a message.
- * @return True after a success, also if there was nothing to change.
- */
-bool bigip_tmsh_edit(const bigip_writer *writer, const char *component, const char *name, bigip_tmsh_mode mode,
-                     bigip_tmsh_edit_function function, void *context, double limit_seconds, bool *changed,
-                     bigip_tmsh_delivery *delivery, char **error);
 
 #ifdef __cplusplus
 }

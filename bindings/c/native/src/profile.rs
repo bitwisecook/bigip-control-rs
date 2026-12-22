@@ -3,11 +3,11 @@
 use std::{ffi::c_char, str};
 
 use bigip_control::{
-    Class, DeviceIdentity,
+    DeviceIdentity,
     profile::{Counter, EventTiming, RuleTiming, TimingSample, parse_rule_timing},
 };
 
-use bigip_control_protocol::{ReadError, driver::rest::sample_rule_timing};
+use bigip_control_protocol::driver::rest::sample_rule_timing;
 
 use bigip_control_protocol::adaptor::session::Session as Reader;
 
@@ -16,8 +16,7 @@ use crate::{
         CallHandle, DriverHandle, ErrorOut, ProvidersHandle,
         raw::{On, argument},
     },
-    ffi::{Bytes, Out, OwnedText, Result, reply, string, write_view},
-    session::Session,
+    ffi::{Bytes, Out, OwnedText, reply, string, write_view},
 };
 
 #[repr(C)]
@@ -62,36 +61,6 @@ impl From<&EventTiming> for TimingEvent {
     }
 }
 
-#[repr(u32)]
-pub enum ReadStatus {
-    Ok = 0,
-    DriverError,
-    Denied,
-    Unauthenticated,
-    WrongDevice,
-    /// Only a declared change has this status.
-    Blocked,
-}
-
-impl ReadStatus {
-    pub const fn for_class(class: Option<Class>) -> Self {
-        match class {
-            Some(Class::Denied) => Self::Denied,
-            Some(Class::Unauthenticated) => Self::Unauthenticated,
-            _ => Self::DriverError,
-        }
-    }
-}
-
-impl From<&ReadError> for ReadStatus {
-    fn from(error: &ReadError) -> Self {
-        if error.is_wrong_device() {
-            return Self::WrongDevice;
-        }
-        Self::for_class(error.class())
-    }
-}
-
 #[repr(C)]
 pub struct ReadDevice {
     member: Bytes,
@@ -107,53 +76,6 @@ impl From<&DeviceIdentity> for ReadDevice {
             build: device.build.as_bytes().into(),
         }
     }
-}
-
-/// Does one read. A read has a status and a message, so that a caller can act on
-/// the reason without a look at the text.
-pub fn read_reply<T>(
-    session: Option<&Session>,
-    status: Out<'_, ReadStatus>,
-    error: Out<'_, OwnedText>,
-    task: &str,
-    read: impl FnOnce(&Reader) -> Result<T>,
-) -> Option<Box<T>> {
-    let mut outcome = ReadStatus::DriverError;
-    let value = reply(error, task, || {
-        let session = session.ok_or("missing read session")?;
-        let result = read(&session.reader);
-        outcome = match &result {
-            Ok(_) => ReadStatus::Ok,
-            Err(error) => error
-                .downcast_ref::<ReadError>()
-                .map_or(ReadStatus::DriverError, ReadStatus::from),
-        };
-        result
-    });
-    write_view(status, Some(outcome));
-    value
-}
-
-/// # Safety
-/// A non-null rule must be a readable C string.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_session_sample_rule_timing(
-    session: Option<&Session>,
-    rule: *const c_char,
-    status: Out<'_, ReadStatus>,
-    error: Out<'_, OwnedText>,
-) -> Option<Box<TimingSample>> {
-    read_reply(
-        session,
-        status,
-        error,
-        "rule timing read failed",
-        |reader| {
-            // SAFETY: the caller passes null or a readable C string.
-            let rule = unsafe { string(rule) }?;
-            Ok(sample_rule_timing(reader, rule)?)
-        },
-    )
 }
 
 /// Reads the timing counters of an iRule through a REST driver.

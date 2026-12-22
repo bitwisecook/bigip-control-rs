@@ -23,7 +23,7 @@ pub struct ErrorHandle {
     class: CString,
     message: CString,
     retry: CString,
-    delivery: CString,
+    pub(super) delivery: CString,
     retryable: bool,
     run: Option<CString>,
     attempt: Option<CString>,

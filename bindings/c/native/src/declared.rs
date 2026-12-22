@@ -4,7 +4,7 @@
 use std::{error, ffi::c_char};
 
 use bigip_control::{
-    Class, Delivery, DeviceIdentity, Problem,
+    Delivery, DeviceIdentity,
     application::declared::{
         Action, ApplicationPath, ApplicationRead, Applications, Applied, ApplyError, Blocker,
         Change, Check, Comparison, Declaration, DeclarationError, Doubt, Fault, Member,
@@ -22,8 +22,7 @@ use crate::{
         raw::{On, argument},
     },
     ffi::{Bytes, Out, OwnedText, Result, array, reply, string, write_view},
-    profile::{ReadDevice, ReadStatus, read_reply},
-    session::Session,
+    profile::ReadDevice,
 };
 
 #[repr(C)]
@@ -220,18 +219,6 @@ pub struct ListInfo {
     count: usize,
 }
 
-#[unsafe(no_mangle)]
-pub extern "C" fn bigip_session_declared_applications(
-    session: Option<&Session>,
-    status: Out<'_, ReadStatus>,
-    error: Out<'_, OwnedText>,
-) -> Option<Box<Applications>> {
-    let task = "declared application list failed";
-    read_reply(session, status, error, task, |reader| {
-        Ok(DeclaredInventory::new(reader)?.applications()?)
-    })
-}
-
 /// Reads the path of each declared application through a REST driver.
 #[unsafe(no_mangle)]
 pub extern "C" fn bigip_driver_declared_applications(
@@ -342,26 +329,6 @@ pub struct ObservedView {
     kind: Bytes,
     path: Bytes,
     properties: Bytes,
-}
-
-/// # Safety
-/// A non-null application must be a readable C string.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_session_declared_application(
-    session: Option<&Session>,
-    application: *const c_char,
-    status: Out<'_, ReadStatus>,
-    error: Out<'_, OwnedText>,
-) -> Option<Box<DeclaredRead>> {
-    let task = "declared application read failed";
-    read_reply(session, status, error, task, |reader| {
-        // SAFETY: the caller passes null or a readable C string.
-        let path: ApplicationPath = unsafe { string(application) }?.parse()?;
-        Ok(DeclaredRead::new(
-            DeclaredInventory::new(reader)?.application(&path)?,
-            &path,
-        )?)
-    })
 }
 
 /// Reads one declared application through a REST driver.
@@ -488,21 +455,6 @@ impl BlockerView {
         };
         view
     }
-}
-
-#[unsafe(no_mangle)]
-pub extern "C" fn bigip_session_check_declared(
-    session: Option<&Session>,
-    plan: Option<&DeclaredPlan>,
-    status: Out<'_, ReadStatus>,
-    error: Out<'_, OwnedText>,
-) -> Option<Box<DeclaredCheck>> {
-    read_reply(session, status, error, "declared check failed", |reader| {
-        let plan = plan.ok_or("missing declared plan")?;
-        let check = DeclaredInventory::new(reader)?.check(&plan.plan)?;
-        let messages = check.blockers.iter().map(ToString::to_string).collect();
-        Ok(DeclaredCheck { check, messages })
-    })
 }
 
 /// Finds what prevents a plan, through a REST driver. It changes nothing.
@@ -670,25 +622,6 @@ pub struct ResultInfo {
     action: u32,
 }
 
-impl From<&ApplyError> for ReadStatus {
-    fn from(error: &ApplyError) -> Self {
-        let classify = |problem: &Problem| match problem.class {
-            Class::Denied => Self::Denied,
-            Class::Unauthenticated => Self::Unauthenticated,
-            _ => Self::DriverError,
-        };
-        match error {
-            ApplyError::Appliance(error) if error.code == "bigip.device.identity-changed" => {
-                Self::WrongDevice
-            }
-            ApplyError::Appliance(error) => classify(error),
-            ApplyError::Refused { cause, .. } => classify(cause),
-            ApplyError::Blocked { .. } => Self::Blocked,
-            _ => Self::DriverError,
-        }
-    }
-}
-
 /// Releases a result. Null is safe.
 #[unsafe(no_mangle)]
 pub extern "C" fn bigip_declared_result_free(_: Option<Box<DeclaredResult>>) {}
@@ -725,12 +658,10 @@ pub unsafe extern "C" fn bigip_declared_rehearse(
     plan: Option<&DeclaredPlan>,
     current: Option<&DeclarationInput>,
     fault: u32,
-    status: Out<'_, ReadStatus>,
     error: Out<'_, OwnedText>,
     failure: FailureOut<'_>,
 ) -> Option<Box<DeclaredResult>> {
-    let mut outcome = ReadStatus::DriverError;
-    let result = declared_reply(error, failure, "declared rehearsal failed", || {
+    declared_reply(error, failure, "declared rehearsal failed", || {
         let plan = &plan.ok_or("missing declared plan")?.plan;
         let current = match current {
             // SAFETY: the caller has the same obligation.
@@ -744,14 +675,8 @@ pub unsafe extern "C" fn bigip_declared_rehearse(
             2 => device.with_fault(Fault::LoseResponse),
             _ => return Err("unknown rehearsal fault".into()),
         };
-        let applied = device
-            .apply(plan)
-            .inspect_err(|error| outcome = error.into())?;
-        outcome = ReadStatus::Ok;
-        Ok(applied.into())
-    });
-    write_view(status, Some(outcome));
-    result
+        Ok(device.apply(plan)?.into())
+    })
 }
 
 /// An application from a saved response, and its difference from a declaration.
