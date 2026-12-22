@@ -9,8 +9,8 @@ use bigip_control::driver::archive::{ArchiveDriver, Format};
 use bigip_control::driver::rest::RestDriver;
 use bigip_control::model::{self, cli, gtm, ltm};
 use bigip_control::transport::Connection;
-use bigip_control::{Call, Error, FieldState, ObjectRef, Origin, View};
-use bigip_transport_fixture::{Device, gtm::object};
+use bigip_control::{Call, Error, FieldState, ObjectRef, Origin, Value, View};
+use bigip_transport_fixture::{Device, gtm::KINDS, gtm::object};
 use serde_json::{Value as Json, json};
 
 const RULE: &str = "when HTTP_REQUEST {\n    pool /P/checkout\n}";
@@ -91,12 +91,15 @@ fn archives(text: &str, keys: &[ObjectRef]) -> Vec<(Format, View)> {
 fn rest(objects: &[(&str, &str, Json)]) -> (Device, blocking::Device) {
     let fixture = Device::with_pool("/P/checkout", &[]);
     for (kind, name, fields) in objects {
-        fixture
-            .state()
-            .gtm
-            .entry((*kind).into())
-            .or_default()
-            .insert((*name).into(), object(kind, name, 100, fields));
+        let reply = object(kind, name, 100, fields);
+        let mut state = fixture.state();
+        if KINDS.contains(kind) {
+            let objects = state.gtm.entry((*kind).into()).or_default();
+            objects.insert((*name).into(), reply);
+        } else {
+            let path = format!("/mgmt/tm/{kind}/{}", name.replace('/', "~"));
+            state.replies.insert(path, reply);
+        }
     }
     let driver = RestDriver::new(Connection::exchange(fixture.clone()));
     (fixture, device(driver))
@@ -259,4 +262,153 @@ fn dns_entries_that_an_archive_does_not_state_once_are_not_parts() {
             assert_eq!(entries(&view, &pool), [], "{format:?} {members}");
         }
     }
+}
+
+/// The objects of a partition whose references have no folder.
+const SHORT_NAMES: &str = "\
+ltm pool /P/checkout {
+    members {
+        /P/web1:443 {
+            address 192.0.2.1
+            monitor tcp
+        }
+    }
+    monitor min 1 of { http tcp }
+}
+ltm virtual /P/web {
+    destination /P/192.0.2.10:443
+    pool checkout
+    rules {
+        unqualified
+        /Common/redirect
+    }
+}
+gtm wideip a /P/www.example.net {
+    pools {
+        answers {
+            order 0
+        }
+    }
+}
+";
+
+fn short_name_keys() -> [ObjectRef; 3] {
+    [
+        ObjectRef::new("ltm/pool", "/P/checkout"),
+        ObjectRef::new("ltm/virtual", "/P/web"),
+        ObjectRef::new("gtm/wideip/a", "/P/www.example.net"),
+    ]
+}
+
+#[test]
+fn an_archive_completes_a_short_name_in_the_folder_that_it_states() -> Result<(), Error> {
+    let [pool, server, wide_ip] = short_name_keys();
+    let keys = [pool.clone(), server.clone(), wide_ip.clone()];
+    let views = archives(SHORT_NAMES, &keys);
+    for format in [Format::Ucs, Format::Qkview] {
+        let bytes = tar_gzip("config/partitions/P/bigip.conf", SHORT_NAMES);
+        let driver = ArchiveDriver::new(Connection::bytes("archive", bytes));
+        let device = device(Driver::archive(&driver, Some(format), None));
+        let view = device.load(&Call::new(), std::slice::from_ref(&server))?;
+        let web: ltm::Virtual = model::get(&view, &server)?;
+        assert_eq!(web.default_pool()?.as_deref(), Some("/P/checkout"));
+        assert_eq!(
+            web.rules()?.unwrap(),
+            ["/P/unqualified", "/Common/redirect"]
+        );
+    }
+    for (format, view) in &views {
+        let checkout: ltm::Pool = model::get(view, &pool)?;
+        assert_eq!(
+            checkout.monitor()?.as_deref(),
+            Some("min 1 of { /Common/http /Common/tcp }"),
+            "{format:?}"
+        );
+        let member: ltm::PoolMembers = checkout.members()["/P/web1:443"];
+        assert_eq!(member.monitor()?.as_deref(), Some("/Common/tcp"));
+        let web: ltm::Virtual = model::get(view, &server)?;
+        assert_eq!(web.default_pool()?.as_deref(), Some("/Common/checkout"));
+        assert_eq!(
+            web.rules()?.unwrap(),
+            ["/Common/unqualified", "/Common/redirect"]
+        );
+        assert_eq!(entries(view, &wide_ip)[0].1, "/Common/answers");
+    }
+    Ok(())
+}
+
+#[test]
+fn a_short_name_from_rest_is_not_readable_and_keeps_its_text() -> Result<(), Error> {
+    let [pool, server, wide_ip] = short_name_keys();
+    // An interface is in no partition, so this bare name is its full name.
+    let trunk = ObjectRef::new("net/trunk", "uplink");
+    let (_, device) = rest(&[
+        (
+            "ltm/virtual",
+            "/P/web",
+            json!({"pool": "checkout", "rules": ["unqualified", "/Common/redirect"]}),
+        ),
+        (
+            "ltm/virtual",
+            "/P/full",
+            json!({"pool": "/P/checkout", "rules": [{"name": "web", "partition": "P"}]}),
+        ),
+        (
+            "gtm/wideip/a",
+            "/P/www.example.net",
+            json!({"pools": [{"name": "answers", "order": 0}]}),
+        ),
+        (
+            "net/trunk",
+            "uplink",
+            json!({"interfaces": ["1.1", "1/1.2"]}),
+        ),
+        (
+            "ltm/node",
+            "/P/web1",
+            json!({"address": "192.0.2.1", "monitor": "min 1 of { http /Common/tcp }"}),
+        ),
+    ]);
+    let full = ObjectRef::new("ltm/virtual", "/P/full");
+    let node = ObjectRef::new("ltm/node", "/P/web1");
+    let keys = [
+        pool,
+        server.clone(),
+        full.clone(),
+        wide_ip.clone(),
+        trunk.clone(),
+        node.clone(),
+    ];
+    let view = device.load(&Call::new(), &keys)?;
+    let web: ltm::Virtual = model::get(&view, &server)?;
+    let web1: ltm::Node = model::get(&view, &node)?;
+    for code in [
+        web.default_pool().unwrap_err(),
+        web.rules().unwrap_err(),
+        web1.monitor().unwrap_err(),
+    ]
+    .map(|error| error.problem().code.clone())
+    {
+        assert_eq!(code, "bigip.view.not-loaded");
+    }
+    for (key, field, text) in [
+        (&server, "default-pool", "checkout"),
+        (&server, "rules", "unqualified\n/Common/redirect"),
+        (&node, "monitor", "min 1 of { http /Common/tcp }"),
+    ] {
+        assert_eq!(
+            view.observation(key).unwrap().field(field),
+            FieldState::Opaque(text.into())
+        );
+    }
+    // The device states the partition of these names.
+    let web: ltm::Virtual = model::get(&view, &full)?;
+    assert_eq!(web.default_pool()?.as_deref(), Some("/P/checkout"));
+    assert_eq!(web.rules()?.unwrap(), ["/P/web"]);
+    assert_eq!(entries(&view, &wide_ip), []);
+    assert_eq!(
+        view.observation(&trunk).unwrap().field("interfaces"),
+        FieldState::explicit(Value::List(vec!["1.1".into(), "1/1.2".into()]))
+    );
+    Ok(())
 }
