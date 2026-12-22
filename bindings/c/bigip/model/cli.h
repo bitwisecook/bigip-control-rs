@@ -380,7 +380,7 @@ static inline bool bigip_cli_script_of(const bigip_observation *observation,
 /** Definition. */
 static inline bigip_got bigip_cli_script_get_definition(bigip_cli_script object,
                                                         const char **value) {
-    return bigip_model_text(object.observation, "definition", value);
+    return bigip_model_text(object.observation, "code", value);
 }
 /** app-service. */
 static inline bigip_got bigip_cli_script_get_app_service(bigip_cli_script object,
@@ -451,12 +451,12 @@ static inline bool bigip_cli_script_edit_of(bigip_transaction *transaction, cons
 /** Sets `definition`. */
 static inline bigip_result bigip_cli_script_set_definition(bigip_cli_script_edit edit,
                                                            const char *value, bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "definition", value, error);
+    return bigip_model_set_text(&edit.edit, "code", value, error);
 }
 /** Gives `definition` back its default. */
 static inline bigip_result bigip_cli_script_clear_definition(bigip_cli_script_edit edit,
                                                              bigip_error **error) {
-    return bigip_model_clear(&edit.edit, "definition", error);
+    return bigip_model_clear(&edit.edit, "code", error);
 }
 /** Sets `app-service`. */
 static inline bigip_result bigip_cli_script_set_app_service(bigip_cli_script_edit edit,

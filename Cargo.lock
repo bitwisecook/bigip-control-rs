@@ -307,9 +307,11 @@ dependencies = [
  "bigip-transport-shell-over-rest",
  "bigip-transport-ssh",
  "csv",
+ "flate2",
  "http",
  "serde",
  "serde_json",
+ "tar",
 ]
 
 [[package]]

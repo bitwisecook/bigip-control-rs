@@ -45,12 +45,12 @@ public final class RuleEdit extends Edit {
      * @param value the value. Null is refused: call <code>clearDefinition</code>
      */
     public void setDefinition(String value) {
-        change("definition", value, "clearDefinition");
+        change("code", value, "clearDefinition");
     }
 
     /** Clears <code>definition</code>: the field takes its default. */
     public void clearDefinition() {
-        clearField("definition");
+        clearField("code");
     }
 
     /**

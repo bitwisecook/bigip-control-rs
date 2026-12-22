@@ -221,7 +221,7 @@ fn block(
         if is_secret_field(&field.id) {
             continue;
         }
-        let name = names.add(&field.id, hosts::field(&field.id, reserved))?;
+        let name = names.add(&field.id, hosts::field(&field.label, reserved))?;
         let computed = computed || !field.editable();
         if field.form == Form::Parts {
             let part = hosts::part(interface, field)?;

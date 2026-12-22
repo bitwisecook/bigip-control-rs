@@ -6623,7 +6623,7 @@ impl<'v> Rule<'v> {
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
     pub fn definition(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("definition")
+        self.0.text("code")
     }
 
     /// app-service.
@@ -6670,13 +6670,13 @@ impl RuleEdit<'_> {
     ///
     /// Definition.
     pub fn set_definition(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("definition", Value::Text(value.into()));
+        self.0.set("code", Value::Text(value.into()));
         self
     }
 
     /// Clears `definition`.
     pub fn clear_definition(&mut self) -> &mut Self {
-        self.0.clear("definition");
+        self.0.clear("code");
         self
     }
 

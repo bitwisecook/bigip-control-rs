@@ -126,9 +126,12 @@ impl Form {
 /// One field of a kind.
 #[derive(Clone, Debug)]
 pub struct Field {
-    /// The catalogue name, such as `default-pool`. A transaction edits it by
-    /// this name.
+    /// The name in an observation and in an edit, such as `default-pool`.
     pub id: Box<str>,
+    /// The catalogue name, which gives the names in each language. It is the
+    /// `id`, except for source code: the kind names it, such as `definition`,
+    /// and each observation has it as `code`.
+    pub label: Box<str>,
     /// The form.
     pub form: Form,
     /// The kinds that a link can name, or the kind of the parts.
@@ -154,9 +157,15 @@ impl Field {
         if entry.name.starts_with('/') {
             return None;
         }
+        let form = Form::of(&entry.form)?;
         Some(Self {
-            id: entry.name.clone(),
-            form: Form::of(&entry.form)?,
+            id: if form == Form::Code {
+                bigip_adaptor::CODE.into()
+            } else {
+                entry.name.clone()
+            },
+            label: entry.name.clone(),
+            form,
             to: entry
                 .to
                 .iter()
@@ -176,20 +185,20 @@ impl Field {
     /// The name of the field in a language.
     #[must_use]
     pub fn name(&self, language: Language) -> String {
-        names::field(language, &self.id)
+        names::field(language, &self.label)
     }
 
     /// The name of the method of an edit class that clears the field.
     #[must_use]
     pub fn clear_name(&self, language: Language) -> String {
-        names::field(language, &format!("clear-{}", self.id))
+        names::field(language, &format!("clear-{}", self.label))
     }
 
     /// The text of its documentation: the display name, the summary, the
     /// unit, the default and the facts of the device.
     #[must_use]
     pub fn doc(&self) -> String {
-        let mut text = self.display.as_deref().unwrap_or(&self.id).to_owned();
+        let mut text = self.display.as_deref().unwrap_or(&self.label).to_owned();
         if !text.ends_with(['.', '?', '!']) {
             text.push('.');
         }

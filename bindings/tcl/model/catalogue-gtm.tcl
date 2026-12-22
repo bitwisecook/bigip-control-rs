@@ -1106,7 +1106,7 @@
     Rule {
         kind gtm/rule access manage
         fields {
-            definition {definition code 1 clear_definition {} {}}
+            definition {code code 1 clear_definition {} {}}
             app_service {app-service text 1 clear_app_service {} {}}
             check {check text 1 clear_check {} {}}
             tm_partition {tm-partition text 1 clear_tm_partition {} {}}

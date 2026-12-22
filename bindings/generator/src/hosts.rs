@@ -72,7 +72,7 @@ pub(crate) fn kind_text(kind: &Kind) -> String {
 pub(crate) fn field_text(field: &Field) -> String {
     describe(
         field.display.as_deref(),
-        &field.id,
+        &field.label,
         field.summary.as_deref(),
         field.unit.as_deref(),
     )

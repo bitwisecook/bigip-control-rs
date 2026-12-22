@@ -44,6 +44,22 @@ fn a_reviewed_kind_is_managed_and_its_fields_have_the_names_of_each_language() {
 }
 
 #[test]
+fn a_code_field_has_the_name_of_the_kind_and_the_id_of_an_observation() {
+    let interface = built();
+    let code: Vec<_> = interface
+        .modules
+        .iter()
+        .flat_map(|module| &module.kinds)
+        .flat_map(|kind| kind.fields.iter().map(move |field| (&*kind.id, field)))
+        .filter(|(_, field)| field.form == Form::Code)
+        .map(|(kind, field)| (kind, &*field.id, field.name(Language::Rust)))
+        .collect();
+    let expected = ["cli/script", "gtm/rule", "ltm/rule"]
+        .map(|kind| (kind, bigip_adaptor::CODE, "definition".to_owned()));
+    assert_eq!(code, expected);
+}
+
+#[test]
 fn names_of_members_reserved_words_and_runtime_types_change() {
     assert_eq!(names::field(Language::Python, "name"), "name_value");
     assert_eq!(names::field(Language::JavaScript, "name"), "nameValue");

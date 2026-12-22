@@ -233,9 +233,9 @@ fn edit_struct(out: &mut String, interface: &Interface, kind: &Kind) {
              public func set({name} value: {value}) throws({ERROR}) {{ try _target.set(\"{}\", {data}) }}\n        \
              /// Gives `{}` back its default.\n        \
              public func {}() throws({ERROR}) {{ try _target.clear(\"{}\") }}",
+            field.label,
             field.id,
-            field.id,
-            field.id,
+            field.label,
             field.clear_name(SWIFT),
             field.id
         );

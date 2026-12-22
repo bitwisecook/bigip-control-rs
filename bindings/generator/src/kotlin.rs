@@ -222,7 +222,7 @@ impl Scope<'_> {
             let _ = writeln!(
                 self.body,
                 "var {edit}.{name}: {value_type}\n    get() = writeOnly({})\n    set(value) = {}(value)",
-                quote(&field.id),
+                quote(&field.label),
                 java::setter(field)
             );
         }
