@@ -419,7 +419,7 @@ jobs:
             "$interpreter" -m unittest discover -s bindings/python/tests -t bindings/python -p test_slice.py
             "$interpreter" -m unittest discover -s bindings/python/tests -t bindings/python -p test_objects.py
             "$interpreter" -m unittest discover -s bindings/python/tests -t bindings/python -p test_declared.py
-            "$interpreter" -m unittest discover -s bindings/python/tests -t bindings/python -p test_adaptor.py -k declared_workload
+            "$interpreter" -m unittest discover -s bindings/python/tests -t bindings/python -p test_adaptor.py -k test_declared -k workload_drafts
             "$interpreter" -m unittest discover -s bindings/python/tests -t bindings/python -p test_secrets.py
             python bindings/tests/test_objects.py -- "$interpreter" bindings/python/examples/model/objects.py
             python bindings/tests/test_rest_catalogue.py -- "$interpreter" bindings/python/tests/driver/rest_catalogue_fixture.py

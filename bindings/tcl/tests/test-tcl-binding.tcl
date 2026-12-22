@@ -687,7 +687,7 @@ foreach {before failed} [list \
 ] {
     set device::before $before
     if {![catch version message options]} {error "the exchange accepted a failure"}
-    same [dict get $options -errorcode] {BIGIP bigip.transport.failed}
+    same [dict get $options -errorcode] {BIGIP bigip.driver.failed}
     if {[string first sentinel [list $message $options $::errorInfo [info errorstack]]] >= 0} {
         error "the error has the text of the command"
     }
@@ -701,7 +701,7 @@ foreach {before failed} [list \
 }
 foreach headers [list {{not a name} text} [list X-Text two\nlines] [list X-Text €]] {
     set device::before [list return [dict create status 200 headers $headers]]
-    refused {BIGIP bigip.transport.failed} version
+    refused {BIGIP bigip.driver.failed} version
     same [$source failure] {}
 }
 # The command can use another adaptor, and its errors do not change the caller.
