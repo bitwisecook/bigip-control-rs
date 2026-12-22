@@ -2,7 +2,7 @@
 
 The steward coordinates [the plan](docs/plan.md), integration, and lab access here. [PROMPTS.md](PROMPTS.md) has one copyable prompt for every numbered chunk. Workers use this board in the shared checkout even when developing in a separate checkout. The steward reviews handoffs, verifies their scope, and publishes accepted commits directly to remote `main`.
 
-Last steward check-in: 2026-12-22 17:40 UTC.
+Last steward check-in: 2026-12-22 18:20 UTC.
 
 **Release, 2026-12-22 16:28 UTC.** All chunks were paused at the 2026-12-21 checkpoint. James approved resuming wave 1 with no lab work: 7a, 5, 4a, 2a, 3a and 8a. The base revision is control `e1f6bdec`. Work from clean GitHub clones. All other scopes stay paused, and no lab access is released. Candidate 7a lands first. The steward lands the others one at a time and is the only editor of the plan and this board during the wave. Workers send board and plan updates in their handoffs.
 
@@ -12,10 +12,10 @@ Last steward check-in: 2026-12-22 17:40 UTC.
 | --- | --- | --- | --- |
 | 0. Steward | Available for handoff | Ready | Reconcile claims, book lab slots, and check CI on the latest main. Keep the plan and lab inventory current. |
 | 1. HA and estate recovery | Unassigned | Paused | Needs exclusive use of the pair. Multiple independent inverses pass in fixtures and need live qualification. Cross-host exclusion, unmanaged writers, native following-participant refusal and delegated DNS remain open. |
-| 2. Drivers and checked execution | 2a thread | 2a in progress, 2b paused | 2a: WAF codec and GUI coverage, checked named-field secret writes over SSH, and the error and fault matrix, in fixtures. Agree binding files with chunk 5. Secret writes over SSH and WAF coverage landed. The error matrix remains. 2b: live role, carrier, sample time, counter epoch and mixed-driver qualification. |
+| 2. Drivers and checked execution | 2a thread | 2a in progress, 2b paused | 2a: WAF codec and GUI coverage, checked named-field secret writes over SSH, and the error and fault matrix, in fixtures. Agree binding files with chunk 5. Secret writes over SSH, WAF coverage and the error matrix landed. A follow-up settles an HTTP 500 commit reply through the fence and hides device text from artefact errors. 2b: live role, carrier, sample time, counter epoch and mixed-driver qualification. |
 | 3. Device onboarding and baseline | 3a thread | 3a in progress, 3b paused | 3a: typed licence activation and offline reload, network and trust writes, and service-specific readiness, in fixtures and Rust core only. Readiness, network objects, licence and trust landed, which completes 3a. 3b: DO saved effects and writer exclusion, package lifecycle, software install and reboot, live. One positive DO change has settled on lab3. |
-| 4. Workload engines | 4a thread | 4a in progress, 4b paused | 4a: inventory-derived dimensions, cross-authority bridges, pack expansion, content artefacts, and deferred and protected inputs, in fixtures. All four handoffs landed. 4b: live lifecycle, drift and ownership evidence by engine. |
-| 5. SDKs and retirement | Chunk 5 thread | In progress | Retire the remaining legacy names and archive settings, migrate callers, and extend installed checks. Sole owner of `bindings/` during the wave. Candidate 1 of 6 landed. |
+| 4. Workload engines | 4a thread | 4a in progress, 4b paused | 4a: inventory-derived dimensions, cross-authority bridges, pack expansion, content artefacts, and deferred and protected inputs, in fixtures. All four handoffs landed. A follow-up fixes rule source, GTM pool parts and QKView unknowns in loaded views. 4b: live lifecycle, drift and ownership evidence by engine. |
+| 5. SDKs and retirement | Chunk 5 thread | In progress | Retire the remaining legacy names and archive settings, migrate callers, and extend installed checks. Sole owner of `bindings/` during the wave. Candidates 1 and 2 of 6 landed. JavaScript is next. |
 | 6. Terraform and Ansible hosts | Unassigned | Paused | Both host repositories are local-only. Needs their location and remotes, the SDK surface from chunk 5, and engine evidence from chunks 3 and 4. |
 | 7. Integrated validation and milestones | 7a thread | 7a landed, CI pending, 7b paused | 7a: the workflow fixes landed. Waiting for a green Management bindings run on main (WB-007). 7b: the full installed, host and live matrix and milestones 1 to 7. |
 | 8. f5q-rs migration | 8a thread | 8a done, 8b waiting | 8a: landed on f5q-rs main at `de6b4199`. 8b: migrate after the other rearchitecture gates. |
@@ -99,6 +99,10 @@ The setup column is the steward's reading of the plan unless the plan names the 
 | LAB-43 | 3b | Two disposable standalone VEs with no trust | `run /cm add-to-trust` with a correct and a wrong fingerprint, a password with quotes and shell characters, a connection cut after the command, no password in logs, tmsh history or the process list, and each role. Do not use the paired guests. | OPEN |
 | LAB-44 | 2b | One guest with Advanced WAF, disposable policy on no virtual server, one user-defined signature set | WAF parts on HTTPS and asm over shell: add a signature set by name, clear each flag with a default, repeat the steps of `waf_parts.rs`, compare the exported policy after each step, and repeat as a WAF editor. | OPEN |
 | LAB-45 | 2b | One guest with Advanced WAF, administrator, browser | Scan each page and control of the Security menu and write the `gui-control` records. A control without a field ID is a missing field. | OPEN |
+| LAB-46 | 2b | One guest, disposable partition, administrator, may restart REST | Restart the REST service during the commit of a fenced pool change, and repeat. Record the status and whether the fence exists. A 500 with a fence means that the device can commit and then answer 500. | OPEN |
+| LAB-47 | 2b | As LAB-46, with SSH, Advanced WAF and Access | Drop the connection before, during and after the commit of a REST and a tmsh transaction, a WAF bulk task and an access apply. Compare class, delivery and recovery with `fixtures/errors/matrix.json`. | OPEN |
+| LAB-48 | 2b | One guest, a role without rights | Commit with an expired token, without rights and over the rate limit. Compare the status and body with the 401, 403 and 429 rows. | OPEN |
+| LAB-49 | 5 | One guest, administrator, HTTPS and SSH | From Ruby: a raw REST read, a rule timing sample, a tmsh read and a check-mode change. Expect the same results as Python. | OPEN |
 
 ## Inbox
 
@@ -129,6 +133,8 @@ Use `Chunk-ID | UTC | from → to | OPEN / ANSWERED / CLOSED | request or decisi
 | bigip-control-rs | `0fa83ca3` | 4a dimensions, packs, artefacts, deferred inputs and bridges |
 | bigip-control-rs | `10a704b2` | 2a WAF part and field coverage |
 | bigip-control-rs | `ff8ab77d` | 3a licence, offline reload and device trust |
+| bigip-control-rs | `325347e3` | 2a error and fault matrix |
+| bigip-control-rs | `9abe2318` | Chunk 5 candidate 2, Ruby retirement |
 | bigip-conf-rs | `fd43f068` | Shared-object tree and current archive pins, not tagged |
 | f5q-rs | `de6b4199` | 8a query source fixtures and pin upgrade plan |
 
