@@ -16,11 +16,12 @@ transaction_value(bigip_transaction *transaction, VALUE adaptor)
     return rb_obj_freeze(object);
 }
 
+/* Takes the error by address: the call that writes it is another argument, and C gives no order. */
 static void
-edited(bigip_result result, bigip_error *error, VALUE adaptor)
+edited(bigip_result result, bigip_error *const *error, VALUE adaptor)
 {
     if (result != BIGIP_SUCCEEDED) {
-        raise_error(error, adaptor, Qnil);
+        raise_error(*error, adaptor, Qnil);
     }
 }
 
@@ -35,7 +36,7 @@ transaction_set(VALUE self, VALUE key, VALUE path, VALUE value)
     bigip_data data;
     arena_data(memory, value, &data);
     bigip_error *error = NULL;
-    edited(bigip_transaction_set(tx->pointer, key_of(key), names, count, &data, &error), error, tx->adaptor);
+    edited(bigip_transaction_set(tx->pointer, key_of(key), names, count, &data, &error), &error, tx->adaptor);
     RB_GC_GUARD(holder);
     return self;
 }
@@ -49,7 +50,7 @@ transaction_clear(VALUE self, VALUE key, VALUE path)
     size_t count = 0;
     const char *const *names = arena_path(memory, path, &count);
     bigip_error *error = NULL;
-    edited(bigip_transaction_clear(tx->pointer, key_of(key), names, count, &error), error, tx->adaptor);
+    edited(bigip_transaction_clear(tx->pointer, key_of(key), names, count, &error), &error, tx->adaptor);
     RB_GC_GUARD(holder);
     return self;
 }
@@ -64,7 +65,7 @@ transaction_pending(VALUE self, VALUE key, VALUE path, VALUE source)
     const char *const *names = arena_path(memory, path, &count);
     const char *text = arena_text(memory, source, "the source");
     bigip_error *error = NULL;
-    edited(bigip_transaction_pending(tx->pointer, key_of(key), names, count, text, &error), error, tx->adaptor);
+    edited(bigip_transaction_pending(tx->pointer, key_of(key), names, count, text, &error), &error, tx->adaptor);
     RB_GC_GUARD(holder);
     return self;
 }
@@ -100,7 +101,7 @@ transaction_add(VALUE self, VALUE key, VALUE fields)
     size_t count = 0;
     bigip_field_value *values = field_values(memory, fields, &count);
     bigip_error *error = NULL;
-    edited(bigip_transaction_add(tx->pointer, key_of(key), values, count, &error), error, tx->adaptor);
+    edited(bigip_transaction_add(tx->pointer, key_of(key), values, count, &error), &error, tx->adaptor);
     RB_GC_GUARD(holder);
     return self;
 }
@@ -110,7 +111,7 @@ transaction_delete(VALUE self, VALUE key)
 {
     handle *tx = TRANSACTION(self);
     bigip_error *error = NULL;
-    edited(bigip_transaction_delete(tx->pointer, key_of(key), &error), error, tx->adaptor);
+    edited(bigip_transaction_delete(tx->pointer, key_of(key), &error), &error, tx->adaptor);
     return self;
 }
 
@@ -122,7 +123,7 @@ transaction_activation(VALUE self, VALUE key, VALUE mode)
     VALUE holder = arena_new(&memory);
     const char *text = arena_text(memory, mode, "the mode");
     bigip_error *error = NULL;
-    edited(bigip_transaction_activation(tx->pointer, key_of(key), text, &error), error, tx->adaptor);
+    edited(bigip_transaction_activation(tx->pointer, key_of(key), text, &error), &error, tx->adaptor);
     RB_GC_GUARD(holder);
     return self;
 }
@@ -145,7 +146,7 @@ transaction_converge(VALUE self, VALUE key, VALUE desired, VALUE managed)
         }
     }
     bigip_error *error = NULL;
-    edited(bigip_transaction_converge(tx->pointer, key_of(key), values, count, names, managed_count, &error), error,
+    edited(bigip_transaction_converge(tx->pointer, key_of(key), values, count, names, managed_count, &error), &error,
            tx->adaptor);
     RB_GC_GUARD(managed);
     RB_GC_GUARD(holder);
@@ -169,7 +170,7 @@ transaction_secret(VALUE self, VALUE key, VALUE path, VALUE token)
         arena_optional_text(memory, rb_funcall(token, rb_intern("version"), 0), "the version"),
     };
     bigip_error *error = NULL;
-    edited(bigip_transaction_secret(tx->pointer, key_of(key), names, count, &place, &error), error, tx->adaptor);
+    edited(bigip_transaction_secret(tx->pointer, key_of(key), names, count, &place, &error), &error, tx->adaptor);
     RB_GC_GUARD(holder);
     return self;
 }
@@ -273,7 +274,7 @@ transaction_set_owner(VALUE self, VALUE owner)
     VALUE holder = arena_new(&memory);
     const char *text = arena_text(memory, owner, "the owner");
     bigip_error *error = NULL;
-    edited(bigip_transaction_set_owner(tx->pointer, text, &error), error, tx->adaptor);
+    edited(bigip_transaction_set_owner(tx->pointer, text, &error), &error, tx->adaptor);
     RB_GC_GUARD(holder);
     return self;
 }
@@ -285,7 +286,7 @@ transaction_set_hold_limit(VALUE self, VALUE seconds)
     handle *tx = TRANSACTION(self);
     const uint64_t limit = NUM2ULL(seconds);
     bigip_error *error = NULL;
-    edited(bigip_transaction_set_hold_limit(tx->pointer, limit, &error), error, tx->adaptor);
+    edited(bigip_transaction_set_hold_limit(tx->pointer, limit, &error), &error, tx->adaptor);
     return self;
 }
 
