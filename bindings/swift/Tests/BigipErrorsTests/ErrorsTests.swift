@@ -48,7 +48,7 @@ private func expectedPosix(_ record: [String: Any]) -> POSIXErrorCode? {
     }
     switch errorClass {
     case "invalid", "missing-input": return .EINVAL
-    case "unsupported": return .ENOTSUP
+    case "unsupported": return POSIXErrorCode(rawValue: ENOTSUP)
     case "unauthenticated", "denied": return .EACCES
     case "not-found": return .ENOENT
     case "conflict": return .EEXIST

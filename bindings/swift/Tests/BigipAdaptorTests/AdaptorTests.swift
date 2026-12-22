@@ -9,6 +9,7 @@ import BigipDriver
 import BigipErrors
 import BigipSecret
 import BigipTransport
+import Foundation
 import Synchronization
 import Testing
 
@@ -35,6 +36,10 @@ func code(of body: () async throws -> Void) async -> String? {
     }
 }
 
+struct PrivateResolverError: Error, CustomStringConvertible {
+    let description = "private resolver message"
+}
+
 /// An exchange written in Swift: it gives each request to the fixture, and can wait before a
 /// write or a read.
 struct ForwardingExchange: Exchange {
@@ -43,9 +48,16 @@ struct ForwardingExchange: Exchange {
     var pauseReads: Duration = .zero
     var verifiesTLS = false
     let calls = Counter()
+    let writes = Counter()
+
+    /// Waits until a write is on its way, which is after the admission.
+    func waitForWrite() async throws {
+        while writes.value.load(ordering: .relaxed) == 0 { try await Task.sleep(for: .milliseconds(5)) }
+    }
 
     func send(_ request: Request) async throws -> Response {
         calls.value.add(1, ordering: .relaxed)
+        if request.method != "GET" { writes.value.add(1, ordering: .relaxed) }
         let wait = request.method == "GET" ? pauseReads : pause
         if wait > .zero {
             try await Task.sleep(for: wait)
@@ -54,12 +66,14 @@ struct ForwardingExchange: Exchange {
     }
 }
 
-/// Waits for the body, and cancels it when the limit passes first.
-func withLimit<T: Sendable>(_ limit: Duration, _ body: @escaping @Sendable () async throws -> T)
-    async throws -> T
-{
+/// Waits for the body, and cancels it when the limit passes first. The limit starts after `ready`.
+func withLimit<T: Sendable>(
+    _ limit: Duration, after ready: @escaping @Sendable () async throws -> Void = {},
+    _ body: @escaping @Sendable () async throws -> T
+) async throws -> T {
     let waiting = Task { try await body() }
     let timer = Task {
+        try await ready()
         try await Task.sleep(for: limit)
         waiting.cancel()
     }
@@ -326,7 +340,7 @@ final class Counter: Sendable {
 
     @Test func aCancelFromAnotherTaskEndsAHeldWaitAndNotTheRun() async throws {
         let lab = try fixture()
-        let driver = ForwardingExchange(device: lab, pause: .milliseconds(200))
+        let driver = ForwardingExchange(device: lab, pause: .seconds(1))
         let adaptor = try await Adaptor.open(["east-a": try RestDriver(.exchange(driver))])
         let device = try adaptor.device("east-a")
         let key = try device.key(kind: "ltm/pool", path: pool)
@@ -335,12 +349,13 @@ final class Counter: Sendable {
 
         let waiting = Task { try await tx.commit() }
         let canceller = Task.detached {
-            try await Task.sleep(for: .milliseconds(50))
+            try await driver.waitForWrite()
             waiting.cancel()
         }
         let result = await waiting.result
         try await canceller.value
         #expect(throws: CancellationError.self) { try result.get() }
+        #expect(lab.writes == 0)
 
         let run = try await admitted(tx)
         let outcome = try await run.outcome()
@@ -350,18 +365,17 @@ final class Counter: Sendable {
 
     @Test func aLimitEndsTheWaitAndNotTheRun() async throws {
         let lab = try fixture()
-        let driver = ForwardingExchange(device: lab, pause: .milliseconds(300))
+        let driver = ForwardingExchange(device: lab, pause: .seconds(1))
         let adaptor = try await Adaptor.open(["east-a": try RestDriver(.exchange(driver))])
         let device = try adaptor.device("east-a")
         let key = try device.key(kind: "ltm/pool", path: pool)
         let tx = try device.transaction(requestID: "limited")
         try tx.set(key, ["members", web1, "ratio"], to: 6)
 
-        let started = ContinuousClock.now
         await #expect(throws: CancellationError.self) {
-            _ = try await withLimit(.milliseconds(50)) { try await tx.commit() }
+            _ = try await withLimit(.milliseconds(50), after: driver.waitForWrite) { try await tx.commit() }
         }
-        #expect(ContinuousClock.now - started < .milliseconds(250))
+        #expect(lab.writes == 0)
 
         let run = try await admitted(tx)
         let outcome = try await run.outcome()
