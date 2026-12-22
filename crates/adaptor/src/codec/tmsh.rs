@@ -95,6 +95,7 @@ pub fn read_files(files: &[TextFile<'_>], plan: &ReadPlan, source: &str) -> Batc
         };
         for input in &mut read.inputs {
             dns_parts(input, file.folder);
+            crate::codec::bare_names(input, file.folder);
         }
         inputs.extend(read.inputs);
     }
