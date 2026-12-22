@@ -40,10 +40,11 @@ static bool send_request(void *context, const bigip_rest_message *request, bigip
 }
 
 /* Returns the connection, or 0 after it throws the error. */
-static jlong connection_or_throw(JNIEnv *env, bigip_result result, bigip_connection *connection,
-                                 bigip_error *error) {
-    if (result == BIGIP_SUCCEEDED) return HANDLE(connection);
-    throw_error(env, error);
+/* Takes the outputs by address: the call that writes them is another argument, and C gives no order. */
+static jlong connection_or_throw(JNIEnv *env, bigip_result result, bigip_connection *const *connection,
+                                 bigip_error *const *error) {
+    if (result == BIGIP_SUCCEEDED) return HANDLE(*connection);
+    throw_error(env, *error);
     return 0;
 }
 
@@ -58,7 +59,7 @@ JNIEXPORT jlong CONNECTION(https)(JNIEnv *env, jclass type, jbyteArray authority
         bigip_connection *connection = NULL;
         bigip_error *error = NULL;
         output = connection_or_throw(env, bigip_connection_https(place, user, verify == JNI_TRUE, &connection, &error),
-                                     connection, error);
+                                     &connection, &error);
     }
     arena_free(&a);
     return output;
@@ -76,7 +77,7 @@ JNIEXPORT jlong CONNECTION(ssh)(JNIEnv *env, jclass type, jbyteArray authority, 
         bigip_connection *connection = NULL;
         bigip_error *error = NULL;
         output = connection_or_throw(env, bigip_connection_ssh(place, user, hosts, &connection, &error),
-                                     connection, error);
+                                     &connection, &error);
     }
     arena_free(&a);
     return output;
@@ -88,7 +89,7 @@ JNIEXPORT jlong CONNECTION(shellOverRest)(JNIEnv *env, jclass type, jlong https)
     bigip_error *error = NULL;
     return connection_or_throw(env, bigip_connection_shell_over_rest(POINTER(const bigip_connection, https),
                                                                      &connection, &error),
-                               connection, error);
+                               &connection, &error);
 }
 
 JNIEXPORT jlong CONNECTION(asmShell)(JNIEnv *env, jclass type, jlong shell) {
@@ -97,7 +98,7 @@ JNIEXPORT jlong CONNECTION(asmShell)(JNIEnv *env, jclass type, jlong shell) {
     bigip_error *error = NULL;
     return connection_or_throw(env, bigip_connection_asm_shell(POINTER(const bigip_connection, shell),
                                                                &connection, &error),
-                               connection, error);
+                               &connection, &error);
 }
 
 JNIEXPORT jlong CONNECTION(file)(JNIEnv *env, jclass type, jbyteArray path) {
@@ -106,7 +107,7 @@ JNIEXPORT jlong CONNECTION(file)(JNIEnv *env, jclass type, jbyteArray path) {
     if (name == NULL) return 0;
     bigip_connection *connection = NULL;
     bigip_error *error = NULL;
-    const jlong output = connection_or_throw(env, bigip_connection_file(name, &connection, &error), connection, error);
+    const jlong output = connection_or_throw(env, bigip_connection_file(name, &connection, &error), &connection, &error);
     free(name);
     return output;
 }
@@ -122,7 +123,7 @@ JNIEXPORT jlong CONNECTION(bytes)(JNIEnv *env, jclass type, jbyteArray name, jby
         bigip_error *error = NULL;
         const bigip_result result = bigip_connection_bytes(file, data, &connection, &error);
         (*env)->ReleaseByteArrayElements(env, content, bytes, JNI_ABORT);
-        output = connection_or_throw(env, result, connection, error);
+        output = connection_or_throw(env, result, &connection, &error);
     }
     free(file);
     return output;
@@ -134,7 +135,7 @@ JNIEXPORT jlong CONNECTION(fixture)(JNIEnv *env, jclass type, jlong device) {
     bigip_error *error = NULL;
     return connection_or_throw(env, bigip_connection_fixture(POINTER(const bigip_fixture_device, device),
                                                              &connection, &error),
-                               connection, error);
+                               &connection, &error);
 }
 
 JNIEXPORT jlong CONNECTION(exchange)(JNIEnv *env, jclass type, jobject registration, jboolean verifies) {
@@ -152,7 +153,7 @@ JNIEXPORT jlong CONNECTION(exchange)(JNIEnv *env, jclass type, jobject registrat
     bigip_connection *connection = NULL;
     bigip_error *error = NULL;
     const jlong output = connection_or_throw(env, bigip_connection_exchange(exchange, &connection, &error),
-                                             connection, error);
+                                             &connection, &error);
     bigip_exchange_free(exchange); // the connection keeps its own copy
     return output;
 }
@@ -165,7 +166,7 @@ JNIEXPORT jlong CONNECTION(withAccount)(JNIEnv *env, jclass type, jlong connecti
     bigip_error *error = NULL;
     const jlong output = connection_or_throw(
         env, bigip_connection_with_account(POINTER(const bigip_connection, connection), user, &copy, &error),
-        copy, error);
+        &copy, &error);
     free(user);
     return output;
 }
