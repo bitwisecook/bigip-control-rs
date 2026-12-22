@@ -287,6 +287,7 @@ fn baseline_kind(kind: &str) -> bool {
         || kind == bigip_planner::baseline::extensions::KIND
         || kind == bigip_planner::baseline::software::KIND
         || kind == bigip_planner::baseline::network::KIND
+        || kind == bigip_planner::baseline::network_objects::KIND
         || [
             "sys/provision",
             bigip_planner::baseline::first_contact::KIND,
