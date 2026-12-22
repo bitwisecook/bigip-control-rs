@@ -1,0 +1,283 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+
+# The results of the raw operations of a driver, and the values that need no device.
+module BigIP
+  type properties = Hash[String, untyped]
+  type properties_input = Hash[String | Symbol, untyped]
+
+  class BindingError < StandardError
+    attr_reader code: String
+    attr_reader record: Hash[String, untyped]
+  end
+
+  class RestResponse
+    attr_reader status: Integer
+    attr_reader headers: Array[[String, String]]
+    attr_reader body: String
+
+    def json: () -> untyped
+    def header_values: (String name) -> Array[String]
+  end
+
+  class Folder
+    attr_reader partition: String
+    attr_reader segments: Array[String]
+
+    def initialize: (String path) -> void
+    def parent: () -> Folder?
+  end
+
+  class ObjectPath
+    attr_reader folder: Folder
+    attr_reader name: String
+
+    def initialize: (String path) -> void
+    def partition: () -> String
+  end
+
+  class MonitorPolicy
+    attr_reader mode: Symbol
+    attr_reader minimum: Integer?
+    attr_reader monitors: Array[ObjectPath]
+
+    def self.parse: (String expression) -> MonitorPolicy
+  end
+
+  class Endpoint
+    attr_reader port: Integer?
+    attr_reader port_spelling: String?
+    attr_reader route_domain: Integer?
+    attr_reader folder: Folder?
+    attr_reader ip: IPAddr?
+    attr_reader hostname: String?
+
+    def self.parse: (String source) -> Endpoint
+    def self.parse_all: (Array[String] sources) -> Array[Endpoint]
+    def address: () -> (IPAddr | String)
+    def partition: () -> String?
+  end
+
+  class DeviceIdentity
+    attr_reader member: String
+    attr_reader version: String
+    attr_reader build: String
+  end
+
+  class EventTiming
+    attr_reader event: String
+    attr_reader priority: Integer?
+    attr_reader executions: Integer?
+    attr_reader failures: Integer?
+    attr_reader aborts: Integer?
+    attr_reader min_cycles: Integer?
+    attr_reader avg_cycles: Integer?
+    attr_reader max_cycles: Integer?
+  end
+
+  class RuleTiming
+    attr_reader path: untyped
+    attr_reader generation: Integer?
+    attr_reader events: Array[EventTiming]
+    attr_reader warning: String?
+
+    def self.parse: (String rule, String document) -> RuleTiming
+  end
+
+  class TimingSample
+    attr_reader device: DeviceIdentity
+    attr_reader timing: RuleTiming
+  end
+
+  class ConnectionEndpoint
+    attr_reader ip: IPAddr
+    attr_reader route_domain: Integer?
+    attr_reader port: Integer?
+  end
+
+  class LegCounters
+    attr_reader bytes_received: Integer?
+    attr_reader bytes_sent: Integer?
+    attr_reader packets_received: Integer?
+    attr_reader packets_sent: Integer?
+  end
+
+  class ConnectionTable
+    class Connection
+      attr_reader client: ConnectionEndpoint?
+      attr_reader listener: ConnectionEndpoint?
+      attr_reader appliance: ConnectionEndpoint?
+      attr_reader origin: ConnectionEndpoint?
+      attr_reader client_leg: LegCounters
+      attr_reader origin_leg: LegCounters
+      attr_reader ip_protocol: String?
+      attr_reader idle_seconds: Integer?
+      attr_reader slot: Integer?
+      attr_reader tmm: Integer?
+    end
+
+    attr_reader listener_port: Integer
+    attr_reader connections: Array[Connection]
+    attr_reader warning: String?
+  end
+
+  class ConnectionSample
+    attr_reader device: DeviceIdentity
+    attr_reader table: ConnectionTable
+  end
+
+  class DeclaredResource
+    attr_reader kind: untyped
+    attr_reader properties: properties
+    attr_reader settings: properties
+
+    def initialize: (String | Symbol kind, properties_input properties, ?settings: properties_input) -> void
+  end
+
+  class Declaration
+    attr_reader application: untyped
+    attr_reader resources: Array[DeclaredResource]
+    attr_reader settings: properties
+
+    def self.plan: (?previous: Declaration?, ?desired: Declaration?) -> DeclaredPlan
+    def initialize: (String | ObjectPath application, Array[DeclaredResource] resources, ?settings: properties_input) -> void
+    def compare: (Hash[String, untyped] response) -> ComparedApplication
+  end
+
+  class DeclaredChange
+    attr_reader resource: untyped
+    attr_reader action: Symbol
+    attr_reader properties: untyped
+  end
+
+  class DeclaredPlan
+    attr_reader application: untyped
+    attr_reader previous: Declaration?
+    attr_reader desired: Declaration?
+    attr_reader action: Symbol
+    attr_reader changes: Array[DeclaredChange]
+
+    def rehearse: (?current: Declaration?, ?fault: (:refuse | :lose_response)?) -> AppliedDeclaration
+  end
+
+  class DeclaredApplications
+    attr_reader device: DeviceIdentity
+    attr_reader applications: Array[untyped]
+  end
+
+  class ObservedResource
+    attr_reader kind: untyped
+    attr_reader path: untyped
+    attr_reader properties: properties
+  end
+
+  class ObservedApplication
+    attr_reader application: untyped
+    attr_reader resources: Array[ObservedResource]
+    attr_reader settings: properties
+
+    def incomplete?: () -> bool
+  end
+
+  class DeclaredApplicationRead
+    attr_reader device: DeviceIdentity
+    attr_reader application: ObservedApplication?
+  end
+
+  class DeclaredUnconfirmed
+    attr_reader resource: untyped
+    attr_reader property: untyped
+    attr_reader doubt: untyped
+  end
+
+  class DeclaredComparison
+    attr_reader missing: Array[untyped]
+    attr_reader unexpected: Array[untyped]
+    attr_reader unconfirmed: Array[DeclaredUnconfirmed]
+
+    def incomplete?: () -> bool
+    def confirmed?: () -> bool
+  end
+
+  class DeclaredBlocker
+    attr_reader reason: untyped
+    attr_reader message: String
+    attr_reader partition: untyped
+    attr_reader resource: untyped
+  end
+
+  class DeclaredCheck
+    attr_reader device: DeviceIdentity
+    attr_reader blockers: Array[DeclaredBlocker]
+    attr_reader comparison: DeclaredComparison?
+
+    def ready?: () -> bool
+  end
+
+  class AppliedDeclaration
+    attr_reader device: DeviceIdentity
+    attr_reader application: untyped
+    attr_reader action: Symbol
+    attr_reader comparison: DeclaredComparison?
+  end
+
+  class ComparedApplication
+    attr_reader application: ObservedApplication
+    attr_reader comparison: DeclaredComparison
+  end
+
+  class TmshError < BindingError
+    attr_reader delivery: String
+  end
+
+  class TmshQuery
+    def initialize: (String component, ?action: Symbol, ?name: (String | ObjectPath)?, ?pattern: String?, ?folder: (String | Folder)?, ?arguments: Array[untyped], ?without_defaults: bool) -> void
+  end
+
+  class TmshCommand
+    def self.save_to_file: (TmshQuery query, String file) -> TmshCommand
+    def initialize: (Symbol verb, ?String? component, ?name: (String | ObjectPath)?, ?pattern: String?, ?arguments: Array[untyped], ?query: TmshQuery?, ?file: String?) -> void
+  end
+
+  class TmshEntry
+    attr_reader header: untyped
+    attr_reader name: String?
+    attr_reader body: untyped
+    attr_reader settings: untyped
+
+    def []: (String name) -> untyped
+  end
+
+  class TmshOutput
+    attr_reader text: String
+    attr_reader warnings: Array[String]
+    attr_reader options: Array[String]
+    attr_reader entries: Array[TmshEntry]
+  end
+
+  # The mode is :check, which changes nothing, or :apply.
+  class TmshWriter
+    def run: (TmshCommand command) -> String
+    def transaction: (Array[TmshCommand] commands, Symbol mode) -> nil
+    def merge: (String configuration, Symbol mode) -> nil
+    def edit: (String component, String | ObjectPath name, Symbol mode) { (String text) -> String } -> bool
+  end
+
+  class SecretMap
+    attr_reader sources: Hash[String, String]
+    attr_reader names: Array[String]
+
+    def self.parse: (String | Hash[String, untyped] source) -> SecretMap
+    def lookup: (String application, SecretToken token) -> SecretLookup
+  end
+
+  class Release
+    def self.load: (String path) -> Release
+    def plan: () -> untyped
+  end
+
+  class EstateFixture
+    def self.secrets: (Hash[String, untyped] manifest) -> Hash[String, Array[SecretToken]]
+    def initialize: (String path, ?reject_publication: bool, ?agents: Hash[String, SecretMap]?) -> void
+  end
+end

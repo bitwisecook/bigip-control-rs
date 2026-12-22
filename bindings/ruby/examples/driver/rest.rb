@@ -2,13 +2,11 @@
 
 require "bigip"
 
-driver = BigIP::IControlRest.new(
-  host: ENV.fetch("BIGIP_HOST"), username: ENV.fetch("BIGIP_USERNAME"), password: ENV.fetch("BIGIP_PASSWORD")
-)
-client = BigIP::Client.new
+driver = BigIP::RestDriver.new(BigIP::Connection.https(ENV.fetch("BIGIP_HOST"), ENV.fetch("BIGIP_USERNAME")))
+providers = BigIP::Providers.in_memory(credentials: ->(_authority, _account) { ENV.fetch("BIGIP_PASSWORD") })
 path = "/mgmt/tm/ltm/virtual"
-collection = driver.route(client, path)
-instance = driver.route(client, "#{path}/{resource-id}", ARGV.fetch(0, "/Common/checkout"))
+collection = driver.route(path, providers: providers)
+instance = driver.route("#{path}/{resource-id}", ARGV.fetch(0, "/Common/checkout"), providers: providers)
 
 [
   collection.get("$select" => "name,partition,destination,pool", "$top" => 10),

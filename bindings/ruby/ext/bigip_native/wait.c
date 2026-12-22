@@ -80,6 +80,9 @@ wait_body(void *data)
                                           (bigip_claims **) &self->out, &self->error);
         break;
     }
+    case OP_INVOKE:
+        self->result = bigip_driver_invoke(self->a, self->b, self->subject, call, (char **) &self->out, &self->error);
+        break;
     default:
         self->result = BIGIP_FAILED;
     }
@@ -96,7 +99,7 @@ free_output(int op, void *out)
     switch (op) {
     case OP_OPEN: bigip_adaptor_free(out); break;
     case OP_LOAD: bigip_view_free(out); break;
-    case OP_STATISTICS: bigip_text_free(out); break;
+    case OP_STATISTICS: case OP_INVOKE: bigip_text_free(out); break;
     case OP_QUALIFY: bigip_preview_free(out); break;
     case OP_SUBMIT: case OP_ADAPTOR_RUN: bigip_run_free(out); break;
     case OP_PREPARE: bigip_prepared_free(out); break;
@@ -108,12 +111,16 @@ free_output(int op, void *out)
     }
 }
 
-/* The inputs that the wait owns: the drivers and the providers of an open. */
+/* The inputs that the wait owns: the drivers, or the driver, and the providers. */
 static void
 free_inputs(wait_call *self)
 {
     if (self->op == OP_OPEN) {
         bigip_drivers_free((bigip_drivers *) self->a);
+        bigip_providers_free((bigip_providers *) self->b);
+        self->a = self->b = NULL;
+    } else if (self->op == OP_INVOKE) {
+        bigip_driver_free((bigip_driver *) self->a);
         bigip_providers_free((bigip_providers *) self->b);
         self->a = self->b = NULL;
     }
@@ -159,7 +166,7 @@ throw_again(VALUE error)
 
 /* A throw in a callback on the dispatcher is an UncaughtThrowError there. The thread that waits
  * throws it again, to its catch. Returns if this thread has no catch for it either. */
-static void
+void
 throw_to_catch(VALUE cause)
 {
     if (NIL_P(cause) || !RTEST(rb_obj_is_kind_of(cause, eUncaughtThrow))) {
@@ -235,6 +242,7 @@ wait_for(wait_call *self, VALUE adaptor)
         raise_fields(fields, adaptor, cause);
     }
     free_inputs(self);
+    self->cause = cause;
     RB_GC_GUARD(cause);
     RB_GC_GUARD(exception);
     return self->out;

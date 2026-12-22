@@ -290,6 +290,67 @@ native_check(VALUE module, VALUE what, VALUE spec)
 
 /* ---------------------------------------------------------------- Adaptor */
 
+/* Providers as [journal, resolver, credentials], or nil. */
+static void
+check_providers(arena *memory, VALUE spec)
+{
+    if (!NIL_P(spec)) {
+        Check_Type(spec, T_ARRAY);
+        arena_optional_text(memory, rb_ary_entry(spec, 0), "the directory of the journal");
+    }
+}
+
+/* The providers that check_providers() accepted: NULL for nil. False with the error or a message. */
+static bool
+make_providers(arena *memory, VALUE spec, group *waits, bigip_providers **out, bigip_error **error, VALUE *message)
+{
+    if (NIL_P(spec)) {
+        return true;
+    }
+    const char *journal = arena_optional_text(memory, rb_ary_entry(spec, 0), "the directory of the journal");
+    VALUE resolver = rb_ary_entry(spec, 1), credentials = rb_ary_entry(spec, 2);
+    bigip_providers *providers = NULL;
+    if (journal == NULL) {
+        providers = bigip_providers_in_memory();
+    } else if (bigip_providers_journal(journal, &providers, error) != BIGIP_SUCCEEDED) {
+        return false;
+    }
+    if (!NIL_P(resolver)) {
+        callback *entry = callback_new(resolver, waits);
+        char *text = NULL;
+        const bigip_secret_resolver *made = bigip_secret_resolver_new(resolve_secret, entry, callback_release, &text);
+        if (made == NULL) {
+            callback_release(entry);
+            bigip_parse_error_free(text);
+            bigip_providers_free(providers);
+            *message = rb_str_new_cstr("the resolver was not made");
+            return false;
+        }
+        bigip_providers_set_secrets(providers, made);
+        bigip_secret_resolver_free(made);
+    }
+    if (!NIL_P(credentials)) {
+        callback *entry = callback_new(credentials, waits);
+        if (!bigip_providers_set_credentials(providers, give_credentials, entry, callback_release)) {
+            callback_release(entry);
+            bigip_providers_free(providers);
+            *message = rb_str_new_cstr("the credentials function was not set");
+            return false;
+        }
+    }
+    *out = providers;
+    return true;
+}
+
+static void
+refuse(bigip_error *error, VALUE message)
+{
+    if (error != NULL) {
+        raise_error(error, Qnil, Qnil);
+    }
+    rb_raise(rb_eArgError, "%" PRIsVALUE, message);
+}
+
 /* Adaptor.native_open([[authority, [driver, ...]], ...], [journal, resolver, credentials] or nil) */
 static VALUE
 adaptor_open(VALUE klass, VALUE entries, VALUE providers_spec)
@@ -309,14 +370,7 @@ adaptor_open(VALUE klass, VALUE entries, VALUE providers_spec)
             check_driver(memory, rb_ary_entry(drivers, j));
         }
     }
-    const char *journal = NULL;
-    VALUE resolver = Qnil, credentials = Qnil;
-    if (!NIL_P(providers_spec)) {
-        Check_Type(providers_spec, T_ARRAY);
-        journal = arena_optional_text(memory, rb_ary_entry(providers_spec, 0), "the directory of the journal");
-        resolver = rb_ary_entry(providers_spec, 1);
-        credentials = rb_ary_entry(providers_spec, 2);
-    }
+    check_providers(memory, providers_spec);
     group *waits;
     VALUE waits_holder = group_new(&waits);
     ensure_dispatcher();
@@ -337,48 +391,17 @@ adaptor_open(VALUE klass, VALUE entries, VALUE providers_spec)
                 bigip_drivers_add(drivers, authority, driver, &error);
                 bigip_driver_free(driver);
             }
-            if (error != NULL) {
+            if (error != NULL || driver == NULL) {
                 bigip_drivers_free(drivers);
-                raise_error(error, Qnil, Qnil);
-            }
-            if (driver == NULL) {
-                bigip_drivers_free(drivers);
-                rb_raise(rb_eArgError, "%" PRIsVALUE, message);
+                refuse(error, message);
             }
         }
     }
     bigip_providers *providers = NULL;
-    if (!NIL_P(providers_spec)) {
-        if (journal == NULL) {
-            providers = bigip_providers_in_memory();
-        } else if (bigip_providers_journal(journal, &providers, &error) != BIGIP_SUCCEEDED) {
-            bigip_drivers_free(drivers);
-            raise_error(error, Qnil, Qnil);
-        }
-        if (!NIL_P(resolver)) {
-            callback *entry = callback_new(resolver, waits);
-            char *message = NULL;
-            const bigip_secret_resolver *made =
-                bigip_secret_resolver_new(resolve_secret, entry, callback_release, &message);
-            if (made == NULL) {
-                callback_release(entry);
-                bigip_parse_error_free(message);
-                bigip_providers_free(providers);
-                bigip_drivers_free(drivers);
-                rb_raise(rb_eArgError, "the resolver was not made");
-            }
-            bigip_providers_set_secrets(providers, made);
-            bigip_secret_resolver_free(made);
-        }
-        if (!NIL_P(credentials)) {
-            callback *entry = callback_new(credentials, waits);
-            if (!bigip_providers_set_credentials(providers, give_credentials, entry, callback_release)) {
-                callback_release(entry);
-                bigip_providers_free(providers);
-                bigip_drivers_free(drivers);
-                rb_raise(rb_eArgError, "the credentials function was not set");
-            }
-        }
+    VALUE message = Qnil;
+    if (!make_providers(memory, providers_spec, waits, &providers, &error, &message)) {
+        bigip_drivers_free(drivers);
+        refuse(error, message);
     }
     /* The wait frees the drivers and the providers. */
     wait_call call = {.op = OP_OPEN, .a = drivers, .b = providers, .group = waits};
@@ -389,6 +412,67 @@ adaptor_open(VALUE klass, VALUE entries, VALUE providers_spec)
     RTYPEDDATA_DATA(waits_holder) = NULL; /* the adaptor has the reference now */
     RB_GC_GUARD(waits_holder);
     return rb_obj_freeze(object);
+}
+
+static VALUE
+invoke_wait(VALUE call)
+{
+    return (VALUE) wait_for((wait_call *) call, Qnil);
+}
+
+static VALUE
+clear_request(VALUE request)
+{
+    overwrite(request);
+    return Qnil;
+}
+
+/* AdaptorNative.native_invoke(driver, providers, request, limit): runs one request of the binding
+ * protocol on the connection of a driver, or with no device. The request is overwritten, because
+ * it can have the value of a secret. Returns the reply, and the last StandardError of a callback
+ * or nil. */
+static VALUE
+native_invoke(VALUE module, VALUE driver_spec, VALUE providers_spec, VALUE request, VALUE limit)
+{
+    (void) module;
+    arena *memory;
+    VALUE holder = arena_new(&memory);
+    if (!NIL_P(driver_spec)) {
+        check_driver(memory, driver_spec);
+    }
+    check_providers(memory, providers_spec);
+    const uint32_t milliseconds = limit_ms(limit);
+    rb_str_modify(request);
+    const char *text = StringValueCStr(request);
+    group *waits;
+    VALUE waits_holder = group_new(&waits);
+    ensure_dispatcher();
+
+    bigip_error *error = NULL;
+    VALUE message = Qnil;
+    bigip_driver *driver = NULL;
+    if (!NIL_P(driver_spec)) {
+        driver = make_driver(memory, driver_spec, waits, &error, &message);
+        if (driver == NULL) {
+            refuse(error, message);
+        }
+    }
+    bigip_providers *providers = NULL;
+    if (!make_providers(memory, providers_spec, waits, &providers, &error, &message)) {
+        bigip_driver_free(driver);
+        refuse(error, message);
+    }
+    /* The wait frees the driver and the providers. */
+    wait_call call = {.op = OP_INVOKE, .a = driver, .b = providers, .subject = (void *) text,
+                      .limit = milliseconds, .group = waits, .cause = Qnil};
+    char *reply = (char *) rb_ensure(invoke_wait, (VALUE) &call, clear_request, request);
+    VALUE result = rb_utf8_str_new_cstr(reply);
+    bigip_text_free(reply);
+    throw_to_catch(call.cause);
+    RB_GC_GUARD(request);
+    RB_GC_GUARD(holder);
+    RB_GC_GUARD(waits_holder);
+    return rb_assoc_new(result, call.cause);
 }
 
 static VALUE
@@ -487,6 +571,7 @@ bigip_adaptor_init(void)
     }
 
     rb_define_module_function(mAdaptorNative, "native_check", native_check, 2);
+    rb_define_module_function(mAdaptorNative, "native_invoke", native_invoke, 4);
     rb_define_private_method(rb_singleton_class(cAdaptor), "native_open", adaptor_open, 2);
     rb_define_private_method(cAdaptor, "native_device", adaptor_device, 1);
     rb_define_private_method(cAdaptor, "native_run", adaptor_run, 1);

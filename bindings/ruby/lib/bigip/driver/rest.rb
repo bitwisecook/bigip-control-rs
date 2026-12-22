@@ -34,7 +34,7 @@ module BigIP
     end
   end
 
-  module RestInput
+  module RestInput # :nodoc:
     def self.bind(template, parameters, query)
       values = query.transform_keys(&:to_s)
       raise ArgumentError, "route queries accept one value per name" unless values.size == query.size
@@ -44,20 +44,25 @@ module BigIP
   end
   private_constant :RestInput
 
-  # A catalogue route with its parameters.
+  # A catalogue route with its parameters, on the connection of a RestDriver. RestDriver#route makes
+  # it.
   class RestRoute
-    include HoldsCredentials
-
     attr_reader :template, :parameters
 
-    def initialize(client, configuration, template, parameters)
-      @client = client
-      @configuration = configuration
-      @template = template.dup.freeze
-      @parameters = parameters.map { |value| value.to_s.dup.freeze }.freeze
+    # Encodes a v21 route template, its parameters and a query. Opens no connection.
+    def self.request_target(template, *parameters, query: {})
+      Protocol.invoke("rest_bind", RestInput.bind(template, parameters, query))
     end
 
-    # Omits the credentials.
+    def initialize(driver, template, parameters, providers, timeout) # :nodoc:
+      @driver = driver
+      @template = template.dup.freeze
+      @parameters = parameters.map { |value| value.to_s.dup.freeze }.freeze
+      @providers = providers
+      @timeout = timeout
+      freeze
+    end
+
     def inspect
       "#<#{self.class} template=#{template.inspect} parameters=#{parameters.inspect}>"
     end
@@ -80,15 +85,14 @@ module BigIP
 
     # Returns the encoded request target. Opens no connection.
     def request_target(query = {})
-      @client.rest_request_target(template, *parameters, query: query)
+      self.class.request_target(template, *parameters, query: query)
     end
 
     private
 
     def request(method, query)
-      input = RestInput.bind(template, parameters, query)
-      fields = @client.invoke("rest_inspect", input.merge(driver: @configuration, method: method))
-      RestResponse.new(fields)
+      input = RestInput.bind(template, parameters, query).merge(method: method)
+      RestResponse.new(Protocol.invoke("rest_inspect", input, driver: @driver, providers: @providers, timeout: @timeout))
     end
   end
 end

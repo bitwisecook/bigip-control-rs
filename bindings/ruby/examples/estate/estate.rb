@@ -5,8 +5,7 @@ require "bigip"
 path, mode = ARGV
 abort "usage: ruby ruby_estate.rb CHECKOUT_FIXTURE.json preview|deploy|rollback" unless path && %w[preview deploy rollback].include?(mode)
 
-client = BigIP::Client.new # bigip-control-bridge on PATH
-estate = client.estate_fixture(path, reject_publication: mode == "rollback")
+estate = BigIP::EstateFixture.new(path, reject_publication: mode == "rollback")
 if mode == "preview"
   estate.preview.each do |step|
     puts [step.action, step.id.authority, step.id.path || step.id.name].join(" ")

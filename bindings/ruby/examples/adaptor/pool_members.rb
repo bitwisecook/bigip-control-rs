@@ -1,29 +1,38 @@
 # SPDX-License-Identifier: MIT
 
 require "bigip"
+require "bigip/model/ltm"
 
 unless ARGV.length == 1 || (ARGV.length == 2 && ARGV[1] == "--with-monitor")
-  abort "usage: ruby_pool_members.rb QUALIFIED_POOL [--with-monitor]"
+  abort "usage: pool_members.rb QUALIFIED_POOL [--with-monitor]"
 end
-path = ARGV.fetch(0)
 host = ENV.fetch("BIGIP_HOST")
-driver = BigIP::IControlRest.new(
-  host: host, username: ENV.fetch("BIGIP_USERNAME"), password: ENV.fetch("BIGIP_PASSWORD"),
-  port: Integer(ENV.fetch("BIGIP_REST_PORT", "443"), 10),
+connection = BigIP::Connection.https(
+  "#{host}:#{ENV.fetch('BIGIP_REST_PORT', '443')}", ENV.fetch("BIGIP_USERNAME"),
   verify_tls: !(host == "127.0.0.1" && ENV["BIGIP_REST_TEST_INSECURE"] == "1")
 )
-pool = BigIP::Client.new.adaptor(authority: "site", driver: driver).pool(path)
-configuration = pool.read_configuration if ARGV[1] == "--with-monitor"
-members = configuration ? configuration.members : pool.members
-members.each do |member|
-  endpoint = member.endpoint
-  fields = endpoint.nil? ? ["-"] : [endpoint.ip, endpoint.route_domain || "-", endpoint.port || "-"]
-  puts [member.name, *fields].join(" ")
+providers = BigIP::Providers.in_memory(credentials: ->(_authority, _account) { ENV.fetch("BIGIP_PASSWORD") })
+device = BigIP::Adaptor.open({ "site" => BigIP::RestDriver.new(connection) }, providers: providers).device("site")
+
+# One load reads the pool with its members.
+key = device.key("ltm/pool", ARGV.fetch(0))
+observation = device.load(keys: [key]).fetch(key)
+abort "#{key.name} is #{observation.presence}" unless observation.present?
+
+abort "the member list of #{key.name} is not known" unless observation["members"].known?
+
+pool = BigIP::Model::Ltm::Pool.new(observation)
+pool.members.sort.each do |name, member|
+  # The node has the address in its name if the device does not give the address.
+  text, route_domain = (member.field_state("address")&.value || File.basename(member.node)).split("%")
+  port = name[/[:.](\w+)\z/, 1]
+  puts [name, IPAddr.new(text), route_domain || "-", port].join(" ")
+rescue IPAddr::Error
+  puts "#{name} -"
 end
-if configuration
-  policy = configuration.monitor_policy
-  label = policy.minimum ? "#{policy.mode}:#{policy.minimum}" : policy.mode
-  puts "policy #{label}"
-  puts "revision #{configuration.revision}"
+if ARGV[1] == "--with-monitor"
+  policy = BigIP::MonitorPolicy.parse(pool.monitor)
+  puts "policy #{[policy.mode, policy.minimum].compact.join(':')}"
+  puts "revision #{observation.revision}"
   policy.monitors.each { |monitor| puts "monitor #{monitor}" }
 end

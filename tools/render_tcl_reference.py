@@ -344,18 +344,12 @@ TMSH_JS_METHODS = {
     "rule": ("Rule", "source"),
     "monitor": ("Monitor", "interval"),
 }
-TMSH_RUBY_METHODS = {
-    "virtual": ("ManagedVirtualServer", "read_configuration"),
-    "pool": ("ManagedPool", "members"),
-    "rule": ("ManagedRule", "source"),
-    "monitor": ("ManagedMonitor", "interval"),
-}
 
 
 def tmsh_topology_example(root, language):
     source, runner = TMSH_TOPOLOGY_PROGRAMS[language]
     setup = usage.native_example_setup(language, source, runner[0])
-    if language in {"Ruby", "JavaScript", "TypeScript"}:
+    if language in {"JavaScript", "TypeScript"}:
         setup = (
             'make setup\ncargo build --locked --bin bigip-control-bridge\n'
             'export PATH="${CARGO_TARGET_DIR:-target}/debug:$PATH"\n'
@@ -383,8 +377,7 @@ def tmsh_topology_api(language, kind):
         return ("Java API for ReadSession.observe", "io/github/bitwisecook/bigip/adaptor/ReadSession",
                 "observe(java.lang.String,java.lang.String,java.lang.String...)")
     if language == "Ruby":
-        cls, member = TMSH_RUBY_METHODS[kind]
-        return (f"Ruby API for {cls}#{member}", f"BigIP/{cls}", f"method-i-{member}")
+        return ("Ruby API for Device#load", "BigIP/Device", "method-i-load")
     cls, member = TMSH_JS_METHODS[kind]
     if language == "TypeScript":
         return (f"TypeScript API for {cls}.{member}", f"classes/{cls}", member.lower())

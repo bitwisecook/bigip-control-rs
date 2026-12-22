@@ -602,6 +602,27 @@ archive_topology = [
     "archive:qkview:dns_pool.members", "archive:qkview:dns_pool.record_type",
     "archive:qkview:wide_ip.pools", "archive:qkview:wide_ip.record_type",
 ]
+# A loaded view gives the pools of a wide IP and the members of a DNS pool only as text.
+archive_loaded = [
+    "archive:scf",
+    "archive:scf:virtual.destination", "archive:scf:virtual.pool", "archive:scf:virtual.rule_paths",
+    "archive:scf:pool.members", "archive:scf:pool.member_endpoints", "archive:scf:pool.monitor_policy",
+    "archive:scf:monitor.type", "archive:scf:monitor.interval", "archive:scf:monitor.timeout",
+    "archive:scf:rule.source",
+    "archive:scf:dns_pool.record_type", "archive:scf:wide_ip.record_type",
+    "archive:ucs",
+    "archive:ucs:virtual.destination", "archive:ucs:virtual.pool", "archive:ucs:virtual.rule_paths",
+    "archive:ucs:pool.members", "archive:ucs:pool.member_endpoints", "archive:ucs:pool.monitor_policy",
+    "archive:ucs:monitor.type", "archive:ucs:monitor.interval", "archive:ucs:monitor.timeout",
+    "archive:ucs:rule.source",
+    "archive:ucs:dns_pool.record_type", "archive:ucs:wide_ip.record_type",
+    "archive:qkview",
+    "archive:qkview:virtual.destination", "archive:qkview:virtual.pool", "archive:qkview:virtual.rule_paths",
+    "archive:qkview:pool.members", "archive:qkview:pool.member_endpoints", "archive:qkview:pool.monitor_policy",
+    "archive:qkview:monitor.type", "archive:qkview:monitor.interval", "archive:qkview:monitor.timeout",
+    "archive:qkview:rule.source",
+    "archive:qkview:dns_pool.record_type", "archive:qkview:wide_ip.record_type",
+]
 
 [[proof]]
 language = "rust"
@@ -742,8 +763,8 @@ test = "bindings/tests/test_timing_sample.py"
 [[proof]]
 language = "ruby"
 items = ["operation:profile_timing_sample"]
-symbol = "BigIP::ManagedRule#sample_timing"
-manual = "ruby-api/BigIP/ManagedRule.html#method-i-sample_timing"
+symbol = "BigIP::RestDriver#sample_rule_timing"
+manual = "ruby-api/BigIP/RestDriver.html#method-i-sample_rule_timing"
 example = "bindings/ruby/examples/profile/sample_timing.rb"
 test = "bindings/tests/test_timing_sample.py"
 
@@ -814,8 +835,8 @@ test = "bindings/tests/test_rule_timing.py"
 [[proof]]
 language = "ruby"
 items = ["operation:profile_timing_decode"]
-symbol = "BigIP::Client#parse_rule_timing"
-manual = "ruby-api/BigIP/Client.html#method-i-parse_rule_timing"
+symbol = "BigIP::RuleTiming.parse"
+manual = "ruby-api/BigIP/RuleTiming.html#method-c-parse"
 example = "bindings/ruby/examples/profile/timing.rb"
 test = "bindings/tests/test_rule_timing.py"
 
@@ -878,16 +899,16 @@ test = "bindings/tcl/tests/test-tcl-binding.tcl"
 [[proof]]
 language = "ruby"
 items = ["operation:endpoint_parse"]
-symbol = "BigIP::Client#endpoint"
-manual = "ruby-api/BigIP/Client.html#method-i-endpoint"
+symbol = "BigIP::Endpoint.parse"
+manual = "ruby-api/BigIP/Endpoint.html#method-c-parse"
 example = "bindings/ruby/examples/model/endpoint.rb"
 test = "bindings/ruby/test/model/types_test.rb"
 
 [[proof]]
 language = "ruby"
 items = ["operation:monitor_policy"]
-symbol = "BigIP::Client#monitor_policy"
-manual = "ruby-api/BigIP/Client.html#method-i-monitor_policy"
+symbol = "BigIP::MonitorPolicy.parse"
+manual = "ruby-api/BigIP/MonitorPolicy.html#method-c-parse"
 example = "bindings/ruby/examples/model/monitor_policy.rb"
 test = "bindings/ruby/test/model/types_test.rb"
 
@@ -1202,8 +1223,8 @@ site_diagram = ["bindings/ruby/examples/estate.svg"]
 [[proof]]
 language = "ruby"
 items = ["operation:application_plan"]
-symbol = "BigIP::Client#plan_release"
-manual = "ruby-api/BigIP/Client.html#method-i-plan_release"
+symbol = "BigIP::Release#plan"
+manual = "ruby-api/BigIP/Release.html#method-i-plan"
 example = "bindings/ruby/examples/orchestrator/rollout.rb"
 test = "bindings/ruby/test/application/application_test.rb"
 scenario = "multi-device"
@@ -1661,8 +1682,8 @@ test = "bindings/wasm/test/adaptor/archive.mjs"
 
 [[proof]]
 language = "ruby"
-group = "archive_topology"
-symbol = "BigIP::ArchiveAdaptor and managed objects"
+group = "archive_loaded"
+symbol = "BigIP::ArchiveDriver and Device#load"
 manual = "ruby-api/index.html#label-Read+a+topology+snapshot"
 example = "bindings/ruby/examples/adaptor/archive.rb"
 test = "bindings/ruby/test/adaptor/archive_fixture_test.rb"
@@ -1886,7 +1907,7 @@ test = "bindings/tests/test_tmsh_fixture.py"
 [[proof]]
 language = "ruby"
 items = ["tmsh:modules/ltm/ltm_virtual.html"]
-symbol = "BigIP::ManagedVirtualServer#destination"
+symbol = "BigIP::Device#load"
 manual = "reference/ruby/tmsh/topics/ltm/ltm_virtual.html#ruby"
 example = "bindings/ruby/examples/driver/tmsh.rb"
 test = "bindings/tests/test_tmsh_fixture.py"
@@ -1894,7 +1915,7 @@ test = "bindings/tests/test_tmsh_fixture.py"
 [[proof]]
 language = "ruby"
 items = ["tmsh:modules/ltm/ltm_pool.html"]
-symbol = "BigIP::ManagedPool#members"
+symbol = "BigIP::Device#load"
 manual = "reference/ruby/tmsh/topics/ltm/ltm_pool.html#ruby"
 example = "bindings/ruby/examples/driver/tmsh.rb"
 test = "bindings/tests/test_tmsh_fixture.py"
@@ -1902,7 +1923,7 @@ test = "bindings/tests/test_tmsh_fixture.py"
 [[proof]]
 language = "ruby"
 items = ["tmsh:modules/ltm/ltm_rule.html"]
-symbol = "BigIP::ManagedRule#source"
+symbol = "BigIP::Device#load"
 manual = "reference/ruby/tmsh/topics/ltm/ltm_rule.html#ruby"
 example = "bindings/ruby/examples/driver/tmsh.rb"
 test = "bindings/tests/test_tmsh_fixture.py"
@@ -1910,7 +1931,7 @@ test = "bindings/tests/test_tmsh_fixture.py"
 [[proof]]
 language = "ruby"
 items = ["tmsh:modules/ltm/ltm_monitor_tcp.html"]
-symbol = "BigIP::ManagedMonitor#interval"
+symbol = "BigIP::Device#load"
 manual = "reference/ruby/tmsh/topics/ltm/ltm_monitor_tcp.html#ruby"
 example = "bindings/ruby/examples/driver/tmsh.rb"
 test = "bindings/tests/test_tmsh_fixture.py"
@@ -1918,8 +1939,8 @@ test = "bindings/tests/test_tmsh_fixture.py"
 [[proof]]
 language = "ruby"
 items = ["operation:managed_observe"]
-symbol = "BigIP::ReadAdaptor#observe"
-manual = "ruby-api/BigIP/ReadAdaptor.html#method-i-observe"
+symbol = "BigIP::Device#load"
+manual = "ruby-api/BigIP/Device.html#method-i-load"
 example = "bindings/ruby/examples/driver/tmsh.rb"
 test = "bindings/tests/test_tmsh_fixture.py"
 
@@ -2172,7 +2193,7 @@ test = "bindings/tests/test_rest_target.py"
 [[proof]]
 language = "ruby"
 items = ["operation:rest_bind"]
-symbol = "BigIP::Client#rest_request_target"
+symbol = "BigIP::RestRoute.request_target"
 manual = "ruby-api/index.html#label-Preview+a+REST+request+target"
 example = "bindings/ruby/examples/driver/rest_target.rb"
 test = "bindings/tests/test_rest_target.py"
@@ -2268,8 +2289,8 @@ test = "bindings/tests/test_connection_sample.py"
 [[proof]]
 language = "ruby"
 items = ["operation:connection_sample"]
-symbol = "BigIP::ReadAdaptor#sample_connections"
-manual = "ruby-api/BigIP/ReadAdaptor.html#method-i-sample_connections"
+symbol = "BigIP::RestDriver#sample_connections"
+manual = "ruby-api/BigIP/RestDriver.html#method-i-sample_connections"
 example = "bindings/ruby/examples/profile/sample_connections.rb"
 test = "bindings/tests/test_connection_sample.py"
 
@@ -2889,8 +2910,8 @@ test = "bindings/ruby/test/driver/declared_test.rb"
 language = "ruby"
 group = "declared_plan"
 items = ["operation:declared_plan"]
-symbol = "BigIP::Client#plan_declared"
-manual = "ruby-api/BigIP/Client.html#method-i-plan_declared"
+symbol = "BigIP::Declaration.plan"
+manual = "ruby-api/BigIP/Declaration.html#method-c-plan"
 example = "bindings/ruby/examples/driver/declared.rb"
 test = "bindings/ruby/test/driver/declared_test.rb"
 
@@ -2954,8 +2975,8 @@ test = "bindings/ruby/test/driver/declared_test.rb"
 language = "ruby"
 group = "declared_compare"
 items = ["operation:declared_compare"]
-symbol = "BigIP::Client#compare_declared"
-manual = "ruby-api/BigIP/Client.html#method-i-compare_declared"
+symbol = "BigIP::Declaration#compare"
+manual = "ruby-api/BigIP/Declaration.html#method-i-compare"
 example = "bindings/ruby/examples/driver/declared.rb"
 test = "bindings/ruby/test/driver/declared_test.rb"
 
@@ -2963,32 +2984,32 @@ test = "bindings/ruby/test/driver/declared_test.rb"
 language = "ruby"
 group = "declared_rehearse"
 items = ["operation:declared_rehearse"]
-symbol = "BigIP::Client#rehearse_declared"
-manual = "ruby-api/BigIP/Client.html#method-i-rehearse_declared"
+symbol = "BigIP::DeclaredPlan#rehearse"
+manual = "ruby-api/BigIP/DeclaredPlan.html#method-i-rehearse"
 example = "bindings/ruby/examples/driver/declared.rb"
 test = "bindings/ruby/test/driver/declared_test.rb"
 
 [[proof]]
 language = "ruby"
 items = ["operation:declared_applications"]
-symbol = "BigIP::ReadAdaptor#declared_applications"
-manual = "ruby-api/BigIP/ReadAdaptor.html#method-i-declared_applications"
+symbol = "BigIP::RestDriver#declared_applications"
+manual = "ruby-api/BigIP/RestDriver.html#method-i-declared_applications"
 example = "bindings/ruby/examples/driver/declared.rb"
 test = "bindings/tests/test_declared.py"
 
 [[proof]]
 language = "ruby"
 items = ["operation:declared_application"]
-symbol = "BigIP::ReadAdaptor#declared_application"
-manual = "ruby-api/BigIP/ReadAdaptor.html#method-i-declared_application"
+symbol = "BigIP::RestDriver#declared_application"
+manual = "ruby-api/BigIP/RestDriver.html#method-i-declared_application"
 example = "bindings/ruby/examples/driver/declared.rb"
 test = "bindings/tests/test_declared.py"
 
 [[proof]]
 language = "ruby"
 items = ["operation:declared_check"]
-symbol = "BigIP::ReadAdaptor#check_declared"
-manual = "ruby-api/BigIP/ReadAdaptor.html#method-i-check_declared"
+symbol = "BigIP::RestDriver#check_declared"
+manual = "ruby-api/BigIP/RestDriver.html#method-i-check_declared"
 example = "bindings/ruby/examples/driver/declared.rb"
 test = "bindings/tests/test_declared.py"
 
@@ -2997,7 +3018,7 @@ language = "ruby"
 family = "Rust API"
 group = "declared_traits"
 reason = "A Rust trait has no equivalent in this language. The fields and the methods of the type are available."
-manual = "ruby-api/BigIP/ReadAdaptor.html#method-i-check_declared"
+manual = "ruby-api/BigIP/RestDriver.html#method-i-check_declared"
 test = "bindings/ruby/test/driver/declared_test.rb"
 
 [[unavailable]]
@@ -3005,7 +3026,7 @@ language = "ruby"
 family = "Rust API"
 group = "declared_rehearsal_check"
 reason = "The rehearsal operation includes its own checks. The binding does not expose a separate check on the simulated appliance."
-manual = "ruby-api/BigIP/ReadAdaptor.html#method-i-check_declared"
+manual = "ruby-api/BigIP/RestDriver.html#method-i-check_declared"
 test = "bindings/ruby/test/driver/declared_test.rb"
 
 [[proof]]
@@ -4140,8 +4161,8 @@ test = "bindings/tests/test_secrets.py"
 [[proof]]
 language = "ruby"
 items = ["operation:secret_map"]
-symbol = "BigIP::Client#secret_map"
-manual = "ruby-api/BigIP/Client.html#method-i-secret_map"
+symbol = "BigIP::SecretMap.parse"
+manual = "ruby-api/BigIP/SecretMap.html#method-c-parse"
 example = "bindings/ruby/examples/secret/secrets.rb"
 test = "bindings/tests/test_secrets.py"
 
@@ -4156,8 +4177,8 @@ test = "bindings/tests/test_secrets.py"
 [[proof]]
 language = "ruby"
 items = ["rust:estate::Plan::secrets", "operation:estate_secrets"]
-symbol = "BigIP::Client#estate_secrets"
-manual = "ruby-api/BigIP/Client.html#method-i-estate_secrets"
+symbol = "BigIP::EstateFixture.secrets"
+manual = "ruby-api/BigIP/EstateFixture.html#method-c-secrets"
 example = "bindings/ruby/examples/secret/secrets.rb"
 test = "bindings/tests/test_secrets.py"
 
@@ -4396,8 +4417,8 @@ test = "bindings/tests/test_rest_pool_members.py"
 [[proof]]
 language = "ruby"
 items = ["rest:GET /mgmt/tm/ltm/pool/{resource-id}/members"]
-symbol = "BigIP::ManagedPool#members"
-manual = "ruby-api/BigIP/ManagedPool.html#method-i-members"
+symbol = "BigIP::Device#load"
+manual = "ruby-api/BigIP/Device.html#method-i-load"
 example = "bindings/ruby/examples/adaptor/pool_members.rb"
 test = "bindings/tests/test_rest_pool_members.py"
 
@@ -4476,8 +4497,8 @@ test = "bindings/tests/test_rest_pool_members.py"
 [[proof]]
 language = "ruby"
 items = ["rest:GET /mgmt/tm/ltm/pool/{resource-id}"]
-symbol = "BigIP::ManagedPool#read_configuration"
-manual = "ruby-api/BigIP/ManagedPool.html#method-i-read_configuration"
+symbol = "BigIP::Device#load"
+manual = "ruby-api/BigIP/Device.html#method-i-load"
 example = "bindings/ruby/examples/adaptor/pool_members.rb"
 test = "bindings/tests/test_rest_pool_members.py"
 
@@ -4556,8 +4577,8 @@ test = "bindings/tests/test_rest_monitor_timing.py"
 [[proof]]
 language = "ruby"
 items = ["rest:GET /mgmt/tm/ltm/monitor/tcp/{resource-id}"]
-symbol = "BigIP::ManagedMonitor#read_timing"
-manual = "ruby-api/BigIP/ManagedMonitor.html#method-i-read_timing"
+symbol = "BigIP::Device#load"
+manual = "ruby-api/BigIP/Device.html#method-i-load"
 example = "bindings/ruby/examples/adaptor/monitor_timing.rb"
 test = "bindings/tests/test_rest_monitor_timing.py"
 
@@ -5034,8 +5055,8 @@ test = "bindings/tcl/tests/driver/test-tmsh.tcl"
 language = "ruby"
 group = "tmsh_read_call"
 items = ["operation:tmsh_read"]
-symbol = "BigIP::ReadAdaptor#tmsh"
-manual = "ruby-api/BigIP/ReadAdaptor.html#method-i-tmsh"
+symbol = "BigIP::TmshDriver#read"
+manual = "ruby-api/BigIP/TmshDriver.html#method-i-read"
 example = "bindings/ruby/examples/driver/tmsh_change.rb"
 test = "bindings/ruby/test/driver/tmsh_change_test.rb"
 
@@ -5066,8 +5087,8 @@ test = "bindings/ruby/test/driver/tmsh_change_test.rb"
 [[proof]]
 language = "ruby"
 group = "tmsh_writer_parts"
-symbol = "BigIP::ReadAdaptor#tmsh_writer"
-manual = "ruby-api/BigIP/ReadAdaptor.html#method-i-tmsh_writer"
+symbol = "BigIP::TmshDriver#writer"
+manual = "ruby-api/BigIP/TmshDriver.html#method-i-writer"
 example = "bindings/ruby/examples/driver/tmsh_change.rb"
 test = "bindings/ruby/test/driver/tmsh_change_test.rb"
 

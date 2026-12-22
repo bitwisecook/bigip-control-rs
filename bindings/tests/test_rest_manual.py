@@ -9,7 +9,7 @@ import subprocess
 from pathlib import Path
 import sys
 
-from test_rest_fixture import COLLECTION, INSTANCE, Handler, VIRTUAL, json_payload, serve_https
+from test_rest_fixture import COLLECTION, INSTANCE, TokenHandler, VIRTUAL, json_payload, serve_https
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
 
@@ -46,7 +46,7 @@ def verify_example(command):
         ("HEAD", COLLECTION): b"200", ("HEAD", INSTANCE): b"403",
         ("OPTIONS", COLLECTION): b"204", ("OPTIONS", INSTANCE): b"204",
     }
-    with serve_https(partial(Handler, requests)) as port:
+    with serve_https(partial(TokenHandler, requests)) as port:
         env = dict(os.environ, BIGIP_HOST="127.0.0.1", BIGIP_USERNAME="reader", BIGIP_PASSWORD="fixture",
                    BIGIP_REST_PORT=str(port), BIGIP_REST_TEST_INSECURE="1")
         for (verb, path), status in statuses.items():

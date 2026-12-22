@@ -4,7 +4,7 @@ require "bigip"
 
 verb, template, *arguments = ARGV
 unless template && %w[GET HEAD OPTIONS].include?(verb)
-  abort "usage: ruby_inspect_rest.rb GET|HEAD|OPTIONS TEMPLATE [KEY ...] [-- NAME=VALUE ...]"
+  abort "usage: inspect_rest.rb GET|HEAD|OPTIONS TEMPLATE [KEY ...] [-- NAME=VALUE ...]"
 end
 
 separator = arguments.index("--")
@@ -18,12 +18,13 @@ query = {}
 end
 
 host = ENV.fetch("BIGIP_HOST")
-driver = BigIP::IControlRest.new(
-  host: host, username: ENV.fetch("BIGIP_USERNAME"), password: ENV.fetch("BIGIP_PASSWORD"),
-  port: Integer(ENV.fetch("BIGIP_REST_PORT", "443"), 10),
+connection = BigIP::Connection.https(
+  "#{host}:#{ENV.fetch('BIGIP_REST_PORT', '443')}", ENV.fetch("BIGIP_USERNAME"),
   verify_tls: !(host == "127.0.0.1" && ENV["BIGIP_REST_TEST_INSECURE"] == "1")
 )
-route = driver.route(BigIP::Client.new, template, *keys)
+providers = BigIP::Providers.in_memory(credentials: ->(_authority, _account) { ENV.fetch("BIGIP_PASSWORD") })
+driver = BigIP::RestDriver.new(connection)
+route = driver.route(template, *keys, providers: providers)
 response = case verb
            when "GET" then route.get(query)
            when "HEAD" then route.head(query)

@@ -53,9 +53,10 @@ To build only the Rust workspace and the bridge, run `make setup`. Then run
 
 ## Native modules for your own driver
 
-A driver that you write in Go, Ruby, JavaScript or TypeScript needs a native
-module, which calls your code. The modules are for one system and processor, and
-the packages in a bundle contain them. The other drivers do not need a module.
+Ruby always uses a native module. A driver that you write in Go, JavaScript or
+TypeScript also needs one, which calls your code. The modules are for one system and
+processor, and the packages in a bundle contain them. The other drivers do not need a
+module.
 
 For another platform, or to use the source tree, build the C library and then
 the module:
@@ -135,11 +136,11 @@ bindings, put the `bin` directory of the tarball on `PATH`.
 The bundle contains one shared native bridge. The bindings use the Rust code
 in three ways:
 
-- **Bridge process.** C, C++, Go, Java, JavaScript, TypeScript and Ruby use
+- **Bridge process.** C, C++, Go, Java, JavaScript and TypeScript use
   the bridge for the versioned request API.
-- **Native module.** Go, JavaScript, TypeScript and Ruby use the Rust library in
+- **Native module.** Go, JavaScript and TypeScript use the Rust library in
   the same process for a driver that you write.
-- **In process.** Python, Tcl and WebAssembly use the Rust library in the same
+- **In process.** Python, Ruby, Tcl and WebAssembly use the Rust library in the same
   process. The typed C, C++ and Java endpoint APIs use the Rust value parser
   in the same process. Their archive readers also run in the same process.
 

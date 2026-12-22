@@ -2,7 +2,8 @@
 
 [Ruby manual](index.md#api-reference)
 
-A subclass of `StandardError`. A call raises it if the bridge rejects the operation.
+A subclass of `StandardError`. A call raises it if the library refuses an operation of the
+binding protocol.
 The inherited `message` has the diagnostic. `code` is a
 [protocol error code](../../protocol/docs/README.md#errors).
 
@@ -18,7 +19,7 @@ The rejection code, as a string.
 require "bigip"
 
 begin
-  BigIP::Client.new.invoke("monitor_policy", "min 2 of { /Common/tcp }")
+  BigIP::MonitorPolicy.parse("min 2 of { /Common/tcp }")
 rescue BigIP::BindingError => error
   warn "#{error.code}: #{error.message}"
 end

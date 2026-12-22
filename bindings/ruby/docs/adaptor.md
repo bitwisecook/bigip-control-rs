@@ -15,8 +15,9 @@ raises `LoadError`. A wait takes `timeout:` in seconds, and `nil` has no limit.
   wait with `CancelledError`.
 - The limit or an interrupt ends the wait, never the run. After the admission,
   `tx.run` gives the run, and `run.outcome` waits again.
-- Exchanges, resolvers and credentials functions run in the Ruby thread
-  `bigip-callbacks`, never in the thread that waits. A `StandardError` of an
+- Exchanges, resolvers and credentials functions run in Ruby threads with the name
+  `bigip-callbacks`, never in the thread that waits. Each call has its own thread, so they must be safe in threads.
+  The end of a wait does not stop such a call. A `StandardError` of an
   exchange is the `cause` of the error of the wait. Another exception, or a `throw`, goes on in the thread that waits.
   With waits in more than one thread on one adaptor, the binding cannot find the
   wait of an exception, and the error has no `cause`.

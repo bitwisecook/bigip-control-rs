@@ -61,18 +61,14 @@ else
   raise "expected #{type}"
 end
 
-CLIENT = BigIP::Client.new
-GIVES = ->(_) { SECRET }
-
 # The device is in this process.
-def open(sender, secrets: nil, verifies_tls: true)
-  CLIENT.adaptor(driver: BigIP::Exchange.new(sender, secrets: secrets, verifies_tls: verifies_tls),
-                 authority: "site")
+def open(sender)
+  BigIP::RestDriver.new(BigIP::Connection.exchange(sender))
 end
 
 device = Device.new
-exchange = BigIP::Exchange.new { |request| device.call(request) }
-version = exchange.route(CLIENT, "/mgmt/tm/sys/version")
+driver = open(device)
+version = driver.route("/mgmt/tm/sys/version")
 response = version.get
 same(response.status, 200)
 same(response.body, VERSION.b)
@@ -80,19 +76,18 @@ same(response.header_values("set-cookie"), ["a=1", "b=é"])
 same(device.requests.map(&:body).uniq, [nil])
 
 # The exception of the driver is the cause, and its text is not in the message.
-adaptor = open(device)
 offline = IOError.new(SECRET)
 device.before_answer = ->(_) { raise offline }
 [
-  -> { version.get }, -> { adaptor.pool("/Common/web").members }, -> { adaptor.sample_rule_timing("/Common/rule") },
-  -> { adaptor.sample_connections(443) }, -> { adaptor.declared_applications }
+  -> { version.get }, -> { driver.sample_rule_timing("/Common/rule") }, -> { driver.sample_connections(443) },
+  -> { driver.declared_applications }, -> { driver.declared_application("/Common/shop") }
 ].each { |read| same(fails(BigIP::BindingError, &read).cause, offline) }
 device.before_answer = nil
-same(fails(BigIP::BindingError) { exchange.route(CLIENT, "not a route").get }.cause, nil)
+same(fails(BigIP::BindingError) { driver.route("not a route").get }.cause, nil)
 
 [-1, 0, 99, 1000, 65_736, nil, "text"].each do |status|
-  wrong = BigIP::Exchange.new { [status, {}, ""] }
-  raise "expected a cause" unless fails(BigIP::BindingError) { wrong.route(CLIENT, "/mgmt/tm/sys/version").get }.cause
+  wrong = open(->(_) { [status, {}, ""] }).route("/mgmt/tm/sys/version")
+  raise "expected a cause" unless fails(BigIP::BindingError) { wrong.get }.cause
 end
 [{ "not a name" => "text" }, { "X-Text" => "two\nlines" }, { "X-Text" => "a\0b" }].each do |headers|
   device.headers = headers
@@ -127,8 +122,16 @@ GC.stress = false
 
 secret_sender = ->(_) { SECRET }
 secret_sender.define_singleton_method(:inspect) { SECRET }
-shown = [open(secret_sender, secrets: GIVES), BigIP::Exchange.new(secret_sender, secrets: GIVES)]
+shown = [open(secret_sender), open(secret_sender).route("/mgmt/tm/sys/version"), BigIP::Exchange.new(secret_sender)]
 raise "the driver shows its sender" if shown.any? { |object| /sentinel|Proc/.match?(object.inspect) }
+
+# A raw operation needs a driver of its own kind, and Providers.
+fails(TypeError) { driver.route("/mgmt/tm/sys/version", providers: { secrets: secret_sender }).get }
+fails(TypeError) { BigIP::TmshDriver.new(driver.connection).read("ltm pool") }
+device.before_answer = ->(_) { sleep }
+fails(BigIP::WaitTimeoutError) { driver.route("/mgmt/tm/sys/version", timeout: 0.05).get }
+device.before_answer = nil
+fails(BigIP::BindingError) { BigIP.invoke("no_such_operation", {}) }
 
 fails(ArgumentError) { BigIP::Exchange.new }
 fails(ArgumentError) { BigIP::Exchange.new(device) { nil } }

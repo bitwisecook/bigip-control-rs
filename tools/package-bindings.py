@@ -506,7 +506,7 @@ def ruby_package(package, scratch, env):
     home = scratch / "gem-home"
     run("gem", "install", "--local", "--ignore-dependencies", "--no-document", "--install-dir", home, gem, env=env)
     code = ('require "bigip"; request = JSON.parse(STDIN.read); '
-            'puts JSON.generate({version: 1, result: BigIP::Client.new.invoke(request["operation"], request["input"])})')
+            'puts JSON.generate({version: 1, result: BigIP.invoke(request["operation"], request["input"])})')
     installed = dict(env, GEM_HOME=str(home), GEM_PATH=str(home))
     assert_response(run("ruby", "-e", code, capture=True, input=REQUEST, env=installed))
     run("ruby", BINDING / "ruby/test/model/types_test.rb", env=installed)
@@ -533,7 +533,7 @@ def ruby_package(package, scratch, env):
             BINDING / "ruby/test/driver/tmsh_change_test.rb", env=installed)
         run(sys.executable, ROOT / "bindings/tests/test_driver.py", "--", ruby,
             source / "examples/transport/driver.rb", env=installed)
-    run(sys.executable, ROOT / "bindings/tests/test_archive_fixture.py", "--", "ruby",
+    run(sys.executable, ROOT / "bindings/tests/test_archive_fixture.py", "--loaded", "--", "ruby",
         BINDING / "ruby/test/adaptor/archive_fixture_test.rb", env=installed)
     run("ruby", BINDING / "ruby/test/estate/estate_test.rb",
         ROOT / "fixtures/estate/checkout-rehearsal.json", env=installed)
@@ -582,7 +582,7 @@ def bundle(out, strict):
         package = stage / "packages"
         package.mkdir(parents=True)
         shutil.copy(ROOT / "LICENSE", stage)
-        if any(name in available for name in ("c-cpp", "go", "java", "javascript", "ruby")):
+        if any(name in available for name in ("c-cpp", "go", "java", "javascript")):
             run("cargo", "build", "--locked", "--release", "-p", "bigip-control-bridge", env=env)
             binary = stage / "bin"
             binary.mkdir()

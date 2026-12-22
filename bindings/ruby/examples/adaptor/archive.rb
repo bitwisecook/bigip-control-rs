@@ -1,30 +1,42 @@
 # SPDX-License-Identifier: MIT
 
+# Reads a virtual server with its pool, monitors and iRules from an archive.
+
 require "bigip"
+require "bigip/model/gtm"
+require "bigip/model/ltm"
 
 format, path, folder = ARGV
-raise ArgumentError, "usage: ruby_archive.rb scf|ucs|qkview path [folder]" unless format && path
+abort "usage: archive.rb scf|ucs|qkview PATH [FOLDER]" unless format && path
 
 folder ||= "/Tenant/App"
-snapshot = BigIP::Client.new.archive(path, format: format.to_sym)
-virtual = snapshot.virtual_server("#{folder}/checkout")
-puts virtual.destination
-pool = virtual.pool
-raise "#{virtual.path} has no default pool" unless pool
+driver = BigIP::ArchiveDriver.new(BigIP::Connection.file(path), format: format.to_sym)
+device = BigIP::Adaptor.open({ "archive" => driver }).device("archive")
+view = device.load(kind: "ltm/virtual", follow: ["default-pool.monitor", "rules"])
 
-puts pool.path
-rule = virtual.rules.fetch(0)
-puts rule.path
-puts rule.source
-puts pool.configured_endpoints.fetch(0)
-member = pool.members.fetch(0)
-puts member.name
-puts member.endpoint
-puts pool.monitor_policy.mode
-monitor = pool.monitors.fetch(0)
-puts monitor.type, monitor.interval, monitor.timeout
-wide_ip = snapshot.wide_ip("#{folder}/checkout.example.test")
-dns_pool = wide_ip.pools.fetch(0)
-puts dns_pool.path, wide_ip.record_type, dns_pool.record_type, dns_pool.member_names
-omitted = snapshot.virtual_server("#{folder}/without-rules")
-puts omitted.observe(:rule_paths).state
+ltm = BigIP::Model::Ltm
+virtual = ltm::Virtual.new(view.fetch(device.key("ltm/virtual", "#{folder}/checkout")))
+puts virtual.destination
+abort "#{virtual.name} has no default pool" unless virtual.default_pool
+
+pool = ltm::Pool.new(view.fetch(device.key("ltm/pool", virtual.default_pool)))
+puts pool.name
+virtual.rules.each do |name|
+  puts name, view.fetch(device.key("ltm/rule", name))["code"].value
+end
+pool.members.each { |name, member| puts "#{name} #{member.node}" }
+policy = BigIP::MonitorPolicy.parse(pool.monitor)
+puts policy.mode
+monitors = policy.monitors.map(&:to_s)
+# A monitor name does not tell its kind.
+view.select { |object| object.key.kind.start_with?("ltm/monitor/") && monitors.include?(object.key.name) }
+    .each { |object| puts [object.key.kind.split("/").last, object["interval"].value, object["timeout"].value].join(" ") }
+
+wide_ip = device.key("gtm/wideip/a", "#{folder}/checkout.example.test")
+puts "#{wide_ip.kind} #{BigIP::Model::Gtm::WideipA.new(device.load(keys: [wide_ip]).fetch(wide_ip)).pool_lb_mode}"
+BigIP::Model::Gtm::PoolA.all_in(device.load(kind: "gtm/pool/a")).each_value do |dns|
+  puts "gtm/pool/a #{dns.load_balancing_mode}"
+end
+
+omitted = ltm::Virtual.new(view.fetch(device.key("ltm/virtual", "#{folder}/without-rules")))
+puts omitted.rules ? omitted.rules : "no rules"

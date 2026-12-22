@@ -32,7 +32,8 @@ module BigIP
   # waits again. Each wait releases the GVL, so other Ruby threads run. Thread#raise,
   # Thread#kill, Timeout.timeout and Ctrl-C end a wait promptly with their own exception, and the
   # run continues in the same way. An exchange, a resolver and a credentials function always
-  # run in the Ruby thread "bigip-callbacks" of the binding.
+  # run in a Ruby thread of the binding with the name "bigip-callbacks". Each call has its own
+  # thread, so they must be safe in threads. The end of a wait does not stop such a call.
 
   # An open adaptor. Adaptor.open gives it.
   class Adaptor

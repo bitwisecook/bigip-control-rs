@@ -46,6 +46,21 @@ module BigIP
       freeze
     end
 
+    # Plans a creation (no previous Declaration), a replacement, or a deletion (no desired
+    # Declaration) and returns a DeclaredPlan. Opens no connection. The previous one must be
+    # the declaration that made the application. The two must have the same application and
+    # settings. Raises DeclarationError if they do not make a plan.
+    def self.plan(previous: nil, desired: nil)
+      fields = Protocol.invoke("declared_plan", { previous: previous&.to_h, desired: desired&.to_h })
+      DeclaredPlan.new(fields, previous, desired)
+    end
+
+    # Compares this with a response for its application that you saved, and returns a
+    # ComparedApplication. The response is a Hash. Opens no connection.
+    def compare(response)
+      ComparedApplication.new(Protocol.invoke("declared_compare", { declaration: to_h, response: response }))
+    end
+
     def to_h
       settings.merge(name: @name, partition: @partition, resources: resources.map(&:to_h))
     end
@@ -76,7 +91,7 @@ module BigIP
   end
 
   # The difference between two declarations of one application. It does not prove that a
-  # device will accept the desired declaration. Client#plan_declared makes a plan. For the
+  # device will accept the desired declaration. Declaration.plan makes a plan. For the
   # plan that goes back, exchange the two declarations.
   class DeclaredPlan
     attr_reader :application, :previous, :desired
@@ -93,6 +108,17 @@ module BigIP
       @previous = previous
       @desired = desired
       freeze
+    end
+
+    # Runs the plan on a device in memory, with the requests and checks of a real one, and
+    # returns an AppliedDeclaration. Opens no connection. The device has the current
+    # Declaration, or the previous one of the plan. It accepts every declaration, so this
+    # does not prove that a BIG-IP device does the same. With the fault :refuse the device
+    # refuses the change. With :lose_response it makes the change and its response is lost.
+    # Raises DeclaredApplyError if the rehearsal fails.
+    def rehearse(current: nil, fault: nil)
+      AppliedDeclaration.new(Protocol.invoke("declared_rehearse", { previous: previous&.to_h, desired: desired&.to_h,
+                                                                  current: current&.to_h, fault: fault }))
     end
   end
 

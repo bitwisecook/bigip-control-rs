@@ -79,6 +79,10 @@ module BigIP
       !@credentials.nil?
     end
 
+    def resolver # :nodoc:
+      @secrets
+    end
+
     def to_native # :nodoc:
       [journal, @secrets, @credentials]
     end

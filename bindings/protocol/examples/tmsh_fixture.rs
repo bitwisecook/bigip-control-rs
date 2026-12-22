@@ -16,6 +16,8 @@ const OBJECTS: [(&str, &str); 4] = [
     ("ltm rule", "/Tenant/App/policy"),
     ("ltm monitor tcp", "/Tenant/App/check"),
 ];
+/// A load also looks for the fence of a transaction. This device has none.
+const FENCE: &[u8] = b"tmsh -q -c 'cd / ; list ltm data-group internal /Tenant/bigip_fence";
 
 struct Fixture;
 
@@ -65,7 +67,9 @@ impl server::Handler for Fixture {
             let header = format!("{kind} {name} {{");
             let logical = format!("tmsh list {kind} {name}");
             (command == logical.as_bytes()
-                || command == format!("tmsh -q list {kind} {name}").as_bytes())
+                || command == format!("tmsh -q list {kind} {name}").as_bytes()
+                || command
+                    == format!("tmsh -q -c 'cd / ; list {kind} {name} all-properties'").as_bytes())
             .then(|| {
                 let (_, tail) = SNAPSHOT.split_once(&header).expect("fixture object");
                 let (body, _) = tail.split_once("\n}\n").expect("fixture end");
@@ -84,7 +88,7 @@ impl server::Handler for Fixture {
                 println!("tmsh modify ltm pool /Tenant/App/backend description maintained");
                 session.data(channel, "done")?;
                 session.exit_status_request(channel, 0)?;
-            } else if command == b"true" {
+            } else if command == b"true" || command.starts_with(FENCE) {
                 session.exit_status_request(channel, 0)?;
             } else {
                 println!("unexpected SSH command");

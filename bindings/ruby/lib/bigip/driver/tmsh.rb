@@ -46,7 +46,7 @@ module BigIP
       freeze
     end
 
-    # The fields for the bridge.
+    # The fields for the binding protocol.
     def to_h
       @fields
     end
@@ -86,7 +86,7 @@ module BigIP
       new(:save_to_file, query: query, file: file)
     end
 
-    # The fields for the bridge.
+    # The fields for the binding protocol.
     def to_h
       @fields
     end
@@ -163,7 +163,7 @@ module BigIP
     end
   end
 
-  # Changes a device through tmsh. ReadAdaptor#tmsh_writer makes one.
+  # Changes a device through tmsh. TmshDriver#writer makes one.
   #
   # Each method sends its change one time. It does not read the objects before or after, and it
   # does not save the configuration. To save it, run TmshCommand.new(:save, "sys config").
@@ -174,13 +174,9 @@ module BigIP
   # The mode :validate finds the errors and changes nothing. The mode :apply makes all the
   # changes or none.
   class TmshWriter
-    include HoldsCredentials
-
-    def initialize(client, adaptor, configuration, secrets, limit) # :nodoc:
-      @client = client
-      @adaptor = adaptor
-      @configuration = configuration
-      @secrets = secrets
+    def initialize(driver, providers, limit) # :nodoc:
+      @driver = driver
+      @providers = providers
       @limit = Float(limit)
       raise ArgumentError, "the limit must be more than zero seconds" unless @limit.positive? && @limit.finite?
     end
@@ -215,9 +211,9 @@ module BigIP
       raise ArgumentError, "an edit needs the name of an object" if name.to_s.empty?
 
       current = begin
-        @adaptor.tmsh(TmshQuery.new(component, name: name, without_defaults: true)).text
-      rescue BindingError, SystemCallError, IOError => error
-        raise TmshError.new(error.is_a?(BindingError) ? error.code : "driver_error", error.message, "NotSent")
+        @driver.read(TmshQuery.new(component, name: name, without_defaults: true), providers: @providers).text
+      rescue BindingError => error
+        raise TmshError.new(error.code, error.message, "NotSent", error.record)
       end
       text = yield current
       return false if text == current
@@ -226,9 +222,9 @@ module BigIP
       true
     end
 
-    # Omits the credentials.
+    # Omits the providers.
     def inspect
-      "#<#{self.class} authority=#{@adaptor.authority.inspect}>"
+      "#<#{self.class} #{@driver.inspect}>"
     end
 
     private
@@ -236,25 +232,21 @@ module BigIP
     def change(change, commands)
       values = []
       secrets = commands.flat_map(&:secrets).uniq.map do |token|
-        values << SecretRequest.resolve(@secrets, token)
+        values << SecretRequest.resolve(@providers&.resolver, token)
         { token: token, value: values.last.reveal }
       end
-      send_change(driver: @configuration, change: change, limit_seconds: @limit, secrets: secrets)
+      send_change({ change: change, limit_seconds: @limit, secrets: secrets })
     ensure
       values&.each(&:clear)
     end
 
-    # Adds the delivery to an error that has none, for example because the bridge stopped.
+    # Adds the delivery to an error that has none.
     def send_change(input)
-      @client.invoke("tmsh_change", input).fetch("output")
+      Protocol.invoke("tmsh_change", input, driver: @driver, providers: @providers).fetch("output")
     rescue TmshError
       raise
     rescue BindingError => error
-      raise TmshError.new(error.code, error.message, "NotSent")
-    rescue Errno::ENOENT, Errno::EACCES => error
-      raise TmshError.new("driver_error", error.message, "NotSent")
-    rescue SystemCallError, IOError, JSON::ParserError => error
-      raise TmshError.new("driver_error", error.message, "MaybeDelivered")
+      raise TmshError.new(error.code, error.message, "NotSent", error.record)
     end
   end
 end

@@ -10,7 +10,7 @@ import os
 import re
 import subprocess
 
-from test_rest_fixture import IDENTITY, TokenHandler, serve_https
+from test_rest_fixture import IDENTITY, TokenHandler, only, serve_https
 
 POOL = "/Tenant/Apps/backend"
 POOL_ROUTE = "/mgmt/tm/ltm/pool/~Tenant~Apps~backend"
@@ -84,7 +84,7 @@ class PoolHandler(TokenHandler):
             self.send(HTTPStatus.BAD_REQUEST, {"message": "unexpected pool member request"})
 
 
-def verify(command, mode):
+def verify(command, mode, loaded=False):
     requests = []
     with serve_https(partial(PoolHandler, mode, requests)) as port:
         env = dict(os.environ, BIGIP_HOST="127.0.0.1", BIGIP_USERNAME="reader", BIGIP_PASSWORD="fixture",
@@ -93,11 +93,11 @@ def verify(command, mode):
         if mode == "configuration":
             arguments.append("--with-monitor")
         result = subprocess.run(arguments, env=env, encoding="utf-8", capture_output=True, timeout=60, check=False)
-    success = requests == [ROUTE]
+    success = only(requests, ROUTE, loaded)
     if mode == "configuration":
         expected = (
             re.escape(EXPECTED + "policy at_least:1\n")
-            + r"revision machineId:sdk-fixture:21\.1\.0:0\.0\.26:15/[0-9a-f]{64}\n"
+            + (r"revision 15\n" if loaded else r"revision machineId:sdk-fixture:21\.1\.0:0\.0\.26:15/[0-9a-f]{64}\n")
             + re.escape("monitor /Common/tcp\nmonitor /Common/http\n")
         )
         output = canonical_members(result.stdout)
@@ -116,6 +116,7 @@ def verify(command, mode):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--configuration", action="store_true")
+    parser.add_argument("--loaded", action="store_true", help="the client reads a loaded view, whose revision is the generation")
     parser.add_argument("command", nargs=argparse.REMAINDER)
     args = parser.parse_args()
     command = args.command
@@ -124,6 +125,6 @@ if __name__ == "__main__":
     if not command:
         parser.error("supply the pool member client command")
     for mode in ("members", "empty", "omitted", "repeated"):
-        verify(command, mode)
+        verify(command, mode, args.loaded)
     if args.configuration:
-        verify(command, "configuration")
+        verify(command, "configuration", args.loaded)

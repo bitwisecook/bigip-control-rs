@@ -4,14 +4,14 @@ require "bigip"
 
 rule = ARGV.fetch(0)
 host = ENV.fetch("BIGIP_HOST")
-driver = BigIP::IControlRest.new(
-  host: host, username: ENV.fetch("BIGIP_USERNAME"), password: ENV.fetch("BIGIP_PASSWORD"),
-  port: Integer(ENV.fetch("BIGIP_REST_PORT", "443"), 10),
+connection = BigIP::Connection.https(
+  "#{host}:#{ENV.fetch('BIGIP_REST_PORT', '443')}", ENV.fetch("BIGIP_USERNAME"),
   verify_tls: !(host == "127.0.0.1" && ENV["BIGIP_REST_TEST_INSECURE"] == "1")
 )
-appliance = BigIP::Client.new.adaptor(authority: "site", driver: driver)
+providers = BigIP::Providers.in_memory(credentials: ->(_authority, _account) { ENV.fetch("BIGIP_PASSWORD") })
+driver = BigIP::RestDriver.new(connection)
 begin
-  sample = appliance.rule(rule).sample_timing
+  sample = driver.sample_rule_timing(rule, providers: providers)
   device = sample.device
   puts [device.member, device.version, device.build].join(" ")
   puts sample.timing.warning || "-"

@@ -4,8 +4,7 @@ require "bigip"
 require "tempfile"
 
 path = ARGV.fetch(0)
-client = BigIP::Client.new
-estate = client.estate_fixture(path)
+estate = BigIP::EstateFixture.new(path)
 publication = estate.preview.last
 raise "expected a typed activation step" unless publication.activation? && publication.action == :create
 raise "missing typed prerequisite" unless publication.requires.first.path.folder.to_s == "/Common"
@@ -16,7 +15,7 @@ deployed = estate.deploy
 raise "publication did not complete" unless deployed.mode == :complete && deployed.pending.empty?
 raise "publication order wrong" unless deployed.writes.last.object.kind == "gtm/wideip/a"
 
-rejected = client.estate_fixture(path, reject_publication: true).rehearse
+rejected = BigIP::EstateFixture.new(path, reject_publication: true).rehearse
 raise "expected a complete rollback" unless rejected.mode == :rolled_back && rejected.pending.empty? && rejected.failure
 forward = rejected.writes.select { |write| write.applied? && !write.restoring? }
 restored = rejected.writes.select(&:restoring?)
@@ -28,7 +27,7 @@ Tempfile.create(["unknown-estate", ".json"]) do |fixture|
   document["observed"] = []
   fixture.write(JSON.generate(document))
   fixture.flush
-  check = client.estate_fixture(fixture.path).check
+  check = BigIP::EstateFixture.new(fixture.path).check
   raise "unknown baselines passed preflight" if check.ready? || check.blockers.empty?
 end
 

@@ -8,26 +8,25 @@ raise ArgumentError, "usage: tmsh_change.rb POOL DESCRIPTION" unless ARGV.size =
 
 pool, description = ARGV
 host = ENV.fetch("BIGIP_HOST")
-account = { host: host, username: ENV.fetch("BIGIP_USERNAME"), password: ENV.fetch("BIGIP_PASSWORD") }
-driver = if ENV["BIGIP_TMSH_TRANSPORT"] == "rest"
-           BigIP::IControlRest.new(
-             port: Integer(ENV.fetch("BIGIP_REST_PORT", "443"), 10),
-             verify_tls: !(host == "127.0.0.1" && ENV["BIGIP_REST_TEST_INSECURE"] == "1"), **account
-           )
-         else
-           BigIP::SshDriver.new(port: Integer(ENV.fetch("BIGIP_SSH_PORT", "22"), 10),
-                                known_hosts: ENV.fetch("BIGIP_KNOWN_HOSTS"), **account)
-         end
-adaptor = BigIP::Client.new.adaptor(driver: driver, authority: "site")
+account = ENV.fetch("BIGIP_USERNAME")
+connection = if ENV["BIGIP_TMSH_TRANSPORT"] == "rest"
+               insecure = host == "127.0.0.1" && ENV["BIGIP_REST_TEST_INSECURE"] == "1"
+               https = BigIP::Connection.https("#{host}:#{ENV.fetch('BIGIP_REST_PORT', '443')}", account, verify_tls: !insecure)
+               BigIP::Connection.shell_over_rest(https)
+             else
+               BigIP::Connection.ssh("#{host}:#{ENV.fetch('BIGIP_SSH_PORT', '22')}", account, ENV.fetch("BIGIP_KNOWN_HOSTS"))
+             end
+driver = BigIP::TmshDriver.new(connection)
+providers = BigIP::Providers.in_memory(credentials: ->(_authority, _account) { ENV.fetch("BIGIP_PASSWORD") })
 query = BigIP::TmshQuery.new("ltm pool", name: pool)
 show = lambda do
-  adaptor.tmsh(query).entries.each { |entry| puts "#{pool} has description #{entry['description']}" }
+  driver.read(query, providers: providers).entries.each { |entry| puts "#{pool} has description #{entry['description']}" }
 end
 change = BigIP::TmshCommand.new(:modify, "ltm pool", name: pool, arguments: ["description", description])
 
 show.call
 begin
-  writer = adaptor.tmsh_writer
+  writer = driver.writer(providers: providers)
   writer.transaction([change], :validate) # the device finds the errors, and changes nothing
   writer.run(change)
 rescue BigIP::TmshError => error

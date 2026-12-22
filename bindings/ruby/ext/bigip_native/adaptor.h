@@ -13,8 +13,8 @@
  *   Timeout.timeout and a signal end the wait promptly with their own exception. Only the wait
  *   ends: a run that was admitted continues, and Transaction#run gives it.
  * - With a call, the library does the work on its own thread. A Ruby exchange, resolver or
- *   credentials function runs only in a context that Ruby owns: a Ruby thread of this module (the
- *   dispatcher) runs it, and the thread of the library waits.
+ *   credentials function runs only in a context that Ruby owns: the dispatcher of this
+ *   module starts a Ruby thread that runs it, and the thread of the library waits.
  * - An exception never goes through the frames of the library. rb_protect() catches it, and the
  *   callback reports "no answer". A StandardError becomes the cause of the error of the wait,
  *   except from a credentials function: its text can contain the password. Another exception,
@@ -79,7 +79,7 @@ typedef struct exchange {
 enum {
     OP_OPEN, OP_LOAD, OP_TX_LOAD, OP_QUALIFY, OP_SUBMIT, OP_COMMIT, OP_PREPARE, OP_PREPARED_COMMIT,
     OP_PREPARED_STOP, OP_RUN_STATUS, OP_RUN_OUTCOME, OP_RUN_STOP, OP_REVERT, OP_ADAPTOR_RUN, OP_RECOVER,
-    OP_ADOPT, OP_STATISTICS
+    OP_ADOPT, OP_STATISTICS, OP_INVOKE
 };
 
 typedef struct {
@@ -99,7 +99,7 @@ typedef struct {
     const void *a, *b;
     void *subject;
     uint32_t limit;      /* milliseconds, or 0 for none */
-    group *group;        /* for OP_OPEN: the group of the new adaptor */
+    group *group;        /* for OP_OPEN and OP_INVOKE: the group of their callbacks */
     const bigip_call *call;
     void *out;
     bigip_error *error;
@@ -107,6 +107,7 @@ typedef struct {
     bool ran;
     call_context *context;
     call_context *saved;
+    volatile VALUE cause; /* after the wait: the last StandardError of a callback */
 } wait_call;
 
 typedef struct {
@@ -167,6 +168,7 @@ void callbacks_init(void);
 
 /* wait.c */
 void *wait_for(wait_call *self, VALUE adaptor);
+void throw_to_catch(VALUE cause);
 
 /* handle.c */
 extern const rb_data_type_t adaptor_type, device_type, key_type, view_type, transaction_type, prepared_type,

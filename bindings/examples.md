@@ -167,7 +167,7 @@ tclsh9.0 bindings/tcl/examples/layers.tcl "$requests_dir"/*.json
 
 ## Ruby
 
-The [Ruby example](ruby/examples/layers.rb) calls `BigIP::Client#invoke` and catches
+The [Ruby example](ruby/examples/layers.rb) calls `BigIP.invoke` and catches
 `BigIP::BindingError`.
 
 ```sh

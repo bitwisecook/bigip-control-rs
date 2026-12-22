@@ -8,28 +8,27 @@
 
 [Manual index](../../README.md) · [Source](../README.rdoc)
 
-Put `bigip-control-bridge` on PATH, or pass the path of the executable to
-`BigIP::Client`. Load `lib/bigip.rb` from the Ruby load path. The binding uses the JSON
-and Open3 libraries.
+Install the gem. Its native module runs each operation in the process of your program,
+and is for one platform and one version of Ruby.
 
 ```ruby
 require "bigip"
-client = BigIP::Client.new
-policy = client.invoke("monitor_policy", "min 1 of { /Common/tcp /Common/https }")
-puts policy.fetch("mode")
+
+policy = BigIP::MonitorPolicy.parse("min 1 of { /Common/tcp /Common/https }")
+puts policy.mode, policy.minimum
 ```
 
-The results are Ruby hashes and arrays with string keys. If the bridge rejects the
-operation, the call raises `BigIP::BindingError`. If the subprocess fails, the call
-raises `IOError`.
+`BigIP.invoke(operation, input)` runs one operation of the
+[binding protocol](../../protocol/docs/README.md) that needs no device. Its result is Ruby
+hashes and arrays with string keys. If the library refuses the operation, the call raises
+`BigIP::BindingError`.
 
 To render the README and the API reference, run `rdoc -i examples README.rdoc lib` in
 the folder of the Ruby binding.
 
 ## Open an adaptor and change a pool
 
-`BigIP::Adaptor` is the front door. It is in the native module of the gem, and does
-not use the bridge. Give `Adaptor.open` a `Hash` from each authority to a driver, or
+`BigIP::Adaptor` is the front door. Give `Adaptor.open` a `Hash` from each authority to a driver, or
 to an `Array` of drivers in order.
 
 ```ruby
@@ -95,11 +94,11 @@ puts outcome.committed?
 - Each wait takes `timeout:` in seconds. The limit ends the wait and never the run.
   The wait raises `BigIP::WaitTimeoutError`, which is a `Timeout::Error`. After the
   admission, `tx.run` gives the run, and `run.outcome` waits again.
-- Each wait releases the GVL, so other Ruby threads run during the wait. A wait
-  cannot be interrupted before it returns: use `timeout:`.
-- A driver and a resolver always run in a Ruby thread. Without a limit, they run in
-  the thread that waits. With a limit, or after the wait, they run in the thread
-  `bigip-callbacks` of the binding. Thus they must be safe in threads.
+- Each wait releases the GVL, so other Ruby threads run during the wait. An interrupt,
+  such as `Timeout.timeout` or Ctrl-C, ends the wait with its own exception.
+- Each call of an exchange, a resolver or a credentials function runs in its own Ruby
+  thread with the name `bigip-callbacks`. Thus they must be safe in threads. The end of
+  a wait does not stop such a call, so give each one its own time limit.
 - The library keeps each driver and resolver from the GC until it does not use it.
 
 ### Errors
@@ -118,28 +117,17 @@ of them. Each class also extends the built-in class with the same meaning:
 - A `PartialError` gives each item in `outcomes`. A `LostRaceError` gives the
   `winner`.
 - If a driver or a resolver raises a `StandardError`, the library gets no answer.
-  The exception is the `cause` of the error, and its text is not in the message. In
-  the thread that waits, a `throw` or another exception continues after the wait. In
-  the thread `bigip-callbacks`, it gives only no answer.
+  The exception is the `cause` of the error, and its text is not in the message. A
+  `throw` or another exception goes on in the thread that waits.
 
 The [tests](../test/adaptor/) use each call with the fixture device: one file for each
 type, such as [transaction_test.rb](../test/adaptor/transaction_test.rb).
 The RBS signatures are in [sig/bigip/adaptor.rbs](../sig/bigip/adaptor.rbs).
 
-### Older names
-
-These names stay for one minor version. With `ruby -w`, or with
-`Warning[:deprecated] = true` on Ruby 3.0 and later, each gives one warning.
-
-| Older name | Use |
-|---|---|
-| `client.adaptor(driver:, authority:)` | `BigIP::Adaptor.open(drivers)` |
-| A property of `ManagedObject` that reads the device for each access, such as `ManagedPool#members` | `device.load`, then the fields of the loaded view |
-
 ## API reference
 
 - [BigIP::Adaptor](adaptor.md)
-- [BigIP::Client](client.md)
+- [Raw operations of a driver](drivers.md)
 - [BigIP::BindingError](binding-error.md)
 
 [Operations and error codes](../../protocol/docs/README.md)
@@ -148,7 +136,7 @@ These names stay for one minor version. With `ruby -w`, or with
 
 ![The Ruby estate fixture applies LTM and DNS changes. After a refused publication, it compensates in reverse order.](../examples/estate.svg)
 
-Install the gem and put the bridge on PATH. Then run this command from the repository
+Install the gem. Then run this command from the repository
 root.
 
 ```sh
@@ -161,7 +149,7 @@ ruby bindings/ruby/examples/estate/estate.rb fixtures/estate/checkout-rehearsal.
 
 ![Ruby plans an east canary, then promotion at both sites.](../examples/canary.svg)
 
-Install the gem and the bridge. Then run this command from the repository root.
+Install the gem. Then run this command from the repository root.
 
 ```sh
 ruby bindings/ruby/examples/orchestrator/rollout.rb fixtures/estate/checkout-two-site-release.json
@@ -171,14 +159,14 @@ ruby bindings/ruby/examples/orchestrator/rollout.rb fixtures/estate/checkout-two
 
 ## Sample a connection table
 
-Install the gem and put the bridge on PATH. Set `BIGIP_HOST`, `BIGIP_USERNAME` and
+Install the gem. Set `BIGIP_HOST`, `BIGIP_USERNAME` and
 `BIGIP_PASSWORD`. Then run `ruby sample_connections.rb 19960` with your listener port.
 The sample has native `IPAddr` endpoints, and separate counters for the client leg and
 the origin leg.
 
 <!-- example: source bindings/ruby/examples/profile/sample_connections.rb -->
 
-[Ruby API reference](../../../ruby-api/BigIP/ReadAdaptor.html#method-i-sample_connections)
+[Ruby API reference](../../../ruby-api/BigIP/RestDriver.html#method-i-sample_connections)
 
 ## Plan a declared application
 
@@ -186,20 +174,20 @@ The Declarative API of BIG-IP 21.1 holds all the objects of one application in o
 declaration. The example compares two declarations. Then it reads the
 applications on the device, and shows what prevents the plan.
 
-Install the gem and put the bridge on PATH. Set `BIGIP_HOST`, `BIGIP_USERNAME` and
+Install the gem. Set `BIGIP_HOST`, `BIGIP_USERNAME` and
 `BIGIP_PASSWORD`. Then run `ruby declared.rb /Common/shop`.
 
-`Client#plan_declared` opens no connection. For the plan that goes back, exchange
+`Declaration.plan` opens no connection. For the plan that goes back, exchange
 the two declarations. Draft changes with `device.declared_workload(document, owner: owner)`.
 Use a durable journal, load the baseline and review the preview before committing.
 
-`Client#compare_declared` compares a declaration with a saved response.
-`Client#rehearse_declared` runs a plan on a device in memory. A `DeclarationError` has
+`Declaration#compare` compares it with a saved response.
+`DeclaredPlan#rehearse` runs a plan on a device in memory. A `DeclarationError` has
 the `reason`, and a `DeclaredApplyError` has the `outcome`.
 
 <!-- example: source bindings/ruby/examples/driver/declared.rb -->
 
-[Ruby API reference](../../../ruby-api/BigIP/ReadAdaptor.html#method-i-check_declared) · [Rules and limits](../../protocol/docs/declared.md)
+[Ruby API reference](../../../ruby-api/BigIP/RestDriver.html#method-i-check_declared) · [Rules and limits](../../protocol/docs/declared.md)
 
 ## Use secrets
 
@@ -257,7 +245,7 @@ Ruby API reference: [Transaction#secret](../../../ruby-api/BigIP/Transaction.htm
 The example reads a pool through tmsh, checks a change on the device, and sends it.
 Set `BIGIP_HOST`, `BIGIP_USERNAME`, `BIGIP_PASSWORD` and `BIGIP_KNOWN_HOSTS`. To use
 iControl REST, set `BIGIP_TMSH_TRANSPORT=rest` instead of the known hosts.
-Install the gem and put the bridge on PATH. Then run
+Install the gem. Then run
 `ruby tmsh_change.rb /Common/web "Web service"`.
 
 <!-- example: source bindings/ruby/examples/driver/tmsh_change.rb -->
@@ -291,46 +279,43 @@ The example uses `Net::HTTP`. It reads a pool and writes a password to a monitor
   The exception is the `cause`, and its text is not in the message.
 - Do not log the body of a request, because it can contain a secret. The library
   overwrites the body after the call.
-- The exchange needs the native module of the gem, which is for one platform and one
-  version of Ruby. Without it, `Exchange.new` raises `LoadError`. [Build the
-  module](../../../docs/build-bindings.md#native-modules-for-your-own-driver) for other
-  ones.
-- The library calls the exchange in the Ruby thread `bigip-callbacks`. Operations that do
-  not use a device continue to use the bridge.
-- The legacy estate needs a driver of the library.
+- Without a native module for your platform and version of Ruby, `Exchange.new` raises
+  `LoadError`. [Build the module](../../../docs/build-bindings.md#native-modules-for-your-own-driver)
+  for other ones.
+- Each call runs in its own Ruby thread, so the exchange must be safe in threads.
 
 [Ruby API reference](../../../ruby-api/BigIP/Exchange.html)
 
 ## Read a pool's configured members
 
-Install the gem and put the bridge on PATH. Set `BIGIP_HOST`, `BIGIP_USERNAME` and
-`BIGIP_PASSWORD`. Then run `ruby pool_members.rb /Tenant/Apps/backend`. Each member has
-a name, its pool and an optional endpoint with an `IPAddr` value. If the page data does
-not prove that the collection is complete, the read raises `BigIP::BindingError`.
+Install the gem. Set `BIGIP_HOST`, `BIGIP_USERNAME` and
+`BIGIP_PASSWORD`. Then run `ruby pool_members.rb /Tenant/Apps/backend`. The script
+loads the pool with its members, and reads the fields with the
+[typed classes](adaptor.md#typed-classes-for-each-kind). If the device does not give one
+clear list, the members are not known, and the script stops.
 
-With `--with-monitor`, the script calls `ManagedPool#read_configuration`. The
-`PoolReadback` has the revision, the members and the monitor policy. If the pool changes
-between the pages, the read raises `BigIP::ProjectionUnavailable`.
+With `--with-monitor`, the script also shows the monitor policy and the revision. They are
+from the same load as the members.
 
 <!-- example: source bindings/ruby/examples/adaptor/pool_members.rb -->
 
-[Ruby API reference](../../../ruby-api/BigIP/ManagedPool.html#method-i-members)
+[Ruby API reference](../../../ruby-api/BigIP/Device.html#method-i-load)
 
 ## Read TCP monitor timing
 
-Install the gem and put the bridge on PATH. Set `BIGIP_HOST`, `BIGIP_USERNAME` and
+Install the gem. Set `BIGIP_HOST`, `BIGIP_USERNAME` and
 `BIGIP_PASSWORD`. Then run `ruby monitor_timing.rb /Common/tcp-check`.
-`ManagedMonitor#read_timing` returns the interval and the timeout as integers in
-seconds, with their revision. If a field is absent, it raises
-`BigIP::ProjectionUnavailable`.
+The interval and
+the timeout are integers in seconds. The revision is from the same load.
 
 <!-- example: source bindings/ruby/examples/adaptor/monitor_timing.rb -->
 
 ## Read a virtual server's configuration
 
 Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Then run
-`ruby virtual_configuration.rb /Common/frontend`. The result has the typed listener, the
-optional default pool, the ordered iRule links and one revision.
+`ruby virtual_configuration.rb /Common/frontend`. The script shows the listener,
+the optional default pool, the iRules in their order and the revision. To read through
+tmsh over HTTPS, add `--tmsh`.
 
 <!-- example: source bindings/ruby/examples/adaptor/virtual_configuration.rb -->
 
@@ -338,7 +323,7 @@ optional default pool, the ordered iRule links and one revision.
 
 [Browse iControl REST routes and their methods](../../../reference/ruby/rest/index.html).
 
-Put `bigip-control-bridge` on PATH. Set `BIGIP_HOST`, `BIGIP_USERNAME` and
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and
 `BIGIP_PASSWORD`. Run the script from the repository root. Its arguments are a method, a
 route template and the resource keys. Do not escape the keys.
 

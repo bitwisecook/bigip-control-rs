@@ -609,7 +609,7 @@ pub unsafe extern "C" fn bigip_driver_invoke(
         // It can hold a resolved secret.
         let request = zeroize::Zeroizing::new(request?.to_owned());
         let encode = |e: serde_json::Error| {
-            Problem::new(Class::Internal, "bigip.c.reply", e.to_string()).into()
+            Problem::new(Class::Internal, "bigip.c.panic", e.to_string()).into()
         };
         let Some(driver) = driver else {
             return bigip_control_protocol::invoke(&request).map_err(encode);

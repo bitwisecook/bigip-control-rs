@@ -1,7 +1,7 @@
 # Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 # SPDX-License-Identifier: MIT
 
-require "json"
+require "rbconfig"
 require_relative "../error"
 require_relative "../secret/secrets"
 require_relative "../transport/exchange"
@@ -14,11 +14,17 @@ module BigIP
     MAXIMUM_MS = 0xFFFF_FFFF
     @loaded = false
 
-    # Loads the native module. Raises LoadError if the gem has none for this Ruby.
+    # Loads the native module. Its folder has the version of the Ruby interface for extensions.
+    # Raises LoadError if the gem has none for this Ruby.
     def self.load_native
       return if @loaded
 
-      DriverClient.load_native
+      begin
+        require_relative "../native/#{RbConfig::CONFIG.fetch('ruby_version')}/bigip_native"
+      rescue LoadError => error
+        raise LoadError, "bigip-control has no native module for Ruby #{RUBY_VERSION} on #{RUBY_PLATFORM}. " \
+                         "See docs/build-bindings.md (#{error.message})"
+      end
       Native.init_adaptor
       @loaded = true
     end

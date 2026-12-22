@@ -108,7 +108,7 @@ have an address that is not resolved.
   `InetAddress`, a name is an FQDN variant, and the folder, route domain and port
   are optional. Results from an archive own their strings, numbers, lists and
   fields, so they stay valid after you close the reader. [Java API](java/docs/index.md)
-- **Ruby** has `IPAddr` endpoints, and linked managed objects with the SSH and
+- **Ruby** has `IPAddr` endpoints, and loaded views with the REST, tmsh and
   archive drivers. It also has monitor policies, estate fixture results and
   preflight checks. [Ruby API](ruby/docs/index.md)
 - **JavaScript** has classes for managed objects, archives, estates, releases,

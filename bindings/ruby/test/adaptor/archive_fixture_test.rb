@@ -1,25 +1,20 @@
 # SPDX-License-Identifier: MIT
 
 require "bigip"
+require "bigip/model/ltm"
 
 format, path = ARGV
-archive = BigIP::Client.new.archive(path, format: format.to_sym, authority: "fixture")
-pool = archive.pool(BigIP::ObjectPath.new("/Tenant/App/unresolved"))
-resolved, unknown = pool.members
-unless resolved.endpoint.ip == IPAddr.new("192.0.2.31") && resolved.pool.equal?(pool)
-  raise "wrong resolved pool member"
-end
-unless unknown.name == "/Tenant/App/unknown:8443" && unknown.endpoint.nil?
+driver = BigIP::ArchiveDriver.new(BigIP::Connection.file(path), format: format.to_sym)
+device = BigIP::Adaptor.open({ "fixture" => driver }).device("fixture")
+key = device.key("ltm/pool", "/Tenant/App/unresolved")
+missing = device.key("ltm/virtual", "/Tenant/App/missing")
+view = device.load(keys: [key, missing])
+resolved, unknown = BigIP::Model::Ltm::Pool.new(view.fetch(key)).members.values
+raise "wrong resolved pool member" unless resolved.address == "192.0.2.31"
+unless unknown.name == "/Tenant/App/unknown:8443" && unknown.address.nil?
   raise "the archive assigned an address to an unresolved member"
 end
-raise "wrong authority" unless pool.id.authority == "fixture"
-raise "wrong archive binding" unless pool.adaptor.equal?(archive) && pool.archive.equal?(archive)
-
-begin
-  archive.virtual_server("/Tenant/App/missing").destination
-  raise "the archive supplied an absent destination"
-rescue BigIP::ProjectionUnavailable => error
-  raise unless error.state == :unknown && error.property == "destination"
-end
+raise "wrong authority" unless view.authority == "fixture"
+raise "the archive supplied an absent object" if view.get(missing)&.present?
 
 load File.expand_path("../../examples/adaptor/archive.rb", __dir__)

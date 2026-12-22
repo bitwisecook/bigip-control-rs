@@ -66,7 +66,7 @@ API = {
     "Java": ("Java API for Archive.open", "io/github/bitwisecook/bigip/adaptor/Archive", "open(java.nio.file.Path,io.github.bitwisecook.bigip.adaptor.Archive.Format)"),
     "JavaScript": ("JavaScript API for ArchiveDriver", "ArchiveDriver", ""),
     "TypeScript": ("TypeScript API for ArchiveDriver", "classes/ArchiveDriver", ""),
-    "Ruby": ("Ruby API for ArchiveAdaptor", "BigIP/ArchiveAdaptor", ""),
+    "Ruby": ("Ruby API for ArchiveDriver", "BigIP/ArchiveDriver", ""),
     "Go": ("Go API for adaptor.New", "adaptor/Adaptor", "New"),
     BROWSER: ("Browser archive API", "index", "read-a-topology-snapshot"),
 }
@@ -103,7 +103,7 @@ def archive_example(root, language, format_name):
     source, runner = PROGRAMS[language]
     setup = native_example_setup(language, source, runner.split()[0])
     path = FIXTURE if format_name == "scf" else f"/path/to/snapshot.{format_name}"
-    if language in {"Go", "Ruby", "JavaScript", "TypeScript"}:
+    if language in {"Go", "JavaScript", "TypeScript"}:
         setup = (
             'make setup\ncargo build --locked --bin bigip-control-bridge\n'
             'export PATH="${CARGO_TARGET_DIR:-target}/debug:$PATH"\n'

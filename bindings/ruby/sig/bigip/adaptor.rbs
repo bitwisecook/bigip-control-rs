@@ -5,6 +5,9 @@
 # seconds; the limit ends the wait (WaitTimeoutError) and never the run. An interrupt of the thread
 # (Thread#raise, Timeout.timeout, Ctrl-C) also ends the wait and never the run.
 module BigIP
+  # Runs one operation of the binding protocol that needs no device.
+  def self.invoke: (String operation, untyped input) -> untyped
+
   type scalar = String | Integer | bool
   type field_value = scalar | Array[scalar]
 
@@ -64,9 +67,21 @@ module BigIP
 
   # An exchange of the program: your HTTP client. Give it to Connection.exchange.
   class Exchange
-    def initialize: (?_Exchange? sender, ?secrets: resolver?, ?verifies_tls: bool) ?{ (RestRequest request) -> rest_answer } -> void
+    def initialize: (?_Exchange? sender, ?verifies_tls: bool) ?{ (RestRequest request) -> rest_answer } -> void
     def call: (RestRequest request) -> rest_answer
     def verifies_tls?: () -> bool
+  end
+
+  # A catalogue route with its parameters. RestDriver#route makes it.
+  class RestRoute
+    attr_reader template: String
+    attr_reader parameters: Array[String]
+
+    def self.request_target: (String template, *untyped parameters, ?query: Hash[String | Symbol, untyped]) -> String
+    def get: (?Hash[String | Symbol, untyped] query) -> RestResponse
+    def head: (?Hash[String | Symbol, untyped] query) -> RestResponse
+    def options: (?Hash[String | Symbol, untyped] query) -> RestResponse
+    def request_target: (?Hash[String | Symbol, untyped] query) -> String
   end
 
   # The transport to one authority. It holds no password: a driver asks the credentials function
@@ -100,6 +115,12 @@ module BigIP
     attr_reader tmui: TmuiDriver?
 
     def initialize: (Connection connection, ?tmui: TmuiDriver?) -> void
+    def route: (String template, *untyped parameters, ?providers: Providers?, ?timeout: Numeric?) -> RestRoute
+    def sample_rule_timing: (String | ObjectPath path, ?providers: Providers?, ?timeout: Numeric?) -> TimingSample
+    def sample_connections: (Integer listener_port, ?providers: Providers?, ?timeout: Numeric?) -> ConnectionSample
+    def declared_applications: (?providers: Providers?, ?timeout: Numeric?) -> DeclaredApplications
+    def declared_application: (String | ObjectPath application, ?providers: Providers?, ?timeout: Numeric?) -> DeclaredApplicationRead
+    def check_declared: (DeclaredPlan plan, ?providers: Providers?, ?timeout: Numeric?) -> DeclaredCheck
   end
 
   # The tmsh driver, for reads and writes.
@@ -110,6 +131,8 @@ module BigIP
     attr_reader shell: Connection?
 
     def initialize: (Connection connection, ?tmui: TmuiDriver?, ?asm: Connection?, ?shell: Connection?) -> void
+    def read: (TmshQuery query, ?providers: Providers?, ?timeout: Numeric?) -> TmshOutput
+    def writer: (?limit: Numeric, ?providers: Providers?) -> TmshWriter
   end
 
   # The archive driver (UCS, SCF or QKView): read-only.

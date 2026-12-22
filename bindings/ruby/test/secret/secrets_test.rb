@@ -43,7 +43,6 @@ ensure
   value&.clear
 end
 
-client = BigIP::Client.new
 probe = BigIP::SecretToken.new("checkout-probe")
 token = BigIP::SecretToken.new("kv/shop/probe", source: "vault-prod", version: "12")
 raise "wrong text" unless token.to_s == "kv/shop/probe in vault-prod version 12"
@@ -51,9 +50,9 @@ raise "wrong JSON" unless JSON.parse(JSON.generate([token])) ==
                           [{ "source" => "vault-prod", "secret" => "kv/shop/probe", "version" => "12" }]
 raise "wrong key" unless { token => 1 }[BigIP::SecretToken.from_projection(JSON.parse(token.to_json))] == 1
 
-map = client.secret_map(MAP)
+map = BigIP::SecretMap.parse(MAP)
 raise "wrong map" unless map.sources == { "vault-prod" => "vault" } && map.names == ["checkout-probe"]
-raise "wrong copy" unless client.secret_map(map.to_h).to_h == map.to_h
+raise "wrong copy" unless BigIP::SecretMap.parse(map.to_h).to_h == map.to_h
 
 lookup = map.lookup("checkout", probe)
 raise "wrong lookup" unless [lookup.kind, lookup.location, lookup.version] == ["vault", "kv/shop/probe#password", "3"]
@@ -61,7 +60,7 @@ raise "wrong settings" unless lookup.settings == { "address" => "https://vault.s
 same(reason { map.lookup("bank", probe) }, :not_allowed)
 
 refused(TypeError) { map.lookup("checkout", "checkout-probe") }
-["#{MAP}password = '#{VALUE}'", "token = #{VALUE}"].each { |text| refused(BigIP::BindingError) { client.secret_map(text) } }
+["#{MAP}password = '#{VALUE}'", "token = #{VALUE}"].each { |text| refused(BigIP::BindingError) { BigIP::SecretMap.parse(text) } }
 
 agent = BigIP::SecretAgent.new(map, "vault" => ->(_) { VALUE })
 agent.check("checkout", probe)
@@ -143,19 +142,12 @@ same(resolved(shop.for_application("checkout")), "kv/shop/probe#password 3")
 same(reason { resolved(shop.for_application("bank")) }, :not_allowed)
 same(reason { resolved(nil) }, :no_resolver)
 same(reason { resolved(->(_) {}) }, :not_found)
-driver = BigIP::IControlRest.new(host: "test.invalid", username: "writer", password: "fixture", secrets: arguments)
-unsafe = client.adaptor(driver: driver, authority: "east")
 
-# Marshal and YAML cannot write a holder of a credential.
-holders = [
-  driver, driver.tmsh, unsafe, client.archive("backup.ucs", format: :ucs, passphrase: VALUE),
-  BigIP::SshDriver.new(host: "test.invalid", username: "writer", password: VALUE, known_hosts: "hosts")
-]
-holders.each do |holder|
-  refused(TypeError) { Marshal.dump(holder) }
-  refused(TypeError) { YAML.dump(holder) }
-  raise "#{holder.class} shows a credential" if holder.inspect.include?(VALUE)
-end
+# The providers hold the credentials. No other object of a program does.
+providers = BigIP::Providers.in_memory(secrets: arguments, credentials: ->(_, _) { VALUE })
+raise "the providers show a credential" if providers.inspect.include?(VALUE)
+
+refused(TypeError) { Marshal.dump(providers) }
 
 # A rehearsal asks the map of each agent.
 document = JSON.parse(File.read(ARGV.fetch(0)))
@@ -164,9 +156,9 @@ virtual["desired"]["password"] = { secret: "other" }
 Tempfile.create("estate") do |file|
   file.write(JSON.generate(document))
   file.flush
-  raise "expected no check" unless client.estate_fixture(file.path).check.ready?
+  raise "expected no check" unless BigIP::EstateFixture.new(file.path).check.ready?
 
-  fixture = client.estate_fixture(file.path, agents: { "east" => map })
+  fixture = BigIP::EstateFixture.new(file.path, agents: { "east" => map })
   raise "wrong secrets" unless fixture.secrets == { "east" => [BigIP::SecretToken.new("other")] }
 
   blocker = fixture.check.blockers.first

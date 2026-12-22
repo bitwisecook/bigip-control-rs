@@ -20,6 +20,11 @@ module BigIP
   class RuleTiming
     attr_reader :path, :generation, :events, :warning
 
+    # Decodes the original JSON body of a saved rule stats response.
+    def self.parse(rule, document)
+      new(Protocol.invoke("profile_timing_decode", { rule: rule, document: document }))
+    end
+
     def initialize(fields)
       @path = fields.fetch("path").freeze
       generation = fields.fetch("generation")

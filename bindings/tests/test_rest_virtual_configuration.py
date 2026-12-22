@@ -9,7 +9,7 @@ from ipaddress import ip_address
 import os
 import subprocess
 
-from test_rest_fixture import IDENTITY, TokenHandler, serve_https
+from test_rest_fixture import IDENTITY, TokenHandler, only, serve_https
 
 VIRTUAL = "/Tenant/Apps/frontend"
 TARGET = "/mgmt/tm/ltm/virtual/~Tenant~Apps~frontend?expandSubcollections=true"
@@ -51,7 +51,7 @@ def canonical_address(output):
         return output
 
 
-def verify(command, response, expected):
+def verify(command, response, expected, loaded):
     requests = []
     with serve_https(partial(VirtualHandler, response, requests)) as port:
         env = dict(os.environ, BIGIP_HOST="127.0.0.1", BIGIP_USERNAME="reader", BIGIP_PASSWORD="fixture",
@@ -61,12 +61,13 @@ def verify(command, response, expected):
     success = (result.returncode != 0 and not result.stdout) if expected is None else (
         result.returncode == 0 and output == expected
     )
-    if requests != [TARGET] or not success:
+    if not only(requests, TARGET, loaded) or not success:
         raise SystemExit(f"virtual fixture returned {result.stdout!r} {result.stderr!r} for {requests!r}")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--loaded", action="store_true", help="the client reads a loaded view, whose revision is the generation")
     parser.add_argument("command", nargs=argparse.REMAINDER)
     args = parser.parse_args()
     command = args.command
@@ -74,13 +75,18 @@ if __name__ == "__main__":
         command = command[1:]
     if not command:
         parser.error("supply the virtual configuration client command")
-    verify(command, COMPLETE, f"2001:db8::1 0 0 {REVISION}\npool /Tenant/Apps/backend\n"
-                              "rule /Tenant/Apps/second\nrule /Common/first\n")
+    revision = "9" if args.loaded else REVISION
+    verify(command, COMPLETE, f"2001:db8::1 0 0 {revision}\npool /Tenant/Apps/backend\n"
+                              "rule /Tenant/Apps/second\nrule /Common/first\n", args.loaded)
     verify(command, dict(COMPLETE, destination="/Tenant/Apps/192.0.2.1:443", pool=None, rules=[]),
-           f"192.0.2.1 - 443 {REVISION}\npool -\n")
+           f"192.0.2.1 - 443 {revision}\npool -\n", args.loaded)
     bare = {key: value for key, value in COMPLETE.items() if key not in ("pool", "rules")}
-    verify(command, bare, f"2001:db8::1 0 0 {REVISION}\npool -\n")
-    for field in ("destination", "generation"):
-        verify(command, {key: value for key, value in COMPLETE.items() if key != field}, None)
-    verify(command, dict(COMPLETE, rules=["unqualified"]), None)
-    verify(command, dict(COMPLETE, fullPath="/Tenant/Apps/other"), None)
+    verify(command, bare, f"2001:db8::1 0 0 {revision}\npool -\n", args.loaded)
+    without = {field: {key: value for key, value in COMPLETE.items() if key != field} for field in ("destination", "generation")}
+    verify(command, without["destination"], None, args.loaded)
+    # A loaded view has no revision for an object without a generation.
+    verify(command, without["generation"], "2001:db8::1 0 0 -\npool /Tenant/Apps/backend\n"
+           "rule /Tenant/Apps/second\nrule /Common/first\n" if args.loaded else None, args.loaded)
+    if not args.loaded:
+        verify(command, dict(COMPLETE, rules=["unqualified"]), None, args.loaded)
+    verify(command, dict(COMPLETE, fullPath="/Tenant/Apps/other"), None, args.loaded)

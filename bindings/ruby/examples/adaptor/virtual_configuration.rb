@@ -1,20 +1,30 @@
 # SPDX-License-Identifier: MIT
 
 require "bigip"
+require "bigip/model/ltm"
 
 unless ARGV.length == 1 || (ARGV.length == 2 && ARGV[1] == "--tmsh")
-  abort "usage: ruby_virtual_configuration.rb QUALIFIED_VIRTUAL [--tmsh]"
+  abort "usage: virtual_configuration.rb QUALIFIED_VIRTUAL [--tmsh]"
 end
 host = ENV.fetch("BIGIP_HOST")
-connection = BigIP::IControlRest.new(
-  host: host, username: ENV.fetch("BIGIP_USERNAME"), password: ENV.fetch("BIGIP_PASSWORD"),
-  port: Integer(ENV.fetch("BIGIP_REST_PORT", "443"), 10),
+connection = BigIP::Connection.https(
+  "#{host}:#{ENV.fetch('BIGIP_REST_PORT', '443')}", ENV.fetch("BIGIP_USERNAME"),
   verify_tls: !(host == "127.0.0.1" && ENV["BIGIP_REST_TEST_INSECURE"] == "1")
 )
-driver = ARGV[1] == "--tmsh" ? connection.tmsh : connection
-virtual = BigIP::Client.new.adaptor(authority: "site", driver: driver).virtual_server(ARGV.fetch(0))
-readback = virtual.read_configuration
-endpoint = readback.destination
-puts [endpoint.address, endpoint.route_domain || "-", endpoint.port || "-", readback.revision].join(" ")
-puts "pool #{readback.pool&.path || '-'}"
-readback.rules.each { |rule| puts "rule #{rule.path}" }
+providers = BigIP::Providers.in_memory(credentials: ->(_authority, _account) { ENV.fetch("BIGIP_PASSWORD") })
+driver = if ARGV[1] == "--tmsh"
+           BigIP::TmshDriver.new(BigIP::Connection.shell_over_rest(connection))
+         else
+           BigIP::RestDriver.new(connection)
+         end
+device = BigIP::Adaptor.open({ "site" => driver }, providers: providers).device("site")
+
+key = device.key("ltm/virtual", ARGV.fetch(0))
+observation = device.load(keys: [key]).fetch(key)
+abort "#{key.name} is #{observation.presence}" unless observation.present?
+
+virtual = BigIP::Model::Ltm::Virtual.new(observation)
+endpoint = BigIP::Endpoint.parse(virtual.destination)
+puts [endpoint.address, endpoint.route_domain || "-", endpoint.port || "-", observation.revision || "-"].join(" ")
+puts "pool #{virtual.default_pool || '-'}"
+(virtual.rules || []).each { |rule| puts "rule #{rule}" }

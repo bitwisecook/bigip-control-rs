@@ -15,7 +15,7 @@ any binding.
 | Go | `cd bindings/go && go doc -all ./adaptor`, or the folder of another layer package | The [published Go package reference](https://bitwisecook.github.io/bigip-control-rs/go-api/index.html) uses the same Go documentation comments. It has a folder for each layer package, such as `go-api/adaptor/Adaptor.html`. `go test ./...` runs the native examples. |
 | C and C++ | `cd bindings && doxygen c/Doxyfile` | `doxygen-output/html/index.html` and `cpp_binding.html`. The header and namespace pages link functions and enumerators. |
 | Tcl | Tcllib doctools | Use `html` for browser links or `nroff` for the package manpage. |
-| Ruby | `cd bindings/ruby && rdoc --main README.rdoc README.rdoc lib/bigip.rb` | `doc/index.html`, with `BigIP/Client.html#method-i-invoke` and `BigIP/BindingError.html`. |
+| Ruby | `cd bindings/ruby && rdoc --main README.rdoc README.rdoc lib/bigip.rb` | `doc/index.html`, with `BigIP/Adaptor.html#method-c-open` and `BigIP/BindingError.html`. |
 | Java | `cd bindings/java && javadoc --snippet-path examples -d api $(find src -name '*.java')` | `api/io/github/bitwisecook/bigip/package-summary.html`, with `Client.html#invoke(java.lang.String)`. |
 | JavaScript | `cd bindings/js && npx jsdoc -c jsdoc.json -R examples.md -d api-js` | `api-js/index.html`, with `BindingError.html` and the `global.html#invoke` entry. `jsdoc.json` names the modules. |
 | TypeScript | `cd bindings/js && npx typedoc --options typedoc.json --out api-ts` | `api-ts/index.html`, with separate interfaces, classes, functions, and alias pages such as `interfaces/Options.html#timeout`. |

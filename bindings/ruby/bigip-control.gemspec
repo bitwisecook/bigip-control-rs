@@ -7,8 +7,8 @@ Gem::Specification.new do |spec|
   spec.authors = ["BIG-IP contributors"]
   spec.email = ["noreply@users.noreply.github.com"]
   spec.summary = "Ruby bindings for BIG-IP management and offline planning"
-  spec.description = "Invokes the separately installed bigip-control-bridge executable. The native module " \
-                     "gives the front door, BigIP::Adaptor."
+  spec.description = "Reads BIG-IP configurations, and plans and makes changes, with the native library in the " \
+                     "process of your program. BigIP::Adaptor is the front door."
   spec.homepage = "https://github.com/bitwisecook/bigip-control-rs"
   spec.license = "MIT"
   spec.required_ruby_version = ">= 2.6"

@@ -127,6 +127,8 @@ def native_example_setup(language, source, executable):
         build = f"{compiler} -Ibindings {source} {library} -lpthread -ldl -lm -o {executable}"
     elif language == "Java":
         build = f"python3 tools/java_binding.py target/inspect-java/classes target/inspect-java/jni {library}"
+    elif language == "Ruby":
+        build = f"python3 tools/ruby_binding.py {library}"
     else:
         return ""
     return f"make setup\ncargo build --locked -p bigip-control-c\n{build}\n"
@@ -154,7 +156,7 @@ def inspect_arguments(path, method):
 def inspection_example(root, path, method, language):
     source, runner = INSPECTION_PROGRAMS[language]
     command = runner + inspect_arguments(path, method)
-    bridge = " Put bigip-control-bridge on PATH." if language in {"JavaScript", "TypeScript", "Ruby"} else ""
+    bridge = " Put bigip-control-bridge on PATH." if language in {"JavaScript", "TypeScript"} else ""
     shell = native_example_setup(language, source, runner[0]) + join(command)
     return (
         f"<h2>Call this route</h2><p>{REST_ENV}{bridge} Run the program from the repository root. "

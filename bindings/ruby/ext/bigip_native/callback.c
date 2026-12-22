@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: MIT
  *
  * The registry of callbacks, the calls of an exchange, a resolver and a credentials function,
- * and the dispatcher: the Ruby thread that runs them.
+ * and the dispatcher: the Ruby thread that starts a thread for each.
  */
 
 #include "adaptor.h"
@@ -400,13 +400,17 @@ give_exception(job *self, VALUE error)
     pthread_mutex_unlock(&registry_lock);
 }
 
-/* ------------------------------------------------ the dispatcher: a Ruby thread for callbacks */
+/* ------------------------------------------------ the dispatcher: Ruby threads for callbacks */
+
+/* The dispatcher starts one Ruby thread for each job. Thus a callback that waits, or that uses the
+ * library again, does not stop the other callbacks. */
 
 static pthread_mutex_t queue_lock = PTHREAD_MUTEX_INITIALIZER;
 static pthread_cond_t queue_ready = PTHREAD_COND_INITIALIZER;
 static pthread_cond_t job_done = PTHREAD_COND_INITIALIZER;
 static job *queue_head, *queue_tail;
 static int dispatcher_open, dispatcher_wake;
+static size_t unserved; /* the jobs of the queue that have no thread */
 static pid_t dispatcher_pid;
 static VALUE dispatcher_thread = Qnil;
 
@@ -431,6 +435,7 @@ dispatch(job *self)
         queue_tail->next = self;
     }
     queue_tail = self;
+    ++unserved;
     pthread_cond_signal(&queue_ready);
     while (!self->done) {
         pthread_cond_wait(&job_done, &queue_lock);
@@ -439,14 +444,28 @@ dispatch(job *self)
     return self->ok;
 }
 
+/* Waits for a job without a thread. NULL after a wake for an interrupt. */
 static void *
-take_job(void *unused)
+await_job(void *found)
 {
-    (void) unused;
     pthread_mutex_lock(&queue_lock);
-    while (queue_head == NULL && !dispatcher_wake) {
+    while (unserved == 0 && !dispatcher_wake) {
         pthread_cond_wait(&queue_ready, &queue_lock);
     }
+    if (unserved != 0) {
+        --unserved;
+    } else {
+        found = NULL;
+    }
+    dispatcher_wake = 0;
+    pthread_mutex_unlock(&queue_lock);
+    return found;
+}
+
+static job *
+take_job(void)
+{
+    pthread_mutex_lock(&queue_lock);
     job *next = queue_head;
     if (next != NULL) {
         queue_head = next->next;
@@ -454,7 +473,6 @@ take_job(void *unused)
             queue_tail = NULL;
         }
     }
-    dispatcher_wake = 0;
     pthread_mutex_unlock(&queue_lock);
     return next;
 }
@@ -470,28 +488,48 @@ wake_dispatcher(void *unused)
 }
 
 static VALUE
+job_thread(void *unused)
+{
+    (void) unused;
+    job *self = take_job();
+    if (self == NULL) {
+        return Qnil; /* the dispatcher closed */
+    }
+    self->context = NULL;
+    self->state = 0;
+    job_run(self);
+    volatile VALUE error = self->error;
+    give_exception(self, error);
+    RB_GC_GUARD(error);
+    const int state = self->state;
+    pthread_mutex_lock(&queue_lock);
+    self->done = 1; /* the thread of the library can now free the job */
+    pthread_cond_broadcast(&job_done);
+    pthread_mutex_unlock(&queue_lock);
+    if (state != 0) {
+        rb_jump_tag(state);
+    }
+    return Qnil;
+}
+
+static VALUE
+start_thread(VALUE (*body)(void *))
+{
+    VALUE thread = rb_thread_create(body, NULL);
+    rb_funcall(thread, rb_intern("name="), 1, rb_str_new_cstr("bigip-callbacks"));
+    rb_funcall(thread, rb_intern("report_on_exception="), 1, Qfalse);
+    return thread;
+}
+
+static VALUE
 dispatcher_loop(VALUE unused)
 {
     (void) unused;
     for (;;) {
-        job *next = rb_thread_call_without_gvl(take_job, NULL, wake_dispatcher, NULL);
-        if (next == NULL) {
+        if (rb_thread_call_without_gvl(await_job, &unserved, wake_dispatcher, NULL) == NULL) {
             rb_thread_check_ints();
-            continue;
-        }
-        next->context = NULL;
-        next->state = 0;
-        job_run(next);
-        volatile VALUE error = next->error;
-        give_exception(next, error);
-        RB_GC_GUARD(error);
-        const int state = next->state;
-        pthread_mutex_lock(&queue_lock);
-        next->done = 1; /* the thread of the library can now free the job */
-        pthread_cond_broadcast(&job_done);
-        pthread_mutex_unlock(&queue_lock);
-        if (state != 0) {
-            rb_jump_tag(state);
+        } else {
+            start_thread(job_thread);
         }
     }
     return Qnil;
@@ -511,6 +549,7 @@ dispatcher_close(VALUE unused)
         pending = next;
     }
     queue_head = queue_tail = NULL;
+    unserved = 0;
     pthread_cond_broadcast(&job_done);
     pthread_mutex_unlock(&queue_lock);
     return Qnil;
@@ -537,15 +576,14 @@ ensure_dispatcher(void)
         pthread_cond_init(&queue_ready, NULL);
         pthread_cond_init(&job_done, NULL);
         queue_head = queue_tail = NULL;
+        unserved = 0;
     }
     pthread_mutex_lock(&queue_lock);
     dispatcher_open = 1;
     dispatcher_wake = 0;
     dispatcher_pid = pid;
     pthread_mutex_unlock(&queue_lock);
-    dispatcher_thread = rb_thread_create(dispatcher_main, NULL);
-    rb_funcall(dispatcher_thread, rb_intern("name="), 1, rb_str_new_cstr("bigip-callbacks"));
-    rb_funcall(dispatcher_thread, rb_intern("report_on_exception="), 1, Qfalse);
+    dispatcher_thread = start_thread(dispatcher_main);
 }
 
 /* Each callback of the library comes here, on any thread. */

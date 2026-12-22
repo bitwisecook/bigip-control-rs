@@ -27,7 +27,7 @@ module BigIP
   class SecretToken
     attr_reader :secret, :source, :version
 
-    # Builds the value from the hash of a bridge result.
+    # Builds the value from the Hash of a result.
     def self.from_projection(fields)
       new(fields.fetch("secret"), source: fields["source"], version: fields["version"])
     end
@@ -81,7 +81,7 @@ module BigIP
     # The application that uses the secret.
     attr_reader :application
 
-    # Builds the value from the hash of a bridge result.
+    # Builds the value from the Hash of a result.
     def self.from_projection(fields)
       new(fields.fetch("location"), source: fields.fetch("source"), version: fields["version"],
                                     kind: fields.fetch("kind"), settings: fields.fetch("settings"),
@@ -100,15 +100,19 @@ module BigIP
   end
 
   # Where an agent gets each secret, and which application can use it. You maintain the map
-  # on the agent, usually as TOML. It has no secret value. Client#secret_map reads it.
+  # on the agent, usually as TOML. It has no secret value. SecretMap.parse reads it.
   class SecretMap
     # A Hash from the name of each source to its kind.
     attr_reader :sources
     # The names that a token can use without a source.
     attr_reader :names
 
-    def initialize(client, fields)
-      @client = client
+    # Reads the map of an agent from TOML text, or from a Hash with the same fields.
+    def self.parse(source)
+      new(Protocol.invoke("secret_map", source))
+    end
+
+    def initialize(fields) # :nodoc:
       @fields = fields
       @sources = fields.fetch("sources").transform_values { |source| source.fetch("kind") }.freeze
       @names = fields.fetch("secrets").keys.freeze
@@ -119,7 +123,7 @@ module BigIP
     def lookup(application, token)
       raise TypeError, "expected a SecretToken, not #{token.class}" unless token.is_a?(SecretToken)
 
-      answer = @client.invoke("secret_lookup", map: @fields, application: application, tokens: [token]).first
+      answer = Protocol.invoke("secret_lookup", { map: @fields, application: application, tokens: [token] }).first
       if (refusal = answer["refusal"])
         raise SecretError.new(refusal.fetch("reason").to_sym, refusal.fetch("message"))
       end
@@ -198,8 +202,22 @@ module BigIP
   # if a person that you do not trust can write the tokens.
   #
   # Each resolver of the library has the method +resolve+, which gets a SecretLookup and
-  # returns the value or nil. For your own store, write a class with that method. IControlRest
-  # has an example.
+  # returns the value or nil. For your own store, write a class with that method:
+  #
+  #   class VaultSecretResolver
+  #     def initialize(client)
+  #       @client = client # a Vault::Client from the gem vault
+  #     end
+  #
+  #     def resolve(lookup)
+  #       path, field = lookup.location.split("#", 2)
+  #       mount, path = path.split("/", 2)
+  #       @client.kv(mount).read(path, lookup.version)&.data&.fetch(field.to_sym, nil)
+  #     end
+  #   end
+  #
+  # An exception says that the store cannot answer. A Proc or a Method that gets the lookup is
+  # also a resolver. The call can block, so give it a timeout.
   class EnvSecretResolver
     def initialize(prefix: "")
       @prefix = prefix
@@ -331,11 +349,10 @@ module BigIP
   # name to each secret, and says which application can use it. Then give the driver the
   # resolver for one application:
   #
-  #   map = client.secret_map(File.read("agent.toml"))
+  #   map = BigIP::SecretMap.parse(File.read("agent.toml"))
   #   agent = BigIP::SecretAgent.new(map, "vault" => VaultSecretResolver.new(vault))
   #   agent.check("shop", BigIP::SecretToken.new("checkout-probe")) # before the first write
-  #   driver = BigIP::IControlRest.new(host: host, username: user, password: password,
-  #                                    secrets: agent.for_application("shop"))
+  #   providers = BigIP::Providers.journal(journal, secrets: agent.for_application("shop"))
   class SecretAgent
     attr_reader :map
 
@@ -390,7 +407,7 @@ module BigIP
   module SecretRequest # :nodoc:
     # Gets the SecretValue of a token for a driver.
     def self.resolve(resolver, token)
-      raise SecretError.new(:no_resolver, "#{token} needs a driver with a secret resolver") if resolver.nil?
+      raise SecretError.new(:no_resolver, "#{token} needs providers with a secret resolver") if resolver.nil?
 
       ask(resolver, SecretLookup.new(token.secret, source: token.source.to_s, version: token.version), token)
     end

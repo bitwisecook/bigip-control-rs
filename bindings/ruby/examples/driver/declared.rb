@@ -14,22 +14,21 @@ end
 abort "usage: declared.rb APPLICATION" unless ARGV.length == 1
 application = ARGV.first
 host = ENV.fetch("BIGIP_HOST")
-driver = BigIP::IControlRest.new(
-  host: host, username: ENV.fetch("BIGIP_USERNAME"), password: ENV.fetch("BIGIP_PASSWORD"),
-  port: Integer(ENV.fetch("BIGIP_REST_PORT", "443"), 10),
+connection = BigIP::Connection.https(
+  "#{host}:#{ENV.fetch('BIGIP_REST_PORT', '443')}", ENV.fetch("BIGIP_USERNAME"),
   verify_tls: !(host == "127.0.0.1" && ENV["BIGIP_REST_TEST_INSECURE"] == "1")
 )
-client = BigIP::Client.new
-appliance = client.adaptor(authority: "site", driver: driver)
+providers = BigIP::Providers.in_memory(credentials: ->(_authority, _account) { ENV.fetch("BIGIP_PASSWORD") })
+driver = BigIP::RestDriver.new(connection)
 begin
-  plan = client.plan_declared(previous: shop(application, "before"), desired: shop(application, "after"))
-  list = appliance.declared_applications
+  plan = BigIP::Declaration.plan(previous: shop(application, "before"), desired: shop(application, "after"))
+  list = driver.declared_applications(providers: providers)
   puts [list.device.member, list.device.version, list.device.build].join(" ")
   puts list.applications
-  observed = appliance.declared_application(application).application
+  observed = driver.declared_application(application, providers: providers).application
   observed&.resources&.each { |resource| puts "#{resource.kind} #{resource.path}" }
   plan.changes.each { |change| puts [change.resource, *change.properties].join(" ") }
-  check = appliance.check_declared(plan)
+  check = driver.check_declared(plan, providers: providers)
   puts "ready #{check.ready?}"
   puts check.blockers
   check.comparison&.unconfirmed&.each { |row| puts "#{row.resource} #{row.property}" }

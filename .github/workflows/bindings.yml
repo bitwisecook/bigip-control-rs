@@ -544,6 +544,7 @@ jobs:
       - name: Check the Ruby binding on the supported minimum
         run: |
           export PATH="$CARGO_TARGET_DIR/debug:$PATH"
+          python tools/ruby_binding.py "$CARGO_TARGET_DIR/debug/libbigip_control_c.a"
           ruby -I bindings/ruby/lib bindings/ruby/test/model/types_test.rb
           ruby -I bindings/ruby/lib bindings/ruby/test/driver/declared_test.rb
           ruby -I bindings/ruby/lib bindings/ruby/test/secret/secrets_test.rb fixtures/estate/checkout-rehearsal.json
@@ -559,17 +560,16 @@ jobs:
           python bindings/tests/test_connection_sample.py --taxonomy-codes -- ruby -I bindings/ruby/lib bindings/ruby/examples/profile/sample_connections.rb
           python bindings/tests/test_declared.py --taxonomy-codes -- ruby -I bindings/ruby/lib bindings/ruby/examples/driver/declared.rb
           python bindings/tests/test_secrets.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/secret/secrets.rb
-          python tools/ruby_binding.py "$CARGO_TARGET_DIR/debug/libbigip_control_c.a"
           python bindings/tests/test_write_secret.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/secret/write_secret.rb
           python bindings/tests/test_tmsh_change.py --example -- ruby -I bindings/ruby/lib bindings/ruby/examples/driver/tmsh_change.rb
           ruby -w -I bindings/ruby/lib bindings/ruby/test/transport/driver_test.rb
           python bindings/tests/test_tmsh_change.py -- ruby -w -I bindings/ruby/lib bindings/ruby/test/driver/tmsh_change_test.rb
           python bindings/tests/test_driver.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/transport/driver.rb
-          python bindings/tests/test_rest_pool_members.py --configuration -- ruby -I bindings/ruby/lib bindings/ruby/examples/adaptor/pool_members.rb
-          python bindings/tests/test_rest_monitor_timing.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/adaptor/monitor_timing.rb
-          python bindings/tests/test_rest_virtual_configuration.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/adaptor/virtual_configuration.rb
-          python bindings/tests/test_tmsh_https.py --virtual-configuration -- ruby -I bindings/ruby/lib bindings/ruby/examples/adaptor/virtual_configuration.rb /Tenant/App/checkout --tmsh
-          python bindings/tests/test_archive_fixture.py -- ruby -I bindings/ruby/lib bindings/ruby/test/adaptor/archive_fixture_test.rb
+          python bindings/tests/test_rest_pool_members.py --loaded --configuration -- ruby -I bindings/ruby/lib bindings/ruby/examples/adaptor/pool_members.rb
+          python bindings/tests/test_rest_monitor_timing.py --loaded -- ruby -I bindings/ruby/lib bindings/ruby/examples/adaptor/monitor_timing.rb
+          python bindings/tests/test_rest_virtual_configuration.py --loaded -- ruby -I bindings/ruby/lib bindings/ruby/examples/adaptor/virtual_configuration.rb
+          python bindings/tests/test_tmsh_https.py --loaded --virtual-configuration -- ruby -I bindings/ruby/lib bindings/ruby/examples/adaptor/virtual_configuration.rb /Tenant/App/checkout --tmsh
+          python bindings/tests/test_archive_fixture.py --loaded -- ruby -I bindings/ruby/lib bindings/ruby/test/adaptor/archive_fixture_test.rb
           python bindings/tests/test_tmsh_fixture.py --check-topology-output "$CARGO_TARGET_DIR/debug/examples/tmsh_fixture" -- ruby -I bindings/ruby/lib bindings/ruby/examples/driver/tmsh.rb /Tenant/App/checkout
           python bindings/tests/test_tmsh_https.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/driver/tmsh.rb /Tenant/App/checkout
           python bindings/tests/test_rest_manual.py --language Ruby -- ruby -I bindings/ruby/lib bindings/ruby/examples/driver/inspect_rest.rb
@@ -579,6 +579,7 @@ jobs:
       - name: Check the Ruby binding on Ruby 3
         run: |
           export PATH="$CARGO_TARGET_DIR/debug:$PATH"
+          python tools/ruby_binding.py "$CARGO_TARGET_DIR/debug/libbigip_control_c.a"
           ruby -I bindings/ruby/lib bindings/ruby/test/model/types_test.rb
           ruby -I bindings/ruby/lib bindings/ruby/test/driver/declared_test.rb
           ruby -I bindings/ruby/lib bindings/ruby/test/secret/secrets_test.rb fixtures/estate/checkout-rehearsal.json
@@ -594,17 +595,16 @@ jobs:
           python bindings/tests/test_connection_sample.py --taxonomy-codes -- ruby -I bindings/ruby/lib bindings/ruby/examples/profile/sample_connections.rb
           python bindings/tests/test_declared.py --taxonomy-codes -- ruby -I bindings/ruby/lib bindings/ruby/examples/driver/declared.rb
           python bindings/tests/test_secrets.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/secret/secrets.rb
-          python tools/ruby_binding.py "$CARGO_TARGET_DIR/debug/libbigip_control_c.a"
           python bindings/tests/test_write_secret.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/secret/write_secret.rb
           python bindings/tests/test_tmsh_change.py --example -- ruby -I bindings/ruby/lib bindings/ruby/examples/driver/tmsh_change.rb
           ruby -w -I bindings/ruby/lib bindings/ruby/test/transport/driver_test.rb
           python bindings/tests/test_tmsh_change.py -- ruby -w -I bindings/ruby/lib bindings/ruby/test/driver/tmsh_change_test.rb
           python bindings/tests/test_driver.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/transport/driver.rb
-          python bindings/tests/test_rest_pool_members.py --configuration -- ruby -I bindings/ruby/lib bindings/ruby/examples/adaptor/pool_members.rb
-          python bindings/tests/test_rest_monitor_timing.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/adaptor/monitor_timing.rb
-          python bindings/tests/test_rest_virtual_configuration.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/adaptor/virtual_configuration.rb
-          python bindings/tests/test_tmsh_https.py --virtual-configuration -- ruby -I bindings/ruby/lib bindings/ruby/examples/adaptor/virtual_configuration.rb /Tenant/App/checkout --tmsh
-          python bindings/tests/test_archive_fixture.py -- ruby -I bindings/ruby/lib bindings/ruby/test/adaptor/archive_fixture_test.rb
+          python bindings/tests/test_rest_pool_members.py --loaded --configuration -- ruby -I bindings/ruby/lib bindings/ruby/examples/adaptor/pool_members.rb
+          python bindings/tests/test_rest_monitor_timing.py --loaded -- ruby -I bindings/ruby/lib bindings/ruby/examples/adaptor/monitor_timing.rb
+          python bindings/tests/test_rest_virtual_configuration.py --loaded -- ruby -I bindings/ruby/lib bindings/ruby/examples/adaptor/virtual_configuration.rb
+          python bindings/tests/test_tmsh_https.py --loaded --virtual-configuration -- ruby -I bindings/ruby/lib bindings/ruby/examples/adaptor/virtual_configuration.rb /Tenant/App/checkout --tmsh
+          python bindings/tests/test_archive_fixture.py --loaded -- ruby -I bindings/ruby/lib bindings/ruby/test/adaptor/archive_fixture_test.rb
           python bindings/tests/test_tmsh_fixture.py --check-topology-output "$CARGO_TARGET_DIR/debug/examples/tmsh_fixture" -- ruby -I bindings/ruby/lib bindings/ruby/examples/driver/tmsh.rb /Tenant/App/checkout
           python bindings/tests/test_tmsh_https.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/driver/tmsh.rb /Tenant/App/checkout
           python bindings/tests/test_rest_manual.py --language Ruby -- ruby -I bindings/ruby/lib bindings/ruby/examples/driver/inspect_rest.rb
@@ -614,6 +614,7 @@ jobs:
       - name: Check the Ruby binding on Ruby 4
         run: |
           export PATH="$CARGO_TARGET_DIR/debug:$PATH"
+          python tools/ruby_binding.py "$CARGO_TARGET_DIR/debug/libbigip_control_c.a"
           ruby -I bindings/ruby/lib bindings/ruby/test/estate/estate_test.rb fixtures/estate/checkout-rehearsal.json
           ruby -I bindings/ruby/lib bindings/ruby/test/application/application_test.rb fixtures/estate/checkout-two-site-release.json
           python bindings/tests/test_rest_fixture.py -- ruby -I bindings/ruby/lib bindings/ruby/test/driver/rest_fixture_test.rb
@@ -626,17 +627,16 @@ jobs:
           python bindings/tests/test_connection_sample.py --taxonomy-codes -- ruby -I bindings/ruby/lib bindings/ruby/examples/profile/sample_connections.rb
           python bindings/tests/test_declared.py --taxonomy-codes -- ruby -I bindings/ruby/lib bindings/ruby/examples/driver/declared.rb
           python bindings/tests/test_secrets.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/secret/secrets.rb
-          python tools/ruby_binding.py "$CARGO_TARGET_DIR/debug/libbigip_control_c.a"
           python bindings/tests/test_write_secret.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/secret/write_secret.rb
           python bindings/tests/test_tmsh_change.py --example -- ruby -I bindings/ruby/lib bindings/ruby/examples/driver/tmsh_change.rb
           ruby -w -I bindings/ruby/lib bindings/ruby/test/transport/driver_test.rb
           python bindings/tests/test_tmsh_change.py -- ruby -w -I bindings/ruby/lib bindings/ruby/test/driver/tmsh_change_test.rb
           python bindings/tests/test_driver.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/transport/driver.rb
-          python bindings/tests/test_rest_pool_members.py --configuration -- ruby -I bindings/ruby/lib bindings/ruby/examples/adaptor/pool_members.rb
-          python bindings/tests/test_rest_monitor_timing.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/adaptor/monitor_timing.rb
-          python bindings/tests/test_rest_virtual_configuration.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/adaptor/virtual_configuration.rb
-          python bindings/tests/test_tmsh_https.py --virtual-configuration -- ruby -I bindings/ruby/lib bindings/ruby/examples/adaptor/virtual_configuration.rb /Tenant/App/checkout --tmsh
-          python bindings/tests/test_archive_fixture.py -- ruby -I bindings/ruby/lib bindings/ruby/test/adaptor/archive_fixture_test.rb
+          python bindings/tests/test_rest_pool_members.py --loaded --configuration -- ruby -I bindings/ruby/lib bindings/ruby/examples/adaptor/pool_members.rb
+          python bindings/tests/test_rest_monitor_timing.py --loaded -- ruby -I bindings/ruby/lib bindings/ruby/examples/adaptor/monitor_timing.rb
+          python bindings/tests/test_rest_virtual_configuration.py --loaded -- ruby -I bindings/ruby/lib bindings/ruby/examples/adaptor/virtual_configuration.rb
+          python bindings/tests/test_tmsh_https.py --loaded --virtual-configuration -- ruby -I bindings/ruby/lib bindings/ruby/examples/adaptor/virtual_configuration.rb /Tenant/App/checkout --tmsh
+          python bindings/tests/test_archive_fixture.py --loaded -- ruby -I bindings/ruby/lib bindings/ruby/test/adaptor/archive_fixture_test.rb
           python bindings/tests/test_tmsh_fixture.py --check-topology-output "$CARGO_TARGET_DIR/debug/examples/tmsh_fixture" -- ruby -I bindings/ruby/lib bindings/ruby/examples/driver/tmsh.rb /Tenant/App/checkout
           python bindings/tests/test_tmsh_https.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/driver/tmsh.rb /Tenant/App/checkout
           python bindings/tests/test_rest_manual.py --language Ruby -- ruby -I bindings/ruby/lib bindings/ruby/examples/driver/inspect_rest.rb

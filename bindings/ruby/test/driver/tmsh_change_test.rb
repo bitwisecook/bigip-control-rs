@@ -38,25 +38,22 @@ def command(*arguments, **options)
   BigIP::TmshCommand.new(*arguments, **options)
 end
 
-SETTINGS = { host: "127.0.0.1", username: "reader", password: "fixture", verify_tls: false,
-             port: Integer(ENV.fetch("BIGIP_REST_PORT"), 10) }.freeze
+PORT = Integer(ENV.fetch("BIGIP_REST_PORT"), 10)
+https = BigIP::Connection.https("127.0.0.1:#{PORT}", "reader", verify_tls: false)
+driver = BigIP::TmshDriver.new(BigIP::Connection.shell_over_rest(https))
+providers = BigIP::Providers.in_memory(credentials: ->(_authority, _account) { "fixture" })
+writer = driver.writer(limit: 90, providers: providers)
 
-def adaptor_of(driver, client = BigIP::Client.new)
-  client.adaptor(driver: driver, authority: "fixture")
-end
-
-adaptor = adaptor_of(BigIP::IControlRest.new(**SETTINGS))
-writer = adaptor.tmsh_writer(limit: 90)
-
+read = ->(query) { driver.read(query, providers: providers) }
 pool = BigIP::TmshQuery.new("ltm pool", name: BigIP::ObjectPath.new("/Common/web"))
-check_pool(adaptor.tmsh(pool))
-adaptor.tmsh(BigIP::TmshQuery.new("ltm pool", action: :show, pattern: "/Common/w*", arguments: [:members]))
-adaptor.tmsh(BigIP::TmshQuery.new("ltm pool", folder: "/Common", without_defaults: true))
-help = adaptor.tmsh(BigIP::TmshQuery.new("ltm pool", action: :help))
+check_pool(read.call(pool))
+read.call(BigIP::TmshQuery.new("ltm pool", action: :show, pattern: "/Common/w*", arguments: [:members]))
+read.call(BigIP::TmshQuery.new("ltm pool", folder: "/Common", without_defaults: true))
+help = read.call(BigIP::TmshQuery.new("ltm pool", action: :help))
 same([help.entries, help.text], [nil, "done"])
-fails(BigIP::BindingError, "01020036:3") { adaptor.tmsh(BigIP::TmshQuery.new("sys nothing", name: "a")) }
-fails(BigIP::BindingError, "more than one object") { adaptor.tmsh(BigIP::TmshQuery.new("ltm pool", name: "all")) }
-check_pool(adaptor.tmsh(pool))
+fails(BigIP::BindingError, "01020036:3") { read.call(BigIP::TmshQuery.new("sys nothing", name: "a")) }
+fails(BigIP::BindingError, "more than one object") { read.call(BigIP::TmshQuery.new("ltm pool", name: "all")) }
+check_pool(read.call(pool))
 
 %i[cp create delete generate install load modify mv publish reset_stats restart revoke run save send_mail start stop
    uninstall].each { |verb| same(writer.run(command(verb, "ltm pool", name: "a")), "done") }
@@ -83,11 +80,12 @@ refused("NotSent", "no commands") { writer.transaction([], :apply) }
 refused("NotSent", "only create, modify and delete") { writer.transaction([command(:reboot)], :apply) }
 password = command(:modify, "ltm monitor http", name: "p", arguments: [:password, BigIP::SecretToken.new("probe")])
 same(fails(BigIP::SecretError) { writer.run(password) }.reason, :no_resolver)
-with_secrets = adaptor_of(BigIP::IControlRest.new(secrets: ->(_) { "sentinel-hunter2" }, **SETTINGS)).tmsh_writer
+with_secrets = driver.writer(providers: providers.with_secrets { "sentinel-hunter2" })
 refused("NotSent", "Use SSH") { with_secrets.run(password) }
 fails(TypeError) { command(:reboot, arguments: "slot") }
-no_bridge = adaptor_of(BigIP::IControlRest.new(**SETTINGS), BigIP::Client.new(executable: "does-not-exist"))
-refused("NotSent", "") { no_bridge.tmsh_writer.run(command(:reboot)) }
+fails(ArgumentError) { driver.writer(limit: 0) }
+sleeping = providers.with_credentials { sleep }
+fails(BigIP::WaitTimeoutError) { driver.read(pool, providers: sleeping, timeout: 0.05) }
 
 # A driver of the user gets the same request. This one is offline after the first change.
 offline = false
@@ -99,13 +97,14 @@ answers = {
   "/mgmt/tm/util/bash" => { kind: "tm:util:bash:runstate", command: "run",
                             commandResult: "done\n__bigip_shell_status=0\n" }
 }
-own = adaptor_of(BigIP::Exchange.new do |request|
+exchange = BigIP::Connection.exchange do |request|
   raise "sentinel-hunter2" if offline && request.method == "POST"
 
   [200, { "Content-Type" => "application/json" }, JSON.generate(answers.fetch(request.target))]
-end)
-same(own.tmsh(BigIP::TmshQuery.new("ltm", action: :help)).text, "done")
-same(own.tmsh_writer.run(command(:save, "sys config")), "done")
+end
+own = BigIP::TmshDriver.new(BigIP::Connection.shell_over_rest(exchange))
+same(own.read(BigIP::TmshQuery.new("ltm", action: :help)).text, "done")
+same(own.writer.run(command(:save, "sys config")), "done")
 offline = true
-lost = refused("MaybeDelivered", "not known") { own.tmsh_writer.run(command(:reboot)) }
+lost = refused("MaybeDelivered", "not known") { own.writer.run(command(:reboot)) }
 same(lost.cause.message, "sentinel-hunter2")

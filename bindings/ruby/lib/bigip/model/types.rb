@@ -64,7 +64,12 @@ module BigIP
     # The monitors as ObjectPath values, in the order of the expression.
     attr_reader :monitors
 
-    # Builds the value from the hash of a bridge result.
+    # Parses a tmsh monitor expression.
+    def self.parse(expression)
+      from_projection(Protocol.invoke("monitor_policy", expression))
+    end
+
+    # Builds the value from the Hash of a result.
     def self.from_projection(fields)
       monitors = fields.fetch("monitors", []).map { |path| ObjectPath.new(path) }
       new(mode: fields.fetch("mode").to_sym, minimum: fields["minimum"], monitors: monitors)
@@ -81,6 +86,16 @@ module BigIP
   # An IP address or a hostname, with an optional folder, route domain and port.
   class Endpoint
     attr_reader :port, :port_spelling, :route_domain, :folder, :ip, :hostname
+
+    # Parses one BIG-IP endpoint.
+    def self.parse(source)
+      new(source, Protocol.invoke("endpoint_parse", source))
+    end
+
+    # Parses a list of endpoints. The order does not change.
+    def self.parse_all(sources)
+      sources.zip(Protocol.invoke("endpoint_parse", sources)).map { |source, fields| new(source, fields) }
+    end
 
     def initialize(source, fields)
       @source = source.dup.freeze

@@ -3,8 +3,7 @@
 require "bigip"
 
 path = ARGV.fetch(0) { abort "usage: ruby ruby_rollout.rb RELEASE.json" }
-client = BigIP::Client.new
-plan = client.plan_release(BigIP::Release.load(path))
+plan = BigIP::Release.load(path).plan
 plan.stages.each do |stage|
   stage.allocations.each do |site, allocation|
     weights = allocation.after.map do |entry|

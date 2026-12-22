@@ -34,6 +34,16 @@ module BigIP
 
   # The iControl REST driver over a connection, for reads and writes. +tmui:+ is the TmuiDriver of
   # the same device, for the items that only the Configuration utility writes.
+  #
+  # A program can also use the driver alone, without an Adaptor:
+  #
+  #   driver = BigIP::RestDriver.new(BigIP::Connection.https("bigip.example:443", "admin"))
+  #   providers = BigIP::Providers.in_memory(credentials: ->(_authority, _account) { ENV.fetch("BIGIP_PASSWORD") })
+  #   response = driver.route("/mgmt/tm/sys/version", providers: providers).get
+  #
+  # Each such method takes the Providers whose credentials function gives the password of the
+  # account, and +timeout:+, the limit of the wait in seconds. It raises BindingError if a request
+  # fails or the device changes during the read. After the limit it raises WaitTimeoutError.
   class RestDriver
     attr_reader :connection, :tmui
 
@@ -44,6 +54,43 @@ module BigIP
       freeze
     end
 
+    # Returns the RestRoute of a catalogued route. The parameters are in the order of the template.
+    # Do not escape them. The route sends nothing until a read.
+    def route(template, *parameters, providers: nil, timeout: nil)
+      RestRoute.new(self, template, parameters, providers, timeout)
+    end
+
+    # Reads the timing counters of an iRule into a TimingSample.
+    def sample_rule_timing(path, providers: nil, timeout: nil)
+      TimingSample.new(raw("profile_timing_sample", { rule: path.to_s }, providers, timeout))
+    end
+
+    # Reads the connections to a listener port into a ConnectionSample.
+    def sample_connections(listener_port, providers: nil, timeout: nil)
+      unless listener_port.is_a?(Integer) && (0..65_535).cover?(listener_port)
+        raise ArgumentError, "listener_port must be an integer from 0 to 65535"
+      end
+
+      ConnectionSample.new(raw("connection_sample", { listener_port: listener_port }, providers, timeout))
+    end
+
+    # Reads the path of each application of the Declarative API into DeclaredApplications.
+    def declared_applications(providers: nil, timeout: nil)
+      DeclaredApplications.new(raw("declared_applications", {}, providers, timeout))
+    end
+
+    # Reads an application, for example "/Common/shop", as it is now. Returns a
+    # DeclaredApplicationRead.
+    def declared_application(application, providers: nil, timeout: nil)
+      DeclaredApplicationRead.new(raw("declared_application", { application: application.to_s }, providers, timeout))
+    end
+
+    # Finds what prevents a DeclaredPlan on this device. Changes nothing. Returns a DeclaredCheck.
+    def check_declared(plan, providers: nil, timeout: nil)
+      input = { previous: plan.previous&.to_h, desired: plan.desired&.to_h }
+      DeclaredCheck.new(raw("declared_check", input, providers, timeout))
+    end
+
     def to_native # :nodoc:
       @spec
     end
@@ -51,11 +98,20 @@ module BigIP
     def inspect
       "#<#{self.class} #{connection.inspect}>"
     end
+
+    private
+
+    def raw(operation, input, providers, timeout)
+      Protocol.invoke(operation, input, driver: self, providers: providers, timeout: timeout)
+    end
   end
 
   # The tmsh driver over a connection, for reads and writes. +asm:+ carries the /mgmt/tm/asm
   # routes, such as Connection.asm_shell(shell). +shell:+ is a shell of the same device, for
   # ZoneRunner. +tmui:+ is as for RestDriver.
+  #
+  # A program can also use the driver alone, over a Connection.ssh or a Connection.shell_over_rest:
+  # #read reads any component, and #writer changes the device. The Providers are as for RestDriver.
   class TmshDriver
     attr_reader :connection, :tmui, :asm, :shell
 
@@ -68,6 +124,22 @@ module BigIP
                                                  asm: DriverSpec.optional(asm, "asm"),
                                                  shell: DriverSpec.optional(shell, "shell"))
       freeze
+    end
+
+    # Reads a TmshQuery into a TmshOutput. Raises BindingError if the query is not valid or tmsh
+    # refuses it. +timeout:+ is the limit of the wait in seconds.
+    def read(query, providers: nil, timeout: nil)
+      raise TypeError, "expected a TmshQuery, not #{query.class}" unless query.is_a?(TmshQuery)
+
+      TmshOutput.new(Protocol.invoke("tmsh_read", { query: query.to_h }, driver: self, providers: providers,
+                                                                         timeout: timeout))
+    end
+
+    # Returns a TmshWriter for this device. The limit is the longest time for one change, in
+    # seconds. The resolver of the providers gives the value of each SecretToken. Opens no
+    # connection.
+    def writer(limit: 30, providers: nil)
+      TmshWriter.new(self, providers, limit)
     end
 
     def to_native # :nodoc:
