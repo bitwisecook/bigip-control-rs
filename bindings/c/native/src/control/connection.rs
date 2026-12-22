@@ -3,6 +3,7 @@
 
 //! Connections, drivers, the drivers of each authority, and providers.
 
+use std::collections::BTreeMap;
 use std::ffi::{CString, c_char, c_void};
 use std::sync::Arc;
 
@@ -235,6 +236,8 @@ pub enum DriverHandle {
 pub enum Raw {
     Rest,
     Tmsh,
+    /// Only the reads of an estate.
+    Archive,
     None,
 }
 
@@ -294,7 +297,7 @@ pub extern "C" fn bigip_driver_archive(
     error: ErrorOut<'_>,
 ) -> u32 {
     make(connection, out, error, |c| {
-        DriverHandle::Adaptor(ArchiveDriver::new(c).into(), Raw::None)
+        DriverHandle::Adaptor(ArchiveDriver::new(c).into(), Raw::Archive)
     })
 }
 
@@ -326,7 +329,7 @@ pub unsafe extern "C" fn bigip_driver_archive_with_options(
             .map_err(|error| invalid(error.to_string()))?;
         Ok(DriverHandle::Adaptor(
             blocking::Driver::archive(&ArchiveDriver::new(connection), format, passphrase),
-            Raw::None,
+            Raw::Archive,
         ))
     })
 }
@@ -402,7 +405,7 @@ pub extern "C" fn bigip_driver_free(_: Option<Box<DriverHandle>>) {}
 
 /// The drivers of an adaptor: for each authority, its drivers in order.
 #[derive(Default)]
-pub struct Drivers(pub(super) Vec<(String, Vec<blocking::Driver>)>);
+pub struct Drivers(pub(super) Vec<(String, Vec<(blocking::Driver, Raw)>)>);
 
 /// Makes an empty set of drivers.
 #[unsafe(no_mangle)]
@@ -431,7 +434,7 @@ pub unsafe extern "C" fn bigip_drivers_add(
         // SAFETY: the caller promises a readable string.
         let authority = unsafe { text_in(authority, "authority") }?;
         let driver = match driver {
-            Some(DriverHandle::Adaptor(driver, _)) => driver.clone(),
+            Some(DriverHandle::Adaptor(driver, raw)) => (driver.clone(), *raw),
             Some(DriverHandle::Tmui(_)) => {
                 return Err(invalid(
                     "a tmui driver goes to a REST or tmsh driver with bigip_driver_set_tmui",
@@ -590,6 +593,10 @@ pub unsafe extern "C" fn bigip_providers_set_credentials(
 #[unsafe(no_mangle)]
 pub extern "C" fn bigip_providers_free(_: Option<Box<ProvidersHandle>>) {}
 
+fn encode(error: &serde_json::Error) -> bigip_control::Error {
+    Problem::new(Class::Internal, "bigip.c.panic", error.to_string()).into()
+}
+
 /// Runs one request of the binding protocol over a driver, or with no device.
 ///
 /// # Safety
@@ -608,11 +615,8 @@ pub unsafe extern "C" fn bigip_driver_invoke(
     text_out(out, error, || {
         // It can hold a resolved secret.
         let request = zeroize::Zeroizing::new(request?.to_owned());
-        let encode = |e: serde_json::Error| {
-            Problem::new(Class::Internal, "bigip.c.panic", e.to_string()).into()
-        };
         let Some(driver) = driver else {
-            return bigip_control_protocol::invoke(&request).map_err(encode);
+            return bigip_control_protocol::invoke(&request).map_err(|error| encode(&error));
         };
         let driver = match driver {
             DriverHandle::Adaptor(driver, Raw::Rest) => {
@@ -634,7 +638,51 @@ pub unsafe extern "C" fn bigip_driver_invoke(
                     &providers,
                     call,
                 )
-                .map_err(encode)
+                .map_err(|error| encode(&error))
+            },
+        )
+    })
+}
+
+/// Runs one connected estate request over the drivers of its authorities.
+///
+/// # Safety
+/// The request is a readable C string.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_drivers_invoke(
+    drivers: Option<&Drivers>,
+    providers: Option<&ProvidersHandle>,
+    request: *const c_char,
+    call: Option<&CallHandle>,
+    out: Out<'_, *mut c_char>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    // SAFETY: the caller promises a readable request.
+    let request = unsafe { text_in(request, "request") };
+    text_out(out, error, || {
+        let request = request?.to_owned();
+        let drivers = drivers
+            .ok_or_else(|| invalid("missing drivers"))?
+            .0
+            .iter()
+            .map(|(authority, list)| {
+                let connected = match list.as_slice() {
+                    [(driver, Raw::Rest)] => ConnectedDriver::Rest(driver.connection().clone()),
+                    [(driver, Raw::Tmsh)] => ConnectedDriver::Tmsh(driver.connection().clone()),
+                    [(driver, Raw::Archive)] => ConnectedDriver::Archive(driver.clone()),
+                    [_] => return Err(invalid("a tmctl driver has only statistics")),
+                    _ => return Err(invalid("an estate takes one driver for each authority")),
+                };
+                Ok((authority.clone(), connected))
+            })
+            .collect::<Outcome<BTreeMap<_, _>>>()?;
+        let providers = providers.map_or_else(Providers::in_memory, |p| p.0.clone());
+        wait(
+            call,
+            || None,
+            move |_| {
+                bigip_control_protocol::invoke_with_drivers(&request, drivers, &providers)
+                    .map_err(|error| encode(&error))
             },
         )
     })

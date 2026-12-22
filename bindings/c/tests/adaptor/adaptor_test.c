@@ -1135,6 +1135,16 @@ static bool send_with_identity(void *context, const bigip_rest_message *request,
            bigip_rest_answer_add_body(answer, (const uint8_t *)member, sizeof member - 1);
 }
 
+#define ID(authority, kind, name) \
+    "{\"authority\":\"" authority "\",\"kind\":\"" kind "\",\"name\":\"/Common/" name "\"}"
+#define OBJECT(id, desired, requires) "{\"id\":" id ",\"desired\":" desired ",\"requires\":[" requires "]}"
+#define MONITOR ID("east", "ltm/monitor/tcp", "web")
+#define POOL ID("east", "ltm/pool", "web")
+#define LISTENER ID("east", "ltm/virtual", "web")
+#define DNS_MEMBER ID("dns", "gtm/server/virtual-servers", "web")
+#define DNS_POOL ID("dns", "gtm/pool/a", "web")
+#define WIDE_IP ID("dns", "gtm/wideip/a", "web.example.net")
+
 static void a_driver_runs_raw_operations_without_an_adaptor(void) {
     static const char inspect[] =
         "{\"version\":1,\"operation\":\"rest_inspect\",\"input\":"
@@ -1182,6 +1192,33 @@ static void a_driver_runs_raw_operations_without_an_adaptor(void) {
                                NULL, &reply, NULL) == BIGIP_SUCCEEDED);
     assert(strstr(reply, "/Common/tcp") != NULL);
     bigip_text_free(reply);
+
+    // A connected estate has one driver for each authority, and never changes a device.
+    static const char estate[] =
+        "{\"version\":1,\"operation\":\"estate_deploy\",\"input\":{\"drivers\":{},\"manifest\":{"
+        "\"application\":\"shop\",\"revision\":\"1\",\"authorities\":{"
+        "\"east\":{\"kind\":\"ltm\",\"writer\":\"east\",\"members\":[\"east\"]},"
+        "\"dns\":{\"kind\":\"dns\",\"writer\":\"dns\",\"members\":[\"dns\"]}},"
+        "\"sites\":[{\"name\":\"east\",\"listener\":" LISTENER ",\"dns_member\":" DNS_MEMBER "}],"
+        "\"publication\":" WIDE_IP ",\"objects\":["
+        OBJECT(MONITOR, "{\"interval\":5,\"timeout\":16}", "") ","
+        OBJECT(POOL, "{\"members\":[\"192.0.2.20:80\"],\"monitor_policy\":"
+                     "{\"mode\":\"all_of\",\"monitors\":[\"/Common/web\"]}}", MONITOR) ","
+        OBJECT(LISTENER, "{\"destination\":\"192.0.2.10:443\",\"pool\":\"/Common/web\"}", POOL) ","
+        OBJECT(DNS_MEMBER, "{\"destination\":\"192.0.2.10:443\"}", LISTENER) ","
+        OBJECT(DNS_POOL, "{\"record_type\":\"A\"}", DNS_MEMBER) ","
+        OBJECT(WIDE_IP, "{\"record_type\":\"A\"}", DNS_POOL) "]}}}";
+    bigip_drivers *drivers = bigip_drivers_new();
+    assert(bigip_drivers_add(drivers, "east", archive, NULL) == BIGIP_SUCCEEDED);
+    assert(bigip_drivers_add(drivers, "dns", archive, NULL) == BIGIP_SUCCEEDED);
+    assert(bigip_drivers_invoke(drivers, NULL, estate, NULL, &reply, &error) == BIGIP_SUCCEEDED);
+    assert(strstr(reply, "bigip.deploy.blocked") != NULL);
+    bigip_text_free(reply);
+    assert(bigip_drivers_add(drivers, "east", rest, NULL) == BIGIP_SUCCEEDED);
+    assert(bigip_drivers_invoke(drivers, NULL, estate, NULL, &reply, &error) == BIGIP_FAILED && reply == NULL);
+    assert(strstr(bigip_error_message(error), "one driver for each authority") != NULL);
+    bigip_error_free(error);
+    bigip_drivers_free(drivers);
 
     bigip_driver_free(archive);
     bigip_driver_free(tmsh);

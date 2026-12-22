@@ -33,7 +33,10 @@ pub extern "C" fn bigip_adaptor_open(
         let drivers: Vec<(String, Drivers)> = drivers
             .0
             .iter()
-            .map(|(a, d)| (a.clone(), Drivers::from(d.clone())))
+            .map(|(a, d)| {
+                let list: Vec<_> = d.iter().map(|(driver, _)| driver.clone()).collect();
+                (a.clone(), Drivers::from(list))
+            })
             .collect();
         let providers = providers.map_or_else(Providers::in_memory, |p| p.0.clone());
         let adaptor = wait(

@@ -274,6 +274,15 @@ void bigip_providers_free(bigip_providers *providers);
 bigip_result bigip_driver_invoke(const bigip_driver *driver, const bigip_providers *providers,
                                  const char *request, const bigip_call *call, char **reply,
                                  bigip_error **error);
+/**
+ * Runs one connected estate request of the binding protocol, such as `estate_preview_drivers`, as
+ * bigip_driver_invoke() does. The `drivers` of the input are empty: each authority has one REST, tmsh
+ * or archive driver in the set. These requests only read. After the end of the call, a read that
+ * started can continue until its own limit.
+ */
+bigip_result bigip_drivers_invoke(const bigip_drivers *drivers, const bigip_providers *providers,
+                                  const char *request, const bigip_call *call, char **reply,
+                                  bigip_error **error);
 
 /** An open adaptor. */
 typedef struct bigip_adaptor bigip_adaptor;
