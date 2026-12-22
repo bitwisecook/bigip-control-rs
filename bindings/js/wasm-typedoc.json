@@ -23,7 +23,19 @@
       "ReplayReport": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/interfaces/ReplayReport.html",
       "SecretLookup": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/interfaces/SecretLookup.html",
       "SecretMapFields": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/interfaces/SecretMapFields.html",
-      "SecretReason": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/types/SecretReason.html"
+      "SecretReason": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/types/SecretReason.html",
+      "AppliedDeclaration": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/interfaces/AppliedDeclaration.html",
+      "DeclaredAction": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/types/DeclaredAction.html",
+      "DeclaredChange": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/interfaces/DeclaredChange.html",
+      "DeclaredFailure": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/types/DeclaredFailure.html",
+      "DeploymentCheck": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/interfaces/DeploymentCheck.html",
+      "DriverOptions": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/interfaces/DriverOptions.html",
+      "EstateFixtureOptions": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/interfaces/EstateFixtureOptions.html",
+      "EventTiming": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/interfaces/EventTiming.html",
+      "NativeInstruction": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/interfaces/NativeInstruction.html",
+      "RestResponse": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/classes/RestResponse.html",
+      "SourceDifference": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/interfaces/SourceDifference.html",
+      "SourceValue": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/interfaces/SourceValue.html"
     }
   }
 }
