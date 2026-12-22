@@ -57,6 +57,31 @@ const bigip_endpoint *bigip_pool_member_endpoint(const char *name, const char *a
 /** Frees an endpoint and its strings. NULL is safe. */
 void bigip_endpoint_free(const bigip_endpoint *endpoint);
 
+/** How a monitor policy uses its monitors. */
+typedef uint32_t bigip_monitor_mode;
+enum { BIGIP_MONITOR_INHERIT = 1, BIGIP_MONITOR_DISABLED,
+       BIGIP_MONITOR_ALL_OF, BIGIP_MONITOR_AT_LEAST };
+
+/** Parsed monitor expression of a pool. bigip_monitor_policy_free() also frees its strings. */
+typedef struct {
+    bigip_monitor_mode mode; /**< Use of the monitors. */
+    size_t minimum; /**< Number of monitors that must succeed in mode BIGIP_MONITOR_AT_LEAST. Otherwise it is zero. */
+    const char *const *monitors; /**< Full paths of the monitors. */
+    size_t monitor_count; /**< Number of monitors. */
+} bigip_monitor_policy;
+
+/**
+ * Parses the `monitor` field of a pool, such as `min 1 of { /Common/tcp /Common/http }`. It does
+ * not connect to a device. The text `default` gives BIGIP_MONITOR_INHERIT.
+ * @param source Text in BIG-IP syntax.
+ * @param error Optional output for a message.
+ * @return Policy to free with bigip_monitor_policy_free(), or NULL.
+ */
+const bigip_monitor_policy *bigip_monitor_policy_parse(const char *source, char **error);
+
+/** Frees a policy and its strings. NULL is safe. */
+void bigip_monitor_policy_free(const bigip_monitor_policy *policy);
+
 #if defined(__GNUC__) || defined(__clang__)
 #define BIGIP_DEPRECATED(message) __attribute__((deprecated(message)))
 #else

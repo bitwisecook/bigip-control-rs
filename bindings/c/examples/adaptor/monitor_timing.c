@@ -1,52 +1,28 @@
 // SPDX-License-Identifier: MIT
 
-#include "c/bigip.h"
+#include "../connect.h"
+#include "c/bigip/model/ltm.h"
 
 #include <inttypes.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
 
 int main(int argc, char **argv) {
-    const char *host = getenv("BIGIP_HOST");
-    const char *username = getenv("BIGIP_USERNAME");
-    const char *password = getenv("BIGIP_PASSWORD");
-    if (argc != 2 || !host || !username || !password) {
-        fputs("supply BIGIP_HOST, BIGIP_USERNAME, BIGIP_PASSWORD and the qualified TCP monitor path\n", stderr);
-        return EXIT_FAILURE;
+    if (argc != 2) stop("usage: monitor_timing QUALIFIED_TCP_MONITOR");
+    const char *const name = argv[1];
+    bigip_device *device = open_device(open_rest());
+    bigip_view *view = load(device, BIGIP_LTM_MONITOR_TCP_KIND, &name, 1);
+    const bigip_observation *observed = object(device, view, BIGIP_LTM_MONITOR_TCP_KIND, name);
+
+    bigip_ltm_monitor_tcp monitor;
+    int64_t interval, timeout;
+    uint64_t revision;
+    if (!bigip_ltm_monitor_tcp_of(observed, &monitor) ||
+        bigip_ltm_monitor_tcp_get_interval(monitor, &interval) != BIGIP_GOT_VALUE ||
+        bigip_ltm_monitor_tcp_get_timeout(monitor, &timeout) != BIGIP_GOT_VALUE ||
+        !bigip_observation_revision(observed, &revision)) {
+        stop("The device did not give the timing of the monitor");
     }
-    unsigned long port = 443;
-    const char *setting = getenv("BIGIP_REST_PORT");
-    if (setting) {
-        char *end;
-        port = strtoul(setting, &end, 10);
-        if (end == setting || *end != '\0' || port == 0 || port > UINT16_MAX) {
-            fputs("invalid BIGIP_REST_PORT\n", stderr);
-            return EXIT_FAILURE;
-        }
-    }
-    const char *insecure = getenv("BIGIP_REST_TEST_INSECURE");
-    const bigip_rest_options options = {host, username, password, (uint16_t)port,
-        strcmp(host, "127.0.0.1") == 0 && insecure && strcmp(insecure, "1") == 0};
-    char *error = NULL;
-    const bigip_session *session = bigip_session_open_rest(&options, &error);
-    if (!session) {
-        fprintf(stderr, "%s\n", error ? error : "Cannot open the REST session");
-        bigip_parse_error_free(error);
-        return EXIT_FAILURE;
-    }
-    const bigip_monitor_read *read = bigip_session_monitor_timing(session, argv[1], &error);
-    bigip_session_free(session);
-    bigip_monitor_timing timing;
-    const char *revision = bigip_monitor_read_revision(read);
-    if (!revision || bigip_monitor_read_state(read) != BIGIP_READ_PRESENT ||
-        !bigip_monitor_read_timing(read, &timing)) {
-        fprintf(stderr, "%s\n", error ? error : "Cannot establish monitor timing");
-        bigip_parse_error_free(error);
-        bigip_monitor_read_free(read);
-        return EXIT_FAILURE;
-    }
-    printf("%" PRIu64 " %" PRIu64 " %s\n", timing.interval, timing.timeout, revision);
-    bigip_monitor_read_free(read);
+    printf("%" PRId64 " %" PRId64 " %" PRIu64 "\n", interval, timeout, revision);
+    bigip_view_free(view);
+    bigip_device_free(device);
     return EXIT_SUCCESS;
 }

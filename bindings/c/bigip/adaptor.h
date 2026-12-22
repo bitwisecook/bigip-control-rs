@@ -168,11 +168,6 @@ const bigip_pool_members *bigip_session_pool_members(
 const bigip_pool_members *bigip_session_pool_configuration(
     const bigip_session *session, const char *name, char **error);
 
-/** How a monitor policy uses its monitors. */
-typedef uint32_t bigip_monitor_mode;
-enum { BIGIP_MONITOR_INHERIT = 1, BIGIP_MONITOR_DISABLED,
-       BIGIP_MONITOR_ALL_OF, BIGIP_MONITOR_AT_LEAST };
-
 /** Monitor policy of a pool. */
 typedef struct {
     bigip_monitor_mode mode; /**< Use of the monitors. */

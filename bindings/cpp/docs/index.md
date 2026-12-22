@@ -137,9 +137,6 @@ try {
   journal. `Device::relinquish(keys, owner, actor, approval)` ends the claims
   and leaves the objects in place.
 
-`ReadSession::pool_members`, `pool_configuration`, `virtual_configuration`,
-`monitor_timing` are deprecated. Use `Device::load`.
-
 The [test](../tests/adaptor/adaptor_test.cpp) uses each call with the fixture
 device.
 
@@ -197,7 +194,7 @@ example](../../../c-family-api/cpp_endpoint_example.html).
 
 ## Read a topology snapshot
 
-`bigip::Archive` opens an SCF, UCS or QKView file. The example follows the full
+`bigip::Driver::archive` opens an SCF, UCS or QKView file. The example follows the full
 paths between LTM and BIG-IP DNS objects. The Doxygen manual contains the
 program and its build commands.
 
@@ -212,14 +209,14 @@ reference](../../../c-family-api/cpp_rule_timing_example.html).
 
 ## Sample timing from a connected rule
 
-A REST session reads the counters of each event. It reads the identity of the
+A REST driver reads the counters of each event. It reads the identity of the
 device before and after the counters. If the identity changes, the sample fails.
 See the [C++ sampling
 reference](../../../c-family-api/cpp_sample_timing_example.html).
 
 ## Sample a connection table
 
-A REST session reads the connections to a listener port. The sample contains the
+A REST driver reads the connections to a listener port. The sample contains the
 identity of the device, and the addresses and counters of the client leg and the
 server leg. A route domain or port that the device did not report is empty.
 
@@ -283,7 +280,8 @@ private:
     httplib::Client client_;
 };
 
-const bigip::Writer device(options, VaultSecretResolver(std::move(client)));
+auto providers = bigip::Providers::in_memory();
+providers.secrets(VaultSecretResolver(std::move(client)));
 ```
 
 An agent that serves more than one application also has a map of names and
@@ -313,12 +311,12 @@ Compile the example and run `./tmsh_change /Common/web "Web service"`.
 
 - **Only the role of the account limits a change**, and nothing is saved until you run
   `save` with the component `sys config`.
-- A `bigip::ReadSession` can only read. A `bigip::TmshWriter` can also read, with `read`.
+- `Driver::read` reads, and `Driver::writer` gives the `bigip::TmshWriter` that changes.
 - `transaction` sends commands together or not at all, `merge` sends configuration text such
   as an iRule, and `edit` gives the text of one object to your function.
 - A list in the arguments is a list or a group of settings. A `bigip::SecretToken` is the
   place for a secret, and only SSH accepts it.
-- A `bigip::TmshError` has the `delivery`, which tells how far the change came.
+- The `delivery` of the `bigip::error` tells how far a failed change came.
 
 [C++ reference](../../../c-family-api/cpp_tmsh_change_example.html) · [Rules and limits](../../protocol/docs/tmsh.md)
 
@@ -337,28 +335,25 @@ a private CA. Compile the example with `-lcurl` and run
 
 <!-- example: source bindings/cpp/examples/transport/driver.cpp -->
 
-A `bigip::ReadSession` and a `bigip::transport::Connection` share the driver with
-your program through a `std::shared_ptr`.
+A `bigip::transport::Connection` shares the exchange with your program through a
+`std::shared_ptr`.
 
 - Send each request one time, with a time limit, and do not follow a redirect.
 - If `send` throws an exception, the library reports that the result is not known. The
   exception is nested in the error, and its text is not in the message.
 - Do not log the body of a request, because it can contain a secret.
-- The legacy operations of an estate that change a device need the
-  connection settings of the library, and do not accept your driver.
 
 [C++ reference](../../../c-family-api/cpp_driver_example.html)
 
 ## Read a pool's configured members
 
 Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Compile the example and
-run it with the full path of a pool. The result stays valid after the session
-closes. If the driver cannot resolve the address of a member, the endpoint is
+run it with the full path of a pool. The view stays valid after the device
+closes. If the library cannot resolve the address of a member, the endpoint is
 empty.
 
-Use `--with-monitor` to call `ReadSession::pool_configuration`. It reads the
-members, the monitor policy and the revision together. If the pool changes while
-the driver reads the pages, the state is unknown.
+Use `--with-monitor` to show the monitor policy and the revision. One load reads them
+with the members.
 
 <!-- example: source bindings/cpp/examples/adaptor/pool_members.cpp -->
 

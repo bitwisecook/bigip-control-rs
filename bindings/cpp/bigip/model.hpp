@@ -24,28 +24,10 @@
 
 /**
  * @file
- * Model layer: endpoints, the kinds of objects, the identity of an object and the state of an
- * observation. It does not connect to a device.
+ * Model layer: endpoints, monitor policies and the identity of an object. It does not connect to a device.
  */
 
 namespace bigip {
-
-/**
- * @deprecated Write the kind as text in catalogue form, such as "ltm/pool". This name goes in
- * the next minor version.
- */
-enum class [[deprecated("use the kind as text, such as \"ltm/pool\"")]] ObjectKind : std::uint32_t {
-    virtual_server = 1, pool, monitor, rule, dns_pool, wide_ip
-};
-
-/**
- * State of an observation. Versioned absence is absence with a revision from the authority. No
- * driver reports absence: if it does not find an object, the state is unknown or the read fails.
- */
-enum class ReadState : std::uint32_t {
-    invalid = BIGIP_READ_INVALID, unknown = BIGIP_READ_UNKNOWN, present = BIGIP_READ_PRESENT,
-    absent = BIGIP_READ_ABSENT, versioned_absent = BIGIP_READ_VERSIONED_ABSENT
-};
 
 using IPv4Address = std::array<std::uint8_t, 4>; /**< IPv4 address in network order. */
 using IPv6Address = std::array<std::uint8_t, 16>; /**< IPv6 address in network order. */
@@ -105,6 +87,52 @@ inline Endpoint parse_endpoint(std::string_view source) {
     return detail::endpoint_value(*value);
 }
 
+/**
+ * Resolves the endpoint of a configured pool member. It does not connect to a device.
+ * @param name Full name of the member, with its service.
+ * @param address Configured address. Without one, the name has the address.
+ * @return The endpoint, or std::nullopt if it does not resolve.
+ */
+inline std::optional<Endpoint> pool_member_endpoint(std::string_view name,
+                                                    std::optional<std::string_view> address = std::nullopt) {
+    const auto member = detail::managed_string(name);
+    const auto configured = address ? detail::managed_string(*address) : std::string{};
+    const std::unique_ptr<const bigip_endpoint, decltype(&bigip_endpoint_free)> owned(
+        bigip_pool_member_endpoint(member.c_str(), address ? configured.c_str() : nullptr), bigip_endpoint_free);
+    if (!owned) return std::nullopt;
+    return detail::endpoint_value(*owned);
+}
+
+/** How a monitor policy uses its monitors. */
+enum class MonitorMode : std::uint32_t {
+    inherit = BIGIP_MONITOR_INHERIT, disabled = BIGIP_MONITOR_DISABLED,
+    all_of = BIGIP_MONITOR_ALL_OF, at_least = BIGIP_MONITOR_AT_LEAST
+};
+
+/** Parsed monitor expression of a pool. */
+struct MonitorPolicy {
+    MonitorMode mode; /**< Use of the monitors. */
+    std::optional<std::size_t> minimum; /**< Number of monitors that must succeed in mode at_least. */
+    std::vector<std::string> monitors; /**< Full paths of the monitors. */
+};
+
+/**
+ * Parses the `monitor` field of a pool, such as `min 1 of { /Common/tcp /Common/http }`. It does not
+ * connect to a device. The text `default` gives MonitorMode::inherit.
+ * @throws std::invalid_argument If the source is not valid.
+ */
+inline MonitorPolicy parse_monitor_policy(std::string_view source) {
+    const auto terminated = detail::managed_string(source);
+    char *message = nullptr;
+    const std::unique_ptr<const bigip_monitor_policy, decltype(&bigip_monitor_policy_free)> policy(
+        bigip_monitor_policy_parse(terminated.c_str(), &message), bigip_monitor_policy_free);
+    const std::unique_ptr<char, decltype(&bigip_parse_error_free)> error(message, bigip_parse_error_free);
+    if (!policy) throw std::invalid_argument(error ? error.get() : "Invalid BIG-IP monitor policy");
+    const auto mode = static_cast<MonitorMode>(policy->mode);
+    return {mode, mode == MonitorMode::at_least ? std::optional{policy->minimum} : std::nullopt,
+            {policy->monitors, policy->monitors + policy->monitor_count}};
+}
+
 /** Key of an object: its authority, its kind and its name. */
 struct PlanObject {
     std::string authority; /**< Authority that owns the object. */
@@ -121,26 +149,6 @@ inline std::string release_text(bigip_bytes bytes) {
 inline PlanObject release_object(const bigip_plan_object &object) {
     return {release_text(object.authority), release_text(object.kind), release_text(object.name)};
 }
-
-#if defined(__GNUC__) || defined(__clang__)
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
-#endif
-/** The catalogue kind of a deprecated kind number. */
-inline const char *kind_text(ObjectKind kind) {
-    switch (kind) {
-    case ObjectKind::virtual_server: return "ltm/virtual";
-    case ObjectKind::pool: return "ltm/pool";
-    case ObjectKind::monitor: return "ltm/monitor/tcp";
-    case ObjectKind::rule: return "ltm/rule";
-    case ObjectKind::dns_pool: return "gtm/pool/*";
-    case ObjectKind::wide_ip: return "gtm/wideip/*";
-    }
-    return "";
-}
-#if defined(__GNUC__) || defined(__clang__)
-#pragma GCC diagnostic pop
-#endif
 
 }
 

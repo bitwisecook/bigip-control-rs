@@ -276,14 +276,14 @@ reference](../../../c-family-api/c_rule_timing_example.html).
 
 ## Sample timing from a connected rule
 
-A REST session reads the counters of each event. It reads the identity of the
+A REST driver reads the counters of each event. It reads the identity of the
 device before and after the counters. If the identity changes, the sample fails.
 See the [C sampling
 reference](../../../c-family-api/c_sample_timing_example.html).
 
 ## Sample a connection table
 
-A REST session reads the connections to a listener port. The sample contains the
+A REST driver reads the connections to a listener port. The sample contains the
 identity of the device, and the addresses and counters of the client leg and the
 server leg. A route domain or port that the device did not report has a flag.
 
@@ -378,13 +378,13 @@ Compile the example and run `./tmsh_change /Common/web "Web service"`.
 
 - **Only the role of the account limits a change**, and nothing is saved until you run
   `save` with the component `sys config`.
-- A `bigip_session` can only read. A `bigip_writer` can also read, with `bigip_writer_tmsh`.
-- `bigip_tmsh_transaction` sends commands together or not at all, and `bigip_tmsh_merge` sends
-  configuration text such as an iRule. `bigip_tmsh_edit` gives the text of one object to your
-  function.
+- `bigip_driver_tmsh_read` reads, and `bigip_driver_tmsh_run` sends one command.
+- `bigip_driver_tmsh_transaction` sends commands together or not at all, and
+  `bigip_driver_tmsh_merge` sends configuration text such as an iRule. To change part of an
+  object, read its text with `without_defaults`, change the text and merge it.
 - The arguments are a flat array. Put `BIGIP_TMSH_BEGIN` and `BIGIP_TMSH_END` around a list or
   a group of settings. `BIGIP_TMSH_SECRET` is the place for a secret, and only SSH accepts it.
-- The `bigip_tmsh_delivery` of a failed change tells how far it came.
+- `bigip_error_delivery` tells how far a failed change came.
 
 [C reference](../../../c-family-api/c_tmsh_change_example.html) · [Rules and limits](../../protocol/docs/tmsh.md)
 
@@ -406,15 +406,14 @@ example with `-lcurl` and run `./driver /Common/backend /Common/probe checkout-p
 
 <!-- example: source bindings/c/examples/transport/driver.c -->
 
-`bigip_session_open_driver` opens a session that reads, and `bigip_writer_open_driver`
-opens a writer. They share the driver, so you can free your pointer immediately.
+`bigip_connection_exchange` makes a connection from the exchange, and `bigip_driver_rest`
+makes a driver from the connection. They share the exchange, so you can free your pointer
+immediately.
 
 - Send each request one time, with a time limit, and do not follow a redirect.
 - Do not log the body of a request, because it can contain a secret.
 - The message does not have the error of your function, so keep that error in the
   context if you need it.
-- The legacy operations of an estate that change a device need the
-  connection settings of the library, and do not accept your driver.
 
 [C reference](../../../c-family-api/c_driver_example.html)
 
@@ -422,12 +421,11 @@ opens a writer. They share the driver, so you can free your pointer immediately.
 
 Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Compile the example and
 run it with the full path of a pool. The fields of a member are valid until you
-free the result. Examine the read state, because an unknown result also has no
-members.
+free the view. Examine the state of the `members` field, because a list that is not
+loaded also has no members.
 
-Use `--with-monitor` to call `bigip_session_pool_configuration`. It reads the
-members, the monitor policy and the revision together. If the pool changes while
-the driver reads the pages, the state is unknown.
+Use `--with-monitor` to show the monitor policy and the revision. One load reads them
+with the members.
 
 <!-- example: source bindings/c/examples/adaptor/pool_members.c -->
 

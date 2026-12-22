@@ -11,7 +11,7 @@ use bigip_control::{
     blocking::Providers,
     estate::{
         Authority, Backend, BackendError, DeployError, Manifest, ObservationSource, Plan, PlanStep,
-        VirtualTransaction,
+        ReaderPreview, VirtualTransaction,
         fixture::FixtureCheckpoint,
         lifecycle::{CheckedChange, Observation, WriteResult},
     },
@@ -92,14 +92,35 @@ pub(crate) fn preview_with_drivers(
     providers: &Providers,
 ) -> Result<Value, Failure> {
     let ConnectedPreview { manifest, drivers } = serde_json::from_value(input)?;
+    let preview = preview_estate_of(manifest, drivers, native_drivers, providers)?;
+    Ok(serde_json::to_value(preview)?)
+}
+
+/// Compares a manifest with the devices and archives of its authorities.
+///
+/// # Errors
+/// The manifest or the set of drivers is not valid. A read that fails is a diagnostic.
+pub fn preview_estate(
+    manifest: Manifest,
+    drivers: BTreeMap<String, crate::ConnectedDriver>,
+    providers: &Providers,
+) -> Result<ReaderPreview, Failure> {
+    preview_estate_of(manifest, BTreeMap::new(), drivers, providers)
+}
+
+fn preview_estate_of(
+    manifest: Manifest,
+    drivers: BTreeMap<String, ConnectionSettings>,
+    native_drivers: BTreeMap<String, crate::ConnectedDriver>,
+    providers: &Providers,
+) -> Result<ReaderPreview, Failure> {
     let ConnectedEstate { plan, sessions } =
         connect_estate(manifest, drivers, native_drivers, providers)?;
     let readers = sessions
         .iter()
         .map(|(id, reader)| (id.as_str(), reader as &dyn ObservationSource))
         .collect();
-    let preview = plan.preview_readers(&readers).map_err(refused_input)?;
-    Ok(serde_json::to_value(preview)?)
+    plan.preview_readers(&readers).map_err(refused_input)
 }
 
 struct ConnectedEstate {

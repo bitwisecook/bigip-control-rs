@@ -147,6 +147,14 @@ typedef struct {
  */
 const bigip_declared_list *bigip_session_declared_applications(
     const bigip_session *session, bigip_read_status *status, char **error);
+/**
+ * Reads the path of each application of the Declarative API through a REST driver. If the device
+ * changes during the read, the read fails. Free the result with bigip_declared_list_free().
+ * The providers give the password of the account, and can be NULL. The call can be NULL.
+ */
+bigip_result bigip_driver_declared_applications(const bigip_driver *driver, const bigip_providers *providers,
+                                                const bigip_call *call, bigip_declared_list **list,
+                                                bigip_error **error);
 /** Frees a list. NULL is safe. */
 void bigip_declared_list_free(const bigip_declared_list *list);
 /** Copies the device and the number of applications. */
@@ -181,6 +189,14 @@ typedef struct {
  */
 const bigip_declared_read *bigip_session_declared_application(
     const bigip_session *session, const char *application, bigip_read_status *status, char **error);
+/**
+ * Reads one application through a REST driver. The read succeeds also if the application does not
+ * exist. Free the result with bigip_declared_read_free().
+ * The providers give the password of the account, and can be NULL. The call can be NULL.
+ */
+bigip_result bigip_driver_declared_application(const bigip_driver *driver, const bigip_providers *providers,
+                                               const char *application, const bigip_call *call,
+                                               bigip_declared_read **read, bigip_error **error);
 /** Frees a read. NULL is safe. */
 void bigip_declared_read_free(const bigip_declared_read *read);
 /** Copies the state of the application. */
@@ -268,6 +284,14 @@ typedef struct {
  */
 const bigip_declared_check *bigip_session_check_declared(
     const bigip_session *session, const bigip_declared_plan *plan, bigip_read_status *status, char **error);
+/**
+ * Finds what prevents a plan, through a REST driver. It changes nothing. Free the result with
+ * bigip_declared_check_free().
+ * The providers give the password of the account, and can be NULL. The call can be NULL.
+ */
+bigip_result bigip_driver_check_declared(const bigip_driver *driver, const bigip_providers *providers,
+                                         const bigip_declared_plan *plan, const bigip_call *call,
+                                         bigip_declared_check **check, bigip_error **error);
 /** Frees a check and its comparison. NULL is safe. */
 void bigip_declared_check_free(const bigip_declared_check *check);
 /** Copies the device and the result. */
@@ -400,6 +424,17 @@ typedef struct bigip_rest_response bigip_rest_response;
 const bigip_rest_response *bigip_session_inspect_rest(
     const bigip_session *session, const bigip_rest_request *request, char **error);
 
+/**
+ * @anchor driver_inspect_rest_c
+ * Sends a read-only request to a route in the catalogue through a REST driver. An HTTP error
+ * status is also a response. Free the response with bigip_rest_response_free().
+ * The providers give the password of the account, and can be NULL. The call can be NULL.
+ * See @ref c_rest_example for a full program.
+ */
+bigip_result bigip_driver_inspect_rest(const bigip_driver *driver, const bigip_providers *providers,
+                                       const bigip_rest_request *request, const bigip_call *call,
+                                       bigip_rest_response **response, bigip_error **error);
+
 /** Frees a response and its bytes. NULL is safe. */
 void bigip_rest_response_free(const bigip_rest_response *response);
 
@@ -519,6 +554,15 @@ const bigip_tmsh_output *bigip_session_tmsh(const bigip_session *session, const 
  */
 const bigip_tmsh_output *bigip_writer_tmsh(const bigip_writer *writer, const bigip_tmsh_query *query,
                                            char **error);
+/**
+ * Reads any tmsh component through a tmsh driver: its configuration, its state or its manual page.
+ * The query cannot have a secret. Free the output with bigip_tmsh_output_free().
+ * The providers give the password of the account, and can be NULL. The call can be NULL.
+ * See the @ref c_tmsh_change_example "C tmsh example".
+ */
+bigip_result bigip_driver_tmsh_read(const bigip_driver *driver, const bigip_providers *providers,
+                                    const bigip_tmsh_query *query, const bigip_call *call,
+                                    bigip_tmsh_output **output, bigip_error **error);
 /** Frees an output. NULL is safe. */
 void bigip_tmsh_output_free(const bigip_tmsh_output *output);
 /** Copies the text and the counts of an output. */
@@ -591,6 +635,51 @@ bool bigip_tmsh_transaction(const bigip_writer *writer, const bigip_tmsh_command
  */
 bool bigip_tmsh_merge(const bigip_writer *writer, bigip_bytes configuration, bigip_tmsh_mode mode,
                       double limit_seconds, bigip_tmsh_delivery *delivery, char **error);
+
+/**
+ * Runs one tmsh command one time through a tmsh driver. It does not read the objects before or
+ * after, and it does not save the configuration. To save it, run BIGIP_TMSH_SAVE with the
+ * component `sys config`.
+ *
+ * After a failure, bigip_error_delivery() tells how far the change came. If it is
+ * `maybe-delivered`, read the objects before you send another change. The end of the call does not
+ * stop a change that was sent.
+ *
+ * Only SSH permits a command with a secret, because iControl REST would show the value in the
+ * process list of the device. The resolver of the providers gives the value of a token.
+ * @param driver tmsh driver.
+ * @param providers Password of the account and the resolver of secrets, or NULL.
+ * @param command Command to run.
+ * @param limit_seconds Longest time for the command, or zero for 30 seconds. Over iControl REST, a
+ *     request also has the limit of its connection.
+ * @param call Limit and cancellation of the wait, or NULL.
+ * @param output Output with only text. Free it with bigip_tmsh_output_free().
+ * @param error Optional output for the error.
+ */
+bigip_result bigip_driver_tmsh_run(const bigip_driver *driver, const bigip_providers *providers,
+                                   const bigip_tmsh_command *command, double limit_seconds,
+                                   const bigip_call *call, bigip_tmsh_output **output, bigip_error **error);
+/**
+ * Runs commands in one transaction, as bigip_driver_tmsh_run() does. Each one must create, modify or
+ * delete one object. If the device refuses the transaction, nothing changed. The mode only finds the
+ * errors, or makes the changes.
+ */
+bigip_result bigip_driver_tmsh_transaction(const bigip_driver *driver, const bigip_providers *providers,
+                                           const bigip_tmsh_command *commands, size_t count,
+                                           bigip_tmsh_mode mode, double limit_seconds,
+                                           const bigip_call *call, bigip_error **error);
+/**
+ * Merges configuration text in UTF-8, such as the stanzas of an SCF, into the running
+ * configuration, as bigip_driver_tmsh_run() does. This is the way to send an iRule. A merge does not
+ * remove a member of a list. To edit one object, read it with `without_defaults`, change the text,
+ * and merge it.
+ *
+ * Over iControl REST, and for an account whose login shell is tmsh, the text is also in the process
+ * list of the device for a short time. Do not send a secret there.
+ */
+bigip_result bigip_driver_tmsh_merge(const bigip_driver *driver, const bigip_providers *providers,
+                                     bigip_bytes configuration, bigip_tmsh_mode mode, double limit_seconds,
+                                     const bigip_call *call, bigip_error **error);
 
 /** Place for the new text of an object. It is valid only during the call of the edit function. */
 typedef struct bigip_tmsh_new_text bigip_tmsh_new_text;

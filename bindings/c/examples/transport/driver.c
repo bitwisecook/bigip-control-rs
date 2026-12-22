@@ -2,93 +2,61 @@
 
 // Reads a pool and writes a secret through a driver that uses libcurl.
 
+#include "../connect.h"
 #include "../secret/checked_write.h"
+#include "c/bigip/model/ltm.h"
 
 #include "curl_exchange.h"
 
-static const char *required_env(const char *name) {
-    const char *value = getenv(name);
-    if (!value || !*value) {
-        fprintf(stderr, "Set %s\n", name);
-        exit(EXIT_FAILURE);
-    }
-    return value;
-}
-
-static int fail(const char *reason, char *error) {
-    fprintf(stderr, "%s: %s\n", reason, error ? error : "The request failed");
-    bigip_parse_error_free(error);
-    return EXIT_FAILURE;
-}
-
-static bool print_members(const bigip_exchange *driver, const char *pool, char **error) {
-    const bigip_session *session = bigip_session_open_driver(driver, error);
-    if (!session) return false;
-    const bigip_pool_members *members = bigip_session_pool_members(session, pool, error);
-    bigip_session_free(session);
-    bool present = bigip_pool_members_state(members) == BIGIP_READ_PRESENT;
-    if (present) printf("%s has %zu members\n", pool, bigip_pool_members_count(members));
-    bigip_pool_members_free(members);
-    return present;
+static void print_members(const bigip_connection *connection, const char *name) {
+    bigip_driver *driver = NULL;
+    bigip_error *error = NULL;
+    check(bigip_driver_rest(connection, &driver, &error), &error);
+    bigip_device *site = open_device(driver);
+    bigip_view *view = load(site, BIGIP_LTM_POOL_KIND, &name, 1);
+    bigip_ltm_pool pool;
+    if (!bigip_ltm_pool_of(object(site, view, BIGIP_LTM_POOL_KIND, name), &pool)) stop(name);
+    size_t count = 0;
+    bigip_ltm_pool_members member;
+    for (size_t cursor = 0; bigip_ltm_pool_next_members(pool, &cursor, NULL, &member);) ++count;
+    printf("%s has %zu members\n", name, count);
+    bigip_view_free(view);
+    bigip_device_free(site);
 }
 
 int main(int argc, char **argv) {
-    if (argc != 4) {
-        fputs("usage: driver POOL HTTP_MONITOR SECRET\n", stderr);
-        return EXIT_FAILURE;
-    }
-    const char *port = getenv("BIGIP_REST_PORT");
+    if (argc != 4) stop("usage: driver POOL HTTP_MONITOR SECRET");
+    const char *port = setting("BIGIP_REST_PORT", "443");
     char *end = NULL;
-    long port_number = port ? strtol(port, &end, 10) : 443;
-    if (port_number < 1 || port_number > UINT16_MAX || (port && *end))
-        return fail("BIGIP_REST_PORT", NULL);
     device device = {
-        .host = required_env("BIGIP_HOST"), .username = required_env("BIGIP_USERNAME"),
-        .password = required_env("BIGIP_PASSWORD"), .port = port_number,
+        .host = setting("BIGIP_HOST", NULL), .username = setting("BIGIP_USERNAME", NULL),
+        .password = setting("BIGIP_PASSWORD", NULL), .port = strtol(port, &end, 10), .ca_file = getenv("BIGIP_CA_FILE"),
     };
-    device.ca_file = getenv("BIGIP_CA_FILE");
-    const char *journal = required_env("BIGIP_JOURNAL");
-    if (curl_global_init(CURL_GLOBAL_DEFAULT) != CURLE_OK) return fail("libcurl", NULL);
+    if (device.port < 1 || device.port > UINT16_MAX || *end) stop("BIGIP_REST_PORT is not a port");
+    const char *journal = setting("BIGIP_JOURNAL", NULL);
+    if (curl_global_init(CURL_GLOBAL_DEFAULT) != CURLE_OK) stop("Cannot start libcurl");
 
-    char *error = NULL;
-    const bigip_exchange *driver = bigip_exchange_new(curl_driver, &device, NULL, &error);
-    if (!driver) {
-        curl_global_cleanup();
-        return fail("driver", error);
-    }
-    if (!print_members(driver, argv[1], &error)) {
-        bigip_exchange_free(driver);
-        curl_global_cleanup();
-        return fail("pool", error);
-    }
+    char *problem = NULL;
+    const bigip_exchange *exchange = bigip_exchange_new(curl_driver, &device, NULL, &problem);
+    if (!exchange) stop(problem ? problem : "Cannot make the driver");
+    bigip_exchange_set_verifies_tls(exchange, true);
+    bigip_error *error = NULL;
+    bigip_connection *connection = NULL, *account = NULL;
+    check(bigip_connection_exchange(exchange, &connection, &error), &error);
+    check(bigip_connection_with_account(connection, device.username, &account, &error), &error);
+    bigip_exchange_free(exchange); // the connection shares it
+    print_members(account, argv[1]);
+
     // The secret checkout-probe is in SHOP_CHECKOUT_PROBE.
-    bigip_exchange_set_verifies_tls(driver, true);
-    const bigip_secret_resolver *secrets = bigip_secret_resolver_env("SHOP_", &error);
-    if (!secrets) {
-        bigip_exchange_free(driver);
-        curl_global_cleanup();
-        return fail("secrets", error);
-    }
-
-    bigip_error *problem = NULL;
-    bigip_connection *connection = NULL;
-    bigip_connection *account = NULL;
+    const bigip_secret_resolver *secrets = bigip_secret_resolver_env("SHOP_", &problem);
+    if (!secrets) stop(problem ? problem : "Cannot make the resolver");
     char authority[1024];
-    int length = snprintf(authority, sizeof authority, "%s:%ld", device.host, device.port);
-    int status = EXIT_FAILURE;
-    if (length > 0 && (size_t)length < sizeof authority &&
-        bigip_connection_exchange(driver, &connection, &problem) == BIGIP_SUCCEEDED &&
-        bigip_connection_with_account(connection, device.username, &account, &problem) == BIGIP_SUCCEEDED) {
-        status = checked_write(account, secrets, authority, journal, "ltm/monitor/http",
-                               "ltm monitor http", argv[2], "password", argv[3]);
-    } else {
-        fprintf(stderr, "connection: %s\n", problem ? bigip_error_message(problem) : "invalid authority");
-    }
+    authority_of(authority, sizeof authority, port);
+    const int status = checked_write(account, secrets, authority, journal, "ltm/monitor/http",
+                                     "ltm monitor http", argv[2], "password", argv[3]);
+    bigip_secret_resolver_free(secrets);
     bigip_connection_free(account);
     bigip_connection_free(connection);
-    bigip_error_free(problem);
-    bigip_secret_resolver_free(secrets);
-    bigip_exchange_free(driver);
     curl_global_cleanup();
     return status;
 }

@@ -7,7 +7,10 @@ use bigip_control::{
 
 use bigip_control_protocol::driver::rest::sample_connections;
 
+use bigip_control_protocol::adaptor::session::Session as Reader;
+
 use crate::{
+    control::{CallHandle, DriverHandle, ErrorOut, ProvidersHandle, raw::On},
     endpoint::ip_octets,
     ffi::{Bytes, Out, OwnedText, write_view},
     profile::{OptionalCounter, ReadDevice, ReadStatus, read_reply},
@@ -130,6 +133,26 @@ pub extern "C" fn bigip_session_sample_connections(
         "connection sample read failed",
         |reader| Ok(sample_connections(reader, listener_port)?),
     )
+}
+
+/// Reads the connections to a listener port through a REST driver.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_driver_sample_connections(
+    driver: Option<&DriverHandle>,
+    providers: Option<&ProvidersHandle>,
+    listener_port: u16,
+    call: Option<&CallHandle>,
+    out: Out<'_, Option<Box<ConnectionSample>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    let on = On {
+        driver,
+        providers,
+        call,
+    };
+    on.read(out, error, || {
+        Ok(move |session: &Reader| Ok(sample_connections(session, listener_port)?))
+    })
 }
 
 /// Releases a connection sample. Null is safe.

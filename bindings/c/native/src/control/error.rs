@@ -46,7 +46,7 @@ pub(super) fn text(value: &str) -> CString {
 
 impl ErrorHandle {
     /// The handle of one record of the core: the same record in every binding.
-    fn of_record(record: &serde_json::Value) -> Self {
+    pub(super) fn of_record(record: &serde_json::Value) -> Self {
         let field = |name: &str| record[name].as_str().map(text);
         let inner = |name: &str, key: &str| record[name][key].as_str().map(text);
         Self {
@@ -89,7 +89,7 @@ pub(super) fn invalid(message: impl Into<String>) -> CoreError {
 }
 
 pub(super) type Outcome<T> = std::result::Result<T, CoreError>;
-pub(super) type ErrorOut<'a> = Out<'a, Option<Box<ErrorHandle>>>;
+pub(crate) type ErrorOut<'a> = Out<'a, Option<Box<ErrorHandle>>>;
 
 /// Runs one entry point: writes the result or the error, and returns the
 /// status. A panic becomes an internal error, because an unwind must not go

@@ -28,4 +28,17 @@ int main() {
         } catch (const std::invalid_argument&) {
         }
     }
+
+    const auto policy = bigip::parse_monitor_policy("min 1 of { /Common/tcp /P/http }");
+    assert(policy.mode == bigip::MonitorMode::at_least && policy.minimum == 1U);
+    assert((policy.monitors == std::vector<std::string>{"/Common/tcp", "/P/http"}));
+    const auto inherited = bigip::parse_monitor_policy("default");
+    assert(inherited.mode == bigip::MonitorMode::inherit && !inherited.minimum && inherited.monitors.empty());
+    try {
+        static_cast<void>(bigip::parse_monitor_policy(""));
+        assert(false);
+    } catch (const std::invalid_argument &) {
+    }
+    assert(bigip::pool_member_endpoint("/Common/192.0.2.10%7:443")->route_domain == 7);
+    assert(!bigip::pool_member_endpoint("/Common/pending:443"));
 }

@@ -10,11 +10,10 @@ int main() {
     try {
         const auto *setting = std::getenv("BIGIP_REST_FIXTURE_PORT");
         if (!setting) return 1;
-        const auto port = std::stoi(setting);
-        if (port < 1 || port > 65535) return 1;
-        const bigip::ReadSession session(bigip::RestOptions{
-            "127.0.0.1", "reader", "fixture", static_cast<std::uint16_t>(port), true
-        });
+        const auto driver = bigip::Driver::rest(
+            bigip::transport::Connection::https(std::string("127.0.0.1:") + setting, "reader", false));
+        auto providers = bigip::Providers::in_memory();
+        providers.credentials([](std::string_view, std::string_view) { return bigip::SecretValue("fixture"); });
         for (std::string line; std::getline(std::cin, line);) {
             std::istringstream input(line);
             std::string probe, verb, route;
@@ -28,7 +27,7 @@ int main() {
             const std::vector<std::pair<std::string, std::string>> query{
                 {"$select", "fullPath,generation"}, {"name", "a & b"}, {"probe", probe}
             };
-            const auto response = session.inspect(method, route, parameters, query);
+            const auto response = driver.inspect(method, route, parameters, query, {&providers});
             const bool head = method == RestMethod::head;
             const auto body = head ? std::vector<std::uint8_t>{} : std::vector<std::uint8_t>{' ', 0, 255, '\n'};
             std::vector<std::string> headers;

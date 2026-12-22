@@ -292,9 +292,9 @@ def render_rest(root, page, language):
                     api = ("Rust API for RestDriver::inspect_endpoint",
                            "bigip_control/driver/rest/struct.RestDriver", "method.inspect_endpoint")
                 elif language == "C":
-                    api = ("C API for bigip_session_inspect_rest", "driver_8h", "inspect_rest_c")
+                    api = ("C API for bigip_driver_inspect_rest", "driver_8h", "driver_inspect_rest_c")
                 elif language == "C++":
-                    api = ("C++ API for ReadSession::inspect", "classbigip_1_1ReadSession", "inspect_rest_cpp")
+                    api = ("C++ API for Driver::inspect", "classbigip_1_1Driver", "inspect_rest_cpp")
                 elif language == "Java":
                     api = ("Java API for ReadSession.inspect", "io/github/bitwisecook/bigip/adaptor/ReadSession",
                            "inspect(io.github.bitwisecook.bigip.adaptor.ReadSession.RestMethod,java.lang.String,java.util.List,java.util.Map)")
@@ -358,9 +358,9 @@ def tmsh_topology_api(language):
     if language == "Rust":
         return ("Rust API for tmsh Query::run", "bigip_control/driver/tmsh/query/struct.Query", "method.run")
     if language == "C":
-        return ("C API for bigip_session_read_object", "adaptor_8h", "tmsh_read_c")
+        return ("C API for bigip_device_load", "control_8h", "device_load_c")
     if language == "C++":
-        return ("C++ API for ReadSession::read", "classbigip_1_1ReadSession", "tmsh_read_cpp")
+        return ("C++ API for Device::load", "classbigip_1_1Device", "device_load_cpp")
     if language == "Java":
         return ("Java API for ReadSession.observe", "io/github/bitwisecook/bigip/adaptor/ReadSession",
                 "observe(java.lang.String,java.lang.String,java.lang.String...)")

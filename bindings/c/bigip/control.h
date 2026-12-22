@@ -40,12 +40,6 @@ extern "C" {
  * - C is sync only.
  */
 
-/** Result of a function that can fail. */
-typedef uint32_t bigip_result;
-enum { BIGIP_SUCCEEDED = 0, BIGIP_FAILED = 1 };
-
-/** The limit and the cancellation of the waits that use it. */
-typedef struct bigip_call bigip_call;
 /** A new call. Its limit counts from now, for each wait that uses it; 0 has no limit. */
 bigip_call *bigip_call_new(uint32_t timeout_ms);
 /** Ends each wait that uses the call, now and later. Any thread can call it. */
@@ -55,8 +49,6 @@ bool bigip_call_cancelled(const bigip_call *call);
 /** Frees a call, after each wait that uses it has returned. */
 void bigip_call_free(bigip_call *call);
 
-/** One error of the taxonomy. */
-typedef struct bigip_error bigip_error;
 /** Kind: `error`, `in-doubt`, `lost-race` or `partial`. */
 const char *bigip_error_kind(const bigip_error *error);
 /** Stable code with a namespace, such as `bigip.preview.changed`. */
@@ -180,8 +172,6 @@ bigip_result bigip_connection_with_account(const bigip_connection *connection, c
                                            bigip_connection **copy, bigip_error **error);
 void bigip_connection_free(bigip_connection *connection);
 
-/** A driver over a connection. Add it with bigip_drivers_add(). */
-typedef struct bigip_driver bigip_driver;
 /** The iControl REST driver, for reads and writes. */
 bigip_result bigip_driver_rest(const bigip_connection *connection, bigip_driver **driver, bigip_error **error);
 /** The tmsh driver, for reads and writes. */
@@ -193,6 +183,7 @@ bigip_result bigip_driver_tmctl(const bigip_connection *connection, bigip_driver
 bigip_result bigip_driver_archive(const bigip_connection *connection, bigip_driver **driver,
                                   bigip_error **error);
 /**
+ * @anchor archive_driver_c
  * A read-only archive driver with optional format and protected passphrase.
  * NULL format infers the format. Explicit formats are scf, ucs and qkview.
  * The driver copies the token. The adaptor resolves it only for an encrypted
@@ -214,22 +205,12 @@ bigip_result bigip_driver_set_asm(bigip_driver *driver, const bigip_connection *
 bigip_result bigip_driver_set_shell(bigip_driver *driver, const bigip_connection *shell, bigip_error **error);
 void bigip_driver_free(bigip_driver *driver);
 
-/**
- * The drivers of an adaptor: for each authority, one driver or more in order. A read uses the
- * next driver only when the one before it did not send. A write goes through the first driver
- * that carries the whole change; when none does, it runs as ordered groups, which need
- * bigip_transaction_accept_ordered(). More than one driver for an authority must all be REST or
- * tmsh drivers. An adaptor takes a copy, so you can use the drivers again.
- */
-typedef struct bigip_drivers bigip_drivers;
 bigip_drivers *bigip_drivers_new(void);
 /** Adds a driver at the end of the drivers of an authority. The driver stays yours. */
 bigip_result bigip_drivers_add(bigip_drivers *drivers, const char *authority, const bigip_driver *driver,
                                bigip_error **error);
 void bigip_drivers_free(bigip_drivers *drivers);
 
-/** Providers of an adaptor: the journal, the resolver of secrets and the credentials function. */
-typedef struct bigip_providers bigip_providers;
 /** A journal in memory, which ends with the process. */
 bigip_providers *bigip_providers_in_memory(void);
 /** A durable journal in a directory. */
@@ -351,7 +332,10 @@ typedef struct {
     const bigip_call *call; /**< The call of the wait, or NULL. */
 } bigip_load_options;
 
-/** Loads objects into a view. */
+/**
+ * @anchor device_load_c
+ * Loads objects into a view.
+ */
 bigip_result bigip_device_load(const bigip_device *device, const bigip_load_options *options,
                                bigip_view **view, bigip_error **error);
 /** Probes a bootstrap password token on the REST driver's configured account.

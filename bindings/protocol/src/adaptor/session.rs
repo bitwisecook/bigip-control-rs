@@ -133,6 +133,23 @@ impl Session {
         }))
     }
 
+    /// Opens the reads of tmsh through the shell of a REST exchange.
+    /// # Errors
+    /// The exchange or the appliance identity failed.
+    pub fn over_shell(transport: impl HttpExchange + 'static) -> Result<Self, ReadError> {
+        Ok(Self(Reader::Rest {
+            binding: RestBinding::connect(transport)?,
+            shell: true,
+        }))
+    }
+
+    /// Keeps an SSH carrier that asks a credential provider at login.
+    #[cfg(feature = "ssh")]
+    #[must_use]
+    pub fn over_ssh(ssh: std::sync::Arc<bigip_control::transport::ssh::Ssh>) -> Self {
+        Self(Reader::ProvidedSsh(ssh))
+    }
+
     pub(crate) fn rest(&self, operation: &'static str) -> Result<&RestBinding, ReadError> {
         match &self.0 {
             Reader::Rest {

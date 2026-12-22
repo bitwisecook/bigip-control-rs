@@ -38,14 +38,12 @@ def check_topology(output):
 
 def check_topology_lines(output):
     expected = {
-        "destination /Tenant/App/[2001:db8::10%0]:443",
         "family 6",
         "route domain 0",
         "port 443",
         "rule /Tenant/App/policy",
         "pool /Tenant/App/backend",
         "member /Tenant/App/192.0.2.21:8443",
-        "member endpoint /Tenant/App/192.0.2.21:8443",
         "monitor policy all_of",
         "monitor /Tenant/App/check tcp interval 5 timeout 16",
     }

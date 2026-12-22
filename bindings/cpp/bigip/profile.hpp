@@ -4,9 +4,7 @@
 #ifndef TCL_LSP_BIGIP_BINDING_PROFILE_HPP
 #define TCL_LSP_BIGIP_BINDING_PROFILE_HPP
 
-#include "call.hpp"
-#include "model.hpp"
-#include "transport.hpp"
+#include "control.hpp"
 #include "../../c/bigip/profile.h"
 
 #include <algorithm>
@@ -59,18 +57,6 @@ struct TimingSample {
     RuleTiming timing; /**< Counters of the iRule. */
 };
 
-/** Failed timing read. */
-class TimingReadError : public std::runtime_error {
-public:
-    /// Makes an error from a BIGIP_TIMING_* status and a message.
-    TimingReadError(bigip_timing_status code, const char *message) : std::runtime_error(message), code_(code) {}
-    /** Returns the BIGIP_TIMING_* status. */
-    bigip_timing_status code() const noexcept { return code_; }
-
-private:
-    bigip_timing_status code_;
-};
-
 namespace detail {
 inline std::optional<std::uint64_t> counter(bigip_optional_counter raw) {
     return raw.present ? std::optional{raw.value} : std::nullopt;
@@ -113,16 +99,12 @@ inline RuleTiming parse_rule_timing(std::string_view rule, std::string_view docu
     return detail::own_rule_timing(native.get());
 }
 
-inline TimingSample ReadSession::sample_rule_timing(std::string_view rule) const {
-    const detail::NativeCall call;
-    const auto path = detail::managed_string(rule);
-    char *message = nullptr;
-    bigip_timing_status status = BIGIP_TIMING_DRIVER_ERROR;
-    const std::unique_ptr<const bigip_timing_sample, decltype(&bigip_timing_sample_free)> sample(
-        bigip_session_sample_rule_timing(session_.get(), path.c_str(), &status, &message),
-        bigip_timing_sample_free);
-    const std::unique_ptr<char, decltype(&bigip_parse_error_free)> error(message, bigip_parse_error_free);
-    if (!sample) call.fail(TimingReadError(status, error ? error.get() : "Cannot sample BIG-IP rule timing"));
+inline TimingSample Driver::sample_rule_timing(std::string_view rule, const RequestOptions &options) const {
+    const auto path = detail::c_text(rule);
+    const auto sample = detail::Raw::get<bigip_timing_sample, bigip_timing_sample_free>(
+        options, [&](auto *providers, auto *call, auto **result, auto **error) {
+            return bigip_driver_sample_rule_timing(driver_.get(), providers, path.c_str(), call, result, error);
+        });
     bigip_timing_device device{};
     if (!bigip_timing_sample_device(sample.get(), &device)) throw std::logic_error("Missing timing device identity");
     return {{detail::read_text(device.member), detail::read_text(device.version), detail::read_text(device.build)},
@@ -171,18 +153,6 @@ struct ConnectionSample {
     ConnectionTable table; /**< Connections to the listener port. */
 };
 
-/** Failed connection read. */
-class ConnectionReadError : public std::runtime_error {
-public:
-    /** Makes an error from a BIGIP_READ_* status and a message. */
-    ConnectionReadError(bigip_read_status code, const char *message) : std::runtime_error(message), code_(code) {}
-    /** Returns the BIGIP_READ_* status. */
-    bigip_read_status code() const noexcept { return code_; }
-
-private:
-    bigip_read_status code_;
-};
-
 namespace detail {
 inline ConnectionEndpoint connection_endpoint(const bigip_connection_endpoint &native) {
     ConnectionEndpoint endpoint{
@@ -218,15 +188,11 @@ inline Connection own_connection(const bigip_connection_row &row) {
 }
 }
 
-inline ConnectionSample ReadSession::sample_connections(std::uint16_t listener_port) const {
-    const detail::NativeCall call;
-    bigip_read_status status = BIGIP_READ_DRIVER_ERROR;
-    char *message = nullptr;
-    const std::unique_ptr<const bigip_connection_sample, decltype(&bigip_connection_sample_free)> sample(
-        bigip_session_sample_connections(session_.get(), listener_port, &status, &message),
-        bigip_connection_sample_free);
-    const std::unique_ptr<char, decltype(&bigip_parse_error_free)> error(message, bigip_parse_error_free);
-    if (!sample) call.fail(ConnectionReadError(status, error ? error.get() : "Cannot sample BIG-IP connections"));
+inline ConnectionSample Driver::sample_connections(std::uint16_t listener_port, const RequestOptions &options) const {
+    const auto sample = detail::Raw::get<bigip_connection_sample, bigip_connection_sample_free>(
+        options, [&](auto *providers, auto *call, auto **result, auto **error) {
+            return bigip_driver_sample_connections(driver_.get(), providers, listener_port, call, result, error);
+        });
     bigip_connection_info info{};
     if (!bigip_connection_sample_info(sample.get(), &info)) throw std::logic_error("Missing connection sample");
     ConnectionSample result{

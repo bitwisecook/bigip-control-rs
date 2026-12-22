@@ -17,6 +17,10 @@ use bigip_control_protocol::driver::rest::inspect_session;
 use bigip_control_protocol::adaptor::{session::Session as Reader, settings::RestSettings};
 
 use crate::{
+    control::{
+        CallHandle, DriverHandle, ErrorOut, ProvidersHandle,
+        raw::{On, argument},
+    },
     ffi::{Bytes, Out, OwnedText, Result, array, reply, string, write_view},
     session::Session,
 };
@@ -158,6 +162,15 @@ pub unsafe fn connection(options: Option<&RestOptions>) -> Result<RestSettings> 
     Ok(connection)
 }
 
+fn inspect_method(method: u32) -> Result<InspectMethod> {
+    match method {
+        1 => Ok(InspectMethod::Get),
+        2 => Ok(InspectMethod::Head),
+        3 => Ok(InspectMethod::Options),
+        _ => Err("unsupported REST inspection method".into()),
+    }
+}
+
 /// # Safety
 /// The counted arrays of the request must be readable, and each non-null string
 /// in it must be a readable C string.
@@ -207,15 +220,41 @@ pub unsafe extern "C" fn bigip_session_inspect_rest(
     reply(error, "REST inspection failed", || {
         let session = session.ok_or("missing managed session")?;
         let request = request.ok_or("missing REST request")?;
-        let method = match request.method {
-            1 => InspectMethod::Get,
-            2 => InspectMethod::Head,
-            3 => InspectMethod::Options,
-            _ => return Err("unsupported REST inspection method".into()),
-        };
+        let method = inspect_method(request.method)?;
         // SAFETY: the caller has the same obligation.
         let endpoint = unsafe { bind_request(request) }?;
         RestResponse::of(inspect_session(&session.reader, &endpoint, method)?)
+    })
+}
+
+/// Sends one read of a catalogue route through a REST driver.
+///
+/// # Safety
+/// The counted arrays of the request must be readable, and each non-null string
+/// in it must be a readable C string.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_driver_inspect_rest(
+    driver: Option<&DriverHandle>,
+    providers: Option<&ProvidersHandle>,
+    request: Option<&RestRequest>,
+    call: Option<&CallHandle>,
+    out: Out<'_, Option<Box<RestResponse>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    let on = On {
+        driver,
+        providers,
+        call,
+    };
+    on.read(out, error, || {
+        let request = request.ok_or_else(|| argument("missing REST request"))?;
+        let method = inspect_method(request.method).map_err(argument)?;
+        // SAFETY: the caller has the same obligation.
+        let endpoint = unsafe { bind_request(request) }.map_err(argument)?;
+        Ok(move |session: &Reader| {
+            let reply = inspect_session(session, &endpoint, method)?;
+            RestResponse::of(reply).map_err(argument)
+        })
     })
 }
 

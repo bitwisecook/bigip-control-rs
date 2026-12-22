@@ -58,10 +58,29 @@ static bool give_secret(void *context, const bigip_secret_lookup *lookup, bigip_
     return bigip_secret_answer_set(answer, "sentinel-hunter2", strlen("sentinel-hunter2"));
 }
 
-static void check_message(char **error, const char *expected) {
-    assert(*error && strstr(*error, expected) && !strstr(*error, "hunter2"));
-    bigip_parse_error_free(*error);
+// Checks an error, and how far its change came.
+static void check_error(bigip_error **error, const char *expected, const char *delivery) {
+    assert(*error && strstr(bigip_error_message(*error), expected));
+    assert(strcmp(bigip_error_delivery(*error), delivery) == 0);
+    assert(!strstr(bigip_error_record(*error), "hunter2"));
+    bigip_error_free(*error);
     *error = NULL;
+}
+
+// A tmsh driver on the shell of a REST connection, and the resolver of its providers.
+typedef struct {
+    const bigip_driver *driver;
+    const bigip_providers *providers;
+} tmsh;
+
+static bigip_result read_pool(tmsh on, const bigip_tmsh_query *query, bigip_tmsh_output **output,
+                              bigip_error **error) {
+    return bigip_driver_tmsh_read(on.driver, on.providers, query, NULL, output, error);
+}
+
+static bigip_result run(tmsh on, const bigip_tmsh_command *command, double limit, bigip_tmsh_output **output,
+                        bigip_error **error) {
+    return bigip_driver_tmsh_run(on.driver, on.providers, command, limit, NULL, output, error);
 }
 
 static bool equal(bigip_bytes value, const char *expected) {
@@ -86,26 +105,27 @@ static void check_output(const bigip_tmsh_output *output) {
     bigip_tmsh_output_free(output);
 }
 
-static void check_reads(const bigip_session *session, const bigip_writer *writer, device *lab) {
-    char *error = NULL;
+static void check_reads(tmsh on, device *lab) {
+    bigip_error *error = NULL;
+    bigip_tmsh_output *output = NULL;
     lab->answer = POOL;
     const bigip_tmsh_query pool = {.action = BIGIP_TMSH_LIST, .component = "ltm pool", .name = "/Common/web"};
-    check_output(bigip_session_tmsh(session, &pool, &error));
-    assert(!error && strstr(lab->command, "tmsh -q list ltm pool /Common/web all-properties"));
-    lab->answer = POOL;
-    check_output(bigip_writer_tmsh(writer, &pool, &error));
-    lab->answer = POOL;
+    assert(read_pool(on, &pool, &output, &error) == BIGIP_SUCCEEDED && !error);
+    check_output(output);
+    assert(strstr(lab->command, "tmsh -q list ltm pool /Common/web all-properties"));
 
     const bigip_tmsh_argument members[] = {WORD("members")};
     const bigip_tmsh_query state = {.action = BIGIP_TMSH_SHOW, .component = "ltm pool", .pattern = "/Common/w*",
                                     .arguments = members, .argument_count = 1};
-    bigip_tmsh_output_free(bigip_session_tmsh(session, &state, &error));
-    assert(!error && strstr(lab->command, "show ltm pool") && strstr(lab->command, "raw field-fmt members"));
+    assert(read_pool(on, &state, &output, &error) == BIGIP_SUCCEEDED);
+    bigip_tmsh_output_free(output);
+    assert(strstr(lab->command, "show ltm pool") && strstr(lab->command, "raw field-fmt members"));
 
     const bigip_tmsh_query folder = {.action = BIGIP_TMSH_LIST, .component = "ltm pool", .folder = "/Common",
                                      .without_defaults = true};
-    bigip_tmsh_output_free(bigip_session_tmsh(session, &folder, &error));
-    assert(!error && strstr(lab->command, "cd /Common; list ltm pool recursive"));
+    assert(read_pool(on, &folder, &output, &error) == BIGIP_SUCCEEDED);
+    bigip_tmsh_output_free(output);
+    assert(strstr(lab->command, "cd /Common; list ltm pool recursive"));
 
     const int sent = lab->commands;
     const bigip_tmsh_query wrong[] = {
@@ -116,30 +136,32 @@ static void check_reads(const bigip_session *session, const bigip_writer *writer
         {.action = BIGIP_TMSH_LIST},
     };
     for (size_t i = 0; i < COUNT(wrong); ++i) {
-        assert(!bigip_session_tmsh(session, &wrong[i], &error));
-        check_message(&error, "");
+        assert(read_pool(on, &wrong[i], &output, &error) == BIGIP_FAILED && !output);
+        assert(strcmp(bigip_error_class(error), "invalid") == 0);
+        check_error(&error, "", "not-sent");
     }
-    assert(!bigip_session_tmsh(session, NULL, NULL) && !bigip_writer_tmsh(NULL, &pool, NULL));
+    assert(read_pool(on, NULL, NULL, NULL) == BIGIP_FAILED);
+    assert(read_pool((tmsh){NULL, NULL}, &pool, NULL, NULL) == BIGIP_FAILED);
     assert(lab->commands == sent);
 }
 
-static void check_run(const bigip_writer *writer, device *lab, const bigip_tmsh_command *command, const char *sent) {
-    char *error = NULL;
-    bigip_tmsh_delivery delivery = 9;
+static void check_run(tmsh on, device *lab, const bigip_tmsh_command *command, const char *sent) {
+    bigip_error *error = NULL;
+    bigip_tmsh_output *output = NULL;
     lab->answer = DONE;
-    const bigip_tmsh_output *output = bigip_tmsh_run(writer, command, 90, &delivery, &error);
+    assert(run(on, command, 90, &output, &error) == BIGIP_SUCCEEDED && !error);
     bigip_tmsh_output_view view;
-    assert(output && !error && delivery == 0 && bigip_tmsh_output_info(output, &view));
+    assert(bigip_tmsh_output_info(output, &view));
     assert(view.text.length == 0 && !view.has_entries && strstr(lab->command, sent));
     bigip_tmsh_output_free(output);
 }
 
-static void check_changes(const bigip_writer *writer, device *lab) {
+static void check_changes(tmsh on, device *lab) {
     const bigip_tmsh_argument members[] = {WORD("members"), WORD("add"), BEGIN, WORD("192.0.2.1:80"), BEGIN,
                                            WORD("description"), WORD("two words"), END, END};
     const bigip_tmsh_command modify = {.verb = BIGIP_TMSH_MODIFY, .component = "ltm pool", .name = "/Common/web",
                                        .arguments = members, .argument_count = COUNT(members)};
-    check_run(writer, lab, &modify, "modify ltm pool /Common/web members add '{' 192.0.2.1:80 '{' description");
+    check_run(on, lab, &modify, "modify ltm pool /Common/web members add '{' 192.0.2.1:80 '{' description");
     static const char *const verbs[] = {"cp", "create", "delete", "generate", "install", "load", "modify", "mv",
                                         "publish", "reset-stats", "restart", "revoke", "run", "save", "send-mail",
                                         "start", "stop", "uninstall"};
@@ -147,84 +169,39 @@ static void check_changes(const bigip_writer *writer, device *lab) {
         const bigip_tmsh_command command = {.verb = (bigip_tmsh_verb)(i + 1), .component = "ltm pool", .name = "a"};
         char sent[64] = "tmsh -q ";
         strcat(strcat(sent, verbs[i]), " ltm pool a ");
-        check_run(writer, lab, &command, sent);
+        check_run(on, lab, &command, sent);
     }
-    check_run(writer, lab, &(bigip_tmsh_command){.verb = BIGIP_TMSH_REBOOT}, "tmsh -q reboot ");
-    check_run(writer, lab, &(bigip_tmsh_command){.verb = BIGIP_TMSH_SHUTDOWN}, "tmsh -q shutdown ");
+    check_run(on, lab, &(bigip_tmsh_command){.verb = BIGIP_TMSH_REBOOT}, "tmsh -q reboot ");
+    check_run(on, lab, &(bigip_tmsh_command){.verb = BIGIP_TMSH_SHUTDOWN}, "tmsh -q shutdown ");
     const bigip_tmsh_query connections = {.action = BIGIP_TMSH_SHOW, .component = "sys connection"};
-    check_run(writer, lab,
+    check_run(on, lab,
               &(bigip_tmsh_command){.verb = BIGIP_TMSH_SAVE_TO_FILE, .query = &connections, .file = "connections"},
               "show sys connection save-to-file connections");
-    check_run(writer, lab,
+    check_run(on, lab,
               &(bigip_tmsh_command){.verb = BIGIP_TMSH_DELETE, .component = "ltm pool", .pattern = "/Common/w*"},
               "cd /Common; delete ltm pool");
 
-    char *error = NULL;
-    bigip_tmsh_delivery delivery = 9;
-    assert(bigip_tmsh_transaction(writer, &modify, 1, BIGIP_TMSH_VALIDATE, 0, &delivery, &error));
-    assert(!error && delivery == 0 && strstr(lab->command, "base64 -d"));
+    bigip_error *error = NULL;
+    assert(bigip_driver_tmsh_transaction(on.driver, on.providers, &modify, 1, BIGIP_TMSH_VALIDATE, 0, NULL,
+                                         &error) == BIGIP_SUCCEEDED);
+    assert(!error && strstr(lab->command, "base64 -d"));
     static const char STANZA[] = "ltm data-group internal /Common/a {\n    type string\n}\n";
     const bigip_bytes stanza = {(const uint8_t *)STANZA, strlen(STANZA)};
-    assert(bigip_tmsh_merge(writer, stanza, BIGIP_TMSH_APPLY, 0, &delivery, &error));
-    assert(!error && delivery == 0 && strstr(lab->command, MERGE));
+    assert(bigip_driver_tmsh_merge(on.driver, on.providers, stanza, BIGIP_TMSH_APPLY, 0, NULL, &error) ==
+           BIGIP_SUCCEEDED);
+    assert(!error && strstr(lab->command, MERGE));
 }
 
-// What edit_pool() does with the text of the pool.
-typedef enum { SAME, NOTHING, ADD_COMMENT, NOT_UTF8, REFUSE } edit;
-
-static bool edit_pool(void *context, bigip_bytes text, bigip_tmsh_new_text *result) {
-    const edit *kind = context;
-    char copy[512];
-    assert(text.length > 8 && text.length + 10 < sizeof copy && memcmp(text.data, "ltm pool", 8) == 0);
-    memcpy(copy, text.data, text.length);
-    switch (*kind) {
-    case SAME: return bigip_tmsh_new_text_set(result, text.data, text.length);
-    case NOTHING: return true;
-    case ADD_COMMENT:
-        memcpy(copy + text.length, "# edited\n", 9);
-        return bigip_tmsh_new_text_set(result, copy, text.length + 9);
-    case NOT_UTF8: return bigip_tmsh_new_text_set(result, "\xff", 1);
-    default: return false;
-    }
-}
-
-static void check_edits(const bigip_writer *writer, device *lab) {
-    static const struct { edit kind; const char *message; int commands; } cases[] = {
-        {SAME, NULL, 1}, {NOTHING, NULL, 1}, {ADD_COMMENT, NULL, 2}, {NOT_UTF8, "utf-8", 1}, {REFUSE, "refused the change", 1},
-    };
-    lab->answer = POOL;
-    for (size_t i = 0; i < COUNT(cases); ++i) {
-        edit kind = cases[i].kind;
-        const int before = lab->commands;
-        bool changed = true;
-        bigip_tmsh_delivery delivery = 9;
-        char *error = NULL;
-        const bool done = bigip_tmsh_edit(writer, "ltm pool", "/Common/web", BIGIP_TMSH_APPLY, edit_pool, &kind, 0,
-                                          &changed, &delivery, &error);
-        assert(done == !cases[i].message && changed == (kind == ADD_COMMENT));
-        assert(delivery == (done ? 0 : BIGIP_DELIVERY_NOT_SENT) && lab->commands == before + cases[i].commands);
-        if (!done) check_message(&error, cases[i].message);
-        assert(!error && strstr(lab->command, kind == ADD_COMMENT ? MERGE : "list ltm pool /Common/web"));
-    }
-    const int before = lab->commands;
-    char *error = NULL;
-    assert(!bigip_tmsh_edit(writer, "ltm pool", "/Common/web", BIGIP_TMSH_APPLY, NULL, NULL, 0, NULL, NULL, &error));
-    check_message(&error, "missing edit function");
-    assert(!bigip_tmsh_edit(writer, "ltm pool", "all", BIGIP_TMSH_APPLY, edit_pool, NULL, 0, NULL, NULL, &error));
-    check_message(&error, "more than one object");
-    assert(lab->commands == before && !bigip_tmsh_new_text_set(NULL, "a", 1));
-}
-
-static void check_failures(const bigip_writer *writer, device *lab) {
-    char *error = NULL;
-    bigip_tmsh_delivery delivery = 0;
+static void check_failures(tmsh on, device *lab) {
+    bigip_error *error = NULL;
     const bigip_tmsh_command save = {.verb = BIGIP_TMSH_SAVE, .component = "sys config"};
     lab->answer = REFUSED;
-    assert(!bigip_tmsh_run(writer, &save, 0, &delivery, &error) && delivery == BIGIP_DELIVERY_ANSWERED);
-    check_message(&error, "01020036:3: not found");
+    assert(run(on, &save, 0, NULL, &error) == BIGIP_FAILED);
+    assert(strcmp(bigip_error_class(error), "refused") == 0 && !bigip_error_retryable(error));
+    check_error(&error, "01020036:3: not found", "answered");
     lab->answer = "half an answer";
-    assert(!bigip_tmsh_run(writer, &save, 0, &delivery, &error) && delivery == BIGIP_DELIVERY_MAYBE_DELIVERED);
-    check_message(&error, "the result is not known");
+    assert(run(on, &save, 0, NULL, &error) == BIGIP_FAILED && !bigip_error_retryable(error));
+    check_error(&error, "the result is not known", "maybe-delivered");
 
     const int sent = lab->commands;
     const bigip_secret_token token = {"checkout-probe", NULL, NULL};
@@ -245,37 +222,57 @@ static void check_failures(const bigip_writer *writer, device *lab) {
         {{.verb = BIGIP_TMSH_DELETE, .component = "ltm pool", .name = "all"}, "more than one object"},
     };
     for (size_t i = 0; i < COUNT(wrong); ++i) {
-        assert(!bigip_tmsh_run(writer, &wrong[i].command, 0, &delivery, &error));
-        assert(delivery == BIGIP_DELIVERY_NOT_SENT);
-        check_message(&error, wrong[i].message);
+        assert(run(on, &wrong[i].command, 0, NULL, &error) == BIGIP_FAILED);
+        check_error(&error, wrong[i].message, "not-sent");
     }
-    assert(!bigip_tmsh_run(writer, &save, -1, NULL, &error));
-    check_message(&error, "more than zero seconds");
-    assert(!bigip_tmsh_transaction(writer, &save, 1, BIGIP_TMSH_APPLY, 0, &delivery, &error));
-    check_message(&error, "only create, modify and delete");
-    assert(!bigip_tmsh_transaction(writer, NULL, 0, BIGIP_TMSH_APPLY, 0, NULL, &error));
-    check_message(&error, "no commands");
-    assert(!bigip_tmsh_merge(writer, (bigip_bytes){(const uint8_t *)"a", 1}, 3, 0, NULL, &error));
-    check_message(&error, "unknown mode");
-    assert(!bigip_tmsh_run(NULL, &save, 0, &delivery, NULL) && delivery == BIGIP_DELIVERY_NOT_SENT);
+    assert(run(on, &save, -1, NULL, &error) == BIGIP_FAILED);
+    check_error(&error, "more than zero seconds", "not-sent");
+    assert(bigip_driver_tmsh_transaction(on.driver, on.providers, &save, 1, BIGIP_TMSH_APPLY, 0, NULL, &error) ==
+           BIGIP_FAILED);
+    check_error(&error, "only create, modify and delete", "not-sent");
+    assert(bigip_driver_tmsh_transaction(on.driver, on.providers, NULL, 0, BIGIP_TMSH_APPLY, 0, NULL, &error) ==
+           BIGIP_FAILED);
+    check_error(&error, "no commands", "not-sent");
+    assert(bigip_driver_tmsh_merge(on.driver, on.providers, (bigip_bytes){(const uint8_t *)"a", 1}, 3, 0, NULL,
+                                   &error) == BIGIP_FAILED);
+    check_error(&error, "unknown mode", "not-sent");
+
+    bigip_call *call = bigip_call_new(0);
+    bigip_call_cancel(call);
+    assert(bigip_driver_tmsh_run(on.driver, on.providers, &save, 0, call, NULL, &error) == BIGIP_FAILED);
+    assert(strcmp(bigip_error_code(error), "bigip.wait.cancelled") == 0);
+    check_error(&error, "cancelled", "not-sent");
+    bigip_call_free(call);
     assert(lab->commands == sent);
     bigip_tmsh_output_free(NULL);
 }
 
 int main(void) {
     device lab = {.answer = DONE};
-    char *error = NULL;
-    const bigip_exchange *driver = bigip_exchange_new(send_request, &lab, NULL, &error);
-    const bigip_secret_resolver *secrets = bigip_secret_resolver_new(give_secret, NULL, NULL, &error);
-    const bigip_session *session = bigip_session_open_driver(driver, &error);
-    const bigip_writer *writer = bigip_writer_open_driver(driver, secrets, &error);
-    assert(session && writer && !error);
-    check_reads(session, writer, &lab);
-    check_changes(writer, &lab);
-    check_edits(writer, &lab);
-    check_failures(writer, &lab);
-    bigip_writer_free(writer);
-    bigip_session_free(session);
+    const bigip_exchange *exchange = bigip_exchange_new(send_request, &lab, NULL, NULL);
+    const bigip_secret_resolver *secrets = bigip_secret_resolver_new(give_secret, NULL, NULL, NULL);
+    bigip_providers *providers = bigip_providers_in_memory();
+    assert(bigip_providers_set_secrets(providers, secrets));
+    bigip_connection *rest = NULL, *shell = NULL;
+    bigip_driver *direct = NULL, *driver = NULL;
+    assert(bigip_connection_exchange(exchange, &rest, NULL) == BIGIP_SUCCEEDED);
+    assert(bigip_connection_shell_over_rest(rest, &shell, NULL) == BIGIP_SUCCEEDED);
+    assert(bigip_driver_rest(rest, &direct, NULL) == BIGIP_SUCCEEDED);
+    assert(bigip_driver_tmsh(shell, &driver, NULL) == BIGIP_SUCCEEDED);
+    const tmsh on = {driver, providers};
+    check_reads(on, &lab);
+    check_changes(on, &lab);
+    check_failures(on, &lab);
+
+    bigip_error *error = NULL;
+    const bigip_tmsh_command save = {.verb = BIGIP_TMSH_SAVE, .component = "sys config"};
+    assert(run((tmsh){direct, providers}, &save, 0, NULL, &error) == BIGIP_FAILED);
+    check_error(&error, "requires a tmsh driver", "not-sent");
+    bigip_driver_free(driver);
+    bigip_driver_free(direct);
+    bigip_connection_free(shell);
+    bigip_connection_free(rest);
+    bigip_providers_free(providers);
     bigip_secret_resolver_free(secrets);
-    bigip_exchange_free(driver);
+    bigip_exchange_free(exchange);
 }

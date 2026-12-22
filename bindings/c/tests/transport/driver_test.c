@@ -56,24 +56,35 @@ static bool send_request(void *context, const bigip_rest_message *request, bigip
     return add_text(answer, MONITOR) && add_text(answer, "}");
 }
 
-static void check_message(char **error, const char *expected) {
-    assert(*error && strstr(*error, expected) && !strstr(*error, SECRET));
-    bigip_parse_error_free(*error);
+static void check_message(bigip_error **error, const char *expected) {
+    assert(*error && strstr(bigip_error_record(*error), expected) && !strstr(bigip_error_record(*error), SECRET));
+    bigip_error_free(*error);
     *error = NULL;
 }
 
-static void check_session(void) {
-    device lab = {0};
-    char *error = NULL;
-    const bigip_exchange *driver = bigip_exchange_new(send_request, &lab, release_device, &error);
-    const bigip_session *session = bigip_session_open_driver(driver, &error);
-    assert(driver && session && !error);
-    bigip_exchange_free(driver); // the session shares it
-    assert(lab.calls > 0 && lab.releases == 0);
+static bigip_driver *rest_driver(const bigip_exchange *exchange) {
+    bigip_connection *connection = NULL;
+    bigip_driver *driver = NULL;
+    assert(bigip_connection_exchange(exchange, &connection, NULL) == BIGIP_SUCCEEDED);
+    assert(bigip_driver_rest(connection, &driver, NULL) == BIGIP_SUCCEEDED);
+    bigip_connection_free(connection);
+    return driver;
+}
 
+static void check_driver(void) {
+    device lab = {0};
+    char *problem = NULL;
+    const bigip_exchange *exchange = bigip_exchange_new(send_request, &lab, release_device, &problem);
+    assert(exchange && !problem);
+    bigip_driver *driver = rest_driver(exchange);
+    bigip_exchange_free(exchange); // the driver shares it
+    assert(lab.releases == 0);
+
+    bigip_error *error = NULL;
     const bigip_rest_request request = {"/mgmt/tm/sys/version", NULL, 0, NULL, 0, BIGIP_REST_GET};
-    const bigip_rest_response *response = bigip_session_inspect_rest(session, &request, &error);
-    assert(response && !error && bigip_rest_response_status(response) == 200);
+    bigip_rest_response *response = NULL;
+    assert(bigip_driver_inspect_rest(driver, NULL, &request, NULL, &response, &error) == BIGIP_SUCCEEDED);
+    assert(lab.calls > 0 && response && !error && bigip_rest_response_status(response) == 200);
     const bigip_bytes body = bigip_rest_response_body(response);
     assert(body.length == strlen(VERSION) && memcmp(body.data, VERSION, body.length) == 0);
     int cookies = 0;
@@ -88,12 +99,20 @@ static void check_session(void) {
     bigip_rest_response_free(response);
 
     lab.behaviour = IS_OFFLINE;
-    assert(!bigip_session_inspect_rest(session, &request, &error));
+    assert(bigip_driver_inspect_rest(driver, NULL, &request, NULL, &response, &error) == BIGIP_FAILED);
     check_message(&error, "the function of the driver failed");
     lab.behaviour = GIVES_NO_STATUS;
-    assert(!bigip_session_inspect_rest(session, &request, &error));
+    assert(bigip_driver_inspect_rest(driver, NULL, &request, NULL, &response, &error) == BIGIP_FAILED);
     check_message(&error, "the function of the driver gave no HTTP status");
-    bigip_session_free(session);
+
+    bigip_call *call = bigip_call_new(0);
+    bigip_call_cancel(call);
+    const int calls = lab.calls;
+    assert(bigip_driver_inspect_rest(driver, NULL, &request, call, &response, &error) == BIGIP_FAILED);
+    check_message(&error, "bigip.wait.cancelled");
+    assert(lab.calls == calls);
+    bigip_call_free(call);
+    bigip_driver_free(driver);
     assert(lab.releases == 1);
 }
 
@@ -124,22 +143,17 @@ static void check_requests(void) {
 }
 
 int main(void) {
-    check_session();
+    check_driver();
     check_requests();
 
     device lab = {.behaviour = IS_OFFLINE};
-    char *error = NULL;
-    assert(!bigip_exchange_new(NULL, &lab, release_device, &error) && lab.releases == 0);
-    check_message(&error, "missing function of a REST driver");
-    assert(!bigip_session_open_driver(NULL, &error));
-    check_message(&error, "missing REST driver");
-    assert(!bigip_writer_open_driver(NULL, NULL, NULL));
-    const bigip_exchange *driver = bigip_exchange_new(send_request, &lab, release_device, NULL);
-    assert(driver && !bigip_session_open_driver(driver, &error));
-    check_message(&error, "the function of the driver failed");
-    assert(!bigip_writer_open_driver(driver, NULL, &error));
-    check_message(&error, "the function of the driver failed");
-    bigip_exchange_free(driver);
+    char *problem = NULL;
+    assert(!bigip_exchange_new(NULL, &lab, release_device, &problem) && lab.releases == 0);
+    assert(problem && strstr(problem, "missing function of a REST driver"));
+    bigip_parse_error_free(problem);
+    bigip_error *error = NULL;
+    bigip_connection *connection = NULL;
+    assert(bigip_connection_exchange(NULL, &connection, &error) == BIGIP_FAILED);
+    check_message(&error, "bigip.");
     bigip_exchange_free(NULL);
-    assert(lab.releases == 1);
 }

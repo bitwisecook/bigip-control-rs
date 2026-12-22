@@ -1,110 +1,151 @@
 // SPDX-License-Identifier: MIT
 
-#include "c/bigip.h"
+// Reads a virtual server with its pool, monitors and iRules from an archive.
+
+#include "../connect.h"
+#include "c/bigip/model/gtm.h"
+#include "c/bigip/model/ltm.h"
 
 #include <inttypes.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
 
-static _Noreturn void fail(const char *fallback, char *error) {
-    fprintf(stderr, "%s\n", error ? error : fallback);
-    bigip_parse_error_free(error);
-    exit(EXIT_FAILURE);
+static bigip_driver *open_archive(const char *format, const char *path) {
+    bigip_connection *connection = NULL;
+    bigip_driver *driver = NULL;
+    bigip_error *error = NULL;
+    check(bigip_connection_file(path, &connection, &error), &error);
+    check(bigip_driver_archive_with_options(connection, format, NULL, &driver, &error), &error);
+    bigip_connection_free(connection);
+    return driver;
 }
 
-static const bigip_archive_read *read_object(const bigip_archive *archive, const char *kind,
-                                            const char *path, const char *const *fields, size_t count) {
-    char *error = NULL;
-    const bigip_archive_read *read = bigip_archive_read_object(archive, kind, path, fields, count, &error);
-    if (!read) fail("Archive read failed", error);
-    return read;
+static const char *text(bigip_got got, const char *const *value) {
+    if (got != BIGIP_GOT_VALUE) stop("The archive does not give a field");
+    return *value;
 }
 
-static const char *text(const bigip_archive_value *value) {
-    const char *result = bigip_archive_value_text(value);
-    if (!result) fail("Expected a text field in the snapshot", NULL);
-    return result;
+static const char *field(const bigip_observation *observed, const char *name) {
+    const bigip_field *found = bigip_observation_field(observed, name);
+    if (!found || found->state != BIGIP_FIELD_KNOWN || !found->value.text) stop(name);
+    return found->value.text;
 }
 
-static const bigip_archive_value *field(const bigip_archive_read *read, const char *name) {
-    return bigip_archive_value_field(bigip_archive_read_value(read), name);
+static int64_t number(const bigip_observation *observed, const char *name) {
+    const bigip_field *found = bigip_observation_field(observed, name);
+    if (!found || found->state != BIGIP_FIELD_KNOWN || found->value.type != BIGIP_DATA_INTEGER) stop(name);
+    return found->value.integer;
 }
 
-static void number(const bigip_archive_value *value) {
-    uint64_t result;
-    if (!bigip_archive_value_unsigned(value, &result)) fail("Expected an unsigned field", NULL);
-    printf("%" PRIu64 "\n", result);
+static void print_monitors(const bigip_view *view, const bigip_monitor_policy *policy) {
+    static const char prefix[] = "ltm/monitor/";
+    // A monitor name does not tell its kind.
+    for (size_t i = 0; i < bigip_view_count(view); ++i) {
+        const bigip_observation *found = bigip_view_at(view, i);
+        const char *kind = bigip_key_kind(bigip_observation_key(found));
+        if (strncmp(kind, prefix, sizeof prefix - 1) != 0) continue;
+        for (size_t j = 0; j < policy->monitor_count; ++j) {
+            if (strcmp(policy->monitors[j], bigip_key_name(bigip_observation_key(found))) != 0) continue;
+            printf("%s %" PRId64 " %" PRId64 "\n", kind + sizeof prefix - 1, number(found, "interval"),
+                   number(found, "timeout"));
+        }
+    }
+}
+
+static void print_virtual(const bigip_device *device, const char *folder) {
+    static const char *const follow[] = {"default-pool.monitor", "rules"};
+    static const char *const modes[] = {"", "inherit", "disabled", "all_of", "at_least"};
+    const bigip_load_options options = {.kind = BIGIP_LTM_VIRTUAL_KIND, .follow = follow, .follow_count = 2};
+    bigip_view *view = NULL;
+    bigip_error *error = NULL;
+    check(bigip_device_load(device, &options, &view, &error), &error);
+
+    char name[512];
+    const char *value;
+    bigip_ltm_virtual virtual;
+    snprintf(name, sizeof name, "%s/checkout", folder);
+    if (!bigip_ltm_virtual_of(object(device, view, BIGIP_LTM_VIRTUAL_KIND, name), &virtual)) stop(name);
+    puts(text(bigip_ltm_virtual_get_destination(virtual, &value), &value));
+
+    const char *pool_name = text(bigip_ltm_virtual_get_default_pool(virtual, &value), &value);
+    puts(pool_name);
+    bigip_links rules = {NULL, 0};
+    bigip_ltm_virtual_get_rules(virtual, &rules);
+    for (size_t i = 0; i < rules.count; ++i) {
+        puts(rules.items[i].text);
+        puts(field(object(device, view, BIGIP_LTM_RULE_KIND, rules.items[i].text), "code"));
+    }
+
+    bigip_ltm_pool pool;
+    if (!bigip_ltm_pool_of(object(device, view, BIGIP_LTM_POOL_KIND, pool_name), &pool)) stop(pool_name);
+    const char *member_name;
+    bigip_ltm_pool_members member;
+    for (size_t cursor = 0; bigip_ltm_pool_next_members(pool, &cursor, &member_name, &member);) {
+        printf("%s %s\n", member_name, text(bigip_ltm_pool_members_get_node(member, &value), &value));
+    }
+    char *problem = NULL;
+    const bigip_monitor_policy *policy =
+        bigip_monitor_policy_parse(text(bigip_ltm_pool_get_monitor(pool, &value), &value), &problem);
+    if (!policy) stop(problem ? problem : "Cannot parse the monitor");
+    puts(modes[policy->mode]);
+    print_monitors(view, policy);
+    bigip_monitor_policy_free(policy);
+    bigip_view_free(view);
+}
+
+// The mode of a wide IP or a DNS pool, and the names of its pools or members.
+static void print_answers(const bigip_observation *observed, const char *mode) {
+    printf("%s %s", bigip_key_kind(bigip_observation_key(observed)), mode);
+    for (size_t i = 0; i < bigip_observation_part_count(observed); ++i) {
+        printf(" %s", bigip_key_name(bigip_observation_key(bigip_observation_part_at(observed, i))));
+    }
+    putchar('\n');
+}
+
+static void print_dns(const bigip_device *device, const char *folder) {
+    char path[512];
+    const char *const name = path;
+    const char *mode;
+    snprintf(path, sizeof path, "%s/checkout.example.test", folder);
+    bigip_view *view = load(device, BIGIP_GTM_WIDEIP_A_KIND, &name, 1);
+    bigip_gtm_wideip_a wide_ip;
+    const bigip_observation *found = object(device, view, BIGIP_GTM_WIDEIP_A_KIND, name);
+    if (!bigip_gtm_wideip_a_of(found, &wide_ip)) stop(name);
+    print_answers(found, text(bigip_gtm_wideip_a_get_pool_lb_mode(wide_ip, &mode), &mode));
+    bigip_view_free(view);
+
+    const bigip_load_options options = {.kind = BIGIP_GTM_POOL_A_KIND};
+    bigip_error *error = NULL;
+    check(bigip_device_load(device, &options, &view, &error), &error);
+    for (size_t i = 0; i < bigip_view_count(view); ++i) {
+        bigip_gtm_pool_a pool;
+        if (!bigip_gtm_pool_a_of(bigip_view_at(view, i), &pool)) continue; // a load gives other kinds too
+        print_answers(bigip_view_at(view, i), text(bigip_gtm_pool_a_get_load_balancing_mode(pool, &mode), &mode));
+    }
+    bigip_view_free(view);
+}
+
+static void print_omitted(const bigip_device *device, const char *folder) {
+    char path[512];
+    const char *const name = path;
+    snprintf(path, sizeof path, "%s/without-rules", folder);
+    bigip_view *view = load(device, BIGIP_LTM_VIRTUAL_KIND, &name, 1);
+    bigip_ltm_virtual virtual;
+    if (!bigip_ltm_virtual_of(object(device, view, BIGIP_LTM_VIRTUAL_KIND, name), &virtual)) stop(name);
+    bigip_links rules = {NULL, 0};
+    // A QKView can leave data out, and then the field is not loaded.
+    const bool unread = bigip_ltm_virtual_get_rules(virtual, &rules) == BIGIP_GOT_NOT_LOADED;
+    if (unread) puts("rules are unread");
+    else if (rules.count == 0) puts("no rules");
+    for (size_t i = 0; i < rules.count; ++i) puts(rules.items[i].text);
+    bigip_view_free(view);
 }
 
 int main(int argc, char **argv) {
-    if (argc != 3) fail("usage: archive scf|ucs|qkview path", NULL);
-    bigip_archive_format format;
-    if (strcmp(argv[1], "scf") == 0) format = BIGIP_ARCHIVE_SCF;
-    else if (strcmp(argv[1], "ucs") == 0) format = BIGIP_ARCHIVE_UCS;
-    else if (strcmp(argv[1], "qkview") == 0) format = BIGIP_ARCHIVE_QKVIEW;
-    else fail("Unknown archive format", NULL);
-
-    char *error = NULL;
-    const bigip_archive *archive = bigip_archive_open(argv[2], format, NULL, &error);
-    if (!archive) fail("Cannot open archive", error);
-    const char *virtual_fields[] = {"destination", "pool", "rule_paths"};
-    const char *pool_fields[] = {"members", "member_endpoints", "monitor_policy"};
-    const char *rule_fields[] = {"source"};
-    const char *monitor_fields[] = {"type", "interval", "timeout"};
-    const char *wide_ip_fields[] = {"pools", "record_type"};
-    const char *dns_pool_fields[] = {"members", "record_type"};
-    const char *omitted_fields[] = {"rule_paths"};
-
-    const bigip_archive_read *virtual = read_object(archive, "ltm/virtual",
-        "/Tenant/App/checkout", virtual_fields, 3);
-    const bigip_archive_value *fields = bigip_archive_read_value(virtual);
-    const char *first = bigip_archive_value_field_name(fields, 0);
-    if (!first || bigip_archive_value_size(fields) != 3 || strcmp(first, "destination") != 0) {
-        fail("Unexpected virtual server fields", NULL);
-    }
-    const char *destination = text(field(virtual, "destination"));
-    const bigip_endpoint *parsed = bigip_endpoint_parse(destination, &error);
-    if (!parsed) fail("Expected a native destination", error);
-    if (parsed->family != 6 || !parsed->has_route_domain || parsed->route_domain != 0 ||
-        parsed->port != 443) fail("Unexpected native destination", NULL);
-    bigip_endpoint_free(parsed);
-
-    const char *pool_path = text(field(virtual, "pool"));
-    const char *rule_path = text(bigip_archive_value_at(field(virtual, "rule_paths"), 0));
-    const bigip_archive_read *pool = read_object(archive, "ltm/pool", pool_path, pool_fields, 3);
-    const bigip_archive_read *rule = read_object(archive, "ltm/rule", rule_path, rule_fields, 1);
-    const bigip_archive_value *policy = field(pool, "monitor_policy");
-    const char *monitor_path = text(bigip_archive_value_at(bigip_archive_value_field(policy, "monitors"), 0));
-    const bigip_archive_read *monitor = read_object(archive, "ltm/monitor/tcp", monitor_path, monitor_fields, 3);
-    const bigip_archive_read *wide_ip = read_object(archive, "gtm/wideip/a",
-        "/Tenant/App/checkout.example.test", wide_ip_fields, 2);
-    const char *dns_pool_path = text(bigip_archive_value_at(field(wide_ip, "pools"), 0));
-    const bigip_archive_read *dns_pool = read_object(archive, "gtm/pool/a", dns_pool_path, dns_pool_fields, 2);
-    const bigip_archive_read *omitted = read_object(archive, "ltm/virtual",
-        "/Tenant/App/without-rules", omitted_fields, 1);
-    bigip_archive_free(archive);
-
-    puts(destination);
-    puts(pool_path);
-    puts(rule_path);
-    puts(text(field(rule, "source")));
-    puts(text(bigip_archive_value_at(field(pool, "members"), 0)));
-    const bigip_archive_value *member = bigip_archive_value_at(field(pool, "member_endpoints"), 0);
-    puts(text(bigip_archive_value_field(member, "name")));
-    puts(text(bigip_archive_value_field(member, "endpoint")));
-    puts(text(bigip_archive_value_field(policy, "mode")));
-    puts(text(field(monitor, "type")));
-    number(field(monitor, "interval"));
-    number(field(monitor, "timeout"));
-    puts(dns_pool_path);
-    puts(text(field(wide_ip, "record_type")));
-    puts(text(field(dns_pool, "record_type")));
-    puts(text(bigip_archive_value_at(field(dns_pool, "members"), 0)));
-    puts(bigip_archive_read_value(omitted) ? "present" : "unknown");
-    const bigip_archive_read *reads[] = {omitted, dns_pool, wide_ip, monitor, rule, pool, virtual};
-    for (size_t index = 0; index < sizeof(reads) / sizeof(*reads); ++index) {
-        bigip_archive_read_free(reads[index]);
-    }
+    if (argc != 3 && argc != 4) stop("usage: archive scf|ucs|qkview PATH [FOLDER]");
+    const char *folder = argc == 4 ? argv[3] : "/Tenant/App";
+    bigip_device *device = open_device(open_archive(argv[1], argv[2]));
+    print_virtual(device, folder);
+    print_dns(device, folder);
+    print_omitted(device, folder);
+    bigip_device_free(device);
     return EXIT_SUCCESS;
 }

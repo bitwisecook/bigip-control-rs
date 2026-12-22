@@ -7,11 +7,6 @@
 #include <functional>
 #include <type_traits>
 
-// Exercise callbacks for the legacy session interfaces.
-#if defined(__GNUC__) || defined(__clang__)
-#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
-#endif
-
 static const std::string secret = "sentinel-hunter2";
 
 // An in-process device for inspecting responses and callback failures.
@@ -58,25 +53,24 @@ static std::string cause(Call call) {
     return {};
 }
 
-static std::string cookies(const bigip::ReadSession &session) {
+static std::string cookies(const bigip::Driver &driver) {
     std::string text;
-    for (const auto &[name, value] : session.inspect(bigip::RestMethod::get, "/mgmt/tm/sys/version", {}).headers()) {
+    for (const auto &[name, value] : driver.inspect(bigip::RestMethod::get, "/mgmt/tm/sys/version", {}).headers()) {
         if (name == "set-cookie") text += value + ';';
     }
     return text;
 }
 
 int main() {
+    using bigip::transport::Connection;
     static_assert(std::is_abstract_v<bigip::Exchange>);
     const auto device = std::make_shared<Device>();
     {
-        const bigip::ReadSession session(device);
-        assert(device.use_count() == 2 && cookies(session) == "a=1;b=\xe9;");
-        const auto read = [&] { cookies(session); };
+        const auto driver = bigip::Driver::rest(Connection::driver(device));
+        assert(device.use_count() == 2 && cookies(driver) == "a=1;b=\xe9;");
+        const auto read = [&] { cookies(driver); };
         device->before_answer = [] { throw std::out_of_range(secret); };
         assert(cause<std::out_of_range>(read) == secret);
-        assert(cause<std::out_of_range>([&] { bigip::ReadSession{device}; }) == secret);
-        assert(cause<std::out_of_range>([&] { bigip::Writer{device}; }) == secret);
         device->before_answer = [] {};
         device->status = 99;
         assert(cause<std::invalid_argument>(read) == "The answer of the driver has an invalid status or header");
@@ -84,16 +78,30 @@ int main() {
         device->status = 200;
         bool refused = false;
         try {
-            session.inspect(bigip::RestMethod::get, "not a route", {});
-        } catch (const std::exception &error) {
+            driver.inspect(bigip::RestMethod::get, "not a route", {});
+        } catch (const bigip::invalid_error &error) {
             refused = dynamic_cast<const std::nested_exception *>(&error) == nullptr;
         }
         assert(refused);
+
+        // A cancelled call sends nothing.
+        int sent = 0;
+        device->before_answer = [&sent] { ++sent; };
+        const bigip::Call call;
+        call.cancel();
+        refused = false;
+        try {
+            driver.inspect(bigip::RestMethod::get, "/mgmt/tm/sys/version", {}, {}, {nullptr, &call});
+        } catch (const bigip::cancelled_error &error) {
+            refused = error.code_text() == "bigip.wait.cancelled";
+        }
+        assert(refused && sent == 0);
+        device->before_answer = [] {};
     }
     assert(device.use_count() == 1); // the library released the driver
     bool refused = false;
     try {
-        bigip::ReadSession{std::shared_ptr<Device>()};
+        Connection::driver(std::shared_ptr<bigip::Exchange>());
     } catch (const std::invalid_argument &) {
         refused = true;
     }

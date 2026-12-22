@@ -84,6 +84,15 @@ bool bigip_rule_timing_event(const bigip_rule_timing *timing, size_t index, bigi
  */
 const bigip_timing_sample *bigip_session_sample_rule_timing(
     const bigip_session *session, const char *rule, bigip_timing_status *status, char **error);
+/**
+ * Reads the timing counters of an iRule through a REST driver. If the device changes during the
+ * read, the sample fails with the class `integrity`. Free it with bigip_timing_sample_free().
+ * The providers give the password of the account, and can be NULL. The call can be NULL.
+ * See @ref c_sample_timing_example.
+ */
+bigip_result bigip_driver_sample_rule_timing(const bigip_driver *driver, const bigip_providers *providers,
+                                             const char *rule, const bigip_call *call,
+                                             bigip_timing_sample **sample, bigip_error **error);
 /** Frees a sample and its counters. NULL is safe. */
 void bigip_timing_sample_free(const bigip_timing_sample *sample);
 /** Returns the counters of a sample. Do not free them separately. */
@@ -144,6 +153,15 @@ typedef struct {
  */
 const bigip_connection_sample *bigip_session_sample_connections(
     const bigip_session *session, uint16_t listener_port, bigip_read_status *status, char **error);
+/**
+ * Reads the connections to a listener port through a REST driver. If the device changes during
+ * the read, the sample fails with the class `integrity`. Free it with bigip_connection_sample_free().
+ * The providers give the password of the account, and can be NULL. The call can be NULL.
+ * See @ref c_sample_connections_example.
+ */
+bigip_result bigip_driver_sample_connections(const bigip_driver *driver, const bigip_providers *providers,
+                                             uint16_t listener_port, const bigip_call *call,
+                                             bigip_connection_sample **sample, bigip_error **error);
 /** Frees a sample and its text. NULL is safe. */
 void bigip_connection_sample_free(const bigip_connection_sample *sample);
 /** Copies the device, the listener port and the number of connections. */

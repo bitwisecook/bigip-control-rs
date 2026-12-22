@@ -1670,7 +1670,7 @@ test = "bindings/ruby/test/adaptor/archive_fixture_test.rb"
 [[proof]]
 language = "c"
 group = "archive_topology"
-symbol = "bigip_archive_read_object"
+symbol = "bigip_driver_archive_with_options"
 manual = "c-family-api/c_archive_example.html"
 example = "bindings/c/examples/adaptor/archive.c"
 test = "bindings/tests/test_archive_fixture.py"
@@ -1678,7 +1678,7 @@ test = "bindings/tests/test_archive_fixture.py"
 [[proof]]
 language = "cpp"
 group = "archive_topology"
-symbol = "bigip::Archive::read"
+symbol = "bigip::Driver::archive"
 manual = "c-family-api/cpp_archive_example.html"
 example = "bindings/cpp/examples/adaptor/archive.cpp"
 test = "bindings/tests/test_archive_fixture.py"
@@ -1926,7 +1926,7 @@ test = "bindings/tests/test_tmsh_fixture.py"
 [[proof]]
 language = "c"
 items = ["tmsh:modules/ltm/ltm_virtual.html"]
-symbol = "bigip_session_read_object"
+symbol = "bigip_device_load"
 manual = "reference/c/tmsh/topics/ltm/ltm_virtual.html#c"
 example = "bindings/c/examples/adaptor/tmsh.c"
 test = "bindings/tests/test_tmsh_fixture.py"
@@ -1934,7 +1934,7 @@ test = "bindings/tests/test_tmsh_fixture.py"
 [[proof]]
 language = "c"
 items = ["tmsh:modules/ltm/ltm_pool.html"]
-symbol = "bigip_session_read_object"
+symbol = "bigip_device_load"
 manual = "reference/c/tmsh/topics/ltm/ltm_pool.html#c"
 example = "bindings/c/examples/adaptor/tmsh.c"
 test = "bindings/tests/test_tmsh_fixture.py"
@@ -1942,7 +1942,7 @@ test = "bindings/tests/test_tmsh_fixture.py"
 [[proof]]
 language = "c"
 items = ["tmsh:modules/ltm/ltm_rule.html"]
-symbol = "bigip_session_read_object"
+symbol = "bigip_device_load"
 manual = "reference/c/tmsh/topics/ltm/ltm_rule.html#c"
 example = "bindings/c/examples/adaptor/tmsh.c"
 test = "bindings/tests/test_tmsh_fixture.py"
@@ -1950,7 +1950,7 @@ test = "bindings/tests/test_tmsh_fixture.py"
 [[proof]]
 language = "c"
 items = ["tmsh:modules/ltm/ltm_monitor_tcp.html"]
-symbol = "bigip_session_read_object"
+symbol = "bigip_device_load"
 manual = "reference/c/tmsh/topics/ltm/ltm_monitor_tcp.html#c"
 example = "bindings/c/examples/adaptor/tmsh.c"
 test = "bindings/tests/test_tmsh_fixture.py"
@@ -1958,7 +1958,7 @@ test = "bindings/tests/test_tmsh_fixture.py"
 [[proof]]
 language = "cpp"
 items = ["tmsh:modules/ltm/ltm_virtual.html"]
-symbol = "bigip::ReadSession::read"
+symbol = "bigip::Device::load"
 manual = "reference/cpp/tmsh/topics/ltm/ltm_virtual.html#cpp"
 example = "bindings/cpp/examples/adaptor/tmsh.cpp"
 test = "bindings/tests/test_tmsh_fixture.py"
@@ -1966,7 +1966,7 @@ test = "bindings/tests/test_tmsh_fixture.py"
 [[proof]]
 language = "cpp"
 items = ["tmsh:modules/ltm/ltm_pool.html"]
-symbol = "bigip::ReadSession::read"
+symbol = "bigip::Device::load"
 manual = "reference/cpp/tmsh/topics/ltm/ltm_pool.html#cpp"
 example = "bindings/cpp/examples/adaptor/tmsh.cpp"
 test = "bindings/tests/test_tmsh_fixture.py"
@@ -1974,7 +1974,7 @@ test = "bindings/tests/test_tmsh_fixture.py"
 [[proof]]
 language = "cpp"
 items = ["tmsh:modules/ltm/ltm_rule.html"]
-symbol = "bigip::ReadSession::read"
+symbol = "bigip::Device::load"
 manual = "reference/cpp/tmsh/topics/ltm/ltm_rule.html#cpp"
 example = "bindings/cpp/examples/adaptor/tmsh.cpp"
 test = "bindings/tests/test_tmsh_fixture.py"
@@ -1982,7 +1982,7 @@ test = "bindings/tests/test_tmsh_fixture.py"
 [[proof]]
 language = "cpp"
 items = ["tmsh:modules/ltm/ltm_monitor_tcp.html"]
-symbol = "bigip::ReadSession::read"
+symbol = "bigip::Device::load"
 manual = "reference/cpp/tmsh/topics/ltm/ltm_monitor_tcp.html#cpp"
 example = "bindings/cpp/examples/adaptor/tmsh.cpp"
 test = "bindings/tests/test_tmsh_fixture.py"
@@ -2036,7 +2036,7 @@ test = "bindings/wasm/test/adaptor/archive.mjs"
 [[proof]]
 language = "c"
 items = ["rest:GET /mgmt/tm/ltm/virtual"]
-symbol = "bigip_session_inspect_rest (GET)"
+symbol = "bigip_driver_inspect_rest (GET)"
 manual = "reference/c/rest/routes/mgmt-tm-ltm-virtual-fbc81f82d3/get.html#c"
 example = "bindings/c/examples/driver/inspect_rest.c"
 test = "bindings/tests/test_rest_manual.py"
@@ -2044,7 +2044,7 @@ test = "bindings/tests/test_rest_manual.py"
 [[proof]]
 language = "c"
 items = ["rest:GET /mgmt/tm/ltm/virtual/{resource-id}"]
-symbol = "bigip_session_inspect_rest (GET)"
+symbol = "bigip_driver_inspect_rest (GET)"
 manual = "reference/c/rest/routes/mgmt-tm-ltm-virtual-resource-id-cf58872671/get.html#c"
 example = "bindings/c/examples/driver/inspect_rest.c"
 test = "bindings/tests/test_rest_manual.py"
@@ -2052,7 +2052,7 @@ test = "bindings/tests/test_rest_manual.py"
 [[proof]]
 language = "c"
 items = ["rest:OPTIONS /mgmt/tm/ltm/virtual"]
-symbol = "bigip_session_inspect_rest (OPTIONS)"
+symbol = "bigip_driver_inspect_rest (OPTIONS)"
 manual = "reference/c/rest/routes/mgmt-tm-ltm-virtual-fbc81f82d3/options.html#c"
 example = "bindings/c/examples/driver/inspect_rest.c"
 test = "bindings/tests/test_rest_manual.py"
@@ -2060,7 +2060,7 @@ test = "bindings/tests/test_rest_manual.py"
 [[proof]]
 language = "c"
 items = ["rest:OPTIONS /mgmt/tm/ltm/virtual/{resource-id}"]
-symbol = "bigip_session_inspect_rest (OPTIONS)"
+symbol = "bigip_driver_inspect_rest (OPTIONS)"
 manual = "reference/c/rest/routes/mgmt-tm-ltm-virtual-resource-id-cf58872671/options.html#c"
 example = "bindings/c/examples/driver/inspect_rest.c"
 test = "bindings/tests/test_rest_manual.py"
@@ -2068,7 +2068,7 @@ test = "bindings/tests/test_rest_manual.py"
 [[proof]]
 language = "cpp"
 items = ["rest:GET /mgmt/tm/ltm/virtual"]
-symbol = "bigip::ReadSession::inspect (GET)"
+symbol = "bigip::Driver::inspect (GET)"
 manual = "reference/cpp/rest/routes/mgmt-tm-ltm-virtual-fbc81f82d3/get.html#cpp"
 example = "bindings/cpp/examples/driver/inspect_rest.cpp"
 test = "bindings/tests/test_rest_manual.py"
@@ -2076,7 +2076,7 @@ test = "bindings/tests/test_rest_manual.py"
 [[proof]]
 language = "cpp"
 items = ["rest:GET /mgmt/tm/ltm/virtual/{resource-id}"]
-symbol = "bigip::ReadSession::inspect (GET)"
+symbol = "bigip::Driver::inspect (GET)"
 manual = "reference/cpp/rest/routes/mgmt-tm-ltm-virtual-resource-id-cf58872671/get.html#cpp"
 example = "bindings/cpp/examples/driver/inspect_rest.cpp"
 test = "bindings/tests/test_rest_manual.py"
@@ -2084,7 +2084,7 @@ test = "bindings/tests/test_rest_manual.py"
 [[proof]]
 language = "cpp"
 items = ["rest:OPTIONS /mgmt/tm/ltm/virtual"]
-symbol = "bigip::ReadSession::inspect (OPTIONS)"
+symbol = "bigip::Driver::inspect (OPTIONS)"
 manual = "reference/cpp/rest/routes/mgmt-tm-ltm-virtual-fbc81f82d3/options.html#cpp"
 example = "bindings/cpp/examples/driver/inspect_rest.cpp"
 test = "bindings/tests/test_rest_manual.py"
@@ -2092,7 +2092,7 @@ test = "bindings/tests/test_rest_manual.py"
 [[proof]]
 language = "cpp"
 items = ["rest:OPTIONS /mgmt/tm/ltm/virtual/{resource-id}"]
-symbol = "bigip::ReadSession::inspect (OPTIONS)"
+symbol = "bigip::Driver::inspect (OPTIONS)"
 manual = "reference/cpp/rest/routes/mgmt-tm-ltm-virtual-resource-id-cf58872671/options.html#cpp"
 example = "bindings/cpp/examples/driver/inspect_rest.cpp"
 test = "bindings/tests/test_rest_manual.py"
@@ -2212,7 +2212,7 @@ test = "bindings/wasm/test/driver/rest-target.mjs"
 [[proof]]
 language = "c"
 items = ["rust:stats::rest::RestSamples::rule_timing"]
-symbol = "bigip_session_sample_rule_timing"
+symbol = "bigip_driver_sample_rule_timing"
 manual = "c-family-api/c_sample_timing_example.html"
 example = "bindings/c/examples/profile/sample_timing.c"
 test = "bindings/tests/test_timing_sample.py"
@@ -2220,7 +2220,7 @@ test = "bindings/tests/test_timing_sample.py"
 [[proof]]
 language = "cpp"
 items = ["rust:stats::rest::RestSamples::rule_timing"]
-symbol = "ReadSession::sample_rule_timing"
+symbol = "Driver::sample_rule_timing"
 manual = "c-family-api/cpp_sample_timing_example.html"
 example = "bindings/cpp/examples/profile/sample_timing.cpp"
 test = "bindings/tests/test_timing_sample.py"
@@ -2292,7 +2292,7 @@ test = "bindings/tests/test_connection_sample.py"
 [[proof]]
 language = "c"
 items = ["rust:stats::rest::RestSamples::connections"]
-symbol = "bigip_session_sample_connections"
+symbol = "bigip_driver_sample_connections"
 manual = "c-family-api/c_sample_connections_example.html"
 example = "bindings/c/examples/profile/sample_connections.c"
 test = "bindings/tests/test_connection_sample.py"
@@ -2300,7 +2300,7 @@ test = "bindings/tests/test_connection_sample.py"
 [[proof]]
 language = "cpp"
 items = ["rust:stats::rest::RestSamples::connections"]
-symbol = "ReadSession::sample_connections"
+symbol = "Driver::sample_connections"
 manual = "c-family-api/cpp_sample_connections_example.html"
 example = "bindings/cpp/examples/profile/sample_connections.cpp"
 test = "bindings/tests/test_connection_sample.py"
@@ -3388,7 +3388,7 @@ test = "bindings/c/tests/driver/declared_test.c"
 [[proof]]
 language = "c"
 items = ["operation:declared_applications"]
-symbol = "bigip_session_declared_applications"
+symbol = "bigip_driver_declared_applications"
 manual = "c-family-api/c_declared_example.html"
 example = "bindings/c/examples/driver/declared.c"
 test = "bindings/tests/test_declared.py"
@@ -3396,7 +3396,7 @@ test = "bindings/tests/test_declared.py"
 [[proof]]
 language = "c"
 items = ["operation:declared_application"]
-symbol = "bigip_session_declared_application"
+symbol = "bigip_driver_declared_application"
 manual = "c-family-api/c_declared_example.html"
 example = "bindings/c/examples/driver/declared.c"
 test = "bindings/tests/test_declared.py"
@@ -3404,7 +3404,7 @@ test = "bindings/tests/test_declared.py"
 [[proof]]
 language = "c"
 items = ["operation:declared_check"]
-symbol = "bigip_session_check_declared"
+symbol = "bigip_driver_check_declared"
 manual = "c-family-api/c_declared_example.html"
 example = "bindings/c/examples/driver/declared.c"
 test = "bindings/tests/test_declared.py"
@@ -3527,7 +3527,7 @@ test = "bindings/cpp/tests/driver/declared_test.cpp"
 [[proof]]
 language = "cpp"
 items = ["operation:declared_applications"]
-symbol = "ReadSession::declared_applications"
+symbol = "Driver::declared_applications"
 manual = "c-family-api/cpp_declared_example.html"
 example = "bindings/cpp/examples/driver/declared.cpp"
 test = "bindings/tests/test_declared.py"
@@ -3535,7 +3535,7 @@ test = "bindings/tests/test_declared.py"
 [[proof]]
 language = "cpp"
 items = ["operation:declared_application"]
-symbol = "ReadSession::declared_application"
+symbol = "Driver::declared_application"
 manual = "c-family-api/cpp_declared_example.html"
 example = "bindings/cpp/examples/driver/declared.cpp"
 test = "bindings/tests/test_declared.py"
@@ -3543,7 +3543,7 @@ test = "bindings/tests/test_declared.py"
 [[proof]]
 language = "cpp"
 items = ["operation:declared_check"]
-symbol = "ReadSession::check_declared"
+symbol = "Driver::check_declared"
 manual = "c-family-api/cpp_declared_example.html"
 example = "bindings/cpp/examples/driver/declared.cpp"
 test = "bindings/tests/test_declared.py"
@@ -4428,7 +4428,7 @@ test = "bindings/tests/test_rest_pool_members.py"
 [[proof]]
 language = "c"
 items = ["rest:GET /mgmt/tm/ltm/pool/{resource-id}/members"]
-symbol = "bigip_session_pool_members"
+symbol = "bigip_ltm_pool_next_members"
 manual = "c-family-api/c_pool_members_example.html"
 example = "bindings/c/examples/adaptor/pool_members.c"
 test = "bindings/tests/test_rest_pool_members.py"
@@ -4436,7 +4436,7 @@ test = "bindings/tests/test_rest_pool_members.py"
 [[proof]]
 language = "cpp"
 items = ["rest:GET /mgmt/tm/ltm/pool/{resource-id}/members"]
-symbol = "ReadSession::pool_members"
+symbol = "model::ltm::Pool::members"
 manual = "c-family-api/cpp_pool_members_example.html"
 example = "bindings/cpp/examples/adaptor/pool_members.cpp"
 test = "bindings/tests/test_rest_pool_members.py"
@@ -4500,7 +4500,7 @@ test = "bindings/tests/test_rest_pool_members.py"
 [[proof]]
 language = "c"
 items = ["rest:GET /mgmt/tm/ltm/pool/{resource-id}"]
-symbol = "bigip_session_pool_configuration"
+symbol = "bigip_ltm_pool_of"
 manual = "c-family-api/c_pool_members_example.html"
 example = "bindings/c/examples/adaptor/pool_members.c"
 test = "bindings/tests/test_rest_pool_members.py"
@@ -4508,7 +4508,7 @@ test = "bindings/tests/test_rest_pool_members.py"
 [[proof]]
 language = "cpp"
 items = ["rest:GET /mgmt/tm/ltm/pool/{resource-id}"]
-symbol = "ReadSession::pool_configuration"
+symbol = "model::ltm::Pool"
 manual = "c-family-api/cpp_pool_members_example.html"
 example = "bindings/cpp/examples/adaptor/pool_members.cpp"
 test = "bindings/tests/test_rest_pool_members.py"
@@ -4580,7 +4580,7 @@ test = "bindings/tests/test_rest_monitor_timing.py"
 [[proof]]
 language = "c"
 items = ["rest:GET /mgmt/tm/ltm/monitor/tcp/{resource-id}"]
-symbol = "bigip_session_monitor_timing"
+symbol = "bigip_ltm_monitor_tcp_of"
 manual = "c-family-api/c_monitor_timing_example.html"
 example = "bindings/c/examples/adaptor/monitor_timing.c"
 test = "bindings/tests/test_rest_monitor_timing.py"
@@ -4588,7 +4588,7 @@ test = "bindings/tests/test_rest_monitor_timing.py"
 [[proof]]
 language = "cpp"
 items = ["rest:GET /mgmt/tm/ltm/monitor/tcp/{resource-id}"]
-symbol = "ReadSession::monitor_timing"
+symbol = "model::ltm::MonitorTcp"
 manual = "c-family-api/cpp_monitor_timing_example.html"
 example = "bindings/cpp/examples/adaptor/monitor_timing.cpp"
 test = "bindings/tests/test_rest_monitor_timing.py"
@@ -4676,15 +4676,15 @@ test = "bindings/tests/test_rest_manual.py"
 [[proof]]
 language = "c"
 items = ["rust:driver::rest::routes::InspectMethod::Head"]
-symbol = "bigip_session_inspect_rest (HEAD)"
-manual = "c-family-api/driver_8h.html#inspect_rest_c"
+symbol = "bigip_driver_inspect_rest (HEAD)"
+manual = "c-family-api/driver_8h.html#driver_inspect_rest_c"
 example = "bindings/c/examples/driver/inspect_rest.c"
 test = "bindings/tests/test_rest_manual.py"
 
 [[proof]]
 language = "cpp"
 items = ["rust:driver::rest::routes::InspectMethod::Head"]
-symbol = "bigip::ReadSession::inspect (HEAD)"
+symbol = "bigip::Driver::inspect (HEAD)"
 manual = "c-family-api/cpp_inspect_rest_example.html"
 example = "bindings/cpp/examples/driver/inspect_rest.cpp"
 test = "bindings/tests/test_rest_manual.py"
@@ -4700,8 +4700,8 @@ test = "bindings/tests/test_rest_manual.py"
 [[proof]]
 language = "c"
 items = ["operation:estate_preview_drivers"]
-symbol = "bigip_estate_preview_readers"
-manual = "c-family-api/estate_8h.html#estate_preview_readers_c"
+symbol = "bigip_drivers_preview"
+manual = "c-family-api/estate_8h.html#drivers_preview_c"
 example = "bindings/c/examples/estate/estate_readers.c"
 test = "bindings/tests/test_estate_readers.py"
 scenario = "multi-device"
@@ -4710,8 +4710,8 @@ site_diagram = ["bindings/c/examples/estate/estate-readers.svg"]
 [[proof]]
 language = "cpp"
 items = ["operation:estate_preview_drivers"]
-symbol = "bigip::preview_readers"
-manual = "c-family-api/namespacebigip.html#estate_preview_readers_cpp"
+symbol = "bigip::Drivers::preview"
+manual = "c-family-api/classbigip_1_1Drivers.html#drivers_preview_cpp"
 example = "bindings/cpp/examples/estate/estate_readers.cpp"
 test = "bindings/tests/test_estate_readers.py"
 scenario = "multi-device"
@@ -5330,7 +5330,7 @@ test = "bindings/java/test/driver/TmshChangeTest.java"
 language = "c"
 group = "tmsh_read_call"
 items = ["operation:tmsh_read"]
-symbol = "bigip_session_tmsh"
+symbol = "bigip_driver_tmsh_read"
 manual = "c-family-api/c_tmsh_change_example.html"
 example = "bindings/c/examples/driver/tmsh_change.c"
 test = "bindings/c/tests/driver/tmsh_test.c"
@@ -5362,7 +5362,7 @@ test = "bindings/c/tests/driver/tmsh_test.c"
 [[proof]]
 language = "c"
 group = "tmsh_writer_parts"
-symbol = "bigip_writer_tmsh"
+symbol = "bigip_driver_tmsh"
 manual = "c-family-api/c_tmsh_change_example.html"
 example = "bindings/c/examples/driver/tmsh_change.c"
 test = "bindings/c/tests/driver/tmsh_test.c"
@@ -5371,7 +5371,7 @@ test = "bindings/c/tests/driver/tmsh_test.c"
 language = "c"
 group = "tmsh_run_call"
 items = ["operation:tmsh_change"]
-symbol = "bigip_tmsh_run"
+symbol = "bigip_driver_tmsh_run"
 manual = "c-family-api/c_tmsh_change_example.html"
 example = "bindings/c/examples/driver/tmsh_change.c"
 test = "bindings/c/tests/driver/tmsh_test.c"
@@ -5379,7 +5379,7 @@ test = "bindings/c/tests/driver/tmsh_test.c"
 [[proof]]
 language = "c"
 group = "tmsh_transaction_call"
-symbol = "bigip_tmsh_transaction"
+symbol = "bigip_driver_tmsh_transaction"
 manual = "c-family-api/c_tmsh_change_example.html"
 example = "bindings/c/examples/driver/tmsh_change.c"
 test = "bindings/c/tests/driver/tmsh_test.c"
@@ -5387,7 +5387,7 @@ test = "bindings/c/tests/driver/tmsh_test.c"
 [[proof]]
 language = "c"
 group = "tmsh_merge_call"
-symbol = "bigip_tmsh_merge"
+symbol = "bigip_driver_tmsh_merge"
 manual = "c-family-api/c_tmsh_change_example.html"
 example = "bindings/c/examples/driver/tmsh_change.c"
 test = "bindings/c/tests/driver/tmsh_test.c"
@@ -5395,7 +5395,7 @@ test = "bindings/c/tests/driver/tmsh_test.c"
 [[proof]]
 language = "c"
 group = "tmsh_delivery"
-symbol = "bigip_tmsh_delivery"
+symbol = "bigip_error_delivery"
 manual = "c-family-api/c_tmsh_change_example.html"
 example = "bindings/c/examples/driver/tmsh_change.c"
 test = "bindings/c/tests/driver/tmsh_test.c"
@@ -5404,7 +5404,7 @@ test = "bindings/c/tests/driver/tmsh_test.c"
 language = "cpp"
 group = "tmsh_read_call"
 items = ["operation:tmsh_read"]
-symbol = "ReadSession::tmsh"
+symbol = "Driver::read"
 manual = "c-family-api/cpp_tmsh_change_example.html"
 example = "bindings/cpp/examples/driver/tmsh_change.cpp"
 test = "bindings/cpp/tests/driver/tmsh_test.cpp"
@@ -5469,7 +5469,7 @@ test = "bindings/cpp/tests/driver/tmsh_test.cpp"
 [[proof]]
 language = "cpp"
 group = "tmsh_delivery"
-symbol = "TmshError::delivery"
+symbol = "error::delivery"
 manual = "c-family-api/cpp_tmsh_change_example.html"
 example = "bindings/cpp/examples/driver/tmsh_change.cpp"
 test = "bindings/cpp/tests/driver/tmsh_test.cpp"

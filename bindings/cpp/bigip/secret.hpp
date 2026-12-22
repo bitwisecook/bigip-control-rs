@@ -127,9 +127,9 @@ private:
 
 /**
  * Gets secrets from one place, such as a store or a file. Make a subclass for your store, and give
- * it to a Writer. A function with the same argument and result is also a resolver.
+ * it to Providers::secrets(). A function with the same argument and result is also a resolver.
  *
- * The writer calls it one time for each secret. Use a time limit for each request to the store. If
+ * The driver calls it one time for each secret. Use a time limit for each request to the store. If
  * more than one thread uses the resolver, it must permit this. See @ref cpp_write_secret_example.
  */
 class SecretResolver {
@@ -299,7 +299,6 @@ public:
 private:
     friend class ChainSecretResolver;
     friend class SecretAgent;
-    friend class Writer;
     friend class Providers;
     friend SecretValue resolve_secret(const SecretSource &source, const SecretToken &token);
 
@@ -387,7 +386,7 @@ public:
 };
 
 /**
- * Gets the value of a token as a Writer does. Use this if your program sends secrets to the device
+ * Gets the value of a token as a driver does. Use this if your program sends secrets to the device
  * itself, and destroy the value immediately after the request.
  * @throws SecretError If the resolver does not give a permitted value.
  */
@@ -477,8 +476,8 @@ public:
     const SecretMap &map() const noexcept { return map_; }
 
     /**
-     * Returns the resolver for a Writer that writes for one application. An error of the agent goes
-     * through the writer with its own reason. In a chain, the next resolver gets the request only if
+     * Returns the resolver for the changes of one application. An error of the agent goes
+     * through the driver with its own reason. In a chain, the next resolver gets the request only if
      * the source does not have the secret.
      */
     SecretSource for_application(std::string_view application) const {
@@ -498,7 +497,7 @@ public:
     }
 
     /**
-     * Gets the value of a secret. A Writer with a resolver from for_application() does this itself.
+     * Gets the value of a secret. A driver with a resolver from for_application() does this itself.
      * @throws SecretError If the agent cannot supply the secret.
      */
     SecretValue get(std::string_view application, const SecretToken &token) const {

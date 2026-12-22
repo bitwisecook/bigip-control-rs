@@ -21,7 +21,12 @@ mod fixture;
 mod generated;
 mod key;
 mod preview;
+pub(crate) mod raw;
 mod run;
 mod transaction;
 mod value;
 mod view;
+
+pub(crate) use call::CallHandle;
+pub(crate) use connection::{DriverHandle, Drivers, ProvidersHandle};
+pub(crate) use error::ErrorOut;

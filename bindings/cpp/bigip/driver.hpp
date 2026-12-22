@@ -4,9 +4,7 @@
 #ifndef TCL_LSP_BIGIP_BINDING_DRIVER_HPP
 #define TCL_LSP_BIGIP_BINDING_DRIVER_HPP
 
-#include "call.hpp"
-#include "secret.hpp"
-#include "transport.hpp"
+#include "control.hpp"
 #include "../../c/bigip/driver.h"
 
 #include <chrono>
@@ -38,7 +36,7 @@ enum class RestMethod : std::uint32_t {
     get = BIGIP_REST_GET, head = BIGIP_REST_HEAD, options = BIGIP_REST_OPTIONS
 };
 
-/** HTTP reply from a device. It stays valid after the session closes. */
+/** HTTP reply from a device. It does not depend on its driver. */
 class RestResponse {
 public:
     /** Returns the HTTP status. An error status is also a response. */
@@ -66,7 +64,7 @@ public:
     }
 
 private:
-    friend class ReadSession;
+    friend class Driver;
     std::unique_ptr<const bigip_rest_response, decltype(&bigip_rest_response_free)> response_;
 
     explicit RestResponse(const bigip_rest_response *response) : response_(response, bigip_rest_response_free) {}
@@ -131,30 +129,30 @@ std::string rest_request_target(std::string_view route,
     return detail::bind_rest_target(route, parameters, query);
 }
 
+namespace detail {
 template <typename Parameters, typename Query>
-RestResponse ReadSession::inspect_parameters(RestMethod method, std::string_view route, const Parameters& parameters,
-    const Query& query) const {
-    return detail::with_rest_request(route, parameters, query, static_cast<std::uint32_t>(method),
-        [this](const bigip_rest_request &request) {
-            const detail::NativeCall call;
-            char *message = nullptr;
-            const auto *response = bigip_session_inspect_rest(session_.get(), &request, &message);
-            const std::unique_ptr<char, decltype(&bigip_parse_error_free)> error(message, bigip_parse_error_free);
-            if (!response) call.fail(std::runtime_error(error ? error.get() : "Cannot inspect BIG-IP REST route"));
-            return RestResponse(response);
+auto inspect_rest(const bigip_driver *driver, RestMethod method, std::string_view route, const Parameters &parameters,
+                  const Query &query, const RequestOptions &options) {
+    return with_rest_request(route, parameters, query, static_cast<std::uint32_t>(method),
+        [&](const bigip_rest_request &request) {
+            return Raw::get<bigip_rest_response, bigip_rest_response_free>(
+                options, [&](auto *providers, auto *call, auto **result, auto **error) {
+                    return bigip_driver_inspect_rest(driver, providers, &request, call, result, error);
+                });
         });
 }
+}
 
-inline RestResponse ReadSession::inspect(RestMethod method, std::string_view route,
+inline RestResponse Driver::inspect(RestMethod method, std::string_view route,
     std::initializer_list<std::string_view> parameters,
-    std::initializer_list<std::pair<std::string_view, std::string_view>> query) const {
-    return inspect_parameters(method, route, parameters, query);
+    std::initializer_list<std::pair<std::string_view, std::string_view>> query, const RequestOptions &options) const {
+    return RestResponse(detail::inspect_rest(driver_.get(), method, route, parameters, query, options).release());
 }
 
 template <typename Parameter, typename Query>
-RestResponse ReadSession::inspect(RestMethod method, std::string_view route, const std::vector<Parameter>& parameters,
-    const Query& query) const {
-    return inspect_parameters(method, route, parameters, query);
+RestResponse Driver::inspect(RestMethod method, std::string_view route, const std::vector<Parameter> &parameters,
+    const Query &query, const RequestOptions &options) const {
+    return RestResponse(detail::inspect_rest(driver_.get(), method, route, parameters, query, options).release());
 }
 
 /**
@@ -257,18 +255,6 @@ public:
 private:
     DeclarationReason reason_;
     std::map<std::string, std::string> fields_;
-};
-
-/** Failed request for a declared application. */
-class DeclaredError : public std::runtime_error {
-public:
-    /// Makes an error from a BIGIP_READ_* status and a message.
-    DeclaredError(bigip_read_status code, const char *message) : std::runtime_error(message), code_(code) {}
-    /** Returns the BIGIP_READ_* status. BIGIP_READ_BLOCKED means that a check refused the change. */
-    bigip_read_status code() const noexcept { return code_; }
-
-private:
-    bigip_read_status code_;
 };
 
 /** What a failed change did to the application. */
@@ -385,7 +371,7 @@ public:
     }
 
 private:
-    friend class ReadSession;
+    friend class Driver;
     friend struct AppliedDeclaration rehearse_declared(
         const DeclaredPlan &plan, const std::optional<Declaration> &current, DeclaredFault fault);
 
@@ -486,7 +472,7 @@ struct DeclaredBlocker {
 };
 
 /** Change that did not run, or with a result that is not known. */
-class DeclaredApplyError : public DeclaredError {
+class DeclaredApplyError : public std::runtime_error {
 public:
     /** Fields of the error. */
     struct Detail {
@@ -497,9 +483,9 @@ public:
         /** Application after an uncertain change. It is empty if it does not exist or the read failed. */
         std::optional<ObservedApplication> observed;
     };
-    /** Makes an error from a BIGIP_READ_* status, a message and the fields. */
-    DeclaredApplyError(bigip_read_status code, const char *message, Detail detail)
-        : DeclaredError(code, message), detail_(std::move(detail)) {}
+    /** Makes an error from a message and the fields. */
+    DeclaredApplyError(const char *message, Detail detail)
+        : std::runtime_error(message), detail_(std::move(detail)) {}
     /** Returns the fields of the error. */
     const Detail &detail() const noexcept { return detail_; }
 
@@ -576,17 +562,16 @@ inline DeclaredBlocker own_blocker(const bigip_declared_blocker &row) {
 
 /** Runs one change, and throws DeclaredApplyError if it fails. */
 template <typename Request> AppliedDeclaration change_declared(Request request) {
-    bigip_read_status status = BIGIP_READ_DRIVER_ERROR;
     char *message = nullptr;
     const bigip_declared_failure *native = nullptr;
     const std::unique_ptr<const bigip_declared_result, decltype(&bigip_declared_result_free)> applied(
-        request(&status, &message, &native), bigip_declared_result_free);
+        request(&message, &native), bigip_declared_result_free);
     const std::unique_ptr<char, decltype(&bigip_parse_error_free)> error(message, bigip_parse_error_free);
     const DeclaredFailure failure(native, bigip_declared_failure_free);
     if (!applied) {
         const char *text = error ? error.get() : "The BIG-IP application request failed";
         bigip_declared_failure_view view{};
-        if (!bigip_declared_failure_info(failure.get(), &view)) throw DeclaredError(status, text);
+        if (!bigip_declared_failure_info(failure.get(), &view)) throw std::runtime_error(text);
         if (view.reason != 0) refuse_declaration(text, failure.get());
         DeclaredApplyError::Detail fields{static_cast<DeclaredOutcome>(view.outcome), static_cast<Delivery>(view.delivery),
                                           read_text(view.application), {},
@@ -595,7 +580,7 @@ template <typename Request> AppliedDeclaration change_declared(Request request) 
         for (std::size_t i = 0; bigip_declared_failure_blocker(failure.get(), i, &row); ++i) {
             fields.blockers.push_back(own_blocker(row));
         }
-        throw DeclaredApplyError(status, text, std::move(fields));
+        throw DeclaredApplyError(text, std::move(fields));
     }
     bigip_declared_result_view view{};
     if (!bigip_declared_result_info(applied.get(), &view)) throw std::logic_error("Missing application result");
@@ -603,22 +588,13 @@ template <typename Request> AppliedDeclaration change_declared(Request request) 
             own_comparison(bigip_declared_result_comparison(applied.get()))};
 }
 
-/** Runs one request, and throws DeclaredError if it returns NULL. */
-template <typename Native, typename Request>
-std::unique_ptr<const Native, void (*)(const Native *)> declared_request(void (*release)(const Native *), Request request) {
-    const NativeCall call;
-    bigip_read_status status = BIGIP_READ_DRIVER_ERROR;
-    char *message = nullptr;
-    std::unique_ptr<const Native, void (*)(const Native *)> result(request(&status, &message), release);
-    const std::unique_ptr<char, decltype(&bigip_parse_error_free)> error(message, bigip_parse_error_free);
-    if (!result) call.fail(DeclaredError(status, error ? error.get() : "The BIG-IP application request failed"));
-    return result;
-}
 }
 
-inline DeclaredApplications ReadSession::declared_applications() const {
-    const auto list = detail::declared_request<bigip_declared_list>(bigip_declared_list_free,
-        [this](auto *status, auto **error) { return bigip_session_declared_applications(session_.get(), status, error); });
+inline DeclaredApplications Driver::declared_applications(const RequestOptions &options) const {
+    const auto list = detail::Raw::get<bigip_declared_list, bigip_declared_list_free>(
+        options, [&](auto *providers, auto *call, auto **result, auto **error) {
+            return bigip_driver_declared_applications(driver_.get(), providers, call, result, error);
+        });
     bigip_declared_list_view view{};
     if (!bigip_declared_list_info(list.get(), &view)) throw std::logic_error("Missing application list");
     DeclaredApplications result{detail::own_device(view.device), {}};
@@ -629,21 +605,22 @@ inline DeclaredApplications ReadSession::declared_applications() const {
     return result;
 }
 
-inline DeclaredApplicationRead ReadSession::declared_application(std::string_view application) const {
-    const auto path = detail::managed_string(application);
-    const auto read = detail::declared_request<bigip_declared_read>(bigip_declared_read_free,
-        [&](auto *status, auto **error) {
-            return bigip_session_declared_application(session_.get(), path.c_str(), status, error);
+inline DeclaredApplicationRead Driver::declared_application(std::string_view application,
+                                                            const RequestOptions &options) const {
+    const auto path = detail::c_text(application);
+    const auto read = detail::Raw::get<bigip_declared_read, bigip_declared_read_free>(
+        options, [&](auto *providers, auto *call, auto **result, auto **error) {
+            return bigip_driver_declared_application(driver_.get(), providers, path.c_str(), call, result, error);
         });
     bigip_declared_read_view view{};
     if (!bigip_declared_read_info(read.get(), &view)) throw std::logic_error("Missing application read");
     return {detail::own_device(view.device), detail::own_application(read.get())};
 }
 
-inline DeclaredCheck ReadSession::check_declared(const DeclaredPlan &plan) const {
-    const auto check = detail::declared_request<bigip_declared_check>(bigip_declared_check_free,
-        [&](auto *status, auto **error) {
-            return bigip_session_check_declared(session_.get(), plan.plan_.get(), status, error);
+inline DeclaredCheck Driver::check_declared(const DeclaredPlan &plan, const RequestOptions &options) const {
+    const auto check = detail::Raw::get<bigip_declared_check, bigip_declared_check_free>(
+        options, [&](auto *providers, auto *call, auto **result, auto **error) {
+            return bigip_driver_check_declared(driver_.get(), providers, plan.plan_.get(), call, result, error);
         });
     bigip_declared_check_view view{};
     if (!bigip_declared_check_info(check.get(), &view)) throw std::logic_error("Missing application check");
@@ -667,9 +644,9 @@ inline AppliedDeclaration rehearse_declared(const DeclaredPlan &plan,
                                             DeclaredFault fault = DeclaredFault::none) {
     std::optional<detail::NativeDeclaration> held;
     if (current) held.emplace(*current);
-    return detail::change_declared([&](auto *status, auto **error, auto **failure) {
+    return detail::change_declared([&](auto **error, auto **failure) {
         return bigip_declared_rehearse(plan.plan_.get(), held ? held->get() : nullptr,
-                                       static_cast<bigip_declared_fault>(fault), status, error, failure);
+                                       static_cast<bigip_declared_fault>(fault), nullptr, error, failure);
     });
 }
 
@@ -804,7 +781,7 @@ public:
     }
 
 private:
-    friend class ReadSession;
+    friend class Driver;
     friend class TmshCommand;
     friend class TmshWriter;
 
@@ -913,28 +890,7 @@ enum class TmshMode : std::uint32_t {
     apply = BIGIP_TMSH_APPLY /**< Make all the changes or none. */
 };
 
-/** How far a change came. */
-enum class TmshDelivery : std::uint32_t {
-    not_sent = BIGIP_DELIVERY_NOT_SENT, /**< The device did not get the change. */
-    maybe_delivered = BIGIP_DELIVERY_MAYBE_DELIVERED, /**< The result is not known. Read the objects first. */
-    answered = BIGIP_DELIVERY_ANSWERED /**< The device refused the change. */
-};
-
-/** The device did not confirm a change. The message has no value of a secret. */
-class TmshError : public std::runtime_error {
-public:
-    /// Makes an error.
-    TmshError(TmshDelivery delivery, const std::string &message) : std::runtime_error(message), delivery_(delivery) {}
-    /** Returns how far the change came. */
-    TmshDelivery delivery() const noexcept { return delivery_; }
-
-private:
-    TmshDelivery delivery_;
-};
-
 namespace detail {
-using TmshOutputHandle = std::unique_ptr<const bigip_tmsh_output, decltype(&bigip_tmsh_output_free)>;
-
 inline TmshOutput tmsh_output(const bigip_tmsh_output *output) {
     bigip_tmsh_output_view info{};
     bigip_tmsh_output_info(output, &info);
@@ -958,100 +914,73 @@ inline TmshOutput tmsh_output(const bigip_tmsh_output *output) {
     }
     return result;
 }
-
-template <typename Read>
-TmshOutput tmsh_read(Read read) {
-    const NativeCall call;
-    char *message = nullptr;
-    const TmshOutputHandle output(read(&message), bigip_tmsh_output_free);
-    const std::unique_ptr<char, decltype(&bigip_parse_error_free)> error(message, bigip_parse_error_free);
-    if (!output) call.fail(std::runtime_error(error ? error.get() : "Cannot read through tmsh"));
-    return tmsh_output(output.get());
 }
+
+inline TmshOutput Driver::read(const TmshQuery &query, const RequestOptions &options) const {
+    detail::NativeTmshText memory;
+    const auto native = query.native(memory);
+    const auto output = detail::Raw::get<bigip_tmsh_output, bigip_tmsh_output_free>(
+        options, [&](auto *providers, auto *call, auto **result, auto **error) {
+            return bigip_driver_tmsh_read(driver_.get(), providers, &native, call, result, error);
+        });
+    return detail::tmsh_output(output.get());
 }
 
 /**
  * Changes a device through tmsh. It sends each change one time. It does not read the objects before
  * or after, and it does not save the configuration. To save it, run TmshVerb::save with `sys config`.
- * See @ref cpp_tmsh_change_example.
+ * Driver::writer() makes it. After a failure, error::delivery() tells how far the change came. If it
+ * is `maybe-delivered`, read the objects before you continue. See @ref cpp_tmsh_change_example.
  */
 class TmshWriter {
-private:
-    template <typename Change>
-    static auto change(Change send) {
-        const detail::NativeCall call;
-        bigip_tmsh_delivery delivery = 0;
-        char *message = nullptr;
-        const auto result = send(&delivery, &message);
-        const std::unique_ptr<char, decltype(&bigip_parse_error_free)> error(message, bigip_parse_error_free);
-        if (!result) {
-            call.fail(TmshError(static_cast<TmshDelivery>(delivery), error ? error.get() : "Cannot change the device"));
-        }
-        return result;
-    }
-
 public:
-    /** Opens a connection for writes as Writer does. SSH, iControl REST and your own driver can change a device. */
-    template <typename Connection>
-    explicit TmshWriter(const Connection &connection, const std::optional<SecretSource> &secrets = std::nullopt)
-        : writer_(connection, secrets) {}
-
     /**
      * Returns the writer with a different limit for each change. The limit is 30 seconds if you do
      * not set it. Over iControl REST, a request also has the limit of its connection.
      */
-    TmshWriter within(std::chrono::duration<double> limit) && {
+    TmshWriter within(std::chrono::duration<double> limit) const {
         if (!(limit.count() > 0)) throw std::invalid_argument("The limit must be more than zero seconds");
-        limit_ = limit.count();
-        return std::move(*this);
+        auto writer = *this;
+        writer.limit_ = limit.count();
+        return writer;
     }
 
-    /** Reads through the same connection. A failure throws std::runtime_error. */
-    TmshOutput read(const TmshQuery &query) const {
-        detail::NativeTmshText memory;
-        const auto native = query.native(memory);
-        return detail::tmsh_read([&](char **error) { return bigip_writer_tmsh(writer_.writer_.get(), &native, error); });
-    }
-
-    /**
-     * Runs one command, and returns its text.
-     * @throws TmshError If the command is not valid or the device did not confirm it.
-     */
+    /** Runs one command, and returns its text. */
     std::string run(const TmshCommand &command) const {
         detail::NativeTmshText memory;
         std::list<bigip_tmsh_query> queries;
         const auto native = command.native(memory, queries);
-        const detail::TmshOutputHandle output(change([&](auto *delivery, char **error) {
-            return bigip_tmsh_run(writer_.writer_.get(), &native, limit_, delivery, error);
-        }), bigip_tmsh_output_free);
+        const auto output = detail::Raw::get<bigip_tmsh_output, bigip_tmsh_output_free>(
+            options_, [&](auto *providers, auto *call, auto **result, auto **error) {
+                return bigip_driver_tmsh_run(driver_.driver_.get(), providers, &native, limit_, call, result, error);
+            });
         return detail::tmsh_output(output.get()).text;
     }
 
     /**
-     * Runs commands in one transaction. Each one must create, modify or delete one object.
-     * @throws TmshError If a command is not valid or the device did not confirm the transaction. If the
-     *     device refused it, nothing changed.
+     * Runs commands in one transaction. Each one must create, modify or delete one object. If the
+     * device refuses it, nothing changes.
      */
     void transaction(const std::vector<TmshCommand> &commands, TmshMode mode) const {
         detail::NativeTmshText memory;
         std::list<bigip_tmsh_query> queries;
         std::vector<bigip_tmsh_command> natives;
         for (const auto &command : commands) natives.push_back(command.native(memory, queries));
-        change([&](auto *delivery, char **error) {
-            return bigip_tmsh_transaction(writer_.writer_.get(), natives.data(), natives.size(),
-                                          static_cast<bigip_tmsh_mode>(mode), limit_, delivery, error);
+        detail::Raw::run(options_, [&](auto *providers, auto *call, auto **error) {
+            return bigip_driver_tmsh_transaction(driver_.driver_.get(), providers, natives.data(), natives.size(),
+                                                 static_cast<bigip_tmsh_mode>(mode), limit_, call, error);
         });
     }
 
     /**
      * Merges configuration text, such as the stanzas of an SCF. This is the way to send an iRule. Do
      * not send a secret over iControl REST: the process list of the device shows the text for a short time.
-     * @throws TmshError If the device did not confirm the merge.
      */
     void merge(std::string_view configuration, TmshMode mode) const {
         const bigip_bytes text{reinterpret_cast<const std::uint8_t *>(configuration.data()), configuration.size()};
-        change([&](auto *delivery, char **error) {
-            return bigip_tmsh_merge(writer_.writer_.get(), text, static_cast<bigip_tmsh_mode>(mode), limit_, delivery, error);
+        detail::Raw::run(options_, [&](auto *providers, auto *call, auto **error) {
+            return bigip_driver_tmsh_merge(driver_.driver_.get(), providers, text, static_cast<bigip_tmsh_mode>(mode),
+                                           limit_, call, error);
         });
     }
 
@@ -1060,32 +989,27 @@ public:
      * without the default values, and returns the new text, which the writer merges. A merge does not
      * remove a member of a list. Another user can change the object between the read and the merge.
      * @return False if the text is the same. Then the writer sends nothing.
-     * @throws TmshError If the read failed or the device did not confirm the merge.
      */
     template <typename Edit>
     bool edit(std::string component, std::string name, TmshMode mode, Edit edit) const {
-        std::string current;
-        try {
-            current = read(TmshQuery::list(std::move(component)).named(std::move(name)).without_defaults()).text;
-        } catch (const std::runtime_error &error) {
-            std::throw_with_nested(TmshError(TmshDelivery::not_sent, error.what()));
-        }
-        const std::string text = edit(static_cast<const std::string &>(current));
+        const auto query = TmshQuery::list(std::move(component)).named(std::move(name)).without_defaults();
+        const auto current = driver_.read(query, options_).text;
+        const std::string text = edit(current);
         if (text == current) return false;
         merge(text, mode);
         return true;
     }
 
 private:
-    Writer writer_;
+    friend class Driver;
+    TmshWriter(Driver driver, const RequestOptions &options) : driver_(std::move(driver)), options_(options) {}
+
+    Driver driver_;
+    RequestOptions options_;
     double limit_ = 0;
 };
 
-inline TmshOutput ReadSession::tmsh(const TmshQuery &query) const {
-    detail::NativeTmshText memory;
-    const auto native = query.native(memory);
-    return detail::tmsh_read([&](char **error) { return bigip_session_tmsh(session_.get(), &native, error); });
-}
+inline TmshWriter Driver::writer(const RequestOptions &options) const { return TmshWriter(*this, options); }
 
 }
 #endif

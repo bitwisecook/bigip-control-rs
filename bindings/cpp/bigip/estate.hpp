@@ -4,11 +4,7 @@
 #ifndef TCL_LSP_BIGIP_BINDING_ESTATE_HPP
 #define TCL_LSP_BIGIP_BINDING_ESTATE_HPP
 
-#include "call.hpp"
-#include "model.hpp"
-#include "secret.hpp"
-#include "transport.hpp"
-#include "adaptor.hpp"
+#include "control.hpp"
 #include "../../c/bigip/estate.h"
 
 #include <cstddef>
@@ -156,57 +152,18 @@ struct ReadDiagnostic {
 };
 
 /** Estate preview and the reads that failed. */
-struct ReaderPreview {
+struct EstatePreview {
     std::vector<FixturePreviewStep> steps; /**< Steps, in dependency order. */
     std::vector<ReadDiagnostic> diagnostics; /**< Reads that failed. */
 };
 
-/**
- * Reader for one authority. It refers to the archive or session, thus keep that object open until
- * preview_readers() returns.
- */
-class EstateReader {
-public:
-    /** Uses an open archive. */
-    EstateReader(std::string authority, const Archive &archive)
-        : authority_(std::move(authority)), archive_(&archive) {}
-    EstateReader(std::string, const Archive &&) = delete;
-
-    /** Uses an open REST or tmsh session. */
-    EstateReader(std::string authority, const ReadSession &session)
-        : authority_(std::move(authority)), session_(&session) {}
-    EstateReader(std::string, const ReadSession &&) = delete;
-
-private:
-    friend ReaderPreview preview_readers(std::string_view, const std::vector<EstateReader> &);
-    std::string authority_;
-    const Archive *archive_{};
-    const ReadSession *session_{};
-
-    bigip_estate_reader native() const {
-        const auto *name = reinterpret_cast<const std::uint8_t *>(authority_.data());
-        return {{name, authority_.size()}, session_ ? session_->session_.get() : nullptr,
-                archive_ ? archive_->archive_.get() : nullptr};
-    }
-};
-
-/**
- * @anchor estate_preview_readers_cpp
- * Compares an estate manifest in JSON with the readers of its authorities. See
- * @ref cpp_estate_readers_example.
- */
-inline ReaderPreview preview_readers(std::string_view manifest, const std::vector<EstateReader> &readers) {
-    std::vector<bigip_estate_reader> native;
-    native.reserve(readers.size());
-    for (const auto &reader : readers) native.push_back(reader.native());
-    const auto *bytes = reinterpret_cast<const std::uint8_t *>(manifest.data());
-    char *message = nullptr;
-    const auto *result = bigip_estate_preview_readers({bytes, manifest.size()}, native.data(), native.size(), &message);
-    const std::unique_ptr<char, decltype(&bigip_parse_error_free)> error(message, bigip_parse_error_free);
-    if (!result) throw std::runtime_error(error ? error.get() : "Cannot preview BIG-IP estate");
-    const std::unique_ptr<const bigip_estate_preview, decltype(&bigip_fixture_preview_free)>
-        preview(result, bigip_fixture_preview_free);
-    ReaderPreview output{detail::read_preview(preview.get()), {}};
+inline EstatePreview Drivers::preview(std::string_view manifest, const RequestOptions &options) const {
+    const bigip_bytes document{reinterpret_cast<const std::uint8_t *>(manifest.data()), manifest.size()};
+    const auto preview = detail::Raw::get<bigip_estate_preview, bigip_fixture_preview_free>(
+        options, [&](auto *providers, auto *call, auto **result, auto **error) {
+            return bigip_drivers_preview(drivers_.get(), providers, document, call, result, error);
+        });
+    EstatePreview output{detail::read_preview(preview.get()), {}};
     std::size_t count{};
     if (!bigip_estate_preview_diagnostic_count(preview.get(), &count)) {
         throw std::logic_error("Invalid estate diagnostics");

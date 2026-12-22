@@ -32,7 +32,7 @@ static bool check(const bigip_rest_response *response, bool head) {
     return seen == 2;
 }
 
-static bool inspect(const bigip_session *session, char *line) {
+static bool inspect(const bigip_driver *driver, const bigip_providers *providers, char *line) {
     size_t count = 0;
     for (const char *cursor = line; *cursor; ++cursor) {
         if (*cursor == '\t') ++count;
@@ -59,36 +59,45 @@ static bool inspect(const bigip_session *session, char *line) {
         .route = route, .parameters = parameters, .parameter_count = count,
         .query = query, .query_count = sizeof(query) / sizeof(*query), .method = method,
     };
-    char *error = NULL;
-    const bigip_rest_response *response = bigip_session_inspect_rest(session, &request, &error);
-    const bool success = response && check(response, method == BIGIP_REST_HEAD);
+    bigip_error *error = NULL;
+    bigip_rest_response *response = NULL;
+    const bool success =
+        bigip_driver_inspect_rest(driver, providers, &request, NULL, &response, &error) == BIGIP_SUCCEEDED && check(response, method == BIGIP_REST_HEAD);
     if (success) puts(probe);
-    else fprintf(stderr, "%s %s: %s\n", verb, route, error ? error : "unexpected response");
+    else fprintf(stderr, "%s %s: %s\n", verb, route, error ? bigip_error_message(error) : "unexpected response");
     bigip_rest_response_free(response);
-    bigip_parse_error_free(error);
+    bigip_error_free(error);
     free(parameters);
     return success;
 }
 
+static bool give_password(void *context, const char *authority, const char *account, bigip_secret_answer *answer) {
+    (void)context;
+    (void)authority;
+    return strcmp(account, "reader") == 0 && bigip_secret_answer_set(answer, "fixture", strlen("fixture"));
+}
+
 int main(void) {
-    const char *setting = getenv("BIGIP_REST_FIXTURE_PORT");
-    if (!setting) return EXIT_FAILURE;
-    char *end;
-    const unsigned long port = strtoul(setting, &end, 10);
-    if (*end || port == 0 || port > UINT16_MAX) return EXIT_FAILURE;
-    const bigip_rest_options options = {"127.0.0.1", "reader", "fixture", (uint16_t)port, true};
-    char *error = NULL;
-    const bigip_session *session = bigip_session_open_rest(&options, &error);
-    if (!session) {
-        fprintf(stderr, "%s\n", error ? error : "cannot open fixture session");
-        bigip_parse_error_free(error);
+    const char *port = getenv("BIGIP_REST_FIXTURE_PORT");
+    char authority[64];
+    if (!port || snprintf(authority, sizeof authority, "127.0.0.1:%s", port) >= (int)sizeof authority) return EXIT_FAILURE;
+    bigip_providers *providers = bigip_providers_in_memory();
+    bigip_connection *connection = NULL;
+    bigip_driver *driver = NULL;
+    bigip_error *error = NULL;
+    if (!bigip_providers_set_credentials(providers, give_password, NULL, NULL) ||
+        bigip_connection_https(authority, "reader", false, &connection, &error) != BIGIP_SUCCEEDED ||
+        bigip_driver_rest(connection, &driver, &error) != BIGIP_SUCCEEDED) {
+        fprintf(stderr, "%s\n", error ? bigip_error_message(error) : "cannot open the fixture driver");
         return EXIT_FAILURE;
     }
+    bigip_connection_free(connection);
     char *line = NULL;
     size_t capacity = 0;
     bool success = true;
-    while (success && getline(&line, &capacity, stdin) >= 0) success = inspect(session, line);
+    while (success && getline(&line, &capacity, stdin) >= 0) success = inspect(driver, providers, line);
     free(line);
-    bigip_session_free(session);
+    bigip_driver_free(driver);
+    bigip_providers_free(providers);
     return success && !ferror(stdin) ? EXIT_SUCCESS : EXIT_FAILURE;
 }

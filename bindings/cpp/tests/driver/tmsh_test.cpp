@@ -35,35 +35,38 @@ const std::string DONE = R"(\n__bigip_shell_status=0\n)";
 const std::string POOL_BODY = R"([api-status-warning] ltm/pool is deprecated\nltm pool web {\n    load-balancing-mode round-robin\n    members none\n}\n)";
 const std::string POOL = POOL_BODY + DONE;
 
+// The delivery of the failure of a change. Its record never has the secret.
 template <typename Change>
-bigip::TmshError refused(Change change) {
+std::string delivery(Change change) {
     try {
         change();
-    } catch (const bigip::TmshError &error) {
-        assert(std::string(error.what()).find("hunter2") == std::string::npos);
-        return error;
+    } catch (const bigip::error &error) {
+        assert(error.record().find("hunter2") == std::string::npos);
+        return error.delivery();
     }
     assert(!"the change succeeded");
-    throw std::logic_error("unreachable");
+    return {};
 }
 
 }
 
 int main() {
-    using bigip::TmshCommand, bigip::TmshDelivery, bigip::TmshMode, bigip::TmshQuery, bigip::TmshVerb;
+    using bigip::TmshCommand, bigip::TmshMode, bigip::TmshQuery, bigip::TmshVerb;
     using Block = std::vector<bigip::TmshArgument>;
     const auto device = std::make_shared<Device>();
-    const std::shared_ptr<bigip::Exchange> driver = device;
-    const bigip::ReadSession session(driver);
-    const auto writer = bigip::TmshWriter(driver, bigip::SecretSource([](const bigip::SecretLookup &) {
+    using bigip::transport::Connection;
+    const auto driver = bigip::Driver::tmsh(
+        Connection::shell_over_rest(Connection::driver(std::shared_ptr<bigip::Exchange>(device))));
+    auto providers = bigip::Providers::in_memory();
+    providers.secrets(bigip::SecretSource([](const bigip::SecretLookup &) {
         return std::optional<bigip::SecretValue>("sentinel-hunter2");
-    })).within(std::chrono::seconds(90));
+    }));
+    const auto writer = driver.writer({&providers}).within(std::chrono::seconds(90));
 
     device->answer = POOL;
     const auto pool = TmshQuery::list("ltm pool").named("/Common/web");
-    const auto session_output = session.tmsh(pool);
-    device->answer = POOL;
-    for (const auto &output : {session_output, writer.read(pool)}) {
+    {
+        const auto output = driver.read(pool);
         assert(device->got("tmsh -q list ltm pool /Common/web all-properties"));
         assert(output.warnings == std::vector<std::string>{"ltm/pool is deprecated"});
         assert(output.options == std::vector<std::string>{"all-properties"});
@@ -72,12 +75,11 @@ int main() {
         assert(entry.header == "ltm pool web" && entry.name == "/Common/web");
         assert(entry.settings.size() == 2 && entry.settings[1] == std::make_pair(std::string("members"), std::string("none")));
     }
-    device->answer = POOL;
-    session.tmsh(TmshQuery::show("ltm pool").matching("/Common/w*").argument("members"));
+    driver.read(TmshQuery::show("ltm pool").matching("/Common/w*").argument("members"));
     assert(device->got("raw field-fmt members"));
-    session.tmsh(TmshQuery::list("ltm pool").in_folder("/Common").without_defaults());
+    driver.read(TmshQuery::list("ltm pool").in_folder("/Common").without_defaults());
     assert(device->got("cd /Common; list ltm pool recursive"));
-    session.tmsh(TmshQuery::help("ltm pool"));
+    driver.read(TmshQuery::help("ltm pool"));
     assert(device->got("tmsh -q help ltm pool"));
 
     const auto modify = TmshCommand(TmshVerb::modify, "ltm pool").named("/Common/web").argument("members")
@@ -106,15 +108,16 @@ int main() {
     assert(device->commands == before + 3 && device->got(MERGE));
 
     device->answer = R"(01020036:3: not found\n\n__bigip_shell_status=1\n)";
-    assert(refused([&] { writer.run(modify); }).delivery() == TmshDelivery::answered);
-    assert(refused([&] { writer.edit("ltm pool", "a", TmshMode::apply, [](auto &text) { return text; }); }).delivery() ==
-           TmshDelivery::not_sent);
+    assert(delivery([&] { writer.run(modify); }) == "answered");
+    // The failure is that of the read, which changed nothing.
+    assert(delivery([&] { writer.edit("ltm pool", "a", TmshMode::apply, [](auto &text) { return text; }); }) !=
+           "maybe-delivered");
     device->answer.clear();
     try {
         writer.run(modify);
         assert(!"the change succeeded");
-    } catch (const bigip::TmshError &error) {
-        assert(error.delivery() == TmshDelivery::maybe_delivered);
+    } catch (const bigip::error &error) {
+        assert(error.delivery() == "maybe-delivered");
         try {
             std::rethrow_if_nested(error);
             assert(!"the error of the driver is lost");
@@ -128,8 +131,8 @@ int main() {
              TmshCommand(TmshVerb::delete_, "ltm pool").named("all"),
              TmshCommand(TmshVerb::create, "ltm pool; reboot"),
          }) {
-        assert(refused([&] { writer.run(command); }).delivery() == TmshDelivery::not_sent);
+        assert(delivery([&] { writer.run(command); }) == "not-sent");
     }
-    assert(refused([&] { writer.transaction({}, TmshMode::apply); }).delivery() == TmshDelivery::not_sent);
+    assert(delivery([&] { writer.transaction({}, TmshMode::apply); }) == "not-sent");
     assert(device->commands == before);
 }

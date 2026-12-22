@@ -61,8 +61,8 @@ PROGRAMS = {
 
 API = {
     "Rust": ("Rust API for ManagedArchive::open", "bigip_adaptor/codec/archive/struct.ManagedArchive", "method.open"),
-    "C": ("C API for bigip_archive_read_object", "adaptor_8h", "archive_read_c"),
-    "C++": ("C++ API for Archive::read", "classbigip_1_1Archive", "archive_read_cpp"),
+    "C": ("C API for bigip_driver_archive_with_options", "control_8h", "archive_driver_c"),
+    "C++": ("C++ API for Driver::archive", "classbigip_1_1Driver", "archive_driver_cpp"),
     "Java": ("Java API for Archive.open", "io/github/bitwisecook/bigip/adaptor/Archive", "open(java.nio.file.Path,io.github.bitwisecook.bigip.adaptor.Archive.Format)"),
     "JavaScript": ("JavaScript API for ArchiveDriver", "ArchiveDriver", ""),
     "TypeScript": ("TypeScript API for ArchiveDriver", "classes/ArchiveDriver", ""),

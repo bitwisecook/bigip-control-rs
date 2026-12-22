@@ -1539,7 +1539,10 @@ public:
         });
         return Key(key);
     }
-    /** Loads objects into a view. */
+    /**
+     * @anchor device_load_cpp
+     * Loads objects into a view.
+     */
     View load(const LoadOptions &options) const {
         detail::NativeValues values;
         std::vector<const bigip_key *> keys;
@@ -1941,6 +1944,35 @@ struct ArchiveOptions {
     std::optional<SecretToken> passphrase = std::nullopt;
 };
 
+class Providers;
+class DeclaredPlan;
+class RestResponse;
+class TmshQuery;
+class TmshWriter;
+struct ConnectionSample;
+struct DeclaredApplicationRead;
+struct DeclaredApplications;
+struct DeclaredCheck;
+struct EstatePreview;
+struct TimingSample;
+struct TmshOutput;
+enum class RestMethod : std::uint32_t;
+
+/**
+ * What one raw request of a Driver uses. The request refers to both, so they must live until it
+ * returns.
+ */
+struct RequestOptions {
+    /** Gives the password of the account and the secrets. A connection that needs none can omit it. */
+    const Providers *providers = nullptr;
+    /** Limit and cancellation of the wait. A change that was sent can still occur after its end. */
+    const Call *call = nullptr;
+};
+
+namespace detail {
+struct Raw;
+}
+
 /**
  * A driver over a connection. Drivers::add() adds it for an authority. A copy shares it, and the
  * options change each copy.
@@ -1949,6 +1981,9 @@ struct ArchiveOptions {
  * auto rest = bigip::Driver::rest(https);
  * rest.with_tmui(bigip::Driver::tmui(https));
  * ```
+ *
+ * The other methods are the raw layer: they read, and writer() changes the device, with no preview,
+ * journal or outcome. A failure throws a bigip::error.
  */
 class Driver {
 public:
@@ -1960,7 +1995,10 @@ public:
     static Driver tmctl(const transport::Connection &connection) { return make(bigip_driver_tmctl, connection); }
     /** The archive driver (UCS, SCF or QKView): read-only. */
     static Driver archive(const transport::Connection &connection) { return make(bigip_driver_archive, connection); }
-    /** The archive driver with an expected format and a protected passphrase. */
+    /**
+     * @anchor archive_driver_cpp
+     * The archive driver with an expected format and a protected passphrase.
+     */
     static Driver archive(const transport::Connection &connection, const ArchiveOptions &options) {
         detail::NativeValues values;
         const auto *format = options.format ? values.text(*options.format) : nullptr;
@@ -2002,8 +2040,55 @@ public:
         return *this;
     }
 
+    /**
+     * Sends a read-only request to a v21 route. The parameters replace the template segments, in
+     * order. Parameters and query values have no URL encoding. An error status is also a response.
+     * See @ref cpp_rest_example.
+     */
+    RestResponse inspect(RestMethod method, std::string_view route,
+                         std::initializer_list<std::string_view> parameters = {},
+                         std::initializer_list<std::pair<std::string_view, std::string_view>> query = {},
+                         const RequestOptions &options = {}) const;
+    /**
+     * @anchor inspect_rest_cpp
+     * Sends a read-only request to a v21 route, with parameters from a vector.
+     */
+    template <typename Parameter,
+              typename Query = std::initializer_list<std::pair<std::string_view, std::string_view>>>
+    RestResponse inspect(RestMethod method, std::string_view route, const std::vector<Parameter> &parameters,
+                         const Query &query = {}, const RequestOptions &options = {}) const;
+    /**
+     * Reads the timing counters of an iRule through iControl REST. If the device changes during the
+     * read, it throws integrity_error. See @ref cpp_sample_timing_example.
+     */
+    TimingSample sample_rule_timing(std::string_view rule, const RequestOptions &options = {}) const;
+    /**
+     * Reads the connections to a listener port through iControl REST. If the device changes during
+     * the read, it throws integrity_error. See @ref cpp_sample_connections_example.
+     */
+    ConnectionSample sample_connections(std::uint16_t listener_port, const RequestOptions &options = {}) const;
+    /**
+     * Reads the path of each application of the Declarative API through iControl REST. See
+     * @ref cpp_declared_example.
+     */
+    DeclaredApplications declared_applications(const RequestOptions &options = {}) const;
+    /** Reads an application as it is now. See @ref cpp_declared_example. */
+    DeclaredApplicationRead declared_application(std::string_view application,
+                                                 const RequestOptions &options = {}) const;
+    /** Finds what prevents a plan on this device. It changes nothing. See @ref cpp_declared_example. */
+    DeclaredCheck check_declared(const DeclaredPlan &plan, const RequestOptions &options = {}) const;
+    /**
+     * @anchor tmsh_read_cpp
+     * Reads any tmsh component through a tmsh driver: its configuration, its state or its manual
+     * page. See @ref cpp_tmsh_change_example.
+     */
+    TmshOutput read(const TmshQuery &query, const RequestOptions &options = {}) const;
+    /** Changes the device through a tmsh driver. The writer uses the options for each change. */
+    TmshWriter writer(const RequestOptions &options = {}) const;
+
 private:
     friend class Drivers;
+    friend class TmshWriter;
     static Driver make(bigip_result (*make)(const bigip_connection *, bigip_driver **, bigip_error **),
                        const transport::Connection &connection) {
         bigip_driver *driver = nullptr;
@@ -2041,6 +2126,13 @@ public:
         for (const auto &driver : drivers) add(authority, driver);
         return *this;
     }
+
+    /**
+     * @anchor drivers_preview_cpp
+     * Compares an estate manifest in JSON with the devices and archives of its authorities. It only
+     * reads. Each authority has one REST, tmsh or archive driver. See @ref cpp_estate_readers_example.
+     */
+    EstatePreview preview(std::string_view manifest, const RequestOptions &options = {}) const;
 
 private:
     friend class Adaptor;
@@ -2113,9 +2205,30 @@ public:
 
 private:
     friend class Adaptor;
+    friend struct detail::Raw;
     explicit Providers(bigip_providers *providers) noexcept : providers_(providers) {}
     detail::Owned<bigip_providers, bigip_providers_free> providers_;
 };
+
+namespace detail {
+/** Runs one raw function of the C library, and owns what it gives. */
+struct Raw {
+    template <typename Result, void (*Free)(const Result *), typename Request>
+    static auto get(const RequestOptions &options, Request request) {
+        Result *result = nullptr;
+        run(options, [&](const bigip_providers *providers, const bigip_call *call, bigip_error **error) {
+            return request(providers, call, &result, error);
+        });
+        return std::unique_ptr<const Result, void (*)(const Result *)>(result, Free);
+    }
+    template <typename Request>
+    static void run(const RequestOptions &options, Request request) {
+        const auto *providers = options.providers ? options.providers->providers_.get() : nullptr;
+        const auto *call = options.call ? options.call->native() : nullptr;
+        control_call([&](bigip_error **error) { return request(providers, call, error); });
+    }
+};
+}
 
 /**
  * An open adaptor. A Device, a Transaction or a Run that it gave stays usable after it is destroyed.

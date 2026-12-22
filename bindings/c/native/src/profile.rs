@@ -12,6 +12,10 @@ use bigip_control_protocol::{ReadError, driver::rest::sample_rule_timing};
 use bigip_control_protocol::adaptor::session::Session as Reader;
 
 use crate::{
+    control::{
+        CallHandle, DriverHandle, ErrorOut, ProvidersHandle,
+        raw::{On, argument},
+    },
     ffi::{Bytes, Out, OwnedText, Result, reply, string, write_view},
     session::Session,
 };
@@ -150,6 +154,31 @@ pub unsafe extern "C" fn bigip_session_sample_rule_timing(
             Ok(sample_rule_timing(reader, rule)?)
         },
     )
+}
+
+/// Reads the timing counters of an iRule through a REST driver.
+///
+/// # Safety
+/// A non-null rule must be a readable C string.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_driver_sample_rule_timing(
+    driver: Option<&DriverHandle>,
+    providers: Option<&ProvidersHandle>,
+    rule: *const c_char,
+    call: Option<&CallHandle>,
+    out: Out<'_, Option<Box<TimingSample>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    let on = On {
+        driver,
+        providers,
+        call,
+    };
+    on.read(out, error, || {
+        // SAFETY: the caller passes null or a readable C string.
+        let rule = unsafe { string(rule) }.map_err(argument)?.to_owned();
+        Ok(move |session: &Reader| Ok(sample_rule_timing(session, &rule)?))
+    })
 }
 
 /// Releases a timing sample. Null is safe.

@@ -1,92 +1,64 @@
 // SPDX-License-Identifier: MIT
 
-#include "c/bigip.h"
+#include "../connect.h"
+#include "c/bigip/model/ltm.h"
 
 #include <inttypes.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
+
+static void print_member(const char *name, bigip_ltm_pool_members member) {
+    const char *address = NULL;
+    bigip_ltm_pool_members_get_address(member, &address);
+    // Without an address, the name of the member has it.
+    const bigip_endpoint *endpoint = bigip_pool_member_endpoint(name, address);
+    if (!endpoint) {
+        printf("%s -\n", name);
+        return;
+    }
+    printf("%s %s ", name, endpoint->address);
+    if (endpoint->has_route_domain) printf("%" PRIu32, endpoint->route_domain);
+    else putchar('-');
+    if (endpoint->port_spelling) printf(" %u\n", (unsigned)endpoint->port);
+    else puts(" -");
+    bigip_endpoint_free(endpoint);
+}
+
+static void print_policy(bigip_ltm_pool pool, const bigip_observation *observed) {
+    static const char *const modes[] = {"", "inherit", "disabled", "all_of", "at_least"};
+    const char *expression = "default";
+    if (bigip_ltm_pool_get_monitor(pool, &expression) == BIGIP_GOT_NOT_LOADED) stop("The monitor is not loaded");
+    char *error = NULL;
+    const bigip_monitor_policy *policy = bigip_monitor_policy_parse(expression, &error);
+    if (!policy) stop(error ? error : "Cannot parse the monitor");
+    printf("policy %s", modes[policy->mode]);
+    if (policy->mode == BIGIP_MONITOR_AT_LEAST) printf(":%zu", policy->minimum);
+    uint64_t revision;
+    if (!bigip_observation_revision(observed, &revision)) stop("The pool has no revision");
+    printf("\nrevision %" PRIu64 "\n", revision);
+    for (size_t i = 0; i < policy->monitor_count; ++i) printf("monitor %s\n", policy->monitors[i]);
+    bigip_monitor_policy_free(policy);
+}
 
 int main(int argc, char **argv) {
-    const char *host = getenv("BIGIP_HOST");
-    const char *username = getenv("BIGIP_USERNAME");
-    const char *password = getenv("BIGIP_PASSWORD");
     const bool with_monitor = argc == 3 && strcmp(argv[2], "--with-monitor") == 0;
-    if ((argc != 2 && !with_monitor) || !host || !username || !password) {
-        fputs("supply BIGIP_HOST, BIGIP_USERNAME, BIGIP_PASSWORD and the qualified pool path\n", stderr);
-        return EXIT_FAILURE;
+    if (argc != 2 && !with_monitor) stop("usage: pool_members QUALIFIED_POOL [--with-monitor]");
+    const char *const name = argv[1];
+    bigip_device *device = open_device(open_rest());
+
+    // One load reads the pool with its members.
+    bigip_view *view = load(device, BIGIP_LTM_POOL_KIND, &name, 1);
+    const bigip_observation *observed = object(device, view, BIGIP_LTM_POOL_KIND, name);
+    const bigip_field *members = bigip_observation_field(observed, "members");
+    if (!members || members->state != BIGIP_FIELD_KNOWN) stop("The member list of the pool is not known");
+
+    bigip_ltm_pool pool;
+    if (!bigip_ltm_pool_of(observed, &pool)) stop("The object is not a pool");
+    const char *member_name;
+    bigip_ltm_pool_members member;
+    for (size_t cursor = 0; bigip_ltm_pool_next_members(pool, &cursor, &member_name, &member);) {
+        print_member(member_name, member);
     }
-    unsigned long port = 443;
-    const char *setting = getenv("BIGIP_REST_PORT");
-    if (setting) {
-        char *end;
-        port = strtoul(setting, &end, 10);
-        if (end == setting || *end != '\0' || port == 0 || port > UINT16_MAX) {
-            fputs("invalid BIGIP_REST_PORT\n", stderr);
-            return EXIT_FAILURE;
-        }
-    }
-    const char *insecure = getenv("BIGIP_REST_TEST_INSECURE");
-    const bigip_rest_options options = {host, username, password, (uint16_t)port,
-        strcmp(host, "127.0.0.1") == 0 && insecure && strcmp(insecure, "1") == 0};
-    char *error = NULL;
-    const bigip_session *session = bigip_session_open_rest(&options, &error);
-    const bigip_pool_members *members = NULL;
-    if (session) {
-        members = with_monitor
-            ? bigip_session_pool_configuration(session, argv[1], &error)
-            : bigip_session_pool_members(session, argv[1], &error);
-        bigip_session_free(session);
-    }
-    if (bigip_pool_members_state(members) != BIGIP_READ_PRESENT) {
-        fprintf(stderr, "%s\n", error ? error : "Cannot establish pool membership");
-        bigip_parse_error_free(error);
-        bigip_pool_members_free(members);
-        return EXIT_FAILURE;
-    }
-    bigip_pool_policy policy;
-    if (with_monitor && !bigip_pool_monitor_policy(members, &policy)) {
-        bigip_pool_members_free(members);
-        return EXIT_FAILURE;
-    }
-    for (size_t index = 0; index < bigip_pool_members_count(members); ++index) {
-        bigip_pool_member member;
-        if (!bigip_pool_members_at(members, index, &member)) {
-            bigip_pool_members_free(members);
-            return EXIT_FAILURE;
-        }
-        if (!member.endpoint) {
-            printf("%s -\n", member.name);
-            continue;
-        }
-        printf("%s %s ", member.name, member.endpoint->address);
-        if (member.endpoint->has_route_domain) printf("%" PRIu32, member.endpoint->route_domain);
-        else putchar('-');
-        if (member.endpoint->port_spelling) printf(" %u\n", (unsigned)member.endpoint->port);
-        else puts(" -");
-    }
-    if (with_monitor) {
-        switch (policy.mode) {
-        case BIGIP_MONITOR_INHERIT: puts("policy inherit"); break;
-        case BIGIP_MONITOR_DISABLED: puts("policy disabled"); break;
-        case BIGIP_MONITOR_ALL_OF: puts("policy all_of"); break;
-        case BIGIP_MONITOR_AT_LEAST: printf("policy at_least:%zu\n", policy.minimum); break;
-        }
-        const char *revision = bigip_pool_members_revision(members);
-        if (!revision) {
-            bigip_pool_members_free(members);
-            return EXIT_FAILURE;
-        }
-        printf("revision %s\n", revision);
-        for (size_t index = 0; index < policy.monitor_count; ++index) {
-            const char *monitor = bigip_pool_monitor_at(members, index);
-            if (!monitor) {
-                bigip_pool_members_free(members);
-                return EXIT_FAILURE;
-            }
-            printf("monitor %s\n", monitor);
-        }
-    }
-    bigip_pool_members_free(members);
+    if (with_monitor) print_policy(pool, observed);
+    bigip_view_free(view);
+    bigip_device_free(device);
     return EXIT_SUCCESS;
 }

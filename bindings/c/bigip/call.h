@@ -19,6 +19,31 @@ extern "C" {
  * The rules of bigip.h for memory and errors apply. Include bigip.h to get all the layers.
  */
 
+/** Result of a function that can fail with a bigip_error. */
+typedef uint32_t bigip_result;
+enum { BIGIP_SUCCEEDED = 0, BIGIP_FAILED = 1 };
+
+/** The limit and the cancellation of the waits that use it. See bigip_call_new(). */
+typedef struct bigip_call bigip_call;
+
+/** One error of the taxonomy. See bigip_error_code(). */
+typedef struct bigip_error bigip_error;
+
+/** A driver over a connection. See bigip_driver_rest(). Add it with bigip_drivers_add(). */
+typedef struct bigip_driver bigip_driver;
+
+/**
+ * The drivers of an adaptor: for each authority, one driver or more in order. A read uses the
+ * next driver only when the one before it did not send. A write goes through the first driver
+ * that carries the whole change; when none does, it runs as ordered groups, which need
+ * bigip_transaction_accept_ordered(). More than one driver for an authority must all be REST or
+ * tmsh drivers. An adaptor takes a copy, so you can use the drivers again.
+ */
+typedef struct bigip_drivers bigip_drivers;
+
+/** Providers of an adaptor: the journal, the resolver of secrets and the credentials function. */
+typedef struct bigip_providers bigip_providers;
+
 /** Frees a message from an `error` output. NULL is safe. */
 void bigip_parse_error_free(char *error);
 

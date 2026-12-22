@@ -129,15 +129,9 @@ def c_package(package, scratch, env):
     shutil.copy(BINDING / "cpp/bigip.hpp", native / "include/cpp")
     shutil.copytree(BINDING / "cpp/bigip", native / "include/cpp/bigip")
     shutil.copy(ROOT / "LICENSE", native)
-    for language, examples in (
-        ("c", ("secret/write_secret.c", "secret/checked_write.h", "transport/driver.c", "transport/curl_exchange.h")),
-        ("cpp", ("secret/write_secret.cpp", "transport/driver.cpp", "transport/checked_exchange.hpp")),
-    ):
-        for source in examples:
-            example = Path(language) / "examples" / source
-            dest = native / example
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(BINDING / example, dest)
+    for language in ("c", "cpp"):
+        shutil.copytree(BINDING / language / "examples", native / language / "examples",
+                        ignore=shutil.ignore_patterns("*.svg"))
     obj = scratch / "bigip.o"
     library = native / "lib/libbigip-control.a"
     run("cc", "-std=c11", "-O2", "-fPIC", "-c", BINDING / "c/bigip.c", "-o", obj)
@@ -145,7 +139,7 @@ def c_package(package, scratch, env):
     run("ar", "rcs", library, obj)
     binary = scratch / "c-sdk-smoke"
     for compiler, source in (("cc", "layers.c"), ("c++", "layers.cpp")):
-        example = BINDING / ("c" if compiler == "cc" else "cpp") / "examples" / source
+        example = native / ("c" if compiler == "cc" else "cpp") / "examples" / source
         run(compiler, "-std=c11" if compiler == "cc" else "-std=c++17",
             "-I", native / "include", example, library, "-o", binary)
         assert_response(run(binary, request_file(scratch), capture=True, env=env))
@@ -153,7 +147,7 @@ def c_package(package, scratch, env):
         ("cc", "model/endpoint.c", "2001:db8::1 domain=0 port=0 folder=/Common/apps"),
         ("c++", "model/endpoint.cpp", "IPv6, 16 bytes domain=0 port=0 folder=/Common/apps"),
     ):
-        example = BINDING / ("c" if compiler == "cc" else "cpp") / "examples" / source
+        example = native / ("c" if compiler == "cc" else "cpp") / "examples" / source
         run(compiler, "-std=c11" if compiler == "cc" else "-std=c++17",
             "-I", native / "include", example, library, "-lpthread", "-ldl", "-lm", "-o", binary)
         assert run(binary, capture=True, env=env).strip() == expected
@@ -168,13 +162,13 @@ def c_package(package, scratch, env):
     run(binary, archive_fixtures / "sample.ucs", archive_fixtures / "sample-encrypted.ucs",
         archive_fixtures / "sample.passphrase", env=env)
     for compiler, source in (("cc", "adaptor/archive.c"), ("c++", "adaptor/archive.cpp")):
-        example = BINDING / ("c" if compiler == "cc" else "cpp") / "examples" / source
+        example = native / ("c" if compiler == "cc" else "cpp") / "examples" / source
         run(compiler, "-std=c11" if compiler == "cc" else "-std=c++17",
             "-I", native / "include", example, library, "-lpthread", "-ldl", "-lm", "-o", binary)
-        run(sys.executable, ROOT / "bindings/tests/test_archive_fixture.py", "--", binary, env=env)
+        run(sys.executable, ROOT / "bindings/tests/test_archive_fixture.py", "--loaded", "--", binary, env=env)
     for compiler, source in (("cc", "adaptor/tmsh.c"), ("c++", "adaptor/tmsh.cpp"),
                              ("cc", "driver/rest.c"), ("c++", "driver/rest.cpp")):
-        example = BINDING / ("c" if compiler == "cc" else "cpp") / "examples" / source
+        example = native / ("c" if compiler == "cc" else "cpp") / "examples" / source
         run(compiler, "-std=c11" if compiler == "cc" else "-std=c++17",
             "-I", native / "include", example, library, "-lpthread", "-ldl", "-lm", "-o", binary)
     for compiler, source, check, *options in (
@@ -187,19 +181,19 @@ def c_package(package, scratch, env):
         ("cc", "driver/rest_target.c", "test_rest_target.py"),
         ("c++", "driver/rest_target.cpp", "test_rest_target.py"),
         ("cc", "profile/rule_timing.c", "test_rule_timing.py"),
-        ("cc", "profile/sample_timing.c", "test_timing_sample.py", "--check-codes"),
+        ("cc", "profile/sample_timing.c", "test_timing_sample.py", "--taxonomy-codes"),
         ("c++", "profile/rule_timing.cpp", "test_rule_timing.py"),
-        ("c++", "profile/sample_timing.cpp", "test_timing_sample.py", "--check-codes"),
-        ("cc", "profile/sample_connections.c", "test_connection_sample.py", "--check-codes"),
-        ("c++", "profile/sample_connections.cpp", "test_connection_sample.py", "--check-codes"),
-        ("cc", "driver/declared.c", "test_declared.py", "--check-codes"),
-        ("c++", "driver/declared.cpp", "test_declared.py", "--check-codes"),
+        ("c++", "profile/sample_timing.cpp", "test_timing_sample.py", "--taxonomy-codes"),
+        ("cc", "profile/sample_connections.c", "test_connection_sample.py", "--taxonomy-codes"),
+        ("c++", "profile/sample_connections.cpp", "test_connection_sample.py", "--taxonomy-codes"),
+        ("cc", "driver/declared.c", "test_declared.py", "--taxonomy-codes"),
+        ("c++", "driver/declared.cpp", "test_declared.py", "--taxonomy-codes"),
         ("cc", "secret/secrets.c", "test_secrets.py"),
         ("cc", "driver/tmsh_change.c", "test_tmsh_change.py", "--example"),
         ("c++", "secret/secrets.cpp", "test_secrets.py"),
         ("c++", "driver/tmsh_change.cpp", "test_tmsh_change.py", "--example"),
     ):
-        example = BINDING / ("c" if compiler == "cc" else "cpp") / "examples" / source
+        example = native / ("c" if compiler == "cc" else "cpp") / "examples" / source
         run(compiler, "-std=c11" if compiler == "cc" else "-std=c++17",
             "-I", native / "include", example, library, "-lpthread", "-ldl", "-lm", "-o", binary)
         run(sys.executable, ROOT / "bindings/tests" / check, *options, "--", binary, env=env)

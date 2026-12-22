@@ -26,6 +26,7 @@ use crate::secrets::TokenInput;
 use super::call::{CallHandle, wait};
 use super::error::{ErrorOut, Outcome, done, invalid, status, text_out};
 use super::fixture::FixtureDevice;
+use super::raw::connected;
 use super::value::text_in;
 
 /// The transport to one authority. It holds no password.
@@ -407,6 +408,25 @@ pub extern "C" fn bigip_driver_free(_: Option<Box<DriverHandle>>) {}
 #[derive(Default)]
 pub struct Drivers(pub(super) Vec<(String, Vec<(blocking::Driver, Raw)>)>);
 
+impl Drivers {
+    /// The driver of each authority of a connected estate.
+    pub(super) fn connected(&self) -> Outcome<BTreeMap<String, ConnectedDriver>> {
+        self.0
+            .iter()
+            .map(|(authority, list)| {
+                let connected = match list.as_slice() {
+                    [(driver, Raw::Rest)] => ConnectedDriver::Rest(driver.connection().clone()),
+                    [(driver, Raw::Tmsh)] => ConnectedDriver::Tmsh(driver.connection().clone()),
+                    [(driver, Raw::Archive)] => ConnectedDriver::Archive(driver.clone()),
+                    [_] => return Err(invalid("a tmctl driver has only statistics")),
+                    _ => return Err(invalid("an estate takes one driver for each authority")),
+                };
+                Ok((authority.clone(), connected))
+            })
+            .collect()
+    }
+}
+
 /// Makes an empty set of drivers.
 #[unsafe(no_mangle)]
 #[expect(
@@ -456,7 +476,14 @@ pub extern "C" fn bigip_drivers_free(_: Option<Box<Drivers>>) {}
 
 /// The providers of an adaptor: the journal, the resolver of secrets and the
 /// credentials function.
-pub struct ProvidersHandle(pub(super) Providers);
+pub struct ProvidersHandle(pub(super) Providers, Option<Resolver>);
+
+impl ProvidersHandle {
+    /// The resolver of secrets, for a raw tmsh change.
+    pub fn resolver(&self) -> Option<&Resolver> {
+        self.1.as_ref()
+    }
+}
 
 /// Providers with a journal in memory, which ends with the process.
 #[unsafe(no_mangle)]
@@ -465,7 +492,7 @@ pub struct ProvidersHandle(pub(super) Providers);
     reason = "C gets a pointer that it frees"
 )]
 pub extern "C" fn bigip_providers_in_memory() -> Box<ProvidersHandle> {
-    Box::new(ProvidersHandle(Providers::in_memory()))
+    Box::new(ProvidersHandle(Providers::in_memory(), None))
 }
 
 /// Providers with a durable journal in a directory.
@@ -481,7 +508,7 @@ pub unsafe extern "C" fn bigip_providers_journal(
     status(out, error, || {
         // SAFETY: the caller promises a readable string.
         let directory = unsafe { text_in(directory, "directory") }?;
-        Ok(ProvidersHandle(Providers::journal(directory)?))
+        Ok(ProvidersHandle(Providers::journal(directory)?, None))
     })
 }
 
@@ -496,6 +523,7 @@ pub extern "C" fn bigip_providers_set_secrets(
         return false;
     };
     providers.0 = providers.0.clone().secrets(Arc::new(resolver.clone()));
+    providers.1 = Some(resolver.clone());
     true
 }
 
@@ -618,15 +646,7 @@ pub unsafe extern "C" fn bigip_driver_invoke(
         let Some(driver) = driver else {
             return bigip_control_protocol::invoke(&request).map_err(|error| encode(&error));
         };
-        let driver = match driver {
-            DriverHandle::Adaptor(driver, Raw::Rest) => {
-                ConnectedDriver::Rest(driver.connection().clone())
-            }
-            DriverHandle::Adaptor(driver, Raw::Tmsh) => {
-                ConnectedDriver::Tmsh(driver.connection().clone())
-            }
-            _ => return Err(invalid("only a REST or tmsh driver has raw operations")),
-        };
+        let driver = connected(driver)?;
         let providers = providers.map_or_else(Providers::in_memory, |p| p.0.clone());
         wait(
             call,
@@ -663,19 +683,7 @@ pub unsafe extern "C" fn bigip_drivers_invoke(
         let request = request?.to_owned();
         let drivers = drivers
             .ok_or_else(|| invalid("missing drivers"))?
-            .0
-            .iter()
-            .map(|(authority, list)| {
-                let connected = match list.as_slice() {
-                    [(driver, Raw::Rest)] => ConnectedDriver::Rest(driver.connection().clone()),
-                    [(driver, Raw::Tmsh)] => ConnectedDriver::Tmsh(driver.connection().clone()),
-                    [(driver, Raw::Archive)] => ConnectedDriver::Archive(driver.clone()),
-                    [_] => return Err(invalid("a tmctl driver has only statistics")),
-                    _ => return Err(invalid("an estate takes one driver for each authority")),
-                };
-                Ok((authority.clone(), connected))
-            })
-            .collect::<Outcome<BTreeMap<_, _>>>()?;
+            .connected()?;
         let providers = providers.map_or_else(Providers::in_memory, |p| p.0.clone());
         wait(
             call,

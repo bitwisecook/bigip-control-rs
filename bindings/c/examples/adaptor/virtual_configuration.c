@@ -1,63 +1,46 @@
 // SPDX-License-Identifier: MIT
 
-#include "c/bigip.h"
+#include "../connect.h"
+#include "c/bigip/model/ltm.h"
 
 #include <inttypes.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
 
 int main(int argc, char **argv) {
-    const char *host = getenv("BIGIP_HOST");
-    const char *username = getenv("BIGIP_USERNAME");
-    const char *password = getenv("BIGIP_PASSWORD");
     const bool tmsh = argc == 3 && strcmp(argv[2], "--tmsh") == 0;
-    if ((argc != 2 && !tmsh) || !host || !username || !password) {
-        fputs("supply BIGIP_HOST, BIGIP_USERNAME, BIGIP_PASSWORD and the qualified virtual-server path\n", stderr);
-        return EXIT_FAILURE;
+    if (argc != 2 && !tmsh) stop("usage: virtual_configuration QUALIFIED_VIRTUAL_SERVER [--tmsh]");
+    const char *const name = argv[1];
+    bigip_device *device = open_device(tmsh ? open_tmsh("rest") : open_rest());
+    bigip_view *view = load(device, BIGIP_LTM_VIRTUAL_KIND, &name, 1);
+    const bigip_observation *observed = object(device, view, BIGIP_LTM_VIRTUAL_KIND, name);
+
+    bigip_ltm_virtual virtual;
+    const char *destination;
+    if (!bigip_ltm_virtual_of(observed, &virtual) ||
+        bigip_ltm_virtual_get_destination(virtual, &destination) != BIGIP_GOT_VALUE) {
+        stop("The virtual server has no destination");
     }
-    unsigned long port = 443;
-    const char *setting = getenv("BIGIP_REST_PORT");
-    if (setting) {
-        char *end;
-        port = strtoul(setting, &end, 10);
-        if (end == setting || *end != '\0' || port == 0 || port > UINT16_MAX) {
-            fputs("invalid BIGIP_REST_PORT\n", stderr);
-            return EXIT_FAILURE;
-        }
-    }
-    const char *insecure = getenv("BIGIP_REST_TEST_INSECURE");
-    const bigip_rest_options options = {host, username, password, (uint16_t)port,
-        strcmp(host, "127.0.0.1") == 0 && insecure && strcmp(insecure, "1") == 0};
+    // The iRules are not loaded if the device gave one without its folder.
+    bigip_links rules = {NULL, 0};
+    if (bigip_ltm_virtual_get_rules(virtual, &rules) == BIGIP_GOT_NOT_LOADED) stop("The iRules are not loaded");
     char *error = NULL;
-    const bigip_session *session = tmsh ? bigip_session_open_tmsh_rest(&options, &error)
-                                       : bigip_session_open_rest(&options, &error);
-    if (!session) {
-        fprintf(stderr, "%s\n", error ? error : "Cannot open the REST session");
-        bigip_parse_error_free(error);
-        return EXIT_FAILURE;
-    }
-    const bigip_virtual_read *read = bigip_session_virtual_configuration(session, argv[1], &error);
-    bigip_session_free(session);
-    bigip_virtual_configuration configuration;
-    const char *revision = bigip_virtual_read_revision(read);
-    if (!revision || bigip_virtual_read_state(read) != BIGIP_READ_PRESENT ||
-        !bigip_virtual_read_configuration(read, &configuration)) {
-        fprintf(stderr, "%s\n", error ? error : "Cannot establish virtual configuration");
-        bigip_parse_error_free(error);
-        bigip_virtual_read_free(read);
-        return EXIT_FAILURE;
-    }
-    const bigip_endpoint *destination = configuration.destination;
-    printf("%s ", destination->address);
-    if (destination->has_route_domain) printf("%" PRIu32 " ", destination->route_domain);
+    const bigip_endpoint *listener = bigip_endpoint_parse(destination, &error);
+    if (!listener) stop(error ? error : "Cannot parse the destination");
+    printf("%s ", listener->address);
+    if (listener->has_route_domain) printf("%" PRIu32 " ", listener->route_domain);
     else printf("- ");
-    if (destination->port_spelling) printf("%u ", (unsigned int)destination->port);
+    if (listener->port_spelling) printf("%u ", (unsigned)listener->port);
     else printf("- ");
-    printf("%s\npool %s\n", revision, configuration.pool ? configuration.pool : "-");
-    for (size_t index = 0; index < configuration.rule_count; ++index) {
-        printf("rule %s\n", bigip_virtual_read_rule_at(read, index));
-    }
-    bigip_virtual_read_free(read);
+    bigip_endpoint_free(listener);
+
+    uint64_t revision;
+    if (bigip_observation_revision(observed, &revision)) printf("%" PRIu64 "\n", revision);
+    else puts("-");
+    const char *pool;
+    const bigip_got found = bigip_ltm_virtual_get_default_pool(virtual, &pool);
+    if (found == BIGIP_GOT_NOT_LOADED) stop("The pool is not loaded");
+    printf("pool %s\n", found == BIGIP_GOT_VALUE ? pool : "-");
+    for (size_t i = 0; i < rules.count; ++i) printf("rule %s\n", rules.items[i].text);
+    bigip_view_free(view);
+    bigip_device_free(device);
     return EXIT_SUCCESS;
 }

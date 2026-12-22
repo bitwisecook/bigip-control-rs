@@ -19,6 +19,7 @@ use crate::{
     endpoint::Endpoint,
     ffi::{Out, OwnedText, Result, borrowed, reply, string, write_view},
     object::object_id,
+    policy::{MonitorMode, parts},
 };
 
 #[repr(C)]
@@ -106,15 +107,6 @@ struct PoolPolicy {
     mode: MonitorMode,
     minimum: usize,
     monitors: Vec<CString>,
-}
-
-#[derive(Clone, Copy)]
-#[repr(u32)]
-enum MonitorMode {
-    Inherit = 1,
-    Disabled,
-    AllOf,
-    AtLeast,
 }
 
 #[repr(C)]
@@ -208,18 +200,7 @@ impl TryFrom<MonitorPolicy> for PoolPolicy {
     type Error = NulError;
 
     fn try_from(value: MonitorPolicy) -> std::result::Result<Self, NulError> {
-        let (mode, minimum, monitors) = match value {
-            MonitorPolicy::Inherit => (MonitorMode::Inherit, 0, Vec::new()),
-            MonitorPolicy::Disabled => (MonitorMode::Disabled, 0, Vec::new()),
-            MonitorPolicy::AllOf(monitors) => (MonitorMode::AllOf, 0, monitors),
-            MonitorPolicy::AtLeast { minimum, monitors } => {
-                (MonitorMode::AtLeast, minimum, monitors)
-            }
-        };
-        let monitors = monitors
-            .into_iter()
-            .map(|path| CString::new(path.to_string()))
-            .collect::<std::result::Result<_, _>>()?;
+        let (mode, minimum, monitors) = parts(value)?;
         Ok(Self {
             mode,
             minimum,

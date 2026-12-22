@@ -14,7 +14,13 @@ use bigip_control::{
 use bigip_control_protocol::driver::declared::DeclaredInventory;
 use serde_json::Value;
 
+use bigip_control_protocol::adaptor::session::Session as Reader;
+
 use crate::{
+    control::{
+        CallHandle, DriverHandle, ErrorOut, ProvidersHandle,
+        raw::{On, argument},
+    },
     ffi::{Bytes, Out, OwnedText, Result, array, reply, string, write_view},
     profile::{ReadDevice, ReadStatus, read_reply},
     session::Session,
@@ -226,6 +232,25 @@ pub extern "C" fn bigip_session_declared_applications(
     })
 }
 
+/// Reads the path of each declared application through a REST driver.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_driver_declared_applications(
+    driver: Option<&DriverHandle>,
+    providers: Option<&ProvidersHandle>,
+    call: Option<&CallHandle>,
+    out: Out<'_, Option<Box<Applications>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    let on = On {
+        driver,
+        providers,
+        call,
+    };
+    on.read(out, error, || {
+        Ok(|session: &Reader| Ok(DeclaredInventory::new(session)?.applications()?))
+    })
+}
+
 /// Releases a list. Null is safe.
 #[unsafe(no_mangle)]
 pub extern "C" fn bigip_declared_list_free(_: Option<Box<Applications>>) {}
@@ -339,6 +364,37 @@ pub unsafe extern "C" fn bigip_session_declared_application(
     })
 }
 
+/// Reads one declared application through a REST driver.
+///
+/// # Safety
+/// A non-null application must be a readable C string.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_driver_declared_application(
+    driver: Option<&DriverHandle>,
+    providers: Option<&ProvidersHandle>,
+    application: *const c_char,
+    call: Option<&CallHandle>,
+    out: Out<'_, Option<Box<DeclaredRead>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    let on = On {
+        driver,
+        providers,
+        call,
+    };
+    on.read(out, error, || {
+        // SAFETY: the caller passes null or a readable C string.
+        let path: ApplicationPath = unsafe { string(application) }
+            .map_err(argument)?
+            .parse()
+            .map_err(argument)?;
+        Ok(move |session: &Reader| {
+            let read = DeclaredInventory::new(session)?.application(&path)?;
+            DeclaredRead::new(read, &path).map_err(argument)
+        })
+    })
+}
+
 /// Releases a read. Null is safe.
 #[unsafe(no_mangle)]
 pub extern "C" fn bigip_declared_read_free(_: Option<Box<DeclaredRead>>) {}
@@ -446,6 +502,34 @@ pub extern "C" fn bigip_session_check_declared(
         let check = DeclaredInventory::new(reader)?.check(&plan.plan)?;
         let messages = check.blockers.iter().map(ToString::to_string).collect();
         Ok(DeclaredCheck { check, messages })
+    })
+}
+
+/// Finds what prevents a plan, through a REST driver. It changes nothing.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_driver_check_declared(
+    driver: Option<&DriverHandle>,
+    providers: Option<&ProvidersHandle>,
+    plan: Option<&DeclaredPlan>,
+    call: Option<&CallHandle>,
+    out: Out<'_, Option<Box<DeclaredCheck>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    let on = On {
+        driver,
+        providers,
+        call,
+    };
+    on.read(out, error, || {
+        let plan = plan
+            .ok_or_else(|| argument("missing declared plan"))?
+            .plan
+            .clone();
+        Ok(move |session: &Reader| {
+            let check = DeclaredInventory::new(session)?.check(&plan)?;
+            let messages = check.blockers.iter().map(ToString::to_string).collect();
+            Ok(DeclaredCheck { check, messages })
+        })
     })
 }
 

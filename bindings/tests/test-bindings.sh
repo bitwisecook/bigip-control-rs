@@ -52,7 +52,7 @@ for language in "$@"; do
             "${compiler[@]}" "bindings/$language/examples/model/endpoint.$extension" "$library" -lpthread -ldl -lm -o "$scratch/endpoint-example"
             [[ $("$scratch/endpoint-example") == "$expected" ]]
             "${compiler[@]}" "bindings/$language/examples/adaptor/archive.$extension" "$library" -lpthread -ldl -lm -o "$scratch/archive-example"
-            python3 bindings/tests/test_archive_fixture.py -- "$scratch/archive-example" >&2
+            python3 bindings/tests/test_archive_fixture.py --loaded -- "$scratch/archive-example" >&2
             "$scratch/client" "${requests[@]}"
             ;;
         go)

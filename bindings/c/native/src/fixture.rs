@@ -14,8 +14,11 @@ use bigip_control::{
     },
 };
 
+use bigip_control_protocol::adaptor::preview_estate;
+
 use crate::{
     archive::{Archive, ReadState},
+    control::{CallHandle, Drivers, ErrorOut, ProvidersHandle, raw},
     ffi::{Bytes, Out, OwnedText, Result, array, reply, write_view},
     object::PlanObject,
     session::Session,
@@ -445,6 +448,30 @@ pub unsafe extern "C" fn bigip_estate_preview_readers(
         }
         let preview = Plan::build(manifest)?.preview_readers(&sources)?;
         Ok(FixturePreview::new(preview.steps, preview.diagnostics))
+    })
+}
+
+/// Compares a manifest with the devices and archives of its authorities.
+///
+/// # Safety
+/// The manifest must be readable for its length.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_drivers_preview(
+    drivers: Option<&Drivers>,
+    providers: Option<&ProvidersHandle>,
+    manifest: Bytes,
+    call: Option<&CallHandle>,
+    out: Out<'_, Option<Box<FixturePreview>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    raw::estate(drivers, providers, call, out, error, || {
+        // SAFETY: the caller passes a readable manifest.
+        let manifest = unsafe { manifest.readable() }.map_err(raw::argument)?;
+        let manifest: Manifest = serde_json::from_slice(manifest).map_err(raw::argument)?;
+        Ok(move |drivers, providers: &_| {
+            let preview = preview_estate(manifest, drivers, providers)?;
+            Ok(FixturePreview::new(preview.steps, preview.diagnostics))
+        })
     })
 }
 

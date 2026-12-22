@@ -13,6 +13,7 @@ mod endpoint;
 mod ffi;
 mod fixture;
 mod object;
+mod policy;
 mod profile;
 mod resolver;
 mod rest;

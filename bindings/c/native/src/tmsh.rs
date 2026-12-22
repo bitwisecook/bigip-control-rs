@@ -7,13 +7,22 @@ use std::ffi::{c_char, c_void};
 
 use bigip_control::{
     Delivery,
-    driver::tmsh::change::{ChangeError, Command, Mode, Verb},
+    driver::tmsh::change::{self as tmsh, ChangeError, Command, Mode, Verb},
     driver::tmsh::query::{Argument, Output, Query},
 };
 
 use bigip_control_protocol::adaptor::settings::timeout_from_seconds;
 
+use bigip_control_protocol::{
+    adaptor::{raw::RawChanges, session::Session as Reader},
+    driver::tmsh::change_failure,
+};
+
 use crate::{
+    control::{
+        CallHandle, DriverHandle, ErrorOut, ProvidersHandle,
+        raw::{On, RawResult, argument},
+    },
     ffi::{Bytes, Out, OwnedText, Result, array, reply, string, write_view},
     secrets::TokenInput,
     session::Session,
@@ -254,6 +263,32 @@ pub unsafe extern "C" fn bigip_writer_tmsh(
     })
 }
 
+/// Reads any tmsh component through a tmsh driver.
+///
+/// # Safety
+/// The query must be as `bigip/driver.h` describes it.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_driver_tmsh_read(
+    driver: Option<&DriverHandle>,
+    providers: Option<&ProvidersHandle>,
+    query: Option<&QueryInput>,
+    call: Option<&CallHandle>,
+    out: Out<'_, Option<Box<OutputHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    let on = On {
+        driver,
+        providers,
+        call,
+    };
+    on.read(out, error, || {
+        let query = query.ok_or_else(|| argument("missing tmsh query"))?;
+        // SAFETY: the caller has the same obligation.
+        let query = unsafe { query.query() }.map_err(argument)?;
+        Ok(move |session: &Reader| Ok(session.read_tmsh(&query)?.into()))
+    })
+}
+
 /// Releases an output. Null is safe.
 #[unsafe(no_mangle)]
 pub extern "C" fn bigip_tmsh_output_free(_: Option<Box<OutputHandle>>) {}
@@ -461,6 +496,133 @@ pub unsafe extern "C" fn bigip_tmsh_merge(
         Ok(writer.merge(configuration, mode(submit)?)?)
     })
     .is_some()
+}
+
+/// Runs one change with the writer of a tmsh driver. The writer has the resolver of the
+/// providers.
+fn send<T: Send + 'static, R>(
+    on: On<'_>,
+    limit_seconds: f64,
+    out: Out<'_, Option<Box<T>>>,
+    error: ErrorOut<'_>,
+    prepare: impl FnOnce() -> RawResult<R>,
+) -> u32
+where
+    R: FnOnce(&tmsh::Writer<RawChanges>) -> std::result::Result<T, ChangeError> + Send + 'static,
+{
+    let secrets = on.providers.and_then(|p| p.resolver().cloned());
+    on.change(out, error, || {
+        let limit = (limit_seconds != 0.0)
+            .then(|| timeout_from_seconds(limit_seconds))
+            .transpose()
+            .map_err(argument)?;
+        let run = prepare()?;
+        Ok(move |transport| {
+            let mut writer = tmsh::Writer::new(transport);
+            if let Some(secrets) = secrets {
+                writer = writer.with_secrets(secrets);
+            }
+            if let Some(limit) = limit {
+                writer = writer.within(limit);
+            }
+            run(&writer).map_err(|error| change_failure(&error).into())
+        })
+    })
+}
+
+/// Runs one tmsh command one time through a tmsh driver.
+///
+/// # Safety
+/// The command must be as `bigip/driver.h` describes it.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_driver_tmsh_run(
+    driver: Option<&DriverHandle>,
+    providers: Option<&ProvidersHandle>,
+    command: Option<&CommandInput>,
+    limit_seconds: f64,
+    call: Option<&CallHandle>,
+    out: Out<'_, Option<Box<OutputHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    let on = On {
+        driver,
+        providers,
+        call,
+    };
+    send(on, limit_seconds, out, error, || {
+        let command = command.ok_or_else(|| argument("missing tmsh command"))?;
+        // SAFETY: the caller has the same obligation.
+        let command = unsafe { command.command() }.map_err(argument)?;
+        Ok(move |writer: &tmsh::Writer<RawChanges>| {
+            Ok(OutputHandle::from(Output {
+                text: writer.run(&command)?,
+                warnings: Vec::new(),
+                options: Vec::new(),
+                entries: None,
+            }))
+        })
+    })
+}
+
+/// Runs commands in one tmsh transaction through a tmsh driver.
+///
+/// # Safety
+/// The commands must be as `bigip/driver.h` describes them.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_driver_tmsh_transaction(
+    driver: Option<&DriverHandle>,
+    providers: Option<&ProvidersHandle>,
+    commands: *const CommandInput,
+    count: usize,
+    submit: u32,
+    limit_seconds: f64,
+    call: Option<&CallHandle>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    let on = On {
+        driver,
+        providers,
+        call,
+    };
+    send(on, limit_seconds, None, error, || {
+        let mode = mode(submit).map_err(argument)?;
+        // SAFETY: the caller has the same obligation.
+        let commands = unsafe { array(commands, count, "invalid tmsh command array") }
+            .map_err(argument)?
+            .iter()
+            // SAFETY: the caller has the same obligation.
+            .map(|command| unsafe { command.command() }.map_err(argument))
+            .collect::<RawResult<Vec<_>>>()?;
+        Ok(move |writer: &tmsh::Writer<RawChanges>| writer.transaction(&commands, mode))
+    })
+}
+
+/// Merges configuration text through a tmsh driver.
+///
+/// # Safety
+/// The configuration must be a readable buffer.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_driver_tmsh_merge(
+    driver: Option<&DriverHandle>,
+    providers: Option<&ProvidersHandle>,
+    configuration: Bytes,
+    submit: u32,
+    limit_seconds: f64,
+    call: Option<&CallHandle>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    let on = On {
+        driver,
+        providers,
+        call,
+    };
+    send(on, limit_seconds, None, error, || {
+        let mode = mode(submit).map_err(argument)?;
+        // SAFETY: the caller has the same obligation.
+        let text = unsafe { configuration.readable() }.map_err(argument)?;
+        let text = std::str::from_utf8(text).map_err(argument)?.to_owned();
+        Ok(move |writer: &tmsh::Writer<RawChanges>| writer.merge(&text, mode))
+    })
 }
 
 /// The place for the text that an edit function gives.

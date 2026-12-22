@@ -74,6 +74,19 @@ typedef struct {
 const bigip_estate_preview *bigip_estate_preview_readers(bigip_bytes manifest,
     const bigip_estate_reader *readers, size_t count, char **error);
 
+/**
+ * @anchor drivers_preview_c
+ * Compares an estate manifest in JSON with the devices and archives of its authorities. The set has
+ * one REST, tmsh or archive driver for each authority. No driver reports an owner or proves
+ * absence. Thus an object that differs or does not exist is blocked. A read that fails is a
+ * diagnostic. Free the preview with bigip_fixture_preview_free().
+ * The providers give the password of the account, and can be NULL. The call can be NULL.
+ * See @ref c_estate_readers_example.
+ */
+bigip_result bigip_drivers_preview(const bigip_drivers *drivers, const bigip_providers *providers,
+                                   bigip_bytes manifest, const bigip_call *call,
+                                   bigip_estate_preview **preview, bigip_error **error);
+
 /** Copies the number of reads that failed. */
 bool bigip_estate_preview_diagnostic_count(const bigip_estate_preview *preview, size_t *output);
 

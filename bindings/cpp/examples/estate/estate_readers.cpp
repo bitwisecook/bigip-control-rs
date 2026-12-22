@@ -15,10 +15,12 @@ int main(int argc, char **argv) {
         std::ifstream input(argv[1], std::ios::binary);
         if (!input) throw std::runtime_error("cannot open manifest");
         const std::string manifest{std::istreambuf_iterator<char>(input), {}};
-        const auto preview = [&] {
-            const bigip::Archive snapshot(argv[2], bigip::ArchiveFormat::scf);
-            return bigip::preview_readers(manifest, {{argc == 4 ? argv[3] : "east", snapshot}});
-        }();
+        bigip::ArchiveOptions options;
+        options.format = "scf";
+        bigip::Drivers drivers;
+        drivers.add(argc == 4 ? argv[3] : "east",
+                    bigip::Driver::archive(bigip::transport::Connection::file(argv[2]), options));
+        const auto preview = drivers.preview(manifest);
         const char *actions[] = {"invalid", "create", "update", "already_satisfied", "blocked"};
         for (const auto &step : preview.steps) {
             std::cout << "preview " << actions[static_cast<std::size_t>(step.action)] << ' '
