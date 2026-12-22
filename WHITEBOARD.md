@@ -2,7 +2,7 @@
 
 The steward coordinates [the plan](docs/plan.md), integration, and lab access here. [PROMPTS.md](PROMPTS.md) has one copyable prompt for every numbered chunk. Workers use this board in the shared checkout even when developing in a separate checkout. The steward reviews handoffs, verifies their scope, and publishes accepted commits directly to remote `main`.
 
-Last steward check-in: 2026-12-22 19:21 UTC.
+Last steward check-in: 2026-12-22 19:37 UTC.
 
 **Release, 2026-12-22 16:28 UTC.** All chunks were paused at the 2026-12-21 checkpoint. James approved resuming wave 1 with no lab work: 7a, 5, 4a, 2a, 3a and 8a. The base revision is control `e1f6bdec`. Work from clean GitHub clones. All other scopes stay paused, and no lab access is released. Candidate 7a lands first. The steward lands the others one at a time and is the only editor of the plan and this board during the wave. Workers send board and plan updates in their handoffs.
 
@@ -14,7 +14,7 @@ Last steward check-in: 2026-12-22 19:21 UTC.
 | 1. HA and estate recovery | Unassigned | Paused | Needs exclusive use of the pair. Multiple independent inverses pass in fixtures and need live qualification. Cross-host exclusion, unmanaged writers, native following-participant refusal and delegated DNS remain open. |
 | 2. Drivers and checked execution | 2a thread | 2a in progress, 2b paused | 2a: WAF codec and GUI coverage, checked named-field secret writes over SSH, and the error and fault matrix, in fixtures. Agree binding files with chunk 5. Secret writes over SSH, WAF coverage and the error matrix landed. An HTTP 5xx commit reply is in doubt until the fence or WAF mark settles it. The declared routes follow the same rule through a readback. A lost create without a fence is settled by its content. No open candidate. 2b: live role, carrier, sample time, counter epoch and mixed-driver qualification. |
 | 3. Device onboarding and baseline | 3a thread | 3a in progress, 3b paused | 3a: typed licence activation and offline reload, network and trust writes, and service-specific readiness, in fixtures and Rust core only. Readiness, network objects, licence and trust landed, which completes 3a. 3b: DO saved effects and writer exclusion, package lifecycle, software install and reboot, live. One positive DO change has settled on lab3. |
-| 4. Workload engines | 4a thread | 4a in progress, 4b paused | 4a: inventory-derived dimensions, cross-authority bridges, pack expansion, content artefacts, and deferred and protected inputs, in fixtures. All four handoffs landed. Rule source and DNS entries landed. Next: reference names, then interface names with a bigip-conf-tree-rs change. QKView unknowns land with chunk 5's test changes. 4b: live lifecycle, drift and ownership evidence by engine. |
+| 4. Workload engines | 4a thread | 4a in progress, 4b paused | 4a: inventory-derived dimensions, cross-authority bridges, pack expansion, content artefacts, and deferred and protected inputs, in fixtures. All four handoffs landed. Rule source, DNS entries and reference names landed. The interface name fix (`f73f074`) waits for the tag in WB-014. QKView unknowns land with chunk 5's test changes. 4b: live lifecycle, drift and ownership evidence by engine. |
 | 5. SDKs and retirement | Chunk 5 thread | In progress | Retire the remaining legacy names and archive settings, migrate callers, and extend installed checks. Sole owner of `bindings/` during the wave. Candidates 1 to 3 of 6 landed. Java and C++ are next. |
 | 6. Terraform and Ansible hosts | Unassigned | Paused | Both host repositories are local-only. Needs their location and remotes, the SDK surface from chunk 5, and engine evidence from chunks 3 and 4. |
 | 7. Integrated validation and milestones | 7a thread | 7a landed, CI pending, 7b paused | 7a: the workflow fixes landed. Waiting for a green Management bindings run on main (WB-007). 7b: the full installed, host and live matrix and milestones 1 to 7. |
@@ -126,6 +126,7 @@ Use `Chunk-ID | UTC | from → to | OPEN / ANSWERED / CLOSED | request or decisi
 - WB-011 | Steward → Swift, a Mac | OPEN | The catalogue digest in `bindings/swift/Sources/BigipModel/Catalogue.swift` was replaced by hand, because the generator needs `xcrun`. On a Mac, run `bigip-control-generate swift bindings/swift/Sources/BigipModel`. The Swift cli, gtm and ltm models also still read `definition` where the codec gives `code`, so the script and rule source is wrong there until this runs.
 - WB-012 | Steward → James | OPEN | SSH accepts and records an unknown host key at first contact, including before a secret write. Decide whether a secret write must require a known or pinned key before LAB-34.
 - WB-013 | Steward → James | OPEN | bigip-conf-rs main is `fd43f068` with archive pin `bigip-connections-v1.1` and tree pin `bigip-shared-object-v1`. The cloud session may not push tags. Push tag `bigip-shared-object-v1` on that commit before 8b moves the f5q-rs pins.
+- WB-014 | Steward → James | OPEN | bigip-conf-tree-rs `0a7c6138` resolves a bare name, such as the interface `1.1`. Tag it `bigip-shared-object-v2`, because the pin in `bigip-conf-tree-rs.rev` takes only a tag. Then move that pin here and in bigip-conf-rs, and land `f73f074`.
 
 ## Published revisions
 
@@ -145,6 +146,8 @@ Use `Chunk-ID | UTC | from → to | OPEN / ANSWERED / CLOSED | request or decisi
 | bigip-control-rs | `0cf0dab4` | 2a HTTP 500 replies on the declared routes |
 | bigip-control-rs | `9e25abd4` | 2a content check of a lost create |
 | bigip-control-rs | `a3bd59d9` | 4a rule source and DNS entries, 2a GUI form and ZoneRunner creates, chunk 5 candidate 3 |
+| bigip-control-rs | `66019894` | 4a reference names |
+| bigip-conf-tree-rs | `0a7c6138` | Lookup of a bare name. 245 tests pass. Not tagged. |
 | bigip-conf-rs | `fd43f068` | Shared-object tree and current archive pins, not tagged |
 | f5q-rs | `de6b4199` | 8a query source fixtures and pin upgrade plan |
 
