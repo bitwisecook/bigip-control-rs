@@ -25,7 +25,7 @@ virtual.rules.each do |name|
   puts name, view.fetch(device.key("ltm/rule", name))["code"].value
 end
 pool.members.each { |name, member| puts "#{name} #{member.node}" }
-policy = BigIP::MonitorPolicy.parse(pool.monitor)
+policy = BigIP::MonitorPolicy.parse(pool.monitor || "default")
 puts policy.mode
 monitors = policy.monitors.map(&:to_s)
 # A monitor name does not tell its kind.
@@ -33,10 +33,14 @@ view.select { |object| object.key.kind.start_with?("ltm/monitor/") && monitors.i
     .each { |object| puts [object.key.kind.split("/").last, object["interval"].value, object["timeout"].value].join(" ") }
 
 wide_ip = device.key("gtm/wideip/a", "#{folder}/checkout.example.test")
-puts "#{wide_ip.kind} #{BigIP::Model::Gtm::WideipA.new(device.load(keys: [wide_ip]).fetch(wide_ip)).pool_lb_mode}"
+found = device.load(keys: [wide_ip]).fetch(wide_ip)
+pools = found.parts.values.map { |pool| pool.key.name }
+puts [wide_ip.kind, BigIP::Model::Gtm::WideipA.new(found).pool_lb_mode, *pools].join(" ")
 BigIP::Model::Gtm::PoolA.all_in(device.load(kind: "gtm/pool/a")).each_value do |dns|
-  puts "gtm/pool/a #{dns.load_balancing_mode}"
+  members = dns.observation.parts.values.map { |member| member.key.name }
+  puts [dns.key.kind, dns.load_balancing_mode, *members].join(" ")
 end
 
-omitted = ltm::Virtual.new(view.fetch(device.key("ltm/virtual", "#{folder}/without-rules")))
-puts omitted.rules ? omitted.rules : "no rules"
+# A QKView can leave data out. Then the field is unread, and Virtual#rules raises.
+omitted = view.fetch(device.key("ltm/virtual", "#{folder}/without-rules"))["rules"]
+puts omitted.state == :unset ? "no rules" : "rules are #{omitted.state}"

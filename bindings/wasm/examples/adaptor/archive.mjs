@@ -45,7 +45,7 @@ export async function readTopology(file, format, folder = "/Tenant/App") {
     };
     const virtual = find("ltm/virtual", `${folder}/checkout`);
     const pool = find("ltm/pool", valueOf(virtual.field("default-pool")));
-    const policy = MonitorPolicy.parse(valueOf(pool.field("monitor")) ?? "");
+    const policy = MonitorPolicy.parse(valueOf(pool.field("monitor")) ?? "default");
     const used = policy.monitors.map(String);
     const wideIp = load("gtm/wideip/a", `${folder}/checkout.example.test`).values()[0];
     return {
@@ -61,7 +61,8 @@ export async function readTopology(file, format, folder = "/Tenant/App") {
         })),
       rules: (valueOf(virtual.field("rules")) ?? []).map(name =>
         ({ name, source: valueOf(find("ltm/rule", name).field("code")) })),
-      wideIp: { kind: wideIp.key.kind, poolLbMode: valueOf(wideIp.field("pool-lb-mode")) },
+      wideIp: { kind: wideIp.key.kind, poolLbMode: valueOf(wideIp.field("pool-lb-mode")),
+        pools: [...wideIp.parts.values()].map(part => part.key.name) },
     };
   } finally {
     device.free();

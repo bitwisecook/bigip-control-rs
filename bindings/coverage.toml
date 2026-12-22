@@ -602,27 +602,6 @@ archive_topology = [
     "archive:qkview:dns_pool.members", "archive:qkview:dns_pool.record_type",
     "archive:qkview:wide_ip.pools", "archive:qkview:wide_ip.record_type",
 ]
-# A loaded view gives the pools of a wide IP and the members of a DNS pool only as text.
-archive_loaded = [
-    "archive:scf",
-    "archive:scf:virtual.destination", "archive:scf:virtual.pool", "archive:scf:virtual.rule_paths",
-    "archive:scf:pool.members", "archive:scf:pool.member_endpoints", "archive:scf:pool.monitor_policy",
-    "archive:scf:monitor.type", "archive:scf:monitor.interval", "archive:scf:monitor.timeout",
-    "archive:scf:rule.source",
-    "archive:scf:dns_pool.record_type", "archive:scf:wide_ip.record_type",
-    "archive:ucs",
-    "archive:ucs:virtual.destination", "archive:ucs:virtual.pool", "archive:ucs:virtual.rule_paths",
-    "archive:ucs:pool.members", "archive:ucs:pool.member_endpoints", "archive:ucs:pool.monitor_policy",
-    "archive:ucs:monitor.type", "archive:ucs:monitor.interval", "archive:ucs:monitor.timeout",
-    "archive:ucs:rule.source",
-    "archive:ucs:dns_pool.record_type", "archive:ucs:wide_ip.record_type",
-    "archive:qkview",
-    "archive:qkview:virtual.destination", "archive:qkview:virtual.pool", "archive:qkview:virtual.rule_paths",
-    "archive:qkview:pool.members", "archive:qkview:pool.member_endpoints", "archive:qkview:pool.monitor_policy",
-    "archive:qkview:monitor.type", "archive:qkview:monitor.interval", "archive:qkview:monitor.timeout",
-    "archive:qkview:rule.source",
-    "archive:qkview:dns_pool.record_type", "archive:qkview:wide_ip.record_type",
-]
 
 [[proof]]
 language = "rust"
@@ -1682,7 +1661,7 @@ test = "bindings/wasm/test/adaptor/archive.mjs"
 
 [[proof]]
 language = "ruby"
-group = "archive_loaded"
+group = "archive_topology"
 symbol = "BigIP::ArchiveDriver and Device#load"
 manual = "ruby-api/index.html#label-Read+a+topology+snapshot"
 example = "bindings/ruby/examples/adaptor/archive.rb"

@@ -61,11 +61,11 @@ for (const [name, member] of pool.parts) console.log(name, member.field("node").
 assert.deepEqual(topology.monitorPolicy.monitors, ["/Tenant/App/check"]);
 console.log(topology.monitorPolicy.mode);
 for (const { kind, interval, timeout } of topology.monitors) console.log(kind.split("/").at(-1), interval, timeout);
-console.log(topology.wideIp.kind, topology.wideIp.poolLbMode);
+console.log(topology.wideIp.kind, topology.wideIp.poolLbMode, ...topology.wideIp.pools);
 // An archive gives its other objects too.
 for (const dns of load("gtm/pool/a").filter(({ key }) => key.kind === "gtm/pool/a"))
-  console.log(dns.key.kind, dns.field("load-balancing-mode").value.value);
+  console.log(dns.key.kind, dns.field("load-balancing-mode").value.value, ...[...dns.parts.values()].map(part => part.key.name));
 const [omitted] = load("ltm/virtual", "/Tenant/App/without-rules");
-console.log(omitted.field("rules").state === "unset" ? "no rules" : omitted.field("rules").state);
+console.log(omitted.field("rules").state === "unset" ? "no rules" : `rules are ${omitted.field("rules").state}`);
 device.free();
 adaptor.free();

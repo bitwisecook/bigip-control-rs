@@ -24,7 +24,8 @@ observation = device.load(keys: [key]).fetch(key)
 abort "#{key.name} is #{observation.presence}" unless observation.present?
 
 virtual = BigIP::Model::Ltm::Virtual.new(observation)
+rules = virtual.rules || [] # raises if the device gave a rule without its folder
 endpoint = BigIP::Endpoint.parse(virtual.destination)
 puts [endpoint.address, endpoint.route_domain || "-", endpoint.port || "-", observation.revision || "-"].join(" ")
 puts "pool #{virtual.default_pool || '-'}"
-(virtual.rules || []).each { |rule| puts "rule #{rule}" }
+rules.each { |rule| puts "rule #{rule}" }

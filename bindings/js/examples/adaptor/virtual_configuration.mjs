@@ -21,8 +21,9 @@ const observed = (await device.load({ keys: [key] })).get(key);
 if (observed?.presence !== "present") throw new Error(`${path} is ${observed?.presence}`);
 const virtual = new Virtual(observed);
 if (virtual.destination === null) throw new Error(`${path} has no destination`);
+const rules = virtual.rules ?? []; // throws if the device gave a rule without its folder
 const { address, routeDomain, port: service } = Endpoint.parse(virtual.destination);
 console.log(address, routeDomain ?? "-", service ?? "-", String(observed.revision ?? "-"));
 console.log("pool", virtual.defaultPool ?? "-");
-for (const rule of virtual.rules ?? []) console.log("rule", rule);
+for (const rule of rules) console.log("rule", rule);
 await adaptor.close();

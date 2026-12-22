@@ -27,6 +27,11 @@ function text(field: Field): string {
   return String(field.value.value);
 }
 
+// The pools of a wide IP, or the members of a DNS pool.
+function partNames(observed: ObservedObject): string[] {
+  return [...observed.parts.values()].map(part => part.key.name);
+}
+
 const virtual = new Virtual(object("ltm/virtual", `${folder}/checkout`));
 console.log(virtual.destination);
 if (virtual.defaultPool === null) throw new Error(`${virtual.name} has no default pool`);
@@ -37,7 +42,7 @@ for (const name of virtual.rules ?? []) {
   console.log(text(object("ltm/rule", name).field("code")));
 }
 for (const [name, member] of pool.members) console.log(name, member.node);
-const policy = MonitorPolicy.parse(pool.monitor ?? "");
+const policy = MonitorPolicy.parse(pool.monitor ?? "default");
 console.log(policy.mode);
 const monitors = policy.monitors.map(String);
 for (const found of view) {
@@ -48,11 +53,14 @@ for (const found of view) {
 }
 
 const wideIps = await device.load({ keys: [device.key("gtm/wideip/a", `${folder}/checkout.example.test`)] });
-for (const wideIp of WideipA.allIn(wideIps).values()) console.log(wideIp.key.kind, wideIp.poolLbMode);
+for (const wideIp of WideipA.allIn(wideIps).values()) {
+  console.log(wideIp.key.kind, wideIp.poolLbMode, ...partNames(wideIp.observation));
+}
 for (const dns of PoolA.allIn(await device.load({ kind: "gtm/pool/a" })).values()) {
-  console.log(dns.key.kind, dns.loadBalancingMode);
+  console.log(dns.key.kind, dns.loadBalancingMode, ...partNames(dns.observation));
 }
 
-const omitted = new Virtual(object("ltm/virtual", `${folder}/without-rules`));
-console.log(omitted.rules === null ? "no rules" : omitted.rules.join(" "));
+// A QKView can leave data out. Then the field is unread, and `Virtual.rules` throws.
+const omitted = object("ltm/virtual", `${folder}/without-rules`).field("rules");
+console.log(omitted.state === "unset" ? "no rules" : `rules are ${omitted.state}`);
 await adaptor.close();

@@ -18,7 +18,9 @@ public class ArchiveTest {
             try (archive) {
                 saved = archive.observe("ltm/virtual", "/Tenant/App/checkout", "destination");
                 var absentPool = archive.observe("ltm/virtual", "/Tenant/App/without-rules", "pool");
-                assert absentPool.value().orElseThrow().field("pool") == Archive.NullValue.INSTANCE;
+                // A QKView can leave data out, so a missing pool is not known there.
+                if (format == Archive.Format.QKVIEW) assert absentPool.value().isEmpty();
+                else assert absentPool.value().orElseThrow().field("pool") == Archive.NullValue.INSTANCE;
                 var missing = archive.observe("ltm/virtual", "/Tenant/App/missing", "destination");
                 assert missing.value().isEmpty() && missing.revision().isEmpty();
                 try {

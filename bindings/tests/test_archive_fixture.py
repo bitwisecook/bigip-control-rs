@@ -27,7 +27,7 @@ A
 /Tenant/App/edge:checkout
 """
 
-# A loaded view gives the text of the catalogue fields. It does not give the members of a GTM pool in an archive.
+# A loaded view gives the text of the catalogue fields.
 LOADED = """2001:db8::10%0.443
 /Tenant/App/backend
 /Tenant/App/policy
@@ -35,9 +35,8 @@ when HTTP_REQUEST { log local0. "archive fixture" }
 /Tenant/App/192.0.2.21:8443 /Tenant/App/192.0.2.21
 all_of
 tcp 5 16
-gtm/wideip/a round-robin
-gtm/pool/a round-robin
-no rules
+gtm/wideip/a round-robin /Tenant/App/dns
+gtm/pool/a round-robin /Tenant/App/edge:checkout
 """
 
 
@@ -58,8 +57,11 @@ def main():
                     archive.add(SOURCE, arcname="config/bigip.conf")
             result = subprocess.run([*command, format_name, str(path)], text=True,
                                     stdout=subprocess.PIPE, check=True, timeout=180)
-            omitted_rules = "unknown" if format_name == "qkview" else "present"
-            if result.stdout != (LOADED if args.loaded else f"{EXPECTED}{omitted_rules}\n"):
+            # A QKView can leave data out, so a missing field does not show that the object has none.
+            missing = format_name == "qkview"
+            expected = (LOADED + ("rules are unread" if missing else "no rules") if args.loaded
+                        else EXPECTED + ("unknown" if missing else "present"))
+            if result.stdout != f"{expected}\n":
                 raise SystemExit(f"{format_name}: unexpected archive output:\n{result.stdout}")
             print(f"{format_name}: archive projections matched")
 

@@ -40,7 +40,7 @@ for (const [name, member] of [...pool.members].sort(([left], [right]) => left < 
   console.log(name, ...(isIP(ip) ? [ip, routeDomain, port] : ["-"]));
 }
 if (option === "--with-monitor") {
-  const { mode, minimum, monitors } = MonitorPolicy.parse(pool.monitor ?? "");
+  const { mode, minimum, monitors } = MonitorPolicy.parse(pool.monitor ?? "default");
   console.log("policy", minimum === null ? mode : `${mode}:${minimum}`);
   console.log("revision", String(observed.revision));
   for (const monitor of monitors) console.log("monitor", String(monitor));

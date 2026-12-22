@@ -31,7 +31,7 @@ rescue IPAddr::Error
   puts "#{name} -"
 end
 if ARGV[1] == "--with-monitor"
-  policy = BigIP::MonitorPolicy.parse(pool.monitor)
+  policy = BigIP::MonitorPolicy.parse(pool.monitor || "default")
   puts "policy #{[policy.mode, policy.minimum].compact.join(':')}"
   puts "revision #{observation.revision}"
   policy.monitors.each { |monitor| puts "monitor #{monitor}" }

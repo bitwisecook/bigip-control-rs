@@ -87,6 +87,6 @@ if __name__ == "__main__":
     # A loaded view has no revision for an object without a generation.
     verify(command, without["generation"], "2001:db8::1 0 0 -\npool /Tenant/Apps/backend\n"
            "rule /Tenant/Apps/second\nrule /Common/first\n" if args.loaded else None, args.loaded)
-    if not args.loaded:
-        verify(command, dict(COMPLETE, rules=["unqualified"]), None, args.loaded)
+    # REST does not tell the folder of a short name, so the iRules are not readable.
+    verify(command, dict(COMPLETE, rules=["unqualified"]), None, args.loaded)
     verify(command, dict(COMPLETE, fullPath="/Tenant/Apps/other"), None, args.loaded)
