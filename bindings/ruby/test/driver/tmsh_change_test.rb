@@ -108,3 +108,9 @@ same(own.writer.run(command(:save, "sys config")), "done")
 offline = true
 lost = refused("MaybeDelivered", "not known") { own.writer.run(command(:reboot)) }
 same(lost.cause.message, "sentinel-hunter2")
+
+# A failure without a known delivery is in doubt.
+{ nil => "MaybeDelivered", {} => "MaybeDelivered", { "delivery" => "maybe-delivered" } => "MaybeDelivered",
+  { "delivery" => "not-sent" } => "NotSent", { "delivery" => "answered" } => "Answered" }.each do |record, delivery|
+  same(BigIP::TmshError.of(BigIP::BindingError.new("bigip.c.panic", "fault", record)).delivery, delivery)
+end

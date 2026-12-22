@@ -202,14 +202,23 @@ mod tests {
             TmshDriver,
             change::{Command, Verb, Writer},
         },
+        record::{WAIT_CANCELLED, WAIT_TIMEOUT},
         transport::{Connection, HttpExchange, HttpReply, HttpRequest},
     };
 
     use super::*;
     use crate::control::call::{bigip_call_cancel, bigip_call_new};
 
-    /// A device that cancels the call of the client when a request has this method.
+    /// What the device does when a request has the method of a [`Peer`].
+    #[derive(Clone, Copy)]
+    enum Then {
+        Cancel,
+        Wait(Duration),
+        Panic,
+    }
+
     struct Peer {
+        then: Then,
         at: &'static str,
         call: CallHandle,
         methods: Arc<Mutex<Vec<String>>>,
@@ -219,7 +228,11 @@ mod tests {
         fn exchange(&self, _: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
             self.methods.lock().unwrap().push(request.method.clone());
             if request.method == self.at {
-                bigip_call_cancel(Some(&self.call));
+                match self.then {
+                    Then::Cancel => bigip_call_cancel(Some(&self.call)),
+                    Then::Wait(time) => std::thread::sleep(time),
+                    Then::Panic => panic!("a fault after the send"),
+                }
             }
             let body = if request.path == "/mgmt/tm/cm/device" {
                 r#"{"items":[{"selfDevice":true,"machineId":"lab"}]}"#
@@ -235,53 +248,85 @@ mod tests {
         }
     }
 
+    /// Runs a change whose device does this at a request, and gives the error and if the
+    /// change went out.
+    fn failed(at: &'static str, then: Then, call: Option<&CallHandle>) -> (ErrorHandle, bool) {
+        let methods = Arc::<Mutex<Vec<String>>>::default();
+        let https = Connection::exchange(Peer {
+            then,
+            at,
+            call: call.map_or_else(|| *bigip_call_new(0), Clone::clone),
+            methods: methods.clone(),
+        });
+        let shell = Connection::shell_over_rest(&https).unwrap();
+        let driver = DriverHandle::Adaptor(TmshDriver::new(shell).into(), Raw::Tmsh);
+        drop(https);
+        let on = On {
+            driver: Some(&driver),
+            providers: None,
+            call,
+        };
+        let mut error = std::mem::MaybeUninit::uninit();
+        let status = on.change(None, Some(&mut error), || {
+            Ok(|changes| {
+                let pool = "ltm pool".parse().map_err(argument)?;
+                let delete = Command::new(Verb::Delete, pool).named("/Common/web");
+                let failed =
+                    |error: _| bigip_control_protocol::driver::tmsh::change_failure(&error).into();
+                Writer::new(changes).run(&delete).map_err(failed)
+            })
+        });
+        assert_eq!(status, FAILED);
+        // SAFETY: a failure writes the error.
+        let error = unsafe { error.assume_init() }.unwrap();
+        // The worker drops its copy of the exchange when it stops.
+        drop(driver);
+        while Arc::strong_count(&methods) > 1 {
+            std::thread::sleep(Duration::from_millis(1));
+        }
+        let sent = methods
+            .lock()
+            .unwrap()
+            .iter()
+            .any(|method| method == "POST");
+        (*error, sent)
+    }
+
+    fn expect(error: &ErrorHandle, code: Option<&str>, delivery: Delivery) {
+        if let Some(code) = code {
+            assert_eq!(error.code.to_str().unwrap(), code);
+        }
+        assert_eq!(error.delivery.to_str().unwrap(), delivery.as_str());
+    }
+
     #[test]
     fn a_cancelled_change_is_not_sent_or_says_that_it_can_be() {
-        for (at, delivery) in [
-            ("GET", Delivery::NotSent),
-            ("POST", Delivery::MaybeDelivered),
+        for (at, limit, code, delivery) in [
+            ("GET", 0, Some(WAIT_CANCELLED), Delivery::NotSent),
+            // The reply of the device can come before the wait sees the cancel.
+            ("POST", 0, None, Delivery::MaybeDelivered),
+            ("GET", 30, Some(WAIT_TIMEOUT), Delivery::NotSent),
         ] {
-            let call = bigip_call_new(0);
-            let methods = Arc::<Mutex<Vec<String>>>::default();
-            let https = Connection::exchange(Peer {
-                at,
-                call: (*call).clone(),
-                methods: methods.clone(),
-            });
-            let shell = Connection::shell_over_rest(&https).unwrap();
-            let driver = DriverHandle::Adaptor(TmshDriver::new(shell).into(), Raw::Tmsh);
-            drop(https);
-            let on = On {
-                driver: Some(&driver),
-                providers: None,
-                call: Some(&call),
+            let then = if limit == 0 {
+                Then::Cancel
+            } else {
+                Then::Wait(Duration::from_millis(limit.into()))
             };
-            let mut error = std::mem::MaybeUninit::uninit();
-            let status = on.change(None, Some(&mut error), || {
-                Ok(|changes| {
-                    let pool = "ltm pool".parse().map_err(argument)?;
-                    let delete = Command::new(Verb::Delete, pool).named("/Common/web");
-                    let failed = |error: _| {
-                        bigip_control_protocol::driver::tmsh::change_failure(&error).into()
-                    };
-                    Writer::new(changes).run(&delete).map_err(failed)
-                })
-            });
-            assert_eq!(status, FAILED);
-            // SAFETY: a failure writes the error.
-            let error = unsafe { error.assume_init() }.unwrap();
-            assert_eq!(error.delivery.to_str().unwrap(), delivery.as_str());
-            // The worker drops its copy of the exchange when it stops.
-            drop(driver);
-            while Arc::strong_count(&methods) > 1 {
-                std::thread::sleep(Duration::from_millis(1));
-            }
-            let sent = methods
-                .lock()
-                .unwrap()
-                .iter()
-                .any(|method| method == "POST");
+            let (error, sent) = failed(at, then, Some(&bigip_call_new(limit)));
+            expect(&error, code, delivery);
             assert_eq!(sent, delivery == Delivery::MaybeDelivered);
         }
+    }
+
+    #[test]
+    fn a_fault_after_the_send_is_in_doubt() {
+        for call in [None, Some(&*bigip_call_new(0))] {
+            let (error, sent) = failed("POST", Then::Panic, call);
+            assert!(sent);
+            expect(&error, Some("bigip.c.panic"), Delivery::MaybeDelivered);
+        }
+        let (error, sent) = failed("GET", Then::Panic, None);
+        assert!(!sent);
+        expect(&error, Some("bigip.c.panic"), Delivery::NotSent);
     }
 }

@@ -279,6 +279,12 @@ def read(
             for entry in entries))
 
 
+def _delivery(error: _errors.BigipError) -> Delivery:
+    """The delivery of the record. Without one that is known, the result is not known."""
+    known = {"not-sent": Delivery.NOT_SENT, "answered": Delivery.ANSWERED}
+    return known.get(error._record.delivery, Delivery.MAYBE_DELIVERED)
+
+
 def _tokens(arguments: Iterable[Argument]) -> Iterable[SecretToken]:
     for argument in arguments:
         if isinstance(argument, SecretToken):
@@ -385,8 +391,7 @@ class Writer:
             )["output"]
             return output
         except DriverError as error:
-            # The library refused the request before it opened a connection.
-            raise ChangeError(Delivery.NOT_SENT, str(error)) from error.__cause__
+            raise ChangeError(_delivery(error), str(error)) from error.__cause__
         finally:
             for value in values:
                 value.clear()

@@ -142,7 +142,8 @@ static void check_requests(void) {
     check_reply(driver, READ, "the function of the driver failed");
     char *reply = NULL;
     assert(bigip_driver_invoke(driver, NULL, NULL, NULL, &reply, NULL) == BIGIP_FAILED && !reply);
-    assert(bigip_driver_invoke(NULL, NULL, READ, NULL, &reply, NULL) == BIGIP_FAILED && !reply);
+    /* Without a driver, only an operation that needs no device succeeds. */
+    check_reply(NULL, READ, "bigip.protocol.invalid-request");
     bigip_driver_free(driver);
     assert(lab.releases == 1);
 }

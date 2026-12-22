@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import {
   BindingError, Connection, Providers, SecretError, SecretToken, TmshDriver, TmshError,
 } from "../../index.mjs";
+import { tmshError } from "../../driver/tmsh.mjs";
 
 async function fails(call, type, text) {
   const error = await call().then(() => assert.fail("expected an error"), reason => reason);
@@ -102,3 +103,9 @@ assert.equal(await own.writer().run({ verb: "save", component: "sys config" }), 
 isOffline = true;
 const lost = await refused("MaybeDelivered", "not known", () => own.writer().run({ verb: "reboot" }));
 assert.equal(lost.cause.message, "sentinel-hunter2");
+
+// A failure without a known delivery is in doubt.
+const failure = record => tmshError(new BindingError("bigip.c.panic", "fault", null, { record })).delivery;
+assert.deepEqual([null, {}, { delivery: "maybe-delivered" }, { delivery: "not-sent" }, { delivery: "answered" }].map(failure),
+  ["MaybeDelivered", "MaybeDelivered", "MaybeDelivered", "NotSent", "Answered"]);
+assert.equal(tmshError(new Error("a reply that is not valid")).delivery, "MaybeDelivered");

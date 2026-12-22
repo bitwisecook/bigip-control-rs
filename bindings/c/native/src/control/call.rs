@@ -4,11 +4,11 @@
 //! Calls: the limit and the cancellation of a wait.
 
 use std::panic::{AssertUnwindSafe, catch_unwind};
-use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Condvar, Mutex, MutexGuard, OnceLock, PoisonError};
 use std::thread;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
+use bigip_control::record::{WAIT_CANCELLED, WAIT_TIMEOUT};
 use bigip_control::{Call, Class, Delivery, Error as CoreError, Problem};
 use bigip_control_protocol::adaptor::raw::Gate;
 
@@ -18,7 +18,7 @@ use super::error::Outcome;
 pub struct CallHandle(Arc<CallShared>);
 
 struct CallShared {
-    deadline: Option<Instant>,
+    /// The limit and the cancellation, which a raw change also checks itself.
     budget: Call,
     cancelled: Mutex<bool>,
     wake: Condvar,
@@ -40,14 +40,11 @@ impl CallShared {
     reason = "the C caller owns the handle"
 )]
 pub extern "C" fn bigip_call_new(timeout_ms: u32) -> Box<CallHandle> {
-    let limit = Duration::from_millis(u64::from(timeout_ms));
-    let deadline = (timeout_ms > 0).then(|| Instant::now() + limit);
     Box::new(CallHandle(Arc::new(CallShared {
-        deadline,
         budget: if timeout_ms == 0 {
             Call::new()
         } else {
-            Call::within(limit)
+            Call::within(Duration::from_millis(u64::from(timeout_ms)))
         },
         cancelled: Mutex::new(false),
         wake: Condvar::new(),
@@ -92,20 +89,18 @@ pub(super) fn with_call_budget<T>(
         .and_then(|()| work(budget))
         .map_err(|error| {
             let (code, message) = match error.problem().code.as_str() {
-                "bigip.call.cancelled" => (
-                    bigip_control::record::WAIT_CANCELLED,
-                    "the call was cancelled",
-                ),
-                "bigip.call.deadline" => (
-                    bigip_control::record::WAIT_TIMEOUT,
-                    "the call reached its limit",
-                ),
+                "bigip.call.cancelled" => (WAIT_CANCELLED, "the call was cancelled"),
+                "bigip.call.deadline" => (WAIT_TIMEOUT, "the call reached its limit"),
                 _ => return error,
             };
             Problem::new(Class::Cancelled, code, message)
                 .target(id)
                 .into()
         })
+}
+
+fn fault() -> CoreError {
+    Problem::new(Class::Internal, "bigip.c.panic", "a fault in the library").into()
 }
 
 /// Runs a wait. Without a call, the work runs on the thread of the caller.
@@ -130,7 +125,7 @@ pub(super) fn wait<T: Send + 'static>(
     };
     if *shared.cancelled() {
         return ended(
-            bigip_control::record::WAIT_CANCELLED,
+            WAIT_CANCELLED,
             "the call was cancelled before the work started",
         );
     }
@@ -141,9 +136,8 @@ pub(super) fn wait<T: Send + 'static>(
     thread::Builder::new()
         .name("bigip-call".into())
         .spawn(move || {
-            let result = catch_unwind(AssertUnwindSafe(|| work(&worker))).unwrap_or_else(|_| {
-                Err(Problem::new(Class::Internal, "bigip.c.panic", "a fault in the library").into())
-            });
+            let result =
+                catch_unwind(AssertUnwindSafe(|| work(&worker))).unwrap_or_else(|_| Err(fault()));
             // The result goes in under the lock of the call, so the wait
             // never misses the wake.
             let _held = notify.cancelled();
@@ -160,24 +154,23 @@ pub(super) fn wait<T: Send + 'static>(
             drop(cancelled);
             core.cancel();
             return ended(
-                bigip_control::record::WAIT_CANCELLED,
+                WAIT_CANCELLED,
                 "the wait was cancelled; a run that was admitted continues",
             );
         }
-        let now = Instant::now();
-        match shared.deadline {
-            Some(deadline) if now >= deadline => {
+        match shared.budget.remaining() {
+            Some(Duration::ZERO) => {
                 drop(cancelled);
                 core.cancel();
                 return ended(
-                    bigip_control::record::WAIT_TIMEOUT,
+                    WAIT_TIMEOUT,
                     "the wait ended at its limit; a run that was admitted continues",
                 );
             }
-            Some(deadline) => {
+            Some(left) => {
                 cancelled = shared
                     .wake
-                    .wait_timeout(cancelled, deadline - now)
+                    .wait_timeout(cancelled, left)
                     .unwrap_or_else(PoisonError::into_inner)
                     .0;
             }
@@ -192,25 +185,51 @@ pub(super) fn wait<T: Send + 'static>(
 }
 
 /// As [`wait`], for a request without a run. When the wait ends early and the request
-/// possibly went to the device, the error says so.
+/// possibly went to the device, the error says so. After a cancel or at the limit, no change
+/// goes to the device, also before this thread wakes.
 pub(super) fn wait_for_request<T: Send + 'static>(
     call: Option<&CallHandle>,
     work: impl FnOnce(&Gate) -> Outcome<T> + Send + 'static,
 ) -> Outcome<T> {
-    let sending = Arc::new(AtomicBool::new(false));
-    let seen = Arc::clone(&sending);
-    wait(
+    let caller = call.map_or_else(Call::new, |call| call.0.budget.clone());
+    let state = Arc::new(OnceLock::<Gate>::new());
+    let seen = Arc::clone(&state);
+    let result = wait(
         call,
         || None,
-        move |call| work(&Gate::new(call.clone(), sending)),
-    )
-    .map_err(|error| match error {
-        CoreError::Cancelled(problem) if seen.load(Ordering::SeqCst) => Problem {
-            message: "the wait ended, and the device possibly got the request".into(),
-            ..*problem
+        move |call| {
+            let gate = state.get_or_init(|| Gate::new(call.clone(), caller));
+            // Here, and not in the caller, because a fault after a change is in doubt.
+            catch_unwind(AssertUnwindSafe(|| work(gate))).unwrap_or_else(|_| Err(fault()))
+        },
+    );
+    let gate = seen.get();
+    // The work can see the end of the call before this thread does.
+    let result = match gate.and_then(Gate::refusal) {
+        Some(ended) => {
+            let (code, message) = if ended.class == Class::Cancelled {
+                (WAIT_CANCELLED, "the wait was cancelled")
+            } else {
+                (WAIT_TIMEOUT, "the wait ended at its limit")
+            };
+            Err(Problem::new(Class::Cancelled, code, message).into())
+        }
+        None => result,
+    };
+    result.map_err(|error| {
+        let message = match &error {
+            CoreError::Cancelled(_) => "the wait ended",
+            CoreError::Internal(problem) => &problem.message,
+            _ => return error,
+        };
+        if !gate.is_some_and(Gate::sent) {
+            return error;
+        }
+        Problem {
+            message: format!("{message}, and the device possibly got the request"),
+            ..error.problem().clone()
         }
         .delivered(Delivery::MaybeDelivered)
-        .into(),
-        error => error,
+        .into()
     })
 }

@@ -123,7 +123,7 @@ func (drivers Drivers) PreviewEstate(ctx context.Context, providers Providers, m
 		Manifest estate.Manifest `json:"manifest"`
 		Drivers  struct{}        `json:"drivers"`
 	}{Manifest: manifest}
-	err = request(ctx, providers, "estate_preview_drivers", input, &preview,
+	_, err = request(ctx, providers, "estate_preview_drivers", input, &preview,
 		func(held *C.bigip_providers, text *C.char, call *C.bigip_call, out **C.char, problem **C.bigip_error) C.bigip_result {
 			return C.bigip_drivers_invoke(table, held, text, call, out, problem)
 		})
@@ -154,9 +154,16 @@ func (view *View) Model(client bigip.Client) (*model.View, error) {
 // invoke runs one operation of the binding protocol on the connection of a
 // driver. The driver of the library lives only during the call.
 func invoke(ctx context.Context, driver Driver, providers Providers, operation string, input, result any) error {
+	_, err := attempt(ctx, driver, providers, operation, input, result)
+	return err
+}
+
+// attempt also reports whether the library got the request. Before that, nothing
+// goes to the device.
+func attempt(ctx context.Context, driver Driver, providers Providers, operation string, input, result any) (bool, error) {
 	made, err := driver.make("the device")
 	if err != nil {
-		return err
+		return false, err
 	}
 	defer C.bigip_driver_free(made)
 	return request(ctx, providers, operation, input, result,
@@ -167,10 +174,10 @@ func invoke(ctx context.Context, driver Driver, providers Providers, operation s
 
 func request(ctx context.Context, providers Providers, operation string, input, result any,
 	send func(*C.bigip_providers, *C.char, *C.bigip_call, **C.char, **C.bigip_error) C.bigip_result,
-) error {
+) (bool, error) {
 	encoded, err := wire.Encode(operation, input)
 	if err != nil {
-		return err
+		return false, err
 	}
 	// The request can contain the value of a secret.
 	defer clear(encoded)
@@ -178,7 +185,7 @@ func request(ctx context.Context, providers Providers, operation string, input, 
 	held := C.bigip_providers_in_memory()
 	defer C.bigip_providers_free(held)
 	if err := providers.install(held); err != nil {
-		return err
+		return false, err
 	}
 	args := &memory{}
 	block := args.alloc(uintptr(len(encoded) + 1))
@@ -189,9 +196,9 @@ func request(ctx context.Context, providers Providers, operation string, input, 
 		return send(held, (*C.char)(block), call, (**C.char)(unsafe.Pointer(out)), problem)
 	})
 	if err != nil {
-		return err
+		return true, err
 	}
 	reply := (*C.char)(raw)
 	defer C.bigip_text_free(reply)
-	return wire.Decode([]byte(goText(reply)), result)
+	return true, wire.Decode([]byte(goText(reply)), result)
 }

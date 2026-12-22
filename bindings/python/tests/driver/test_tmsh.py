@@ -5,8 +5,20 @@ import os
 import unittest
 
 from bigip_control import Connection, Providers, TmshDriver
-from bigip_control.adaptor import Adaptor
-from bigip_control.driver.tmsh import Command, Verb, Writer
+from bigip_control._protocol import result
+from bigip_control.adaptor import Adaptor, DriverError
+from bigip_control.driver.tmsh import Command, Delivery, Verb, Writer, _delivery
+
+
+class DeliveryTest(unittest.TestCase):
+    def test_a_failure_without_a_known_delivery_is_in_doubt(self):
+        for fields, delivery in (
+            ({}, Delivery.MAYBE_DELIVERED), ({"delivery": "maybe-delivered"}, Delivery.MAYBE_DELIVERED),
+            ({"delivery": "not-sent"}, Delivery.NOT_SENT), ({"delivery": "answered"}, Delivery.ANSWERED),
+        ):
+            with self.subTest(fields), self.assertRaises(DriverError) as caught:
+                result({"error": {"code": "bigip.c.panic", "class": "internal", "message": "fault", **fields}})
+            self.assertEqual(_delivery(caught.exception), delivery)
 
 
 @unittest.skipUnless(

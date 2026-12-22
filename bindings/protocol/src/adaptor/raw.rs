@@ -4,7 +4,7 @@
 //! The raw layer over a native driver: typed reads and tmsh changes for one call.
 
 use std::sync::{
-    Arc,
+    Arc, OnceLock,
     atomic::{AtomicBool, Ordering},
 };
 
@@ -21,20 +21,32 @@ use crate::{
     driver::tmsh::{RestWriter, SshWriter},
 };
 
-/// The call of the caller, and if a change possibly went to the device.
+/// Lets reads and changes go to the device until the wait of the caller ends.
 ///
-/// A change is recorded before the check of the call. So when the caller cancels first and
-/// then sees no record, the change is not sent.
+/// A read checks `call`, which ends when the thread of the caller stops its wait. A change
+/// checks `caller`, the call that the program cancels, so it is never sent after a cancel or
+/// the limit, also while the thread of the caller did not see the end yet.
 #[derive(Clone, Debug, Default)]
 pub struct Gate {
     call: Call,
-    sending: Arc<AtomicBool>,
+    caller: Call,
+    state: Arc<State>,
+}
+
+#[derive(Debug, Default)]
+struct State {
+    sending: AtomicBool,
+    refusal: OnceLock<Problem>,
 }
 
 impl Gate {
     #[must_use]
-    pub fn new(call: Call, sending: Arc<AtomicBool>) -> Self {
-        Self { call, sending }
+    pub fn new(call: Call, caller: Call) -> Self {
+        Self {
+            call,
+            caller,
+            state: Arc::default(),
+        }
     }
 
     #[must_use]
@@ -42,15 +54,36 @@ impl Gate {
         &self.call
     }
 
+    /// True if a change possibly went to the device.
+    #[must_use]
+    pub fn sent(&self) -> bool {
+        self.state.sending.load(Ordering::SeqCst)
+    }
+
+    /// Why a change was not sent, if the end of the call stopped it.
+    #[must_use]
+    pub fn refusal(&self) -> Option<&Problem> {
+        self.state.refusal.get()
+    }
+
     /// Lets one change go to the device.
+    ///
+    /// The change is recorded before the last check of the call. So when the caller cancels
+    /// first and then sees no record, the change is not sent.
     ///
     /// # Errors
     /// The call ended.
     pub fn admit(&self) -> Result<(), Problem> {
-        let before = self.sending.swap(true, Ordering::SeqCst);
-        self.call.check().inspect_err(|_| {
+        let open = || {
+            self.caller.check().inspect_err(|ended| {
+                let _ = self.state.refusal.set(ended.clone());
+            })
+        };
+        open()?;
+        let before = self.state.sending.swap(true, Ordering::SeqCst);
+        open().inspect_err(|_| {
             // Only this change was stopped. An earlier one can be on the device.
-            self.sending.store(before, Ordering::SeqCst);
+            self.state.sending.store(before, Ordering::SeqCst);
         })
     }
 }

@@ -19,7 +19,7 @@ pub const FAILED: u32 = 1;
 /// One error of the taxonomy, with each field of its record.
 pub struct ErrorHandle {
     kind: CString,
-    code: CString,
+    pub(super) code: CString,
     class: CString,
     message: CString,
     retry: CString,

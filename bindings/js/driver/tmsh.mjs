@@ -5,7 +5,6 @@
 import { steps } from "../adaptor/call.mjs";
 import { overDriver } from "../adaptor/drivers.mjs";
 import { isBigipError } from "../adaptor/errors.mjs";
-import { BindingError } from "../errors.mjs";
 import { frozen, then } from "../internal.mjs";
 import { SecretError, SecretToken, resolving } from "../secret/secret.mjs";
 
@@ -120,10 +119,12 @@ function tmshTokens(values) {
   return values.flatMap(value => Array.isArray(value) ? tmshTokens(value) : value instanceof SecretToken ? [value] : []);
 }
 
-/** Adds the delivery to an error that has none, for example because the library refused the command. */
-function tmshError(error) {
-  const refused = error instanceof BindingError || isBigipError(error);
-  const delivery = error.detail?.tmsh?.delivery ?? (refused ? "NotSent" : "MaybeDelivered");
+const deliveries = { "not-sent": "NotSent", answered: "Answered" };
+
+/** A failure of a change, with the delivery of its record. Without one, the result is not known. */
+export function tmshError(error) {
+  const delivery = error.detail?.tmsh?.delivery ??
+    deliveries[isBigipError(error) ? error.delivery : error.record?.delivery] ?? "MaybeDelivered";
   return new TmshError(delivery, error.message, { cause: error.cause ?? error });
 }
 

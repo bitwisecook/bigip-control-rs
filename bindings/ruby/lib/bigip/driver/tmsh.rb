@@ -18,6 +18,13 @@ module BigIP
       super(code, message, record)
       @delivery = delivery
     end
+
+    # A failure of the library, with the delivery of its record. Without one, the result is not known.
+    def self.of(error) # :nodoc:
+      delivery = { "not-sent" => "NotSent", "answered" => "Answered" }
+                 .fetch(error.record&.fetch("delivery", nil), "MaybeDelivered")
+      new(error.code, error.message, delivery, error.record)
+    end
   end
 
   # A read of one component through tmsh. Without a name and a pattern, it reads the objects in
@@ -246,7 +253,7 @@ module BigIP
     rescue TmshError
       raise
     rescue BindingError => error
-      raise TmshError.new(error.code, error.message, "NotSent", error.record)
+      raise TmshError.of(error)
     end
   end
 end

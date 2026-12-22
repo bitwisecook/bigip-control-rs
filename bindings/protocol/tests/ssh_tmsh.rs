@@ -12,11 +12,7 @@ use std::{
     collections::HashMap,
     net::SocketAddr,
     path::PathBuf,
-    sync::{
-        Arc, Mutex,
-        atomic::{AtomicBool, Ordering},
-        mpsc,
-    },
+    sync::{Arc, Mutex, mpsc},
     time::Duration,
 };
 
@@ -436,11 +432,10 @@ fn a_change_is_not_sent_after_the_end_of_its_call() {
         )
         .unwrap();
         let ssh = Arc::new(ssh);
-        let sending = Arc::new(AtomicBool::new(false));
-        let gate = Gate::new(call.clone(), sending.clone());
-        let writer = Writer::new(SshWriter::provided(ssh.clone(), gate));
+        let gate = Gate::new(Call::new(), call.clone());
+        let writer = Writer::new(SshWriter::provided(ssh.clone(), gate.clone()));
         let changed = writer.run(&delete());
-        assert_eq!(sending.load(Ordering::SeqCst), sent);
+        assert_eq!(gate.sent(), sent);
         assert_eq!(device.received().len(), usize::from(sent));
         assert_eq!(changed.is_ok(), sent);
         // The call ended, so nothing more goes to the device.

@@ -140,8 +140,8 @@ func (writer TmshWriter) change(ctx context.Context, change any, commands ...tms
 	var result struct {
 		Output string `json:"output"`
 	}
-	err := invoke(ctx, writer.driver, providers, "tmsh_change", input, &result)
-	return result.Output, tmshFailure(err)
+	handed, err := attempt(ctx, writer.driver, providers, "tmsh_change", input, &result)
+	return result.Output, tmshFailure(handed, err)
 }
 
 // tmshTokens adds the secrets in the arguments, each one time.
@@ -159,20 +159,22 @@ func tmshTokens(tokens []secret.SecretToken, arguments tmsh.TmshArguments) []sec
 	return tokens
 }
 
-// tmshFailure adds the delivery to an error that has none. The library refuses
-// an argument or a request before it sends anything.
-func tmshFailure(err error) error {
+// tmshFailure adds the delivery to an error that has none. After the library got
+// the request, only the library knows that the device did not get the change.
+func tmshFailure(handed bool, err error) error {
 	var known *tmsh.TmshError
 	if err == nil || errors.As(err, &known) {
 		return err
 	}
-	delivery := tmsh.TmshNotSent
+	delivery := tmsh.TmshMaybeDelivered
 	var waited *WaitError
 	var problem *bigip.Error
 	switch {
+	case !handed:
+		delivery = tmsh.TmshNotSent
 	case errors.As(err, &waited):
 		delivery = tmshDelivery(waited.Delivery)
-	case errors.As(err, &problem) && problem.Delivery != "":
+	case errors.As(err, &problem):
 		delivery = tmshDelivery(problem.Delivery)
 	}
 	return &tmsh.TmshError{Delivery: delivery, Err: err}
