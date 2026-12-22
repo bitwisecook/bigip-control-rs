@@ -320,6 +320,7 @@ You can convert an existing policy or document to structured form:
 | `{allocate: pool}` | Planning proposes a value and [execution reserves it](api/intent.md#allocations-outside-the-journal). Later plans keep the value. |
 | `{artifact: digest, format}` | A content-addressed document, such as an iRule, a WAF policy or an exported access policy. The pack validates it and extracts its references. |
 | `{code: text, language}` | Short inline source, such as a branch expression. Longer source is an artefact with a `language`. |
+| `{deferred: name}` | A value that the host knows only after another resource applies. A plan with one cannot execute. |
 | `{ref: component}` | A link from a field in `spec`. It obeys the same rules as a reference in `uses`. |
 | `{secret: name}` or `{source: name, secret: location}` | A [token](secrets.md#tokens). The plan records a [version proof](api/operations.md#secrets-and-sessions). Resolve the material only at the authorised worker. Compare by version or fingerprint, never by value. |
 
@@ -413,6 +414,30 @@ components:
 - Composite kinds can be inside each other to a depth of eight. A kind cannot expand inside itself.
 
 A condition on the target, and more than one implementation of a composite kind, are not in the concrete form.
+
+#### Content and deferred inputs in a concrete workload
+
+A document names its content by digest, and Rust supplies the text. `Artefacts::add`
+gives the digest of a text, and `Artefacts::resolve` gives each component the content that it names:
+
+```yaml
+health:
+  kind: ltm/rule
+  role: edge
+  name: /P/health
+  document: {artifact: "sha256:<digest>", format: irule}
+```
+
+The concrete compiler has one content codec: the format `irule` for `ltm/rule` and `gtm/rule`. It refuses each other format and kind. It does not yet extract the references of an iRule, so declare them as components.
+
+A scalar field can wait for a value from the host, such as an address from a cloud provider:
+
+```yaml
+spec:
+  description: {deferred: capacity.note}
+```
+
+`Document::deferred` lists the names, and `Document::supply` gives values. The preview shows a remaining input as known after apply, and `qualify` refuses the transaction before a write. In an estate stage, one deferred input stops each participant. A link and a secret field cannot be deferred.
 
 ### How teams share components
 

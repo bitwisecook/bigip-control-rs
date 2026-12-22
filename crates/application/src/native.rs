@@ -5,9 +5,10 @@
 
 mod compile;
 mod dimensions;
+mod inputs;
 mod packs;
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 
 use bigip_call::{Class, Problem};
@@ -85,8 +86,19 @@ struct Component {
     spec: BTreeMap<String, Json>,
     #[serde(default)]
     uses: BTreeMap<String, References>,
+    document: Option<Content>,
     #[serde(skip)]
     origin: Option<Origin>,
+}
+
+/// A content artefact, by the digest of its bytes.
+#[derive(Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Content {
+    artifact: String,
+    format: String,
+    #[serde(skip)]
+    text: Option<String>,
 }
 
 #[derive(Clone, Copy, Debug, Default, Deserialize, PartialEq, Eq)]
@@ -145,6 +157,8 @@ pub struct Resource {
     pub requires: Vec<String>,
     /// The composite kind that produced the component, if one did.
     pub origin: Option<Origin>,
+    /// The digest of the content artefact, such as `sha256:…`.
+    pub artefact: Option<String>,
 }
 
 /// The ordered resources and semantic edits of one authority.
@@ -260,6 +274,41 @@ impl Document {
     /// expansion is recursive or too large.
     pub fn expand(&self, packs: &Packs) -> Result<Self, Problem> {
         packs::expand(self, packs)
+    }
+
+    /// The digests of the content artefacts that the components name.
+    pub fn artefacts(&self) -> impl Iterator<Item = &str> {
+        self.components
+            .values()
+            .filter_map(|component| Some(component.document.as_ref()?.artifact.as_str()))
+    }
+
+    /// Gives each component the text of its content artefact. `verified` must
+    /// return only text whose digest it checked.
+    ///
+    /// # Errors
+    /// A digest is malformed, or a problem of `verified`.
+    pub fn with_artefacts(
+        &self,
+        verified: impl Fn(&str) -> Result<String, Problem>,
+    ) -> Result<Self, Problem> {
+        inputs::with_artefacts(self, verified)
+    }
+
+    /// The names of the inputs that a host supplies later, in order.
+    #[must_use]
+    pub fn deferred(&self) -> BTreeSet<String> {
+        inputs::deferred(self)
+    }
+
+    /// Gives deferred inputs their values. The other inputs stay deferred, and
+    /// a transaction with one is refused before a write.
+    ///
+    /// # Errors
+    /// An input that the document does not defer, or a value that is not text,
+    /// a number or a boolean. The problem does not have the value.
+    pub fn supply(&self, values: &BTreeMap<String, Json>) -> Result<Self, Problem> {
+        inputs::supply(self, values)
     }
 
     /// Compiles workloads using the selected units of each role.

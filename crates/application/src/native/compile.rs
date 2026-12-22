@@ -227,6 +227,11 @@ fn compile_on(
             managed: instance.component.management == Management::Managed,
             requires: requires.into_iter().collect(),
             origin: instance.component.origin.clone(),
+            artefact: instance
+                .component
+                .document
+                .as_ref()
+                .map(|content| content.artifact.clone()),
         });
         edits.extend(component_edits);
     }
@@ -253,7 +258,11 @@ fn key_of(instance: &Instance<'_>, schema: &Schema) -> Result<ObjectRef, Problem
             "component {name} needs an explicit native partition path"
         )));
     }
-    if !managed && (!component.spec.is_empty() || !component.uses.is_empty()) {
+    if !managed
+        && (!component.spec.is_empty()
+            || !component.uses.is_empty()
+            || component.document.is_some())
+    {
         return Err(invalid(format!(
             "read-only component {name} cannot declare writes"
         )));
@@ -400,6 +409,10 @@ fn compile_component(
             links.resolve(field, references.names().iter().map(String::as_str))?,
         );
     }
+    if let Some(content) = &component.document {
+        let text = super::inputs::code_of(&instance.id, known, content)?;
+        desired.insert(super::inputs::CODE.into(), Desired::Value(text.into()));
+    }
     let mut edits = vec![Edit::Converge {
         key: key.clone(),
         managed: desired.keys().cloned().collect(),
@@ -412,6 +425,15 @@ fn compile_component(
 fn spec_value(field: &Field, value: &Json, links: &mut Links<'_>) -> Result<Desired, Problem> {
     if secret::is_secret_field(&field.name) {
         return Err(invalid(format!("{} requires a secret token", field.name)));
+    }
+    if let Some(source) = expression(value, "deferred") {
+        if matches!(field.form, Form::Link(_) | Form::Links(_) | Form::Parts(_)) {
+            return Err(invalid(format!(
+                "{} takes no deferred input: use a component reference",
+                field.name
+            )));
+        }
+        return Ok(Desired::Pending(source.into()));
     }
     let resolved;
     let value = if let Some(dimension) = expression(value, "dimension") {

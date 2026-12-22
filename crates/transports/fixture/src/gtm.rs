@@ -3,13 +3,14 @@
 
 //! The DNS module: wide IPs and pools of type A, in the REST form that
 //! 21.1.0.4 gives. A wide IP holds its pools inline, each with its order.
+//! iRules use the same store, because each one is a plain object with its code.
 
 use std::collections::BTreeMap;
 
 use serde_json::{Value, json};
 
 /// The kinds that the fixture keeps, by their REST path.
-pub const KINDS: [&str; 2] = ["gtm/wideip/a", "gtm/pool/a"];
+pub const KINDS: [&str; 3] = ["gtm/wideip/a", "gtm/pool/a", "ltm/rule"];
 
 /// The objects of each kind, by full path, in the REST form.
 pub type Objects = BTreeMap<String, BTreeMap<String, Value>>;

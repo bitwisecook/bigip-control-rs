@@ -235,6 +235,7 @@ impl<'a> Expansion<'a> {
             || component.management != Management::Managed
             || !component.for_each.is_empty()
             || !component.uses.is_empty()
+            || component.document.is_some()
         {
             return Err(invalid(format!(
                 "component {id} of the composite kind {} takes only parameters in its spec",

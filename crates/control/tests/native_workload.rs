@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 use bigip_control::application::native::{
-    Document, Origin, Pack, Packs, Placement, PlacementAuthorities, Workload, compile,
+    Artefacts, Document, Origin, Pack, Packs, Placement, PlacementAuthorities, Workload, compile,
     compile_estate, compile_for_placement,
 };
 use bigip_control::blocking::{Adaptor, Device, Estate, Providers, Stage};
@@ -1571,4 +1571,242 @@ fn an_expanded_composite_applies_converges_and_reverts_as_one_workload() {
     let state = fixture.state();
     assert!(names.iter().all(|name| !state.pools.contains_key(*name)));
     assert!(state.pools.contains_key("/P/shared"));
+}
+
+const RULE: &str = "when HTTP_REQUEST {\n    HTTP::respond 200 content \"ok\"\n}";
+
+fn content_document(digest: &str) -> String {
+    format!(
+        "
+version: 1
+application: checkout
+owner: payments
+components:
+  health:
+    kind: ltm/rule
+    role: edge
+    name: /P/health
+    document: {{artifact: '{digest}', format: irule}}
+"
+    )
+}
+
+/// A plan for the rule with the content of one digest.
+fn rule_plan(artefacts: &Artefacts, digest: &str) -> Workload {
+    let document = Document::parse(&content_document(digest)).unwrap();
+    assert_eq!(document.artefacts().collect::<Vec<_>>(), [digest]);
+    let plan = compile(
+        &artefacts.resolve(&document).unwrap(),
+        "east-a",
+        &placement(),
+    )
+    .unwrap();
+    assert_eq!(plan.resources()[0].artefact.as_deref(), Some(digest));
+    plan
+}
+
+#[test]
+fn a_content_artefact_replaces_a_rule_by_its_digest_and_reverts() {
+    let mut artefacts = Artefacts::default();
+    let changed = RULE.replace("200", "503");
+    let digest = artefacts.add(changed.clone());
+    assert_ne!(digest, artefacts.add(RULE));
+    let (device, fixture) = fixture();
+    fixture
+        .state()
+        .gtm
+        .entry("ltm/rule".into())
+        .or_default()
+        .insert(
+            "/P/health".into(),
+            bigip_transport_fixture::gtm::object(
+                "ltm/rule",
+                "/P/health",
+                100,
+                &serde_json::json!({"apiAnonymous": RULE}),
+            ),
+        );
+    let stored = || fixture.state().gtm["ltm/rule"]["/P/health"]["apiAnonymous"].clone();
+    let call = Call::new();
+    let plan = rule_plan(&artefacts, &digest);
+    let outcome = device
+        .workload(&plan, Some("rule"))
+        .unwrap()
+        .commit(&call)
+        .unwrap();
+    assert!(outcome.is_committed());
+    assert_eq!(stored(), changed.as_str());
+    let repeat = device
+        .workload(&plan, Some("rule-again"))
+        .unwrap()
+        .commit(&call)
+        .unwrap();
+    assert!(!repeat.is_committed());
+    assert!(outcome.revert(&call).unwrap().is_committed());
+    assert_eq!(stored(), RULE);
+}
+
+#[test]
+fn a_new_rule_previews_its_artefact_and_waits_for_a_create_capability() {
+    let mut artefacts = Artefacts::default();
+    let digest = artefacts.add(RULE);
+    let (device, fixture) = fixture();
+    let call = Call::new();
+    let mut tx = device
+        .workload(&rule_plan(&artefacts, &digest), None)
+        .unwrap();
+    tx.load(&call).unwrap();
+    let preview = tx.preview();
+    assert!(preview.is_ready(), "{:?}", preview.blockers);
+    let native = &preview.units[0].native;
+    assert!(native.contains("/mgmt/tm/ltm/rule"), "{native}");
+    let problem = tx.commit(&call).unwrap_err();
+    assert_eq!(problem.problem().code, "bigip.qualify.capability");
+    assert_eq!(fixture.state().commits, 0);
+    assert!(!fixture.state().gtm.contains_key("ltm/rule"));
+}
+
+#[test]
+fn content_artefacts_refuse_absent_malformed_and_unsupported_content() {
+    let mut artefacts = Artefacts::default();
+    let digest = artefacts.add(RULE);
+    let resolve = |text: &str| artefacts.resolve(&Document::parse(text).unwrap());
+    let place = |document: &Document| compile(document, "east-a", &placement()).unwrap_err();
+
+    let unresolved = place(&Document::parse(&content_document(&digest)).unwrap());
+    assert!(unresolved.message.contains("needs the content of sha256:"));
+
+    let absent = format!("sha256:{}", "0".repeat(64));
+    let problem = resolve(&content_document(&absent)).unwrap_err();
+    assert_eq!(problem.class, Class::MissingInput);
+    for malformed in ["md5:00".to_owned(), digest.to_uppercase()] {
+        let problem = resolve(&content_document(&malformed)).unwrap_err();
+        assert!(problem.message.contains("needs an artefact"), "{problem}");
+    }
+    for (before, after) in [
+        ("format: irule", "format: awaf-json"),
+        ("kind: ltm/rule", "kind: ltm/pool"),
+        ("kind: ltm/rule", "kind: asm/policy"),
+    ] {
+        let document = resolve(&content_document(&digest).replace(before, after)).unwrap();
+        assert!(
+            place(&document)
+                .message
+                .contains("requires a content codec")
+        );
+    }
+    let borrowed = content_document(&digest).replace("role: edge", "management: borrowed");
+    assert!(
+        place(&resolve(&borrowed).unwrap())
+            .message
+            .contains("cannot declare writes")
+    );
+}
+
+const DEFERRED: &str = r"
+version: 1
+application: checkout
+owner: payments
+components:
+  service:
+    kind: ltm/pool
+    role: edge
+    name: /P/backend
+    spec:
+      load-balancing-mode: {deferred: capacity.mode}
+      description: {deferred: capacity.note}
+";
+
+#[test]
+fn a_deferred_input_shows_in_the_preview_and_stops_before_a_write() {
+    let document = Document::parse(DEFERRED).unwrap();
+    assert_eq!(
+        document.deferred().into_iter().collect::<Vec<_>>(),
+        ["capacity.mode", "capacity.note"]
+    );
+    let partial = document
+        .supply(&[("capacity.note".to_owned(), "from host".into())].into())
+        .unwrap();
+    assert_eq!(partial.deferred().len(), 1);
+    let (device, fixture) = fixture();
+    let call = Call::new();
+    for document in [&document, &partial] {
+        let plan = compile(document, "east-a", &placement()).unwrap();
+        let mut tx = device.workload(&plan, None).unwrap();
+        tx.load(&call).unwrap();
+        assert!(tx.preview().differences.iter().any(|difference| {
+            matches!(&difference.proposed, bigip_control::Proposed::Pending(source)
+                if document.deferred().contains(&**source))
+        }));
+        let problem = tx.commit(&call).unwrap_err();
+        assert_eq!(problem.problem().code, "bigip.preview.pending");
+    }
+    assert_eq!(fixture.state().commits, 0);
+    assert_eq!(device.claims(&[pool("/P/backend")]).unwrap(), [None]);
+
+    let complete = partial
+        .supply(&[("capacity.mode".to_owned(), "ratio-member".into())].into())
+        .unwrap();
+    let plan = compile(&complete, "east-a", &placement()).unwrap();
+    let outcome = device
+        .workload(&plan, Some("complete"))
+        .unwrap()
+        .commit(&call)
+        .unwrap();
+    assert!(outcome.is_committed());
+    assert_eq!(fixture.state().pools["/P/backend"].mode, "ratio-member");
+}
+
+#[test]
+fn a_deferred_input_on_one_authority_stops_the_whole_estate_stage() {
+    let east = Fixture::with_pool("/P/shared", &[]);
+    let west = Fixture::with_pool("/P/shared", &[]);
+    let estate = Estate::new(estate_adaptor(&east, &west, Providers::in_memory()), vec![]);
+    let text = DISTRIBUTED.replace(
+        "load-balancing-mode: least-connections-member",
+        "load-balancing-mode: {deferred: west.mode}",
+    );
+    let plan = compile_estate(&Document::parse(&text).unwrap(), &estate_placement()).unwrap();
+    let mut stage = estate.transaction(
+        "checkout",
+        &Stage {
+            name: "deferred".into(),
+            devices: vec!["east-a".into(), "west-a".into()],
+        },
+    );
+    stage.use_workload(&plan).unwrap();
+    let problem = stage.commit(&Call::new()).unwrap_err();
+    assert_eq!(problem.problem().code, "bigip.preview.pending");
+    for device in [&east, &west] {
+        assert!(!device.state().pools.contains_key("/P/checkout"));
+    }
+}
+
+#[test]
+fn deferred_inputs_refuse_links_secrets_and_structured_values() {
+    let refused = |text: &str| {
+        compile(&Document::parse(text).unwrap(), "east-a", &placement())
+            .unwrap_err()
+            .message
+    };
+    let link = PLACED.replace(
+        "    uses:\n      default-pool: service",
+        "    spec:\n      default-pool: {deferred: later}",
+    );
+    assert!(refused(&link).contains("no deferred input"));
+    let secret = DEFERRED
+        .replace("ltm/pool", "ltm/monitor/http")
+        .replace("load-balancing-mode", "password");
+    assert!(refused(&secret).contains("invalid secret field"));
+
+    let document = Document::parse(DEFERRED).unwrap();
+    let structured = serde_json::json!({"ref": "fixture-structured-value"});
+    let problem = document
+        .supply(&[("capacity.mode".to_owned(), structured)].into())
+        .unwrap_err();
+    assert!(!format!("{problem:?}").contains("fixture-structured-value"));
+    let problem = document
+        .supply(&[("other".to_owned(), "x".into())].into())
+        .unwrap_err();
+    assert!(problem.message.contains("no deferred input other"));
 }
