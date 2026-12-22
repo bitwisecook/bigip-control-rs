@@ -40,7 +40,7 @@ try {
 
 ## Kind-specific properties
 
-The `desired` field of a managed object and the `value` field of an observation
+The `desired` field of an object and the `value` field of an observation of an estate
 have a different schema for each kind. For these fields, use
 `::bigip::value type ?value?`. The types are `text`, `number`, `bool`, `null`,
 `list` and `dict`.

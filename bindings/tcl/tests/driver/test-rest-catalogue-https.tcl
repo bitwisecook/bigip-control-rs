@@ -4,14 +4,15 @@ lappend auto_path $::env(BIGIP_TCL_PACKAGE_DIR)
 package require bigip::binding 2.0
 fconfigure stdin -encoding utf-8
 
-set driver [::bigip::IControlRest new [dict create host 127.0.0.1 username reader password fixture \
-    port $::env(BIGIP_REST_FIXTURE_PORT) verify_tls false]]
-set appliance [::bigip::Adaptor new $driver]
+set connection [::bigip::Connection https 127.0.0.1:$::env(BIGIP_REST_FIXTURE_PORT) reader -verify_tls 0]
+set driver [::bigip::RestDriver new $connection]
+set providers {credentials password}
+proc password {authority account} {return fixture}
 try {
     while {[gets stdin line] >= 0} {
         set fields [split $line \t]
         lassign $fields probe method template
-        set route [$appliance route $template]
+        set route [$driver route $template -providers $providers]
         try {
             set response [$route [string tolower $method] [lrange $fields 3 end] \
                 [dict create {$select} fullPath,generation name {a & b} probe $probe]]
@@ -31,6 +32,5 @@ try {
         }
     }
 } finally {
-    $appliance destroy
     $driver destroy
 }

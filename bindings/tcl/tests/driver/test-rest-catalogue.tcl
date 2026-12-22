@@ -4,7 +4,7 @@ lappend auto_path $::env(BIGIP_TCL_PACKAGE_DIR)
 package require bigip::binding 2.0
 fconfigure stdin -encoding utf-8
 
-if {"rest_target" in [info class methods ::bigip::Adaptor -all] ||
+if {"rest_target" in [info class methods ::bigip::RestDriver -all] ||
     "request_target" in [info class methods ::bigip::RestRoute -all]} {
     error "request target formatting belongs to RestCatalogue"
 }

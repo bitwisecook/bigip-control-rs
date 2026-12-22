@@ -67,6 +67,7 @@ API = {
     "JavaScript": ("JavaScript API for ArchiveDriver", "ArchiveDriver", ""),
     "TypeScript": ("TypeScript API for ArchiveDriver", "classes/ArchiveDriver", ""),
     "Ruby": ("Ruby API for ArchiveDriver", "BigIP/ArchiveDriver", ""),
+    "Tcl": ("TclOO API for ArchiveDriver", "ArchiveDriver", ""),
     "Go": ("Go API for ArchiveDriver", "adaptor/native/ArchiveDriver", ""),
     BROWSER: ("Browser archive API", "index", "read-a-topology-snapshot"),
 }
@@ -79,9 +80,6 @@ def language_slug(language):
 def archive_api(language, format_name):
     if language == "Python":
         return ("Python API for ArchiveDriver", "bigip_control.ArchiveDriver", "")
-    if language == "Tcl":
-        name = FORMATS[format_name][0]
-        return (f"TclOO API for {name}", name, "")
     return API[language]
 
 
@@ -107,8 +105,6 @@ def archive_example(root, language, format_name):
         setup += "cd bindings/go/examples\n"
         if format_name == "scf":
             path = "../../../fixtures/archive-objects.scf"
-    elif language == "Tcl":
-        setup = 'make tcl\nexport BIGIP_TCL_PACKAGE_DIR="$PWD/dist/tcl"\n'
     elif language == "Rust":
         setup = "make setup\n"
     elif language == "Python":

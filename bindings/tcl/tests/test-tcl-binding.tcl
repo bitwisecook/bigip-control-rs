@@ -65,27 +65,27 @@ $native destroy
 
 set unicode [encoding convertfrom utf-8 [binary format H* f09f9a8000c3a9]]
 if {![catch {::bigip::_native_call $unicode {{0 {}}}} message options] ||
-    [dict get $options -errorcode] ne {BIGIP bigip.protocol.operation} ||
+    [lrange [dict get $options -errorcode] 0 2] ne {BIGIP UNSUPPORTED bigip.protocol.operation} ||
     $message ne "unknown operation $unicode"} {
     error "native error did not preserve Unicode and embedded NUL"
 }
 
-set source [::bigip::SCF new [file join $root fixtures estate checkout.scf]]
+set source [::bigip::ArchiveDriver new [::bigip::Connection file [file join $root fixtures estate checkout.scf]]]
 set bridge [::bigip::Bridge new]
-set adaptor [::bigip::Adaptor new $source -bridge $bridge -authority east]
 set planner [::bigip::Estate new $bridge]
 set app [::bigip::Application new $bridge]
 set profiler [::bigip::Profiler new $bridge]
 
-set policy [$adaptor monitor_policy /Common/tcp]
-if {[dict get $policy mode] ne "all_of" || [dict get $policy monitors] ne "/Common/tcp"} {
-    error "unexpected monitor policy: $policy"
+set policy [::bigip::MonitorPolicy parse /Common/tcp $bridge]
+if {[$policy mode] ne "all_of" || [$policy monitors] ne "/Common/tcp"} {
+    error "unexpected monitor policy: [$policy to_dict]"
 }
-set quorum [$adaptor parse_monitor_policy {min 1 of { /Common/Checkout/tcp /Common/https }}]
+set quorum [::bigip::MonitorPolicy parse {min 1 of { /Common/Checkout/tcp /Common/https }}]
 if {[$quorum mode] ne "at_least" || [$quorum minimum] != 1 ||
     [$quorum monitors] ne {/Common/Checkout/tcp /Common/https}} {
     error "unexpected typed monitor policy: [$quorum to_dict]"
 }
+foreach object [list $policy $quorum] {$object destroy}
 
 set estate [::json::json2dict [fixture fixtures/estate/checkout-estate.json]]
 dict set estate manifest [prepare_manifest [dict get $estate manifest]]
@@ -120,8 +120,8 @@ if {![llength [dict get $disassembly instructions]]} {
     error "expected disassembled instructions"
 }
 
-if {![catch {$adaptor monitor_policy {invalid monitor expression}} message options] ||
-    [dict get $options -errorcode] ne {BIGIP bigip.protocol.invalid-request}} {
+if {![catch {::bigip::MonitorPolicy parse {invalid monitor expression}} message options] ||
+    [lrange [dict get $options -errorcode] 0 2] ne {BIGIP INVALID bigip.protocol.invalid-request}} {
     error "expected a structured bridge rejection"
 }
 set rehearsal [::json::json2dict [fixture fixtures/estate/checkout-rehearsal.json]]
@@ -161,21 +161,14 @@ if {[dict get $outcome mode] ne "rolled_back" || [dict get $outcome pending] ne 
     error "fixture deploy did not compensate: $outcome"
 }
 $backend destroy
-set check [$planner check_deployment $deploymentManifest [dict create east $source]]
-if {[dict get $check ready] || ![llength [dict get $check blockers]]} {
-    error "an archive unexpectedly qualified a connected deployment"
-}
-if {![catch {$planner deploy $deploymentManifest [dict create east $source]} message options] ||
-    [dict get $options -errorcode] ne {BIGIP bigip.deploy.blocked}} {
-    error "connected deployment did not fail closed: $message"
+foreach method {check_deployment deploy} {
+    if {![catch {$planner $method $deploymentManifest [dict create east $source]} message options] ||
+        [lrange [dict get $options -errorcode] 0 2] ne {BIGIP INVALID bigip.tcl.argument}} {
+        error "$method accepted drivers: $message"
+    }
 }
 
 set manifest [dict get $rehearsal manifest]
-set listener [dict get [lindex [dict get $manifest sites] 0] listener]
-set observed [$adaptor observe $listener {pool}]
-if {[dict get $observed observation value pool] ne "/Common/checkout-backend"} {
-    error "expected a managed SCF observation: $observed"
-}
 set preview [$planner preview_with_drivers $manifest [dict create east $source]]
 if {[llength [dict get $preview diagnostics]] != 3 ||
     [dict get [lindex [dict get $preview steps] end] action] ne "blocked"} {
@@ -183,39 +176,18 @@ if {[llength [dict get $preview diagnostics]] != 3 ||
 }
 
 
-set vs [$adaptor virtual_server /Common/checkout]
-set pool [$vs pool]
-set link [$vs pool_link]
-set member [lindex [$pool members] 0]
-set endpoint [$member endpoint]
-if {$pool ne [$adaptor pool /Common/checkout-backend] || [[$vs id] authority] ne "east" ||
-    [$adaptor resolve [$vs id]] ne $vs ||
-    [$link parent] ne $vs || [$link target] ne $pool || [$link parent_prop] ne "pool" ||
-    [$member parent] ne $pool || [$member parent_prop] ne "members" ||
-    [[$vs partition] name] ne "Common" || [[$vs folder] path] ne "/Common" ||
-    [[$vs destination] port] != 443 || [$member name] ne "/Common/192.0.2.20:8443" ||
-    [$endpoint ip] ne "192.0.2.20" || [$endpoint port] != 8443 ||
-    [lindex [$pool destinations] 0] ne $endpoint ||
-    [[lindex [$pool monitors] 0] path] ne "/Common/checkout-tcp"} {
-    error "unexpected TclOO object graph"
-}
-set scoped [$adaptor endpoint {/Common/App/nested/[2001:db8::21%0]:any}]
+set scoped [::bigip::Endpoint new {/Common/App/nested/[2001:db8::21%0]:any} $bridge]
 if {[$scoped family] != 6 || [$scoped ip] ne "2001:db8::21" ||
     [[$scoped route_domain_object] id] != 0 || [$scoped route_domain] ne "0" || [$scoped port] ne "0" || [$scoped port_spelling] ne "any" ||
     [[[$scoped folder] parent] path] ne "/Common/App" ||
     [[$scoped folder] segments] ne {App nested}} {
     error "endpoint lost a route domain, wildcard or folder"
 }
-set fqdn [$adaptor endpoint backend.example.net]
+set fqdn [::bigip::Endpoint new backend.example.net]
 if {[$fqdn address] ne "backend.example.net" || [$fqdn port] ne {} ||
     [$fqdn route_domain] ne {} || [$fqdn ip] ne {}} {
     error "an omitted endpoint component did not stay empty"
 }
-set unknown [$adaptor observe [$adaptor object ltm/profile/http /Common/unsupported] {missing}]
-if {[[$unknown observation] state] ni {absent unknown}} {error "unexpected identity-only projection"}
-set obs [$vs observe {destination}]
-if {[[$obs observation] state] ne "present" || [$obs writer] ne {}} {error "typed observation failed"}
-
 set m [::bigip::Manifest new $deploymentManifest]
 set site [lindex [$m sites] 0]
 set mId [$m publication]
@@ -286,64 +258,21 @@ if {[info object isa object $publicationPath] || [info object isa object $public
     error "destroying the manifest left owned paths or folders alive"
 }
 
-oo::class create ScriptedRest {
-    method call {operation shape input} {
-        if {$operation ne "rest_inspect" || $shape ne "inspection" ||
-            [dict get $input route] ne {/mgmt/tm/ltm/virtual/{resource-id}} ||
-            [dict get $input method] ni {GET HEAD OPTIONS} ||
-            [dict get $input parameters] ne {/Common/checkout}} {
-            error "unexpected TclOO route call"
-        }
-        return [dict create status 200 headers {{content-type application/json}} \
-            encoding json body {name checkout}]
-    }
+# A member has an endpoint only when its address is known. A name can stand for any address.
+proc member {name {address {}}} {
+    set fields [expr {$address eq {} ? {} : [dict create address [dict create state known type text value $address]]}]
+    return [dict create key [list ltm/pool/members $name] fields $fields]
 }
-set restFixture [ScriptedRest new]
-set restDriver [::bigip::IControlRest new {host test.invalid username reader password fixture}]
-set routes [::bigip::Adaptor new $restDriver $restFixture]
-set route [$routes route {/mgmt/tm/ltm/virtual/{resource-id}}]
-foreach verb {get head options} {
-    set reply [$route $verb {/Common/checkout}]
-    if {[$reply status] != 200 || [dict get [$reply body] name] ne "checkout" || [$reply encoding] ne "json"} {
-        error "typed REST response did not preserve the body"
-    }
-}
-$routes destroy
-$restFixture destroy
-$restDriver destroy
-ScriptedRest destroy
-
-set modelFile [file join $::env(BIGIP_TCL_PACKAGE_DIR) "model-[pid].scf"]
-set file [open $modelFile w]
-puts $file {
-    ltm pool /Common/App/backend {
-        members {
-            /Common/App/named:8443 { address 192.0.2.45%7 }
-            /Common/App/unresolved:8443 { }
-            /Common/App/no-port { address 192.0.2.46 }
-        }
-    }
-}
-close $file
-set namedDriver [::bigip::SCF new $modelFile]
-set namedAdaptor [::bigip::Adaptor new $namedDriver]
-try {
-    set namedPool [$namedAdaptor pool /Common/App/backend]
-    # Members come in name order. BIG-IP stores a port for each member, so a member
-    # without one has no endpoint.
-    lassign [$namedPool members] named noPort unresolved
-    if {[$named name] ne "/Common/App/named:8443" ||
-        [[$named endpoint] address] ne "192.0.2.45" ||
-        [[$named endpoint] route_domain] != 7 ||
-        [$unresolved endpoint] ne {} ||
-        [$noPort name] ne "/Common/App/no-port" || [$noPort endpoint] ne {} ||
-        [llength [$namedPool destinations]] != 1} {
-        error "pool member identity and endpoint did not stay distinct"
-    }
-} finally {
-    $namedAdaptor destroy
-    $namedDriver destroy
-    file delete $modelFile
+foreach {name address expected} {
+    /Common/App/named:8443 192.0.2.45%7 {192.0.2.45 7 8443}
+    /Common/2001:db8::1.443 2001:db8::1 {2001:db8::1 {} 443}
+    /Common/192.0.2.20:0 {} {192.0.2.20 {} 0}
+    /Common/App/unresolved:8443 {} {}
+} {
+    set endpoint [::bigip::Endpoint of_member [member $name $address]]
+    set found [expr {$endpoint eq {} ? {} : [list [$endpoint ip] [$endpoint route_domain] [$endpoint port]]}]
+    if {$found ne $expected} {error "$name: expected the endpoint $expected, not $found"}
+    if {$endpoint ne {}} {$endpoint destroy}
 }
 
 proc shop {description {application /Common/shop} {settings {}}} {
@@ -385,8 +314,9 @@ foreach {pair detail} [list {{} {}} {reason no_declaration} \
     if {![catch {$app plan_declared {*}$pair} message options]} {
         error "accepted declarations that do not make a plan"
     }
-    lassign [dict get $options -errorcode] origin code found
-    if {$origin ne "BIGIP" || $code ne "bigip.protocol.invalid-request" || [lsort -stride 2 $found] ne $detail} {
+    lassign [dict get $options -errorcode] origin type code fields
+    if {$origin ne "BIGIP" || $type ne "INVALID" || $code ne "bigip.protocol.invalid-request" ||
+        [lsort -stride 2 [dict get $fields detail]] ne $detail} {
         error "unexpected error code: [dict get $options -errorcode]"
     }
 }
@@ -398,7 +328,7 @@ foreach {choice outcome delivery} [list [list current [shop other /Common/other]
     if {![catch {$app rehearse_declared $plan $choice} message options]} {
         error "expected the outcome $outcome"
     }
-    set detail [lindex [dict get $options -errorcode] 2]
+    set detail [dict get [lindex [dict get $options -errorcode] 3] detail]
     if {[dict get $detail outcome] ne $outcome || [dict get $detail delivery] ne $delivery ||
         [dict get $detail application] ne "/Common/shop" ||
         [dict exists $detail blockers] != ($outcome eq "blocked") ||
@@ -430,33 +360,7 @@ if {[$partition partition] ne "Store" || [$partition resource] ne {} ||
 }
 $check destroy
 
-set rest [::bigip::IControlRest new {host test.invalid username reader password fixture}]
-set restClient [::bigip::Adaptor new $rest]
-if {![catch {$restClient rest_inspect POST /mgmt/tm/ltm/virtual} message options] ||
-    [dict get $options -errorcode] ne {BIGIP bigip.protocol.invalid-request}} {
-    error "REST inspection accepted a mutation"
-}
-
-# The public settings have no password or passphrase.
-foreach driver [list $rest [::bigip::UCS new fixture {passphrase sentinel}]] {
-    set public [$driver configuration]
-    if {[dict exists $public password] || [dict exists $public passphrase]} {
-        error "the settings show a credential: $public"
-    }
-}
-set tmsh [::bigip::TMSH new {host test.invalid} rest]
-if {[dict get [$tmsh configuration] kind] ne "rest" ||
-    ![dict get [$tmsh configuration] tmsh]} {
-    error "REST carrier did not select tmsh"
-}
-foreach {class format} {UCS ucs QKView qkview} {
-    set archive [::bigip::$class new fixture]
-    if {[dict get [$archive configuration] format] ne $format} {
-        error "unexpected archive format"
-    }
-    $archive destroy
-}
-foreach object [list $tmsh $restClient $rest $profiler $app $planner $adaptor] {
+foreach object [list $scoped $fqdn $profiler $app $planner] {
     $object destroy
 }
 if {![info object isa object $bridge] || ![info object isa object $source]} {
@@ -540,8 +444,8 @@ same [dict get $lookup version] {}
 refused {BIGIP SECRET not_allowed} {$map lookup bank $probe}
 refused {BIGIP SECRET unknown_secret} {$map lookup checkout [::bigip::SecretToken new other]}
 refused {BIGIP SECRET invalid_token} {$map lookup checkout [::bigip::SecretToken new "two words"]}
-refused {BIGIP bigip.protocol.invalid-request} {::bigip::SecretMap new "${toml}password = \"$value\""}
-refused {BIGIP bigip.protocol.invalid-request} {::bigip::SecretMap new "token = $value"}
+refused {BIGIP INVALID bigip.protocol.invalid-request} {::bigip::SecretMap new "${toml}password = \"$value\""}
+refused {BIGIP INVALID bigip.protocol.invalid-request} {::bigip::SecretMap new "token = $value"}
 
 proc store {answer lookup} {return $answer}
 proc password {lookup} {return $::value}
@@ -634,88 +538,6 @@ refused {BIGIP SECRET not_allowed} {
 }
 $other destroy
 
-# A failed read keeps the password of the driver out of the error, its trace and its stack.
-# The settings of a driver are not arguments of a call that Tcl records.
-set driver [::bigip::IControlRest new {host test.invalid port 9 username u password sentinel-hunter2 timeout_seconds 1}]
-set reader [::bigip::Adaptor new $driver]
-foreach script {
-    {[$reader pool /C/p] members}
-    {$reader observe {kind ltm/pool name /C/p} x}
-    {$reader tmsh {component {ltm pool}}}
-} {
-    if {![catch $script message options]} {error "expected an error: $script"}
-    if {[string first sentinel [list $message $options $::errorInfo [info errorstack]]] >= 0} {
-        error "the error of $script has the password"
-    }
-}
-foreach object [list $reader $driver] {$object destroy}
-
-# A driver that is a Tcl command, which is also the device.
-namespace eval device {
-    variable identity [dict create \
-        /mgmt/tm/sys/version {{"entries":{"version":{"nestedStats":{"entries":{"Version":{"description":"21.1.0.1"},"Build":{"description":"0.0.26"}}}}}}} \
-        /mgmt/tm/cm/device {{"items":[{"selfDevice":true,"machineId":"lab"}]}}]
-    variable before {}
-}
-proc device::send {name request} {
-    variable identity
-    variable before
-    if {[namespace current] ne "::device" || $name ne "two words"} {error "unexpected call"}
-    if {[lsort [dict keys $request]] ne {body headers method target}} {error "unexpected request"}
-    set path [lindex [split [dict get $request target] ?] 0]
-    eval $before
-    set headers [list Set-Cookie a=1 Set-Cookie b=é]
-    if {[dict exists $identity $path]} {
-        return [dict create status 200 headers $headers body [dict get $identity $path]]
-    }
-    return {status 404 body {{"code":404,"message":"The requested object was not found."}}}
-}
-# The device is in this process.
-set source [::bigip::Exchange new {device::send {two words}} -verify_tls 1]
-set adaptor [::bigip::Adaptor new $source]
-proc version {} {return [$::adaptor rest_inspect GET /mgmt/tm/sys/version]}
-set reply [version]
-same [dict get $reply status] 200
-same [dict get $reply headers] [list {set-cookie a=1} [list set-cookie b=é]]
-same [$source failure] {}
-
-# The text of an error in the command is only in the method `failure`.
-foreach {before failed} [list \
-    {throw {SHOP LOST} $::value} {{SHOP LOST} sentinel} {return -level 0 -code break} {} \
-    {return {status 200 body}} {} {return {headers {}}} {} {return {status 2000}} {} {return {status 20x}} {} \
-    {return {status 200 headers a}} {} [list return [dict create status 200 body €]] {} \
-] {
-    set device::before $before
-    if {![catch version message options]} {error "the exchange accepted a failure"}
-    same [dict get $options -errorcode] {BIGIP bigip.driver.failed}
-    if {[string first sentinel [list $message $options $::errorInfo [info errorstack]]] >= 0} {
-        error "the error has the text of the command"
-    }
-    if {![string match "*: the command of the exchange failed" $message]} {error "unexpected message: $message"}
-    lassign [$source failure] text details
-    if {$text eq {} && [dict get $details -code] != 3} {error "the exchange has no failure"}
-    if {$failed ne {}} {
-        same [dict get $details -errorcode] [lindex $failed 0]
-        if {![string match [lindex $failed 1]* $text]} {error "unexpected failure: $text"}
-    }
-}
-foreach headers [list {{not a name} text} [list X-Text two\nlines] [list X-Text €]] {
-    set device::before [list return [dict create status 200 headers $headers]]
-    refused {BIGIP bigip.driver.failed} version
-    same [$source failure] {}
-}
-# The command can use another adaptor, and its errors do not change the caller.
-set device::before {
-    set ::device::before {}
-    catch {$::adaptor rest_inspect GET /mgmt/tm/absent}
-    ::version
-}
-same [dict get [version] status] 200
-refused {BIGIP invalid_request} {$source configuration}
-set program [::bigip::Adaptor new $source -bridge [::bigip::Bridge new /absent/bridge]]
-refused {BIGIP invalid_request} {$program rest_inspect GET /mgmt/tm/sys/version}
-foreach object [list $program $adaptor $source] {$object destroy}
-
 set secretManifest [prepare_manifest [dict get [::json::json2dict [fixture \
     fixtures/estate/checkout-rehearsal.json]] manifest]]
 set secretObjects [lmap object [dict get $secretManifest objects] {
@@ -743,13 +565,13 @@ foreach {options expected} [list {} 0 [list agents [dict create east $map]] 1] {
     }
 }
 
-puts "Tcl [info patchlevel]: native operations, managed reads and estate compensation verified"
+puts "Tcl [info patchlevel]: native operations and estate compensation verified"
 
 # The adaptor layer: adaptor, device, view, transaction, run and outcome.
 source [file join [file dirname [info script]] adaptor test-adaptor.tcl]
+source [file join [file dirname [info script]] driver test-raw.tcl]
 source [file join [file dirname [info script]] model test-kinds.tcl]
 
-if {[info object isa object $vs] || [info object isa object $endpoint] ||
-    [info object isa object $result] || [info object isa object $dis]} {
+if {[info object isa object $result] || [info object isa object $dis]} {
     error "destroying TclOO owners left child commands"
 }

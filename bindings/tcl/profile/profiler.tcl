@@ -16,3 +16,15 @@ oo::class create ::bigip::Profiler {
         return [my result $record Disassembly [my call profile_disassemble record $record]]
     }
 }
+
+# Reads the timing counters of an iRule. If the device changes during the read, the sample fails.
+oo::define ::bigip::RestDriver method sample_timing {rule args} {
+    return [my own ::bigip::TimingSample [my Invoke profile_timing_sample timing_sample [dict create rule $rule] $args]]
+}
+
+# Reads the two legs of the connections to a listener port. The account must have permission to read
+# the connection table. If the device changes during the read, the sample fails.
+oo::define ::bigip::RestDriver method sample_connections {listenerPort args} {
+    return [my own ::bigip::ConnectionSample \
+        [my Invoke connection_sample connection_sample [dict create listener_port $listenerPort] $args]]
+}

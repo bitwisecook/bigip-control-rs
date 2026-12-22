@@ -73,48 +73,16 @@ the fixture device. After a change of the catalogue,
 
 ## Read a pool monitor policy
 
-From the repository root, run
-`tclsh bindings/tcl/examples/adaptor/monitor_policy.tcl dist/tcl fixtures/checkout.scf`.
-To use your own policy, pass a quoted tmsh monitor expression as the third
-argument.
+Run `tclsh bindings/tcl/examples/adaptor/monitor_policy.tcl`. It opens no connection. To use
+your own policy, pass a quoted tmsh monitor expression as the argument.
 
 <!-- example: source bindings/tcl/examples/adaptor/monitor_policy.tcl -->
-
-```tcl
-package require bigip::binding 2.0
-
-if {$argc != 2} {error {usage: tclsh objects.tcl SNAPSHOT.scf /PARTITION/FOLDER/VIRTUAL}}
-lassign $argv snapshot path
-set source [::bigip::SCF new $snapshot]
-set appliance [::bigip::Adaptor new $source]
-try {
-    set virtual [$appliance virtual_server $path]
-    set destination [$virtual destination]
-    puts [list [[$virtual partition] name] [[$virtual folder] path] \
-        [$destination ip] [$destination route_domain] [$destination port]]
-    set pool [$virtual pool]
-    if {$pool ne {}} {
-        foreach endpoint [$pool destinations] {
-            puts [list [$endpoint address] [$endpoint route_domain] [$endpoint port]]
-        }
-    }
-} finally {
-    $appliance destroy
-    $source destroy
-}
-```
-
-A managed handle reads properties, follows references and returns typed
-observations. An ordered collection is a Tcl list of handles. A constructor
-accepts a Tcl dictionary, which can contain other TclOO records as values. If
-the library rejects a request, the method causes a Tcl error with
-`-errorcode {BIGIP code}`.
 
 ## Reference manuals
 
 - [iControl REST routes and methods](../../../reference/tcl/rest/index.html)
 - [tmsh commands and topics](../../../reference/tcl/tmsh/index.html)
-- [Managed BIG-IP objects](../../../reference/tcl/objects/index.html)
+- [Kinds of objects](../../../reference/tcl/objects/index.html)
 - [Adaptor and drivers](reference/adaptor/index.md)
 - [IP addresses and networks](reference/values.md)
 - [Estate previews and transactions](reference/estate/index.md)
@@ -128,7 +96,8 @@ the library rejects a request, the method causes a Tcl error with
 Create a client with `new`. To give the object a Tcl command name, use
 `create name`. Call `destroy` when you do not use the object again.
 
-A client owns its default `Bridge`, and an adaptor borrows its driver. A `Bridge`
+A client owns its default `Bridge`. A driver copies its connection, and an adaptor copies
+its drivers, so you can destroy the originals. A `Bridge`
 selects how the operations run. `Bridge new` uses the native extension. To use
 the standalone JSON bridge, pass the path of its executable. Many clients can
 share one `Bridge`, and the caller then owns it. A `Bridge` is not a connection:
@@ -171,13 +140,13 @@ Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Add the native
 package to `auto_path`. Then run `tclsh sample_connections.tcl 19960` with your
 listener port.
 
-The sample has the device identity and the connection table. The adaptor
+The sample has the device identity and the connection table. The library
 compares the device identity before and after the read. Each row of the table
 has its endpoints and the counters for each leg.
 
 <!-- example: source bindings/tcl/examples/profile/sample_connections.tcl -->
 
-[TclOO API reference](../../../tcl-api/Adaptor.html#sample_connections)
+[TclOO API reference](../../../tcl-api/RestDriver.html#sample_connections)
 
 ## Plan a declared application
 
@@ -195,12 +164,12 @@ declaration plans a creation or a deletion. Draft changes with the device's
 the preview before committing.
 
 `compare_declared` compares a declaration with a saved response. `rehearse_declared`
-runs a plan on a device in memory. The third element of the error code is a
+runs a plan on a device in memory. The field `detail` of the error code is a
 dictionary with the `reason` or the `outcome`.
 
 <!-- example: source bindings/tcl/examples/driver/declared.tcl -->
 
-[TclOO API reference](../../../tcl-api/Adaptor.html#check_declared) · [Rules and limits](../../protocol/docs/declared.md)
+[TclOO API reference](../../../tcl-api/RestDriver.html#check_declared) · [Rules and limits](../../protocol/docs/declared.md)
 
 ## Use secrets
 
@@ -251,7 +220,7 @@ For HTTPS, also register a TLS socket with `::http::register`.
 
 `EnvSecretResolver`, `DotEnvSecretResolver`, `KeyValueSecretResolver`,
 `ArgumentSecretResolver` and `ChainSecretResolver` are commands that return such a
-prefix. `TMSH` with the transport `ssh` also has the option `-secrets`.
+prefix.
 
 An agent that serves more than one application also has a map of names and
 permissions. `SecretAgent` takes a dictionary with a resolver for each kind of source in
@@ -288,12 +257,13 @@ Add the native package to `auto_path`. Then run
   value, and `words` is a list of them. The kind `block` is a list or a group of settings,
   and its value has pairs also. The kind `secret` is a `SecretToken`, and only SSH accepts
   it.
-- `tmsh_transaction` sends commands together or not at all, `tmsh_merge` sends configuration
-  text such as an iRule, and `tmsh_edit` gives the text of one object to a command prefix.
-- A failed change has the error code `BIGIP TMSH` and then the delivery, which tells how far
-  the change came.
+- `$driver read` reads, and `$driver writer` gives a `TmshWriter` that changes. Its `transaction`
+  sends commands together or not at all, `merge` sends configuration text such as an iRule, and
+  `edit` gives the text of one object to a command prefix.
+- In the error of a failed change, the field `delivery` tells how far the change came:
+  `not-sent`, `answered` or `maybe-delivered`.
 
-[TclOO API reference](../../../tcl-api/Adaptor.html#tmsh_run) · [Rules and limits](../../protocol/docs/tmsh.md)
+[TclOO API reference](../../../tcl-api/TmshWriter.html) · [Rules and limits](../../protocol/docs/tmsh.md)
 
 ## Write an exchange in Tcl
 
@@ -318,9 +288,7 @@ Set `BIGIP_HOST`, `BIGIP_USERNAME`, `BIGIP_PASSWORD` and `SHOP_CHECKOUT_PROBE`. 
   it.
 - Do not log the body of a request or the result of `failure`, because they can contain a
   secret.
-- The exchange needs the native package, and does not work with a bridge program. Its command
-  cannot use `yield`.
-- The legacy estate needs a driver of the library.
+- The command cannot use `yield`. The value of each header has only characters of ISO 8859-1.
 
 TclOO API reference: [Exchange](../../../tcl-api/Exchange.html) · [Connection](../../../tcl-api/Connection.html) · [RestDriver](../../../tcl-api/RestDriver.html)
 
@@ -329,23 +297,18 @@ TclOO API reference: [Exchange](../../../tcl-api/Exchange.html) · [Connection](
 Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Add the native
 package to `auto_path`. Then run `tclsh pool_members.tcl /Common/backend`.
 
-The adaptor makes sure that the collection is complete. Then the pool returns a
-list of TclOO member handles. Each handle has its configured name, and its
-endpoint if the address is resolved.
-
-To call `$pool read_configuration`, pass `--with-monitor`. The TclOO result has
-`revision`, `members` and `monitor_policy`. If the pool changes during the read,
-the method causes the error `BIGIP projection_unavailable`.
+One load reads the pool with its members, which are the `parts` of its observation. A member
+without an address shows a dash. To read the monitor policy also, pass `--with-monitor`.
 
 <!-- example: source bindings/tcl/examples/adaptor/pool_members.tcl -->
 
-[TclOO API reference](../../../tcl-api/Pool.html#members)
+[TclOO API reference](../../../tcl-api/Device.html#load)
 
 ## Read TCP monitor timing
 
 Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Then run
-`tclsh monitor_timing.tcl /Common/tcp-check`. The monitor returns a TclOO timing
-object with the interval and timeout in seconds, and the revision.
+`tclsh monitor_timing.tcl /Common/tcp-check`. The script prints the interval and the timeout in
+seconds, and the revision.
 
 <!-- example: source bindings/tcl/examples/adaptor/monitor_timing.tcl -->
 

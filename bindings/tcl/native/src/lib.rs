@@ -4,19 +4,13 @@
 //! The native half of the Tcl extension. `bigip.c` is its only caller, so no item
 //! is public.
 
-use std::{ffi::c_void, panic::catch_unwind, slice, str};
+use std::{panic::catch_unwind, slice, str};
 
-use bigip_control_protocol::{
-    Code, Failure, MAX_REQUEST_BYTES, invoke_bytes, invoke_value, invoke_value_over,
-};
-use serde_json::{Map, Number, Value};
-
-mod driver;
+use bigip_control_protocol::{Code, Failure, MAX_REQUEST_BYTES, invoke_bytes, invoke_value};
+use serde_json::{Map, Number, Value, json};
 
 // The C files of the adaptor command call the C ABI of control.h, so its symbols are in this archive.
 use bigip_control_c as _;
-
-use driver::{Command, SendFunction};
 
 const NULL: u32 = 0;
 const TEXT: u32 = 1;
@@ -26,7 +20,6 @@ const TRUE: u32 = 4;
 const LIST: u32 = 5;
 const DICT: u32 = 6;
 const JSON: u32 = 7;
-const BYTES: u32 = 8;
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -111,23 +104,31 @@ impl Reply {
         }
     }
 
-    fn from_result(result: Result<Value, Failure>) -> Self {
+    /// A failure has its record, its message and its detail, if it has one. The
+    /// message is also apart because the text of a C string ends at a null.
+    fn fail(&mut self, record: &Value) {
+        self.failed = true;
+        self.push(LIST, 2 + usize::from(record.get("detail").is_some()));
+        self.text(TEXT, &record.to_string());
+        self.encode(&record["message"]);
+        if let Some(detail) = record.get("detail") {
+            self.encode(detail);
+        }
+    }
+
+    fn from_result(result: Result<Outcome, Failure>) -> Self {
         let mut reply = Self::default();
         match result {
-            Ok(value) => reply.encode(&value),
-            Err(error) => {
-                reply.failed = true;
-                reply.push(LIST, 2 + usize::from(error.detail.is_some()));
-                reply.text(TEXT, error.taxonomy_code());
-                reply.text(TEXT, &error.message);
-                if let Some(detail) = &error.detail {
-                    reply.encode(detail);
-                }
-            }
+            Ok(Ok(value)) => reply.encode(&value),
+            Ok(Err(record)) => reply.fail(&record),
+            Err(failure) => reply.fail(&json!(failure)),
         }
         reply
     }
 }
+
+/// A value, or the record of an error.
+type Outcome = Result<Value, Value>;
 
 fn invalid(message: impl Into<String>) -> Failure {
     Failure::new(Code::InvalidRequest, message)
@@ -190,47 +191,79 @@ fn decode(
     }
 }
 
-fn dispatch(
-    operation: &[u8],
-    tokens: &[Token],
-    bytes: &[u8],
-    raw: bool,
-    driver: Option<Command>,
-) -> Result<Value, Failure> {
-    if raw {
-        return Ok(Value::String(invoke_bytes(operation)?));
+/// The number of `Mode::Reply`.
+const REPLY: u32 = 3;
+
+/// What a call does.
+#[derive(Clone, Copy)]
+enum Mode {
+    /// Runs an operation on typed values.
+    Run,
+    /// Runs a JSON request, and returns the JSON reply.
+    Json,
+    /// Returns the JSON request of an operation on typed values.
+    Request,
+    /// Reads a JSON reply.
+    Reply,
+}
+
+impl Mode {
+    /// The numbers are those of `enum Mode` in `bigip.c`.
+    fn from_number(number: u32) -> Result<Self, Failure> {
+        Ok(match number {
+            0 => Self::Run,
+            1 => Self::Json,
+            2 => Self::Request,
+            REPLY => Self::Reply,
+            _ => return Err(invalid("unknown native call")),
+        })
     }
+}
+
+fn typed(tokens: &[Token], bytes: &[u8]) -> Result<Value, Failure> {
     let mut tokens = tokens.iter();
     let input = decode(&mut tokens, bytes, 0)?;
     if tokens.len() != 0 {
         return Err(invalid("trailing typed values"));
     }
-    let operation = str::from_utf8(operation).map_err(|error| invalid(error.to_string()))?;
-    match driver {
-        Some(driver) => invoke_value_over(operation, input, driver),
-        None => invoke_value(operation, input),
-    }
+    Ok(input)
+}
+
+fn dispatch(text: &[u8], tokens: &[Token], bytes: &[u8], mode: Mode) -> Result<Outcome, Failure> {
+    let operation = || str::from_utf8(text).map_err(|error| invalid(error.to_string()));
+    Ok(Ok(match mode {
+        Mode::Run => invoke_value(operation()?, typed(tokens, bytes)?)?,
+        Mode::Json => Value::String(invoke_bytes(text)?),
+        Mode::Request => {
+            let input = typed(tokens, bytes)?;
+            json!({"version": 1, "operation": operation()?, "input": input})
+                .to_string()
+                .into()
+        }
+        Mode::Reply => {
+            let mut reply: Value = serde_json::from_slice(text)?;
+            match reply.get_mut("error") {
+                Some(record) => return Ok(Err(record.take())),
+                None => reply["result"].take(),
+            }
+        }
+    }))
 }
 
 /// Returns a reply for each call, also for an error. The caller releases it with
-/// `bigip_tcl_free`. With `send`, the operation uses a driver in Tcl, which gets a
-/// secret only if it `verifies` the certificate of the appliance.
+/// `bigip_tcl_free`. The text is the operation, the JSON request or the JSON reply.
 ///
 /// # Safety
-/// Each non-null buffer must be aligned, and readable for its length. This thread
-/// must be able to call `send` with the context until this function returns.
+/// Each non-null buffer must be aligned, and readable for its length.
 #[unsafe(no_mangle)]
 unsafe extern "C" fn bigip_tcl_call(
-    operation: *const u8,
+    text: *const u8,
     length: usize,
     input: View,
-    raw: bool,
-    send: Option<SendFunction>,
-    context: *mut c_void,
-    verifies: bool,
+    mode: u32,
 ) -> *mut Reply {
     let result = catch_unwind(|| {
-        if length > MAX_REQUEST_BYTES
+        if (length > MAX_REQUEST_BYTES && mode != REPLY)
             || input.size > MAX_REQUEST_BYTES
             || input.count > MAX_REQUEST_BYTES / size_of::<Token>()
         {
@@ -239,15 +272,13 @@ unsafe extern "C" fn bigip_tcl_call(
                 "requests are limited to 16 MiB per input buffer",
             ));
         }
-        // SAFETY: the caller passes a readable operation.
-        let operation = unsafe { borrowed(operation, length) }?;
+        // SAFETY: the caller passes a readable text.
+        let text = unsafe { borrowed(text, length) }?;
         // SAFETY: the caller passes `count` aligned tokens.
         let tokens = unsafe { borrowed(input.tokens, input.count) }?;
         // SAFETY: the caller passes `size` readable bytes.
         let bytes = unsafe { borrowed(input.bytes, input.size) }?;
-        // SAFETY: the operation drops the driver before this function returns.
-        let driver = send.map(|send| unsafe { Command::new(send, context, verifies) });
-        dispatch(operation, tokens, bytes, raw, driver)
+        dispatch(text, tokens, bytes, Mode::from_number(mode)?)
     })
     .unwrap_or_else(|_| {
         Err(Failure::new(
@@ -255,6 +286,15 @@ unsafe extern "C" fn bigip_tcl_call(
             "native BIG-IP operation failed",
         ))
     });
+    // The device can have made the change whose reply this call cannot read.
+    let result = match result {
+        Err(failure) if mode == REPLY => {
+            let mut record = json!(failure);
+            record["delivery"] = "maybe-delivered".into();
+            Ok(Err(record))
+        }
+        result => result,
+    };
     Box::into_raw(Box::new(Reply::from_result(result)))
 }
 
@@ -302,20 +342,11 @@ mod tests {
             size: 0,
         };
         // SAFETY: the operation is readable, and a null pointer is never read.
-        let reply = unsafe {
-            bigip_tcl_call(
-                b"capabilities".as_ptr(),
-                12,
-                input,
-                false,
-                None,
-                ptr::null_mut(),
-                false,
-            )
-        };
+        let reply = unsafe { bigip_tcl_call(b"capabilities".as_ptr(), 12, input, 0) };
         // SAFETY: the call gives each reply to its caller.
         let reply = unsafe { Box::from_raw(reply) };
         assert!(reply.failed);
-        assert!(reply.bytes.starts_with(b"bigip.protocol.invalid-request"));
+        let record: Value = serde_json::from_slice(&reply.bytes[..reply.tokens[1].len]).unwrap();
+        assert_eq!(record["code"], "bigip.protocol.invalid-request");
     }
 }

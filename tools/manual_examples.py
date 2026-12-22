@@ -4,7 +4,6 @@
 
 from functools import lru_cache
 from html import escape
-from textwrap import indent
 
 try:
     from pygments import highlight
@@ -44,20 +43,6 @@ def example_source(root, language, name):
     folder = root / "crates/control" if language == "Rust" else (
         root / "bindings" / EXAMPLE_FOLDERS.get(language, language.lower()))
     return (folder / "examples" / name).read_text(encoding="utf-8")
-
-
-def tcl_read(body, *, ssh=False):
-    kind = "TMSH" if ssh else "IControlRest"
-    setup = 'dict set options known_hosts $::env(BIGIP_KNOWN_HOSTS)\n' if ssh else ''
-    return (
-        'package require bigip::binding 2.0\n\n'
-        'set options [dict create host $::env(BIGIP_HOST) \\\n'
-        '    username $::env(BIGIP_USERNAME) password $::env(BIGIP_PASSWORD)]\n'
-        + setup + f'set driver [::bigip::{kind} new $options]\n'
-        'set adaptor [::bigip::Adaptor new $driver]\n'
-        'try {\n' + indent(body, '    ') +
-        '\n} finally {\n    $adaptor destroy\n    $driver destroy\n}\n'
-    )
 
 
 def python_driver(*, ssh=False):

@@ -9,7 +9,7 @@ import json
 import html_rewrite
 from shlex import join
 
-from manual_examples import REST_ENV, example_block, python_driver, tcl_read
+from manual_examples import REST_ENV, example_block, python_driver
 
 VIRTUAL = "/mgmt/tm/ltm/virtual"
 READ_METHODS = {"GET", "HEAD", "OPTIONS"}
@@ -68,16 +68,6 @@ def example_parameters(path):
 def example_programs(path, method):
     parameters = example_parameters(path)
     virtual_list = method == "GET" and path == VIRTUAL
-    query = " {}"
-    if virtual_list:
-        query = " [dict create {$select} name,partition,destination,pool {$top} 10]"
-    tcl_parameters = f"[list {' '.join(parameters)}]" if parameters else "{}"
-    tcl = tcl_read(
-        f"set route [$adaptor route {{{path}}}]\n"
-        f"set reply [$route {method.lower()} {tcl_parameters}{query}]\n"
-        "puts [$reply status]\n"
-        "puts [$reply body]"
-    )
     arguments = ", ".join(json.dumps(value) for value in parameters)
     python_options = f", {arguments}" if parameters else ""
     if virtual_list:
@@ -89,7 +79,7 @@ def example_programs(path, method):
         f"reply = appliance.rest[{json.dumps(path)}].{method.lower()}({python_options.removeprefix(', ')})\n"
         "print(reply.status, reply.content)"
     )
-    return parameters, virtual_list, {"Tcl": tcl, "Python": python}
+    return parameters, virtual_list, {"Python": python}
 
 
 INSPECTION_PROGRAMS = {
@@ -108,9 +98,15 @@ INSPECTION_PROGRAMS = {
          "-cp", "target/inspect-java/classes", "bindings/java/examples/driver/BigipInspectRest.java"],
     ),
     "Go": ("bindings/go/examples/driver/inspect-rest/main.go", ["go", "run", "-C", "bindings/go/examples", "./driver/inspect-rest"]),
+    "Tcl": ("bindings/tcl/examples/driver/inspect_rest.tcl", ["tclsh", "bindings/tcl/examples/driver/inspect_rest.tcl"]),
 }
 
+TCL_SETUP = 'make tcl\nexport BIGIP_TCL_PACKAGE_DIR="$PWD/dist/tcl"\n'
+
+
 def native_example_setup(language, source, executable):
+    if language == "Tcl":
+        return TCL_SETUP
     library = '"${CARGO_TARGET_DIR:-target}/debug/libbigip_control_c.a"'
     if language in {"C", "C++"}:
         compiler = "cc -std=c11" if language == "C" else "c++ -std=c++17"

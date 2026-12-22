@@ -40,7 +40,7 @@ observation_out(State *state, const bigip_observation *observation, const bigip_
     put(value, "presence", Tcl_NewStringObj(presence > 0 ? "present" : presence == 0 ? "absent" : "unknown", -1));
     uint64_t revision;
     if (bigip_observation_revision(observation, &revision)) {
-        put(value, "revision", Tcl_NewWideIntObj((Tcl_WideInt) revision));
+        put(value, "revision", new_revision(revision));
     }
     Tcl_Obj *fields = Tcl_NewDictObj();
     /* The driver of each field that another driver gave, because the driver of the source does

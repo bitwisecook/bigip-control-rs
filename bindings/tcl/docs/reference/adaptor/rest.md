@@ -2,18 +2,24 @@
 
 [Tcl adaptor](index.md) · [REST method reference](../../../../../reference/tcl/rest/index.html)
 
-Create an `IControlRest` driver with `host`, `username` and `password`.
-The optional fields are `port` (443), `verify_tls` (true) and
-`timeout_seconds` (30). The machine ID or the base MAC of the device identifies
-the connected writer. With the subprocess bridge, the credentials go to standard
-input.
+Create a `::bigip::RestDriver` with an HTTPS connection. `::bigip::Connection https` takes the
+authority with its port, the account and `-verify_tls`, which is 1 by default. The connection
+holds no password. The `credentials` command of the providers gives it at each login.
 
-Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`.
+Give the driver to [`Adaptor open`](adaptor.md) to load and change typed objects, or to
+[Estate preview_with_drivers](../estate/preview-with-drivers.md). The driver also has raw methods,
+which take `-providers` and `-timeout ms`:
 
-<!-- example: rest Tcl -->
+- `route template` gives a [route of the catalogue](rest-inspect.md).
+- `sample_timing rule` and `sample_connections port` [sample statistics](../profiler.md).
+- `declared_applications`, `declared_application` and `check_declared`
+  [read declared applications](../../index.md#plan-a-declared-application).
 
-Pass the driver to [observe](observe.md) or
-[Estate preview_with_drivers](../estate/preview-with-drivers.md).
+This script reads one object. Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Then run
+`tclsh bindings/tcl/examples/adaptor/object.tcl rest ltm/virtual /Common/checkout`.
 
-For a secret field, open the adaptor with a `RestDriver` and a resolver in its providers,
-then use a transaction. [Use secrets](../../index.md#use-secrets)
+<!-- example: source bindings/tcl/examples/adaptor/object.tcl -->
+
+The examples open the connection with this script:
+
+<!-- example: source bindings/tcl/examples/connect.tcl -->

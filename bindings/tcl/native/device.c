@@ -21,7 +21,7 @@ claim_out(State *state, const bigip_claim *claim)
     put(value, "managed", managed);
     uint64_t revision;
     if (bigip_claim_revision(claim, &revision)) {
-        put(value, "revision", Tcl_NewWideIntObj((Tcl_WideInt) revision));
+        put(value, "revision", new_revision(revision));
     }
     put(value, "digest", new_text(state, bigip_claim_digest(claim)));
     put(value, "actor", new_text(state, bigip_claim_actor(claim)));

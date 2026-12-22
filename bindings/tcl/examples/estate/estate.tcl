@@ -12,25 +12,32 @@ proc desired {id properties requires} {
 }
 
 proc rest {prefix} {
-    ::bigip::IControlRest new [dict create host $::env(${prefix}_HOST) \
-        username $::env(${prefix}_USERNAME) password $::env(${prefix}_PASSWORD)]
+    ::bigip::RestDriver new [::bigip::Connection https $::env(${prefix}_HOST):443 $::env(${prefix}_USERNAME)]
+}
+
+# The library gives the host and the port of the connection, as in `rest`.
+proc password {host account} {
+    foreach prefix {EAST DNS} {
+        if {$host eq "$::env(${prefix}_HOST):443"} {return $::env(${prefix}_PASSWORD)}
+    }
+    error "no password for $host"
 }
 
 set operation [lindex $argv 0]
 if {$argc == 2 && [lindex $argv 0] eq "scf"} {
     set eastWriter east-a
     set dnsWriter dns-a
-    set connections [dict create east [::bigip::SCF new [lindex $argv 1]]]
+    set connections [dict create east [::bigip::ArchiveDriver new [::bigip::Connection file [lindex $argv 1]]]]
 } elseif {$argc == 1 && $operation in {fixture fixture-rollback}} {
     set eastWriter east-a
     set dnsWriter dns-a
     set connections {}
-} elseif {$argc == 1 && $operation in {rest rest-check rest-deploy}} {
+} elseif {$argc == 1 && $operation eq "rest"} {
     set eastWriter $::env(EAST_WRITER)
     set dnsWriter $::env(DNS_WRITER)
     set connections [dict create east [rest EAST] dns [rest DNS]]
 } else {
-    puts stderr "usage: tclsh estate.tcl scf checkout.scf | rest | rest-check | rest-deploy | fixture | fixture-rollback"
+    puts stderr "usage: tclsh estate.tcl scf checkout.scf | rest | fixture | fixture-rollback"
     exit 2
 }
 
@@ -94,17 +101,9 @@ try {
                 $backend destroy
             }
         }
-        rest-check {
-            set check [$estate check_deployment $manifest $connections]
-            foreach blocker [$check blockers] {
-                puts [$blocker reason]
-            }
-        }
-        rest-deploy {
-            puts [[$estate deploy $manifest $connections] mode]
-        }
         default {
-            set preview [$estate preview_with_drivers $manifest $connections]
+            set preview [$estate preview_with_drivers $manifest $connections \
+                -providers {credentials password}]
             foreach step [$preview steps] {
                 puts "[$step action] [[$step id] name]"
             }

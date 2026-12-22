@@ -4,11 +4,12 @@
 lappend auto_path $::env(BIGIP_TCL_PACKAGE_DIR)
 package require bigip::binding 2.0
 
-set driver [::bigip::IControlRest new [dict create host 127.0.0.1 username reader password fixture \
-    port $::env(BIGIP_REST_FIXTURE_PORT) verify_tls false]]
-set appliance [::bigip::Adaptor new $driver]
+set connection [::bigip::Connection https 127.0.0.1:$::env(BIGIP_REST_FIXTURE_PORT) reader -verify_tls 0]
+set driver [::bigip::RestDriver new $connection]
+set providers {credentials password}
+proc password {authority account} {return fixture}
 try {
-    set collection [$appliance route /mgmt/tm/ltm/virtual]
+    set collection [$driver route /mgmt/tm/ltm/virtual -providers $providers]
     set reply [$collection get {} [dict create {$select} name,partition,destination,pool {$top} 10]]
     set virtualServers [dict get [$reply body] items]
     if {[$reply status] != 200 || [llength $virtualServers] != 1 ||
@@ -23,7 +24,7 @@ try {
     if {$cookies ne {a=1 b=2}} {error "unexpected collection cookies: $cookies"}
 
     set objectKey /Tenant/Apps/checkout
-    set instance [$appliance route {/mgmt/tm/ltm/virtual/{resource-id}}]
+    set instance [$driver route {/mgmt/tm/ltm/virtual/{resource-id}} -providers $providers]
     set reply [$instance get [list $objectKey]]
     if {[$reply status] != 200 || [dict get [$reply body] fullPath] ne $objectKey} {
         error "unexpected virtual server instance"
@@ -37,6 +38,5 @@ try {
         }
     }
 } finally {
-    $appliance destroy
     $driver destroy
 }

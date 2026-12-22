@@ -39,7 +39,9 @@ try {
 | Object | Methods |
 |---|---|
 | `::bigip::Connection https\|ssh\|shell_over_rest\|asm_shell\|file\|bytes\|fixture\|exchange ...` | `with_account account` |
-| `::bigip::RestDriver new connection ?-tmui t?`, `::bigip::TmshDriver new connection ?-tmui t? ?-asm c? ?-shell c?`, `::bigip::TmctlDriver new shell`, `::bigip::ArchiveDriver new connection ?-format f? ?-passphrase token?`, `::bigip::TmuiDriver new connection` | none |
+| `::bigip::RestDriver new connection ?-tmui t?` | `route`, `sample_timing`, `sample_connections`, `declared_applications`, `declared_application`, `check_declared` |
+| `::bigip::TmshDriver new connection ?-tmui t? ?-asm c? ?-shell c?` | `read`, `writer` |
+| `::bigip::TmctlDriver new shell`, `::bigip::ArchiveDriver new connection ?-format f? ?-passphrase token?`, `::bigip::TmuiDriver new connection` | none |
 | `::bigip::Adaptor open drivers ?-providers p?` | `device authority`, `run id`, `recover` |
 | Device | `authority`, `key kind path`, `load`, `statistics view kind ?-timeout ms?`, `transaction ?-request-id id? ?-owner owner?`, `restore stored`, `adopt keys`, `claims keys`, `relinquish keys` |
 | Transaction | `set`, `clear`, `pending`, `add`, `delete`, `activation`, `converge`, `secret`, `stored`, `load`, `preview`, `check`, `accept_irreversible`, `forbid_irreversible`, `accept_ordered`, `qualify`, `submit`, `commit`, `prepare`, `set_hold_limit seconds`, `run`, `request_id` |
@@ -66,6 +68,8 @@ try {
   The `secrets` provider gives the value for each read that needs it.
   A `TmuiDriver` is only the
   `-tmui` option of a REST or tmsh driver.
+- **Raw methods.** The methods of a driver send one request without the adaptor, and take
+  `-providers` and `-timeout ms`. They do not use the journal.
 - **Providers.** A dictionary. `journal` is a folder for a durable journal. Without it,
   the journal is in memory. `secrets` is a resolver, as in
   [Use secrets](../../index.md#use-secrets). `credentials` is a command prefix that gets the

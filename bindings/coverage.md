@@ -27,7 +27,7 @@ that you use.
 | [driver](../crates/control/src/lib.rs) | Native REST, tmsh, statistics and archive interfaces | Use the driver coverage table below to find each interface. |
 | [files](../crates/adaptor/src/files.rs) | Catalogue file areas and typed artefact operations | Native Rust devices expose the file transfer facet. |
 | [application::declared](../crates/application/src/declared.rs) | Applications of the BIG-IP 21.1 Declarative API | All bindings can plan a change. All native bindings can also read the applications, check a plan and apply it. A write is possible only on 21.1.0.4, build 0.0.3. |
-| [estate](../crates/orchestrator/src/estate.rs) | Topology, traffic allocation, virtual transactions and the journal interface | All native bindings can do a check and a rehearsal on an isolated fixture with the shared transaction. All except Ruby can do a preview with connected readers. Python, Go and Tcl can also do a preflight with connected writers. |
+| [estate](../crates/orchestrator/src/estate.rs) | Topology, traffic allocation, virtual transactions and the journal interface | All native bindings can do a check and a rehearsal on an isolated fixture with the shared transaction. All except Ruby can do a preview with connected readers. Python can also do a preflight with connected writers. |
 | [Estate transaction](../crates/control/src/blocking/estate.rs) | Durable stage prepare, decision, switch and recovery | Rust and the [C ABI](c/docs/index.md#coordinate-an-estate-stage) expose stage transactions with optional DNS traffic paths. |
 | [journal](../crates/journal/src/lib.rs) | Encrypted checkpoints, so that an interrupted transaction can continue | Only in Rust. |
 | [estate::lifecycle](../crates/planner/src/lifecycle.rs) | Managed identity, observations, checked changes and fences | Plans use the identities and the observations. Python has a managed observation API. |
@@ -98,7 +98,7 @@ have an address that is not resolved.
   Convert a decimal counter from the profiler to `bigint` before you calculate
   with it. [TypeScript declarations](js/index.d.mts)
 - **Tcl** has TclOO drivers and clients, which use a C extension and the shared
-  Rust library. The adaptor returns linked TclOO objects. Estate, release and
+  Rust library. Loaded views are typed dictionaries. Estate, release and
   profile results are TclOO records. Collections are Tcl lists of handles, and
   dictionaries with names as keys. [Tcl API](tcl/docs/index.md)
 - **C and C++** use the Rust parser for destinations. C returns the bytes of an
@@ -124,33 +124,33 @@ have an address that is not resolved.
 | `application_plan` | `Application plan` | `application.PlanApplication` | `application.plan` |
 | `estate_preview` | `Estate preview` | `estate.PreviewEstate` | `estate.preview` |
 | `estate_preview_drivers` | `Estate preview_with_drivers` | `native.Drivers.PreviewEstate` | `estate.preview_with_drivers` |
-| `estate_check_deployment` | `Estate check_deployment` | Not available | `estate.check_deployment` |
-| `estate_deploy` | `Estate deploy` | Not available | `estate.deploy` |
+| `estate_check_deployment` | Not available | Not available | `estate.check_deployment` |
+| `estate_deploy` | Not available | Not available | `estate.deploy` |
 | `estate_check_fixture` | `Estate check_deployment` with a `FixtureBackend` | `estate.CheckDeployment` with a `FixtureBackend` | `estate.check_deployment` with a `FixtureBackend` |
 | `estate_deploy_fixture` | `Estate deploy` with a `FixtureBackend` | `estate.Deploy` with a `FixtureBackend` | `estate.deploy` with a `FixtureBackend` |
 | `estate_rehearse` | `Estate rehearse` | `estate.RehearseEstate` | `estate.rehearse` |
-| `managed_observe` | `Adaptor observe` | Not available. Use `native.Device.Load` | `Adaptor.observe` and managed object properties |
-| `object_view` | Not available | Not available. Use `native.View.Model` | `Adaptor.load` |
+| `managed_observe` | Not available. Use `Device load` | Not available. Use `native.Device.Load` | `Adaptor.observe` and managed object properties |
+| `object_view` | Not available. Use `Device load` | Not available. Use `native.View.Model` | `Adaptor.load` |
 | `object_draft` | Not available | `View.Draft` and the changes on `Draft` | `View.draft` and the changes on `Draft` |
-| `monitor_policy` | `Adaptor parse_monitor_policy` | `model.ParseMonitorPolicy` | `adaptor.parse_monitor_policy` |
+| `monitor_policy` | `MonitorPolicy parse` | `model.ParseMonitorPolicy` | `adaptor.parse_monitor_policy` |
 | `profile_replay` | `Profiler replay` | `profile.ReplayProfile` | `profile.replay` |
 | `profile_disassemble` | `Profiler disassemble` | `profile.DisassembleProfile` | `profile.disassemble` |
 | `profile_timing_decode` | `Profiler parse_timing` | `profile.ParseRuleTiming` | `profile.parse_timing` |
-| `profile_timing_sample` | `Rule sample_timing` | `native.RestDriver.SampleRuleTiming` | `ManagedRule.sample_timing` through the native session |
-| `connection_sample` | `Adaptor sample_connections` | `native.RestDriver.SampleConnections` | `Adaptor.sample_connections` through the native session |
+| `profile_timing_sample` | `RestDriver sample_timing` | `native.RestDriver.SampleRuleTiming` | `ManagedRule.sample_timing` through the native session |
+| `connection_sample` | `RestDriver sample_connections` | `native.RestDriver.SampleConnections` | `Adaptor.sample_connections` through the native session |
 | `declared_plan` | `Application plan_declared` | `declared.PlanDeclared` | `declared.plan` |
-| `declared_applications` | `Adaptor declared_applications` | `native.RestDriver.DeclaredApplications` | `Adaptor.declared_applications` through the native session |
-| `declared_application` | `Adaptor declared_application` | `native.RestDriver.DeclaredApplication` | `Adaptor.declared_application` through the native session |
-| `declared_check` | `Adaptor check_declared` | `native.RestDriver.CheckDeclared` | `Adaptor.check_declared` through the native session |
+| `declared_applications` | `RestDriver declared_applications` | `native.RestDriver.DeclaredApplications` | `Adaptor.declared_applications` through the native session |
+| `declared_application` | `RestDriver declared_application` | `native.RestDriver.DeclaredApplication` | `Adaptor.declared_application` through the native session |
+| `declared_check` | `RestDriver check_declared` | `native.RestDriver.CheckDeclared` | `Adaptor.check_declared` through the native session |
 | `declared_compare` | `Application compare_declared` | `declared.CompareDeclared` | `declared.compare` |
 | `declared_rehearse` | `Application rehearse_declared` | `declared.RehearseDeclared` | `declared.rehearse` |
 | `secret_map` | `SecretMap` | `secret.ParseSecretMap` | `SecretMap.loads` |
 | `secret_lookup` | `SecretMap lookup` | `SecretMap.Lookup` | `SecretMap.lookup` |
-| `tmsh_read` | `Adaptor tmsh` | `native.TmshDriver.Read` | `Adaptor.tmsh` |
-| `tmsh_change` | `Adaptor tmsh_run`, `tmsh_transaction`, `tmsh_merge` and `tmsh_edit` | `native.TmshWriter` | `tmsh.Writer` |
+| `tmsh_read` | `TmshDriver read` | `native.TmshDriver.Read` | `Adaptor.tmsh` |
+| `tmsh_change` | `TmshWriter` | `native.TmshWriter` | `tmsh.Writer` |
 | `estate_secrets` | `Estate secrets` | `estate.EstateSecrets` | `estate.secrets` |
 | `rest_bind` | `RestCatalogue request_target` | `rest.RESTRequestTarget` | `rest.request_target` |
-| `rest_inspect` | `Adaptor route` with `get/head/options` | `native.RestDriver.Inspect` | `Adaptor.rest[route].get/head/options` and `estate.inspect_rest` |
+| `rest_inspect` | `RestDriver route` with `get/head/options` | `native.RestDriver.Inspect` | `Adaptor.rest[route].get/head/options` and `estate.inspect_rest` |
 
 The table gives the shared binding protocol. For the layered Go SDK, use
 `native.Open`, `Adaptor.Device` and `Device.Load`. A loaded view owns its

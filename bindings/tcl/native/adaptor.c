@@ -22,60 +22,81 @@
 
 #include "internal.h"
 
-/* open drivers providers: drivers is a dictionary from an authority to a list of driver handles, in
- * order; providers is a dictionary with the optional keys journal, secrets and credentials. */
+/* The providers of a dictionary with the optional keys journal, secrets and credentials. The caller
+ * frees them, also after an error. */
 static int
-cmd_open(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+providers_in(Tcl_Interp *interp, State *state, Tcl_Obj *value, bigip_providers **out)
 {
     Tcl_Obj *journal = NULL, *secrets = NULL, *credentials = NULL;
-    if (Tcl_DictObjGet(interp, objv[1], Tcl_NewStringObj("journal", -1), &journal) != TCL_OK ||
-        Tcl_DictObjGet(interp, objv[1], Tcl_NewStringObj("secrets", -1), &secrets) != TCL_OK ||
-        Tcl_DictObjGet(interp, objv[1], Tcl_NewStringObj("credentials", -1), &credentials) != TCL_OK) {
+    if (Tcl_DictObjGet(interp, value, Tcl_NewStringObj("journal", -1), &journal) != TCL_OK ||
+        Tcl_DictObjGet(interp, value, Tcl_NewStringObj("secrets", -1), &secrets) != TCL_OK ||
+        Tcl_DictObjGet(interp, value, Tcl_NewStringObj("credentials", -1), &credentials) != TCL_OK) {
         return TCL_ERROR;
     }
-    Tcl_DictSearch search;
-    Tcl_Obj *authority, *list;
-    int done;
-    if (Tcl_DictObjFirst(interp, objv[0], &search, &authority, &list, &done) != TCL_OK) {
-        return TCL_ERROR;
-    }
-    bigip_drivers *drivers = bigip_drivers_new();
-    int status = drivers == NULL ? refuse(interp, "internal", "bigip.tcl.memory", "the library has no memory") : TCL_OK;
-    Arena arena = {0};
-    for (; !done && status == TCL_OK; Tcl_DictObjNext(&search, &authority, &list, &done)) {
-        status = add_drivers(interp, state, drivers, arena_text(&arena, state, authority), list);
-    }
-    Tcl_DictObjDone(&search);
-    bigip_providers *providers = NULL;
-    bigip_error *error = NULL;
-    if (status == TCL_OK) {
-        if (journal != NULL) {
-            if (bigip_providers_journal(arena_text(&arena, state, journal), &providers, &error) != BIGIP_SUCCEEDED) {
-                status = fail(interp, state, error);
-            }
-        } else {
-            providers = bigip_providers_in_memory();
+    if (journal == NULL) {
+        *out = bigip_providers_in_memory();
+    } else {
+        Arena arena = {0};
+        bigip_error *error = NULL;
+        bigip_result result = bigip_providers_journal(arena_text(&arena, state, journal), out, &error);
+        arena_free(&arena);
+        if (result != BIGIP_SUCCEEDED) {
+            return fail(interp, state, error);
         }
     }
-    if (status == TCL_OK && secrets != NULL) {
+    if (secrets != NULL) {
         Callback *callback = new_callback(interp, secrets);
         char *message = NULL;
         const bigip_secret_resolver *resolver = bigip_secret_resolver_new(resolve_secret, callback, free_callback, &message);
         if (resolver == NULL) {
             free_callback(callback);
             bigip_parse_error_free(message);
-            status = refuse(interp, "invalid", "bigip.tcl.resolver", "the resolver failed");
-        } else {
-            bigip_providers_set_secrets(providers, resolver);
-            bigip_secret_resolver_free(resolver);
+            return refuse(interp, "invalid", "bigip.tcl.resolver", "the resolver failed");
+        }
+        bigip_providers_set_secrets(*out, resolver);
+        bigip_secret_resolver_free(resolver);
+    }
+    if (credentials != NULL) {
+        Callback *callback = new_callback(interp, credentials);
+        if (!bigip_providers_set_credentials(*out, provide_credentials, callback, free_callback)) {
+            free_callback(callback);
+            return refuse(interp, "invalid", "bigip.tcl.credentials", "the providers did not take the credentials");
         }
     }
-    if (status == TCL_OK && credentials != NULL) {
-        Callback *callback = new_callback(interp, credentials);
-        if (!bigip_providers_set_credentials(providers, provide_credentials, callback, free_callback)) {
-            free_callback(callback);
-            status = refuse(interp, "invalid", "bigip.tcl.credentials", "the providers did not take the credentials");
-        }
+    return TCL_OK;
+}
+
+/* The drivers of a dictionary from an authority to a list of driver handles, in order. The caller
+ * frees them, also after an error. */
+static int
+drivers_in(Tcl_Interp *interp, State *state, Tcl_Obj *value, bigip_drivers **out)
+{
+    Tcl_DictSearch search;
+    Tcl_Obj *authority, *list;
+    int done;
+    if (Tcl_DictObjFirst(interp, value, &search, &authority, &list, &done) != TCL_OK) {
+        return TCL_ERROR;
+    }
+    *out = bigip_drivers_new();
+    int status = *out == NULL ? refuse(interp, "internal", "bigip.tcl.memory", "the library has no memory") : TCL_OK;
+    Arena arena = {0};
+    for (; !done && status == TCL_OK; Tcl_DictObjNext(&search, &authority, &list, &done)) {
+        status = add_drivers(interp, state, *out, arena_text(&arena, state, authority), list);
+    }
+    Tcl_DictObjDone(&search);
+    arena_free(&arena);
+    return status;
+}
+
+/* open drivers providers */
+static int
+cmd_open(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    bigip_drivers *drivers = NULL;
+    bigip_providers *providers = NULL;
+    int status = drivers_in(interp, state, objv[0], &drivers);
+    if (status == TCL_OK) {
+        status = providers_in(interp, state, objv[1], &providers);
     }
     if (status == TCL_OK) {
         Wait wait = {.op = OP_OPEN, .subject = drivers, .argument = providers};
@@ -84,10 +105,82 @@ cmd_open(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
             Tcl_SetObjResult(interp, add_handle(state, ADAPTOR, wait.out, NULL));
         }
     }
-    arena_free(&arena);
     bigip_providers_free(providers);
     bigip_drivers_free(drivers);
     return status;
+}
+
+/* Runs a request of the binding protocol, and returns the reply. */
+static int
+run_request(Tcl_Interp *interp, State *state, Operation op, void *subject, Tcl_Obj *const objv[])
+{
+    uint32_t limit;
+    if (busy(interp, state) || limit_in(interp, objv[2], &limit) != TCL_OK) {
+        return TCL_ERROR;
+    }
+    bigip_providers *providers = NULL;
+    int status = providers_in(interp, state, objv[0], &providers);
+    if (status == TCL_OK) {
+        Arena arena = {0};
+        const Invocation invocation = {providers, arena_text(&arena, state, objv[1])};
+        Wait wait = {.op = op, .subject = subject, .argument = &invocation};
+        status = wait_for(interp, state, &wait, limit);
+        if (status == TCL_OK) {
+            Tcl_SetObjResult(interp, new_text(state, wait.out));
+            bigip_text_free(wait.out);
+        }
+        arena_free(&arena);
+    }
+    bigip_providers_free(providers);
+    return status;
+}
+
+/* invoke driver providers request timeout */
+static int
+cmd_invoke(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    Handle *driver = get_handle(interp, state, objv[0], DRIVER);
+    return driver == NULL ? TCL_ERROR : run_request(interp, state, OP_INVOKE, driver->pointer, objv + 1);
+}
+
+/* invoke_drivers drivers providers request timeout */
+static int
+cmd_invoke_drivers(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    bigip_drivers *drivers = NULL;
+    int status = drivers_in(interp, state, objv[0], &drivers);
+    if (status == TCL_OK) {
+        status = run_request(interp, state, OP_INVOKE_DRIVERS, drivers, objv + 1);
+    }
+    bigip_drivers_free(drivers);
+    return status;
+}
+
+/* member_endpoint name address: the endpoint of a pool member as a dictionary, or an empty value. An
+ * empty address uses the one in the name. */
+static int
+cmd_member_endpoint(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    Arena arena = {0};
+    const char *address = arena_text(&arena, state, objv[1]);
+    const bigip_endpoint *endpoint =
+        bigip_pool_member_endpoint(arena_text(&arena, state, objv[0]), *address == '\0' ? NULL : address);
+    arena_free(&arena);
+    if (endpoint == NULL) {
+        return TCL_OK;
+    }
+    Tcl_Obj *value = Tcl_NewDictObj();
+    put(value, "address", new_text(state, endpoint->address));
+    put(value, "family", Tcl_NewIntObj(endpoint->family));
+    if (endpoint->has_route_domain) {
+        put(value, "route_domain", Tcl_NewWideIntObj(endpoint->route_domain));
+    }
+    if (endpoint->port_spelling != NULL) {
+        put(value, "port", Tcl_NewIntObj(endpoint->port));
+    }
+    bigip_endpoint_free(endpoint);
+    Tcl_SetObjResult(interp, value);
+    return TCL_OK;
 }
 
 static int
@@ -158,6 +251,9 @@ typedef struct {
 
 static const Entry ENTRIES[] = {
     {"open", cmd_open, 2, "drivers providers"},
+    {"invoke", cmd_invoke, 4, "driver providers request timeout"},
+    {"invoke_drivers", cmd_invoke_drivers, 4, "drivers providers request timeout"},
+    {"member_endpoint", cmd_member_endpoint, 2, "name address"},
     {"free", cmd_free, 1, "handle"},
     {"connection_https", cmd_connection_https, 3, "authority account verifies"},
     {"connection_ssh", cmd_connection_ssh, 3, "authority account knownHosts"},

@@ -14,25 +14,23 @@ namespace eval ::bigip {
         observed {id object_id observation observation}
         estate {manifest manifest observed {list observed}}
         rehearsal {manifest manifest observed {list observed} reject object_id fail_verification object_id rollback_after_apply bool block_drain bool agents {map secret_map}}
-        driver {kind text path text format text passphrase text host text port uint username text password text verify_tls bool timeout_seconds number tmsh bool known_hosts text}
-        connected_estate {manifest manifest drivers {map driver}}
+        connected_estate {manifest manifest drivers json}
         rest_binding {route text parameters {list text} query {map text}}
-        inspection {driver driver method text route text parameters {list text} query {map text}}
-        projection {driver driver id object_id fields {list text} writer text}
+        inspection {method text route text parameters {list text} query {map text}}
         ingress {listener object_id blue object_id green object_id}
         rollout {strategy text stages {list {map uint}}}
         release {topology manifest blue_revision text green_revision text ingress {map ingress} rollout rollout}
         timing {rule text document text}
-        timing_sample {driver driver rule text}
-        connection_sample {driver driver listener_port uint}
+        timing_sample {rule text}
+        connection_sample {listener_port uint}
         declared_plan {previous json desired json}
         declared_compare {declaration json response json}
         declared_rehearse {previous json desired json current json fault text}
         estate_secrets {manifest manifest}
         secret_lookup {map secret_map application text tokens {list json}}
-        declared_list {driver driver}
-        declared_read {driver driver application text}
-        declared_change {driver driver previous json desired json}
+        declared_list {}
+        declared_read {application text}
+        declared_change {previous json desired json}
         replay {virtual_path text rule text event text records text newest_first bool}
         record {code_hex text source_hex text command_count uint literal_hex {list text} command_map_hex text command_map_offsets {list uint}}
     }
@@ -123,7 +121,7 @@ proc ::bigip::value {type {data {}}} {
 proc ::bigip::_pack {node buffer {depth 0}} {
     upvar 1 $buffer tokens
     if {$depth > 128} {
-        return -code error -errorcode {BIGIP invalid_request} "typed values are limited to 128 levels"
+        ::bigip::_invalid "typed values are limited to 128 levels"
     }
     lassign $node kind value
     switch -- $kind {
@@ -178,39 +176,14 @@ oo::class create ::bigip::Bridge {
         tailcall ::bigip::_native_json $request
     }
 
-    # With a command, the operation uses a driver that you write, and not one in the input.
-    #
-    # The `driver` of the input, or each of its `drivers`, is a Driver object. Only this method
-    # reads its settings, which hold its password. Tcl would put them in the trace and the
-    # error stack of an error, so an error from here keeps only its message and its code.
-    method call {operation shape input {command {}} {verifies 0}} {
-        try {
-            my Run $operation $shape $input $command $verifies
-        } on error {message options} {
-            ::bigip::_settings_error $options $message
-        }
-    }
-
-    method Run {operation shape input command verifies} {
-        if {[dict exists $input driver]} {
-            dict set input driver [::bigip::_settings [dict get $input driver]]
-        }
-        if {[dict exists $input drivers]} {
-            dict set input drivers [dict map {authority driver} [dict get $input drivers] {
-                ::bigip::_settings $driver
-            }]
-        }
+    # Runs an operation that needs no device.
+    method call {operation shape input} {
         set node [::bigip::_typed $shape $input]
         if {$executable eq {}} {
             package require bigip::native 1.0
             set tokens {}
             ::bigip::_pack $node tokens
-            if {$command ne {}} {tailcall ::bigip::_native_call $operation $tokens $command $verifies}
             tailcall ::bigip::_native_call $operation $tokens
-        }
-        if {$command ne {}} {
-            return -code error -errorcode {BIGIP invalid_request} \
-                "a driver that you write needs the native package, and not a bridge program"
         }
         package require json
         package require json::write
@@ -223,18 +196,26 @@ oo::class create ::bigip::Bridge {
         set response [::json::json2dict [my invoke $request]]
         if {[dict get $response version] ne "1" ||
             [dict exists $response result] == [dict exists $response error]} {
-            return -code error -errorcode {BIGIP INVALID_ENVELOPE} "invalid BIG-IP response envelope"
+            ::bigip::_invalid "invalid BIG-IP response envelope" bigip.tcl.reply
         }
         if {[dict exists $response error]} {
-            set failure [dict get $response error]
-            set code [list BIGIP [dict get $failure code]]
-            if {[dict exists $failure detail]} {
-                lappend code [dict get $failure detail]
-            }
-            return -code error -errorcode $code [dict get $failure message]
+            set record [dict get $response error]
+            return -code error -errorcode [::bigip::_error_code $record] [dict get $record message]
         }
         return [dict get $response result]
     }
+}
+
+# The -errorcode of an error record from the bridge program.
+proc ::bigip::_error_code {record} {
+    set kind [dict get $record kind]
+    set fields [dict create class [dict get $record class] kind $kind code [dict get $record code] \
+        retry [dict get $record retry advice] delivery [dict get $record delivery] \
+        retryable [expr {[dict get $record retryable] ? 1 : 0}] \
+        attempts [llength [dict get $record attempts]] in_doubt [expr {$kind eq "in-doubt"}]]
+    if {[dict exists $record detail]} {dict set fields detail [dict get $record detail]}
+    set type [expr {$kind in {in-doubt partial} ? $kind : [dict get $fields class]}]
+    return [list BIGIP [string toupper $type] [dict get $fields code] $fields]
 }
 
 oo::class create ::bigip::Owned {
@@ -265,8 +246,8 @@ oo::class create ::bigip::Layer {
         }
     }
 
-    method call {operation shape input args} {
-        tailcall $bridge call $operation $shape $input {*}$args
+    method call {operation shape input} {
+        tailcall $bridge call $operation $shape $input
     }
     method connection {} {return $bridge}
     method result {input class data} {
@@ -278,19 +259,18 @@ oo::class create ::bigip::Layer {
     unexport call connection result
 }
 
-source [file join [file dirname [info script]] transport drivers.tcl]
 source [file join [file dirname [info script]] model values.tcl]
 source [file join [file dirname [info script]] model model.tcl]
 source [file join [file dirname [info script]] model kinds.tcl]
 source [file join [file dirname [info script]] secret secrets.tcl]
+source [file join [file dirname [info script]] adaptor handle.tcl]
+source [file join [file dirname [info script]] transport exchange.tcl]
+source [file join [file dirname [info script]] transport connection.tcl]
+source [file join [file dirname [info script]] driver driver.tcl]
 source [file join [file dirname [info script]] driver rest.tcl]
 source [file join [file dirname [info script]] driver declared.tcl]
 source [file join [file dirname [info script]] driver tmsh.tcl]
-source [file join [file dirname [info script]] adaptor handle.tcl]
-source [file join [file dirname [info script]] transport connection.tcl]
-source [file join [file dirname [info script]] driver driver.tcl]
 source [file join [file dirname [info script]] adaptor adaptor.tcl]
-source [file join [file dirname [info script]] adaptor tmsh.tcl]
 source [file join [file dirname [info script]] adaptor device.tcl]
 source [file join [file dirname [info script]] adaptor transaction.tcl]
 source [file join [file dirname [info script]] adaptor run.tcl]

@@ -10,6 +10,17 @@ proc ::bigip::_path_parts {path minimum} {
     return $parts
 }
 
+# Runs an operation on text with a bridge, or with the native extension if there is none.
+proc ::bigip::_offline {bridge operation text} {
+    if {$bridge ne {}} {return [$bridge call $operation text $text]}
+    set bridge [::bigip::Bridge new]
+    try {
+        return [$bridge call $operation text $text]
+    } finally {
+        $bridge destroy
+    }
+}
+
 oo::class create ::bigip::RouteDomain {
     variable id
 
@@ -86,16 +97,7 @@ oo::class create ::bigip::Endpoint {
 
     constructor {text {connection {}}} {
         set raw $text
-        if {$connection eq {}} {
-            set bridge [::bigip::Bridge new]
-            try {
-                set values [$bridge call endpoint_parse text $raw]
-            } finally {
-                $bridge destroy
-            }
-        } else {
-            set values [$connection call endpoint_parse text $raw]
-        }
+        set values [::bigip::_offline $connection endpoint_parse $raw]
     }
     method text {} {return $raw}
     method address {} {return [dict get $values address]}
@@ -190,7 +192,6 @@ oo::class create ::bigip::Record {
 # Each record has pairs of field and shape. `-` gives the value, `?` changes null to
 # an empty value, and `counter` also gives an integer. Other shapes give TclOO records.
 foreach {name fields} {
-    VirtualReadback {revision - destination - pool - rules -}
     ObjectId {authority - kind - name -}
     Authority {kind - writer - members -}
     ServingPath {name - listener ObjectId dns_member ObjectId}
@@ -199,9 +200,7 @@ foreach {name fields} {
               publication ObjectId objects {list DesiredObject}}
     Observation {state - revision - owner ? value - restorable -}
     ObservedObject {id ObjectId observation Observation}
-    Projection {writer ? observation Observation}
     MonitorPolicy {mode - minimum - monitors -}
-    MonitorTiming {revision - interval - timeout -}
     EstatePreview {steps {list PlannedChange} diagnostics {list ReadDiagnostic}}
     PlannedChange {id ObjectId requires {list ObjectId} activation - action - reason ?}
     ReadDiagnostic {id ObjectId code - message - class - delivery -}
@@ -271,28 +270,32 @@ foreach {name fields} {
 }
 unset name fields field shape
 
-# The names of the kinds before they were in catalogue form. They go in the next minor version.
-namespace eval ::bigip {
-    variable retired_kinds {
-        virtual ltm/virtual pool ltm/pool rule ltm/rule monitor ltm/monitor/tcp
-        dns_pool gtm/pool/* wide_ip gtm/wideip/*
-    }
-}
-
-# The catalogue form of a kind, such as ltm/pool. A retired name gives a warning on stderr.
-proc ::bigip::_kind {kind} {
-    if {[dict exists $::bigip::retired_kinds $kind]} {
-        set text [dict get $::bigip::retired_kinds $kind]
-        puts stderr "bigip: the kind $kind is deprecated: use $text"
-        return $text
-    }
-    return $kind
-}
-
 # A key from a full path. The kind is in catalogue form, such as ltm/pool.
 oo::objdefine ::bigip::ObjectId method from_path {authority kind path} {
     ::bigip::_path_parts $path 2
-    my new [dict create authority $authority kind [::bigip::_kind $kind] name $path]
+    my new [dict create authority $authority kind $kind name $path]
+}
+
+# Parses the `monitor` field of a pool, such as {min 1 of { /Common/tcp /Common/http }}. No I/O.
+oo::objdefine ::bigip::MonitorPolicy method parse {expression {bridge {}}} {
+    my new [::bigip::_offline $bridge monitor_policy $expression]
+}
+
+# The endpoint of a pool member, from its observation in a view, or empty if it has no address. No
+# I/O.
+oo::objdefine ::bigip::Endpoint method of_member {member} {
+    package require bigip::native 1.0
+    set address {}
+    if {[dict exists $member fields address value]} {set address [dict get $member fields address value]}
+    set found [::bigip::_adaptor member_endpoint [lindex [dict get $member key] 1] $address]
+    if {$found eq {}} {return {}}
+    set text [dict get $found address]
+    if {[dict exists $found route_domain]} {append text % [dict get $found route_domain]}
+    if {[dict exists $found port]} {
+        if {[dict get $found family] == 6} {set text \[$text\]}
+        append text : [dict get $found port]
+    }
+    return [my new $text]
 }
 
 oo::define ::bigip::ObjectId {

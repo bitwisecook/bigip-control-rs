@@ -286,6 +286,18 @@ wait_thread_body(Wait *wait)
                                               (char **) out, error);
         break;
     }
+    case OP_INVOKE: {
+        const Invocation *invocation = wait->argument;
+        wait->result = bigip_driver_invoke(wait->subject, invocation->providers, invocation->request, call,
+                                           (char **) out, error);
+        break;
+    }
+    case OP_INVOKE_DRIVERS: {
+        const Invocation *invocation = wait->argument;
+        wait->result = bigip_drivers_invoke(wait->subject, invocation->providers, invocation->request, call,
+                                            (char **) out, error);
+        break;
+    }
     case OP_TX_LOAD:
         wait->result = bigip_transaction_load(wait->subject, call, error);
         break;
@@ -358,7 +370,7 @@ free_output(Operation op, void *out)
     switch (op) {
     case OP_OPEN: bigip_adaptor_free(out); break;
     case OP_LOAD: bigip_view_free(out); break;
-    case OP_STATISTICS: bigip_text_free(out); break;
+    case OP_STATISTICS: case OP_INVOKE: case OP_INVOKE_DRIVERS: bigip_text_free(out); break;
     case OP_QUALIFY: bigip_preview_free(out); break;
     case OP_SUBMIT: case OP_ADAPTOR_RUN: bigip_run_free(out); break;
     case OP_PREPARE: bigip_prepared_free(out); break;

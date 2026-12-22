@@ -9,6 +9,14 @@
 #   set rest [::bigip::RestDriver new $https -tmui [::bigip::TmuiDriver new $https]]
 #   set adaptor [::bigip::Adaptor open [dict create bigip.example $rest] \
 #       -providers [dict create credentials password_of]]
+#
+# A REST and a tmsh driver also have raw methods, which run one operation without an adaptor: no
+# view, preview, journal or outcome. Each one takes these options:
+#
+#   -providers  As for `::bigip::Adaptor open`: `credentials` gives the password. A raw method does
+#               not use the journal.
+#   -timeout    The limit of the wait in milliseconds. 0 has no limit. After it, the operation starts
+#               no other exchange, but a change that was sent can still occur.
 
 # The handle of a driver of the native extension.
 oo::class create ::bigip::adaptor::DriverHandle {
@@ -23,10 +31,66 @@ oo::class create ::bigip::adaptor::DriverHandle {
             next [::bigip::_adaptor driver $kind $carrier]
         }
     }
+    method Invoke {operation shape input arguments} {
+        tailcall ::bigip::_invoke [list invoke [my Handle]] $operation $shape $input $arguments
+    }
     # Gives the driver the tmui driver of the same device, for the items that only the
     # Configuration utility writes.
     method Tmui {tmui} {
         my Native driver_tmui [::bigip::_handle_of $tmui ::bigip::TmuiDriver "tmui driver"]
+    }
+}
+
+# The providers of the native extension, from the option -providers.
+proc ::bigip::_providers {providers} {
+    foreach key [dict keys $providers] {
+        if {$key ni {journal secrets credentials}} {
+            ::bigip::_invalid "unknown provider $key: use journal, secrets or credentials"
+        }
+    }
+    if {[dict exists $providers credentials]} {
+        dict set providers credentials [list ::bigip::_credentials [dict get $providers credentials]]
+    }
+    return $providers
+}
+
+# The password of an account from the credentials command of the program, as text.
+proc ::bigip::_credentials {command authority account} {
+    set password [uplevel #0 [list {*}$command $authority $account]]
+    if {[info object isa typeof $password ::bigip::SecretValue]} {
+        return [$password reveal]
+    }
+    return $password
+}
+
+# The native handles of a dictionary from an authority to its driver, or to its drivers in order.
+proc ::bigip::_driver_handles {drivers} {
+    return [dict map {authority value} $drivers {
+        if {[llength $value] == 0} {::bigip::_invalid "$authority has no driver"}
+        lmap driver $value {
+            if {![info object isa typeof $driver ::bigip::RestDriver] &&
+                ![info object isa typeof $driver ::bigip::TmshDriver] &&
+                ![info object isa typeof $driver ::bigip::TmctlDriver] &&
+                ![info object isa typeof $driver ::bigip::ArchiveDriver]} {
+                ::bigip::_invalid "a driver of $authority is a RestDriver, TmshDriver, TmctlDriver or ArchiveDriver"
+            }
+            [info object namespace $driver]::my Handle
+        }
+    }]
+}
+
+# Runs one raw operation. `target` is the native command and its driver or drivers. An input can
+# have the value of a secret, and so can a wrong provider. Thus an error keeps only its message and its code.
+proc ::bigip::_invoke {target operation shape input arguments} {
+    try {
+        set options [::bigip::_options $arguments {-providers {} -timeout 0}]
+        set providers [dict remove [::bigip::_providers [dict get $options -providers]] journal]
+        set tokens {}
+        ::bigip::_pack [::bigip::_typed $shape $input] tokens
+        return [::bigip::_native_reply [::bigip::_adaptor {*}$target $providers \
+            [::bigip::_native_request $operation $tokens] [dict get $options -timeout]]]
+    } on error {message failure} {
+        ::bigip::_plain_error $failure $message
     }
 }
 

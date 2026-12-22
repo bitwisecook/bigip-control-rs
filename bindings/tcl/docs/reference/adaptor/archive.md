@@ -1,28 +1,15 @@
-# Tcl archive drivers
+# Tcl archive driver
 
 [Tcl adaptor](index.md)
 
-Use `SCF new path`, `UCS new path` or `QKView new path`. For an encrypted UCS,
-pass an options dictionary with `passphrase`. If you know the format only when
-the script runs, use `::bigip::Archive new format path ?options?`.
+Create a `::bigip::ArchiveDriver` with `::bigip::Connection file path` or
+`::bigip::Connection bytes name content`. `-format` is `scf`, `ucs` or `qkview`. Without it, the
+driver infers the format. For an encrypted UCS, `-passphrase` is a `::bigip::SecretToken` or the
+name of a secret, and the `secrets` provider gives the value.
 
-Archive drivers are read-only. Their observations have no live writer identity.
+The driver only reads. Its observations have no revision of a device. A QKView can leave data
+out, and then the state of the field is `unread`.
 
-```tcl
-package require bigip::binding 2.0
-if {$argc != 2} {error "usage: tclsh archive.tcl scf|ucs|qkview archive"}
-lassign $argv format path
-set driver [::bigip::Archive new $format $path]
-set adaptor [::bigip::Adaptor new $driver]
-try {
-    set virtual [$adaptor virtual_server /Common/checkout]
-    puts [[$virtual destination] address]
-    set pool [$virtual pool]
-    if {$pool ne {}} {puts [$pool path]}
-} finally {
-    $adaptor destroy
-    $driver destroy
-}
-```
+Run `tclsh bindings/tcl/examples/adaptor/archive.tcl scf fixtures/archive-objects.scf`.
 
-To select the fields to read, use [observe](observe.md).
+<!-- example: source bindings/tcl/examples/adaptor/archive.tcl -->

@@ -100,23 +100,43 @@ error_type(const bigip_error *error)
     return upper(class != NULL ? class : "internal");
 }
 
-/* Frees the error. */
-int
-fail(Tcl_Interp *interp, State *state, bigip_error *error)
+/* Frees the error. The message and the detail can be NULL. */
+static int
+fail_with(Tcl_Interp *interp, State *state, bigip_error *error, Tcl_Obj *message, Tcl_Obj *detail)
 {
     if (error == NULL) {
         Tcl_SetObjResult(interp, Tcl_NewStringObj("the library failed without an error", -1));
         Tcl_SetErrorCode(interp, "BIGIP", "INTERNAL", "bigip.tcl.internal", NULL);
         return TCL_ERROR;
     }
+    Tcl_Obj *fields = error_fields(state, error);
+    if (detail != NULL) {
+        put(fields, "detail", detail);
+    }
     Tcl_Obj *parts[] = {
-        Tcl_NewStringObj("BIGIP", -1), error_type(error),
-        new_text(state, bigip_error_code(error)), error_fields(state, error),
+        Tcl_NewStringObj("BIGIP", -1), error_type(error), new_text(state, bigip_error_code(error)), fields,
     };
-    Tcl_SetObjResult(interp, new_text(state, bigip_error_message(error)));
+    Tcl_SetObjResult(interp, message != NULL ? message : new_text(state, bigip_error_message(error)));
     Tcl_SetObjErrorCode(interp, Tcl_NewListObj(4, parts));
     bigip_error_free(error);
     return TCL_ERROR;
+}
+
+/* Frees the error. */
+int
+fail(Tcl_Interp *interp, State *state, bigip_error *error)
+{
+    return fail_with(interp, state, error, NULL, NULL);
+}
+
+/* The error of an operation of the binding protocol: its record, its message and its detail, or NULL. */
+int
+fail_record(Tcl_Interp *interp, State *state, Tcl_Obj *record, Tcl_Obj *message, Tcl_Obj *detail)
+{
+    Arena arena = {0};
+    bigip_error *error = bigip_error_from_record(arena_text(&arena, state, record));
+    arena_free(&arena);
+    return fail_with(interp, state, error, message, detail);
 }
 
 /* An error of the binding, with the same form as an error of the library. */

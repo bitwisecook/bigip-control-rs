@@ -9,19 +9,10 @@ proc ::bigip::_secret_error {reason message} {
 
 # Causes an error in the caller of the calling procedure, with the message and the code of an
 # error. Its error stack and its trace are not kept, because they can show the arguments of
-# each procedure that the error passed through, such as the settings of a driver.
-proc ::bigip::_settings_error {options message} {
+# each procedure that the error passed through, such as the value of a secret.
+proc ::bigip::_plain_error {options message} {
     return -level 2 -code error -errorcode [dict get $options -errorcode] -errorstack {} \
         -errorinfo $message $message
-}
-
-# The settings of a Driver object, for the input of an operation. Settings that are already a
-# dictionary stay as they are.
-proc ::bigip::_settings {driver} {
-    if {[info object isa typeof $driver ::bigip::Driver]} {
-        return [[info object namespace $driver]::my Settings]
-    }
-    return $driver
 }
 
 proc ::bigip::_check_token {token} {
@@ -95,7 +86,7 @@ oo::class create ::bigip::SecretMap {
     }
 }
 
-# A resolver is a command prefix. The driver adds a lookup, calls the command at the global
+# A resolver is a command prefix, for `secrets` of the providers. The library adds a lookup, calls the command at the global
 # level, and uses its result as the value. The lookup is a dictionary:
 #
 #   location     Where the secret is, such as its path in a store or its name.
@@ -131,13 +122,12 @@ proc ::bigip::_resolve {resolver lookup token} {
     return $value
 }
 
-# Returns the value for a token with the resolver of a driver.
-proc ::bigip::_driver_secret {driver token} {
-    set resolver [$driver secrets]
-    if {$resolver eq {}} {
-        _secret_error no_resolver "[$token text] needs a driver with a secret resolver"
+# Returns the value for a token with the resolver of the providers.
+proc ::bigip::_provider_secret {providers token} {
+    if {![dict exists $providers secrets]} {
+        _secret_error no_resolver "[$token text] needs providers with a secret resolver"
     }
-    return [_resolve $resolver [dict create location [$token secret] source [$token source] \
+    return [_resolve [dict get $providers secrets] [dict create location [$token secret] source [$token source] \
         version [$token version] kind {} settings {} application {}] $token]
 }
 
@@ -315,12 +305,12 @@ oo::class create ::bigip::SecretValue {
 
 # A SecretMap with a resolver for each kind of source, in a dictionary. Use it in an agent
 # that serves the plans of more than one application. The map gives a name to each secret,
-# and says which application can use it. Then give the driver the resolver for one
+# and says which application can use it. Then give the providers the resolver for one
 # application:
 #
 #   set agent [::bigip::SecretAgent new $map [dict create vault [list vault_secret $tokenFile]]]
 #   $agent check shop $token
-#   set driver [::bigip::IControlRest new $options -secrets [$agent for_application shop]]
+#   set providers [dict create secrets [$agent for_application shop] credentials password_of]
 #
 # A failure has the error code {BIGIP SECRET reason}.
 oo::class create ::bigip::SecretAgent {
@@ -333,7 +323,7 @@ oo::class create ::bigip::SecretAgent {
     }
     method map {} {return $secrets}
 
-    # Returns the resolver for the driver that writes for one application. It is correct
+    # Returns the resolver for the providers of one application. It is correct
     # until you destroy the agent. If the resolver of the source does not have the secret, a
     # chain asks the next resolver. Each other error stops the chain.
     method for_application {application} {
@@ -347,8 +337,8 @@ oo::class create ::bigip::SecretAgent {
         return
     }
 
-    # Returns a SecretValue. A driver with a resolver from `for_application` gets the value
-    # itself.
+    # Returns a SecretValue. The library gets the value itself with a resolver from
+    # `for_application`.
     method get {application token} {
         return [my own ::bigip::SecretValue [my resolve $application $token]]
     }

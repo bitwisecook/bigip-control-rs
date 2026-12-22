@@ -24,9 +24,9 @@ count. A dash shows that the counter is not in the response.
 Add the native package to `TCLLIBPATH`. Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`.
 Then run `tclsh bindings/tcl/examples/profile/sample_timing.tcl /Common/checkout`.
 
-The `sample_timing` method of a managed iRule returns a TclOO sample. The sample
+`$driver sample_timing rule` of a `RestDriver` returns a TclOO sample. The sample
 has the device identity, the warning from the device and the event counters. The
-adaptor compares the device identity before and after the read.
+library compares the device identity before and after the read.
 
 <!-- example: source bindings/tcl/examples/profile/sample_timing.tcl -->
 

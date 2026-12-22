@@ -21,6 +21,7 @@
 #include <string.h>
 
 #include "../../c/bigip/control.h"
+#include "../../c/bigip/model.h"
 
 #if TCL_MAJOR_VERSION < 9
 typedef int Tcl_Size;
@@ -105,13 +106,19 @@ typedef int Subcommand(Tcl_Interp *, State *, Tcl_Obj *const[]);
 typedef enum {
     OP_OPEN, OP_LOAD, OP_TX_LOAD, OP_QUALIFY, OP_SUBMIT, OP_PREPARE, OP_COMMIT, OP_PREPARED_COMMIT,
     OP_PREPARED_STOP, OP_RUN_STATUS, OP_RUN_STOP, OP_RUN_OUTCOME, OP_REVERT, OP_ADAPTOR_RUN, OP_RECOVER,
-    OP_ADOPT, OP_RELINQUISH, OP_STATISTICS
+    OP_ADOPT, OP_RELINQUISH, OP_STATISTICS, OP_INVOKE, OP_INVOKE_DRIVERS
 } Operation;
 
 typedef struct {
     const bigip_view *view;
     const char *kind;
 } Statistics;
+
+/* One JSON request of the binding protocol. */
+typedef struct {
+    const bigip_providers *providers;
+    const char *request;
+} Invocation;
 
 /* The keys and the record of an adoption or a relinquishment. */
 typedef struct {
@@ -138,6 +145,7 @@ typedef struct {
 /* Errors, in error.c. */
 Tcl_Obj *error_value(State *state, const bigip_error *error);
 int fail(Tcl_Interp *interp, State *state, bigip_error *error);
+int fail_record(Tcl_Interp *interp, State *state, Tcl_Obj *record, Tcl_Obj *message, Tcl_Obj *detail);
 int refuse(Tcl_Interp *interp, const char *class, const char *code, const char *message);
 int invalid(Tcl_Interp *interp, const char *message);
 int cmd_raise(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
@@ -151,6 +159,7 @@ int cmd_free(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 /* Texts, values and keys, in value.c. */
 void *arena_alloc(Arena *arena, size_t size);
 void arena_free(Arena *arena);
+Tcl_Obj *new_revision(uint64_t revision);
 const char *arena_text(Arena *arena, State *state, Tcl_Obj *value);
 Tcl_Obj *new_text(State *state, const char *text);
 Tcl_Obj *new_bytes(bigip_bytes bytes);

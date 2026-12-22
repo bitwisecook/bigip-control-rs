@@ -79,6 +79,25 @@ bytes_of(Tcl_Obj *value, Tcl_Size *length)
 #endif
 }
 
+/* The value of a header in ISO 8859-1, which the library reads, or NULL if it has another character or a zero. */
+static const char *
+latin1_text(Arena *arena, Tcl_Obj *value)
+{
+    Tcl_Size length;
+    /* A copy, because the conversion to bytes changes the type of the value. */
+    Tcl_Obj *copy = Tcl_DuplicateObj(value);
+    Tcl_IncrRefCount(copy);
+    const unsigned char *data = bytes_of(copy, &length);
+    char *text = NULL;
+    if (data != NULL && memchr(data, 0, (size_t) length) == NULL) {
+        text = arena_alloc(arena, (size_t) length + 1);
+        memcpy(text, data, (size_t) length);
+        text[length] = '\0';
+    }
+    Tcl_DecrRefCount(copy);
+    return text;
+}
+
 static Tcl_Obj *
 request_value(State *state, const bigip_rest_message *request)
 {
@@ -123,8 +142,8 @@ answer_from(Tcl_Interp *interp, State *state, Tcl_Obj *value, bigip_rest_answer 
         }
         for (Tcl_Size i = 0; i < count; i += 2) {
             Arena arena = {0};
-            bool added = bigip_rest_answer_add_header(answer, arena_text(&arena, state, items[i]),
-                                                      arena_text(&arena, state, items[i + 1]));
+            const char *text = latin1_text(&arena, items[i + 1]);
+            bool added = text != NULL && bigip_rest_answer_add_header(answer, arena_text(&arena, state, items[i]), text);
             arena_free(&arena);
             if (!added) {
                 return false;

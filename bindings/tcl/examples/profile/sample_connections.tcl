@@ -1,16 +1,10 @@
 # SPDX-License-Identifier: MIT
 
-package require bigip::binding 2.0
+source [file join [file dirname [info script]] .. connect.tcl]
 if {$argc != 1} {error "usage: sample_connections.tcl LISTENER_PORT"}
-set host $::env(BIGIP_HOST)
-set port [expr {[info exists ::env(BIGIP_REST_PORT)] ? $::env(BIGIP_REST_PORT) : 443}]
-set verify [expr {$host ne "127.0.0.1" || ![info exists ::env(BIGIP_REST_TEST_INSECURE)] ||
-    $::env(BIGIP_REST_TEST_INSECURE) ne "1"}]
-set driver [::bigip::IControlRest new [dict create host $host port $port verify_tls $verify \
-    username $::env(BIGIP_USERNAME) password $::env(BIGIP_PASSWORD)]]
-set adaptor [::bigip::Adaptor new $driver]
+set driver [connect::rest]
 try {
-    set sample [$adaptor sample_connections [lindex $argv 0]]
+    set sample [$driver sample_connections [lindex $argv 0] -providers $connect::providers]
     set device [$sample device]
     set table [$sample table]
     puts [join [list [$device member] [$device version] [$device build]] " "]
@@ -34,8 +28,7 @@ try {
     }
 } trap BIGIP {message options} {
     set code [dict get $options -errorcode]
-    return -code error -errorcode $code "[lindex $code 1]: $message"
+    return -code error -errorcode $code "[lindex $code 2]: $message"
 } finally {
-    $adaptor destroy
     $driver destroy
 }

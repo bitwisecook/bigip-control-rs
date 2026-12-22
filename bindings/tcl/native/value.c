@@ -6,6 +6,9 @@
 
 #include "internal.h"
 
+#include <inttypes.h>
+#include <stdio.h>
+
 void *
 arena_alloc(Arena *arena, size_t size)
 {
@@ -42,6 +45,14 @@ arena_text(Arena *arena, State *state, Tcl_Obj *value)
     memcpy(copy, Tcl_DStringValue(&converted), length);
     Tcl_DStringFree(&converted);
     return copy;
+}
+
+/* A wide integer has a sign, and a revision can be larger. */
+Tcl_Obj *
+new_revision(uint64_t revision)
+{
+    char text[24];
+    return Tcl_NewStringObj(text, snprintf(text, sizeof text, "%" PRIu64, revision));
 }
 
 Tcl_Obj *

@@ -66,10 +66,13 @@ source [file join [file dirname $source] bigip.tcl]
 set reference {[section {Class reference}]
 [list_begin itemized]
 }
-foreach class [lsort [info commands ::bigip::*]] {
+# `::bigip::Adaptor open` gives the objects of the namespace adaptor.
+set classes [concat [info commands ::bigip::*] [info commands ::bigip::adaptor::*]]
+foreach class [lsort -command {apply {{a b} {string compare [namespace tail $a] [namespace tail $b]}}} $classes] {
     if {![info object isa class $class]} {continue}
     set name [namespace tail $class]
-    if {$name in {Owned Layer}} {continue}
+    if {$name in {Owned Layer Handle DriverHandle}} {continue}
+    set class_command [string map {::adaptor:: ::} $class]
     append reference [format {[item] [uri %s.html %s]} $name $name] \n
     set page [format {[manpage_begin %s n 2.0]
 [moddesc {BIG-IP TclOO reference}]
@@ -86,7 +89,7 @@ foreach class [lsort [info commands ::bigip::*]] {
     }
     foreach method [lsort [info object methods $class]] {
         lassign [info object definition $class $method] args
-        set synopsis [format {[cmd %s] [method %s]%s} $class $method [signature $args]]
+        set synopsis [format {[cmd %s] [method %s]%s} $class_command $method [signature $args]]
         append page [format {[call %s]} $synopsis] \n
     }
     append page {[list_end]

@@ -52,8 +52,8 @@ namespace eval ::bigip {
     dict set shapes tmsh_change {action text command tmsh_command commands {list tmsh_command} \
         configuration text mode text}
     dict set shapes tmsh_secret {token json value text}
-    dict set shapes tmsh_read_request {driver driver query tmsh_query}
-    dict set shapes tmsh_change_request {driver driver change tmsh_change limit_seconds number \
+    dict set shapes tmsh_read_request {query tmsh_query}
+    dict set shapes tmsh_change_request {change tmsh_change limit_seconds number \
         secrets {list tmsh_secret}}
 }
 
@@ -109,4 +109,96 @@ proc ::bigip::_tmsh_output {output} {
         dict set entry settings [concat {*}[dict get $entry settings]]
     }]
     return $output
+}
+
+# Reads any component. The options are those of a raw method.
+oo::define ::bigip::TmshDriver method read {query args} {
+    return [::bigip::_tmsh_output [my Invoke tmsh_read tmsh_read_request \
+        [dict create query [dict merge {action list} $query]] $args]]
+}
+
+# Returns a TmshWriter for the device of the driver. It opens no connection. -limit is the longest
+# time for a change on the device, in seconds. Over iControl REST, a request also has the limit of
+# its connection.
+oo::define ::bigip::TmshDriver method writer {args} {
+    set options [::bigip::_options $args {-providers {} -limit 30}]
+    return [my own ::bigip::TmshWriter [self] [dict get $options -providers] [dict get $options -limit]]
+}
+
+# Changes the device. It sends each change one time. It does not read the objects before or after,
+# and it does not save the configuration. To save it, run {verb save component {sys config}}.
+#
+# The mode `validate` finds the errors and changes nothing. The mode `apply` makes all the changes
+# or none. Each method takes -timeout, the limit of the wait in milliseconds.
+#
+# In an error, the field `delivery` of the -errorcode says how far the change came: `not-sent`,
+# `answered` if the device refused it, or `maybe-delivered` if the result is not known. Then read
+# the objects before you send another change. The value of each secret comes from the `secrets` of
+# the providers. If one is not available, the error code is {BIGIP SECRET reason}, and the device
+# did not get the change.
+oo::class create ::bigip::TmshWriter {
+    superclass ::bigip::Owned
+    variable driver providers limit
+
+    constructor {source resources seconds} {
+        set driver $source
+        set providers $resources
+        set limit $seconds
+    }
+
+    # Runs one command, and returns the text that tmsh wrote.
+    method run {command args} {
+        return [my Change [dict create action run command $command] [list $command] $args]
+    }
+
+    # Runs a list of commands in one transaction. Each one must create, modify or delete one
+    # object.
+    method transaction {commands mode args} {
+        my Change [dict create action transaction commands $commands mode $mode] $commands $args
+        return
+    }
+
+    # Merges configuration text, such as the stanzas of an SCF. This is the way to send an iRule.
+    # Do not send a secret over iControl REST: the process list of the device shows the text for a
+    # short time.
+    method merge {configuration mode args} {
+        my Change [dict create action merge configuration $configuration mode $mode] {} $args
+        return
+    }
+
+    # Changes the text of one object, as the `edit` command of tmsh does. The command prefix gets
+    # the text without the default values, and returns the new text. It runs at the global level.
+    # If the text is the same, this sends nothing and returns 0. A merge does not remove a member
+    # of a list. Another user can change the object between the read and the merge.
+    method edit {component name mode command args} {
+        set query [dict create component $component name $name without_defaults true]
+        set current [dict get [$driver read $query -providers $providers {*}$args] text]
+        set text [uplevel #0 [list {*}$command $current]]
+        if {$text eq $current} {return 0}
+        my merge $text $mode {*}$args
+        return 1
+    }
+
+    method Change {change commands arguments} {
+        set timeout [dict get [::bigip::_options $arguments {-timeout 0}] -timeout]
+        ::bigip::_typed tmsh_change $change
+        set tokens {}
+        foreach command $commands {
+            if {[dict exists $command arguments]} {
+                set tokens [dict merge $tokens [::bigip::_tmsh_tokens [dict get $command arguments]]]
+            }
+        }
+        set input [dict create change $change limit_seconds $limit]
+        dict for {key token} $tokens {
+            dict lappend input secrets [dict create token $token \
+                value [::bigip::_provider_secret $providers $token]]
+        }
+        try {
+            set answer [[info object namespace $driver]::my Invoke tmsh_change tmsh_change_request $input \
+                [list -providers $providers -timeout $timeout]]
+        } on error {message options} {
+            ::bigip::_plain_error $options $message
+        }
+        return [dict get $answer output]
+    }
 }

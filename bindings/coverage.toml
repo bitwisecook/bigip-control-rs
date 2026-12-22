@@ -718,8 +718,8 @@ test = "bindings/tests/test_timing_sample.py"
 [[proof]]
 language = "tcl"
 items = ["operation:profile_timing_sample"]
-symbol = "Rule sample_timing"
-manual = "tcl-api/Rule.html#sample_timing"
+symbol = "RestDriver sample_timing"
+manual = "tcl-api/RestDriver.html#sample_timing"
 example = "bindings/tcl/examples/profile/sample_timing.tcl"
 test = "bindings/tests/test_timing_sample.py"
 
@@ -870,8 +870,8 @@ test = "bindings/python/tests/adaptor/test_slice.py"
 [[proof]]
 language = "tcl"
 items = ["operation:monitor_policy"]
-symbol = "Adaptor.parse_monitor_policy"
-manual = "tcl-api/Adaptor.html#parse_monitor_policy"
+symbol = "MonitorPolicy parse"
+manual = "tcl-api/MonitorPolicy.html"
 example = "bindings/tcl/examples/adaptor/monitor_policy.tcl"
 test = "bindings/tcl/tests/test-tcl-binding.tcl"
 
@@ -1480,32 +1480,32 @@ language = "tcl"
 items = ["operation:rest_inspect", "rest:GET /mgmt/tm/ltm/virtual"]
 symbol = "RestRoute get"
 manual = "reference/tcl/rest/routes/mgmt-tm-ltm-virtual-fbc81f82d3/get.html#tcl"
-example = "tools/render_rest_usage.py"
-test = "bindings/tcl/tests/driver/test-rest-fixture.tcl"
+example = "bindings/tcl/examples/driver/inspect_rest.tcl"
+test = "bindings/tests/test_rest_manual.py"
 
 [[proof]]
 language = "tcl"
 items = ["rest:OPTIONS /mgmt/tm/ltm/virtual"]
 symbol = "RestRoute options"
 manual = "reference/tcl/rest/routes/mgmt-tm-ltm-virtual-fbc81f82d3/options.html#tcl"
-example = "tools/render_rest_usage.py"
-test = "bindings/tcl/tests/driver/test-rest-fixture.tcl"
+example = "bindings/tcl/examples/driver/inspect_rest.tcl"
+test = "bindings/tests/test_rest_manual.py"
 
 [[proof]]
 language = "tcl"
 items = ["rest:GET /mgmt/tm/ltm/virtual/{resource-id}"]
 symbol = "RestRoute get"
 manual = "reference/tcl/rest/routes/mgmt-tm-ltm-virtual-resource-id-cf58872671/get.html#tcl"
-example = "tools/render_rest_usage.py"
-test = "bindings/tcl/tests/driver/test-rest-fixture.tcl"
+example = "bindings/tcl/examples/driver/inspect_rest.tcl"
+test = "bindings/tests/test_rest_manual.py"
 
 [[proof]]
 language = "tcl"
 items = ["rest:OPTIONS /mgmt/tm/ltm/virtual/{resource-id}"]
 symbol = "RestRoute options"
 manual = "reference/tcl/rest/routes/mgmt-tm-ltm-virtual-resource-id-cf58872671/options.html#tcl"
-example = "tools/render_rest_usage.py"
-test = "bindings/tcl/tests/driver/test-rest-fixture.tcl"
+example = "bindings/tcl/examples/driver/inspect_rest.tcl"
+test = "bindings/tests/test_rest_manual.py"
 
 [[proof]]
 language = "javascript"
@@ -1622,7 +1622,7 @@ test = "bindings/tests/test_archive_fixture.py"
 [[proof]]
 language = "tcl"
 group = "archive_topology"
-symbol = "Archive and Adaptor"
+symbol = "ArchiveDriver and Adaptor open"
 manual = "bindings/tcl/docs/index.html#read-a-topology-snapshot"
 example = "bindings/tcl/examples/adaptor/archive.tcl"
 test = "bindings/tests/test_archive_fixture.py"
@@ -1758,33 +1758,33 @@ test = "bindings/go/adaptor/native/tmsh_fixture_test.go"
 [[proof]]
 language = "tcl"
 items = ["tmsh:modules/ltm/ltm_virtual.html"]
-symbol = "Adaptor virtual_server"
+symbol = "Device load"
 manual = "reference/tcl/tmsh/topics/ltm/ltm_virtual.html#tcl"
-example = "tools/render_tcl_reference.py"
+example = "bindings/tcl/examples/adaptor/object.tcl"
 test = "bindings/tcl/tests/driver/test-tmsh-fixture.tcl"
 
 [[proof]]
 language = "tcl"
 items = ["tmsh:modules/ltm/ltm_pool.html"]
-symbol = "Adaptor pool"
+symbol = "Device load"
 manual = "reference/tcl/tmsh/topics/ltm/ltm_pool.html#tcl"
-example = "tools/render_tcl_reference.py"
+example = "bindings/tcl/examples/adaptor/object.tcl"
 test = "bindings/tcl/tests/driver/test-tmsh-fixture.tcl"
 
 [[proof]]
 language = "tcl"
 items = ["tmsh:modules/ltm/ltm_rule.html"]
-symbol = "Adaptor rule"
+symbol = "Device load"
 manual = "reference/tcl/tmsh/topics/ltm/ltm_rule.html#tcl"
-example = "tools/render_tcl_reference.py"
+example = "bindings/tcl/examples/adaptor/object.tcl"
 test = "bindings/tcl/tests/driver/test-tmsh-fixture.tcl"
 
 [[proof]]
 language = "tcl"
 items = ["tmsh:modules/ltm/ltm_monitor_tcp.html"]
-symbol = "Adaptor monitor"
+symbol = "Device load"
 manual = "reference/tcl/tmsh/topics/ltm/ltm_monitor_tcp.html#tcl"
-example = "tools/render_tcl_reference.py"
+example = "bindings/tcl/examples/adaptor/object.tcl"
 test = "bindings/tcl/tests/driver/test-tmsh-fixture.tcl"
 
 [[proof]]
@@ -2260,8 +2260,8 @@ test = "bindings/tests/test_connection_sample.py"
 [[proof]]
 language = "tcl"
 items = ["operation:connection_sample"]
-symbol = "Adaptor sample_connections"
-manual = "tcl-api/Adaptor.html#sample_connections"
+symbol = "RestDriver sample_connections"
+manual = "tcl-api/RestDriver.html#sample_connections"
 example = "bindings/tcl/examples/profile/sample_connections.tcl"
 test = "bindings/tests/test_connection_sample.py"
 
@@ -2832,24 +2832,24 @@ test = "bindings/tcl/tests/test-tcl-binding.tcl"
 [[proof]]
 language = "tcl"
 items = ["operation:declared_applications"]
-symbol = "Adaptor declared_applications"
-manual = "tcl-api/Adaptor.html#declared_applications"
+symbol = "RestDriver declared_applications"
+manual = "tcl-api/RestDriver.html#declared_applications"
 example = "bindings/tcl/examples/driver/declared.tcl"
 test = "bindings/tests/test_declared.py"
 
 [[proof]]
 language = "tcl"
 items = ["operation:declared_application"]
-symbol = "Adaptor declared_application"
-manual = "tcl-api/Adaptor.html#declared_application"
+symbol = "RestDriver declared_application"
+manual = "tcl-api/RestDriver.html#declared_application"
 example = "bindings/tcl/examples/driver/declared.tcl"
 test = "bindings/tests/test_declared.py"
 
 [[proof]]
 language = "tcl"
 items = ["operation:declared_check"]
-symbol = "Adaptor check_declared"
-manual = "tcl-api/Adaptor.html#check_declared"
+symbol = "RestDriver check_declared"
+manual = "tcl-api/RestDriver.html#check_declared"
 example = "bindings/tcl/examples/driver/declared.tcl"
 test = "bindings/tests/test_declared.py"
 
@@ -2858,7 +2858,7 @@ language = "tcl"
 family = "Rust API"
 group = "declared_traits"
 reason = "A Rust trait has no equivalent in this language. The fields and the methods of the type are available."
-manual = "tcl-api/Adaptor.html#check_declared"
+manual = "tcl-api/RestDriver.html#check_declared"
 test = "bindings/tcl/tests/test-tcl-binding.tcl"
 
 [[unavailable]]
@@ -2866,7 +2866,7 @@ language = "tcl"
 family = "Rust API"
 group = "declared_rehearsal_check"
 reason = "The rehearsal operation includes its own checks. The binding does not expose a separate check on the simulated appliance."
-manual = "tcl-api/Adaptor.html#check_declared"
+manual = "tcl-api/RestDriver.html#check_declared"
 test = "bindings/tcl/tests/test-tcl-binding.tcl"
 
 [[proof]]
@@ -4388,8 +4388,8 @@ test = "bindings/tests/test_rest_pool_members.py"
 [[proof]]
 language = "tcl"
 items = ["rest:GET /mgmt/tm/ltm/pool/{resource-id}/members"]
-symbol = "Pool members"
-manual = "tcl-api/Pool.html#members"
+symbol = "Device load"
+manual = "tcl-api/Device.html#load"
 example = "bindings/tcl/examples/adaptor/pool_members.tcl"
 test = "bindings/tests/test_rest_pool_members.py"
 
@@ -4468,8 +4468,8 @@ test = "bindings/tests/test_rest_pool_members.py"
 [[proof]]
 language = "tcl"
 items = ["rest:GET /mgmt/tm/ltm/pool/{resource-id}"]
-symbol = "Pool read_configuration"
-manual = "tcl-api/Pool.html#read_configuration"
+symbol = "Device load"
+manual = "tcl-api/Device.html#load"
 example = "bindings/tcl/examples/adaptor/pool_members.tcl"
 test = "bindings/tests/test_rest_pool_members.py"
 
@@ -4548,8 +4548,8 @@ test = "bindings/tests/test_rest_monitor_timing.py"
 [[proof]]
 language = "tcl"
 items = ["rest:GET /mgmt/tm/ltm/monitor/tcp/{resource-id}"]
-symbol = "Monitor read_timing"
-manual = "tcl-api/Monitor.html#read_timing"
+symbol = "Device load"
+manual = "tcl-api/Device.html#load"
 example = "bindings/tcl/examples/adaptor/monitor_timing.tcl"
 test = "bindings/tests/test_rest_monitor_timing.py"
 
@@ -4960,40 +4960,40 @@ test = "bindings/go/driver/tmsh/tmsh_test.go"
 language = "tcl"
 group = "tmsh_read_call"
 items = ["operation:tmsh_read"]
-symbol = "Adaptor tmsh"
-manual = "tcl-api/Adaptor.html#tmsh"
+symbol = "TmshDriver read"
+manual = "tcl-api/TmshDriver.html#read"
 example = "bindings/tcl/examples/driver/tmsh_change.tcl"
 test = "bindings/tcl/tests/driver/test-tmsh.tcl"
 
 [[proof]]
 language = "tcl"
 group = "tmsh_query_parts"
-symbol = "Adaptor tmsh"
-manual = "tcl-api/Adaptor.html#tmsh"
+symbol = "TmshDriver read"
+manual = "tcl-api/TmshDriver.html#read"
 example = "bindings/tcl/examples/driver/tmsh_change.tcl"
 test = "bindings/tcl/tests/driver/test-tmsh.tcl"
 
 [[proof]]
 language = "tcl"
 group = "tmsh_output_parts"
-symbol = "Adaptor tmsh"
-manual = "tcl-api/Adaptor.html#tmsh"
+symbol = "TmshDriver read"
+manual = "tcl-api/TmshDriver.html#read"
 example = "bindings/tcl/examples/driver/tmsh_change.tcl"
 test = "bindings/tcl/tests/driver/test-tmsh.tcl"
 
 [[proof]]
 language = "tcl"
 group = "tmsh_command_parts"
-symbol = "Adaptor tmsh_run"
-manual = "tcl-api/Adaptor.html#tmsh_run"
+symbol = "TmshWriter run"
+manual = "tcl-api/TmshWriter.html#run"
 example = "bindings/tcl/examples/driver/tmsh_change.tcl"
 test = "bindings/tcl/tests/driver/test-tmsh.tcl"
 
 [[proof]]
 language = "tcl"
 group = "tmsh_writer_parts"
-symbol = "Adaptor tmsh_run"
-manual = "tcl-api/Adaptor.html#tmsh_run"
+symbol = "TmshWriter run"
+manual = "tcl-api/TmshWriter.html#run"
 example = "bindings/tcl/examples/driver/tmsh_change.tcl"
 test = "bindings/tcl/tests/driver/test-tmsh.tcl"
 
@@ -5001,32 +5001,32 @@ test = "bindings/tcl/tests/driver/test-tmsh.tcl"
 language = "tcl"
 group = "tmsh_run_call"
 items = ["operation:tmsh_change"]
-symbol = "Adaptor tmsh_run"
-manual = "tcl-api/Adaptor.html#tmsh_run"
+symbol = "TmshWriter run"
+manual = "tcl-api/TmshWriter.html#run"
 example = "bindings/tcl/examples/driver/tmsh_change.tcl"
 test = "bindings/tcl/tests/driver/test-tmsh.tcl"
 
 [[proof]]
 language = "tcl"
 group = "tmsh_transaction_call"
-symbol = "Adaptor tmsh_transaction"
-manual = "tcl-api/Adaptor.html#tmsh_transaction"
+symbol = "TmshWriter transaction"
+manual = "tcl-api/TmshWriter.html#transaction"
 example = "bindings/tcl/examples/driver/tmsh_change.tcl"
 test = "bindings/tcl/tests/driver/test-tmsh.tcl"
 
 [[proof]]
 language = "tcl"
 group = "tmsh_merge_call"
-symbol = "Adaptor tmsh_merge"
-manual = "tcl-api/Adaptor.html#tmsh_merge"
+symbol = "TmshWriter merge"
+manual = "tcl-api/TmshWriter.html#merge"
 example = "bindings/tcl/examples/driver/tmsh_change.tcl"
 test = "bindings/tcl/tests/driver/test-tmsh.tcl"
 
 [[proof]]
 language = "tcl"
 group = "tmsh_delivery"
-symbol = "Adaptor tmsh_run"
-manual = "tcl-api/Adaptor.html#tmsh_run"
+symbol = "TmshWriter run"
+manual = "tcl-api/TmshWriter.html#run"
 example = "bindings/tcl/examples/driver/tmsh_change.tcl"
 test = "bindings/tcl/tests/driver/test-tmsh.tcl"
 

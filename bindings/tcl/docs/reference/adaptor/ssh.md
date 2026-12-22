@@ -1,21 +1,22 @@
-# Tcl tmsh driver over SSH
+# Tcl tmsh driver
 
 [Tcl adaptor](index.md) · [tmsh command reference](../../../../../reference/tcl/tmsh/index.html)
 
-Create a `TMSH` driver with `host`, `username`, `password` and
-`known_hosts`. The default port is 22. The driver compares the host key with the
-stored key. It records the key of a new host in the same store. The writer is
-the configured host.
+Create a `::bigip::TmshDriver` with one of these connections:
 
-Set `BIGIP_HOST`, `BIGIP_USERNAME`, `BIGIP_PASSWORD` and `BIGIP_KNOWN_HOSTS`.
+- `::bigip::Connection ssh authority account knownHosts`. The library compares the host key with
+  the stored key, and records the key of a new host in the same file.
+- `::bigip::Connection shell_over_rest https`, which uses the shell of iControl REST. It needs a
+  POST also for a read. It cannot write a secret, because the process list of the device would
+  show it.
 
-<!-- example: tmsh Tcl -->
-
-The managed objects use fixed list commands. To read or change any other component,
-[use the `tmsh` methods of the adaptor](../../index.md#use-any-tmsh-component). To use the
-iControl REST utility instead of SSH, use `TMSH new options rest`. The REST utility needs
-a POST also for a read.
-
-To write a secret over SSH, add the option `-secrets` with a resolver. The REST utility
-cannot write one, because the process list of the device would show it.
+Give the driver to [`Adaptor open`](adaptor.md) to load and change typed objects. To read or
+change any other component, use [`read` and `writer`](../../index.md#use-any-tmsh-component).
+To write a secret over SSH, add the `secrets` resolver to the providers.
 [Use secrets](../../index.md#use-secrets)
+
+Set `BIGIP_HOST`, `BIGIP_USERNAME`, `BIGIP_PASSWORD` and `BIGIP_KNOWN_HOSTS`. Then run
+`tclsh bindings/tcl/examples/adaptor/object.tcl ssh ltm/pool /Common/web`. Use `shell` and not
+`ssh` for iControl REST.
+
+<!-- example: source bindings/tcl/examples/adaptor/object.tcl -->

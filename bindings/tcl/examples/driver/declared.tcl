@@ -1,12 +1,8 @@
 # SPDX-License-Identifier: MIT
 
-package require bigip::binding 2.0
+source [file join [file dirname [info script]] .. connect.tcl]
 if {$argc != 1} {error "usage: declared.tcl APPLICATION"}
 lassign $argv application
-set host $::env(BIGIP_HOST)
-set port [expr {[info exists ::env(BIGIP_REST_PORT)] ? $::env(BIGIP_REST_PORT) : 443}]
-set verify [expr {$host ne "127.0.0.1" || ![info exists ::env(BIGIP_REST_TEST_INSECURE)] ||
-    $::env(BIGIP_REST_TEST_INSECURE) ne "1"}]
 
 proc shop {application description} {
     set member [::bigip::Value dict [dict create name [::bigip::Value text 192.0.2.10:80]]]
@@ -17,17 +13,15 @@ proc shop {application description} {
     return [::bigip::Declaration new $application [list $pool]]
 }
 
-set driver [::bigip::IControlRest new [dict create host $host port $port verify_tls $verify \
-    username $::env(BIGIP_USERNAME) password $::env(BIGIP_PASSWORD)]]
-set adaptor [::bigip::Adaptor new $driver]
+set driver [connect::rest]
 set planner [::bigip::Application new]
 try {
     set plan [$planner plan_declared [shop $application before] [shop $application after]]
-    set found [$adaptor declared_applications]
+    set found [$driver declared_applications -providers $connect::providers]
     set device [$found device]
     puts "[$device member] [$device version] [$device build]"
     puts [join [$found applications] \n]
-    set observed [[$adaptor declared_application $application] application]
+    set observed [[$driver declared_application $application -providers $connect::providers] application]
     if {$observed ne {}} {
         foreach resource [$observed resources] {
             puts "[$resource kind] [$resource path]"
@@ -36,7 +30,7 @@ try {
     foreach change [$plan changes] {
         puts [concat [$change kind] [$change name] [$change properties]]
     }
-    set check [$adaptor check_declared $plan]
+    set check [$driver check_declared $plan -providers $connect::providers]
     puts "ready [expr {[$check ready] ? "true" : "false"}]"
     foreach blocker [$check blockers] {
         puts [$blocker message]
@@ -49,9 +43,8 @@ try {
     }
 } trap BIGIP {message options} {
     set code [dict get $options -errorcode]
-    return -code error -errorcode $code "[lindex $code 1]: $message"
+    return -code error -errorcode $code "[lindex $code 2]: $message"
 } finally {
     $planner destroy
-    $adaptor destroy
     $driver destroy
 }

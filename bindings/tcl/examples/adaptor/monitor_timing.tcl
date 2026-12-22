@@ -1,18 +1,15 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 # SPDX-License-Identifier: MIT
 
-package require bigip::binding 2.0
+# Reads the interval and the timeout of a TCP monitor.
+
+source [file join [file dirname [info script]] .. connect.tcl]
+
 if {$argc != 1} {error "usage: monitor_timing.tcl QUALIFIED_TCP_MONITOR"}
-set host $::env(BIGIP_HOST)
-set port [expr {[info exists ::env(BIGIP_REST_PORT)] ? $::env(BIGIP_REST_PORT) : 443}]
-set verify [expr {$host ne "127.0.0.1" || ![info exists ::env(BIGIP_REST_TEST_INSECURE)] ||
-    $::env(BIGIP_REST_TEST_INSECURE) ne "1"}]
-set driver [::bigip::IControlRest new [dict create host $host port $port verify_tls $verify \
-    username $::env(BIGIP_USERNAME) password $::env(BIGIP_PASSWORD)]]
-set appliance [::bigip::Adaptor new $driver]
+set driver [connect::rest]
 try {
-    set timing [[$appliance monitor [lindex $argv 0]] read_timing]
-    puts "[$timing interval] [$timing timeout] [$timing revision]"
+    set monitor [connect::object $driver ltm/monitor/tcp [lindex $argv 0]]
+    puts [list [connect::value $monitor interval] [connect::value $monitor timeout] [connect::revision $monitor]]
 } finally {
-    $appliance destroy
     $driver destroy
 }

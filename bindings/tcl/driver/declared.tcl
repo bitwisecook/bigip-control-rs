@@ -71,3 +71,21 @@ oo::define ::bigip::DeclaredPlan {
 oo::define ::bigip::DeclaredComparison method confirmed {} {
     return [expr {![my incomplete] && [my missing] eq {} && [my unexpected] eq {} && [my unconfirmed] eq {}}]
 }
+
+# Reads the path of each application of the Declarative API. If the device changes during the read,
+# the read fails.
+oo::define ::bigip::RestDriver method declared_applications {args} {
+    return [my own ::bigip::DeclaredApplications [my Invoke declared_applications declared_list {} $args]]
+}
+
+# Reads an application as it is now.
+oo::define ::bigip::RestDriver method declared_application {application args} {
+    return [my own ::bigip::DeclaredApplicationRead \
+        [my Invoke declared_application declared_read [dict create application $application] $args]]
+}
+
+# Finds what prevents a plan of `::bigip::Application plan_declared` on this device. It changes
+# nothing.
+oo::define ::bigip::RestDriver method check_declared {plan args} {
+    return [my own ::bigip::DeclaredCheck [my Invoke declared_check declared_change [$plan declarations] $args]]
+}

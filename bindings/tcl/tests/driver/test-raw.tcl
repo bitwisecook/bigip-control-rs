@@ -1,0 +1,156 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+
+# The raw methods of the drivers, over an exchange in Tcl that is also the device.
+
+package require bigip::binding 2.0
+
+namespace eval raw_test {
+    variable value sentinel-hunter2
+    variable identity [dict create \
+        /mgmt/tm/sys/version {{"entries":{"version":{"nestedStats":{"entries":{"Version":{"description":"21.1.0.1"},"Build":{"description":"0.0.26"}}}}}}} \
+        /mgmt/tm/cm/device {{"items":[{"selfDevice":true,"machineId":"lab"}]}}]
+    variable before {}
+    variable paths {}
+}
+
+proc raw_test::same {found expected} {
+    if {$found ne $expected} {error "expected $expected, not $found"}
+}
+
+# Runs a script that must fail with an -errorcode that starts with `code`. Returns its fields. The
+# error must not have the secret, also in its trace and its stack.
+proc raw_test::refused {code script} {
+    if {![catch {uplevel 1 $script} message options] ||
+        [lrange [dict get $options -errorcode] 0 [llength $code]-1] ne $code} {
+        error "expected $code: $message $options"
+    }
+    if {[string first sentinel [list $message $options $::errorInfo [info errorstack]]] >= 0} {
+        error "the error has the secret: $script"
+    }
+    return [lindex [dict get $options -errorcode] 3]
+}
+
+proc raw_test::send {name request} {
+    variable identity
+    variable before
+    variable paths
+    if {[namespace current] ne "::raw_test" || $name ne "two words"} {error "unexpected call"}
+    if {[lsort [dict keys $request]] ne {body headers method target}} {error "unexpected request"}
+    set path [lindex [split [dict get $request target] ?] 0]
+    lappend paths $path
+    eval $before
+    set headers [list Set-Cookie a=1 Set-Cookie b=\u00e9]
+    if {[dict exists $identity $path]} {
+        return [dict create status 200 headers $headers body [dict get $identity $path]]
+    }
+    return {status 404 body {{"code":404,"message":"The requested object was not found."}}}
+}
+
+proc raw_test::version {} {return [$::raw_test::route get]}
+
+proc raw_test::an_exchange_carries_a_route {} {
+    variable value
+    variable before
+    variable route
+    set exchange [::bigip::Exchange new {::raw_test::send {two words}} -verify_tls 1]
+    set driver [::bigip::RestDriver new [::bigip::Connection exchange $exchange]]
+    set route [$driver route /mgmt/tm/sys/version]
+    set reply [version]
+    same [$reply status] 200
+    same [$reply headers] [list {set-cookie a=1} [list set-cookie b=\u00e9]]
+    same [dict exists [$reply body] entries version] 1
+    same [$exchange failure] {}
+    same [[[$driver route /mgmt/tm/ltm/pool] get] status] 404
+    refused {BIGIP INVALID bigip.protocol.invalid-request} {[$driver route /mgmt/tm/no/such/route] get}
+    refused {BIGIP INVALID bigip.tcl.argument} {$driver route /mgmt/tm/ltm/pool -limit 3}
+    refused {BIGIP INVALID bigip.tcl.argument} {
+        [$driver route /mgmt/tm/ltm/pool -providers [list password $value]] get
+    }
+
+    # The text of an error in the command is only in the method `failure`.
+    foreach {before failed} [list \
+        {throw {SHOP LOST} $::raw_test::value} {{SHOP LOST} sentinel} \
+        {return {status 200 body}} {} {return {headers {}}} {} {return {status 2000}} {} \
+        {return {status 20x}} {} {return {status 200 headers a}} {} \
+        [list return [dict create status 200 body \u20ac]] {} \
+        [list return [dict create status 200 headers {{not a name} text}]] {} \
+        [list return [dict create status 200 headers [list X-Text two\nlines]]] {} \
+        [list return [dict create status 200 headers [list X-Text \u20ac]]] {} \
+        [list return [dict create status 200 headers [list X-Text a\u0000b]]] {} \
+    ] {
+        set fields [refused BIGIP version]
+        same [dict get $fields delivery] maybe-delivered
+        if {$failed ne {}} {
+            lassign [$exchange failure] text details
+            same [dict get $details -errorcode] [lindex $failed 0]
+            same [string match [lindex $failed 1]* $text] 1
+        }
+    }
+    set before {}
+    $driver destroy
+    same [info object isa object $route] 0
+    $exchange destroy
+}
+
+# A raw method takes a limit, and interp cancel ends its wait.
+proc raw_test::a_wait_ends {} {
+    variable route
+    set server [socket -server {apply {{channel args} {lappend ::raw_test::held $channel}}} -myaddr 127.0.0.1 0]
+    set port [lindex [fconfigure $server -sockname] 2]
+    set driver [::bigip::RestDriver new [::bigip::Connection https 127.0.0.1:$port ops]]
+    try {
+        refused {BIGIP CANCELLED bigip.wait.timeout} {
+            [$driver route /mgmt/tm/sys/version -timeout 200 -providers {credentials ::raw_test::account}] get
+        }
+    } finally {
+        close $server
+        $driver destroy
+    }
+}
+proc raw_test::account {authority account} {return $::raw_test::value}
+
+proc raw_test::a_password_stays_out_of_an_error {} {
+    set providers {credentials ::raw_test::account}
+    set https [::bigip::Connection https 127.0.0.1:9 u]
+    set rest [::bigip::RestDriver new $https]
+    set tmsh [::bigip::TmshDriver new [::bigip::Connection shell_over_rest $https]]
+    foreach script {
+        {[$rest route /mgmt/tm/sys/version -providers $providers] get}
+        {$rest sample_timing /Common/r -providers $providers}
+        {$rest sample_connections 443 -providers $providers}
+        {$rest declared_applications -providers $providers}
+        {$tmsh read {component {ltm pool}} -providers $providers}
+        {[$tmsh writer -providers $providers] run {verb reboot}}
+    } {
+        same [dict get [refused BIGIP $script] delivery] not-sent
+    }
+    refused {BIGIP INVALID bigip.tcl.argument} {
+        ::bigip::Adaptor open [dict create lab [list $rest]] -providers [list password $::raw_test::value]
+    }
+    foreach object [list $rest $tmsh $https] {$object destroy}
+}
+
+# An estate reads each authority through its own driver.
+proc raw_test::an_estate_takes_drivers {} {
+    set estate [::bigip::Estate new]
+    refused {BIGIP INVALID bigip.tcl.argument} {$estate preview_with_drivers {} {east nothing}}
+    refused {BIGIP INVALID bigip.tcl.argument} {$estate preview_with_drivers {} {east {}}}
+    $estate destroy
+}
+
+# The device can have made the change of a reply that is not readable. A reply has no size limit.
+proc raw_test::a_reply_is_read_or_in_doubt {} {
+    foreach reply {{} {not JSON} \{} {
+        same [dict get [refused BIGIP [list ::bigip::_native_reply $reply]] delivery] maybe-delivered
+    }
+    set text [string repeat x [expr {17 << 20}]]
+    same [string length [::bigip::_native_reply "{\"result\":\"$text\"}"]] [string length $text]
+}
+
+raw_test::an_exchange_carries_a_route
+raw_test::a_reply_is_read_or_in_doubt
+raw_test::a_wait_ends
+raw_test::a_password_stays_out_of_an_error
+raw_test::an_estate_takes_drivers
+puts "Tcl [info patchlevel]: raw driver methods verified"

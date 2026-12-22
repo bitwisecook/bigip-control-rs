@@ -5,14 +5,12 @@
 ![The wide IP publishes an LTM serving path after its dependencies are ready.](../../../../../docs/guides/estate-topology.svg)
 
 ```tcl
-$estate check_deployment manifest target
-$estate deploy manifest target
+$estate check_deployment manifest backend
+$estate deploy manifest backend
 ```
 
-The target is one of these:
-
-- a `::bigip::FixtureBackend`, which runs the transaction in memory
-- a dictionary from authority to driver, which runs the connected preflight
+The backend is a `::bigip::FixtureBackend`, which runs the transaction in memory. To compare a
+manifest with connected devices, use [`preview_with_drivers`](preview-with-drivers.md).
 
 `check_deployment` returns `ready` and the `blockers` of each object. `deploy`
 examines the baseline again. It reports the final mode, the writes, the original
@@ -30,8 +28,3 @@ isolated fixture. Run it with `fixture` for a successful deployment. Run it with
 tclsh9.0 bindings/tcl/examples/estate/estate.tcl fixture
 tclsh9.0 bindings/tcl/examples/estate/estate.tcl fixture-rollback
 ```
-
-For connected plans, `rest-check` reads the selected writers and reports
-preflight failures. Supply the management host, username, password and writer
-identity for the `EAST` and `DNS` authorities. The `rest-deploy` command returns
-`BIGIP bigip.deploy.blocked`, because the library does not write to a device.

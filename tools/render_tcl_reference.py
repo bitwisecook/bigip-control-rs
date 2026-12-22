@@ -10,13 +10,12 @@ from html import escape
 import json
 import re
 from shlex import join
-from textwrap import indent
 import tomllib
 from urllib.parse import urldefrag, urljoin
 
 import render_archive_reference as archive
 import render_rest_usage as usage
-from manual_examples import REST_ENV, example_block, example_source, python_driver, tcl_read
+from manual_examples import REST_ENV, example_block, example_source, python_driver
 
 from binding_catalogue import TMSH, TMSH_READS, rest_routes, route_methods, tmsh_topics
 
@@ -70,7 +69,14 @@ OBJECTS = {
 }
 
 
-GO_SETUP = "Run it from bindings/go/examples. The package connect in that folder opens the connection."
+SETUP = {
+    "Go": "Run it from bindings/go/examples. The package connect in that folder opens the connection.",
+    "Tcl": "Run it from bindings/tcl/examples. The script connect.tcl in that folder opens the connection.",
+}
+
+
+def example_setup(language, source):
+    return SETUP.get(language, f"Save the script as {source}.")
 
 
 def link(href, title):
@@ -112,27 +118,15 @@ def python_read_program(kind, fields, *, ssh):
     )
 
 
-def tcl_read_properties(fields):
-    statements = {
-        "destination": "puts [[$obj destination] text]",
-        "pool": 'set pool [$obj pool]\nif {$pool ne {}} {puts [$pool path]}',
-        "rule_paths": "puts [lmap rule [$obj rules] {$rule path}]",
-        "members": "puts [lmap endpoint [$obj destinations] {$endpoint text}]",
-        "monitor_policy": "puts [[$obj monitor_policy] mode]",
-    }
-    return "\n".join(statements.get(field, f"puts [$obj {field}]") for field in fields.split())
-
-
 def read_programs(kind, fields, *, ssh):
     method, _ = PYTHON_OBJECTS[kind]
     return {
-        "Tcl": tcl_read(f"set obj [$adaptor {method} /Common/example]\n" + tcl_read_properties(fields), ssh=ssh),
         "Python": python_read_program(kind, fields, ssh=ssh),
     }
 
 
-# The component of each kind of object for the Go example, and what the page says about it.
-GO_OBJECTS = {
+# The component of each kind of object for the object program, and what the page says about it.
+COMPONENTS = {
     "monitor": ("ltm/monitor/tcp", "The interval, the timeout and the other fields of a TCP monitor."),
     "pool": ("ltm/pool", ""),
     "rule": ("ltm/rule", "The Tcl source of the iRule."),
@@ -147,15 +141,23 @@ GO_OBJECTS = {
 }
 
 
-def go_object_example(root, kind, sources, *, anchor=None):
-    component, _ = GO_OBJECTS[kind]
-    setup = usage.native_example_setup("Go", "", "go") + "cd bindings/go/examples\n"
-    commands = "\n".join(f"go run ./adaptor/object -from {source} {component} /Common/example" for source in sources)
+# A program that reads an object of any kind: its source, the folder to run it from and its command.
+OBJECT_PROGRAMS = {
+    "Go": ("adaptor/object/main.go", "bindings/go/examples", "go run ./adaptor/object -from"),
+    "Tcl": ("adaptor/object.tcl", "bindings/tcl/examples", "tclsh adaptor/object.tcl"),
+}
+
+
+def object_example(root, language, kind, sources, *, anchor=None):
+    component, _ = COMPONENTS[kind]
+    program, folder, runner = OBJECT_PROGRAMS[language]
+    setup = usage.native_example_setup(language, "", "") + f"cd {folder}\n"
+    commands = "\n".join(f"{runner} {source} {component} /Common/example" for source in sources)
     return (
         "<p>Run it from the repository root. The arguments are the component and the full path of the object. "
         "The program prints the fields that the source has.</p>"
         f"<pre><code>{escape(setup + commands)}</code></pre>"
-        + example_block("Go", example_source(root, "Go", "adaptor/object/main.go"), anchor=anchor)
+        + example_block(language, example_source(root, language, program), anchor=anchor)
     )
 
 
@@ -163,9 +165,9 @@ def read_example(root, language, kind, fields, *, ssh, anchor=None):
     inputs = REST_ENV
     if ssh:
         inputs += " Set BIGIP_KNOWN_HOSTS to the path of your OpenSSH known-hosts file."
-    if language == "Go":
+    if language in OBJECT_PROGRAMS:
         sources = ("ssh", "shell") if ssh else ("rest",)
-        return f"<p>{inputs}</p>" + go_object_example(root, kind, sources, anchor=anchor)
+        return f"<p>{inputs}</p>" + object_example(root, language, kind, sources, anchor=anchor)
     return f"<p>{inputs}</p>" + example_block(
         language, read_programs(kind, fields, ssh=ssh)[language], anchor=anchor)
 
@@ -173,10 +175,7 @@ def read_example(root, language, kind, fields, *, ssh, anchor=None):
 def pool_example(root, language, *, configuration):
     source, command = POOL_EXAMPLES[language]
     arguments = " /Common/backend" + (" --with-monitor" if configuration else "")
-    if language == "Go":
-        setup = GO_SETUP
-    else:
-        setup = f"Save the script as {source}."
+    setup = example_setup(language, source)
     details = (
         "The adaptor reads the generation and the monitor policy of the pool before and after the member pages."
         if configuration else
@@ -192,7 +191,7 @@ def pool_example(root, language, *, configuration):
 
 def monitor_example(root, language):
     source, command = MONITOR_EXAMPLES[language]
-    setup = GO_SETUP if language == "Go" else f"Save the script as {source}."
+    setup = example_setup(language, source)
     return (
         f"<p>{REST_ENV} {setup} The program reads the interval and the timeout together, in seconds, with one revision.</p>"
         f"<p><code>{escape(command)} /Common/tcp-check</code></p>"
@@ -203,7 +202,7 @@ def monitor_example(root, language):
 
 def virtual_example(root, language, *, tmsh=False):
     source, command = VIRTUAL_EXAMPLES[language]
-    setup = GO_SETUP if language == "Go" else f"Save the script as {source}."
+    setup = example_setup(language, source)
     if tmsh:
         command = f"{command} -tmsh /Common/frontend" if language == "Go" else f"{command} /Common/frontend --tmsh"
         detail = "The tmsh commands use the configured HTTPS connection."
@@ -346,7 +345,10 @@ def tmsh_topology_example(root, language):
     )
 
 
-GO_LOAD_API = ("Go API for Device.Load", "adaptor/native/Device", "Load")
+LOAD_API = {
+    "Go": ("Go API for Device.Load", "adaptor/native/Device", "Load"),
+    "Tcl": ("TclOO API for Device load", "Device", "load"),
+}
 
 
 def tmsh_topology_api(language):
@@ -387,10 +389,8 @@ def render_tmsh(root, page, language):
                 member, _ = PYTHON_OBJECTS[kind]
                 if language == "Python":
                     api = (f"Python API for Adaptor.{member}", "bigip_control.adaptor.Adaptor", member)
-                elif language == "Tcl":
-                    api = (f"TclOO API for Adaptor {member}", "Adaptor", member)
                 else:
-                    api = GO_LOAD_API
+                    api = LOAD_API[language]
         else:
             body += "<p>Binding availability: reference only.</p>"
         page(f"tmsh/topics/{module}/{filename}", title, body, f"../../{module}.html", api)
@@ -418,7 +418,6 @@ def render_objects(root, page, language):
     if kinds != documented:
         raise ValueError(f"Update managed object reference for {sorted(kinds ^ documented)}")
     for kind, (name, authority, fields_description) in OBJECTS.items():
-        authority_id = {"LTM": "east", "GTM": "dns", "AFM": "firewall", "Advanced WAF": "waf"}[authority]
         if kind == "pool":
             body = (
                 f"<p>{escape(fields_description)}</p><p>Authority type: {authority}.</p>"
@@ -463,37 +462,12 @@ def render_objects(root, page, language):
                 f"<h2>{title}</h2><p>{escape(inputs)}</p>"
                 + example_block(language, program)
             )
-        elif language == "Tcl":
-            method = "virtual_server" if kind == "virtual" else kind
-            available = {
-                "virtual": "destination pool",
-                "rule": "source", "monitor": "interval timeout", "dns_pool": "record_type member_names",
-                "wide_ip": "record_type",
-            }.get(kind, "")
-            reads = ("\n" + tcl_read_properties(available)) if available else ""
-            if kind == "wide_ip":
-                reads += "\nputs [lmap pool [$obj pools] {$pool path}]"
-            program = (
-                "package require bigip::binding 2.0\n"
-                "if {$argc != 2} {error {usage: tclsh object.tcl SNAPSHOT.scf OBJECT_PATH}}\n"
-                "lassign $argv snapshot path\n"
-                "set driver [::bigip::SCF new $snapshot]\n"
-                f"set adaptor [::bigip::Adaptor new $driver -authority {authority_id}]\n"
-                "try {\n"
-                + indent(f"set obj [$adaptor {method} $path]\nputs [[$obj partition] name]{reads}", "    ")
-                + "\n} finally {\n    $adaptor destroy\n    $driver destroy\n}\n"
-            )
-            body = (
-                f"<p>{escape(fields_description)}</p><p>Authority type: {authority}.</p>"
-                "<h2>TclOO object</h2><p>The arguments are the path of the SCF and the full path of the object.</p>"
-                + example_block(language, program)
-            )
         else:
-            component, description = GO_OBJECTS[kind]
+            component, description = COMPONENTS[kind]
             body = (
                 f"<p>{escape(description)}</p><p>Authority type: {authority}. Component: <code>{component}</code>.</p>"
                 "<h2>Read the object from a snapshot</h2>"
-                + go_object_example(root, kind, ("/path/to/snapshot.scf",))
+                + object_example(root, language, kind, ("/path/to/snapshot.scf",))
             )
 
         if kind == "virtual":
@@ -507,13 +481,8 @@ def render_objects(root, page, language):
                 "virtual": "ManagedVirtualServer", "dns_pool": "ManagedDnsPool", "wide_ip": "ManagedWideIp",
             }.get(kind, "ManagedObject")
             api = (f"Python API for {managed_class}", f"bigip_control.adaptor.{managed_class}", None)
-        elif language == "Tcl" and kind in reference_only:
-            api = (f"TclOO API for Adaptor.{kind}", "Adaptor", kind)
-        elif language == "Tcl":
-            cls = {"virtual": "VirtualServer", "wide_ip": "WideIp", "dns_pool": "DnsPool"}.get(kind, kind.title())
-            api = (f"TclOO API for {cls}", cls, None)
         else:
-            api = GO_LOAD_API
+            api = LOAD_API[language]
         page(f"objects/{kind.replace('_', '-')}.html", name, body, "index.html", api)
     page(
         "objects/index.html", "Managed BIG-IP objects",

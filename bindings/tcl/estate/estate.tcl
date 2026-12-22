@@ -25,8 +25,16 @@ oo::class create ::bigip::Estate {
         return $steps
     }
 
-    method preview_with_drivers {manifest drivers} {
-        set data [my call estate_preview_drivers connected_estate [dict create manifest $manifest drivers $drivers]]
+    # Reads each authority through its driver, and compares the result with the manifest. `drivers`
+    # is a dictionary from an authority to a REST, tmsh or archive driver. If a driver cannot connect
+    # or a read fails, the steps that depend on it are blocked. No driver reports an owner or proves
+    # absence, so an object that differs or is not there is also blocked. The options are those of
+    # a raw method of a driver.
+    method preview_with_drivers {manifest drivers args} {
+        package require bigip::native 1.0
+        set data [::bigip::_invoke [list invoke_drivers [::bigip::_driver_handles $drivers]] \
+            estate_preview_drivers connected_estate \
+            [dict create manifest $manifest drivers [::bigip::value dict]] $args]
         return [my result $manifest EstatePreview $data]
     }
 
@@ -41,22 +49,22 @@ oo::class create ::bigip::Estate {
         }]
     }
 
-    method check_deployment {manifest target} {
-        if {[info object isa typeof $target ::bigip::FixtureBackend]} {
-            set data [my call estate_check_fixture rehearsal [$target deployment_input $manifest]]
-        } else {
-            set data [my call estate_check_deployment connected_estate [dict create manifest $manifest drivers $target]]
-        }
-        return [my result $manifest DeploymentCheck $data]
+    # Checks and deploys a manifest on a FixtureBackend, for a test.
+    method check_deployment {manifest backend} {
+        return [my result $manifest DeploymentCheck \
+            [my call estate_check_fixture rehearsal [my Fixture $manifest $backend]]]
     }
 
-    method deploy {manifest target} {
-        if {[info object isa typeof $target ::bigip::FixtureBackend]} {
-            set data [my call estate_deploy_fixture rehearsal [$target deployment_input $manifest]]
-        } else {
-            set data [my call estate_deploy connected_estate [dict create manifest $manifest drivers $target]]
+    method deploy {manifest backend} {
+        return [my result $manifest DeploymentOutcome \
+            [my call estate_deploy_fixture rehearsal [my Fixture $manifest $backend]]]
+    }
+
+    method Fixture {manifest backend} {
+        if {![info object isa typeof $backend ::bigip::FixtureBackend]} {
+            ::bigip::_invalid "expected a FixtureBackend, not $backend"
         }
-        return [my result $manifest DeploymentOutcome $data]
+        return [$backend deployment_input $manifest]
     }
 
     method rehearse {fixture} {

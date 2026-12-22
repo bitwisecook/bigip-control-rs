@@ -20,18 +20,30 @@ oo::define ::bigip::RestResponse method bytes {} {
     }
 }
 
+# One route of the catalogue on a device, for example /mgmt/tm/ltm/pool. It only reads. An HTTP error
+# status is a response, and not an error. The options are those of a raw method.
+#
+#   set route [$driver route {/mgmt/tm/ltm/pool/{resource-id}} -providers $providers]
+#   set pool [[$route get {/Common/web}] body]
+oo::define ::bigip::RestDriver method route {template args} {
+    return [my own ::bigip::RestRoute [self] $template $args]
+}
+
 oo::class create ::bigip::RestRoute {
     superclass ::bigip::Owned
-    variable adaptor template
+    variable driver template options
 
-    constructor {connection path} {
-        set adaptor $connection
+    constructor {source path arguments} {
+        ::bigip::_options $arguments {-providers {} -timeout 0}
+        set driver [info object namespace $source]::my
         set template $path
+        set options $arguments
     }
     method template {} {return $template}
     foreach {method verb} {get GET head HEAD options OPTIONS} {
         method $method {{parameters {}} {query {}}} [format {
-            return [my own ::bigip::RestResponse [$adaptor rest_inspect %s $template $parameters $query]]
+            return [my own ::bigip::RestResponse [$driver Invoke rest_inspect inspection [dict create \
+                method %s route $template parameters $parameters query $query] $options]]
         } $verb]
     }
 }

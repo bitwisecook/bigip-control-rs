@@ -11,10 +11,10 @@ operations, over SSH and over iControl REST. An archive and a browser have none.
 | --- | --- | --- |
 | Rust | `driver::tmsh::query::Query::run` | `tmsh::Writer` |
 | Python | `Adaptor.tmsh` | `tmsh.Writer` |
-| Go | `Adaptor.Tmsh` | `Adaptor.TmshWriter` |
+| Go | `TmshDriver.Read` | `TmshDriver.Writer` |
 | JavaScript, TypeScript | `TmshDriver.read` | `TmshDriver.writer` |
 | Ruby | `TmshDriver#read` | `TmshDriver#writer` |
-| Tcl | `Adaptor tmsh` | `Adaptor tmsh_run`, `tmsh_transaction`, `tmsh_merge` and `tmsh_edit` |
+| Tcl | `TmshDriver read` | `TmshWriter run`, `transaction`, `merge` and `edit` |
 | Java | `TmshDriver.read` | `TmshDriver.writer` |
 | C | `bigip_driver_tmsh_read` | `bigip_driver_tmsh_run`, `bigip_driver_tmsh_transaction` and `bigip_driver_tmsh_merge` |
 | C++ | `Driver::read` | `Driver::writer` |

@@ -1,12 +1,11 @@
-# Tcl managed adaptor
+# Tcl adaptor and drivers
 
 [Tcl API reference](../index.md)
 
 - [Front door: adaptor, device, view and transaction](adaptor.md)
-- [`$adaptor observe`](observe.md)
-- [`$adaptor rest_inspect`](rest-inspect.md)
+- [REST routes: `$driver route`](rest-inspect.md)
 - [Secret fields in a transaction](../../index.md#use-secrets)
 - [iControl REST driver](rest.md)
-- [tmsh driver over SSH](ssh.md)
-- [SCF, UCS and QKView drivers](archive.md)
-- [Managed object identities and fields](../../../../../reference/tcl/objects/index.html)
+- [tmsh driver over SSH or iControl REST](ssh.md)
+- [Archive driver for an SCF, a UCS or a QKView](archive.md)
+- [Kinds of objects and their fields](../../../../../reference/tcl/objects/index.html)
