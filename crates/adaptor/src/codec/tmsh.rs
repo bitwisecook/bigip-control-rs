@@ -2427,9 +2427,12 @@ mod write_tests {
         assert!(check_merge(&merged[0]).is_ok());
     }
 
-    /// tmsh over the REST utility, which answers a merge with HTTP 500.
+    type Store = fn(&str) -> Option<String>;
+
+    /// tmsh that fails each merge, and then holds what `store` gives.
     struct FailedMerge {
-        applied: bool,
+        failure: Problem,
+        store: Store,
         rule: std::sync::Mutex<Option<String>>,
         merges: std::sync::atomic::AtomicUsize,
     }
@@ -2445,14 +2448,8 @@ mod write_tests {
                 let (_, stanza) = input.split_once("from-terminal\n").unwrap();
                 self.merges
                     .fetch_add(1, std::sync::atomic::Ordering::SeqCst);
-                if self.applied {
-                    *rule = Some(stanza.to_owned());
-                }
-                return Err(bigip_driver_rest::native_error(
-                    500,
-                    b"internal error",
-                    bigip_call::RetryClass::Once,
-                ));
+                *rule = (self.store)(stanza);
+                return Err(self.failure.clone());
             }
             let found = rule.is_some();
             Ok(bigip_transport::TmshReply {
@@ -2468,7 +2465,7 @@ mod write_tests {
     }
 
     #[test]
-    fn a_server_error_in_reply_to_a_merge_is_settled_by_the_readback() {
+    fn a_merge_without_a_result_is_settled_by_the_content_of_the_readback() {
         struct Receipts(std::sync::Mutex<Option<Receipt>>);
         impl Recorder for Receipts {
             fn receipt(&self, _: &str, receipt: &Receipt) -> Result<(), Problem> {
@@ -2497,9 +2494,24 @@ mod write_tests {
         };
         let unit = units(&change).unwrap().remove(0);
         let call = Call::new();
-        for applied in [true, false] {
+        // The device applies it, applies nothing, or another writer makes a
+        // rule with the same name.
+        let stores: [(Store, bool); 3] = [
+            (|stanza| Some(stanza.to_owned()), true),
+            (|_| None, false),
+            (|stanza| Some(stanza.replace("hit", "other")), false),
+        ];
+        let failures = [
+            bigip_driver_rest::native_error(500, b"internal error", bigip_call::RetryClass::Once),
+            bigip_transport::lost_reply("the connection closed before the reply"),
+        ];
+        for ((store, committed), failure) in stores
+            .into_iter()
+            .flat_map(|store| failures.clone().map(|failure| (store, failure)))
+        {
             let device = FailedMerge {
-                applied,
+                failure: failure.clone(),
+                store,
                 rule: std::sync::Mutex::default(),
                 merges: std::sync::atomic::AtomicUsize::default(),
             };
@@ -2507,20 +2519,23 @@ mod write_tests {
             let receipts = Receipts(std::sync::Mutex::default());
             let sent = codec.submit(&call, &unit, "run", "attempt", &receipts);
             let Outcome::InDoubt { cause, .. } = sent else {
-                panic!("a 500 does not prove a refusal: {sent:?}");
+                panic!("{} does not prove a refusal: {sent:?}", failure.code);
             };
-            assert_eq!(cause.code, "bigip.rest.500");
+            assert_eq!(cause.code, failure.code);
             assert_eq!(cause.delivery, Delivery::MaybeDelivered);
             let receipt = receipts.0.lock().unwrap().clone();
-            let settled = codec.resolve(&call, &unit, "run", "attempt", receipt.as_ref());
-            match settled {
+            match codec.resolve(&call, &unit, "run", "attempt", receipt.as_ref()) {
                 Outcome::Committed { readback, .. } => {
-                    assert!(applied);
+                    assert!(committed);
                     let verdict = readback.audit.unwrap().verdict;
                     assert_eq!(verdict, crate::audit::Verdict::ReadbackOnly);
                 }
-                Outcome::InDoubt { .. } => assert!(!applied),
-                other => panic!("applied {applied}: {other:?}"),
+                Outcome::InDoubt { cause, .. } => {
+                    assert!(!committed);
+                    assert_eq!(cause.code, "bigip.audit.in-doubt");
+                    assert!(cause.message.contains("/P/redirect"), "{}", cause.message);
+                }
+                other => panic!("{}: {other:?}", failure.code),
             }
             assert_eq!(device.merges.load(std::sync::atomic::Ordering::SeqCst), 1);
         }

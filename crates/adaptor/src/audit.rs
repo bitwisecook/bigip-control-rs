@@ -7,7 +7,7 @@
 //! now holds.
 
 use bigip_call::{Call, Class, Problem};
-use bigip_object::{FieldState, ObjectRef, Observation, Presence};
+use bigip_object::{Address, FieldState, ObjectRef, Observation, Presence, Value};
 use bigip_planner::{Change, Operation};
 use serde_json::{Value as Json, json};
 use sha2::{Digest, Sha256};
@@ -27,6 +27,8 @@ pub enum Standing {
     Baseline,
     /// It shows neither.
     Other,
+    /// The readback cannot show the value, or shows it in another form.
+    NotProven,
 }
 
 impl Standing {
@@ -35,6 +37,7 @@ impl Standing {
             Self::After => "after",
             Self::Baseline => "baseline",
             Self::Other => "other",
+            Self::NotProven => "not-proven",
         }
     }
 }
@@ -180,7 +183,10 @@ pub fn audit(
         }
     };
     let owner = view.as_ref().and_then(|v| v.observation(&unit.key));
-    let fields = images(owner, unit);
+    let mut fields = images(owner, unit);
+    if !matches!(settled, Settled::Fenced { .. }) {
+        fields.extend(created(owner, unit));
+    }
     let revision = owner.and_then(|o| o.provenance.revision);
     let verdict = judge(&fields, revision, &settled);
     let (winner, fence_generation) = match &settled {
@@ -196,15 +202,17 @@ pub fn audit(
         fence_generation,
         fields,
     };
+    let drift: Vec<String> = record
+        .fields
+        .iter()
+        .filter(|f| !matches!(f.standing, Standing::After | Standing::NotProven))
+        .map(|f| f.path.clone())
+        .collect();
+    let differs = drift.join(", ");
     let readback = Evidence {
         revision,
         digest: owner.map(baseline_digest),
-        drift: record
-            .fields
-            .iter()
-            .filter(|f| f.standing != Standing::After)
-            .map(|f| f.path.clone())
-            .collect(),
+        drift,
         clear: Vec::new(),
         audit: Some(record),
     };
@@ -227,7 +235,9 @@ pub fn audit(
             cause: Problem::new(
                 Class::Unavailable,
                 "bigip.audit.in-doubt",
-                "the path has no fence, and the readback does not show the after-image",
+                format!(
+                    "the path has no fence, and the readback does not show the after-image: {differs} differs"
+                ),
             )
             .delivered(bigip_call::Delivery::MaybeDelivered)
             .target(unit.key.to_string()),
@@ -247,7 +257,13 @@ fn judge(fields: &[FieldAudit], revision: Option<u64>, settled: &Settled) -> Ver
             ..
         } if revision.is_some_and(|r| r > *generation) => Verdict::Drifted,
         Settled::Fenced { .. } => Verdict::Integrity,
-        Settled::Unfenced if all(Standing::After) => Verdict::ReadbackOnly,
+        Settled::Unfenced
+            if fields
+                .iter()
+                .all(|f| matches!(f.standing, Standing::After | Standing::NotProven)) =>
+        {
+            Verdict::ReadbackOnly
+        }
         Settled::Unfenced => Verdict::InDoubt,
         Settled::NotCommitted(..) if !fields.is_empty() && all(Standing::After) => {
             Verdict::Satisfied
@@ -312,6 +328,78 @@ fn images(owner: Option<&Observation>, unit: &Unit) -> Vec<FieldAudit> {
         .collect()
 }
 
+/// The images of each field that a create set, for an object that is there.
+/// Without a fence, the content is the only evidence of who made it.
+fn created(owner: Option<&Observation>, unit: &Unit) -> Vec<FieldAudit> {
+    let mut out = Vec::new();
+    for op in &unit.operations {
+        let Change::Create(fields) = &op.change else {
+            continue;
+        };
+        let object = locate(owner, &op.target).filter(|o| o.presence == Presence::Present);
+        let Some(object) = object else {
+            continue;
+        };
+        for (name, value) in fields {
+            let after = Expect {
+                target: op.target.clone(),
+                field: Some(name.clone()),
+                expected: Expected::Value(value.clone()),
+            };
+            let secret = bigip_call::secret::is_secret_field(name);
+            let standing = if secret {
+                Standing::NotProven
+            } else if shows(owner, &after) {
+                Standing::After
+            } else {
+                unequal(&after, &object.field(name), value)
+            };
+            out.push(FieldAudit {
+                path: format!("{}.{name}", op.target),
+                baseline: "absent".into(),
+                after: describe(&after, secret),
+                current: current(owner, &after, secret),
+                standing,
+            });
+        }
+    }
+    out
+}
+
+/// Where a field stands that does not show the value of the create.
+fn unequal(after: &Expect, state: &FieldState, value: &Value) -> Standing {
+    let kind = after.target.kind.path();
+    let form = crate::content::content().form(&kind, after.field.as_deref().unwrap_or_default());
+    let same = |got: &str| {
+        // The catalogue says how the device keeps a known form, so only a
+        // field without evidence can have another form.
+        form == crate::content::ContentForm::Unknown && words(got) == words(&value.to_string())
+    };
+    match state {
+        FieldState::Unread(_) => Standing::NotProven,
+        FieldState::Known { value: got, .. } if same(&got.to_string()) => Standing::NotProven,
+        FieldState::Opaque(got) if same(got) => Standing::NotProven,
+        FieldState::Unset if matches!(&*value.to_string(), "" | "none" | "{ }") => Standing::After,
+        _ => Standing::Other,
+    }
+}
+
+/// The words of a value in one spelling: without quotes and braces, the
+/// partition `/Common/`, the spelling of an address and the order.
+fn words(text: &str) -> Vec<String> {
+    let mut words: Vec<String> = text
+        .split(|c: char| c.is_whitespace() || matches!(c, '"' | '{' | '}'))
+        .filter(|word| !word.is_empty())
+        .map(|word| {
+            let word = word.strip_prefix("/Common/").unwrap_or(word);
+            word.parse::<Address>()
+                .map_or_else(|_| word.to_owned(), |address| address.to_string())
+        })
+        .collect();
+    words.sort_unstable();
+    words
+}
+
 /// An image as text. A secret never shows its value, and a script body
 /// shows its digest.
 fn describe(expect: &Expect, secret: bool) -> String {
@@ -368,7 +456,9 @@ fn digest(text: &str) -> String {
 
 #[cfg(test)]
 mod tests {
-    use bigip_object::{Provenance, Value};
+    use std::collections::BTreeMap;
+
+    use bigip_object::{Provenance, UnreadReason};
 
     use super::*;
 
@@ -468,6 +558,106 @@ mod tests {
         assert_eq!(judge(&at(5), None, &none()), Verdict::Satisfied);
         assert_eq!(judge(&at(1), None, &none()), Verdict::NotCommitted);
         assert_eq!(judge(&at(3), None, &none()), Verdict::NotCommitted);
+    }
+
+    #[test]
+    fn a_create_without_a_fence_shows_each_field_that_it_set() {
+        let created_as = |fields: &[(&str, Value)]| {
+            let fields = fields.iter().map(|(n, v)| ((*n).into(), v.clone()));
+            let mut unit = ramp();
+            unit.operations[0].field = None;
+            unit.operations[0].change = Change::Create(fields.collect::<BTreeMap<_, _>>());
+            unit.operations[0].inverse = Change::Delete;
+            unit
+        };
+        let text = |text: &str| Value::Text(text.into());
+        let known = |value: Value| FieldState::explicit(value);
+        let unread = FieldState::Unread(UnreadReason::Unsupported);
+        let list = |items: &[&str]| Value::List(items.iter().map(|i| text(i)).collect());
+        for (name, want, got, standing) in [
+            (
+                "slow-ramp-time",
+                Value::Integer(5),
+                known(Value::Integer(5)),
+                Standing::After,
+            ),
+            (
+                "slow-ramp-time",
+                Value::Integer(5),
+                known(Value::Integer(9)),
+                Standing::Other,
+            ),
+            // The same value in another form.
+            (
+                "slow-ramp-time",
+                Value::Integer(5),
+                FieldState::Opaque("5".into()),
+                Standing::NotProven,
+            ),
+            (
+                "monitor",
+                text("/Common/http"),
+                known(text("http")),
+                Standing::NotProven,
+            ),
+            (
+                "address",
+                text("2001:DB8::0:1"),
+                known(text("2001:db8::1")),
+                Standing::NotProven,
+            ),
+            (
+                "vlans",
+                list(&["/P/b", "/P/a"]),
+                known(list(&["/P/a", "/P/b"])),
+                Standing::NotProven,
+            ),
+            (
+                "monitor",
+                text("/P/a"),
+                known(text("/P/b")),
+                Standing::Other,
+            ),
+            // The device keeps a description as it is.
+            (
+                "description",
+                text("a  b"),
+                known(text("a b")),
+                Standing::Other,
+            ),
+            ("description", text("a"), FieldState::Unset, Standing::Other),
+            (
+                "description",
+                text("none"),
+                FieldState::Unset,
+                Standing::After,
+            ),
+            ("description", text("a"), unread, Standing::NotProven),
+            (
+                "password",
+                text("dummy"),
+                FieldState::Opaque(crate::CLEAR.into()),
+                Standing::NotProven,
+            ),
+        ] {
+            let mut object = pool(None, None);
+            object.fields.insert(name.into(), got.clone());
+            let audit = created(Some(&object), &created_as(&[(name, want.clone())]));
+            assert_eq!(audit[0].standing, standing, "{name} {want:?} {got:?}");
+            assert!(!format!("{audit:?}").contains("dummy"));
+            let settled = judge(&audit, None, &Settled::Unfenced);
+            let expected = if standing == Standing::Other {
+                Verdict::InDoubt
+            } else {
+                Verdict::ReadbackOnly
+            };
+            assert_eq!(settled, expected, "{name}");
+        }
+        let mut absent = pool(None, None);
+        absent.presence = Presence::Absent;
+        let unit = created_as(&[("slow-ramp-time", Value::Integer(5))]);
+        assert_eq!(created(Some(&absent), &unit), []);
+        assert_eq!(created(None, &unit), []);
     }
 
     #[test]

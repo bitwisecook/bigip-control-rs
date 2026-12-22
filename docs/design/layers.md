@@ -994,6 +994,8 @@ A commit that was verified can drift later. A state that converged can have an a
 | No fence on this path | The after-image | `Committed` by readback only. The audit records the weaker evidence. |
 | No fence on this path | Any other value | `InDoubtError`, with the audit |
 
+**A create without a fence.** An object with the name of the create is not proof that this run made it. The audit also compares each field that the create set. A field with another value gives `InDoubtError`, or `NotCommitted` when the change did not go. A field that the readback cannot show, such as a secret, or shows in another form, such as another spelling of an address, has the standing `not-proven` in the audit. It does not stop the verdict by readback, but it is not enough for `Satisfied`.
+
 **What else a virtual transaction audits.**
 
 - Each staged object exists, with the digest of its content.
