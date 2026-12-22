@@ -101,7 +101,7 @@ public abstract sealed class Driver implements Iterable<Driver> permits RestDriv
         static native long rest(long connection);
         static native long tmsh(long connection);
         static native long tmctl(long connection);
-        static native long archive(long connection);
+        static native long archive(long connection, byte[] format, byte[] secret, byte[] source, byte[] version);
         static native long tmui(long connection);
         static native void setTmui(long driver, long tmui);
         static native void setAsm(long driver, long carrier);

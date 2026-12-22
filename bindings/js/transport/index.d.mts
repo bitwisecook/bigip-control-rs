@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 import type { FixtureAnswer, FixtureDevice } from "../adaptor/fixture.mjs";
-import type { SecretSource } from "../secret/index.mjs";
+import type { SecretSource, SecretToken } from "../secret/index.mjs";
 
 /** Archive formats. */
 export type ArchiveFormat = "scf" | "ucs" | "qkview";
@@ -90,12 +90,13 @@ export interface TmshOptions {
 
 /**
  * Read-only driver of an archive (UCS, SCF or QKView). Over a `Connection.file` or a `Connection.bytes`, it is for
- * `Adaptor.open`. With a path and options, it is for the bridge: the default format is `scf`, and the passphrase
+ * `Adaptor.open`: without a format it infers one, and the resolver of the providers gives the passphrase for each read
+ * of an encrypted UCS. With a path and options, it is for the bridge: the default format is `scf`, and the passphrase
  * decrypts a UCS.
  */
 export class ArchiveDriver {
   #private;
-  constructor(connection: Connection);
+  constructor(connection: Connection, options?: { format?: ArchiveFormat; passphrase?: SecretToken });
   constructor(path: string, options?: { format?: ArchiveFormat; passphrase?: string });
   /** The connection, or null for a driver with settings. */
   readonly connection: Connection | null;

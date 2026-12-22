@@ -6,6 +6,7 @@
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -36,6 +37,7 @@ import io.github.bitwisecook.bigip.adaptor.Transaction;
 import io.github.bitwisecook.bigip.adaptor.Value;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.driver.ArchiveDriver;
+import io.github.bitwisecook.bigip.driver.ArchiveFormat;
 import io.github.bitwisecook.bigip.driver.Driver;
 import io.github.bitwisecook.bigip.driver.RestDriver;
 import io.github.bitwisecook.bigip.driver.TmctlDriver;
@@ -76,6 +78,7 @@ public class AdaptorTest {
         aListOfDriversReadsAndWritesThroughItsFirstDriver();
         statisticsUseTheViewAndTheConfiguredTmctlDriver();
         connectionsAndDriversCheckWhatTheyCarry();
+        anArchiveResolvesItsPassphraseOnlyForAnEncryptedRead();
         anAdoptionIsAClaimInTheJournalAndWritesNothing();
         aClaimBlocksAnotherOwnerUntilItIsRelinquished();
         anAdoptionNeedsTheObjectAsReviewed();
@@ -93,6 +96,55 @@ public class AdaptorTest {
         members.put(WEB1, 2L);
         members.put(WEB2, 1L);
         return FixtureDevice.pool(POOL, members);
+    }
+
+    static void anArchiveResolvesItsPassphraseOnlyForAnEncryptedRead() throws Exception {
+        var configured = System.getenv("BIGIP_ARCHIVE_FIXTURES");
+        var fixtures = Path.of(configured == null ? "../bigip-archive-rs/fixtures" : configured);
+        if (!Files.isDirectory(fixtures)) {
+            System.out.println("archive passphrase: skipped, the pinned archive fixture directory is absent");
+            return;
+        }
+        var asked = new AtomicInteger();
+        var deny = new AtomicBoolean();
+        var providers = Providers.inMemory().secrets(lookup -> {
+            assert lookup.location().equals("archive-passphrase") && lookup.version().equals(Optional.of("v1"));
+            asked.incrementAndGet();
+            if (deny.get()) throw new IllegalStateException("private resolver message");
+            return Optional.of(SecretValue.of(Files.readAllBytes(fixtures.resolve("sample.passphrase"))));
+        });
+        var token = SecretToken.named("archive-passphrase").withVersion("v1");
+        var plain = new ArchiveDriver(Connection.file(fixtures.resolve("sample.ucs")));
+        var encrypted = new ArchiveDriver(Connection.file(fixtures.resolve("sample-encrypted.ucs")))
+            .withPassphrase(token);
+        var bytes = new ArchiveDriver(
+            Connection.bytes("snapshot", Files.readAllBytes(fixtures.resolve("sample-encrypted.ucs"))));
+        var drivers = Map.of(
+            "plain", plain.withFormat(ArchiveFormat.UCS).withPassphrase(token),
+            "file", encrypted.withFormat(ArchiveFormat.UCS),
+            "bytes", bytes.withPassphrase(token),
+            "wrong", encrypted.withFormat(ArchiveFormat.QKVIEW));
+        assert drivers.get("file").passphrase().equals(Optional.of(token));
+        try (var adaptor = Adaptor.open(drivers, providers)) {
+            assert presence(adaptor, "plain") == Presence.PRESENT;
+            var wrong = expect(BigipException.class, () -> presence(adaptor, "wrong"));
+            assert wrong.code().equals("bigip.archive.format") : wrong;
+            assert asked.get() == 0;
+            for (var authority : List.of("file", "bytes", "file")) {
+                assert presence(adaptor, authority) == Presence.PRESENT;
+            }
+            assert asked.get() == 3;
+            deny.set(true);
+            var refused = expect(BigipException.class, () -> presence(adaptor, "bytes"));
+            assert refused.code().equals("bigip.archive.decrypt") : refused;
+            assert !refused.getMessage().contains("private resolver message") : refused;
+        }
+    }
+
+    static Presence presence(Adaptor adaptor, String authority) {
+        var device = adaptor.device(authority);
+        var pool = device.key("ltm/pool", "/Common/web_pool");
+        return device.load(LoadOptions.keys(pool)).get(pool).orElseThrow().presence();
     }
 
     static long ratio(FixtureDevice lab, String member) { return lab.ratio(POOL, member).orElseThrow(); }

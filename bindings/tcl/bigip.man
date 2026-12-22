@@ -59,10 +59,12 @@ the first qualify, and refuses what they do not permit.
 [call [cmd ::bigip::RestDriver] new [arg connection] [opt {-tmui tmuiDriver}]]
 [call [cmd ::bigip::TmshDriver] new [arg connection] [opt {-tmui tmuiDriver}] [opt {-asm connection}] [opt {-shell connection}]]
 [call [cmd ::bigip::TmctlDriver] new [arg connection]]
-[call [cmd ::bigip::ArchiveDriver] new [arg connection]]
+[call [cmd ::bigip::ArchiveDriver] new [arg connection] [opt {-format format}] [opt {-passphrase token}]]
 [call [cmd ::bigip::TmuiDriver] new [arg connection]]
 A driver is the raw interface over a connection. The REST and tmsh drivers read and
-write; the archive driver reads a UCS, an SCF or a QKView. A tmui driver is only the
+write; the archive driver reads a UCS, an SCF or a QKView. [option -format] is scf, ucs or
+qkview, and without it the driver infers the format. [option -passphrase] is a
+[cmd ::bigip::SecretToken], or the name of a secret, for an encrypted UCS. A tmui driver is only the
 [option -tmui] option of a REST or tmsh driver, for the items that only the Configuration
 utility writes. [option -asm] gives a tmsh driver the carrier of the /mgmt/tm/asm routes,
 and [option -shell] a shell of the same device, for ZoneRunner. A tmctl driver reads

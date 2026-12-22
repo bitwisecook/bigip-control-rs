@@ -6,10 +6,12 @@
 
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
+import { fileURLToPath } from "node:url";
+import { inspect } from "node:util";
 import {
   Adaptor, ArchiveDriver, Connection, Exchange, InvalidError, Providers, RestDriver, SecretToken, TmshDriver, TmuiDriver,
 } from "../../index.mjs";
@@ -65,6 +67,50 @@ test("an async exchange of the program carries a secret from a resolver", { skip
   assert.ok(calls > 0);
   await rejectsWith(outcome.revert(), "bigip.revert.irreversible");
   await adaptor.close();
+});
+
+test("an archive resolves its passphrase only for an encrypted read", { skip }, async t => {
+  const fixtures = process.env.BIGIP_ARCHIVE_FIXTURES ??
+    fileURLToPath(new URL("../../../../../bigip-archive-rs/fixtures", import.meta.url));
+  if (!existsSync(fixtures)) return t.skip("the pinned archive fixture directory is absent");
+  const asked = [];
+  let deny = false;
+  const resolver = {
+    async resolve({ location, version }) {
+      asked.push([location, version]);
+      if (deny) throw new Error("private resolver message");
+      return readFileSync(join(fixtures, "sample.passphrase"), "utf8");
+    },
+  };
+  const passphrase = new SecretToken("archive-passphrase", { version: "v1" });
+  const plain = Connection.file(join(fixtures, "sample.ucs"));
+  const encrypted = Connection.file(join(fixtures, "sample-encrypted.ucs"));
+  const bytes = Connection.bytes("snapshot", readFileSync(join(fixtures, "sample-encrypted.ucs")));
+  const adaptor = await Adaptor.open({
+    plain: new ArchiveDriver(plain, { format: "ucs", passphrase }),
+    file: new ArchiveDriver(encrypted, { format: "ucs", passphrase }),
+    bytes: new ArchiveDriver(bytes, { passphrase }),
+    wrong: new ArchiveDriver(encrypted, { format: "qkview", passphrase }),
+  }, { providers: Providers.inMemory().secrets(resolver) });
+  const load = async authority => {
+    const device = adaptor.device(authority);
+    const pool = device.key("ltm/pool", "/Common/web_pool");
+    return (await device.load({ keys: [pool] })).get(pool).presence;
+  };
+  assert.equal(await load("plain"), "present");
+  await rejectsWith(load("wrong"), "bigip.archive.format");
+  assert.deepEqual(asked, []);
+  for (const authority of ["file", "bytes", "file"]) assert.equal(await load(authority), "present");
+  assert.deepEqual(asked, Array(3).fill(["archive-passphrase", "v1"]));
+  deny = true;
+  await assert.rejects(load("bytes"), error => {
+    assert.equal(error.code, "bigip.archive.decrypt");
+    assert.equal(inspect(error, { depth: null }).includes("private resolver message"), false);
+    return true;
+  });
+  await adaptor.close();
+  await rejectsWith(Adaptor.open({ plain: new ArchiveDriver(plain, { format: "zip" }) }), "bigip.archive.format");
+  assert.throws(() => new ArchiveDriver(plain, { passphrase: "cleartext" }), TypeError);
 });
 
 test("a list of drivers reads and writes through its first driver", { skip }, async () => {

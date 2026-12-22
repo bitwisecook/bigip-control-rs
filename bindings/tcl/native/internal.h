@@ -195,6 +195,7 @@ int cmd_connection_fixture(Tcl_Interp *interp, State *state, Tcl_Obj *const objv
 int cmd_connection_exchange(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_connection_with_account(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_driver(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_driver_archive(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_driver_tmui(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_driver_asm(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_driver_shell(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);

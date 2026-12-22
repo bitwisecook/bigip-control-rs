@@ -8,6 +8,7 @@
 import io.github.bitwisecook.bigip.adaptor.Desired
 import io.github.bitwisecook.bigip.adaptor.Presence
 import io.github.bitwisecook.bigip.adaptor.Value
+import io.github.bitwisecook.bigip.driver.ArchiveFormat
 import io.github.bitwisecook.bigip.errors.BigipException
 import io.github.bitwisecook.bigip.errors.ConflictException
 import io.github.bitwisecook.bigip.errors.NotFoundException
@@ -28,6 +29,8 @@ import io.github.bitwisecook.bigip.secret.SecretToken
 import io.github.bitwisecook.bigip.secret.SecretValue
 import io.github.bitwisecook.bigip.transport.FixtureDevice
 import io.github.bitwisecook.bigip.transport.RestResponse
+import java.nio.file.Files
+import java.nio.file.Path
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.CompletableDeferred
@@ -427,6 +430,48 @@ suspend fun statisticsUseTheViewAndTheConfiguredTmctlDriver() {
     }
 }
 
+suspend fun anArchiveResolvesItsPassphraseOnlyForAnEncryptedRead() {
+    val fixtures = Path.of(System.getenv("BIGIP_ARCHIVE_FIXTURES") ?: "../bigip-archive-rs/fixtures")
+    if (!Files.isDirectory(fixtures)) {
+        println("archive passphrase: skipped, the pinned archive fixture directory is absent")
+        return
+    }
+    val asked = AtomicInteger()
+    val deny = AtomicBoolean()
+    val providers = Providers.inMemory().secrets { lookup ->
+        check(lookup.location() == "archive-passphrase")
+        asked.incrementAndGet()
+        if (deny.get()) throw IllegalStateException("private resolver message")
+        SecretValue.of(Files.readAllBytes(fixtures.resolve("sample.passphrase")))
+    }
+    val token = SecretToken.named("archive-passphrase")
+    val plain = Connection.file(fixtures.resolve("sample.ucs"))
+    val encrypted = Connection.file(fixtures.resolve("sample-encrypted.ucs"))
+    val bytes = Connection.bytes("snapshot", Files.readAllBytes(fixtures.resolve("sample-encrypted.ucs")))
+    val drivers = mapOf(
+        "plain" to ArchiveDriver(plain, ArchiveFormat.UCS, token),
+        "file" to ArchiveDriver(encrypted, ArchiveFormat.UCS, token),
+        "bytes" to ArchiveDriver(bytes, passphrase = token),
+        "wrong" to ArchiveDriver(encrypted, ArchiveFormat.QKVIEW, token),
+    )
+    Adaptor.open(drivers, providers).use { adaptor ->
+        suspend fun presence(authority: String): Presence {
+            val device = adaptor.device(authority)
+            val pool = device.key("ltm/pool", "/Common/web_pool")
+            return device.load(pool).get(pool).orElseThrow().presence()
+        }
+        check(presence("plain") == Presence.PRESENT)
+        check(expect<BigipException> { presence("wrong") }.code() == "bigip.archive.format")
+        check(asked.get() == 0)
+        for (authority in listOf("file", "bytes", "file")) check(presence(authority) == Presence.PRESENT)
+        check(asked.get() == 3)
+        deny.set(true)
+        val refused = expect<BigipException> { presence("bytes") }
+        check(refused.code() == "bigip.archive.decrypt")
+        check("private resolver message" !in refused.message.orEmpty())
+    }
+}
+
 fun main() = runBlocking {
     aLoadAndATransactionBlock()
     anAdoptionClaimsAndBlocksAnotherOwner()
@@ -435,6 +480,7 @@ fun main() = runBlocking {
     aPreparedTransactionSwitchesOnCommitOrStops()
     anOwnerThatTrafficUsesChangesByCopyOrInPlace()
     aSuspendDriverCarriesASecret()
+    anArchiveResolvesItsPassphraseOnlyForAnEncryptedRead()
     aCancellationStopsOnlyTheWait()
     aCancellationBeforeTheAdmissionEndsTheRequest()
     fixture().use { lab ->

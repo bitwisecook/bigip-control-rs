@@ -37,7 +37,7 @@ folders with the same names.
 |---|---|
 | `io.github.bitwisecook.bigip` | `Client`, which sends requests to bigip-control-bridge |
 | `io.github.bitwisecook.bigip.transport` | `Connection`, the transport to one authority. `Exchange`, `AsyncExchange`, `RestRequest` and `RestResponse`, for the HTTP client that you write, and `FixtureDevice` for tests |
-| `io.github.bitwisecook.bigip.driver` | `Driver`, `RestDriver`, `TmshDriver`, `TmctlDriver`, `ArchiveDriver` and `TmuiDriver`. Also `Tmsh`, `TmshWriter` and `Declared` |
+| `io.github.bitwisecook.bigip.driver` | `Driver`, `RestDriver`, `TmshDriver`, `TmctlDriver`, `ArchiveDriver` with `ArchiveFormat`, and `TmuiDriver`. Also `Tmsh`, `TmshWriter` and `Declared` |
 | `io.github.bitwisecook.bigip.model` | `Endpoint`, `ObjectIdentity` and `ObjectPath`, and the base of the generated classes: `BigipObject`, `TypedObject`, `Edit`, `PartsEdit`, `Access` and `Catalogue` |
 | `io.github.bitwisecook.bigip.model.ltm` and one package for each other module | The generated classes of the catalogue, such as `Pool` and `PoolEdit` |
 | `io.github.bitwisecook.bigip.adaptor` | The front door: `Adaptor`, `AsyncAdaptor`, `Device`, `Transaction`, `Prepared`, `Run`, `Outcome`, `View` and `Providers`. Also `ReadSession`, `Archive` and `Estate` |
@@ -82,7 +82,9 @@ try (var adaptor = Adaptor.open(Map.of("east-a", new RestDriver(https)), provide
   `credentials` function of the `Providers`, so a rotation needs no new connection.
   `withAccount(account)` gives a copy for another account.
 - **Drivers.** `RestDriver` and `TmshDriver` read and write. `ArchiveDriver` reads a
-  UCS, SCF or QKView. `TmuiDriver` is only an option: `withTmui` of a REST or tmsh
+  UCS, SCF or QKView. Its `withFormat(ArchiveFormat)` refuses another format, and
+  `withPassphrase(SecretToken)` names the passphrase of an encrypted UCS, which the resolver of
+  the `Providers` gives for each read that needs it. `TmuiDriver` is only an option: `withTmui` of a REST or tmsh
   driver. Add `new TmctlDriver(shell)` alongside REST or tmsh to read statistics over a shell.
 - **Statistics.** `device.statistics(view, "ltm/virtual")` reads against a view loaded from
   that device. `AsyncDevice.statistics` returns a `BigipFuture<String>`. Both give JSON with

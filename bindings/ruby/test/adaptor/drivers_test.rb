@@ -23,6 +23,49 @@ class DriversTest < AdaptorCase
     end
   end
 
+  def test_an_archive_resolves_its_passphrase_only_for_an_encrypted_read
+    fixtures = ENV.fetch("BIGIP_ARCHIVE_FIXTURES", File.expand_path("../../../../../bigip-archive-rs/fixtures", __dir__))
+    skip "the pinned archive fixture directory is absent" unless File.directory?(fixtures)
+
+    asked = []
+    deny = false
+    resolver = lambda do |lookup|
+      asked << [lookup.location, lookup.version]
+      raise "private resolver message" if deny
+
+      File.binread(File.join(fixtures, "sample.passphrase"))
+    end
+    token = BigIP::SecretToken.new("archive-passphrase", version: "v1")
+    plain = BigIP::Connection.file(File.join(fixtures, "sample.ucs"))
+    encrypted = BigIP::Connection.file(File.join(fixtures, "sample-encrypted.ucs"))
+    bytes = BigIP::Connection.bytes("snapshot", File.binread(File.join(fixtures, "sample-encrypted.ucs")))
+    adaptor = BigIP::Adaptor.open(
+      { "plain" => BigIP::ArchiveDriver.new(plain, format: :ucs, passphrase: token),
+        "file" => BigIP::ArchiveDriver.new(encrypted, format: "ucs", passphrase: token),
+        "bytes" => BigIP::ArchiveDriver.new(bytes, passphrase: token),
+        "wrong" => BigIP::ArchiveDriver.new(encrypted, format: :qkview, passphrase: token) },
+      providers: BigIP::Providers.in_memory(secrets: resolver)
+    )
+    load = lambda do |authority|
+      device = adaptor.device(authority)
+      pool = device.key("ltm/pool", "/Common/web_pool")
+      device.load(keys: [pool]).fetch(pool).presence
+    end
+    assert_equal :present, load.call("plain")
+    assert_equal "bigip.archive.format", assert_raises(BigIP::Error) { load.call("wrong") }.code
+    assert_empty asked
+    %w[file bytes file].each { |authority| assert_equal :present, load.call(authority) }
+    assert_equal [["archive-passphrase", "v1"]] * 3, asked
+    deny = true
+    refused = assert_raises(BigIP::Error) { load.call("bytes") }
+    assert_equal "bigip.archive.decrypt", refused.code
+    refute_includes refused.message, "private resolver message"
+
+    unknown = assert_raises(BigIP::InvalidError) { BigIP::ArchiveDriver.new(plain, format: :zip) }
+    assert_equal "bigip.archive.format", unknown.code
+    assert_raises(TypeError) { BigIP::ArchiveDriver.new(plain, passphrase: "cleartext") }
+  end
+
   def test_a_list_of_drivers_reads_and_writes_through_its_first_driver
     lab = fixture
     exchange = Forward.new(lab)

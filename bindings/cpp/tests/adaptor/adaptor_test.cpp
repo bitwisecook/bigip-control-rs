@@ -10,7 +10,11 @@
 #include <atomic>
 #include <cassert>
 #include <chrono>
+#include <cstdlib>
+#include <filesystem>
+#include <fstream>
 #include <iostream>
+#include <iterator>
 #include <memory>
 #include <optional>
 #include <string>
@@ -585,12 +589,61 @@ static void an_adoption_is_a_claim_that_blocks_another_owner() {
     expect<bigip::not_found_error>([&] { adopt(device, absent, "shop"); }, "bigip.adopt.absent");
 }
 
+static void an_archive_resolves_its_passphrase_only_for_an_encrypted_read() {
+    const char *configured = std::getenv("BIGIP_ARCHIVE_FIXTURES");
+    const std::filesystem::path fixtures = configured ? configured : "../bigip-archive-rs/fixtures";
+    if (!std::filesystem::is_directory(fixtures)) {
+        std::cout << "archive passphrase: skipped, the pinned archive fixture directory is absent\n";
+        return;
+    }
+    const auto read = [&](const char *name) {
+        std::ifstream file(fixtures / name, std::ios::binary);
+        return std::string(std::istreambuf_iterator<char>(file), {});
+    };
+    int asked = 0;
+    bool deny = false;
+    auto providers = bigip::Providers::in_memory();
+    providers.secrets([&](const bigip::SecretLookup &lookup) -> std::optional<bigip::SecretValue> {
+        ++asked;
+        assert(lookup.location == "archive-passphrase" && lookup.version == "v1");
+        if (deny) throw std::runtime_error("private resolver message");
+        return read("sample.passphrase");
+    });
+    using bigip::transport::Connection;
+    const bigip::SecretToken token{"archive-passphrase", std::nullopt, "v1"};
+    const auto plain = Connection::file((fixtures / "sample.ucs").string());
+    const auto encrypted = Connection::file((fixtures / "sample-encrypted.ucs").string());
+    const auto content = read("sample-encrypted.ucs");
+    bigip::Drivers drivers;
+    drivers.add("plain", bigip::Driver::archive(plain, {"ucs", token}));
+    drivers.add("file", bigip::Driver::archive(encrypted, {"ucs", token}));
+    drivers.add("bytes", bigip::Driver::archive(Connection::bytes("snapshot", content), {std::nullopt, token}));
+    drivers.add("wrong", bigip::Driver::archive(encrypted, {"qkview", token}));
+    const auto adaptor = bigip::Adaptor::open(drivers, providers);
+    const auto load = [&](const char *authority) {
+        const auto device = adaptor.device(authority);
+        const auto pool = device.key("ltm/pool", "/Common/web_pool");
+        const auto view = device.load({pool});
+        assert(view.at(pool).presence() == bigip::Presence::present);
+    };
+    load("plain");
+    expect<bigip::error>([&] { load("wrong"); }, "bigip.archive.format");
+    assert(asked == 0);
+    for (const auto *authority : {"file", "bytes", "file"}) load(authority);
+    assert(asked == 3);
+    deny = true;
+    const auto refused = expect<bigip::error>([&] { load("bytes"); }, "bigip.archive.decrypt");
+    assert(refused.message().find("private resolver message") == std::string::npos);
+    expect<bigip::invalid_error>([&] { (void)bigip::Driver::archive(plain, {"zip"}); }, "bigip.archive.format");
+}
+
 int main() {
     a_load_gives_a_typed_view();
     a_transaction_commits_and_reverts();
     edits_converge_pending_and_a_stored_preview();
     a_driver_of_the_program_carries_a_secret();
     a_driver_function_that_throws_gives_no_answer();
+    an_archive_resolves_its_passphrase_only_for_an_encrypted_read();
     a_limit_ends_the_wait_and_not_the_run();
     a_cancel_from_another_thread_ends_the_wait_and_not_the_run();
     a_prepared_transaction_switches_on_commit_or_stops();

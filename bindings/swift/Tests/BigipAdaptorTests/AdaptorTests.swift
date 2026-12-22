@@ -533,6 +533,53 @@ final class Counter: Sendable {
         outcome.acceptOrdered()
     }
 
+    @Test func anArchiveResolvesItsPassphraseOnlyForAnEncryptedRead() async throws {
+        let configured = ProcessInfo.processInfo.environment["BIGIP_ARCHIVE_FIXTURES"]
+        let fixtures = configured.map { URL(fileURLWithPath: $0) }
+            ?? URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+                .appendingPathComponent("../../../../../bigip-archive-rs/fixtures").standardizedFileURL
+        guard FileManager.default.fileExists(atPath: fixtures.path) else { return }
+        let passphrase = try String(
+            contentsOf: fixtures.appendingPathComponent("sample.passphrase"), encoding: .utf8)
+        let lookups = Counter()
+        let denied = Counter()
+        let providers = Providers.inMemory.secrets { lookup in
+            lookups.value.add(1, ordering: .relaxed)
+            if denied.value.load(ordering: .relaxed) > 0 { throw PrivateResolverError() }
+            return lookup.location == "archive-passphrase" ? passphrase : nil
+        }
+        let token = SecretToken("archive-passphrase")
+        let plain = try Connection.file(fixtures.appendingPathComponent("sample.ucs").path)
+        let encryptedURL = fixtures.appendingPathComponent("sample-encrypted.ucs")
+        let encrypted = try Connection.file(encryptedURL.path)
+        let bytes = try Connection.bytes(name: "snapshot", content: [UInt8](Data(contentsOf: encryptedURL)))
+        let adaptor = try await Adaptor.open(
+            [
+                "plain": try ArchiveDriver(plain, format: .ucs, passphrase: token),
+                "file": try ArchiveDriver(encrypted, format: .ucs, passphrase: token),
+                "bytes": try ArchiveDriver(bytes, passphrase: token),
+                "wrong": try ArchiveDriver(encrypted, format: .qkview, passphrase: token),
+            ], providers: providers)
+        func load(_ authority: String) async throws {
+            let device = try adaptor.device(authority)
+            let key = try device.key(kind: "ltm/pool", path: "/Common/web_pool")
+            #expect(try await device.load(keys: [key])[key]?.presence == .present)
+        }
+        try await load("plain")
+        #expect(await code { try await load("wrong") } == "bigip.archive.format")
+        #expect(lookups.value.load(ordering: .relaxed) == 0)
+        for authority in ["file", "bytes", "file"] { try await load(authority) }
+        #expect(lookups.value.load(ordering: .relaxed) == 3)
+        denied.value.add(1, ordering: .relaxed)
+        do {
+            try await load("bytes")
+            Issue.record("the denied read succeeded")
+        } catch let error as BigipError {
+            #expect(error.detail.code == "bigip.archive.decrypt")
+            #expect(!String(reflecting: error).contains("private resolver message"))
+        }
+    }
+
     @Test func aListOfDriversTakesOnlyRestAndTmsh() async throws {
         let lab = try fixture()
         let mixed: [Driver] = [try RestDriver(.fixture(lab)), try ArchiveDriver(.bytes(name: "a.scf", content: []))]

@@ -4,12 +4,14 @@
 package io.github.bitwisecook.bigip.kotlin.driver
 
 import io.github.bitwisecook.bigip.driver.ArchiveDriver as JavaArchiveDriver
+import io.github.bitwisecook.bigip.driver.ArchiveFormat
 import io.github.bitwisecook.bigip.driver.Driver as JavaDriver
 import io.github.bitwisecook.bigip.driver.RestDriver as JavaRestDriver
 import io.github.bitwisecook.bigip.driver.TmctlDriver as JavaTmctlDriver
 import io.github.bitwisecook.bigip.driver.TmshDriver as JavaTmshDriver
 import io.github.bitwisecook.bigip.driver.TmuiDriver as JavaTmuiDriver
 import io.github.bitwisecook.bigip.kotlin.transport.Connection
+import io.github.bitwisecook.bigip.secret.SecretToken
 
 /**
  * A driver of the adaptor over a [Connection]. Give one driver, or a list of drivers in order, for
@@ -54,9 +56,20 @@ class TmctlDriver(override val connection: Connection) : Driver() {
     override val java: JavaTmctlDriver = JavaTmctlDriver(connection.java)
 }
 
-/** The archive driver (UCS, SCF or QKView): read-only. It is not part of a list of drivers. */
-class ArchiveDriver(override val connection: Connection) : Driver() {
-    override val java: JavaArchiveDriver = JavaArchiveDriver(connection.java)
+/**
+ * The archive driver (UCS, SCF or QKView): read-only. It is not part of a list of drivers. Without a
+ * [format] it infers one. The resolver of the providers gives the [passphrase] of an encrypted UCS
+ * for each read that needs it.
+ */
+class ArchiveDriver(
+    override val connection: Connection,
+    val format: ArchiveFormat? = null,
+    val passphrase: SecretToken? = null,
+) : Driver() {
+    override val java: JavaArchiveDriver = JavaArchiveDriver(connection.java).let { archive ->
+        val withFormat = format?.let(archive::withFormat) ?: archive
+        passphrase?.let(withFormat::withPassphrase) ?: withFormat
+    }
 }
 
 /** The tmui driver over an HTTPS connection, for the `tmui` option of a REST or tmsh driver. */

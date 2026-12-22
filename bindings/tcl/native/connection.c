@@ -159,13 +159,13 @@ cmd_connection_with_account(Tcl_Interp *interp, State *state, Tcl_Obj *const obj
     return made(interp, state, result, CONNECTION, connection, error);
 }
 
-/* driver kind connection: kind is rest, tmsh, archive, tmui or tmctl. */
+/* driver kind connection: kind is rest, tmsh, tmui or tmctl. */
 int
 cmd_driver(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
 {
-    static const char *const KINDS[] = {"rest", "tmsh", "archive", "tmui", "tmctl", NULL};
+    static const char *const KINDS[] = {"rest", "tmsh", "tmui", "tmctl", NULL};
     static bigip_result (*const MAKE[])(const bigip_connection *, bigip_driver **, bigip_error **) = {
-        bigip_driver_rest, bigip_driver_tmsh, bigip_driver_archive, bigip_driver_tmui, bigip_driver_tmctl,
+        bigip_driver_rest, bigip_driver_tmsh, bigip_driver_tmui, bigip_driver_tmctl,
     };
     int kind;
     if (Tcl_GetIndexFromObj(interp, objv[0], KINDS, "driver", 0, &kind) != TCL_OK) {
@@ -178,6 +178,29 @@ cmd_driver(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
     bigip_driver *driver = NULL;
     bigip_error *error = NULL;
     bigip_result result = MAKE[kind](connection->pointer, &driver, &error);
+    return made(interp, state, result, DRIVER, driver, error);
+}
+
+/* driver_archive connection format secret source version: an empty text is none. */
+int
+cmd_driver_archive(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    Handle *connection = get_handle(interp, state, objv[0], CONNECTION);
+    if (connection == NULL) {
+        return TCL_ERROR;
+    }
+    Arena arena = {0};
+    const char *texts[4];
+    for (int i = 0; i < 4; ++i) {
+        texts[i] = Tcl_GetCharLength(objv[i + 1]) > 0 ? arena_text(&arena, state, objv[i + 1]) : NULL;
+    }
+    const bigip_secret_token token = {texts[1], texts[2], texts[3]};
+    const bool has_token = texts[1] != NULL || texts[2] != NULL || texts[3] != NULL;
+    bigip_driver *driver = NULL;
+    bigip_error *error = NULL;
+    bigip_result result = bigip_driver_archive_with_options(connection->pointer, texts[0], has_token ? &token : NULL,
+                                                            &driver, &error);
+    arena_free(&arena);
     return made(interp, state, result, DRIVER, driver, error);
 }
 

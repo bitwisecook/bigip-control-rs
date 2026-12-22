@@ -12,7 +12,7 @@ The package has one target and one library for each layer:
 | `BigipErrors` | errors | `BigipError` and `ErrorDetail` |
 | `BigipTransport` | transport | `Connection`, `Exchange`, `Request`, `Response`, `Header` and `FixtureDevice` |
 | `BigipSecret` | secret | `SecretToken`, `SecretLookup` and `SecretResolver` |
-| `BigipDriver` | driver | `Driver`, `RestDriver`, `TmshDriver`, `TmctlDriver`, `ArchiveDriver`, `TmuiDriver` and `DriverOrder` |
+| `BigipDriver` | driver | `Driver`, `RestDriver`, `TmshDriver`, `TmctlDriver`, `ArchiveDriver`, `ArchiveFormat`, `TmuiDriver` and `DriverOrder` |
 | `BigipAdaptor` | adaptor | `Adaptor`, `Device`, `Transaction`, `Run`, the views and the values |
 | `BigipModel` | model | The generated structs of each kind |
 
@@ -105,7 +105,7 @@ swift run
 | `View`, `Observation`, `Field`, `Key`, `Preview`, `Change`, `SourceDifference`, `Claim` | Value types. Access does no I/O. |
 | `Value`, `Field.State`, `Desired` | Enums with associated values. `Value` and `Desired` accept literals. |
 | `Connection` | The transport to one authority. It holds no password. `.https(_:account:verifyTLS:)`, `.ssh(_:account:knownHosts:)`, `.shellOverRest(_:)`, `.asmShell(_:)`, `.file(_:)`, `.bytes(name:content:)`, `.fixture(_:)`, `.exchange(_:)`, `.exchange(verifiesTLS:_:)`, `withAccount(_:)`. All throw. |
-| `RestDriver`, `TmshDriver`, `ArchiveDriver` | Drivers of the adaptor over a connection: `RestDriver(_:tmui:)`, `TmshDriver(_:tmui:asm:shell:)`, `ArchiveDriver(_:)`. The base class is `Driver`. |
+| `RestDriver`, `TmshDriver`, `ArchiveDriver` | Drivers of the adaptor over a connection: `RestDriver(_:tmui:)`, `TmshDriver(_:tmui:asm:shell:)`, `ArchiveDriver(_:format:passphrase:)`. The passphrase is the `SecretToken` of an encrypted UCS, and the resolver of the providers gives its value for each read that needs it. The base class is `Driver`. |
 | `TmctlDriver` | `TmctlDriver(_:)` over a shell connection. Pair with a REST or tmsh configuration driver. |
 | `TmuiDriver` | `TmuiDriver(_:)` over HTTPS. It is only the `tmui` option of a REST or tmsh driver. |
 | `Providers` | `.inMemory`, `.journal(_:)`, `secrets(_:)`, `credentials(_:)` |

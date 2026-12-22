@@ -85,6 +85,18 @@ check_driver(arena *memory, VALUE spec)
             check_connection(memory, carrier);
         }
     }
+    if (is(kind, "archive")) {
+        VALUE options = rb_ary_entry(spec, 5);
+        Check_Type(options, T_ARRAY);
+        arena_optional_text(memory, rb_ary_entry(options, 0), "the format");
+        VALUE token = rb_ary_entry(options, 1);
+        if (!NIL_P(token)) {
+            Check_Type(token, T_ARRAY);
+            arena_text(memory, rb_ary_entry(token, 0), "the secret");
+            arena_optional_text(memory, rb_ary_entry(token, 1), "the source");
+            arena_optional_text(memory, rb_ary_entry(token, 2), "the version");
+        }
+    }
 }
 
 /* The exchange of a check: the library never calls it, because the check frees it at once. */
@@ -198,7 +210,16 @@ make_driver(arena *memory, VALUE spec, group *owner, bigip_error **error, VALUE 
     } else if (is(kind, "tmctl")) {
         bigip_driver_tmctl(connection, &made, error);
     } else if (is(kind, "archive")) {
-        bigip_driver_archive(connection, &made, error);
+        VALUE options = rb_ary_entry(spec, 5), token = rb_ary_entry(options, 1);
+        bigip_secret_token passphrase = {0};
+        if (!NIL_P(token)) {
+            passphrase.secret = arena_text(memory, rb_ary_entry(token, 0), "the secret");
+            passphrase.source = arena_optional_text(memory, rb_ary_entry(token, 1), "the source");
+            passphrase.version = arena_optional_text(memory, rb_ary_entry(token, 2), "the version");
+        }
+        bigip_driver_archive_with_options(connection,
+                                          arena_optional_text(memory, rb_ary_entry(options, 0), "the format"),
+                                          NIL_P(token) ? NULL : &passphrase, &made, error);
     } else {
         bigip_driver_tmui(connection, &made, error);
     }

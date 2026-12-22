@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 #include "io_github_bitwisecook_bigip_driver_Driver_Native.h"
-#include "tree.h"
+#include "arena.h"
 
 // Drivers over a connection.
 
@@ -35,9 +35,25 @@ JNIEXPORT jlong DRIVER(tmctl)(JNIEnv *env, jclass type, jlong connection) {
     return driver_of(env, bigip_driver_tmctl, connection);
 }
 
-JNIEXPORT jlong DRIVER(archive)(JNIEnv *env, jclass type, jlong connection) {
+JNIEXPORT jlong DRIVER(archive)(JNIEnv *env, jclass type, jlong connection, jbyteArray format, jbyteArray secret,
+                                jbyteArray source, jbyteArray version) {
     (void)type;
-    return driver_of(env, bigip_driver_archive, connection);
+    arena memory = {0};
+    const char *format_text = arena_text(env, &memory, format);
+    const bigip_secret_token token = {
+        arena_text(env, &memory, secret),
+        arena_text(env, &memory, source),
+        arena_text(env, &memory, version),
+    };
+    bigip_driver *driver = NULL;
+    bigip_error *error = NULL;
+    if (!(*env)->ExceptionCheck(env) &&
+        bigip_driver_archive_with_options(POINTER(const bigip_connection, connection), format_text,
+                                          secret == NULL ? NULL : &token, &driver, &error) != BIGIP_SUCCEEDED) {
+        throw_error(env, error);
+    }
+    arena_free(&memory);
+    return HANDLE(driver);
 }
 
 JNIEXPORT jlong DRIVER(tmui)(JNIEnv *env, jclass type, jlong connection) {

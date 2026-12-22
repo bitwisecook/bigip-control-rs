@@ -39,7 +39,7 @@ try {
 | Object | Methods |
 |---|---|
 | `::bigip::Connection https\|ssh\|shell_over_rest\|asm_shell\|file\|bytes\|fixture\|exchange ...` | `with_account account` |
-| `::bigip::RestDriver new connection ?-tmui t?`, `::bigip::TmshDriver new connection ?-tmui t? ?-asm c? ?-shell c?`, `::bigip::TmctlDriver new shell`, `::bigip::ArchiveDriver new connection`, `::bigip::TmuiDriver new connection` | none |
+| `::bigip::RestDriver new connection ?-tmui t?`, `::bigip::TmshDriver new connection ?-tmui t? ?-asm c? ?-shell c?`, `::bigip::TmctlDriver new shell`, `::bigip::ArchiveDriver new connection ?-format f? ?-passphrase token?`, `::bigip::TmuiDriver new connection` | none |
 | `::bigip::Adaptor open drivers ?-providers p?` | `device authority`, `run id`, `recover` |
 | Device | `authority`, `key kind path`, `load`, `statistics view kind ?-timeout ms?`, `transaction ?-request-id id? ?-owner owner?`, `restore stored`, `adopt keys`, `claims keys`, `relinquish keys` |
 | Transaction | `set`, `clear`, `pending`, `add`, `delete`, `activation`, `converge`, `secret`, `stored`, `load`, `preview`, `check`, `accept_irreversible`, `forbid_irreversible`, `accept_ordered`, `qualify`, `submit`, `commit`, `prepare`, `set_hold_limit seconds`, `run`, `request_id` |
@@ -61,6 +61,9 @@ try {
   the next driver only when the one before it did not send. A write goes through the first
   driver that carries the whole change. When no driver does, it runs as ordered groups.
   A live list may contain `RestDriver`, `TmshDriver` and `TmctlDriver`. An archive is read-only.
+  Its `-format` is `scf`, `ucs` or `qkview`, and without it the driver infers the format. Its
+  `-passphrase` is a `::bigip::SecretToken`, or the name of a secret, for an encrypted UCS.
+  The `secrets` provider gives the value for each read that needs it.
   A `TmuiDriver` is only the
   `-tmui` option of a REST or tmsh driver.
 - **Providers.** A dictionary. `journal` is a folder for a durable journal. Without it,

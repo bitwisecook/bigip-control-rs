@@ -6,12 +6,14 @@
 // A driver has one of two forms. A driver over a `Connection` is for `Adaptor.open`. A driver with settings is for
 // the bridge, through `createClient()`.
 
+import { SecretToken } from "../secret/secret.mjs";
 import { Connection } from "./connection.mjs";
 
 // The settings of each driver of the library, which hold its password or passphrase. A property would let
 // `console.log` and `JSON.stringify` show them, also through each object that holds the driver.
 export const driverSettings = new WeakMap();
-// The connection and the options of each driver over a Connection: `{ kind, connection, tmui, asm, shell }`.
+// The connection and the options of each driver over a Connection: `{ kind, connection, tmui, asm, shell, format,
+// passphrase }`.
 const connected = new WeakMap();
 const inspectSymbol = Symbol.for("nodejs.util.inspect.custom");
 
@@ -29,17 +31,24 @@ export function settingsOf(driver) {
 /** The connection and the options of a driver over a Connection, or undefined. */
 export function connectionOf(driver) { return connected.get(driver); }
 
-function connect(driver, kind, connection, { tmui = null, asm = null, shell = null } = {}) {
+function connect(driver, kind, connection, options = {}) {
+  const { tmui = null, asm = null, shell = null, format = null, passphrase = null } = options;
   if (tmui !== null && !(tmui instanceof TmuiDriver)) throw new TypeError("the tmui option is a TmuiDriver");
   if (asm !== null && !(asm instanceof Connection)) throw new TypeError("the asm option is a Connection");
   if (shell !== null && !(shell instanceof Connection)) throw new TypeError("the shell option is a Connection");
-  connected.set(driver, Object.freeze({ kind, connection, tmui, asm, shell }));
+  if (format !== null && typeof format !== "string") throw new TypeError("the format option is a string");
+  if (passphrase !== null && !(passphrase instanceof SecretToken)) {
+    throw new TypeError("the passphrase option is a SecretToken");
+  }
+  connected.set(driver, Object.freeze({ kind, connection, tmui, asm, shell, format, passphrase }));
 }
 
 /** What a driver shows in `console.log` and `JSON.stringify`: never a password or a passphrase. */
 function shownSettings(driver) {
   const over = connected.get(driver);
-  if (over !== undefined) return { kind: over.kind, connection: over.connection.toJSON() };
+  if (over !== undefined) {
+    return { kind: over.kind, connection: over.connection.toJSON(), ...(over.format && { format: over.format }) };
+  }
   const { kind, host, port, path, format, tmsh } = settingsOf(driver);
   return Object.fromEntries(Object.entries({ kind, host, port, path, format, tmsh })
     .filter(([, value]) => value !== undefined));
@@ -74,16 +83,19 @@ export class TmctlDriver {
 }
 
 /**
- * Read-only driver of an archive (UCS, SCF or QKView). `new ArchiveDriver(connection)` reads a `Connection.file` or a
- * `Connection.bytes` for `Adaptor.open`. `new ArchiveDriver(path, { format, passphrase })` is for the bridge: the
- * default format is `scf`, and the passphrase decrypts a UCS.
+ * Read-only driver of an archive (UCS, SCF or QKView). `new ArchiveDriver(connection, { format, passphrase })` reads a
+ * `Connection.file` or a `Connection.bytes` for `Adaptor.open`. Without a format the driver infers one. The passphrase
+ * is a `SecretToken`, and the resolver of the providers gives its value for each read of an encrypted UCS.
+ * `new ArchiveDriver(path, { format, passphrase })` is for the bridge: the default format is `scf`, and the
+ * passphrase is the text that decrypts a UCS.
  */
 export class ArchiveDriver {
-  constructor(path, { format = "scf", passphrase } = {}) {
+  constructor(path, options = {}) {
     if (path instanceof Connection) {
-      connect(this, "archive", path);
+      connect(this, "archive", path, { format: options.format, passphrase: options.passphrase });
       return;
     }
+    const { format = "scf", passphrase } = options;
     driverSettings.set(this, Object.freeze({
       kind: "archive", path, format, ...(passphrase === undefined ? {} : { passphrase }),
     }));
@@ -161,7 +173,7 @@ export class TmshDriver {
 
   constructor(connection, options = null) {
     if (connection instanceof Connection) {
-      connect(this, "tmsh", connection, options ?? {});
+      connect(this, "tmsh", connection, { tmui: options?.tmui, asm: options?.asm, shell: options?.shell });
       return;
     }
     driverSettings.set(this, Object.freeze({ ...connection }));

@@ -169,6 +169,7 @@ static const Entry ENTRIES[] = {
     {"connection_exchange", cmd_connection_exchange, 2, "command verifies"},
     {"connection_with_account", cmd_connection_with_account, 2, "connection account"},
     {"driver", cmd_driver, 2, "kind connection"},
+    {"driver_archive", cmd_driver_archive, 5, "connection format secret source version"},
     {"driver_tmui", cmd_driver_tmui, 2, "driver tmui"},
     {"driver_asm", cmd_driver_asm, 2, "driver connection"},
     {"driver_shell", cmd_driver_shell, 2, "driver connection"},

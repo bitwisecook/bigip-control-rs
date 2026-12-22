@@ -49,7 +49,7 @@ connection and each driver is frozen.
 | `BigIP::RestDriver.new(connection, tmui: nil)` | The iControl REST driver, for reads and writes |
 | `BigIP::TmshDriver.new(connection, tmui: nil, asm: nil, shell: nil)` | The tmsh driver, for reads and writes. `shell:` is for ZoneRunner. |
 | `BigIP::TmctlDriver.new(shell)` | Reads statistics over a shell. Pair it with a REST or tmsh configuration driver. |
-| `BigIP::ArchiveDriver.new(connection)` | The archive driver. Read-only. |
+| `BigIP::ArchiveDriver.new(connection, format: nil, passphrase: nil)` | The archive driver. Read-only. `format:` is `:scf`, `:ucs` or `:qkview`, and without one the driver infers it. `passphrase:` is the `SecretToken` of an encrypted UCS. |
 | `BigIP::TmuiDriver.new(connection)` | The tmui driver over HTTPS. Only for `tmui:` of a REST or tmsh driver. |
 
 ## Providers

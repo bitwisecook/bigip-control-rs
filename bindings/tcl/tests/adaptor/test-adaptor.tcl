@@ -109,6 +109,7 @@ set ::adaptor_test::root [file normalize [file join [file dirname [info script]]
 ::adaptor_test::a_driver_takes_its_options
 ::adaptor_test::statistics_use_a_view_and_the_configured_tmctl_driver
 ::adaptor_test::a_connection_takes_the_credentials_of_the_providers
+::adaptor_test::an_archive_resolves_its_passphrase_only_for_an_encrypted_read [file dirname [file dirname [file dirname [file dirname [file dirname [file normalize [info script]]]]]]]
 ::adaptor_test::a_deleted_interpreter_frees_its_handles
 ::adaptor_test::an_exchange_in_tcl_carries_a_secret
 ::adaptor_test::a_secret_write_example_uses_the_native_transaction $::adaptor_test::root

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 import BigipErrors
+import BigipSecret
 import BigipTransport
 import CBigip
 
@@ -71,10 +72,32 @@ public final class TmctlDriver: Driver, @unchecked Sendable {
     }
 }
 
+/// The format that an `ArchiveDriver` expects.
+public enum ArchiveFormat: String, Sendable, CaseIterable {
+    case scf, ucs, qkview
+}
+
 /// The archive driver (UCS, SCF or QKView), over a file or bytes: read-only.
 public final class ArchiveDriver: Driver, @unchecked Sendable {
-    public init(_ connection: Connection) throws(BigipError) {
-        try super.init(connection) { bigip_driver_archive($0, $1, $2) }
+    /// - Parameters:
+    ///   - format: The expected format. Nil infers it.
+    ///   - passphrase: The passphrase of an encrypted UCS. The resolver of the providers gives its
+    ///     value for each read that needs it.
+    public init(_ connection: Connection, format: ArchiveFormat? = nil, passphrase: SecretToken? = nil)
+        throws(BigipError)
+    {
+        let arena = Arena()
+        defer { withExtendedLifetime(arena) {} }
+        let name = arena.optionalCString(format?.rawValue)
+        let token = arena.buffer(
+            passphrase.map {
+                [
+                    bigip_secret_token(
+                        secret: arena.cString($0.secret), source: arena.optionalCString($0.source),
+                        version: arena.optionalCString($0.version))
+                ]
+            } ?? [])
+        try super.init(connection) { bigip_driver_archive_with_options($0, name, token, $1, $2) }
     }
 }
 

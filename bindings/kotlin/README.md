@@ -93,7 +93,8 @@ device.transaction {
   `exchange`. It holds no password: at each login, a driver asks the
   `credentials` function of the `Providers`. A driver takes a connection:
   `RestDriver`, `TmshDriver`, `TmctlDriver` or `ArchiveDriver`. `TmuiDriver` is only an option of a
-  REST or tmsh driver.
+  REST or tmsh driver. `ArchiveDriver(connection, format, passphrase)` takes an expected
+  `ArchiveFormat` and the `SecretToken` of an encrypted UCS.
 - **More than one driver.** A list, such as
   `listOf(TmshDriver(ssh), RestDriver(https))`, reaches one device through each
   driver in order. A live list also accepts a `TmctlDriver` for statistics.

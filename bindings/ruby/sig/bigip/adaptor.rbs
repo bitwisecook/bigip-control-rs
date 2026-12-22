@@ -115,8 +115,10 @@ module BigIP
   # The archive driver (UCS, SCF or QKView): read-only.
   class ArchiveDriver
     attr_reader connection: Connection
+    attr_reader format: (Symbol | String)?
+    attr_reader passphrase: SecretToken?
 
-    def initialize: (Connection connection) -> void
+    def initialize: (Connection connection, ?format: (Symbol | String)?, ?passphrase: SecretToken?) -> void
   end
 
   # The tmctl statistics driver over a shell connection.

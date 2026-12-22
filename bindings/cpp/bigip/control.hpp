@@ -1933,6 +1933,14 @@ private:
 };
 }
 
+/** Options of the archive driver. */
+struct ArchiveOptions {
+    /** `scf`, `ucs` or `qkview`. Without one, the driver infers the format. */
+    std::optional<std::string> format = std::nullopt;
+    /** The passphrase of an encrypted UCS. The resolver of the providers gives it for each read that needs it. */
+    std::optional<SecretToken> passphrase = std::nullopt;
+};
+
 /**
  * A driver over a connection. Drivers::add() adds it for an authority. A copy shares it, and the
  * options change each copy.
@@ -1952,6 +1960,23 @@ public:
     static Driver tmctl(const transport::Connection &connection) { return make(bigip_driver_tmctl, connection); }
     /** The archive driver (UCS, SCF or QKView): read-only. */
     static Driver archive(const transport::Connection &connection) { return make(bigip_driver_archive, connection); }
+    /** The archive driver with an expected format and a protected passphrase. */
+    static Driver archive(const transport::Connection &connection, const ArchiveOptions &options) {
+        detail::NativeValues values;
+        const auto *format = options.format ? values.text(*options.format) : nullptr;
+        bigip_secret_token token{};
+        if (options.passphrase) {
+            token.secret = values.text(options.passphrase->secret);
+            token.source = options.passphrase->source ? values.text(*options.passphrase->source) : nullptr;
+            token.version = options.passphrase->version ? values.text(*options.passphrase->version) : nullptr;
+        }
+        bigip_driver *driver = nullptr;
+        detail::control_call([&](bigip_error **error) {
+            return bigip_driver_archive_with_options(connection.connection_.get(), format,
+                                                     options.passphrase ? &token : nullptr, &driver, error);
+        });
+        return Driver(driver);
+    }
     /** The tmui driver over an HTTPS connection. Give it to with_tmui(). */
     static Driver tmui(const transport::Connection &connection) { return make(bigip_driver_tmui, connection); }
 

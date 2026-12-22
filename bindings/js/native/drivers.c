@@ -112,27 +112,43 @@ static bool driver_option(napi_env env, napi_value spec, uint32_t index, bool sy
     return result == BIGIP_SUCCEEDED;
 }
 
-/* A driver from [kind, connection, tmui, asm, shell]. */
+/* The archive driver with the format, the secret, the source and the version of index 5 to 8, each of them or null. */
+static bool archive_driver(napi_env env, napi_value spec, const bigip_connection *connection, arena *texts,
+                           bigip_driver **driver, bigip_error **error) {
+    char *text[4];
+    for (uint32_t index = 0; index < 4; ++index) {
+        napi_value value;
+        bool ok = false;
+        if (!element(env, spec, index + 5, &value)) return false;
+        text[index] = optional_text(env, value, texts, &ok);
+        if (!ok) return false;
+    }
+    const bigip_secret_token token = {text[1], text[2], text[3]};
+    return bigip_driver_archive_with_options(connection, text[0], text[1] == NULL ? NULL : &token, driver, error) ==
+           BIGIP_SUCCEEDED;
+}
+
+/* A driver from [kind, connection, tmui, asm, shell, format, secret, source, version]. */
 static bool driver_arg(napi_env env, napi_value spec, bool sync, arena *texts, bigip_driver **driver,
                        bigip_error **error) {
     napi_value kind_value, connection_value;
     if (!element(env, spec, 0, &kind_value) || !element(env, spec, 1, &connection_value)) return false;
     char *kind = text_arg(env, kind_value, texts);
     if (kind == NULL) return false;
-    bigip_result (*make)(const bigip_connection *, bigip_driver **, bigip_error **);
+    bigip_result (*make)(const bigip_connection *, bigip_driver **, bigip_error **) = NULL;
     if (strcmp(kind, "rest") == 0) make = bigip_driver_rest;
     else if (strcmp(kind, "tmsh") == 0) make = bigip_driver_tmsh;
     else if (strcmp(kind, "tmctl") == 0) make = bigip_driver_tmctl;
-    else if (strcmp(kind, "archive") == 0) make = bigip_driver_archive;
-    else {
+    else if (strcmp(kind, "archive") != 0) {
         napi_throw_type_error(env, NULL, "a driver is rest, tmsh, tmctl or archive");
         return false;
     }
     bigip_connection *connection = NULL;
     if (!connection_arg(env, connection_value, sync, texts, &connection, error)) return false;
-    bigip_result result = make(connection, driver, error);
+    const bool done = make == NULL ? archive_driver(env, spec, connection, texts, driver, error)
+                                   : make(connection, driver, error) == BIGIP_SUCCEEDED;
     bigip_connection_free(connection);
-    if (result != BIGIP_SUCCEEDED) return false;
+    if (!done) return false;
     for (uint32_t index = 2; index <= 4; ++index) {
         if (!driver_option(env, spec, index, sync, texts, *driver, error)) {
             bigip_driver_free(*driver);

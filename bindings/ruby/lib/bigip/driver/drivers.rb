@@ -24,8 +24,8 @@ module BigIP
       value.to_native
     end
 
-    def self.make(kind, connection, tmui: nil, asm: nil, shell: nil)
-      spec = [kind, connection.to_native, tmui, asm, shell].freeze
+    def self.make(kind, connection, tmui: nil, asm: nil, shell: nil, archive: nil)
+      spec = [kind, connection.to_native, tmui, asm, shell, archive].freeze
       AdaptorNative.native_check(:driver, spec)
       spec
     end
@@ -99,13 +99,22 @@ module BigIP
   end
 
   # The archive driver over a connection, such as Connection.file(path): UCS, SCF or QKView. It is
-  # read-only.
+  # read-only. +format:+ is :scf, :ucs or :qkview, and without one the driver infers the format.
+  # +passphrase:+ is the SecretToken of an encrypted UCS. The resolver of the Providers gives its
+  # value for each read that needs it.
   class ArchiveDriver
-    attr_reader :connection
+    attr_reader :connection, :format, :passphrase
 
-    def initialize(connection)
+    def initialize(connection, format: nil, passphrase: nil)
+      unless passphrase.nil? || passphrase.is_a?(SecretToken)
+        raise TypeError, "the passphrase is a BigIP::SecretToken, not #{passphrase.class}"
+      end
+
       @connection = DriverSpec.connection(connection)
-      @spec = DriverSpec.make(:archive, connection)
+      @format = format
+      @passphrase = passphrase
+      token = passphrase && [passphrase.secret, passphrase.source, passphrase.version].freeze
+      @spec = DriverSpec.make(:archive, connection, archive: [format, token].freeze)
       freeze
     end
 

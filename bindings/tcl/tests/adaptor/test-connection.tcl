@@ -231,3 +231,64 @@ proc ::adaptor_test::an_archive_is_a_driver {root} {
         }
     }
 }
+
+proc ::adaptor_test::archive_passphrase {fixtures lookup} {
+    variable archive_lookups
+    variable archive_denied
+    lappend archive_lookups [dict get $lookup location]
+    if {$archive_denied} {error "private resolver message"}
+    set file [open [file join $fixtures sample.passphrase] rb]
+    try {
+        return [read $file]
+    } finally {
+        close $file
+    }
+}
+
+proc ::adaptor_test::load_archive_pool {adaptor authority} {
+    set device [$adaptor device $authority]
+    set key [$device key ltm/pool /Common/web_pool]
+    set view [$device load -keys [list $key] -timeout 60000]
+    same [dict get $view objects $key presence] present "$authority presence"
+}
+
+proc ::adaptor_test::an_archive_resolves_its_passphrase_only_for_an_encrypted_read {root} {
+    variable archive_lookups {}
+    variable archive_denied 0
+    set fixtures [file join [file dirname $root] bigip-archive-rs fixtures]
+    if {[info exists ::env(BIGIP_ARCHIVE_FIXTURES)]} {set fixtures $::env(BIGIP_ARCHIVE_FIXTURES)}
+    if {![file isdirectory $fixtures]} {
+        puts "archive passphrase: skipped, the pinned archive fixture directory is absent"
+        return
+    }
+    set file [open [file join $fixtures sample-encrypted.ucs] rb]
+    set content [read $file]
+    close $file
+    set plain [::bigip::Connection file [file join $fixtures sample.ucs]]
+    set encrypted [::bigip::Connection file [file join $fixtures sample-encrypted.ucs]]
+    set bytes [::bigip::Connection bytes snapshot $content]
+    set token [::bigip::SecretToken new archive-passphrase]
+    set drivers [dict create \
+        plain [::bigip::ArchiveDriver new $plain -format ucs -passphrase $token] \
+        file [::bigip::ArchiveDriver new $encrypted -format ucs -passphrase $token] \
+        bytes [::bigip::ArchiveDriver new $bytes -passphrase archive-passphrase] \
+        wrong [::bigip::ArchiveDriver new $encrypted -format qkview -passphrase $token]]
+    set adaptor [::bigip::Adaptor open $drivers \
+        -providers [dict create secrets [list ::adaptor_test::archive_passphrase $fixtures]]]
+    try {
+        load_archive_pool $adaptor plain
+        refused {BIGIP INVALID bigip.archive.format} {load_archive_pool $adaptor wrong}
+        same $archive_lookups {} "lookups before an encrypted read"
+        foreach authority {file bytes file} {load_archive_pool $adaptor $authority}
+        same $archive_lookups [lrepeat 3 archive-passphrase] "lookups of the encrypted reads"
+        set archive_denied 1
+        if {![catch {load_archive_pool $adaptor bytes} message options]} {error "the denied read succeeded"}
+        same [lindex [dict get $options -errorcode] 2] bigip.archive.decrypt "code of a denied read"
+        if {[string match "*private resolver message*" "$message [dict get $options -errorcode]"]} {
+            error "the error has the text of the resolver"
+        }
+        refused {BIGIP INVALID bigip.archive.format} {::bigip::ArchiveDriver new $plain -format zip}
+    } finally {
+        foreach object [list $adaptor {*}[dict values $drivers] $plain $encrypted $bytes $token] {$object destroy}
+    }
+}

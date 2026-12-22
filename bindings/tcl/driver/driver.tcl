@@ -14,9 +14,14 @@
 oo::class create ::bigip::adaptor::DriverHandle {
     superclass ::bigip::adaptor::Handle
 
-    constructor {kind connection} {
+    constructor {kind connection args} {
         package require bigip::native 1.0
-        next [::bigip::_adaptor driver $kind [::bigip::_handle_of $connection ::bigip::Connection connection]]
+        set carrier [::bigip::_handle_of $connection ::bigip::Connection connection]
+        if {$kind eq "archive"} {
+            next [::bigip::_adaptor driver_archive $carrier {*}$args]
+        } else {
+            next [::bigip::_adaptor driver $kind $carrier]
+        }
     }
     # Gives the driver the tmui driver of the same device, for the items that only the
     # Configuration utility writes.
@@ -64,12 +69,22 @@ oo::class create ::bigip::TmctlDriver {
     }
 }
 
-# The archive driver (UCS, SCF or QKView) over a file or bytes: read-only.
+# The archive driver (UCS, SCF or QKView) over a file or bytes: read-only. -format is scf, ucs or
+# qkview, and without it the driver infers the format. -passphrase is the token of an encrypted
+# UCS, a ::bigip::SecretToken or the name of a secret. The resolver of the providers gives its value
+# for each read that needs it.
 oo::class create ::bigip::ArchiveDriver {
     superclass ::bigip::adaptor::DriverHandle
 
-    constructor {connection} {
-        next archive $connection
+    constructor {connection args} {
+        set options [::bigip::_options $args {-format {} -passphrase {}}]
+        set token [dict get $options -passphrase]
+        if {[info object isa object $token] && [info object isa typeof $token ::bigip::SecretToken]} {
+            set token [list [$token secret] [$token source] [$token version]]
+        } else {
+            set token [list $token {} {}]
+        }
+        next archive $connection [dict get $options -format] {*}$token
     }
 }
 

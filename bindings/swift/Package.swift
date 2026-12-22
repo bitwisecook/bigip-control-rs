@@ -49,7 +49,7 @@ let package = Package(
         // The tokens, lookups and resolvers of secrets.
         .target(name: "BigipSecret", dependencies: ["CBigip", "BigipErrors", "BigipTransport"]),
         // The drivers over a connection.
-        .target(name: "BigipDriver", dependencies: ["CBigip", "BigipErrors", "BigipTransport"]),
+        .target(name: "BigipDriver", dependencies: ["CBigip", "BigipErrors", "BigipTransport", "BigipSecret"]),
         // The adaptor, the device, the transaction, the run and the values.
         .target(
             name: "BigipAdaptor",

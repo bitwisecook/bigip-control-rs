@@ -137,7 +137,9 @@ try {
   `send(request)` and `verifiesTls`, or a function. `send`, a resolver and a
   credentials function can be sync or `async`. They run on the event loop, and the event loop does not
   stop while the library waits.
-- `new ArchiveDriver(Connection.bytes(name, bytes))` reads an archive.
+- `new ArchiveDriver(Connection.bytes(name, bytes), { format, passphrase })` reads an archive.
+  Without a `format` it infers one. The `passphrase` is the `SecretToken` of an encrypted UCS, and
+  the resolver of the providers gives its value for each read that needs it.
   `new TmshDriver(Connection.fixture(fixture))` reaches a `FixtureDevice`
   through tmsh, for tests.
 - `await using` closes an adaptor or a transaction. A close before a submit

@@ -29,7 +29,7 @@ function nativeConnection(connection, sync) {
 
 const optional = (connection, sync) => connection === null ? null : nativeConnection(connection, sync);
 
-/** A driver as the native module reads it: `[kind, connection, tmui, asm, shell]`. */
+/** A driver as the native module reads it: `[kind, connection, tmui, asm, shell, format, secret, source, version]`. */
 function nativeDriver(driver, sync) {
   if (driver instanceof TmuiDriver) {
     throw new TypeError("a TmuiDriver is the tmui option of a RestDriver or a TmshDriver");
@@ -43,7 +43,8 @@ function nativeDriver(driver, sync) {
     throw new TypeError("Adaptor.open takes a driver over a Connection, such as new RestDriver(Connection.https(...))");
   }
   return [over.kind, nativeConnection(over.connection, sync), optional(over.tmui?.connection ?? null, sync),
-    optional(over.asm, sync), optional(over.shell, sync)];
+    optional(over.asm, sync), optional(over.shell, sync), over.format, over.passphrase?.secret ?? null,
+    over.passphrase?.source ?? null, over.passphrase?.version ?? null];
 }
 
 /**
