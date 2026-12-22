@@ -49,6 +49,7 @@ fn names_of_members_reserved_words_and_runtime_types_change() {
     assert_eq!(names::field(Language::JavaScript, "name"), "nameValue");
     assert_eq!(names::field(Language::Python, "class"), "class_");
     assert_eq!(names::field(Language::Java, "default"), "default_");
+    assert_eq!(names::field(Language::Cpp, "requires"), "requires_");
     assert_eq!(names::field(Language::JavaScript, "then"), "thenValue");
     // A field that folds to a member takes the suffix too.
     assert_eq!(names::field(Language::JavaScript, "proto"), "proto");

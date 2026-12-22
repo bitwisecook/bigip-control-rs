@@ -5693,11 +5693,7 @@ class Policy : public ::bigip::model::Object {
     /** published-copy. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> published_copy() const { return text_("published-copy"); }
     /** requires. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string>
-        requires()
-    const {
-        return text_("requires");
-    }
+    ::std::optional<::std::string> requires_() const { return text_("requires"); }
     /** status. Default: `uninitialized`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> status() const { return text_("status"); }
     /** strategy. @throws bigip::not_loaded_error If the load did not read it. */
