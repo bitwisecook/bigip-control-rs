@@ -123,6 +123,9 @@ pub enum Point {
     /// The device applies the request, and the reply comes after this
     /// delay. If the deadline of the call comes first, no reply comes.
     Delay(std::time::Duration),
+    /// The device answers with this HTTP status and message, and applies
+    /// nothing. tmsh has no status, so it gives the message as an error.
+    Reply(u16, &'static str),
 }
 
 /// A fault for one exchange, matched by method and a part of the path.
@@ -1731,6 +1734,7 @@ impl HttpExchange for Device {
             Some(Point::AfterSend) => {
                 return Err(lost_reply("the connection closed after the request"));
             }
+            Some(Point::Reply(status, message)) => return Ok(error(status, message)),
             _ => {}
         }
         let reply = state.handle(request);
@@ -2004,6 +2008,8 @@ impl TmshCarrier for Device {
         let text = request.command.as_ref().or(request.input.as_ref());
         let point = {
             let mut state = self.state();
+            let line = text.cloned().unwrap_or_default();
+            state.log.push(("TMSH".into(), line));
             let fault = state.faults.iter().position(|f| {
                 f.method == "TMSH" && text.is_some_and(|text| text.contains(&f.path))
             });
@@ -2012,6 +2018,11 @@ impl TmshCarrier for Device {
         match point {
             Some(Point::BeforeSend) => Err(not_sent("connection refused")),
             Some(Point::AfterSend) => Err(lost_reply("the connection closed after the request")),
+            Some(Point::Reply(_, message)) => Ok(TmshReply {
+                stdout: String::new(),
+                stderr: message.to_owned(),
+                exit: Some(1),
+            }),
             Some(Point::AfterApply) => {
                 self.answer_tmsh(request);
                 Err(lost_reply("the connection closed before the reply"))
@@ -2039,11 +2050,9 @@ impl Device {
             .as_deref()
             .filter(|input| input.contains("create cli transaction"))
         {
-            self.state().log.push(("TMSH".into(), input.to_owned()));
             return self.tmsh_transaction(input);
         }
         let command = request.command.clone().unwrap_or_default();
-        self.state().log.push(("TMSH".into(), command.clone()));
         if command == "show sys version" {
             return TmshReply {
                 stdout: "Sys::Version\nMain Package\n  Product     BIG-IP\n  Version     21.1.0.4\n  Build       0.0.3\n".into(),

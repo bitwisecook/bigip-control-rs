@@ -137,14 +137,10 @@ impl<C: TmshCarrier> TmshDriver<C> {
         lines: &[String],
     ) -> Result<(), Problem> {
         self.protects_input()?;
-        let mut request = TmshRequest {
-            command: None,
-            input: Some(transaction_input(folder, lines)),
-            secret: true,
-        };
-        let result = self.run_input(call, &request, steps::TRANSACTION.class);
-        bigip_secrets::zeroize::Zeroize::zeroize(&mut request.input);
-        result.map(drop).map_err(without_text)
+        let input = transaction_input(folder, lines);
+        self.input(call, input, true, steps::TRANSACTION.class)
+            .map(drop)
+            .map_err(without_text)
     }
 
     /// Whether the input of this driver can hold a secret. No I/O.
@@ -179,7 +175,8 @@ impl<C: TmshCarrier> TmshDriver<C> {
 
     /// Runs tmsh input, such as a command with a secret, which goes only in
     /// the input. tmsh input always exits 0, so a refusal is in the output
-    /// or the error output.
+    /// or the error output. The driver clears its copy of a secret input after
+    /// the send.
     ///
     /// # Errors
     /// The problem of the carrier, or the refusal of tmsh.
@@ -190,22 +187,16 @@ impl<C: TmshCarrier> TmshDriver<C> {
         secret: bool,
         class: RetryClass,
     ) -> Result<TmshReply, Problem> {
-        let request = TmshRequest {
+        let mut request = TmshRequest {
             command: None,
             input: Some(input),
             secret,
         };
-        self.run_input(call, &request, class)
-    }
-
-    /// Runs a request of the input form, and finds a refusal in its output.
-    fn run_input(
-        &self,
-        call: &Call,
-        request: &TmshRequest,
-        class: RetryClass,
-    ) -> Result<TmshReply, Problem> {
-        let reply = self.run(call, request, class)?;
+        let reply = self.run(call, &request, class);
+        if secret {
+            bigip_secrets::zeroize::Zeroize::zeroize(&mut request.input);
+        }
+        let reply = reply?;
         if failed(&reply.stdout) {
             return Err(native_error(
                 &TmshReply {

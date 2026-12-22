@@ -7,6 +7,7 @@ The tests of every language use these files.
 | `objects/` | A checkout application as configuration text and as REST replies, the edits to it, and the expected report |
 | `estate/` | An estate with two sites, its release plans and a rehearsal |
 | `secrets/` | Files with test secrets, and the value that each resolver must find |
+| `errors/` | What a program gets for each failure of each route, for the error tests of the bindings. `crates/control/tests/error_matrix.rs` writes it. |
 | `profiler/` | iRule traces, bytecode records and timing replies |
 | `archive-objects.scf`, `checkout.scf` | Saved configurations for the archive readers |
 

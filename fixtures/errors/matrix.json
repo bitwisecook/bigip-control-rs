@@ -1,0 +1,1170 @@
+{
+  "about": "What a program gets for each failure of each route: errors.md Tests. Written by crates/control/tests/error_matrix.rs with BIGIP_WRITE_FIXTURES=1.",
+  "cases": [
+    {
+      "applied": true,
+      "case": "access-apply/deadline",
+      "recovered": {
+        "result": {
+          "kind": "committed"
+        },
+        "state": "committed"
+      },
+      "result": {
+        "class": "unavailable",
+        "code": "bigip.transport.no-reply",
+        "delivery": "maybe-delivered",
+        "kind": "in-doubt",
+        "retry": "inspect-attempt",
+        "retry_class": null,
+        "retryable": false
+      },
+      "state": "in-doubt"
+    },
+    {
+      "applied": true,
+      "case": "access-apply/lost-after-apply",
+      "recovered": {
+        "result": {
+          "kind": "committed"
+        },
+        "state": "committed"
+      },
+      "result": {
+        "class": "unavailable",
+        "code": "bigip.transport.lost-reply",
+        "delivery": "maybe-delivered",
+        "kind": "in-doubt",
+        "retry": "inspect-attempt",
+        "retry_class": null,
+        "retryable": false
+      },
+      "state": "in-doubt"
+    },
+    {
+      "applied": false,
+      "case": "access-apply/lost-before-apply",
+      "recovered": {
+        "result": {
+          "class": "unavailable",
+          "code": "bigip.commit.unknown",
+          "delivery": "maybe-delivered",
+          "kind": "in-doubt",
+          "retry": "inspect-attempt",
+          "retry_class": null,
+          "retryable": false
+        },
+        "state": "in-doubt"
+      },
+      "result": {
+        "class": "unavailable",
+        "code": "bigip.transport.lost-reply",
+        "delivery": "maybe-delivered",
+        "kind": "in-doubt",
+        "retry": "inspect-attempt",
+        "retry_class": null,
+        "retryable": false
+      },
+      "state": "in-doubt"
+    },
+    {
+      "applied": false,
+      "case": "access-apply/not-sent",
+      "result": {
+        "class": "unavailable",
+        "code": "bigip.transport.not-sent",
+        "delivery": "not-sent",
+        "kind": "error",
+        "retry": "after-delay",
+        "retry_class": null,
+        "retryable": true
+      },
+      "state": "not-committed"
+    },
+    {
+      "applied": false,
+      "case": "access-apply/status-400",
+      "result": {
+        "class": "refused",
+        "code": "bigip.rest.400",
+        "delivery": "answered",
+        "kind": "error",
+        "retry": "never",
+        "retry_class": null,
+        "retryable": false
+      },
+      "state": "refused"
+    },
+    {
+      "applied": false,
+      "case": "access-apply/status-401",
+      "result": {
+        "class": "refused",
+        "code": "bigip.rest.401",
+        "delivery": "answered",
+        "kind": "error",
+        "retry": "never",
+        "retry_class": null,
+        "retryable": false
+      },
+      "state": "refused"
+    },
+    {
+      "applied": false,
+      "case": "access-apply/status-403",
+      "result": {
+        "class": "refused",
+        "code": "bigip.rest.403",
+        "delivery": "answered",
+        "kind": "error",
+        "retry": "never",
+        "retry_class": null,
+        "retryable": false
+      },
+      "state": "refused"
+    },
+    {
+      "applied": false,
+      "case": "access-apply/status-404",
+      "result": {
+        "class": "refused",
+        "code": "bigip.rest.404",
+        "delivery": "answered",
+        "kind": "error",
+        "retry": "never",
+        "retry_class": null,
+        "retryable": false
+      },
+      "state": "refused"
+    },
+    {
+      "applied": false,
+      "case": "access-apply/status-409",
+      "result": {
+        "class": "refused",
+        "code": "bigip.rest.409",
+        "delivery": "answered",
+        "kind": "error",
+        "retry": "never",
+        "retry_class": null,
+        "retryable": false
+      },
+      "state": "refused"
+    },
+    {
+      "applied": false,
+      "case": "access-apply/status-429",
+      "result": {
+        "class": "refused",
+        "code": "bigip.rest.429",
+        "delivery": "answered",
+        "kind": "error",
+        "retry": "never",
+        "retry_class": null,
+        "retryable": false
+      },
+      "state": "refused"
+    },
+    {
+      "applied": false,
+      "case": "access-apply/status-500",
+      "result": {
+        "class": "refused",
+        "code": "bigip.rest.500",
+        "delivery": "answered",
+        "kind": "error",
+        "retry": "never",
+        "retry_class": null,
+        "retryable": false
+      },
+      "state": "refused"
+    },
+    {
+      "applied": false,
+      "case": "access-apply/status-503",
+      "recovered": {
+        "result": {
+          "class": "unavailable",
+          "code": "bigip.commit.unknown",
+          "delivery": "maybe-delivered",
+          "kind": "in-doubt",
+          "retry": "inspect-attempt",
+          "retry_class": null,
+          "retryable": false
+        },
+        "state": "in-doubt"
+      },
+      "result": {
+        "class": "unavailable",
+        "code": "bigip.rest.503",
+        "delivery": "maybe-delivered",
+        "kind": "in-doubt",
+        "retry": "inspect-attempt",
+        "retry_class": null,
+        "retryable": false
+      },
+      "state": "in-doubt"
+    },
+    {
+      "applied": false,
+      "case": "before-commit/changed-after-read",
+      "result": {
+        "class": "stale",
+        "code": "bigip.preview.changed",
+        "delivery": "not-sent",
+        "kind": "error",
+        "retry": "refresh",
+        "retry_class": null,
+        "retryable": false
+      }
+    },
+    {
+      "applied": false,
+      "case": "before-commit/no-such-object",
+      "result": {
+        "class": "not-found",
+        "code": "bigip.preview.absent",
+        "delivery": "not-sent",
+        "kind": "error",
+        "retry": "never",
+        "retry_class": null,
+        "retryable": false
+      }
+    },
+    {
+      "applied": false,
+      "case": "before-commit/secret-not-found",
+      "result": {
+        "class": "missing-input",
+        "code": "bigip.secret.not-found",
+        "delivery": "not-sent",
+        "kind": "error",
+        "retry": "never",
+        "retry_class": null,
+        "retryable": false
+      }
+    },
+    {
+      "applied": false,
+      "case": "before-commit/secret-unprotected",
+      "result": {
+        "class": "denied",
+        "code": "bigip.secret.not-allowed",
+        "delivery": "not-sent",
+        "kind": "error",
+        "retry": "never",
+        "retry_class": null,
+        "retryable": false
+      }
+    },
+    {
+      "case": "rest-read/deadline",
+      "result": {
+        "class": "unavailable",
+        "code": "bigip.transport.no-reply",
+        "delivery": "maybe-delivered",
+        "kind": "error",
+        "retry": "inspect-attempt",
+        "retry_class": "read",
+        "retryable": true
+      },
+      "tries": 1
+    },
+    {
+      "case": "rest-read/lost-after-apply",
+      "result": {
+        "class": "unavailable",
+        "code": "bigip.transport.lost-reply",
+        "delivery": "maybe-delivered",
+        "kind": "error",
+        "retry": "inspect-attempt",
+        "retry_class": "read",
+        "retryable": true
+      },
+      "tries": 3
+    },
+    {
+      "case": "rest-read/lost-before-apply",
+      "result": {
+        "class": "unavailable",
+        "code": "bigip.transport.lost-reply",
+        "delivery": "maybe-delivered",
+        "kind": "error",
+        "retry": "inspect-attempt",
+        "retry_class": "read",
+        "retryable": true
+      },
+      "tries": 3
+    },
+    {
+      "case": "rest-read/not-sent",
+      "result": {
+        "class": "unavailable",
+        "code": "bigip.transport.not-sent",
+        "delivery": "not-sent",
+        "kind": "error",
+        "retry": "after-delay",
+        "retry_class": "read",
+        "retryable": true
+      },
+      "tries": 3
+    },
+    {
+      "case": "rest-read/status-400",
+      "result": {
+        "class": "refused",
+        "code": "bigip.rest.400",
+        "delivery": "answered",
+        "kind": "error",
+        "retry": "never",
+        "retry_class": "read",
+        "retryable": false
+      },
+      "tries": 1
+    },
+    {
+      "case": "rest-read/status-401",
+      "result": {
+        "class": "unauthenticated",
+        "code": "bigip.rest.401",
+        "delivery": "answered",
+        "kind": "error",
+        "retry": "never",
+        "retry_class": "read",
+        "retryable": false
+      },
+      "tries": 1
+    },
+    {
+      "case": "rest-read/status-403",
+      "result": {
+        "class": "denied",
+        "code": "bigip.rest.403",
+        "delivery": "answered",
+        "kind": "error",
+        "retry": "never",
+        "retry_class": "read",
+        "retryable": false
+      },
+      "tries": 1
+    },
+    {
+      "case": "rest-read/status-404",
+      "result": {
+        "kind": "Absent"
+      },
+      "tries": 1
+    },
+    {
+      "case": "rest-read/status-409",
+      "result": {
+        "class": "conflict",
+        "code": "bigip.rest.409",
+        "delivery": "answered",
+        "kind": "error",
+        "retry": "refresh",
+        "retry_class": "read",
+        "retryable": false
+      },
+      "tries": 1
+    },
+    {
+      "case": "rest-read/status-429",
+      "result": {
+        "class": "exhausted",
+        "code": "bigip.rest.429",
+        "delivery": "answered",
+        "kind": "error",
+        "retry": "after-delay",
+        "retry_class": "read",
+        "retryable": true
+      },
+      "tries": 3
+    },
+    {
+      "case": "rest-read/status-500",
+      "result": {
+        "class": "unavailable",
+        "code": "bigip.rest.500",
+        "delivery": "answered",
+        "kind": "error",
+        "retry": "after-delay",
+        "retry_class": "read",
+        "retryable": true
+      },
+      "tries": 1
+    },
+    {
+      "case": "rest-read/status-503",
+      "result": {
+        "class": "unavailable",
+        "code": "bigip.rest.503",
+        "delivery": "maybe-delivered",
+        "kind": "error",
+        "retry": "after-delay",
+        "retry_class": "read",
+        "retryable": true
+      },
+      "tries": 3
+    },
+    {
+      "applied": true,
+      "case": "rest-transaction/deadline",
+      "recovered": {
+        "result": {
+          "kind": "committed"
+        },
+        "state": "committed"
+      },
+      "result": {
+        "class": "unavailable",
+        "code": "bigip.transport.no-reply",
+        "delivery": "maybe-delivered",
+        "kind": "in-doubt",
+        "retry": "inspect-attempt",
+        "retry_class": null,
+        "retryable": false
+      },
+      "state": "in-doubt"
+    },
+    {
+      "applied": true,
+      "case": "rest-transaction/lost-after-apply",
+      "recovered": {
+        "result": {
+          "kind": "committed"
+        },
+        "state": "committed"
+      },
+      "result": {
+        "class": "unavailable",
+        "code": "bigip.transport.lost-reply",
+        "delivery": "maybe-delivered",
+        "kind": "in-doubt",
+        "retry": "inspect-attempt",
+        "retry_class": null,
+        "retryable": false
+      },
+      "state": "in-doubt"
+    },
+    {
+      "applied": false,
+      "case": "rest-transaction/lost-before-apply",
+      "recovered": {
+        "result": {
+          "class": "unavailable",
+          "code": "bigip.commit.unknown",
+          "delivery": "maybe-delivered",
+          "kind": "in-doubt",
+          "retry": "inspect-attempt",
+          "retry_class": null,
+          "retryable": false
+        },
+        "state": "in-doubt"
+      },
+      "result": {
+        "class": "unavailable",
+        "code": "bigip.transport.lost-reply",
+        "delivery": "maybe-delivered",
+        "kind": "in-doubt",
+        "retry": "inspect-attempt",
+        "retry_class": null,
+        "retryable": false
+      },
+      "state": "in-doubt"
+    },
+    {
+      "applied": false,
+      "case": "rest-transaction/not-sent",
+      "result": {
+        "class": "unavailable",
+        "code": "bigip.transport.not-sent",
+        "delivery": "not-sent",
+        "kind": "error",
+        "retry": "after-delay",
+        "retry_class": null,
+        "retryable": true
+      },
+      "state": "not-committed"
+    },
+    {
+      "applied": false,
+      "case": "rest-transaction/status-400",
+      "result": {
+        "class": "refused",
+        "code": "bigip.rest.400",
+        "delivery": "answered",
+        "kind": "error",
+        "retry": "never",
+        "retry_class": null,
+        "retryable": false
+      },
+      "state": "refused"
+    },
+    {
+      "applied": false,
+      "case": "rest-transaction/status-401",
+      "result": {
+        "class": "refused",
+        "code": "bigip.rest.401",
+        "delivery": "answered",
+        "kind": "error",
+        "retry": "never",
+        "retry_class": null,
+        "retryable": false
+      },
+      "state": "refused"
+    },
+    {
+      "applied": false,
+      "case": "rest-transaction/status-403",
+      "result": {
+        "class": "refused",
+        "code": "bigip.rest.403",
+        "delivery": "answered",
+        "kind": "error",
+        "retry": "never",
+        "retry_class": null,
+        "retryable": false
+      },
+      "state": "refused"
+    },
+    {
+      "applied": false,
+      "case": "rest-transaction/status-404",
+      "result": {
+        "class": "refused",
+        "code": "bigip.rest.404",
+        "delivery": "answered",
+        "kind": "error",
+        "retry": "never",
+        "retry_class": null,
+        "retryable": false
+      },
+      "state": "refused"
+    },
+    {
+      "applied": false,
+      "case": "rest-transaction/status-409",
+      "result": {
+        "class": "refused",
+        "code": "bigip.rest.409",
+        "delivery": "answered",
+        "kind": "error",
+        "retry": "never",
+        "retry_class": null,
+        "retryable": false
+      },
+      "state": "refused"
+    },
+    {
+      "applied": false,
+      "case": "rest-transaction/status-429",
+      "result": {
+        "class": "refused",
+        "code": "bigip.rest.429",
+        "delivery": "answered",
+        "kind": "error",
+        "retry": "never",
+        "retry_class": null,
+        "retryable": false
+      },
+      "state": "refused"
+    },
+    {
+      "applied": false,
+      "case": "rest-transaction/status-500",
+      "result": {
+        "class": "refused",
+        "code": "bigip.rest.500",
+        "delivery": "answered",
+        "kind": "error",
+        "retry": "never",
+        "retry_class": null,
+        "retryable": false
+      },
+      "state": "refused"
+    },
+    {
+      "applied": false,
+      "case": "rest-transaction/status-503",
+      "recovered": {
+        "result": {
+          "class": "unavailable",
+          "code": "bigip.commit.unknown",
+          "delivery": "maybe-delivered",
+          "kind": "in-doubt",
+          "retry": "inspect-attempt",
+          "retry_class": null,
+          "retryable": false
+        },
+        "state": "in-doubt"
+      },
+      "result": {
+        "class": "unavailable",
+        "code": "bigip.rest.503",
+        "delivery": "maybe-delivered",
+        "kind": "in-doubt",
+        "retry": "inspect-attempt",
+        "retry_class": null,
+        "retryable": false
+      },
+      "state": "in-doubt"
+    },
+    {
+      "case": "tmsh-read/deadline",
+      "result": {
+        "class": "deadline",
+        "code": "bigip.call.deadline",
+        "delivery": "maybe-delivered",
+        "kind": "error",
+        "retry": "inspect-attempt",
+        "retry_class": "read",
+        "retryable": false
+      },
+      "tries": 1
+    },
+    {
+      "case": "tmsh-read/lost-after-apply",
+      "result": {
+        "class": "unavailable",
+        "code": "bigip.transport.lost-reply",
+        "delivery": "maybe-delivered",
+        "kind": "error",
+        "retry": "inspect-attempt",
+        "retry_class": "read",
+        "retryable": true
+      },
+      "tries": 3
+    },
+    {
+      "case": "tmsh-read/lost-before-apply",
+      "result": {
+        "class": "unavailable",
+        "code": "bigip.transport.lost-reply",
+        "delivery": "maybe-delivered",
+        "kind": "error",
+        "retry": "inspect-attempt",
+        "retry_class": "read",
+        "retryable": true
+      },
+      "tries": 3
+    },
+    {
+      "case": "tmsh-read/not-sent",
+      "result": {
+        "class": "unavailable",
+        "code": "bigip.transport.not-sent",
+        "delivery": "not-sent",
+        "kind": "error",
+        "retry": "after-delay",
+        "retry_class": "read",
+        "retryable": true
+      },
+      "tries": 3
+    },
+    {
+      "case": "tmsh-read/status-400",
+      "result": {
+        "class": "refused",
+        "code": "bigip.tmsh.error",
+        "delivery": "answered",
+        "kind": "error",
+        "retry": "never",
+        "retry_class": "read",
+        "retryable": false
+      },
+      "tries": 1
+    },
+    {
+      "applied": true,
+      "case": "tmsh-transaction/deadline",
+      "recovered": {
+        "result": {
+          "kind": "committed"
+        },
+        "state": "committed"
+      },
+      "result": {
+        "class": "deadline",
+        "code": "bigip.call.deadline",
+        "delivery": "maybe-delivered",
+        "kind": "in-doubt",
+        "retry": "inspect-attempt",
+        "retry_class": null,
+        "retryable": false
+      },
+      "state": "in-doubt"
+    },
+    {
+      "applied": true,
+      "case": "tmsh-transaction/lost-after-apply",
+      "result": {
+        "kind": "committed"
+      },
+      "state": "committed"
+    },
+    {
+      "applied": false,
+      "case": "tmsh-transaction/lost-before-apply",
+      "recovered": {
+        "result": {
+          "class": "unavailable",
+          "code": "bigip.commit.unknown",
+          "delivery": "maybe-delivered",
+          "kind": "in-doubt",
+          "retry": "inspect-attempt",
+          "retry_class": null,
+          "retryable": false
+        },
+        "state": "in-doubt"
+      },
+      "result": {
+        "class": "unavailable",
+        "code": "bigip.transport.lost-reply",
+        "delivery": "maybe-delivered",
+        "kind": "in-doubt",
+        "retry": "inspect-attempt",
+        "retry_class": null,
+        "retryable": false
+      },
+      "state": "in-doubt"
+    },
+    {
+      "applied": false,
+      "case": "tmsh-transaction/not-sent",
+      "result": {
+        "class": "unavailable",
+        "code": "bigip.transport.not-sent",
+        "delivery": "not-sent",
+        "kind": "error",
+        "retry": "after-delay",
+        "retry_class": null,
+        "retryable": true
+      },
+      "state": "not-committed"
+    },
+    {
+      "applied": false,
+      "case": "tmsh-transaction/status-400",
+      "result": {
+        "class": "refused",
+        "code": "bigip.tmsh.error",
+        "delivery": "answered",
+        "kind": "error",
+        "retry": "never",
+        "retry_class": null,
+        "retryable": false
+      },
+      "state": "refused"
+    },
+    {
+      "applied": true,
+      "case": "waf-bulk-under-tmsh/deadline",
+      "recovered": {
+        "result": {
+          "kind": "committed"
+        },
+        "state": "committed"
+      },
+      "result": {
+        "class": "unavailable",
+        "code": "bigip.transport.no-reply",
+        "delivery": "maybe-delivered",
+        "kind": "in-doubt",
+        "retry": "inspect-attempt",
+        "retry_class": null,
+        "retryable": false
+      },
+      "state": "in-doubt"
+    },
+    {
+      "applied": true,
+      "case": "waf-bulk-under-tmsh/lost-after-apply",
+      "recovered": {
+        "result": {
+          "kind": "committed"
+        },
+        "state": "committed"
+      },
+      "result": {
+        "class": "unavailable",
+        "code": "bigip.transport.lost-reply",
+        "delivery": "maybe-delivered",
+        "kind": "in-doubt",
+        "retry": "inspect-attempt",
+        "retry_class": null,
+        "retryable": false
+      },
+      "state": "in-doubt"
+    },
+    {
+      "applied": false,
+      "case": "waf-bulk-under-tmsh/lost-before-apply",
+      "recovered": {
+        "result": {
+          "class": "unavailable",
+          "code": "bigip.waf.bulk-unknown",
+          "delivery": "maybe-delivered",
+          "kind": "in-doubt",
+          "retry": "inspect-attempt",
+          "retry_class": null,
+          "retryable": false
+        },
+        "state": "in-doubt"
+      },
+      "result": {
+        "class": "unavailable",
+        "code": "bigip.transport.lost-reply",
+        "delivery": "maybe-delivered",
+        "kind": "in-doubt",
+        "retry": "inspect-attempt",
+        "retry_class": null,
+        "retryable": false
+      },
+      "state": "in-doubt"
+    },
+    {
+      "applied": false,
+      "case": "waf-bulk-under-tmsh/not-sent",
+      "result": {
+        "class": "unavailable",
+        "code": "bigip.transport.not-sent",
+        "delivery": "not-sent",
+        "kind": "error",
+        "retry": "after-delay",
+        "retry_class": null,
+        "retryable": true
+      },
+      "state": "not-committed"
+    },
+    {
+      "applied": false,
+      "case": "waf-bulk-under-tmsh/status-400",
+      "result": {
+        "class": "refused",
+        "code": "bigip.rest.400",
+        "delivery": "answered",
+        "kind": "error",
+        "retry": "never",
+        "retry_class": null,
+        "retryable": false
+      },
+      "state": "refused"
+    },
+    {
+      "applied": false,
+      "case": "waf-bulk-under-tmsh/status-401",
+      "result": {
+        "class": "refused",
+        "code": "bigip.rest.401",
+        "delivery": "answered",
+        "kind": "error",
+        "retry": "never",
+        "retry_class": null,
+        "retryable": false
+      },
+      "state": "refused"
+    },
+    {
+      "applied": false,
+      "case": "waf-bulk-under-tmsh/status-403",
+      "result": {
+        "class": "refused",
+        "code": "bigip.rest.403",
+        "delivery": "answered",
+        "kind": "error",
+        "retry": "never",
+        "retry_class": null,
+        "retryable": false
+      },
+      "state": "refused"
+    },
+    {
+      "applied": false,
+      "case": "waf-bulk-under-tmsh/status-404",
+      "result": {
+        "class": "refused",
+        "code": "bigip.rest.404",
+        "delivery": "answered",
+        "kind": "error",
+        "retry": "never",
+        "retry_class": null,
+        "retryable": false
+      },
+      "state": "refused"
+    },
+    {
+      "applied": false,
+      "case": "waf-bulk-under-tmsh/status-409",
+      "result": {
+        "class": "refused",
+        "code": "bigip.rest.409",
+        "delivery": "answered",
+        "kind": "error",
+        "retry": "never",
+        "retry_class": null,
+        "retryable": false
+      },
+      "state": "refused"
+    },
+    {
+      "applied": false,
+      "case": "waf-bulk-under-tmsh/status-429",
+      "result": {
+        "class": "refused",
+        "code": "bigip.rest.429",
+        "delivery": "answered",
+        "kind": "error",
+        "retry": "never",
+        "retry_class": null,
+        "retryable": false
+      },
+      "state": "refused"
+    },
+    {
+      "applied": false,
+      "case": "waf-bulk-under-tmsh/status-500",
+      "result": {
+        "class": "refused",
+        "code": "bigip.rest.500",
+        "delivery": "answered",
+        "kind": "error",
+        "retry": "never",
+        "retry_class": null,
+        "retryable": false
+      },
+      "state": "refused"
+    },
+    {
+      "applied": false,
+      "case": "waf-bulk-under-tmsh/status-503",
+      "recovered": {
+        "result": {
+          "class": "unavailable",
+          "code": "bigip.waf.bulk-unknown",
+          "delivery": "maybe-delivered",
+          "kind": "in-doubt",
+          "retry": "inspect-attempt",
+          "retry_class": null,
+          "retryable": false
+        },
+        "state": "in-doubt"
+      },
+      "result": {
+        "class": "unavailable",
+        "code": "bigip.rest.503",
+        "delivery": "maybe-delivered",
+        "kind": "in-doubt",
+        "retry": "inspect-attempt",
+        "retry_class": null,
+        "retryable": false
+      },
+      "state": "in-doubt"
+    },
+    {
+      "applied": true,
+      "case": "waf-bulk/deadline",
+      "recovered": {
+        "result": {
+          "kind": "committed"
+        },
+        "state": "committed"
+      },
+      "result": {
+        "class": "unavailable",
+        "code": "bigip.transport.no-reply",
+        "delivery": "maybe-delivered",
+        "kind": "in-doubt",
+        "retry": "inspect-attempt",
+        "retry_class": null,
+        "retryable": false
+      },
+      "state": "in-doubt"
+    },
+    {
+      "applied": true,
+      "case": "waf-bulk/lost-after-apply",
+      "recovered": {
+        "result": {
+          "kind": "committed"
+        },
+        "state": "committed"
+      },
+      "result": {
+        "class": "unavailable",
+        "code": "bigip.transport.lost-reply",
+        "delivery": "maybe-delivered",
+        "kind": "in-doubt",
+        "retry": "inspect-attempt",
+        "retry_class": null,
+        "retryable": false
+      },
+      "state": "in-doubt"
+    },
+    {
+      "applied": false,
+      "case": "waf-bulk/lost-before-apply",
+      "recovered": {
+        "result": {
+          "class": "unavailable",
+          "code": "bigip.waf.bulk-unknown",
+          "delivery": "maybe-delivered",
+          "kind": "in-doubt",
+          "retry": "inspect-attempt",
+          "retry_class": null,
+          "retryable": false
+        },
+        "state": "in-doubt"
+      },
+      "result": {
+        "class": "unavailable",
+        "code": "bigip.transport.lost-reply",
+        "delivery": "maybe-delivered",
+        "kind": "in-doubt",
+        "retry": "inspect-attempt",
+        "retry_class": null,
+        "retryable": false
+      },
+      "state": "in-doubt"
+    },
+    {
+      "applied": false,
+      "case": "waf-bulk/not-sent",
+      "result": {
+        "class": "unavailable",
+        "code": "bigip.transport.not-sent",
+        "delivery": "not-sent",
+        "kind": "error",
+        "retry": "after-delay",
+        "retry_class": null,
+        "retryable": true
+      },
+      "state": "not-committed"
+    },
+    {
+      "applied": false,
+      "case": "waf-bulk/status-400",
+      "result": {
+        "class": "refused",
+        "code": "bigip.rest.400",
+        "delivery": "answered",
+        "kind": "error",
+        "retry": "never",
+        "retry_class": null,
+        "retryable": false
+      },
+      "state": "refused"
+    },
+    {
+      "applied": false,
+      "case": "waf-bulk/status-401",
+      "result": {
+        "class": "refused",
+        "code": "bigip.rest.401",
+        "delivery": "answered",
+        "kind": "error",
+        "retry": "never",
+        "retry_class": null,
+        "retryable": false
+      },
+      "state": "refused"
+    },
+    {
+      "applied": false,
+      "case": "waf-bulk/status-403",
+      "result": {
+        "class": "refused",
+        "code": "bigip.rest.403",
+        "delivery": "answered",
+        "kind": "error",
+        "retry": "never",
+        "retry_class": null,
+        "retryable": false
+      },
+      "state": "refused"
+    },
+    {
+      "applied": false,
+      "case": "waf-bulk/status-404",
+      "result": {
+        "class": "refused",
+        "code": "bigip.rest.404",
+        "delivery": "answered",
+        "kind": "error",
+        "retry": "never",
+        "retry_class": null,
+        "retryable": false
+      },
+      "state": "refused"
+    },
+    {
+      "applied": false,
+      "case": "waf-bulk/status-409",
+      "result": {
+        "class": "refused",
+        "code": "bigip.rest.409",
+        "delivery": "answered",
+        "kind": "error",
+        "retry": "never",
+        "retry_class": null,
+        "retryable": false
+      },
+      "state": "refused"
+    },
+    {
+      "applied": false,
+      "case": "waf-bulk/status-429",
+      "result": {
+        "class": "refused",
+        "code": "bigip.rest.429",
+        "delivery": "answered",
+        "kind": "error",
+        "retry": "never",
+        "retry_class": null,
+        "retryable": false
+      },
+      "state": "refused"
+    },
+    {
+      "applied": false,
+      "case": "waf-bulk/status-500",
+      "result": {
+        "class": "refused",
+        "code": "bigip.rest.500",
+        "delivery": "answered",
+        "kind": "error",
+        "retry": "never",
+        "retry_class": null,
+        "retryable": false
+      },
+      "state": "refused"
+    },
+    {
+      "applied": false,
+      "case": "waf-bulk/status-503",
+      "recovered": {
+        "result": {
+          "class": "unavailable",
+          "code": "bigip.waf.bulk-unknown",
+          "delivery": "maybe-delivered",
+          "kind": "in-doubt",
+          "retry": "inspect-attempt",
+          "retry_class": null,
+          "retryable": false
+        },
+        "state": "in-doubt"
+      },
+      "result": {
+        "class": "unavailable",
+        "code": "bigip.rest.503",
+        "delivery": "maybe-delivered",
+        "kind": "in-doubt",
+        "retry": "inspect-attempt",
+        "retry_class": null,
+        "retryable": false
+      },
+      "state": "in-doubt"
+    }
+  ]
+}

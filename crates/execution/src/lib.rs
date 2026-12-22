@@ -132,6 +132,12 @@ pub struct RunRecord {
     /// The code and message of the cause of a final state that is not a
     /// commit.
     pub cause: Option<(String, String)>,
+    /// The class of the cause. A run of an older version has none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cause_class: Option<String>,
+    /// The message ID of the device in the cause.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub message_id: Option<String>,
     /// The winning attempt.
     pub winner: Option<String>,
     /// Seconds since 1970 of the commit, for the release of fences.
@@ -1233,6 +1239,8 @@ impl<'a> Executor<'a> {
             attempts: vec![],
             state: RunState::Admitted,
             cause: None,
+            cause_class: None,
+            message_id: None,
             winner: None,
             committed_at: None,
             released: false,
@@ -1769,17 +1777,21 @@ impl<'a> Executor<'a> {
         // A unit after the first of an apply cycle: the units before it are
         // on the device, such as a draft or a stored change not in effect.
         let (done, total) = (record.done, record.units.len());
-        let cause = |p: &Problem| {
+        let fail = |record: &mut RunRecord, p: &Problem| {
             let message = if done > 0 {
                 format!("after {done} of {total} units committed: {}", p.message)
             } else {
                 p.message.clone()
             };
-            Some((p.code.clone(), message))
+            record.cause = Some((p.code.clone(), message));
+            record.cause_class = Some(p.class.as_str().to_owned());
+            record.message_id.clone_from(&p.native.message_id);
         };
         record.proof = None;
         record.next_check = None;
         record.cause = None;
+        record.cause_class = None;
+        record.message_id = None;
         record.audit = None;
         match outcome {
             Outcome::Committed { attempt, readback } => {
@@ -1794,7 +1806,7 @@ impl<'a> Executor<'a> {
                     // the plan said: the run stops, and the program gets
                     // the audit.
                     if audit.verdict == Verdict::Integrity {
-                        record.cause = cause(&bigip_adaptor::audit::integrity(audit));
+                        fail(&mut record, &bigip_adaptor::audit::integrity(audit));
                     }
                 }
             }
@@ -1805,11 +1817,11 @@ impl<'a> Executor<'a> {
             Outcome::NotCommitted { proof, cause: c } => {
                 record.state = RunState::NotCommitted;
                 record.proof = Some(proof.as_str().to_owned());
-                record.cause = cause(c);
+                fail(&mut record, c);
             }
             Outcome::Refused { problem, .. } => {
                 record.state = RunState::Refused;
-                record.cause = cause(problem);
+                fail(&mut record, problem);
             }
             Outcome::LostRace { winner } => {
                 record.state = RunState::LostRace;
@@ -1825,7 +1837,7 @@ impl<'a> Executor<'a> {
                     .duration_since(std::time::UNIX_EPOCH)
                     .ok()
                     .map(|d| d.as_secs());
-                record.cause = cause(c);
+                fail(&mut record, c);
             }
         }
         if record.state.is_final() {
@@ -1971,9 +1983,13 @@ pub fn problem_of(run: &RunRecord) -> Option<Problem> {
         {
             Class::Stale
         }
-        RunState::InDoubt | RunState::Admitted | RunState::Prepared | RunState::NotCommitted => {
-            Class::Unavailable
-        }
+        // The error of the cause, as errors.md says: a secret that the
+        // carrier cannot protect is `denied`, not `unavailable`.
+        RunState::InDoubt | RunState::NotCommitted => run
+            .cause_class
+            .as_deref()
+            .map_or(Class::Unavailable, Class::parse),
+        RunState::Admitted | RunState::Prepared => Class::Unavailable,
     };
     // A run that did not commit has the proof that no effect came: as for
     // an exchange that was not sent, the same request can go again.
@@ -1982,9 +1998,9 @@ pub fn problem_of(run: &RunRecord) -> Option<Problem> {
         RunState::NotCommitted | RunState::Admitted | RunState::Prepared => Delivery::NotSent,
         _ => Delivery::Answered,
     };
-    Some(
-        Problem::new(class, &code, message)
-            .delivered(delivery)
-            .operation("adaptor.commit"),
-    )
+    let mut problem = Problem::new(class, &code, message)
+        .delivered(delivery)
+        .operation("adaptor.commit");
+    problem.native.message_id.clone_from(&run.message_id);
+    Some(problem)
 }

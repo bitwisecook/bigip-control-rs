@@ -12,8 +12,8 @@ use std::time::Duration;
 
 use bigip_adaptor::codec::tmsh::TmshCodec;
 use bigip_adaptor::{Appliance, Bound, Writes};
-use bigip_call::Call;
 use bigip_call::secret::{SecretLookup, SecretToken};
+use bigip_call::{Call, Class};
 use bigip_execution::{Executor, MemoryStore, RunRecord, RunState, Store as _};
 use bigip_object::{ObjectRef, Value};
 use bigip_planner::{Edit, FieldPath};
@@ -121,6 +121,14 @@ impl Bench {
     }
 }
 
+/// The class of the error that a program gets for a run that did not commit,
+/// after a check that no program sends it again by itself.
+fn class(record: &RunRecord) -> Class {
+    let problem = bigip_execution::problem_of(record).unwrap();
+    assert!(!problem.retryable(), "{problem:?}");
+    problem.class
+}
+
 /// The code of a run that ended, after a check that nothing in the record
 /// shows the value.
 fn code(record: &RunRecord) -> &str {
@@ -181,6 +189,7 @@ fn an_unprotected_carrier_is_refused_before_the_secret_is_resolved() {
     let record = bench.drive();
     assert_eq!(record.state, RunState::NotCommitted, "{record:#?}");
     assert_eq!(code(&record), "bigip.secret.not-allowed");
+    assert_eq!(class(&record), Class::Denied);
     assert_eq!(bench.resolved(), 0);
     assert_eq!(bench.sends(), [""; 0]);
     assert_eq!(bench.password(), None);
@@ -193,6 +202,7 @@ fn a_codec_without_a_resolver_sends_nothing() {
     let record = bench.drive();
     assert_eq!(record.state, RunState::NotCommitted, "{record:#?}");
     assert_eq!(code(&record), "bigip.secret.no-resolver");
+    assert_eq!(class(&record), Class::MissingInput);
     assert_eq!(bench.sends(), [""; 0]);
 }
 
@@ -232,6 +242,7 @@ fn an_option_that_the_role_cannot_use_stops_before_the_value() {
     let record = bench.drive();
     assert_eq!(record.state, RunState::NotCommitted, "{record:#?}");
     assert_eq!(code(&record), "bigip.secret.not-allowed");
+    assert_eq!(class(&record), Class::Denied);
     assert_eq!(bench.resolved(), 0);
     assert_eq!(bench.sends(), [""; 0]);
 }
@@ -337,7 +348,7 @@ fn a_lost_reply_after_the_commit_does_not_send_the_secret_again() {
 fn a_request_lost_before_the_commit_is_not_sent_again() {
     let (bench, record) = recovered(Point::AfterSend);
     assert_ne!(record.state, RunState::Committed, "{record:#?}");
-    assert_eq!(bench.sends(), [""; 0]);
+    assert_eq!(bench.sends().len(), 1);
     assert_eq!(bench.password(), None);
 }
 
