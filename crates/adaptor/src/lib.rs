@@ -368,6 +368,19 @@ pub fn schema() -> &'static Schema {
             KindSchema::new(kind)
                 .field(Field::new(bigip_planner::baseline::step::STATE, Form::Text))
         });
+        // The catalogue has no kind for an entry of a wide IP.
+        let wide_ip_pools: Vec<_> = catalogue
+            .kinds()
+            .filter(|known| known.kind.path().starts_with("gtm/wideip/"))
+            .filter_map(|known| codec::dns_entries(&known.kind))
+            .map(|(_, kind)| {
+                ["order", "ratio"]
+                    .into_iter()
+                    .fold(KindSchema::new(kind.as_str()), |schema, field| {
+                        schema.field(Field::new(field, Form::Integer))
+                    })
+            })
+            .collect();
         let mut schema = Schema::new(
             catalogue
                 .kinds()
@@ -381,7 +394,8 @@ pub fn schema() -> &'static Schema {
                     network,
                 ])
                 .chain(steps)
-                .chain(iapps),
+                .chain(iapps)
+                .chain(wide_ip_pools),
         );
         schema.supplied = catalogue.supplied;
         schema.digest = catalogue.digest;

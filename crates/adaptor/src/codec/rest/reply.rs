@@ -153,7 +153,7 @@ fn read_field(
 
 /// The full name in one item of a list of links. REST gives a name, or an
 /// object with the name and the partition, as for the rules of a cipher group.
-fn link_name(item: &Value) -> Option<String> {
+pub(super) fn link_name(item: &Value) -> Option<String> {
     if let Some(name) = item.as_str() {
         return Some(name.to_owned());
     }

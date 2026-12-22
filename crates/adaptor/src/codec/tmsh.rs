@@ -21,7 +21,7 @@ use std::fmt::Write as _;
 use bigip_conf_tree::objects::{quote, read_objects};
 use bigip_conf_tree::tmsh;
 use bigip_driver_tmsh::TmshDriver;
-use bigip_object::{Form, Kind, ObjectRef, Observation, Value};
+use bigip_object::{Form, Input, Kind, ObjectRef, Observation, Value};
 use bigip_planner::{Change, Operation};
 use bigip_secrets::{SecretResolver, zeroize::Zeroizing};
 use bigip_transport::{TmshCarrier, TmshRequest};
@@ -89,10 +89,13 @@ pub fn read_files(files: &[TextFile<'_>], plan: &ReadPlan, source: &str) -> Batc
     for file in files {
         let read = read_objects(file.text, file.folder, crate::schema());
         complete &= read.complete;
-        let read = match file.path {
+        let mut read = match file.path {
             Some(path) => read.in_file(path),
             None => read,
         };
+        for input in &mut read.inputs {
+            dns_parts(input, file.folder);
+        }
         inputs.extend(read.inputs);
     }
     let read = bigip_conf_tree::objects::ReadObjects { inputs, complete };
@@ -131,6 +134,47 @@ pub fn read_files(files: &[TextFile<'_>], plan: &ReadPlan, source: &str) -> Batc
         }
     }
     batch
+}
+
+/// Adds a part for each entry of a DNS object. The text of the field stays.
+/// Text that is not complete, or that the source states twice, has no parts.
+fn dns_parts(input: &mut Input, folder: &str) {
+    let Some((field, kind)) = crate::codec::dns_entries(&input.kind) else {
+        return;
+    };
+    let Some([text]) = input.lists.get(field).map(Vec::as_slice) else {
+        return;
+    };
+    let inside = text.trim().strip_prefix('{');
+    let Some(inside) = inside.and_then(|text| text.strip_suffix('}')) else {
+        return;
+    };
+    let (blocks, complete) = tmsh::stanzas(inside);
+    if !complete {
+        return;
+    }
+    let known = crate::schema().get(&kind);
+    let entries = blocks.iter().map(|block| {
+        let name = tmsh::unquote(block.header.trim());
+        let mut part = if field == "pools" && !name.starts_with('/') {
+            Input::new(
+                kind.clone(),
+                &format!("{}/{name}", folder.trim_end_matches('/')),
+            )
+        } else {
+            Input::new(kind.clone(), name)
+        };
+        for tmsh::Setting { key, value } in tmsh::settings(&block.body) {
+            if known.is_some_and(|known| known.get(&key).is_some()) {
+                part.words.insert(key.into(), value.into());
+            } else {
+                part.lists.entry(key.into()).or_default().push(value.into());
+            }
+        }
+        part
+    });
+    let entries: Vec<_> = entries.collect();
+    input.parts.extend(entries);
 }
 
 /// The resolver of secret tokens.
