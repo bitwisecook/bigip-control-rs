@@ -13,9 +13,14 @@ import { skip, POOL, WEB1, fixture, setRatio } from "./lab.mjs";
 
 test("an abort ends the wait and not the run", { skip }, async () => {
   const lab = fixture();
+  const late = new AbortController();
   const driver = {
     async send(request) {
-      if (request.method !== "GET") await sleep(150);
+      // The first write comes after the admission of the run.
+      if (request.method !== "GET" && !late.signal.aborted) {
+        late.abort(new Error("late"));
+        await sleep(150);
+      }
       return lab.send(request);
     },
   };
@@ -25,17 +30,8 @@ test("an abort ends the wait and not the run", { skip }, async () => {
   const tx = device.transaction({ requestId: "late" });
   setRatio(tx, pool, WEB1, 6);
 
-  const signal = AbortSignal.timeout(50);
-  await assert.rejects(tx.commit({ signal }), error => {
-    assert.equal(error, signal.reason);
-    assert.equal(error.name, "TimeoutError");
-    return true;
-  });
-  let run = tx.run;
-  for (let i = 0; run === null && i < 100; ++i) {
-    await sleep(10);
-    run = tx.run;
-  }
+  await assert.rejects(tx.commit({ signal: late.signal }), { message: "late" });
+  const run = tx.run;
   assert.notEqual(run, null);
   const outcome = await run.outcome();
   assert.equal(outcome.committed, true);
