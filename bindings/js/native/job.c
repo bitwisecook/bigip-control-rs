@@ -238,8 +238,10 @@ static void execute_and_release(job *self) {
 static void *async_job(void *data) {
     job *self = data;
     execute_and_release(self);
-    napi_call_threadsafe_function(self->queue, self, napi_tsfn_blocking);
-    napi_release_threadsafe_function(self->queue, napi_tsfn_release);
+    /* The event loop can free the job as soon as it has it. */
+    napi_threadsafe_function queue = self->queue;
+    napi_call_threadsafe_function(queue, self, napi_tsfn_blocking);
+    napi_release_threadsafe_function(queue, napi_tsfn_release);
     return NULL;
 }
 
