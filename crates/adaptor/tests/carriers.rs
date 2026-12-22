@@ -14,10 +14,11 @@ use bigip_adaptor::{
 };
 use bigip_call::Call;
 use bigip_driver_rest::RestDriver;
+use bigip_driver_tmsh::TmshDriver;
 use bigip_object::Presence;
 use bigip_transport_file::Bytes;
 use bigip_transport_shell_over_rest::ShellOverRest;
-use support::ssh::{Login, serve};
+use support::ssh::{Log, Login, serve, serve_logged};
 use support::{Case, Device, cases};
 
 fn view(case: &Case, bound: &Bound) -> View {
@@ -66,4 +67,37 @@ fn every_carrier_gives_the_same_view_for_every_fixture() {
             assert!(other.same_facts(&rest), "{}: {carrier}", case.name);
         }
     }
+}
+
+/// The value is on the input of tmsh and in no command line: the process list
+/// and the audit log of the device show a command line.
+#[test]
+fn a_secret_reaches_tmsh_only_as_input_over_ssh() {
+    let line = "modify ltm monitor http /P/probe { password dummy-one }".to_owned();
+    let case = Arc::new(cases().remove(0));
+    for login in [Login::Bash, Login::Tmsh] {
+        let log = Log::default();
+        let (ssh, _hosts) = serve_logged(case.clone(), login, log.clone());
+        TmshDriver::new(ssh)
+            .secret_transaction(&Call::new(), "/P", std::slice::from_ref(&line))
+            .unwrap();
+        let log = log.lock().unwrap();
+        let commands = log.iter().filter_map(|(command, _)| command.as_deref());
+        for command in commands {
+            assert!(!command.contains("dummy-one"), "{login:?}: {command}");
+        }
+        let inputs: Vec<&str> = log
+            .iter()
+            .map(|(_, input)| input.as_str())
+            .filter(|input| input.contains("dummy-one"))
+            .collect();
+        let expected = format!("cd /P\ncreate cli transaction\n{line}\nsubmit cli transaction\n");
+        assert_eq!(inputs, [expected], "{login:?}");
+    }
+
+    let shell = ShellOverRest::new(RestDriver::new(Device(case)));
+    let refused = TmshDriver::new(shell)
+        .secret_transaction(&Call::new(), "/P", &[line])
+        .unwrap_err();
+    assert_eq!(refused.code, "bigip.secret.not-allowed");
 }

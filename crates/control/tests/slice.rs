@@ -12,7 +12,7 @@ use bigip_control::blocking::{self, Estate, Providers, Rule, Stage};
 use bigip_control::driver::rest::RestDriver;
 use bigip_control::transport::Connection;
 use bigip_control::{Call, Class, Error, pool};
-use bigip_transport_fixture::Device;
+use bigip_transport_fixture::{Device, Shown};
 
 const POOL: &str = "/P/checkout";
 const WEB1: &str = "/P/web1:8443";
@@ -1336,7 +1336,7 @@ fn secret_adaptor(device: &Device) -> Result<blocking::Adaptor, Error> {
 #[test]
 fn a_secret_that_the_device_keeps_as_clear_text_is_an_integrity_error() -> Result<(), Error> {
     let device = monitor_device();
-    device.state().clear_passwords = true;
+    device.state().shown = Shown::Clear;
     let probe = bigip_control::ObjectRef::new("ltm/monitor/http", PROBE);
     let mut tx = secret_adaptor(&device)?.device("east-a")?.transaction(None);
     tx.secret(&probe, &["password"], token("probe-v1"));

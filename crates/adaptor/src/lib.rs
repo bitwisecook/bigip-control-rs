@@ -646,9 +646,11 @@ fn observe(
 
 /// What a sealed field shows: `$M$` text is [`ENCRYPTED`] with a short digest
 /// of that text, and other text is [`CLEAR`], which a readback after a write
-/// refuses. The view never holds the text of a secret field. BIG-IP makes new
-/// `$M$` text at each write, so the digest shows a write that leaves the
-/// generation as it was, and no one can learn the value from it.
+/// refuses. A device shows `****` to a role that cannot see the field, so
+/// that text is a field that is not visible. The view never holds the text of a
+/// secret field. BIG-IP makes new `$M$` text at each write, so the digest shows
+/// a write that leaves the generation as it was, and no one can learn the value
+/// from it.
 fn sealed(state: &FieldState) -> FieldState {
     let text = match state {
         FieldState::Known { value, .. } => value.to_string(),
@@ -657,6 +659,7 @@ fn sealed(state: &FieldState) -> FieldState {
     };
     match text.as_str() {
         "" | "none" => FieldState::Unset,
+        t if t.bytes().all(|byte| byte == b'*') => FieldState::Unread(UnreadReason::NotVisible),
         t if t.starts_with("$M$") => {
             use sha2::Digest as _;
             let digest = hex::encode(sha2::Sha256::digest(t.as_bytes()));

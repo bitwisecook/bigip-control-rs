@@ -281,6 +281,10 @@ impl Driver {
             }
             Route::Tmsh(connection) => {
                 let codec = TmshCodec::new(connection.tmsh_carrier("the tmsh driver")?);
+                let codec = match &providers.secrets {
+                    Some(resolver) => codec.with_secrets(Arc::clone(resolver)),
+                    None => codec,
+                };
                 let codec = match &self.shell {
                     Some(shell) => codec.with_shell(shell.shell_carrier("a shell for ZoneRunner")?),
                     None => codec,

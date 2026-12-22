@@ -259,6 +259,8 @@ mod tests {
         );
         let large = ShellRequest::new("cat").input(vec![b'a'; MAX_SCRIPT]);
         assert!(ShellCarrier::run(&shell, &call, &large).is_err());
+        // The endpoint puts the input in the command line of the device.
+        assert!(!shell.protects_input());
         assert!(shell.driver().exchange().0.lock().unwrap().is_empty());
     }
 

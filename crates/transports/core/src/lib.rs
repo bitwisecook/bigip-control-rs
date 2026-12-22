@@ -183,7 +183,7 @@ impl<T: HttpExchange + ?Sized> HttpExchange for std::sync::Arc<T> {
 }
 
 /// One tmsh request that the tmsh driver prepared.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 pub struct TmshRequest {
     /// Commands for the exec form, which gives an exit status.
     pub command: Option<String>,
@@ -194,6 +194,23 @@ pub struct TmshRequest {
     /// command line, which the process list of the device shows, refuses the
     /// request before it sends it.
     pub secret: bool,
+}
+
+/// Shows no input that holds a secret.
+impl fmt::Debug for TmshRequest {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let input = if self.secret {
+            self.input.as_ref().map(|_| "<secret>")
+        } else {
+            self.input.as_deref()
+        };
+        formatter
+            .debug_struct("TmshRequest")
+            .field("command", &self.command)
+            .field("input", &input)
+            .field("secret", &self.secret)
+            .finish()
+    }
 }
 
 /// The complete output of one tmsh request.
@@ -241,6 +258,13 @@ pub trait TmshCarrier: Send + Sync {
     fn protects_replies(&self) -> bool {
         false
     }
+
+    /// Whether the input form can hold a secret: the carrier verifies the
+    /// device, and the input reaches tmsh only as its standard input, never
+    /// in a command line that the process list of the device shows.
+    fn protects_input(&self) -> bool {
+        false
+    }
 }
 
 impl<T: TmshCarrier + ?Sized> TmshCarrier for std::sync::Arc<T> {
@@ -250,6 +274,10 @@ impl<T: TmshCarrier + ?Sized> TmshCarrier for std::sync::Arc<T> {
 
     fn protects_replies(&self) -> bool {
         (**self).protects_replies()
+    }
+
+    fn protects_input(&self) -> bool {
+        (**self).protects_input()
     }
 
     fn software_boot_scope(&self, boot_id: &str, command: &str) -> Option<String> {

@@ -14,7 +14,7 @@ use std::fmt::Write as _;
 use std::sync::{Arc, Mutex, MutexGuard};
 
 use bigip_call::{Call, Problem};
-use bigip_conf_tree::tmsh;
+use bigip_conf_tree::{objects, tmsh};
 use bigip_transport::{
     HttpExchange, HttpReply, HttpRequest, TmshCarrier, TmshReply, TmshRequest, lost_reply, not_sent,
 };
@@ -139,6 +139,30 @@ pub struct Fault {
 /// A queued command: method, path and body.
 type Command = (String, String, Value);
 
+/// What a read shows for a password that is set.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum Shown {
+    /// `$M$` text.
+    #[default]
+    Encrypted,
+    /// The value, as for a field that the device does not encrypt.
+    Clear,
+    /// `****`, as BIG-IP shows to a role that cannot see the field.
+    Masked,
+}
+
+/// What tmsh does with an option that has no value.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum Bare {
+    /// It says that the value is missing.
+    #[default]
+    Missing,
+    /// It does not take the option, as for a role that cannot write it.
+    Unexpected,
+    /// It accepts the command and clears the field.
+    Clears,
+}
+
 /// The state of the device.
 #[derive(Debug, Default)]
 pub struct State {
@@ -152,10 +176,12 @@ pub struct State {
     pub monitors: BTreeMap<String, Monitor>,
     /// True if the exchange says that it protects secrets.
     pub verified: bool,
-    /// True if a read shows a password as clear text, not `$M$` text.
-    pub clear_passwords: bool,
+    /// What a read shows for a password.
+    pub shown: Shown,
     /// True if the device refuses a password, and repeats it in its message.
     pub refuse_passwords: bool,
+    /// What tmsh does with the option `password` without a value.
+    pub bare_password: Bare,
     transactions: BTreeMap<u64, (String, Vec<Command>)>,
     next_transaction: u64,
     faults: Vec<Fault>,
@@ -529,8 +555,9 @@ impl Device {
             Some(m) => {
                 let mut text = format!("ltm monitor http {} {{\n", &full[1..]);
                 let _ = writeln!(text, "    interval {}", m.interval);
-                if m.password.is_some() {
-                    text.push_str("    password $M$fixture\n");
+                if let Some(password) = &m.password {
+                    let shown = state.shown_password(password, m.generation);
+                    let _ = writeln!(text, "    password {}", objects::quote(&shown));
                 }
                 text.push_str("}\n");
                 TmshReply {
@@ -816,17 +843,20 @@ impl State {
             "partition": partition, "fullPath": name, "generation": monitor.generation,
             "interval": monitor.interval});
         if let Some(password) = &monitor.password {
-            // Not a real encryption: enough to show that the read never gives
-            // the clear text.
-            json["password"] = if self.clear_passwords {
-                json!(password)
-            } else {
-                // New text at each write, as BIG-IP makes, from the generation
-                // of the write; never the value.
-                json!(format!("$M$fx${}", monitor.generation))
-            };
+            json["password"] = json!(self.shown_password(password, monitor.generation));
         }
         Some(json)
+    }
+
+    /// What a read shows for a password. It is not a real encryption: enough
+    /// to show that the read never gives the clear text. The text is new at
+    /// each write, as BIG-IP makes it, from the generation of the write.
+    fn shown_password(&self, password: &str, generation: u64) -> String {
+        match self.shown {
+            Shown::Encrypted => format!("$M$fx${generation}"),
+            Shown::Clear => password.to_owned(),
+            Shown::Masked => "****".to_owned(),
+        }
     }
 
     fn get_user(&self, route: &str) -> HttpReply {
@@ -1873,12 +1903,49 @@ fn tmsh_pool_line(
     Ok(())
 }
 
+/// One `modify ltm monitor http <name> { <option> <value> }` line of a `cli
+/// transaction`. A refusal repeats the value, as a worst case.
+fn tmsh_monitor_line(state: &mut State, line: &str, name: &str) -> Result<(), String> {
+    let settings = tmsh::stanzas(line)
+        .0
+        .first()
+        .map_or_else(Vec::new, |stanza| tmsh::settings(&stanza.body));
+    state.generation += 1;
+    let generation = state.generation;
+    let refuse = state.refuse_passwords;
+    let monitor = state
+        .monitors
+        .get_mut(name)
+        .ok_or_else(|| format!("01020036:3: The requested monitor ({name}) was not found."))?;
+    for setting in settings {
+        let value = tmsh::unquote(&setting.value)
+            .replace("\\\"", "\"")
+            .replace("\\\\", "\\");
+        match setting.key.as_str() {
+            "interval" => {
+                monitor.interval = value.parse().map_err(|_| format!("bad interval {value}"))?;
+            }
+            "password" if refuse => {
+                return Err(format!("01070734:3: invalid password ({value})"));
+            }
+            "password" => monitor.password = Some(value),
+            other => return Err(format!("Syntax Error: \"{other}\" unexpected argument")),
+        }
+    }
+    monitor.generation = generation;
+    Ok(())
+}
+
 impl Device {
-    /// Runs the data group lines of a `cli transaction`: every line or none.
-    /// Other lines fail the transaction, as a fixture cannot model them.
+    /// Runs the lines of a `cli transaction` that the fixture models: every
+    /// line or none. Another line fails the transaction.
     fn tmsh_transaction(&self, input: &str) -> TmshReply {
         let mut state = self.state();
-        let saved = (state.data_groups.clone(), state.pools.clone());
+        let saved = (
+            state.data_groups.clone(),
+            state.pools.clone(),
+            state.monitors.clone(),
+        );
         let mut folder = "/Common".to_owned();
         let mut inside = false;
         let mut failure = None;
@@ -1901,6 +1968,9 @@ impl Device {
                 ["modify", "ltm", "pool", name, rest @ ..] if inside => {
                     tmsh_pool_line(&mut state, &folder, line, name, rest)
                 }
+                ["modify", "ltm", "monitor", "http", name, ..] if inside => {
+                    tmsh_monitor_line(&mut state, line, name)
+                }
                 [] => Ok(()),
                 _ if inside => Err(format!("Syntax Error: the fixture does not model {line}")),
                 _ => Ok(()),
@@ -1911,7 +1981,7 @@ impl Device {
             }
         }
         let stdout = if let Some(message) = failure {
-            (state.data_groups, state.pools) = saved;
+            (state.data_groups, state.pools, state.monitors) = saved;
             format!("transaction failed: {message}\n")
         } else {
             state.commits += 1;
@@ -1926,32 +1996,72 @@ impl Device {
 }
 
 impl TmshCarrier for Device {
+    /// A fault of tmsh has the method `TMSH` and a part of the command or of
+    /// the input.
     fn run(&self, call: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
         call.check()?;
+        let text = request.command.as_ref().or(request.input.as_ref());
+        let point = {
+            let mut state = self.state();
+            let fault = state.faults.iter().position(|f| {
+                f.method == "TMSH" && text.is_some_and(|text| text.contains(&f.path))
+            });
+            fault.map(|index| state.faults.remove(index).point)
+        };
+        match point {
+            Some(Point::BeforeSend) => Err(not_sent("connection refused")),
+            Some(Point::AfterSend) => Err(lost_reply("the connection closed after the request")),
+            Some(Point::AfterApply) => {
+                self.answer_tmsh(request);
+                Err(lost_reply("the connection closed before the reply"))
+            }
+            Some(Point::Delay(delay)) => {
+                let reply = self.answer_tmsh(request);
+                call.sleep(delay);
+                call.check()
+                    .map_err(|problem| problem.delivered(bigip_call::Delivery::MaybeDelivered))?;
+                Ok(reply)
+            }
+            None => Ok(self.answer_tmsh(request)),
+        }
+    }
+
+    fn protects_input(&self) -> bool {
+        self.state().verified
+    }
+}
+
+impl Device {
+    fn answer_tmsh(&self, request: &TmshRequest) -> TmshReply {
         if let Some(input) = request
             .input
             .as_deref()
             .filter(|input| input.contains("create cli transaction"))
         {
             self.state().log.push(("TMSH".into(), input.to_owned()));
-            return Ok(self.tmsh_transaction(input));
+            return self.tmsh_transaction(input);
         }
         let command = request.command.clone().unwrap_or_default();
         self.state().log.push(("TMSH".into(), command.clone()));
         if command == "show sys version" {
-            return Ok(TmshReply {
+            return TmshReply {
                 stdout: "Sys::Version\nMain Package\n  Product     BIG-IP\n  Version     21.1.0.4\n  Build       0.0.3\n".into(),
                 stderr: String::new(),
                 exit: Some(0),
-            });
+            };
         }
         // The fixture keeps no LTM policy in tmsh form: a list finds none.
         if command.contains("list ltm policy") {
-            return Ok(TmshReply {
+            return TmshReply {
                 stdout: String::new(),
                 stderr: String::new(),
                 exit: Some(0),
-            });
+            };
+        }
+        if let ["modify", "ltm", "monitor", "http", name, option] =
+            command.split(' ').collect::<Vec<_>>().as_slice()
+        {
+            return self.tmsh_option(name, option);
         }
         let words = tmsh::words(&command);
         let name = words
@@ -1965,47 +2075,13 @@ impl TmshCarrier for Device {
             .find(|w| w[..4] == ["list", "ltm", "data-group", "internal"])
             .map(|w| w[4].as_str())
         {
-            // A name with `*` at its end lists each data group that starts so.
-            let prefix = pattern.trim_end_matches('*');
-            let names: Vec<String> = self
-                .state()
-                .data_groups
-                .keys()
-                .filter(|name| {
-                    if pattern.ends_with('*') {
-                        name.starts_with(prefix)
-                    } else {
-                        name.as_str() == pattern
-                    }
-                })
-                .cloned()
-                .collect();
-            return Ok(if names.is_empty() {
-                TmshReply {
-                    stdout: String::new(),
-                    stderr: format!(
-                        "01020036:3: The requested value list ({pattern}) was not found."
-                    ),
-                    exit: Some(1),
-                }
-            } else {
-                TmshReply {
-                    stdout: names.iter().fold(String::new(), |mut out, n| {
-                        out.push_str("ltm data-group internal ");
-                        out.push_str(n.trim_start_matches('/'));
-                        out.push_str(" { }\n");
-                        out
-                    }),
-                    stderr: String::new(),
-                    exit: Some(0),
-                }
-            });
+            return self.tmsh_data_groups(pattern);
         }
         if let Some(rest) = command.split("list ltm monitor http ").nth(1) {
-            return Ok(self.tmsh_monitor(rest));
+            return self.tmsh_monitor(rest);
         }
         if command.contains("list ltm pool") {
-            return Ok(match self.tmsh_pool(&name) {
+            return match self.tmsh_pool(&name) {
                 Some(text) => TmshReply {
                     stdout: text,
                     stderr: String::new(),
@@ -2016,12 +2092,85 @@ impl TmshCarrier for Device {
                     stderr: format!("01020036:3: The requested pool ({name}) was not found."),
                     exit: Some(1),
                 },
-            });
+            };
         }
-        Ok(TmshReply {
+        TmshReply {
             stdout: String::new(),
             stderr: "Syntax Error: unexpected argument".into(),
             exit: Some(1),
-        })
+        }
+    }
+
+    /// The list of the data groups with a name.
+    fn tmsh_data_groups(&self, pattern: &str) -> TmshReply {
+        // A name with `*` at its end lists each data group that starts so.
+        let prefix = pattern.trim_end_matches('*');
+        let names: Vec<String> = self
+            .state()
+            .data_groups
+            .keys()
+            .filter(|name| {
+                if pattern.ends_with('*') {
+                    name.starts_with(prefix)
+                } else {
+                    name.as_str() == pattern
+                }
+            })
+            .cloned()
+            .collect();
+        if names.is_empty() {
+            TmshReply {
+                stdout: String::new(),
+                stderr: format!("01020036:3: The requested value list ({pattern}) was not found."),
+                exit: Some(1),
+            }
+        } else {
+            TmshReply {
+                stdout: names.iter().fold(String::new(), |mut out, n| {
+                    let _ = writeln!(
+                        out,
+                        "ltm data-group internal {} {{\n    records {{",
+                        n.trim_start_matches('/')
+                    );
+                    for (record, data) in &self.state().data_groups[n].0 {
+                        let _ = writeln!(
+                            out,
+                            "        {} {{\n            data {}\n        }}",
+                            objects::quote(record),
+                            objects::quote(data)
+                        );
+                    }
+                    out.push_str("    }\n    type string\n}\n");
+                    out
+                }),
+                stderr: String::new(),
+                exit: Some(0),
+            }
+        }
+    }
+
+    /// The answer to an option of a monitor without its value.
+    fn tmsh_option(&self, name: &str, option: &str) -> TmshReply {
+        let mut state = self.state();
+        let bare = state.bare_password;
+        let stderr = match (state.monitors.get_mut(name), option, bare) {
+            (None, ..) => format!("01020036:3: The requested monitor ({name}) was not found."),
+            (Some(_), "password", Bare::Missing) => {
+                format!("Syntax Error: \"{option}\" missing value")
+            }
+            (Some(monitor), "password", Bare::Clears) => {
+                monitor.password = None;
+                return TmshReply {
+                    exit: Some(0),
+                    ..TmshReply::default()
+                };
+            }
+            _ => format!("Syntax Error: \"{option}\" unexpected argument"),
+        };
+        TmshReply {
+            stdout: String::new(),
+            stderr,
+            exit: Some(1),
+        }
     }
 }

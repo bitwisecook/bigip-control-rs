@@ -9,6 +9,7 @@
 //! of its baseline, created first in the same transaction. tmsh changes one
 //! pool member in place, but the conflict key is still the pool.
 
+use bigip_call::secret::{self, SecretToken};
 use bigip_call::{Call, Class, Delivery, Problem};
 mod projected;
 
@@ -22,6 +23,7 @@ use bigip_conf_tree::tmsh;
 use bigip_driver_tmsh::TmshDriver;
 use bigip_object::{Form, Kind, ObjectRef, Observation, Value};
 use bigip_planner::{Change, Operation};
+use bigip_secrets::{SecretResolver, zeroize::Zeroizing};
 use bigip_transport::{TmshCarrier, TmshRequest};
 
 use crate::port::{
@@ -129,10 +131,20 @@ pub fn read_files(files: &[TextFile<'_>], plan: &ReadPlan, source: &str) -> Batc
     batch
 }
 
+/// The resolver of secret tokens.
+struct Secrets(std::sync::Arc<dyn SecretResolver>);
+
+impl std::fmt::Debug for Secrets {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("Secrets")
+    }
+}
+
 /// The tmsh codec over one carrier.
 #[derive(Debug)]
 pub struct TmshCodec<C> {
     driver: TmshDriver<C>,
+    secrets: Option<Secrets>,
     asm: Option<crate::codec::asm::AsmCodec<std::sync::Arc<dyn bigip_transport::HttpExchange>>>,
     shell: Option<crate::codec::zonerunner::Carried>,
     tmui: Option<crate::codec::tmui::TmuiCodec>,
@@ -357,6 +369,7 @@ impl<C: TmshCarrier> TmshCodec<C> {
     pub fn new(carrier: C) -> Self {
         Self {
             driver: TmshDriver::new(carrier).with_classifier(crate::classify),
+            secrets: None,
             asm: None,
             shell: None,
             tmui: None,
@@ -420,6 +433,14 @@ impl<C: TmshCarrier> TmshCodec<C> {
     #[must_use]
     pub fn with_asm(mut self, carrier: std::sync::Arc<dyn bigip_transport::HttpExchange>) -> Self {
         self.asm = Some(crate::codec::asm::AsmCodec::new(carrier));
+        self
+    }
+
+    /// The codec with the resolver of the secret tokens in a change. A value
+    /// goes only in the input of tmsh, over a carrier that protects it.
+    #[must_use]
+    pub fn with_secrets(mut self, resolver: std::sync::Arc<dyn SecretResolver>) -> Self {
+        self.secrets = Some(Secrets(resolver));
         self
     }
 
@@ -952,6 +973,55 @@ fn merge_stanza(object: &Observation, ops: &[&Operation]) -> Result<Option<Strin
     Ok(Some(stanza))
 }
 
+/// The steps of the operations on one object: the plain commands, then one
+/// command for each secret field. tmsh writes the whole line of a command
+/// that it cannot read to its logs, so no other setting shares the line.
+fn object_steps(object: &Observation, ops: &[&Operation]) -> Result<Vec<Step>, Problem> {
+    let (secret, plain): (Vec<&Operation>, Vec<&Operation>) = ops
+        .iter()
+        .copied()
+        .partition(|op| matches!(op.change, Change::Secret(_)));
+    let mut steps: Vec<Step> = commands(object, &plain)?
+        .into_iter()
+        .map(|command| Step::Tmsh { command })
+        .collect();
+    let refuse = |message: &str| unsupported(&object.key, message.to_owned());
+    if !secret.is_empty()
+        && plain
+            .iter()
+            .any(|op| op.field.is_none() && op.target.parent.is_none())
+    {
+        return Err(refuse(
+            "tmsh writes a secret only to an object that exists: create the object first, then give the token",
+        ));
+    }
+    for op in secret {
+        let (Change::Secret(token), Some(name)) = (&op.change, op.field.as_deref()) else {
+            continue;
+        };
+        if op.target.parent.is_some() {
+            return Err(refuse("no tmsh command writes a secret of a part"));
+        }
+        // tmsh logs the value of an option that it does not know.
+        let known = field(&object.key.kind, name).ok_or_else(|| {
+            unsupported(
+                &object.key,
+                format!("the catalogue does not know {name}, so tmsh gets no secret for it"),
+            )
+        })?;
+        steps.push(Step::TmshSecret {
+            command: format!(
+                "modify {} {}",
+                object.key.kind.as_str(),
+                quote(object.key.name.as_deref().unwrap_or_default())
+            ),
+            option: known.tmsh.to_string(),
+            token: token.clone(),
+        });
+    }
+    Ok(steps)
+}
+
 /// The commands of the operations on one object.
 fn commands(object: &Observation, ops: &[&Operation]) -> Result<Vec<String>, Problem> {
     let key = &object.key;
@@ -1148,10 +1218,7 @@ pub fn units(change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
         let route = if merge.is_some() { MERGE_ROUTE } else { ROUTE };
         let steps = match merge {
             Some(stanza) => vec![Step::TmshMerge { stanza }],
-            None => commands(object, &ops)?
-                .into_iter()
-                .map(|command| Step::Tmsh { command })
-                .collect(),
+            None => object_steps(object, &ops)?,
         };
         let mut needs: Vec<Need> = ops
             .iter()
@@ -1280,11 +1347,22 @@ impl<C: TmshCarrier> TmshCodec<C> {
     }
 
     /// The lines of the `cli transaction` of a unit: the guard, then for
-    /// this unit and each joined unit its fence and its changes.
-    fn transaction_lines(unit: &Unit, run: &str, attempt: &str) -> Result<Vec<String>, Problem> {
-        let mut lines: Vec<String> = Vec::new();
+    /// this unit and each joined unit its fence and its changes. This is
+    /// where a secret token gets its value.
+    fn transaction_lines(
+        &self,
+        unit: &Unit,
+        run: &str,
+        attempt: &str,
+    ) -> Result<Zeroizing<Vec<String>>, Problem> {
+        let mut lines = Zeroizing::new(Vec::new());
         let tmsh = |step: &Step| match step {
             Step::Tmsh { command } => Ok(command.clone()),
+            Step::TmshSecret {
+                command,
+                option,
+                token,
+            } => self.secret_line(command, option, token),
             _ => Err(Problem::new(
                 Class::Invalid,
                 "bigip.units.step",
@@ -1301,6 +1379,113 @@ impl<C: TmshCarrier> TmshCodec<C> {
             }
         }
         Ok(lines)
+    }
+
+    /// The command that sets a secret field, with the value of its token.
+    fn secret_line(
+        &self,
+        command: &str,
+        option: &str,
+        token: &SecretToken,
+    ) -> Result<String, Problem> {
+        let refuse = |reason: &str, message: String| {
+            secret::problem(reason, message).delivered(Delivery::NotSent)
+        };
+        let resolver = self.resolver()?;
+        let value = bigip_secrets::resolve(resolver, token)
+            .map_err(|error| refuse(error.reason(), error.to_string()))?;
+        let text = value
+            .reveal_text()
+            .ok()
+            // tmsh reads `none` as no value, and ends a command at a line
+            // break, also in quotes.
+            .filter(|text| *text != "none" && !text.chars().any(char::is_control))
+            .ok_or_else(|| {
+                refuse(
+                    "invalid_value",
+                    format!("tmsh cannot take the value for {token} on one line"),
+                )
+            })?;
+        let text = Zeroizing::new(quote(text).into_owned());
+        Ok(format!("{command} {{ {option} {} }}", text.as_str()))
+    }
+
+    fn resolver(&self) -> Result<&dyn SecretResolver, Problem> {
+        self.secrets
+            .as_ref()
+            .map(|secrets| &*secrets.0)
+            .ok_or_else(|| {
+                secret::problem("no_resolver", "the tmsh driver has no secret resolver")
+                    .delivered(Delivery::NotSent)
+            })
+    }
+
+    /// Checks that tmsh takes the option of each secret of the unit, before
+    /// a value exists: the option goes without a value. tmsh would write the
+    /// value of an option that it refuses, by the build or by the role, to
+    /// its logs. Only the answer that the value is missing lets the secret go.
+    /// The outcome is the end of the attempt.
+    fn check_secret_options(&self, call: &Call, unit: &Unit) -> Result<bool, Box<Outcome>> {
+        let not_sent = |cause: Problem| {
+            Box::new(Outcome::NotCommitted {
+                proof: Proof::NotSent,
+                cause: cause.delivered(Delivery::NotSent),
+            })
+        };
+        let mut found = false;
+        for step in unit.each().flat_map(|one| &one.steps) {
+            let Step::TmshSecret {
+                command, option, ..
+            } = step
+            else {
+                continue;
+            };
+            if !found {
+                self.carries_secrets().map_err(not_sent)?;
+            }
+            // After the first check, an earlier option had a clear answer, so
+            // it changed nothing.
+            found = true;
+            let request = TmshRequest {
+                command: Some(format!("{command} {option}")),
+                input: None,
+                secret: false,
+            };
+            let answer = self
+                .driver
+                .run(call, &request, crate::steps::TMSH_READ.class);
+            let problem = match answer {
+                Err(problem) if asks_for_a_value(&problem) => continue,
+                Err(problem) if problem.delivery == Delivery::NotSent => {
+                    return Err(not_sent(problem));
+                }
+                Err(problem) if problem.delivery == Delivery::Answered => {
+                    return Err(not_sent(
+                        secret::problem(
+                            "not_allowed",
+                            format!("tmsh does not say that it takes {option} here, so the secret was not sent"),
+                        )
+                        .target(unit.key.to_string())
+                        .native(*problem.native),
+                    ));
+                }
+                // The device took a `modify` of the field with no value, or
+                // possibly did. It is outside the fence, so nothing proves
+                // that the field is as it was.
+                Ok(_) => format!("tmsh accepted {option} without a value"),
+                Err(_) => format!("the answer to {option} without a value was lost"),
+            };
+            return Err(Box::new(Outcome::Refused {
+                step: None,
+                problem: secret::problem(
+                    "refused",
+                    format!("{problem}, so the check may have changed the field; the secret was not sent"),
+                )
+                .target(unit.key.to_string())
+                .delivered(Delivery::MaybeDelivered),
+            }));
+        }
+        Ok(found)
     }
 
     /// The line that makes the fence, if the unit has one.
@@ -1409,6 +1594,22 @@ pub fn check_merge(unit: &Unit) -> Result<(), Problem> {
         .target(unit.key.to_string()));
     }
     Ok(())
+}
+
+/// True when the answer to an option without its value says that the value is
+/// missing. Any other text is a refusal: tmsh logs the value of an option
+/// that it does not take, so an unclear answer sends nothing.
+fn asks_for_a_value(problem: &Problem) -> bool {
+    problem.delivery == Delivery::Answered
+        && problem.native.message_id.is_none()
+        && problem.native.text.as_deref().is_some_and(|text| {
+            let text = text.to_lowercase();
+            text.contains("syntax error")
+                && ["missing", "required", "requires"]
+                    .iter()
+                    .any(|word| text.contains(word))
+                && !text.contains("unexpected argument")
+        })
 }
 
 /// The records of the data groups in tmsh text, in order: the name and the
@@ -1657,6 +1858,12 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
         true
     }
 
+    /// The carrier protects the input of tmsh, and the codec has a resolver.
+    fn carries_secrets(&self) -> Result<(), Problem> {
+        self.driver.protects_input()?;
+        self.resolver().map(drop)
+    }
+
     fn owns(&self, unit: &Unit) -> bool {
         let tmsh = [
             ROUTE,
@@ -1828,33 +2035,37 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
         if let [Step::TmshMerge { stanza }] = unit.steps.as_slice() {
             return self.submit_merge(call, unit, attempt, recorder, stanza);
         }
+        let not_sent = |cause| Outcome::NotCommitted {
+            proof: Proof::NotSent,
+            cause,
+        };
+        let secret = match self.check_secret_options(call, unit) {
+            Ok(secret) => secret,
+            Err(outcome) => return *outcome,
+        };
+        let lines = match crate::copy::with_generations(unit, |partition, name| {
+            self.group_exists(call, partition, name)
+        })
+        .and_then(|resolved| self.transaction_lines(&resolved, run, attempt))
+        {
+            Ok(lines) => lines,
+            Err(cause) => return not_sent(cause),
+        };
         // The input goes as one piece, so the `submit` line is possibly sent
         // as soon as any of it is.
         let receipt = Receipt::Tmsh { submit_sent: true };
         if let Err(cause) = recorder.receipt(attempt, &receipt) {
-            return Outcome::NotCommitted {
-                proof: Proof::NotSent,
-                cause,
-            };
+            return not_sent(cause);
         }
-        let lines = match crate::copy::with_generations(unit, |partition, name| {
-            self.group_exists(call, partition, name)
-        })
-        .and_then(|resolved| Self::transaction_lines(&resolved, run, attempt))
-        {
-            Ok(lines) => lines,
-            Err(cause) => {
-                return Outcome::NotCommitted {
-                    proof: Proof::NotSent,
-                    cause,
-                };
-            }
+        let folder = format!("/{}", unit.partition());
+        let sent = if secret {
+            self.driver.secret_transaction(call, &folder, &lines)
+        } else {
+            self.driver.transaction(call, &folder, &lines).map(drop)
         };
-        match self
-            .driver
-            .transaction(call, &format!("/{}", unit.partition()), &lines)
-        {
-            Ok(_) => crate::port::verify(self, call, unit, attempt),
+        drop(lines);
+        match sent {
+            Ok(()) => crate::port::verify(self, call, unit, attempt),
             Err(cause) if cause.delivery == Delivery::NotSent => Outcome::NotCommitted {
                 proof: Proof::NotSent,
                 cause,
@@ -1864,9 +2075,13 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
             }
             Err(cause)
                 if cause.native.message_id.as_deref() == Some(EXISTS)
-                    && cause.native.text.as_deref().is_some_and(|t| {
-                        unit.fence_form() != Fence::None && t.contains(unit.fence_form().id())
-                    }) =>
+                    && unit.fence_form() != Fence::None
+                    && match &cause.native.text {
+                        Some(text) => text.contains(unit.fence_form().id()),
+                        // A problem of a line with a secret has no text, so
+                        // the device tells whether the fence is what exists.
+                        None => !matches!(self.read_fence(call, unit), Ok(None)),
+                    } =>
             {
                 self.by_fence(call, unit, run, attempt, cause)
             }
