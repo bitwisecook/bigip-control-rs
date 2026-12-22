@@ -5,6 +5,7 @@
 
 mod compile;
 mod dimensions;
+mod packs;
 
 use std::collections::BTreeMap;
 use std::fmt;
@@ -15,6 +16,8 @@ use bigip_planner::Edit;
 use serde::Deserialize;
 use serde_json::Value as Json;
 
+pub use packs::{Origin, Pack, Packs};
+
 /// A native workload document with explicitly named components.
 #[derive(Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -22,6 +25,9 @@ pub struct Document {
     version: u32,
     application: String,
     owner: String,
+    /// The version of each pack whose composite kinds the components use.
+    #[serde(default)]
+    packs: BTreeMap<String, u32>,
     #[serde(default)]
     dimensions: BTreeMap<String, Dimension>,
     components: BTreeMap<String, Component>,
@@ -33,6 +39,7 @@ impl fmt::Debug for Document {
             .field("version", &self.version)
             .field("application", &self.application)
             .field("owner", &self.owner)
+            .field("packs", &self.packs)
             .field("dimensions", &self.dimensions.keys().collect::<Vec<_>>())
             .field("components", &self.components.keys().collect::<Vec<_>>())
             .finish()
@@ -42,14 +49,24 @@ impl fmt::Debug for Document {
 #[derive(Clone, Deserialize)]
 #[serde(untagged, deny_unknown_fields)]
 enum Dimension {
-    Literal { values: Vec<String> },
-    Derived { from: DimensionSource },
+    Literal {
+        values: Vec<String>,
+    },
+    Derived {
+        from: DimensionSource,
+        /// The inventory label with the values. The default is the name of
+        /// the dimension.
+        label: Option<String>,
+    },
 }
 
 #[derive(Clone, Deserialize)]
 #[serde(rename_all = "lowercase")]
 enum DimensionSource {
+    /// The `site` label of each selected unit.
     Placement,
+    /// Another label that the inventory gives each selected unit.
+    Inventory,
 }
 
 #[derive(Clone, Deserialize)]
@@ -57,7 +74,9 @@ enum DimensionSource {
 struct Component {
     kind: String,
     role: Option<String>,
-    name: String,
+    name: Option<String>,
+    /// A boolean parameter of the composite kind that has this component.
+    when: Option<String>,
     #[serde(default)]
     for_each: Vec<String>,
     #[serde(default)]
@@ -66,6 +85,8 @@ struct Component {
     spec: BTreeMap<String, Json>,
     #[serde(default)]
     uses: BTreeMap<String, References>,
+    #[serde(skip)]
+    origin: Option<Origin>,
 }
 
 #[derive(Clone, Copy, Debug, Default, Deserialize, PartialEq, Eq)]
@@ -85,6 +106,15 @@ enum References {
     Many(Vec<String>),
 }
 
+impl References {
+    fn names(&self) -> &[String] {
+        match self {
+            Self::One(name) => std::slice::from_ref(name),
+            Self::Many(names) => names,
+        }
+    }
+}
+
 /// The role bindings chosen by the estate or by the caller.
 pub type Placement = BTreeMap<String, String>;
 
@@ -96,8 +126,8 @@ pub type SitePlacement = BTreeMap<String, Vec<SiteTarget>>;
 pub struct SiteTarget {
     /// The authority that may write the unit's configuration.
     pub authority: String,
-    /// The selected unit's site label.
-    pub site: Option<String>,
+    /// The inventory labels of the selected unit, such as its site.
+    pub labels: BTreeMap<String, String>,
 }
 
 /// A component's resolved position and its dependencies.
@@ -113,6 +143,8 @@ pub struct Resource {
     pub managed: bool,
     /// The provider instance identifiers after dimension alignment.
     pub requires: Vec<String>,
+    /// The composite kind that produced the component, if one did.
+    pub origin: Option<Origin>,
 }
 
 /// The ordered resources and semantic edits of one authority.
@@ -220,11 +252,21 @@ impl Document {
         compile::compile_estate(self, schema, compile::PlacementInput::Explicit(placement))
     }
 
-    /// Compiles workloads using the selected units of each role.
-    /// A derived site dimension expands over the role's site labels.
+    /// Replaces each component of a composite kind with the components of its
+    /// pack. A document without composite kinds does not change.
     ///
     /// # Errors
-    /// The placement lacks a needed site or authority, is ambiguous, or the document is invalid.
+    /// A pack or its version is not supplied, a parameter is not valid, or the
+    /// expansion is recursive or too large.
+    pub fn expand(&self, packs: &Packs) -> Result<Self, Problem> {
+        packs::expand(self, packs)
+    }
+
+    /// Compiles workloads using the selected units of each role.
+    /// A derived dimension expands over the inventory labels of the role's units.
+    ///
+    /// # Errors
+    /// The placement lacks a needed label or authority, is ambiguous, or the document is invalid.
     pub fn compile_sites(
         &self,
         schema: &Schema,
@@ -232,6 +274,19 @@ impl Document {
     ) -> Result<BTreeMap<String, Workload>, Problem> {
         compile::compile_estate(self, schema, compile::PlacementInput::Sites(placement))
     }
+}
+
+fn reference(value: &Json) -> Option<&str> {
+    expression(value, "ref")
+}
+
+/// The operand of a value such as `{dimension: site}`.
+fn expression<'a>(value: &'a Json, operator: &str) -> Option<&'a str> {
+    let map = value.as_object()?;
+    if map.len() != 1 {
+        return None;
+    }
+    map.get(operator)?.as_str()
 }
 
 fn invalid(message: impl Into<String>) -> Problem {

@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 
 use bigip_control::application::native::{
-    Document, Placement, PlacementAuthorities, Workload, compile, compile_estate,
-    compile_for_placement,
+    Document, Origin, Pack, Packs, Placement, PlacementAuthorities, Workload, compile,
+    compile_estate, compile_for_placement,
 };
 use bigip_control::blocking::{Adaptor, Device, Estate, Providers, Stage};
 use bigip_control::driver::rest::RestDriver;
@@ -1156,4 +1156,419 @@ fn a_refused_creation_releases_its_reserved_name() {
             .is_none()
     );
     std::fs::remove_dir_all(&journal).unwrap();
+}
+
+const INVENTORY: &str = r"
+version: 1
+application: checkout
+owner: payments
+dimensions:
+  site: {from: placement}
+  region: {from: inventory}
+  tier: {from: inventory, label: service-tier}
+  cohort: {values: [green, blue]}
+components:
+  listener:
+    kind: ltm/virtual
+    role: edge
+    for_each: [site, region]
+    name: /P/listener-{region}-{site}
+    uses:
+      default-pool: service
+  service:
+    kind: ltm/pool
+    role: edge
+    for_each: [tier, site, region]
+    name: /P/backend-{region}-{site}
+    spec:
+      description: {dimension: tier}
+  canary:
+    kind: ltm/pool
+    role: edge
+    for_each: [region, site, cohort]
+    name: /P/canary-{cohort}
+";
+
+fn inventory_sites() -> bigip_control::estate::Placement {
+    let mut placed = selected_sites();
+    let units = placed.roles.get_mut("edge").unwrap();
+    for (unit, region, tier) in [(0, "emea", "gold"), (1, "apac", "silver")] {
+        units[unit].labels.insert("region".into(), region.into());
+        units[unit]
+            .labels
+            .insert("service-tier".into(), tier.into());
+    }
+    placed
+}
+
+#[test]
+fn inventory_labels_bind_together_for_each_selected_unit() {
+    let document = Document::parse(INVENTORY).unwrap();
+    let plans =
+        compile_for_placement(&document, &inventory_sites(), &selected_site_authorities()).unwrap();
+    assert_eq!(plans.len(), 2);
+    for (site, region, tier) in [("east", "emea", "gold"), ("west", "apac", "silver")] {
+        let plan = &plans[&format!("edge-{site}")];
+        // The labels of one unit are one binding, not a cross product.
+        let names: Vec<_> = plan
+            .resources()
+            .iter()
+            .map(|resource| resource.key.name.as_deref().unwrap())
+            .collect();
+        assert_eq!(names.len(), 4, "{names:?}");
+        for name in [
+            format!("/P/listener-{region}-{site}"),
+            format!("/P/backend-{region}-{site}"),
+            "/P/canary-blue".into(),
+            "/P/canary-green".into(),
+        ] {
+            assert!(names.contains(&name.as_str()), "{names:?}");
+        }
+        let service = format!("service{{region={region},site={site},tier={tier}}}");
+        let bound = plan.dimensions(&service).unwrap();
+        assert_eq!(bound["region"], region);
+        assert_eq!(bound["tier"], tier);
+        let listener = plan
+            .resources()
+            .iter()
+            .find(|resource| resource.component.starts_with("listener"))
+            .unwrap();
+        assert_eq!(listener.requires, [service]);
+    }
+}
+
+#[test]
+fn inventory_dimensions_refuse_missing_shared_and_unplaced_labels() {
+    let refused = |document: &str, placed: &bigip_control::estate::Placement| {
+        compile_for_placement(
+            &Document::parse(document).unwrap(),
+            placed,
+            &selected_site_authorities(),
+        )
+        .unwrap_err()
+        .message
+    };
+    let mut missing = inventory_sites();
+    missing.roles.get_mut("edge").unwrap()[1]
+        .labels
+        .remove("service-tier");
+    assert!(refused(INVENTORY, &missing).contains("without a service-tier label"));
+
+    let by_region = INVENTORY.split("  listener:").next().unwrap().to_owned()
+        + r"
+  regional:
+    kind: ltm/pool
+    role: edge
+    for_each: [region]
+    name: /P/regional
+";
+    assert!(
+        compile_for_placement(
+            &Document::parse(&by_region).unwrap(),
+            &inventory_sites(),
+            &selected_site_authorities()
+        )
+        .is_ok()
+    );
+    let mut shared = inventory_sites();
+    shared.roles.get_mut("edge").unwrap()[1]
+        .labels
+        .insert("region".into(), "emea".into());
+    assert!(refused(&by_region, &shared).contains("dimension region needs unique"));
+
+    let mut unsafe_label = inventory_sites();
+    unsafe_label.roles.get_mut("edge").unwrap()[0]
+        .labels
+        .insert("region".into(), "a/b".into());
+    assert!(refused(&by_region, &unsafe_label).contains("identifier values"));
+
+    let renamed = INVENTORY.replace("region: {from: inventory}", "region: {from: placement}");
+    assert!(refused(&renamed, &inventory_sites()).contains("from inventory"));
+
+    let problem = compile_estate(&Document::parse(INVENTORY).unwrap(), &placement()).unwrap_err();
+    assert!(problem.message.contains("selected units"), "{problem}");
+}
+
+const PACK: &str = r"
+pack: acme
+version: 2
+kinds:
+  internet-service:
+    parameters:
+      name: {type: string}
+      mode: {type: string, default: ratio-member}
+      inspected: {type: boolean, default: false}
+      common: {type: component}
+    components:
+      entry:
+        kind: ltm/virtual
+        role: edge
+        name: '/P/{name}-{cohort}'
+        for_each: [cohort]
+        spec:
+          default-pool: {ref: backend}
+        uses:
+          rules: [inspect, common]
+      backend:
+        kind: ltm/pool
+        role: edge
+        name: '/P/{name}-pool-{cohort}'
+        for_each: [cohort]
+        spec:
+          load-balancing-mode: {parameter: mode}
+      inspect:
+        kind: ltm/rule
+        management: borrowed
+        name: /P/inspect
+        when: inspected
+  pair:
+    parameters:
+      shared: {type: component}
+    components:
+      one:
+        kind: acme/internet-service
+        spec: {name: one, common: {ref: shared}}
+      two:
+        kind: acme/internet-service
+        spec: {name: two, common: {ref: shared}, inspected: true}
+";
+
+const COMPOSED: &str = r"
+version: 1
+application: checkout
+owner: payments
+packs: {acme: 2}
+dimensions:
+  cohort: {values: [blue, green]}
+components:
+  shop:
+    kind: acme/internet-service
+    spec: {name: shop, common: edge-rule}
+  edge-rule:
+    kind: ltm/rule
+    management: borrowed
+    name: /P/edge
+";
+
+fn packs() -> Packs {
+    Packs::new([Pack::parse(PACK).unwrap()]).unwrap()
+}
+
+fn expanded(text: &str) -> Result<Workload, bigip_control::Problem> {
+    let document = Document::parse(text)?.expand(&packs())?;
+    compile(&document, "east-a", &placement())
+}
+
+#[test]
+fn a_composite_kind_expands_before_its_dimensions_and_names_its_origin() {
+    let plan = expanded(COMPOSED).unwrap();
+    assert_eq!(plan, expanded(COMPOSED).unwrap());
+    let ids: Vec<_> = plan
+        .resources()
+        .iter()
+        .map(|resource| resource.component.as_str())
+        .collect();
+    assert_eq!(
+        ids,
+        [
+            "edge-rule",
+            "shop.backend{cohort=blue}",
+            "shop.backend{cohort=green}",
+            "shop.entry{cohort=blue}",
+            "shop.entry{cohort=green}",
+        ]
+    );
+    let entry = &plan.resources()[3];
+    assert_eq!(entry.key.name.as_deref(), Some("/P/shop-blue"));
+    assert_eq!(entry.requires, ["edge-rule", "shop.backend{cohort=blue}"]);
+    assert_eq!(
+        entry.origin,
+        Some(Origin {
+            component: "shop".into(),
+            kinds: vec!["acme/internet-service".into()],
+            version: 2,
+        })
+    );
+    assert_eq!(plan.resources()[0].origin, None);
+
+    // The condition adds the component and its reference in list order.
+    let inspected = expanded(&COMPOSED.replace("name: shop,", "name: shop, inspected: true,"));
+    let inspected = inspected.unwrap();
+    let entry = inspected
+        .resources()
+        .iter()
+        .find(|resource| resource.component == "shop.entry{cohort=blue}")
+        .unwrap();
+    assert!(entry.requires.contains(&"shop.inspect".to_owned()));
+    assert_eq!(inspected.resources().len(), 6);
+}
+
+#[test]
+fn nested_composite_kinds_keep_logical_names_and_component_parameters() {
+    let nested = COMPOSED
+        .replace("acme/internet-service", "acme/pair")
+        .replace("{name: shop, common: edge-rule}", "{shared: edge-rule}");
+    let plan = expanded(&nested).unwrap();
+    let two = plan
+        .resources()
+        .iter()
+        .find(|resource| resource.component == "shop.two.entry{cohort=green}")
+        .unwrap();
+    assert!(two.requires.contains(&"edge-rule".to_owned()));
+    assert!(two.requires.contains(&"shop.two.inspect".to_owned()));
+    let origin = two.origin.as_ref().unwrap();
+    assert_eq!(origin.component, "shop");
+    assert_eq!(origin.kinds, ["acme/pair", "acme/internet-service"]);
+}
+
+#[test]
+fn an_expansion_refuses_unknown_versions_parameters_and_recursion() {
+    for (before, after, expected) in [
+        ("acme: 2", "acme: 1", "pack acme version 1 is not supplied"),
+        ("internet-service", "missing", "has no kind missing"),
+        ("name: shop,", "", "needs the parameter name"),
+        ("name: shop,", "name: 7,", "needs a text value"),
+        ("name: shop,", "name: shop, port: 1,", "no parameter port"),
+        (
+            "common: edge-rule",
+            "common: absent",
+            "unknown component absent",
+        ),
+        ("cohort: {values", "name: {values", "name of a dimension"),
+        (
+            "    spec: {name: shop",
+            "    role: edge\n    spec: {name: shop",
+            "takes only parameters",
+        ),
+        (
+            "    management: borrowed",
+            "    management: borrowed\n    when: x",
+            "condition outside",
+        ),
+    ] {
+        let problem = expanded(&COMPOSED.replace(before, after)).unwrap_err();
+        assert!(problem.message.contains(expected), "{expected}: {problem}");
+    }
+    let unexpanded = compile(&Document::parse(COMPOSED).unwrap(), "east-a", &placement());
+    assert!(unexpanded.unwrap_err().message.contains("expand"));
+
+    let recursive = PACK.replace(
+        "        kind: acme/internet-service\n        spec: {name: one, common: {ref: shared}}",
+        "        kind: acme/pair\n        spec: {shared: {ref: shared}}",
+    );
+    assert_ne!(recursive, PACK);
+    let recursive = Packs::new([Pack::parse(&recursive).unwrap()]).unwrap();
+    let nested = COMPOSED
+        .replace("acme/internet-service", "acme/pair")
+        .replace("{name: shop, common: edge-rule}", "{shared: edge-rule}");
+    let problem = Document::parse(&nested)
+        .unwrap()
+        .expand(&recursive)
+        .unwrap_err();
+    assert!(problem.message.contains("inside itself"), "{problem}");
+
+    let mandatory = PACK.replace(
+        "default-pool: {ref: backend}",
+        "default-pool: {ref: inspect}",
+    );
+    let mandatory = Packs::new([Pack::parse(&mandatory).unwrap()]).unwrap();
+    let problem = Document::parse(COMPOSED)
+        .unwrap()
+        .expand(&mandatory)
+        .unwrap_err();
+    assert!(
+        problem.message.contains("condition leaves out"),
+        "{problem}"
+    );
+
+    let pack = Pack::parse(PACK).unwrap();
+    assert!(Packs::new([pack.clone(), pack]).is_err());
+}
+
+#[test]
+fn a_secret_parameter_takes_a_token_and_never_shows_a_value() {
+    let pack = r"
+pack: acme
+version: 1
+kinds:
+  probe:
+    parameters:
+      credential: {type: secret}
+    components:
+      monitor:
+        kind: ltm/monitor/http
+        role: edge
+        name: /P/probe
+        spec:
+          password: {parameter: credential}
+";
+    let packs = Packs::new([Pack::parse(pack).unwrap()]).unwrap();
+    let document = |credential: &str| {
+        Document::parse(&format!(
+            "{{version: 1, application: checkout, owner: payments, packs: {{acme: 1}}, components: {{
+                health: {{kind: acme/probe, spec: {{credential: {credential}}}}}}}}}"
+        ))
+        .unwrap()
+        .expand(&packs)
+    };
+    let plan = compile(
+        &document("{secret: probe, version: '3'}").unwrap(),
+        "east-a",
+        &placement(),
+    )
+    .unwrap();
+    assert!(
+        plan.edits()
+            .iter()
+            .any(|edit| matches!(edit, Edit::Secret { token, .. } if token.version() == Some("3")))
+    );
+    let problem = document("fixture-clear-password").unwrap_err();
+    assert!(problem.message.contains("secret token"));
+    assert!(!format!("{problem:?}").contains("fixture-clear-password"));
+}
+
+#[test]
+fn an_expanded_composite_applies_converges_and_reverts_as_one_workload() {
+    let pack = PACK
+        .replace("          rules: [inspect, common]\n", "")
+        .replace("        uses:\n", "");
+    let pack = pack
+        .replace("        kind: ltm/virtual", "        kind: ltm/pool")
+        .replace(
+            "        spec:\n          default-pool: {ref: backend}\n",
+            "",
+        );
+    let packs = Packs::new([Pack::parse(&pack).unwrap()]).unwrap();
+    let text = COMPOSED
+        .replace("    kind: ltm/rule", "    kind: ltm/pool")
+        .replace("/P/edge", "/P/shared");
+    let document = Document::parse(&text).unwrap().expand(&packs).unwrap();
+    let plan = compile(&document, "east-a", &placement()).unwrap();
+    let (device, fixture) = fixture();
+    let call = Call::new();
+    let outcome = device
+        .workload(&plan, Some("composed"))
+        .unwrap()
+        .commit(&call)
+        .unwrap();
+    assert!(outcome.is_committed());
+    let names = [
+        "/P/shop-blue",
+        "/P/shop-green",
+        "/P/shop-pool-blue",
+        "/P/shop-pool-green",
+    ];
+    for name in names {
+        assert!(fixture.state().pools.contains_key(name), "{name}");
+    }
+    let repeat = device
+        .workload(&plan, Some("composed-again"))
+        .unwrap()
+        .commit(&call)
+        .unwrap();
+    assert!(!repeat.is_committed());
+    assert!(outcome.revert(&call).unwrap().is_committed());
+    let state = fixture.state();
+    assert!(names.iter().all(|name| !state.pools.contains_key(*name)));
+    assert!(state.pools.contains_key("/P/shared"));
 }

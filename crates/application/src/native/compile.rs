@@ -8,10 +8,9 @@ use bigip_object::{Field, Form, Kind, ObjectRef, Schema, Value};
 use bigip_planner::{Desired, Edit, FieldPath};
 
 use super::{
-    Dimension, Document, Json, Management, Placement, References, Resource, SitePlacement,
-    Workload,
-    dimensions::{Instance, Instances, expand},
-    invalid,
+    Document, Json, Management, Placement, Resource, SitePlacement, Workload,
+    dimensions::{Bindings, Instance, Instances, expand},
+    expression, invalid, reference,
 };
 
 pub(super) fn compile(
@@ -61,16 +60,20 @@ impl<'a> PlacementInput<'a> {
     fn authority(
         self,
         role: &str,
-        site: Option<&str>,
+        bindings: &Bindings,
+        labels: &BTreeMap<&str, &str>,
         component: &str,
     ) -> Result<&'a str, Problem> {
         let authority = match self {
             Self::Explicit(roles) => roles.get(role),
             Self::Sites(roles) => {
-                let mut selected =
-                    roles.get(role).into_iter().flatten().filter(|target| {
-                        site.is_none_or(|site| target.site.as_deref() == Some(site))
-                    });
+                let mut selected = roles.get(role).into_iter().flatten().filter(|target| {
+                    labels.iter().all(|(dimension, label)| {
+                        bindings
+                            .get(*dimension)
+                            .is_none_or(|value| target.labels.get(*label) == Some(value))
+                    })
+                });
                 let target = selected.next();
                 if selected.next().is_some() {
                     return Err(invalid(format!(
@@ -117,11 +120,26 @@ impl<'a> Inputs<'a> {
             PlacementInput::Explicit(_) => None,
             PlacementInput::Sites(sites) => Some(sites),
         };
+        if !document.packs.is_empty() {
+            return Err(invalid(
+                "the workload uses packs: expand their composite kinds first",
+            ));
+        }
+        if let Some((name, _)) = document
+            .components
+            .iter()
+            .find(|(_, component)| component.when.is_some())
+        {
+            return Err(invalid(format!(
+                "component {name} has a condition outside a composite kind"
+            )));
+        }
         let instances = expand(document, sites)?;
-        let derived_site = matches!(
-            document.dimensions.get("site"),
-            Some(Dimension::Derived { .. })
-        );
+        let labels = document
+            .dimensions
+            .iter()
+            .filter_map(|(name, dimension)| Some((name.as_str(), dimension.label(name)?)))
+            .collect();
         let mut keys = BTreeMap::new();
         let mut authorities = BTreeSet::new();
         let mut locations = BTreeMap::new();
@@ -134,12 +152,7 @@ impl<'a> Inputs<'a> {
                 let id = &instance.id;
                 let authority = match &component.role {
                     Some(role) => {
-                        let site = if derived_site {
-                            instance.bindings.get("site").map(String::as_str)
-                        } else {
-                            None
-                        };
-                        Some(placement.authority(role, site, id)?)
+                        Some(placement.authority(role, &instance.bindings, &labels, id)?)
                     }
                     None if component.management != Management::Managed => None,
                     None => {
@@ -213,6 +226,7 @@ fn compile_on(
             key,
             managed: instance.component.management == Management::Managed,
             requires: requires.into_iter().collect(),
+            origin: instance.component.origin.clone(),
         });
         edits.extend(component_edits);
     }
@@ -381,13 +395,9 @@ fn compile_component(
             )));
         }
         let field = field(name)?;
-        let targets = match references {
-            References::One(target) => std::slice::from_ref(target),
-            References::Many(targets) => targets.as_slice(),
-        };
         desired.insert(
             name.as_str().into(),
-            links.resolve(field, targets.iter().map(String::as_str))?,
+            links.resolve(field, references.names().iter().map(String::as_str))?,
         );
     }
     let mut edits = vec![Edit::Converge {
@@ -462,18 +472,6 @@ fn spec_value(field: &Field, value: &Json, links: &mut Links<'_>) -> Result<Desi
         )));
     }
     Ok(Desired::Value(candidate))
-}
-
-fn reference(value: &Json) -> Option<&str> {
-    expression(value, "ref")
-}
-
-fn expression<'a>(value: &'a Json, operator: &str) -> Option<&'a str> {
-    let map = value.as_object()?;
-    if map.len() != 1 {
-        return None;
-    }
-    map.get(operator)?.as_str()
 }
 
 struct Links<'a> {

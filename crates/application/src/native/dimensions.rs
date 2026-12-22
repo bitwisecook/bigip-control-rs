@@ -8,7 +8,7 @@ use bigip_call::Problem;
 use super::{Component, Dimension, DimensionSource, Document, SitePlacement, invalid};
 
 /// Bound the amount of work one document can add to a single-authority plan.
-const MAX_INSTANCES: usize = 10_000;
+pub(super) const MAX_INSTANCES: usize = 10_000;
 
 pub(super) type Bindings = BTreeMap<String, String>;
 
@@ -21,10 +21,7 @@ pub(super) struct Instance<'a> {
 
 pub(super) type Instances<'a> = BTreeMap<&'a str, Vec<Instance<'a>>>;
 
-pub(super) fn expand<'a>(
-    document: &'a Document,
-    placement: Option<&SitePlacement>,
-) -> Result<Instances<'a>, Problem> {
+fn validate(document: &Document, placed: bool) -> Result<(), Problem> {
     for (name, dimension) in &document.dimensions {
         match dimension {
             Dimension::Literal { values } => {
@@ -32,15 +29,32 @@ pub(super) fn expand<'a>(
             }
             Dimension::Derived {
                 from: DimensionSource::Placement,
-            } if name == "site" && placement.is_some() => {}
-            Dimension::Derived { .. } => {
+                label,
+            } if name != "site" || label.is_some() => {
                 return Err(invalid(format!(
-                    "dimension {name} requires the site dimension of an estate placement"
+                    "dimension {name} takes only the site from placement: read another label from inventory"
                 )));
+            }
+            Dimension::Derived { .. } => {
+                if !placed {
+                    return Err(invalid(format!(
+                        "dimension {name} requires the selected units of an estate placement"
+                    )));
+                }
+                if !identifier(name) {
+                    return Err(invalid(format!("dimension {name} needs a valid name")));
+                }
             }
         }
     }
+    Ok(())
+}
 
+pub(super) fn expand<'a>(
+    document: &'a Document,
+    placement: Option<&SitePlacement>,
+) -> Result<Instances<'a>, Problem> {
+    validate(document, placement.is_some())?;
     let mut expanded = BTreeMap::new();
     let mut ids = BTreeSet::new();
     for (name, component) in &document.components {
@@ -48,16 +62,28 @@ pub(super) fn expand<'a>(
         if dimensions.len() != component.for_each.len() {
             return Err(invalid(format!("component {name} repeats a dimension")));
         }
+        // One unit binds all its labels together, so the derived dimensions
+        // of a component are one axis of its expansion.
+        let derived: Vec<_> = dimensions
+            .iter()
+            .filter_map(|dimension| {
+                let label = document.dimensions.get(*dimension)?.label(dimension)?;
+                Some((*dimension, label))
+            })
+            .collect();
         let mut assignments = vec![Bindings::new()];
         for dimension in dimensions {
             let values = match document.dimensions.get(dimension) {
-                Some(Dimension::Literal { values }) => {
-                    values.iter().map(String::as_str).collect::<Vec<_>>()
-                }
-                Some(Dimension::Derived { .. }) => site_values(
+                Some(Dimension::Literal { values }) => values
+                    .iter()
+                    .map(|value| vec![(dimension, value.as_str())])
+                    .collect::<Vec<_>>(),
+                Some(Dimension::Derived { .. }) if derived[0].0 != dimension => continue,
+                Some(Dimension::Derived { .. }) => unit_values(
                     name,
                     component,
-                    placement.expect("validated site placement"),
+                    &derived,
+                    placement.expect("validated estate placement"),
                 )?,
                 None => {
                     return Err(invalid(format!(
@@ -73,7 +99,11 @@ pub(super) fn expand<'a>(
                 .flat_map(|bound| {
                     values.iter().map(move |value| {
                         let mut bound = bound.clone();
-                        bound.insert(dimension.into(), (*value).into());
+                        bound.extend(
+                            value
+                                .iter()
+                                .map(|(name, value)| ((*name).to_owned(), (*value).to_owned())),
+                        );
                         bound
                     })
                 })
@@ -91,7 +121,11 @@ pub(super) fn expand<'a>(
                     return Err(invalid(format!("duplicate component instance {id}")));
                 }
                 Ok(Instance {
-                    native_name: render_name(&id, &component.name, &bindings)?,
+                    native_name: render_name(
+                        &id,
+                        component.name.as_deref().unwrap_or_default(),
+                        &bindings,
+                    )?,
                     id,
                     component,
                     bindings,
@@ -103,32 +137,64 @@ pub(super) fn expand<'a>(
     Ok(expanded)
 }
 
-fn site_values<'a>(
+impl Dimension {
+    /// The inventory label with the values of a derived dimension.
+    pub(super) fn label<'a>(&'a self, name: &'a str) -> Option<&'a str> {
+        match self {
+            Self::Literal { .. } => None,
+            Self::Derived { label, .. } => Some(label.as_deref().unwrap_or(name)),
+        }
+    }
+}
+
+/// The labels of each selected unit of a component's role, in placement
+/// order. Two units with the same labels cannot be told apart.
+fn unit_values<'a>(
     name: &str,
     component: &Component,
+    derived: &[(&'a str, &'a str)],
     placement: &'a SitePlacement,
-) -> Result<Vec<&'a str>, Problem> {
+) -> Result<Vec<Vec<(&'a str, &'a str)>>, Problem> {
+    let axes = derived
+        .iter()
+        .map(|(dimension, _)| *dimension)
+        .collect::<Vec<_>>()
+        .join(", ");
     let targets = component
         .role
         .as_ref()
         .and_then(|role| placement.get(role))
         .ok_or_else(|| {
             invalid(format!(
-                "component {name} needs a placed role for the site dimension"
+                "component {name} needs a placed role for the {axes} dimension"
             ))
         })?;
-    let sites = targets
+    let units = targets
         .iter()
         .map(|target| {
-            target.site.as_deref().ok_or_else(|| {
-                invalid(format!(
-                    "component {name} has a selected unit without a site label"
-                ))
-            })
+            derived
+                .iter()
+                .map(|(dimension, label)| {
+                    let value = target.labels.get(*label).ok_or_else(|| {
+                        invalid(format!(
+                            "component {name} has a selected unit without a {label} label"
+                        ))
+                    })?;
+                    Ok((*dimension, value.as_str()))
+                })
+                .collect()
         })
-        .collect::<Result<Vec<_>, _>>()?;
-    validate_values("site", sites.iter().copied())?;
-    Ok(sites)
+        .collect::<Result<Vec<Vec<_>>, Problem>>()?;
+    let distinct: BTreeSet<_> = units.iter().collect();
+    if units.is_empty()
+        || distinct.len() != units.len()
+        || units.iter().flatten().any(|(_, value)| !identifier(value))
+    {
+        return Err(invalid(format!(
+            "dimension {axes} needs unique nonempty identifier values for the selected units of component {name}"
+        )));
+    }
+    Ok(units)
 }
 
 fn validate_values<'a>(
@@ -166,7 +232,7 @@ fn too_many() -> Problem {
     ))
 }
 
-fn identifier(value: &str) -> bool {
+pub(super) fn identifier(value: &str) -> bool {
     !value.is_empty()
         && value
             .bytes()

@@ -214,7 +214,9 @@ pub mod application {
     /// Native workload documents and their checked device placement.
     pub mod native {
         pub use crate::workload_placement::{PlacementAuthorities, compile_for_placement};
-        pub use bigip_application::native::{Document, Placement, Resource, Workload};
+        pub use bigip_application::native::{
+            Document, Origin, Pack, Packs, Placement, Resource, Workload,
+        };
 
         /// Compiles a native workload for one device using the built-in catalogue.
         ///

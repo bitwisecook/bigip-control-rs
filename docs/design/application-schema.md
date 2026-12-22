@@ -190,6 +190,24 @@ retains a logical identifier such as `backend{cohort=blue}`, independent of its
 native path. Dimension names and values use ASCII letters and digits, underscores,
 dots and hyphens. A document can expand to at most 10,000 component instances.
 
+#### Inventory dimensions in a concrete workload
+
+A dimension can take its values from an inventory label of the selected units.
+`label` names the inventory label, and the default is the name of the dimension.
+
+```yaml
+dimensions:
+  site: {from: placement}
+  region: {from: inventory}
+  tier: {from: inventory, label: service-tier}
+```
+
+`compile_for_placement` binds all the derived dimensions of a component to one
+selected unit. A component that repeats on `site` and `region` thus has one
+instance for each unit, and not each combination. The compiler refuses a
+missing label, a label that is not an identifier, and two units of the role
+that the dimensions of the component cannot tell apart.
+
 #### Placing a concrete workload across an estate
 
 Bind each component role to an authority. Rust's `compile_estate` compiles
@@ -373,6 +391,28 @@ If the `when` condition of a component is false, the expansion leaves the compon
 Expansion is deterministic, and has a limit on depth and size. The plan shows the expanded components and the version of the composite that produced them. Logical IDs include the component name of the composite. Thus an upgraded composite keeps the identity of unchanged parts.
 
 The core supplies a small number of examples and gives them no special treatment. A composite can also offer [more than one implementation](policy-content.md#abstractions-for-application-teams) of the same intent.
+
+#### Composite kinds in a concrete workload
+
+Rust reads a pack with `Pack::parse`, and `Document::expand` replaces each
+composite component before the compile. The document names the exact version of
+each pack in `packs`, and the component gives the parameters in `spec`:
+
+```yaml
+packs: {acme: 2}
+components:
+  shop:
+    kind: acme/internet-service
+    spec: {port: 443, login: true}
+```
+
+- A parameter is an `integer`, a `boolean`, a `string`, a `component` or a `secret`. A `component` parameter names a component of the document that uses the kind. A `secret` parameter takes a token and refuses a value.
+- `{parameter: name}` gives the value of a field, and `{name}` puts it in a native name. A parameter cannot have the name of a dimension.
+- `when` names a boolean parameter. A false condition leaves the component out, with its references in `uses`. A field reference in `spec` to that component is an error.
+- The logical ID of the pool above is `shop.backend`. Each compiled resource has the composite kinds and the pack version that produced it.
+- Composite kinds can be inside each other to a depth of eight. A kind cannot expand inside itself.
+
+A condition on the target, and more than one implementation of a composite kind, are not in the concrete form.
 
 ### How teams share components
 

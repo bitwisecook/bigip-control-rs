@@ -12,7 +12,7 @@ pub type PlacementAuthorities = BTreeMap<String, BTreeMap<String, String>>;
 
 /// Compiles a native document against the selected units of an estate placement.
 ///
-/// A derived site dimension uses the selected units' site labels. Each role
+/// A derived dimension uses the selected units' inventory labels. Each role
 /// selects a named writable authority for its unit, and the authority must
 /// match the unit's membership.
 ///
@@ -69,7 +69,7 @@ pub fn compile_for_placement(
                 }
                 Ok(SiteTarget {
                     authority: name.clone(),
-                    site: unit.labels.get("site").cloned(),
+                    labels: unit.labels.clone(),
                 })
             })
             .collect::<Result<Vec<_>, _>>()?;
