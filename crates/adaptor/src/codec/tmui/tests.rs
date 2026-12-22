@@ -647,3 +647,46 @@ fn a_profile_without_a_gui_driver_refuses_an_item_of_the_gui() {
     let units = crate::port::Transactions::units(&with, &set).expect("the units");
     assert!(crate::port::Transactions::owns(&with, &units[0]));
 }
+
+#[test]
+fn a_lost_create_does_not_claim_an_object_of_another_writer() {
+    for (definition, equal) in [("set x 1", true), ("set x 2", false)] {
+        let fake = Fake::default();
+        let unit = one_unit(&change(&fake, vec![create("/Common/f1")]));
+        fake.0.lock().unwrap().drop = Some(false);
+        let tmui = codec(&fake);
+        let src = Src(tmui.clone());
+        let receipts = Receipts::default();
+        let sent = tmui.submit(&Call::new(), &unit, "a1", &receipts, &src);
+        assert!(matches!(sent, Outcome::InDoubt { .. }), "{sent:#?}");
+        let other = ("chain format".to_owned(), definition.to_owned());
+        fake.0
+            .lock()
+            .unwrap()
+            .formats
+            .insert("/Common/f1".into(), other);
+        let receipt = receipts.0.lock().unwrap().last().cloned();
+        let limit = |_: &Call| Ok(300);
+        for now in [unix_now(), unix_now() + 600] {
+            let settled = resolve_at(
+                &Call::new(),
+                &unit,
+                "a1",
+                receipt.as_ref(),
+                &src,
+                &limit,
+                now,
+            );
+            if equal {
+                // An equal object is evidence by readback only.
+                assert!(committed(&settled), "{settled:#?}");
+            } else {
+                assert!(
+                    matches!(&settled, Outcome::InDoubt { cause, .. }
+                        if cause.message.contains("/Common/f1.definition")),
+                    "{settled:#?}"
+                );
+            }
+        }
+    }
+}

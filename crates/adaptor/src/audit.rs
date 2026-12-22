@@ -27,7 +27,9 @@ pub enum Standing {
     Baseline,
     /// It shows neither.
     Other,
-    /// The readback cannot show the value, or shows it in another form.
+    /// It shows the after-image in another form.
+    AnotherForm,
+    /// The readback cannot show the value.
     NotProven,
 }
 
@@ -37,8 +39,14 @@ impl Standing {
             Self::After => "after",
             Self::Baseline => "baseline",
             Self::Other => "other",
+            Self::AnotherForm => "another-form",
             Self::NotProven => "not-proven",
         }
+    }
+
+    /// Whether the readback shows another value than the after-image.
+    const fn differs(self) -> bool {
+        matches!(self, Self::Baseline | Self::Other)
     }
 }
 
@@ -184,11 +192,22 @@ pub fn audit(
     };
     let owner = view.as_ref().and_then(|v| v.observation(&unit.key));
     let mut fields = images(owner, unit);
+    // The creates of which the readback shows no field.
+    let mut hidden = Vec::new();
     if !matches!(settled, Settled::Fenced { .. }) {
-        fields.extend(created(owner, unit));
+        for create in created(owner, unit) {
+            let shown = |f: &FieldAudit| f.standing != Standing::NotProven;
+            if !create.is_empty() && !create.iter().any(shown) {
+                hidden.extend(create.iter().map(|f| f.path.clone()));
+            }
+            fields.extend(create);
+        }
     }
     let revision = owner.and_then(|o| o.provenance.revision);
-    let verdict = judge(&fields, revision, &settled);
+    let verdict = match judge(&fields, revision, &settled) {
+        Verdict::ReadbackOnly if !hidden.is_empty() => Verdict::InDoubt,
+        verdict => verdict,
+    };
     let (winner, fence_generation) = match &settled {
         Settled::Fenced { winner, generation } => (winner.clone(), *generation),
         _ => (attempt.to_owned(), None),
@@ -205,10 +224,17 @@ pub fn audit(
     let drift: Vec<String> = record
         .fields
         .iter()
-        .filter(|f| !matches!(f.standing, Standing::After | Standing::NotProven))
+        .filter(|f| f.standing.differs())
         .map(|f| f.path.clone())
         .collect();
-    let differs = drift.join(", ");
+    let why = if drift.is_empty() {
+        format!("cannot show {}", hidden.join(", "))
+    } else {
+        format!(
+            "does not show the after-image: {} differs",
+            drift.join(", ")
+        )
+    };
     let readback = Evidence {
         revision,
         digest: owner.map(baseline_digest),
@@ -235,9 +261,7 @@ pub fn audit(
             cause: Problem::new(
                 Class::Unavailable,
                 "bigip.audit.in-doubt",
-                format!(
-                    "the path has no fence, and the readback does not show the after-image: {differs} differs"
-                ),
+                format!("the path has no fence, and the readback {why}"),
             )
             .delivered(bigip_call::Delivery::MaybeDelivered)
             .target(unit.key.to_string()),
@@ -257,13 +281,7 @@ fn judge(fields: &[FieldAudit], revision: Option<u64>, settled: &Settled) -> Ver
             ..
         } if revision.is_some_and(|r| r > *generation) => Verdict::Drifted,
         Settled::Fenced { .. } => Verdict::Integrity,
-        Settled::Unfenced
-            if fields
-                .iter()
-                .all(|f| matches!(f.standing, Standing::After | Standing::NotProven)) =>
-        {
-            Verdict::ReadbackOnly
-        }
+        Settled::Unfenced if !fields.iter().any(|f| f.standing.differs()) => Verdict::ReadbackOnly,
         Settled::Unfenced => Verdict::InDoubt,
         Settled::NotCommitted(..) if !fields.is_empty() && all(Standing::After) => {
             Verdict::Satisfied
@@ -328,42 +346,71 @@ fn images(owner: Option<&Observation>, unit: &Unit) -> Vec<FieldAudit> {
         .collect()
 }
 
-/// The images of each field that a create set, for an object that is there.
-/// Without a fence, the content is the only evidence of who made it.
-fn created(owner: Option<&Observation>, unit: &Unit) -> Vec<FieldAudit> {
-    let mut out = Vec::new();
-    for op in &unit.operations {
-        let Change::Create(fields) = &op.change else {
-            continue;
-        };
-        let object = locate(owner, &op.target).filter(|o| o.presence == Presence::Present);
-        let Some(object) = object else {
-            continue;
-        };
-        for (name, value) in fields {
-            let after = Expect {
-                target: op.target.clone(),
-                field: Some(name.clone()),
-                expected: Expected::Value(value.clone()),
-            };
-            let secret = bigip_call::secret::is_secret_field(name);
-            let standing = if secret {
-                Standing::NotProven
-            } else if shows(owner, &after) {
-                Standing::After
-            } else {
-                unequal(&after, &object.field(name), value)
-            };
-            out.push(FieldAudit {
-                path: format!("{}.{name}", op.target),
-                baseline: "absent".into(),
-                after: describe(&after, secret),
-                current: current(owner, &after, secret),
-                standing,
-            });
+/// The outcome of an attempt whose reply was lost, on a path without a fence,
+/// when the readback `shown` has no drift. That readback looks for a created
+/// object by its name only, so a unit with a create needs the audit too.
+pub(crate) fn settle(
+    source: &dyn Source,
+    call: &Call,
+    unit: &Unit,
+    attempt: &str,
+    mut shown: Evidence,
+) -> Outcome {
+    let creates = |op: &Operation| matches!(op.change, Change::Create(_));
+    if unit.each().any(|one| one.operations.iter().any(creates)) {
+        let mut whole: Option<Audit> = None;
+        for one in unit.each() {
+            match audit(source, call, one, attempt, Settled::Unfenced) {
+                Outcome::Committed { readback, .. } => match (&mut whole, readback.audit) {
+                    (Some(whole), Some(next)) => whole.fields.extend(next.fields),
+                    (whole, next) => *whole = next,
+                },
+                other => return other,
+            }
         }
+        shown.audit = whole;
     }
-    out
+    Outcome::Committed {
+        attempt: attempt.into(),
+        readback: shown,
+    }
+}
+
+/// The images of each field that a create set, for each create whose object
+/// is there. Without a fence, the content is the only evidence of who made it.
+fn created(owner: Option<&Observation>, unit: &Unit) -> Vec<Vec<FieldAudit>> {
+    unit.operations
+        .iter()
+        .filter_map(|op| {
+            let Change::Create(fields) = &op.change else {
+                return None;
+            };
+            let object = locate(owner, &op.target).filter(|o| o.presence == Presence::Present)?;
+            let images = fields.iter().map(|(name, value)| {
+                let after = Expect {
+                    target: op.target.clone(),
+                    field: Some(name.clone()),
+                    expected: Expected::Value(value.clone()),
+                };
+                let secret = bigip_call::secret::is_secret_field(name);
+                let standing = if secret {
+                    Standing::NotProven
+                } else if shows(owner, &after) {
+                    Standing::After
+                } else {
+                    unequal(&after, &object.field(name), value)
+                };
+                FieldAudit {
+                    path: format!("{}.{name}", op.target),
+                    baseline: "absent".into(),
+                    after: describe(&after, secret),
+                    current: current(owner, &after, secret),
+                    standing,
+                }
+            });
+            Some(images.collect())
+        })
+        .collect()
 }
 
 /// Where a field stands that does not show the value of the create.
@@ -377,8 +424,8 @@ fn unequal(after: &Expect, state: &FieldState, value: &Value) -> Standing {
     };
     match state {
         FieldState::Unread(_) => Standing::NotProven,
-        FieldState::Known { value: got, .. } if same(&got.to_string()) => Standing::NotProven,
-        FieldState::Opaque(got) if same(got) => Standing::NotProven,
+        FieldState::Known { value: got, .. } if same(&got.to_string()) => Standing::AnotherForm,
+        FieldState::Opaque(got) if same(got) => Standing::AnotherForm,
         FieldState::Unset if matches!(&*value.to_string(), "" | "none" | "{ }") => Standing::After,
         _ => Standing::Other,
     }
@@ -592,25 +639,25 @@ mod tests {
                 "slow-ramp-time",
                 Value::Integer(5),
                 FieldState::Opaque("5".into()),
-                Standing::NotProven,
+                Standing::AnotherForm,
             ),
             (
                 "monitor",
                 text("/Common/http"),
                 known(text("http")),
-                Standing::NotProven,
+                Standing::AnotherForm,
             ),
             (
                 "address",
                 text("2001:DB8::0:1"),
                 known(text("2001:db8::1")),
-                Standing::NotProven,
+                Standing::AnotherForm,
             ),
             (
                 "vlans",
                 list(&["/P/b", "/P/a"]),
                 known(list(&["/P/a", "/P/b"])),
-                Standing::NotProven,
+                Standing::AnotherForm,
             ),
             (
                 "monitor",
@@ -642,7 +689,7 @@ mod tests {
         ] {
             let mut object = pool(None, None);
             object.fields.insert(name.into(), got.clone());
-            let audit = created(Some(&object), &created_as(&[(name, want.clone())]));
+            let audit = created(Some(&object), &created_as(&[(name, want.clone())])).remove(0);
             assert_eq!(audit[0].standing, standing, "{name} {want:?} {got:?}");
             assert!(!format!("{audit:?}").contains("dummy"));
             let settled = judge(&audit, None, &Settled::Unfenced);
@@ -656,8 +703,67 @@ mod tests {
         let mut absent = pool(None, None);
         absent.presence = Presence::Absent;
         let unit = created_as(&[("slow-ramp-time", Value::Integer(5))]);
-        assert_eq!(created(Some(&absent), &unit), []);
-        assert_eq!(created(None, &unit), []);
+        assert_eq!(created(Some(&absent), &unit).len(), 0);
+        assert_eq!(created(None, &unit).len(), 0);
+    }
+
+    /// A pool whose readback gives the mode and cannot give the description.
+    struct Partial;
+
+    impl Source for Partial {
+        fn identity(&self, _: &Call) -> Result<crate::DeviceIdentity, Problem> {
+            unreachable!("an audit reads no identity")
+        }
+
+        fn read(&self, _: &Call, _: &crate::ReadPlan) -> Result<crate::Batch, Problem> {
+            let kind = bigip_object::Kind::new("ltm/pool");
+            let mut input = bigip_object::Input::new(kind, "/P/checkout")
+                .word("load-balancing-mode", "round-robin");
+            input.not_given.insert("description".into());
+            Ok(crate::Batch {
+                inputs: vec![crate::Native {
+                    input,
+                    revision: None,
+                }],
+                absent: vec![],
+                epochs: BTreeMap::new(),
+                source: "fixture".into(),
+                complete: true,
+                supplied: true,
+                reach: crate::Reach::Kinds,
+                activations: BTreeMap::new(),
+                joined: crate::Joined::default(),
+            })
+        }
+    }
+
+    #[test]
+    fn a_create_needs_one_field_that_the_readback_shows() {
+        let description = ("description", Value::from("shop"));
+        let mode = ("load-balancing-mode", Value::from("round-robin"));
+        for (fields, committed) in [
+            (vec![], true),
+            (vec![description.clone()], false),
+            (vec![description, mode], true),
+        ] {
+            let fields = fields.into_iter().map(|(n, v)| (n.into(), v));
+            let mut unit = ramp();
+            unit.operations[0].field = None;
+            unit.operations[0].change = Change::Create(fields.collect());
+            unit.operations[0].inverse = Change::Delete;
+            match audit(&Partial, &Call::new(), &unit, "run.1", Settled::Unfenced) {
+                Outcome::Committed { readback, .. } => {
+                    assert!(committed);
+                    assert!(readback.drift.is_empty(), "{:?}", readback.drift);
+                }
+                Outcome::InDoubt { cause, .. } => {
+                    assert!(!committed, "{cause:?}");
+                    let hidden = "cannot show ltm pool /P/checkout.description";
+                    assert!(cause.message.ends_with(hidden), "{}", cause.message);
+                }
+                other => panic!("{other:?}"),
+            }
+        }
     }
 
     #[test]

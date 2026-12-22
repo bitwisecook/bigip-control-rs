@@ -1612,10 +1612,7 @@ impl ZoneRunner<'_> {
         }
         match outcome {
             Outcome::Committed { readback, .. } if readback.drift.is_empty() => {
-                Outcome::Committed {
-                    attempt: attempt.into(),
-                    readback,
-                }
+                crate::audit::settle(source, call, unit, attempt, readback)
             }
             Outcome::Committed { readback, .. } if reply.contains("__bigip_pending__") => {
                 Outcome::InDoubt {

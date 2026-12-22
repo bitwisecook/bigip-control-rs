@@ -994,7 +994,7 @@ A commit that was verified can drift later. A state that converged can have an a
 | No fence on this path | The after-image | `Committed` by readback only. The audit records the weaker evidence. |
 | No fence on this path | Any other value | `InDoubtError`, with the audit |
 
-**A create without a fence.** An object with the name of the create is not proof that this run made it. The audit also compares each field that the create set. A field with another value gives `InDoubtError`, or `NotCommitted` when the change did not go. A field that the readback cannot show, such as a secret, or shows in another form, such as another spelling of an address, has the standing `not-proven` in the audit. It does not stop the verdict by readback, but it is not enough for `Satisfied`.
+**A create without a fence.** An object with the name of the create is not proof that this run made it. The audit also compares each field that the create set. A field with another value gives `InDoubtError`, or `NotCommitted` when the change did not go. The audit gives the standing `another-form` to a value that the readback shows in another form, such as another spelling of an address, and `not-proven` to a field that it cannot show, such as a secret. Neither stops the verdict by readback, if the readback shows at least one field that the create set. If it shows none, the attempt stays in doubt. Neither is enough for `Satisfied`. GUI forms and ZoneRunner settle a lost create in the same way.
 
 **What else a virtual transaction audits.**
 

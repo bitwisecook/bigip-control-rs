@@ -914,3 +914,55 @@ fn a_zone_that_the_name_server_did_not_load_reads_without_records() {
         view.observation(&www)
     );
 }
+
+/// Our create is lost before it applies, and another writer sends `theirs`.
+fn lost_then_theirs(
+    command: &'static str,
+    ours: Vec<Operation>,
+    theirs: Vec<Operation>,
+) -> Outcome {
+    let fake = device();
+    let unit = one_unit(&change(&fake, ours));
+    let other = one_unit(&change(&fake, theirs));
+    let runner = ZoneRunner::new(&fake);
+    let (call, src) = (Call::new(), Src(&fake));
+    fake.0.lock().expect("lock").drop = Some((command, false));
+    let sent = runner.submit(&call, &unit, "a1", &Receipts::default(), &src);
+    assert!(matches!(sent, Outcome::InDoubt { .. }), "{sent:#?}");
+    runner.revoke(&call, &unit).expect("the revoke");
+    let sent = runner.submit(&call, &other, "b1", &Receipts::default(), &src);
+    assert!(committed(&sent), "{sent:#?}");
+    runner.resolve(&call, &unit, "a1", &src)
+}
+
+#[test]
+fn a_lost_create_does_not_claim_an_object_of_another_writer() {
+    let set = |data: &str| {
+        let fields = fields(&[("ttl", Value::Integer(300)), ("data", text_value(data))]);
+        let key = record("new.zz-test.example.", "A");
+        vec![op(&key, None, Change::Create(fields))]
+    };
+    let view = |clients: &str| {
+        let fields = fields(&[("match-clients", text_value(clients))]);
+        vec![op(&view_ref("inside"), None, Change::Create(fields))]
+    };
+    let update = "f=/var/tmp/bigip-zonerunner-";
+    let edit = "[ \"$(sha256sum";
+    for (command, ours, theirs, field) in [
+        (update, set("192.0.2.80"), set("192.0.2.81"), "A.data"),
+        (
+            edit,
+            view("10.0.0.0/8"),
+            view("10.1.0.0/16"),
+            "inside.match-clients",
+        ),
+    ] {
+        let equal = lost_then_theirs(command, ours.clone(), ours.clone());
+        assert!(committed(&equal), "{equal:#?}");
+        let settled = lost_then_theirs(command, ours, theirs);
+        assert!(
+            matches!(&settled, Outcome::InDoubt { cause, .. } if cause.message.contains(field)),
+            "{settled:#?}"
+        );
+    }
+}
