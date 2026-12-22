@@ -30,7 +30,9 @@ use crate::port::{
 };
 use crate::{Batch, DeviceIdentity, Native, ReadPlan, Source};
 
+mod device_step;
 mod network;
+mod network_objects;
 mod services;
 mod software;
 mod software_boot;
@@ -228,6 +230,9 @@ impl<C: TmshCarrier> TmshCodec<C> {
     fn read_named(&self, call: &Call, key: &ObjectRef, batch: &mut Batch) -> Result<(), Problem> {
         if key.kind.path() == bigip_planner::baseline::network::KIND {
             return self.read_network_into(call, key, batch);
+        }
+        if bigip_planner::baseline::step::is_step(&key.kind) {
+            return self.read_step_into(call, key, batch);
         }
         if key.kind.path() == bigip_planner::baseline::software::KIND {
             return self.read_software_into(call, key, batch);
@@ -1664,7 +1669,8 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
         ];
         let waf = [crate::codec::asm::ROUTE, crate::copy::WAF_COPY_ROUTE];
         let route = unit.route.as_str();
-        (tmsh.contains(&route) && !unit.steps.iter().any(|s| matches!(s, Step::Rest { .. })))
+        bigip_planner::baseline::step::is_route(route)
+            || (tmsh.contains(&route) && !unit.steps.iter().any(|s| matches!(s, Step::Rest { .. })))
             || (waf.contains(&route) && self.asm.is_some())
             || crate::codec::zonerunner::owns(unit)
             || (crate::codec::tmui::owns(unit) && self.tmui.is_some())
@@ -1684,6 +1690,13 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
             .any(|op| op.target.kind.path() == bigip_planner::baseline::network::KIND)
         {
             return network::units(change);
+        }
+        if change
+            .operations
+            .iter()
+            .any(|op| bigip_planner::baseline::step::is_step(&op.target.kind))
+        {
+            return device_step::units(change);
         }
         if change
             .operations
@@ -1785,6 +1798,9 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
         if unit.route == bigip_planner::baseline::network::ROUTE {
             return self.submit_network(call, unit, attempt, recorder);
         }
+        if bigip_planner::baseline::step::is_route(&unit.route) {
+            return self.submit_step(call, unit, attempt, recorder);
+        }
         if crate::codec::zonerunner::owns(unit) {
             return self.zonerunner(|zr| zr.submit(call, unit, attempt, recorder, self));
         }
@@ -1880,6 +1896,9 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
         if unit.route == bigip_planner::baseline::network::ROUTE {
             return self.resolve_network(call, unit, attempt, receipt);
         }
+        if bigip_planner::baseline::step::is_route(&unit.route) {
+            return self.resolve_step(call, unit, attempt, receipt);
+        }
         if crate::codec::zonerunner::owns(unit) {
             return self.zonerunner(|zr| zr.resolve(call, unit, attempt, self));
         }
@@ -1932,6 +1951,9 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
     }
 
     fn fence_epoch(&self, call: &Call, key: &ObjectRef) -> Result<Option<u64>, Problem> {
+        if bigip_planner::baseline::step::is_step(&key.kind) {
+            return Ok(None);
+        }
         if matches!(
             key.kind.path().as_str(),
             bigip_planner::baseline::PROVISION
@@ -1945,6 +1967,15 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
     }
 
     fn revoke(&self, call: &Call, unit: &Unit, receipt: Option<&Receipt>) -> Result<(), Problem> {
+        if bigip_planner::baseline::step::is_route(&unit.route)
+            && receipt.is_some_and(Receipt::sent)
+        {
+            return Err(Problem::new(
+                Class::Unsupported,
+                "bigip.preview.opaque",
+                "a device step cannot be revoked by this route",
+            ));
+        }
         if unit.route == bigip_planner::baseline::network::ROUTE
             && receipt.is_some_and(Receipt::sent)
         {

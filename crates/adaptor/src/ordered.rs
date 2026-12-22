@@ -210,13 +210,14 @@ fn subset(change: &ChangeSet, keys: &[ObjectRef]) -> ChangeSet {
 }
 
 fn tmsh_baseline(kind: &bigip_object::Kind) -> bool {
-    matches!(
-        kind.path().as_str(),
-        bigip_planner::baseline::PROVISION
-            | bigip_planner::baseline::software::KIND
-            | bigip_planner::baseline::software_boot::KIND
-            | bigip_planner::baseline::network::KIND
-    )
+    bigip_planner::baseline::step::is_step(kind)
+        || matches!(
+            kind.path().as_str(),
+            bigip_planner::baseline::PROVISION
+                | bigip_planner::baseline::software::KIND
+                | bigip_planner::baseline::software_boot::KIND
+                | bigip_planner::baseline::network::KIND
+        )
 }
 
 fn rest_engine_kind(kind: &bigip_object::Kind) -> bool {

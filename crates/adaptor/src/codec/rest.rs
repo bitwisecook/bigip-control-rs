@@ -504,6 +504,13 @@ impl<E: HttpExchange> RestCodec<E> {
                     "management network lists require the explicit tmsh singleton fields",
                 ));
             }
+            bigip_planner::baseline::network_objects::KIND => {
+                return Err(Problem::new(
+                    Class::Unsupported,
+                    "bigip.connection.carrier",
+                    "a device network object requires protected tmsh evidence",
+                ));
+            }
             bigip_planner::baseline::software_boot::KIND => {
                 return Err(Problem::new(
                     Class::Unsupported,

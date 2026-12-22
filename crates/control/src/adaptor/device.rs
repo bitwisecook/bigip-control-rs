@@ -323,6 +323,36 @@ impl Device {
             .map(|tx| Transaction(Arc::new(Mutex::new(tx))))
     }
 
+    /// Reads one VLAN, self IP or route by the identity of `object`.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::network_object`].
+    pub async fn network_object(
+        &self,
+        call: &Call,
+        object: &crate::baseline::network_objects::NetworkObject,
+    ) -> Result<crate::baseline::network_objects::Observed, Error> {
+        if self.0.place() == Place::Caller {
+            return self.0.network_object(call, object);
+        }
+        let (device, call, object) = (self.0.clone(), call.clone(), object.clone());
+        pool::run(move || device.network_object(&call, &object)).await
+    }
+
+    /// Drafts one VLAN, self IP or route.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::ensure_network_object`].
+    pub fn ensure_network_object(
+        &self,
+        object: &crate::baseline::network_objects::NetworkObject,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        self.0
+            .ensure_network_object(object, request_id)
+            .map(|tx| Transaction(Arc::new(Mutex::new(tx))))
+    }
+
     /// Reads the staged image and boot volume inventory through tmsh.
     ///
     /// # Errors

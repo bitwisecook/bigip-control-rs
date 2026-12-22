@@ -883,6 +883,43 @@ impl Device {
         Ok(transaction)
     }
 
+    /// Reads one VLAN, self IP or route by the identity of `object`.
+    ///
+    /// # Errors
+    /// The problem of the driver, or an incomplete native stanza.
+    pub fn network_object(
+        &self,
+        call: &Call,
+        object: &crate::baseline::network_objects::NetworkObject,
+    ) -> Result<crate::baseline::network_objects::Observed, Error> {
+        use bigip_planner::baseline::{
+            network_objects::NetworkObject,
+            step::{self, DeviceStep as _},
+        };
+        let key = object.key();
+        let view = self.load(call, Read::keys([key.clone()]))?;
+        view.observation(&key)
+            .and_then(|found| step::observed::<NetworkObject>(&key, found))
+            .ok_or_else(|| step::incomplete("no network object was read").into())
+    }
+
+    /// Drafts one VLAN, self IP or route. A satisfied object needs no command.
+    /// The step changes running configuration and does not save it.
+    ///
+    /// # Errors
+    /// A name or value outside the reviewed form.
+    pub fn ensure_network_object(
+        &self,
+        object: &crate::baseline::network_objects::NetworkObject,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        let edit = bigip_planner::baseline::step::edit(object)?;
+        let mut transaction = self.transaction(request_id);
+        transaction.push(edit);
+        transaction.bind_intent();
+        Ok(transaction)
+    }
+
     /// Reads the staged software images and boot volume status through tmsh.
     ///
     /// # Errors
