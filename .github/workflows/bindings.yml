@@ -559,9 +559,9 @@ jobs:
           python bindings/tests/test_connection_sample.py --taxonomy-codes -- ruby -I bindings/ruby/lib bindings/ruby/examples/profile/sample_connections.rb
           python bindings/tests/test_declared.py --taxonomy-codes -- ruby -I bindings/ruby/lib bindings/ruby/examples/driver/declared.rb
           python bindings/tests/test_secrets.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/secret/secrets.rb
+          python tools/ruby_binding.py "$CARGO_TARGET_DIR/debug/libbigip_control_c.a"
           python bindings/tests/test_write_secret.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/secret/write_secret.rb
           python bindings/tests/test_tmsh_change.py --example -- ruby -I bindings/ruby/lib bindings/ruby/examples/driver/tmsh_change.rb
-          python tools/ruby_binding.py "$CARGO_TARGET_DIR/debug/libbigip_control_c.a"
           ruby -w -I bindings/ruby/lib bindings/ruby/test/transport/driver_test.rb
           python bindings/tests/test_tmsh_change.py -- ruby -w -I bindings/ruby/lib bindings/ruby/test/driver/tmsh_change_test.rb
           python bindings/tests/test_driver.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/transport/driver.rb
@@ -594,9 +594,9 @@ jobs:
           python bindings/tests/test_connection_sample.py --taxonomy-codes -- ruby -I bindings/ruby/lib bindings/ruby/examples/profile/sample_connections.rb
           python bindings/tests/test_declared.py --taxonomy-codes -- ruby -I bindings/ruby/lib bindings/ruby/examples/driver/declared.rb
           python bindings/tests/test_secrets.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/secret/secrets.rb
+          python tools/ruby_binding.py "$CARGO_TARGET_DIR/debug/libbigip_control_c.a"
           python bindings/tests/test_write_secret.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/secret/write_secret.rb
           python bindings/tests/test_tmsh_change.py --example -- ruby -I bindings/ruby/lib bindings/ruby/examples/driver/tmsh_change.rb
-          python tools/ruby_binding.py "$CARGO_TARGET_DIR/debug/libbigip_control_c.a"
           ruby -w -I bindings/ruby/lib bindings/ruby/test/transport/driver_test.rb
           python bindings/tests/test_tmsh_change.py -- ruby -w -I bindings/ruby/lib bindings/ruby/test/driver/tmsh_change_test.rb
           python bindings/tests/test_driver.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/transport/driver.rb
@@ -626,9 +626,9 @@ jobs:
           python bindings/tests/test_connection_sample.py --taxonomy-codes -- ruby -I bindings/ruby/lib bindings/ruby/examples/profile/sample_connections.rb
           python bindings/tests/test_declared.py --taxonomy-codes -- ruby -I bindings/ruby/lib bindings/ruby/examples/driver/declared.rb
           python bindings/tests/test_secrets.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/secret/secrets.rb
+          python tools/ruby_binding.py "$CARGO_TARGET_DIR/debug/libbigip_control_c.a"
           python bindings/tests/test_write_secret.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/secret/write_secret.rb
           python bindings/tests/test_tmsh_change.py --example -- ruby -I bindings/ruby/lib bindings/ruby/examples/driver/tmsh_change.rb
-          python tools/ruby_binding.py "$CARGO_TARGET_DIR/debug/libbigip_control_c.a"
           ruby -w -I bindings/ruby/lib bindings/ruby/test/transport/driver_test.rb
           python bindings/tests/test_tmsh_change.py -- ruby -w -I bindings/ruby/lib bindings/ruby/test/driver/tmsh_change_test.rb
           python bindings/tests/test_driver.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/transport/driver.rb
