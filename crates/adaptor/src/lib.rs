@@ -603,25 +603,11 @@ fn observe(
                 }
                 collection(input.collections.get(name).copied(), &names, unique)
             }
-            Form::Links(_) if input.lists.contains_key(name) => {
-                let names = input.lists[name]
-                    .iter()
-                    .map(|name| Value::Text(name.clone()));
-                FieldState::explicit(Value::List(names.collect()))
-            }
+            Form::Links(_) if input.lists.contains_key(name) => links(field, &input.lists[name]),
             _ => match input.words.get(name) {
                 Some(text) => state_of(field, text),
                 // A part such as a pool member is named after its node.
-                None if known.named_after.as_deref() == Some(name) => {
-                    let named = input
-                        .name
-                        .as_deref()
-                        .and_then(bigip_object::name::split_port);
-                    named.map_or(FieldState::Unset, |(target, _)| FieldState::Known {
-                        value: Value::Text(target.into()),
-                        origin: Origin::Calculated,
-                    })
-                }
+                None if known.named_after.as_deref() == Some(name) => named(field, input),
                 None => match &field.omitted {
                     Some(default) => FieldState::default_value(field.form.read(default), PACK),
                     None => FieldState::Unset,
@@ -663,6 +649,28 @@ fn observe(
         }
     }
     observation
+}
+
+/// The state of a list of references. One short name makes the list opaque.
+fn links(field: &Field, names: &[Box<str>]) -> FieldState {
+    if names.iter().any(|name| codec::is_short(field, name)) {
+        return FieldState::Opaque(names.join("\n").into());
+    }
+    let names = names.iter().map(|name| Value::Text(name.clone()));
+    FieldState::explicit(Value::List(names.collect()))
+}
+
+/// The state of the field that a part is named after.
+fn named(field: &Field, input: &Input) -> FieldState {
+    let name = input.name.as_deref();
+    match name.and_then(bigip_object::name::split_port) {
+        None => FieldState::Unset,
+        Some((target, _)) if codec::is_short(field, target) => FieldState::Opaque(target.into()),
+        Some((target, _)) => FieldState::Known {
+            value: Value::Text(target.into()),
+            origin: Origin::Calculated,
+        },
+    }
 }
 
 /// What a sealed field shows: `$M$` text is [`ENCRYPTED`] with a short digest
@@ -733,6 +741,11 @@ fn state_of(field: &Field, text: &str) -> FieldState {
             FieldState::Unset
         }
         Form::Text if text == "none" && field.omitted.is_none() => FieldState::Unset,
+        // No source shows which folder completes the name, so it is not a
+        // value that a program can use as a full path.
+        Form::Link(_) | Form::Links(_) | Form::Monitors(_) if codec::is_short(field, text) => {
+            FieldState::Opaque(text.into())
+        }
         // The sources space a monitor rule in different ways.
         Form::Monitors(_) => {
             let words: Vec<_> = text.split_whitespace().collect();

@@ -336,7 +336,14 @@ pub fn native(kind: &bigip_object::Kind, reply: &Json) -> Result<Native, Problem
             "virtual-servers" => &reply["virtualServersReference"]["items"],
             _ => &reply["membersReference"]["items"],
         };
-        for item in items.as_array().into_iter().flatten() {
+        let items = items.as_array().map_or(&[][..], Vec::as_slice);
+        // A pool without a full path names no object, so the text stays alone.
+        let full = |item: &Json| reply::link_name(item).is_some_and(|name| name.starts_with('/'));
+        let items = match word {
+            "pools" if !items.iter().all(full) => &[],
+            _ => items,
+        };
+        for item in items {
             let mut entry = read_object(&part, item, crate::schema()).map_err(unfit)?;
             if word == "pools" {
                 entry.name = reply::link_name(item).map(Into::into);

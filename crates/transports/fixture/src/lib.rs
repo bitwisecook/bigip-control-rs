@@ -215,6 +215,9 @@ pub struct State {
     pub virtuals: BTreeMap<String, Vec<String>>,
     /// The objects of the DNS module, by kind and full path.
     pub gtm: gtm::Objects,
+    /// The reply to a GET of each of these paths, without its query, in
+    /// place of the one that the state gives.
+    pub replies: BTreeMap<String, Value>,
 }
 
 /// The REST form of one access object, by its name and the generation.
@@ -1644,6 +1647,7 @@ impl State {
             );
         }
         match (request.method.as_str(), route.as_str()) {
+            ("GET", r) if self.replies.contains_key(r) => reply(200, &self.replies[r]),
             ("GET", r) if r.starts_with("/mgmt/tm/auth/user/") => self.get_user(r),
             ("GET", "/mgmt/tm/sys/version") => reply(
                 200,

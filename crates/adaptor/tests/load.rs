@@ -515,3 +515,44 @@ fn a_whole_archive_proves_what_is_missing() {
         Reason::NotLoaded
     );
 }
+
+#[test]
+fn tmsh_names_without_the_first_slash_are_full() {
+    use bigip_adaptor::{ReadPlan, assemble, codec::tmsh::read_text};
+    use bigip_object::FieldState;
+
+    let server = ObjectRef::new("ltm/virtual", "/P/web");
+    let pool = ObjectRef::new("gtm/pool/a", "/P/answers");
+    let names = vec![server.clone(), pool.clone()];
+    let text = "\
+ltm virtual P/web {
+    pool P/checkout
+    rules {
+        Common/redirect
+    }
+}
+gtm pool a P/answers {
+    members {
+        Common/edge:web {
+            member-order 0
+        }
+    }
+}
+";
+    let plan = ReadPlan {
+        names,
+        ..ReadPlan::default()
+    };
+    let batch = read_text(text, "/", &plan, "tmsh");
+    assert_eq!(batch.absent, [] as [ObjectRef; 0]);
+    let view = assemble("east", batch, &Read::key(server.clone())).unwrap();
+    let field = |key: &ObjectRef, name: &str| view.observation(key).unwrap().field(name);
+    let names = |name: &str| FieldState::explicit(Value::List(vec![name.into()]));
+    assert_eq!(
+        field(&server, "default-pool"),
+        FieldState::explicit(Value::Text("/P/checkout".into()))
+    );
+    assert_eq!(field(&server, "rules"), names("/Common/redirect"));
+    let members: Vec<_> = view.observation(&pool).unwrap().parts.values().collect();
+    assert_eq!(members[0].key.name.as_deref(), Some("/Common/edge:web"));
+}

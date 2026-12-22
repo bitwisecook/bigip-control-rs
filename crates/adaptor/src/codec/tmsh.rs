@@ -156,7 +156,7 @@ fn dns_parts(input: &mut Input, folder: &str) {
     let known = crate::schema().get(&kind);
     let entries = blocks.iter().map(|block| {
         let name = tmsh::unquote(block.header.trim());
-        let mut part = if field == "pools" && !name.starts_with('/') {
+        let mut part = if field != "virtual-servers" && !name.starts_with('/') {
             Input::new(
                 kind.clone(),
                 &format!("{}/{name}", folder.trim_end_matches('/')),
