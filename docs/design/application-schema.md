@@ -219,7 +219,8 @@ Ansible uses the coordinator through its `workload_stage` module. Terraform's
 to match before any participant prepares.
 The compiler resolves a roleless borrowed object where a local consumer uses it.
 The same native key can appear on different authorities. A catalogue link with a
-remote target is refused in this concrete form. The separate estate traffic plan
+remote target is refused in this concrete form. A DNS pool can use a
+[bridge](#bridges-in-a-concrete-workload) instead. The separate estate traffic plan
 can still use an explicitly configured DNS serving path.
 
 Rust's `compile_for_placement` accepts the estate's selected units for the same
@@ -241,6 +242,25 @@ creation-claim policy that a single-device workload uses. A recovered switch
 uses that journal to settle the earlier attempt before switching the remaining
 participants. A host can scope recovery to a single stage and bind the journal
 to the compiled intent, switch order, approvals, policy and management endpoints.
+
+#### Bridges in a concrete workload
+
+A DNS pool can use a virtual server of another authority through the entry of a DNS server:
+
+```yaml
+answers:
+  kind: gtm/pool/a
+  role: dns
+  name: /Common/checkout
+  bridges:
+    - {to: entry, through: gtm/server/virtual-servers, name: '/Common/edge-{site}'}
+```
+
+`to` is an `ltm/virtual` component. `name` is the DNS server, and `entry` is the name of its entry. The default for `entry` is the native path of the target. The names can use the dimensions of both ends. Each aligned target has one bridge, and two targets cannot share one.
+
+The entry and the pool member must exist: the plan requires both on the authority of the pool, and writes neither. If one is missing or cannot be read, a stage stops before any participant takes a lock. `Workload::bridges` lists each bridge with its two ends. A stage must switch the authority of the target before the authority of the pool, and `authority_order` gives such an order. A stage without the target's authority is accepted, and the author must make sure that the target serves.
+
+The concrete form has no other bridge kind, and does not create an entry or a member.
 
 ### Shapes
 

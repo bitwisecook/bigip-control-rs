@@ -329,6 +329,21 @@ pub fn native(kind: &bigip_object::Kind, reply: &Json) -> Result<Native, Problem
             input.parts.push(part);
         }
     }
+    // The entries that a DNS pool and a virtual server meet at.
+    let path = kind.path();
+    let entries = match path.as_str() {
+        "gtm/server" => Some(("virtualServersReference", "virtual-servers")),
+        _ if path.starts_with("gtm/pool/") => Some(("membersReference", "members")),
+        _ => None,
+    };
+    if let Some((field, word)) = entries {
+        let part = Kind::new(&format!("{path}/{word}"));
+        for item in reply[field]["items"].as_array().into_iter().flatten() {
+            input
+                .parts
+                .push(read_object(&part, item, crate::schema()).map_err(unfit)?);
+        }
+    }
     let parts = reply.as_object().into_iter().flatten();
     let parts = parts.filter(|(key, _)| key.ends_with("Reference"));
     let parts = parts

@@ -3,6 +3,7 @@
 
 //! The concrete, placed form of a native application document.
 
+mod bridges;
 mod compile;
 mod dimensions;
 mod inputs;
@@ -17,6 +18,7 @@ use bigip_planner::Edit;
 use serde::Deserialize;
 use serde_json::Value as Json;
 
+pub use bridges::{Bridge, authority_order};
 pub use packs::{Origin, Pack, Packs};
 
 /// A native workload document with explicitly named components.
@@ -87,6 +89,8 @@ struct Component {
     #[serde(default)]
     uses: BTreeMap<String, References>,
     document: Option<Content>,
+    #[serde(default)]
+    bridges: Vec<bridges::Declared>,
     #[serde(skip)]
     origin: Option<Origin>,
 }
@@ -169,6 +173,7 @@ pub struct Workload {
     authority: String,
     resources: Vec<Resource>,
     dimensions: BTreeMap<String, dimensions::Bindings>,
+    bridges: Vec<Bridge>,
     edits: Vec<Edit>,
 }
 
@@ -201,6 +206,13 @@ impl Workload {
     #[must_use]
     pub fn dimensions(&self, component: &str) -> Option<&BTreeMap<String, String>> {
         self.dimensions.get(component)
+    }
+
+    /// The objects between a component of this authority and a component that
+    /// can be on another one. The plan requires each of them and writes none.
+    #[must_use]
+    pub fn bridges(&self) -> &[Bridge] {
+        &self.bridges
     }
 
     /// Edits for the checked planner, including read-only dependencies.

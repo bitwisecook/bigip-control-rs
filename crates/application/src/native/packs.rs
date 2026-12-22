@@ -236,6 +236,7 @@ impl<'a> Expansion<'a> {
             || !component.for_each.is_empty()
             || !component.uses.is_empty()
             || component.document.is_some()
+            || !component.bridges.is_empty()
         {
             return Err(invalid(format!(
                 "component {id} of the composite kind {} takes only parameters in its spec",
@@ -357,6 +358,11 @@ impl Scope<'_> {
             if !kept.is_empty() {
                 made.uses.insert(slot.clone(), References::Many(kept));
             }
+        }
+        for bridge in &mut made.bridges {
+            bridge.to = self.reference(&id, &bridge.to)?;
+            bridge.name = self.name(&bridge.name);
+            bridge.entry = bridge.entry.as_deref().map(|entry| self.name(entry));
         }
         Ok(made)
     }

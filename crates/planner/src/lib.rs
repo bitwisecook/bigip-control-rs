@@ -177,6 +177,23 @@ impl Edit {
             | Self::RequirePresent { key } => key,
         }
     }
+
+    /// The object to read for the edit. A device gives a part only in the
+    /// object that has it, so a required part needs the read of its owner.
+    #[must_use]
+    pub fn read_key(&self) -> &ObjectRef {
+        match self {
+            Self::RequirePresent { key } => root(key),
+            _ => self.key(),
+        }
+    }
+}
+
+fn root(mut key: &ObjectRef) -> &ObjectRef {
+    while let Some(parent) = key.parent.as_deref() {
+        key = parent;
+    }
+    key
 }
 
 /// The field of an observed Declarative API application that names the
@@ -282,11 +299,7 @@ impl Operation {
     /// protects: the owner of a part.
     #[must_use]
     pub fn owner(&self) -> &ObjectRef {
-        let mut key = &self.target;
-        while let Some(parent) = key.parent.as_deref() {
-            key = parent;
-        }
-        key
+        root(&self.target)
     }
 }
 
@@ -426,12 +439,13 @@ fn part_baseline(
     if let Some(found) = parent.parts.values().find(|p| p.key == *key) {
         return Some(found.clone());
     }
-    parent.provenance.complete.then(|| {
-        let mut absent =
-            Observation::present(&parent.authority, key.clone(), parent.provenance.clone());
-        absent.presence = Presence::Absent;
-        absent
-    })
+    parent.provenance.complete.then(|| absent_part(parent, key))
+}
+
+fn absent_part(owner: &Observation, key: &ObjectRef) -> Observation {
+    let mut absent = Observation::present(&owner.authority, key.clone(), owner.provenance.clone());
+    absent.presence = Presence::Absent;
+    absent
 }
 
 struct Planner<'a> {
@@ -454,7 +468,12 @@ impl Planner<'_> {
         let baseline = if let Some(baseline) = self.baselines.get(key) {
             baseline
         } else {
-            let Some(part) = part_baseline(self.baselines, key) else {
+            let with_owner = || {
+                let owner = self.baselines.get(root(key))?;
+                (matches!(edit, Edit::RequirePresent { .. }) && owner.presence == Presence::Absent)
+                    .then(|| absent_part(owner, key))
+            };
+            let Some(part) = part_baseline(self.baselines, key).or_else(with_owner) else {
                 self.plan.requirements.push(Requirement::Read(key.clone()));
                 return;
             };

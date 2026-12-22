@@ -251,7 +251,11 @@ fn instance_id(name: &str, bindings: &Bindings) -> String {
     format!("{name}{{{bound}}}")
 }
 
-fn render_name(id: &str, template: &str, bindings: &Bindings) -> Result<String, Problem> {
+pub(super) fn render_name(
+    id: &str,
+    template: &str,
+    bindings: &Bindings,
+) -> Result<String, Problem> {
     let mut name = String::new();
     let mut rest = template;
     while let Some((literal, placeholder)) = rest.split_once('{') {

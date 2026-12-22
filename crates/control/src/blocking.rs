@@ -2060,7 +2060,7 @@ impl Transaction {
             self.baseline = Some(bigip_adaptor::observed(&self.device.authority, vec![])?);
             return Ok(());
         }
-        let mut keys: Vec<ObjectRef> = self.edits.iter().map(|e| e.key().clone()).collect();
+        let mut keys: Vec<ObjectRef> = self.edits.iter().map(|e| e.read_key().clone()).collect();
         keys.extend(bigip_planner::baseline::extensions::workload_read(
             &self.edits,
         ));
@@ -2976,6 +2976,23 @@ impl EstateTransaction {
                 "a native workload stage needs distinct device authorities",
             )
             .into());
+        }
+        for (index, authority) in self.stage.devices.iter().enumerate() {
+            let bridges = workloads.get(authority).map_or(&[][..], |w| w.bridges());
+            if let Some(bridge) = bridges
+                .iter()
+                .find(|bridge| self.stage.devices[index + 1..].contains(&bridge.authority))
+            {
+                return Err(Problem::new(
+                    Class::Invalid,
+                    "bigip.estate.violations",
+                    format!(
+                        "{} on {authority} needs {} first: put {} before it in the stage",
+                        bridge.consumer, bridge.provider, bridge.authority
+                    ),
+                )
+                .into());
+            }
         }
         let transactions = self
             .stage

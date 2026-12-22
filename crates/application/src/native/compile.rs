@@ -94,11 +94,11 @@ impl<'a> PlacementInput<'a> {
     }
 }
 
-struct Inputs<'a> {
-    instances: Instances<'a>,
-    keys: BTreeMap<String, ObjectRef>,
+pub(super) struct Inputs<'a> {
+    pub instances: Instances<'a>,
+    pub keys: BTreeMap<String, ObjectRef>,
     authorities: BTreeSet<&'a str>,
-    locations: BTreeMap<String, Option<&'a str>>,
+    pub locations: BTreeMap<String, Option<&'a str>>,
 }
 
 impl<'a> Inputs<'a> {
@@ -184,10 +184,18 @@ fn compile_on(
 ) -> Result<Workload, Problem> {
     let mut components = BTreeMap::new();
     let mut borrowed = BTreeSet::new();
+    let mut bridges = Vec::new();
     for instance in inputs.instances.values().flatten() {
         let placed = inputs.locations[&instance.id];
         if placed == Some(authority) || (placed.is_none() && include_all_borrowed) {
-            let (edits, requires) = compile_component(schema, instance, inputs, authority)?;
+            let (mut edits, mut requires) = compile_component(schema, instance, inputs, authority)?;
+            for bridge in super::bridges::resolve(instance, inputs, authority)? {
+                edits.extend(bridge.required());
+                if bridge.authority == authority {
+                    requires.insert(bridge.provider.clone());
+                }
+                bridges.push(bridge);
+            }
             borrowed.extend(requires.iter().cloned());
             components.insert(instance.id.clone(), (instance, edits, requires));
         }
@@ -241,6 +249,7 @@ fn compile_on(
         authority: authority.into(),
         resources,
         dimensions,
+        bridges,
         edits,
     })
 }
@@ -261,7 +270,8 @@ fn key_of(instance: &Instance<'_>, schema: &Schema) -> Result<ObjectRef, Problem
     if !managed
         && (!component.spec.is_empty()
             || !component.uses.is_empty()
-            || component.document.is_some())
+            || component.document.is_some()
+            || !component.bridges.is_empty())
     {
         return Err(invalid(format!(
             "read-only component {name} cannot declare writes"
@@ -290,7 +300,7 @@ fn key_of(instance: &Instance<'_>, schema: &Schema) -> Result<ObjectRef, Problem
     Ok(ObjectRef::new(kind, &instance.native_name))
 }
 
-fn full_path(path: &str) -> bool {
+pub(super) fn full_path(path: &str) -> bool {
     let Some(path) = path.strip_prefix('/') else {
         return false;
     };

@@ -892,7 +892,7 @@ impl Appliance {
             .iter()
             .flat_map(|u| u.each().map(|one| one.key.clone()))
             .chain(preview.differences.iter().map(|d| d.key.clone()))
-            .chain(edits.iter().map(|edit| edit.key().clone()))
+            .chain(edits.iter().map(|edit| edit.read_key().clone()))
             .chain(bigip_planner::baseline::extensions::workload_read(edits))
             .collect();
         keys.sort();

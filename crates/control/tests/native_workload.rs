@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 
 use bigip_control::application::native::{
-    Artefacts, Document, Origin, Pack, Packs, Placement, PlacementAuthorities, Workload, compile,
-    compile_estate, compile_for_placement,
+    Artefacts, Document, Origin, Pack, Packs, Placement, PlacementAuthorities, Workload,
+    authority_order, compile, compile_estate, compile_for_placement,
 };
 use bigip_control::blocking::{Adaptor, Device, Estate, Providers, Stage};
 use bigip_control::driver::rest::RestDriver;
@@ -1809,4 +1809,284 @@ fn deferred_inputs_refuse_links_secrets_and_structured_values() {
         .supply(&[("other".to_owned(), "x".into())].into())
         .unwrap_err();
     assert!(problem.message.contains("no deferred input other"));
+}
+
+const BRIDGED: &str = r"
+version: 1
+application: checkout
+owner: payments
+dimensions:
+  cohort: {values: [blue, green]}
+components:
+  answers:
+    kind: gtm/pool/a
+    role: west
+    name: /P/answers
+    spec: {ttl: 30}
+    bridges:
+      - {to: entry, through: gtm/server/virtual-servers, name: '/P/edge-{cohort}'}
+  entry:
+    kind: ltm/virtual
+    role: east
+    management: borrowed
+    for_each: [cohort]
+    name: '/P/listener-{cohort}'
+  backend:
+    kind: ltm/pool
+    role: east
+    name: /P/checkout
+    spec: {load-balancing-mode: ratio-member}
+";
+
+/// A DNS authority with a pool whose members go through the entries of two
+/// servers.
+fn dns_fixture() -> Fixture {
+    use bigip_transport_fixture::gtm;
+
+    let device = Fixture::with_pool("/P/shared", &[]);
+    let items = |kind: &str, names: &[String]| {
+        serde_json::json!({"isSubcollection": true, "items": names
+            .iter()
+            .map(|name| serde_json::json!({"kind": kind, "name": name, "fullPath": name}))
+            .collect::<Vec<_>>()})
+    };
+    {
+        let mut state = device.state();
+        let mut add = |kind: &str, name: &str, fields: serde_json::Value| {
+            state
+                .gtm
+                .entry(kind.into())
+                .or_default()
+                .insert(name.into(), gtm::object(kind, name, 100, &fields));
+        };
+        let mut members = Vec::new();
+        for cohort in ["blue", "green"] {
+            let (server, entry) = (format!("/P/edge-{cohort}"), format!("/P/listener-{cohort}"));
+            members.push(format!("{server}:{entry}"));
+            add(
+                "gtm/server",
+                &server,
+                serde_json::json!({"virtualServersReference":
+                    items("tm:gtm:server:virtual-servers:virtual-serversstate", &[entry])}),
+            );
+        }
+        add(
+            "gtm/pool/a",
+            "/P/answers",
+            serde_json::json!({"ttl": 60, "membersReference":
+                items("tm:gtm:pool:a:members:membersstate", &members)}),
+        );
+    }
+    device
+}
+
+fn bridged_stage(devices: [&str; 2]) -> Stage {
+    Stage {
+        name: "bridged".into(),
+        devices: devices.map(str::to_owned).to_vec(),
+    }
+}
+
+#[test]
+fn a_cross_authority_bridge_resolves_each_aligned_target_and_orders_the_authorities() {
+    let plans = compile_estate(&Document::parse(BRIDGED).unwrap(), &estate_placement()).unwrap();
+    assert_eq!(plans["east-a"].bridges(), []);
+    let bridges = plans["west-a"].bridges();
+    assert_eq!(bridges.len(), 2);
+    for (bridge, cohort) in bridges.iter().zip(["blue", "green"]) {
+        assert_eq!(bridge.consumer, "answers");
+        assert_eq!(bridge.provider, format!("entry{{cohort={cohort}}}"));
+        assert_eq!(bridge.authority, "east-a");
+        assert_eq!(
+            bridge.target.name.as_deref().unwrap(),
+            format!("/P/listener-{cohort}")
+        );
+        assert_eq!(
+            bridge.through,
+            bigip_control::ObjectRef::new("gtm/server", &format!("/P/edge-{cohort}")).part(
+                "gtm/server/virtual-servers",
+                &format!("/P/listener-{cohort}")
+            )
+        );
+    }
+    assert_eq!(authority_order(&plans).unwrap(), ["east-a", "west-a"]);
+
+    let cyclic = BRIDGED.to_owned()
+        + r"
+  other-answers:
+    kind: gtm/pool/a
+    role: east
+    name: /P/other
+    bridges:
+      - {to: other-entry, through: gtm/server/virtual-servers, name: /P/other}
+  other-entry:
+    kind: ltm/virtual
+    role: west
+    management: borrowed
+    name: /P/other
+";
+    let plans = compile_estate(&Document::parse(&cyclic).unwrap(), &estate_placement()).unwrap();
+    assert!(
+        authority_order(&plans)
+            .unwrap_err()
+            .message
+            .contains("cycle")
+    );
+}
+
+#[test]
+fn a_bridged_stage_recovers_and_writes_neither_the_entry_nor_the_member() {
+    let journal = std::env::temp_dir().join(format!("bigip-native-bridge-{}", std::process::id()));
+    std::fs::create_dir(&journal).unwrap();
+    let east = Fixture::with_pool("/P/shared", &[]);
+    for cohort in ["blue", "green"] {
+        east.add_virtual(&format!("/P/listener-{cohort}"), &[]);
+    }
+    let west = dns_fixture();
+    let plans = compile_estate(&Document::parse(BRIDGED).unwrap(), &estate_placement()).unwrap();
+    let call = Call::new();
+    {
+        let adaptor = estate_adaptor(&east, &west, Providers::journal(&journal).unwrap());
+        let estate = Estate::new(adaptor, vec![]);
+        let mut wrong = estate.transaction("checkout", &bridged_stage(["west-a", "east-a"]));
+        let problem = wrong.use_workload(&plans).unwrap_err();
+        assert_eq!(problem.problem().code, "bigip.estate.violations");
+        assert!(problem.problem().message.contains("put east-a before it"));
+
+        let mut stage = estate.transaction("checkout", &bridged_stage(["east-a", "west-a"]));
+        stage.use_workload(&plans).unwrap();
+        let prepared = stage.prepare(&call).unwrap();
+        east.fault_at(
+            "PATCH",
+            "/mgmt/tm/transaction/",
+            bigip_transport_fixture::Point::AfterApply,
+        );
+        assert!(matches!(
+            prepared.commit(&call),
+            Err(bigip_control::Error::InDoubt(_))
+        ));
+        assert_eq!(west.state().gtm["gtm/pool/a"]["/P/answers"]["ttl"], 60);
+    }
+    let adaptor = estate_adaptor(&east, &west, Providers::journal(&journal).unwrap());
+    let recovered = Estate::new(adaptor, vec![]).recover(&call).unwrap();
+    assert_eq!(
+        recovered[0].state,
+        bigip_control::blocking::EstateState::Committed
+    );
+    assert_eq!(east.state().pools["/P/checkout"].mode, "ratio-member");
+    let state = west.state();
+    assert_eq!(state.gtm["gtm/pool/a"]["/P/answers"]["ttl"], 30);
+    assert!(state.log.iter().all(|(method, path)| method == "GET"
+        || !(path.contains("/gtm/server") || path.contains("/members"))));
+    drop(state);
+    std::fs::remove_dir_all(&journal).unwrap();
+}
+
+#[test]
+fn an_absent_bridge_stops_the_stage_before_either_authority_writes() {
+    let entry = "gtm server /P/edge-green virtual-servers /P/listener-green";
+    let member = "gtm pool a /P/answers members /P/edge-green:/P/listener-green";
+    for (kind, name, subcollection, missing) in [
+        (
+            "gtm/server",
+            "/P/edge-green",
+            Some("virtualServersReference"),
+            entry,
+        ),
+        ("gtm/server", "/P/edge-green", None, entry),
+        ("gtm/pool/a", "/P/answers", Some("membersReference"), member),
+    ] {
+        let east = Fixture::with_pool("/P/shared", &[]);
+        for cohort in ["blue", "green"] {
+            east.add_virtual(&format!("/P/listener-{cohort}"), &[]);
+        }
+        let west = dns_fixture();
+        {
+            let mut state = west.state();
+            let objects = state.gtm.get_mut(kind).unwrap();
+            if let Some(field) = subcollection {
+                objects.get_mut(name).unwrap()[field]["items"]
+                    .as_array_mut()
+                    .unwrap()
+                    .pop();
+            } else {
+                objects.remove(name);
+            }
+        }
+        let estate = Estate::new(estate_adaptor(&east, &west, Providers::in_memory()), vec![]);
+        let plans =
+            compile_estate(&Document::parse(BRIDGED).unwrap(), &estate_placement()).unwrap();
+        let mut stage = estate.transaction("checkout", &bridged_stage(["east-a", "west-a"]));
+        stage.use_workload(&plans).unwrap();
+        let problem = stage.commit(&Call::new()).unwrap_err();
+        assert_eq!(problem.problem().code, "bigip.preview.absent", "{problem}");
+        assert_eq!(problem.problem().target.as_deref(), Some(missing));
+        assert_only_reads(&[&east, &west]);
+    }
+}
+
+fn assert_only_reads(devices: &[&Fixture]) {
+    for device in devices {
+        let state = device.state();
+        let writes: Vec<_> = state.log.iter().filter(|(m, _)| m != "GET").collect();
+        assert_eq!(writes, [] as [&(String, String); 0]);
+    }
+}
+
+#[test]
+fn an_unreachable_bridge_owner_stops_the_stage_before_either_authority_writes() {
+    let east = Fixture::with_pool("/P/shared", &[]);
+    for cohort in ["blue", "green"] {
+        east.add_virtual(&format!("/P/listener-{cohort}"), &[]);
+    }
+    let west = dns_fixture();
+    // More faults than the driver has attempts.
+    for _ in 0..16 {
+        west.fault_at(
+            "GET",
+            "/gtm/server/",
+            bigip_transport_fixture::Point::BeforeSend,
+        );
+    }
+    let estate = Estate::new(estate_adaptor(&east, &west, Providers::in_memory()), vec![]);
+    let plans = compile_estate(&Document::parse(BRIDGED).unwrap(), &estate_placement()).unwrap();
+    let mut stage = estate.transaction("checkout", &bridged_stage(["east-a", "west-a"]));
+    stage.use_workload(&plans).unwrap();
+    let problem = stage.commit(&Call::new()).unwrap_err();
+    assert_eq!(problem.problem().class, Class::Unavailable, "{problem}");
+    assert_only_reads(&[&east, &west]);
+}
+
+#[test]
+fn a_bridge_refuses_other_kinds_shared_entries_and_unknown_targets() {
+    for (before, after, expected) in [
+        (
+            "through: gtm/server/virtual-servers",
+            "through: gtm/link",
+            "no pack bridges",
+        ),
+        (
+            "kind: gtm/pool/a\n    role: west\n    name: /P/answers\n    spec: {ttl: 30}",
+            "kind: ltm/pool\n    role: west\n    name: /P/answers\n    spec: {load-balancing-mode: ratio-member}",
+            "no pack bridges ltm/pool",
+        ),
+        ("to: entry", "to: absent", "unknown component absent"),
+        ("to: entry", "to: backend", "is not a virtual server"),
+        (
+            "name: '/P/edge-{cohort}'}",
+            "name: /P/edge, entry: /P/one}",
+            "bridge of two targets",
+        ),
+        (
+            "name: '/P/edge-{cohort}'}",
+            "name: edge}",
+            "explicit native partition paths",
+        ),
+    ] {
+        let text = BRIDGED.replace(before, after);
+        assert_ne!(text, BRIDGED);
+        let problem =
+            compile_estate(&Document::parse(&text).unwrap(), &estate_placement()).unwrap_err();
+        assert!(problem.message.contains(expected), "{expected}: {problem}");
+    }
 }
