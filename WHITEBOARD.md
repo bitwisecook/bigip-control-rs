@@ -2,7 +2,7 @@
 
 The steward coordinates [the plan](docs/plan.md), integration, and lab access here. [PROMPTS.md](PROMPTS.md) has one copyable prompt for every numbered chunk. Workers use this board in the shared checkout even when developing in a separate checkout. The steward reviews handoffs, verifies their scope, and publishes accepted commits directly to remote `main`.
 
-Last steward check-in: 2026-12-22 18:36 UTC.
+Last steward check-in: 2026-12-22 19:21 UTC.
 
 **Release, 2026-12-22 16:28 UTC.** All chunks were paused at the 2026-12-21 checkpoint. James approved resuming wave 1 with no lab work: 7a, 5, 4a, 2a, 3a and 8a. The base revision is control `e1f6bdec`. Work from clean GitHub clones. All other scopes stay paused, and no lab access is released. Candidate 7a lands first. The steward lands the others one at a time and is the only editor of the plan and this board during the wave. Workers send board and plan updates in their handoffs.
 
@@ -12,10 +12,10 @@ Last steward check-in: 2026-12-22 18:36 UTC.
 | --- | --- | --- | --- |
 | 0. Steward | Available for handoff | Ready | Reconcile claims, book lab slots, and check CI on the latest main. Keep the plan and lab inventory current. |
 | 1. HA and estate recovery | Unassigned | Paused | Needs exclusive use of the pair. Multiple independent inverses pass in fixtures and need live qualification. Cross-host exclusion, unmanaged writers, native following-participant refusal and delegated DNS remain open. |
-| 2. Drivers and checked execution | 2a thread | 2a in progress, 2b paused | 2a: WAF codec and GUI coverage, checked named-field secret writes over SSH, and the error and fault matrix, in fixtures. Agree binding files with chunk 5. Secret writes over SSH, WAF coverage and the error matrix landed. An HTTP 5xx commit reply is in doubt until the fence or WAF mark settles it. The declared routes follow the same rule through a readback. A create without a fence must next be settled by its content. 2b: live role, carrier, sample time, counter epoch and mixed-driver qualification. |
+| 2. Drivers and checked execution | 2a thread | 2a in progress, 2b paused | 2a: WAF codec and GUI coverage, checked named-field secret writes over SSH, and the error and fault matrix, in fixtures. Agree binding files with chunk 5. Secret writes over SSH, WAF coverage and the error matrix landed. An HTTP 5xx commit reply is in doubt until the fence or WAF mark settles it. The declared routes follow the same rule through a readback. A lost create without a fence is settled by its content. No open candidate. 2b: live role, carrier, sample time, counter epoch and mixed-driver qualification. |
 | 3. Device onboarding and baseline | 3a thread | 3a in progress, 3b paused | 3a: typed licence activation and offline reload, network and trust writes, and service-specific readiness, in fixtures and Rust core only. Readiness, network objects, licence and trust landed, which completes 3a. 3b: DO saved effects and writer exclusion, package lifecycle, software install and reboot, live. One positive DO change has settled on lab3. |
-| 4. Workload engines | 4a thread | 4a in progress, 4b paused | 4a: inventory-derived dimensions, cross-authority bridges, pack expansion, content artefacts, and deferred and protected inputs, in fixtures. All four handoffs landed. A follow-up fixes rule source, GTM pool parts and QKView unknowns in loaded views. 4b: live lifecycle, drift and ownership evidence by engine. |
-| 5. SDKs and retirement | Chunk 5 thread | In progress | Retire the remaining legacy names and archive settings, migrate callers, and extend installed checks. Sole owner of `bindings/` during the wave. Candidates 1 and 2 of 6 landed. JavaScript is next. |
+| 4. Workload engines | 4a thread | 4a in progress, 4b paused | 4a: inventory-derived dimensions, cross-authority bridges, pack expansion, content artefacts, and deferred and protected inputs, in fixtures. All four handoffs landed. Rule source and DNS entries landed. Next: reference names, then interface names with a bigip-conf-tree-rs change. QKView unknowns land with chunk 5's test changes. 4b: live lifecycle, drift and ownership evidence by engine. |
+| 5. SDKs and retirement | Chunk 5 thread | In progress | Retire the remaining legacy names and archive settings, migrate callers, and extend installed checks. Sole owner of `bindings/` during the wave. Candidates 1 to 3 of 6 landed. Java and C++ are next. |
 | 6. Terraform and Ansible hosts | Unassigned | Paused | Both host repositories are local-only. Needs their location and remotes, the SDK surface from chunk 5, and engine evidence from chunks 3 and 4. |
 | 7. Integrated validation and milestones | 7a thread | 7a landed, CI pending, 7b paused | 7a: the workflow fixes landed. Waiting for a green Management bindings run on main (WB-007). 7b: the full installed, host and live matrix and milestones 1 to 7. |
 | 8. f5q-rs migration | 8a thread | 8a done, 8b waiting | 8a: landed on f5q-rs main at `de6b4199`. 8b: migrate after the other rearchitecture gates. |
@@ -90,7 +90,7 @@ The setup column is the steward's reading of the plan unless the plan names the 
 | LAB-34 | 2b | As LAB-33, with a monitored service that shows the value | The fenced secret write over SSH: `$M$` readback, no value in the audit log, journal, process list or tmsh history, values with quotes and shell characters, a role that sees `****`, and a connection cut after `submit`. Then add the capability record. | OPEN |
 | LAB-35 | 4b | One guest with AS3, disposable tenant | Protected Declarative API inputs: the GET of a monitor password shows `$M$` or nothing, a PUT with a rotated password returns 200 and a new `$M$`, and whether any reply names the applied version. | OPEN |
 | LAB-36 | 4b | One guest, disposable partition | Create an `ltm/rule` through a fenced REST transaction and read it back. Then replace a source with CRLF line ends, an indented first line and trailing blank lines, and preview again. Expect no difference. The planner compares exact text, so this may show that a workload never converges. | OPEN |
-| LAB-37 | 4b | One guest with DNS and LTM | GET a `gtm/server` and a `gtm/pool/a` with `expandSubcollections=true`. Expect the virtual server as `/Partition/name` and the member as `/Common/server:/Partition/name`. | OPEN |
+| LAB-37 | 4b | One guest with DNS and LTM | GET a `gtm/server` and a `gtm/pool/a` with `expandSubcollections=true`. Expect the virtual server as `/Partition/name` and the member as `/Common/server:/Partition/name`. Record the names of wide IP pools too. | OPEN |
 | LAB-38 | 8b | Any guest, read-only REST account | f5q-rs `pull pool` for a pool with two members: a `membersReference` link, no `items`, and no members in the stanza. | OPEN |
 | LAB-39 | 8b | Any guest, account with tmsh on both carriers | f5q-rs `tmsh-read` over SSH and REST for a virtual server, pool and iRule: the same value and revision. A missing name gives exit 2 and `01020036`. | OPEN |
 | LAB-40 | 8b | Any guest, administrator, may save an SCF and a UCS | f5q-rs `fetch --transport ssh --format both`: both files give the same query answers. Remove `/var/local/f5_fetch_*` afterwards. Then `fetch` with the default transport: exit 2 and no UCS on the device. | OPEN |
@@ -105,6 +105,10 @@ The setup column is the steward's reading of the plan unless the plan names the 
 | LAB-49 | 5 | One guest, administrator, HTTPS and SSH | From Ruby: a raw REST read, a rule timing sample, a tmsh read and a check-mode change. Expect the same results as Python. | OPEN |
 | LAB-50 | 2b | One guest with the Declarative API, disposable partition, administrator | Send a declaration that the device cannot apply, such as a wrong member address. Expect a 4xx and `refused`. If the reply is a 500, record its body. | OPEN |
 | LAB-51 | 2b | As LAB-50, may restart REST | Restart the REST service during a POST, a PUT and a DELETE of a declaration. Expect one request in the audit log, and `satisfied` when the state shows, else `in-doubt`. | OPEN |
+| LAB-52 | 2b | Disposable partition, administrator, tmsh over SSH | Merge an iRule and a pool with a two-line description, drop the connection after the merge, then recover. Expect `committed`. Record each field with the standing `other`. Repeat with the connection dropped before the merge and other content made by hand. Expect `in-doubt` with the field names. | OPEN |
+| LAB-53 | 2b | Disposable box with PEM, administrator, GUI over HTTPS | Create a metadata format through the GUI form, drop the connection after the post, then recover. Expect the results of LAB-52, also for an object with other content. | OPEN |
+| LAB-54 | 2b | Disposable box with DNS, administrator with a shell, SSH | Create a view, a zone and a record set through ZoneRunner, drop the connection after each commit step, then recover. Expect the results of LAB-52. The SOA serial and the daemon's layout are the likely differences. | OPEN |
+| LAB-55 | 4b | One guest with a trunk | GET a `net/trunk` and list it with tmsh. Record the full name of the trunk and of its interfaces. | OPEN |
 
 ## Inbox
 
@@ -119,7 +123,7 @@ Use `Chunk-ID | UTC | from → to | OPEN / ANSWERED / CLOSED | request or decisi
 - WB-008 | Steward → HA, Onboarding | OPEN | Two old receipts need a supported disposition that prevents a second submission: the lab1 DO receipt and the following-participant pilot receipt. Do not reuse either authority until this closes.
 - WB-009 | Steward → James | OPEN | Name the machine that holds the lab evidence store and the Terraform and Ansible repositories. James will start lab work later from a device with lab access, using the [queue](#lab-verification-queue). The location is still needed for that and for chunk 6.
 - WB-010 | Steward → Drivers, SDKs | ANSWERED | Error and fault matrix split. 2a owns the Rust taxonomy, retry and fault cases in `crates/` and `catalogue/errors.toml`. Chunk 5 owns every file under `bindings/`, including the protocol and each language's error tests and the shared table `bindings/tests/errors.json`. 2a hands chunk 5 a case table with the code, class, delivery, retry class and expected outcome. Chunk 5 adds the binding and installed checks from it.
-- WB-011 | Steward → Swift, a Mac | OPEN | The catalogue digest in `bindings/swift/Sources/BigipModel/Catalogue.swift` was replaced by hand, because the generator needs `xcrun`. On a Mac, run `bigip-control-generate swift bindings/swift/Sources/BigipModel --check`.
+- WB-011 | Steward → Swift, a Mac | OPEN | The catalogue digest in `bindings/swift/Sources/BigipModel/Catalogue.swift` was replaced by hand, because the generator needs `xcrun`. On a Mac, run `bigip-control-generate swift bindings/swift/Sources/BigipModel`. The Swift cli, gtm and ltm models also still read `definition` where the codec gives `code`, so the script and rule source is wrong there until this runs.
 - WB-012 | Steward → James | OPEN | SSH accepts and records an unknown host key at first contact, including before a secret write. Decide whether a secret write must require a known or pinned key before LAB-34.
 - WB-013 | Steward → James | OPEN | bigip-conf-rs main is `fd43f068` with archive pin `bigip-connections-v1.1` and tree pin `bigip-shared-object-v1`. The cloud session may not push tags. Push tag `bigip-shared-object-v1` on that commit before 8b moves the f5q-rs pins.
 
@@ -139,6 +143,8 @@ Use `Chunk-ID | UTC | from → to | OPEN / ANSWERED / CLOSED | request or decisi
 | bigip-control-rs | `9abe2318` | Chunk 5 candidate 2, Ruby retirement |
 | bigip-control-rs | `3b9c1f6e` | 2a HTTP 500 commit replies and artefact error text |
 | bigip-control-rs | `0cf0dab4` | 2a HTTP 500 replies on the declared routes |
+| bigip-control-rs | `9e25abd4` | 2a content check of a lost create |
+| bigip-control-rs | `a3bd59d9` | 4a rule source and DNS entries, 2a GUI form and ZoneRunner creates, chunk 5 candidate 3 |
 | bigip-conf-rs | `fd43f068` | Shared-object tree and current archive pins, not tagged |
 | f5q-rs | `de6b4199` | 8a query source fixtures and pin upgrade plan |
 

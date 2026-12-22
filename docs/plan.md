@@ -121,7 +121,7 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
 - [ ] **12h. Retries and errors**
   - [x] Verify that the Go native binding preserves a BIG-IP role denial on HTTP 401, including native status, message ID, answered delivery and no retry.
   - [x] Keep the [Rust error and fault matrix](../fixtures/errors/matrix.json) current in a test: 79 cases on five write and two read routes. Each commit goes once, an error in doubt is never retryable, and recovery sends nothing again.
-  - [ ] Settle a create without a fence by its content. The audit checks only that the object is present, so a merge can report `committed` for an object that another writer made with the same name.
+  - [x] In fixtures, settle a lost create without a fence by its content, for a merge, a GUI form and ZoneRunner. Another writer's object with the same name stays in doubt.
   - [ ] Finish the installed-binding error and fault matrix for the shared taxonomy, retries and durable outcomes.
 - [ ] **12i. Across drivers.** Verify mixed-driver readback in the ordered fixture, including tmsh pool readback before the REST monitor write, REST readback after it and the final digest. The ordered refusal fixture verifies that the preceding tmsh change persists, locks release, and reopening the executor over the same store resends neither write. Live qualification remains open.
 - [ ] **12j. ZoneRunner.** Finish live record, zone, view and option qualification, including a dropped reply on each kind of change.
@@ -138,6 +138,7 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
   - [x] Remove Ruby `Client#rest` and `RestClient`. Verify direct route factories through native callbacks and representative HTTPS routes.
   - [x] Remove the Tcl adaptor and connected-route offline target wrappers. Verify catalogue formatting and connected REST reads on Tcl 8.6 and 9.0.
   - [x] Retire the Ruby client, managed objects, legacy archive settings and bridge process. Raw operations run on the native REST and tmsh drivers.
+  - [x] Retire the JavaScript, TypeScript and browser clients and their managed objects. Raw operations and connected estates run on the native drivers.
   - [ ] Retire remaining SDK client, managed and interface names across the other binding entry points.
   - [x] Move Python encrypted UCS projections, typed views and connected-estate reads onto native protected resolution. Retire `transport.UCS`.
   - [x] Give the archive driver of every native binding an expected format and a protected passphrase.
