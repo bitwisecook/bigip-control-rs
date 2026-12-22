@@ -61,6 +61,8 @@ pub use local::{
     EnvSecretResolver, KeyValueSecretResolver,
 };
 pub use supplied::SuppliedSecrets;
+/// Clears memory that held a value: for a driver that puts one in a request.
+pub use zeroize;
 
 /// The value of one secret.
 ///

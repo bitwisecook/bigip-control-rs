@@ -315,7 +315,7 @@ enum Driver {
 
 fn driver_of(unit: &Unit) -> Driver {
     match unit.steps.first() {
-        Some(Step::Tmsh { .. } | Step::TmshMerge { .. }) => Driver::Tmsh,
+        Some(step) if step.is_tmsh() => Driver::Tmsh,
         _ => Driver::Rest,
     }
 }
@@ -1036,7 +1036,7 @@ fn to_draft(step: &mut Step, owner: &ObjectRef, owner_name: &str, draft_name: &s
                 object.insert("subPath".into(), json!(folder));
             }
         }
-        Step::Tmsh { command } => {
+        Step::Tmsh { command } | Step::TmshSecret { command, .. } => {
             let words = format!(" {owner_name}");
             if let Some(at) = command.find(&words) {
                 let end = at + words.len();

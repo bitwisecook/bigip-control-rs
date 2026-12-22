@@ -959,6 +959,10 @@ impl TmshCarrier for SshConnection {
     fn protects_replies(&self) -> bool {
         true
     }
+
+    fn protects_input(&self) -> bool {
+        true
+    }
 }
 
 impl TmshReadCarrier for SshConnection {
@@ -999,6 +1003,10 @@ impl TmshCarrier for Ssh {
     }
 
     fn protects_replies(&self) -> bool {
+        true
+    }
+
+    fn protects_input(&self) -> bool {
         true
     }
 }

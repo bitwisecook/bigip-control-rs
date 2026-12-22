@@ -15,7 +15,7 @@
 use std::collections::HashMap;
 use std::net::SocketAddr;
 use std::path::PathBuf;
-use std::sync::{Arc, mpsc};
+use std::sync::{Arc, Mutex, mpsc};
 use std::time::Duration;
 
 use bigip_transport_ssh::SshConnection;
@@ -43,8 +43,17 @@ impl Drop for KnownHosts {
     }
 }
 
+/// Each request that the server got: the command, or none for the shell form,
+/// and the input.
+pub type Log = Arc<Mutex<Vec<(Option<String>, String)>>>;
+
 /// Starts a server for the case, and returns a connection to it.
 pub fn serve(case: Arc<Case>, login: Login) -> (SshConnection, KnownHosts) {
+    serve_logged(case, login, Log::default())
+}
+
+/// Starts a server as [`serve`] does, and keeps what it gets in the log.
+pub fn serve_logged(case: Arc<Case>, login: Login, log: Log) -> (SshConnection, KnownHosts) {
     let (send, port) = mpsc::channel();
     std::thread::spawn(move || {
         let key = PrivateKey::from(Ed25519Keypair::from_seed(&[7; 32]));
@@ -67,7 +76,9 @@ pub fn serve(case: Arc<Case>, login: Login) -> (SshConnection, KnownHosts) {
                 .await
                 .unwrap();
             send.send(socket.local_addr().unwrap().port()).unwrap();
-            Server { case, login }.run_on_socket(config, &socket).await
+            Server { case, login, log }
+                .run_on_socket(config, &socket)
+                .await
         })
     });
     let port = port.recv().unwrap();
@@ -87,6 +98,7 @@ pub fn serve(case: Arc<Case>, login: Login) -> (SshConnection, KnownHosts) {
 struct Server {
     case: Arc<Case>,
     login: Login,
+    log: Log,
 }
 
 impl server::Server for Server {
@@ -96,6 +108,7 @@ impl server::Server for Server {
         Connection {
             case: self.case.clone(),
             login: self.login,
+            log: self.log.clone(),
             waiting: HashMap::new(),
         }
     }
@@ -104,8 +117,10 @@ impl server::Server for Server {
 struct Connection {
     case: Arc<Case>,
     login: Login,
-    /// The channels that wait for the end of their input.
-    waiting: HashMap<ChannelId, Option<String>>,
+    log: Log,
+    /// The channels that wait for the end of their input: the command, and
+    /// the input so far.
+    waiting: HashMap<ChannelId, (Option<String>, Vec<u8>)>,
 }
 
 impl Connection {
@@ -115,6 +130,10 @@ impl Connection {
         let Some(command) = command else {
             return (0, String::new(), String::new());
         };
+        // The input form with a bash login.
+        if command == "tmsh -q" && self.login == Login::Bash {
+            return (0, String::new(), String::new());
+        }
         // The library asks the login shell with `true`.
         if command == "true" {
             return match self.login {
@@ -199,6 +218,15 @@ impl server::Handler for Connection {
     ) -> Result<(), russh::Error> {
         let command = std::str::from_utf8(command).unwrap();
         session.channel_success(channel)?;
+        if command == "tmsh -q" {
+            let waiting = (Some(command.to_owned()), Vec::new());
+            self.waiting.insert(channel, waiting);
+            return Ok(());
+        }
+        self.log
+            .lock()
+            .unwrap()
+            .push((Some(command.to_owned()), String::new()));
         self.answer(channel, Some(command), session)
     }
 
@@ -208,7 +236,19 @@ impl server::Handler for Connection {
         session: &mut Session,
     ) -> Result<(), russh::Error> {
         session.channel_success(channel)?;
-        self.waiting.insert(channel, None);
+        self.waiting.insert(channel, (None, Vec::new()));
+        Ok(())
+    }
+
+    async fn data(
+        &mut self,
+        channel: ChannelId,
+        data: &[u8],
+        _: &mut Session,
+    ) -> Result<(), russh::Error> {
+        if let Some((_, input)) = self.waiting.get_mut(&channel) {
+            input.extend_from_slice(data);
+        }
         Ok(())
     }
 
@@ -218,7 +258,11 @@ impl server::Handler for Connection {
         session: &mut Session,
     ) -> Result<(), russh::Error> {
         match self.waiting.remove(&channel) {
-            Some(command) => self.answer(channel, command.as_deref(), session),
+            Some((command, input)) => {
+                let input = String::from_utf8(input).unwrap();
+                self.log.lock().unwrap().push((command.clone(), input));
+                self.answer(channel, command.as_deref(), session)
+            }
             None => Ok(()),
         }
     }

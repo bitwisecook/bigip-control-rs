@@ -111,6 +111,17 @@ pub enum Step {
         /// The command.
         command: String,
     },
+    /// One tmsh command in the `cli transaction` that sets one secret field.
+    /// The step names the secret; the codec puts the value in the input just
+    /// before the send. A preview, a journal and an error hold only the token.
+    TmshSecret {
+        /// The command, up to the settings: `modify ltm monitor http /P/x`.
+        command: String,
+        /// The option of tmsh for the field.
+        option: String,
+        /// The secret.
+        token: bigip_call::secret::SecretToken,
+    },
     /// Configuration text that `load sys config merge from-terminal` reads
     /// from tmsh input. It carries a script body, which no tmsh command
     /// carries. A merge cannot be in a `cli transaction`.
@@ -153,6 +164,11 @@ impl Step {
                 command,
                 input: None,
             } => command.clone(),
+            Self::TmshSecret {
+                command,
+                option,
+                token,
+            } => format!("{command} {{ {option} <secret {token}> }}"),
             Self::TmshMerge { stanza } => format!("load sys config merge from-terminal\n{stanza}"),
             Self::Shell {
                 command,
@@ -172,12 +188,26 @@ impl Step {
         }
     }
 
+    /// True for a step that tmsh runs.
+    #[must_use]
+    pub fn is_tmsh(&self) -> bool {
+        matches!(
+            self,
+            Self::Tmsh { .. } | Self::TmshSecret { .. } | Self::TmshMerge { .. }
+        )
+    }
+
     fn to_json(&self) -> Json {
         match self {
             Self::Rest { method, path, body } => {
                 json!({"rest": {"method": method, "path": path, "body": body}})
             }
             Self::Tmsh { command } => json!({"tmsh": command}),
+            Self::TmshSecret {
+                command,
+                option,
+                token,
+            } => json!({"tmsh-secret": {"command": command, "option": option, "token": token}}),
             Self::TmshMerge { stanza } => json!({"tmsh-merge": stanza}),
             Self::Shell { command, input } => json!({"shell": command, "input": input}),
             Self::Form {
@@ -217,6 +247,13 @@ impl Step {
             return Some(Self::Shell {
                 command: command.as_str()?.into(),
                 input: value["input"].as_str().map(Into::into),
+            });
+        }
+        if let Some(secret) = value.get("tmsh-secret") {
+            return Some(Self::TmshSecret {
+                command: secret["command"].as_str()?.into(),
+                option: secret["option"].as_str()?.into(),
+                token: serde_json::from_value(secret["token"].clone()).ok()?,
             });
         }
         if let Some(stanza) = value.get("tmsh-merge") {
@@ -399,7 +436,7 @@ impl Unit {
             Family::Shell
         } else if steps().any(|s| matches!(s, Step::Form { .. })) {
             Family::Tmui
-        } else if steps().any(|s| matches!(s, Step::Tmsh { .. } | Step::TmshMerge { .. })) {
+        } else if steps().any(Step::is_tmsh) {
             Family::Tmsh
         } else {
             Family::Rest
@@ -1975,6 +2012,21 @@ mod tests {
             Some(("race a.1".into(), "run {9}".into()))
         );
         assert_eq!(read_fence_record_data("x"), None);
+    }
+
+    #[test]
+    fn a_secret_step_keeps_the_token_in_each_form() {
+        let step = Step::TmshSecret {
+            command: "modify ltm monitor http /P/probe".into(),
+            option: "password".into(),
+            token: bigip_call::secret::SecretToken::new("probe-v1").unwrap(),
+        };
+        assert_eq!(Step::from_json(&step.to_json()), Some(step.clone()));
+        assert_eq!(
+            step.native(),
+            "modify ltm monitor http /P/probe { password <secret probe-v1> }"
+        );
+        assert!(step.is_tmsh());
     }
 
     #[test]
