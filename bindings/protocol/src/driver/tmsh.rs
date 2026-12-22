@@ -6,14 +6,17 @@
 use std::{collections::BTreeMap, fmt, sync::Arc};
 
 use bigip_control::{
-    Call, Class, Delivery, DeviceIdentity, Problem, Report,
+    Call, Class, Delivery, DeviceIdentity, Problem, Report, RetryClass,
     driver::rest::RestDriver,
     driver::tmsh::{
         change::{Change, ChangeError, ChangeTransport, Command, Mode, Verb, Writer},
+        native_error,
         query::{Argument, Output, Query},
     },
     secret::{ResolverError, SecretLookup, SecretToken, SecretValue},
-    transport::{HttpExchange, ShellCarrier, ShellRequest, shell_over_rest::ShellOverRest},
+    transport::{
+        HttpExchange, ShellCarrier, ShellRequest, TmshReply, shell_over_rest::ShellOverRest,
+    },
 };
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -414,7 +417,24 @@ pub fn change_failure(error: &ChangeError) -> Failure {
         }
         _ => Code::DriverError,
     };
-    Failure::new(code, Report::new(error).to_string())
+    let message = Report::new(error).to_string();
+    // The record must say how far the change came, because a program sends again by it.
+    let mut problem = match error {
+        ChangeError::NotSent { reason, .. } | ChangeError::Uncertain { reason, .. } => {
+            (**reason).clone()
+        }
+        ChangeError::Refused { message, .. } => {
+            let reply = TmshReply {
+                stdout: message.clone(),
+                ..TmshReply::default()
+            };
+            native_error(&reply, RetryClass::Once)
+        }
+        _ => Problem::new(Class::Internal, "bigip.tmsh.error", message.as_str()),
+    };
+    problem.message.clone_from(&message);
+    Failure::new(code, message)
+        .with_error(&problem.delivered(error.delivery()).into())
         .with_detail(json!({"tmsh": {"delivery": crate::legacy_delivery(error.delivery())}}))
 }
 
@@ -593,13 +613,26 @@ mod tests {
     #[test]
     fn a_failure_tells_how_far_the_change_came() {
         let save = run(&json!({"verb": "save", "component": "sys config"}));
-        for (answer, delivery) in [
-            ("01: no\n\n__bigip_shell_status=1\n", "Answered"),
-            ("half an answer", "MaybeDelivered"),
+        for (answer, delivery, class, recorded) in [
+            (
+                "01: no\n\n__bigip_shell_status=1\n",
+                "Answered",
+                "refused",
+                "answered",
+            ),
+            (
+                "half an answer",
+                "MaybeDelivered",
+                "unavailable",
+                "maybe-delivered",
+            ),
         ] {
             let error =
                 invoke_value_over("tmsh_change", save.clone(), Device::new(answer)).unwrap_err();
             assert_eq!(error.code, Code::DriverError);
+            assert_eq!(error.record()["class"], class);
+            assert_eq!(error.record()["delivery"], recorded);
+            assert_eq!(error.record()["retryable"], false);
             assert_eq!(error.detail.unwrap()["tmsh"]["delivery"], delivery);
         }
         let all = run(&json!({"verb": "delete", "component": "ltm pool", "name": "all"}));
