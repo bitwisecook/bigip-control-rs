@@ -134,9 +134,18 @@ pub(super) fn json_out(
     error: ErrorOut<'_>,
     work: impl FnOnce() -> Outcome<serde_json::Value>,
 ) -> u32 {
+    text_out(out, error, || Ok(work()?.to_string()))
+}
+
+/// Gives the caller a text that `bigip_text_free` frees.
+pub(super) fn text_out(
+    out: Out<'_, *mut c_char>,
+    error: ErrorOut<'_>,
+    work: impl FnOnce() -> Outcome<String>,
+) -> u32 {
     let mut value = None;
     let result = done(error, || {
-        value = Some(text(&work()?.to_string()));
+        value = Some(text(&work()?));
         Ok(())
     });
     if let Some(out) = out {

@@ -15,13 +15,15 @@ use bigip_control::driver::{
 };
 use bigip_control::transport::Connection;
 use bigip_control::{Call, Class, Problem};
+use bigip_control_protocol::ConnectedDriver;
 
 use crate::driver::Driver as ProgramDriver;
 use crate::ffi::{Bytes, Out};
 use crate::resolver::{Answer, Resolver};
 use crate::secrets::TokenInput;
 
-use super::error::{ErrorOut, Outcome, done, invalid, status};
+use super::call::{CallHandle, wait};
+use super::error::{ErrorOut, Outcome, done, invalid, status, text_out};
 use super::fixture::FixtureDevice;
 use super::value::text_in;
 
@@ -222,10 +224,18 @@ pub extern "C" fn bigip_connection_free(_: Option<Box<ConnectionHandle>>) {}
 /// A driver over a connection, before it goes into the drivers of an
 /// authority.
 pub enum DriverHandle {
-    /// A REST, tmsh or archive driver.
-    Adaptor(blocking::Driver),
+    /// A REST, tmsh, tmctl or archive driver.
+    Adaptor(blocking::Driver, Raw),
     /// A tmui driver, for `bigip_driver_set_tmui`.
     Tmui(Connection),
+}
+
+/// The raw operations that a driver runs without an adaptor.
+#[derive(Clone, Copy)]
+pub enum Raw {
+    Rest,
+    Tmsh,
+    None,
 }
 
 fn make(
@@ -245,7 +255,7 @@ pub extern "C" fn bigip_driver_rest(
     error: ErrorOut<'_>,
 ) -> u32 {
     make(connection, out, error, |c| {
-        DriverHandle::Adaptor(RestDriver::new(c).into())
+        DriverHandle::Adaptor(RestDriver::new(c).into(), Raw::Rest)
     })
 }
 
@@ -257,7 +267,7 @@ pub extern "C" fn bigip_driver_tmsh(
     error: ErrorOut<'_>,
 ) -> u32 {
     make(connection, out, error, |c| {
-        DriverHandle::Adaptor(TmshDriver::new(c).into())
+        DriverHandle::Adaptor(TmshDriver::new(c).into(), Raw::Tmsh)
     })
 }
 
@@ -269,7 +279,10 @@ pub extern "C" fn bigip_driver_tmctl(
     error: ErrorOut<'_>,
 ) -> u32 {
     make(connection, out, error, |c| {
-        DriverHandle::Adaptor(bigip_control::driver::tmctl::TmctlDriver::new(c).into())
+        DriverHandle::Adaptor(
+            bigip_control::driver::tmctl::TmctlDriver::new(c).into(),
+            Raw::None,
+        )
     })
 }
 
@@ -281,7 +294,7 @@ pub extern "C" fn bigip_driver_archive(
     error: ErrorOut<'_>,
 ) -> u32 {
     make(connection, out, error, |c| {
-        DriverHandle::Adaptor(ArchiveDriver::new(c).into())
+        DriverHandle::Adaptor(ArchiveDriver::new(c).into(), Raw::None)
     })
 }
 
@@ -311,11 +324,10 @@ pub unsafe extern "C" fn bigip_driver_archive_with_options(
             .map(|token| unsafe { token.token() })
             .transpose()
             .map_err(|error| invalid(error.to_string()))?;
-        Ok(DriverHandle::Adaptor(blocking::Driver::archive(
-            &ArchiveDriver::new(connection),
-            format,
-            passphrase,
-        )))
+        Ok(DriverHandle::Adaptor(
+            blocking::Driver::archive(&ArchiveDriver::new(connection), format, passphrase),
+            Raw::None,
+        ))
     })
 }
 
@@ -337,7 +349,7 @@ fn change(
 ) -> u32 {
     done(error, || {
         let driver = driver.ok_or_else(|| invalid("missing driver"))?;
-        let DriverHandle::Adaptor(inner) = driver else {
+        let DriverHandle::Adaptor(inner, _) = driver else {
             return Err(invalid("a tmui driver takes no option"));
         };
         *inner = f(inner.clone())?;
@@ -419,7 +431,7 @@ pub unsafe extern "C" fn bigip_drivers_add(
         // SAFETY: the caller promises a readable string.
         let authority = unsafe { text_in(authority, "authority") }?;
         let driver = match driver {
-            Some(DriverHandle::Adaptor(driver)) => driver.clone(),
+            Some(DriverHandle::Adaptor(driver, _)) => driver.clone(),
             Some(DriverHandle::Tmui(_)) => {
                 return Err(invalid(
                     "a tmui driver goes to a REST or tmsh driver with bigip_driver_set_tmui",
@@ -577,6 +589,56 @@ pub unsafe extern "C" fn bigip_providers_set_credentials(
 /// Frees providers. NULL is safe.
 #[unsafe(no_mangle)]
 pub extern "C" fn bigip_providers_free(_: Option<Box<ProvidersHandle>>) {}
+
+/// Runs one request of the binding protocol over a driver, or with no device.
+///
+/// # Safety
+/// The request is a readable C string.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_driver_invoke(
+    driver: Option<&DriverHandle>,
+    providers: Option<&ProvidersHandle>,
+    request: *const c_char,
+    call: Option<&CallHandle>,
+    out: Out<'_, *mut c_char>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    // SAFETY: the caller promises a readable request.
+    let request = unsafe { text_in(request, "request") };
+    text_out(out, error, || {
+        // It can hold a resolved secret.
+        let request = zeroize::Zeroizing::new(request?.to_owned());
+        let encode = |e: serde_json::Error| {
+            Problem::new(Class::Internal, "bigip.c.reply", e.to_string()).into()
+        };
+        let Some(driver) = driver else {
+            return bigip_control_protocol::invoke(&request).map_err(encode);
+        };
+        let driver = match driver {
+            DriverHandle::Adaptor(driver, Raw::Rest) => {
+                ConnectedDriver::Rest(driver.connection().clone())
+            }
+            DriverHandle::Adaptor(driver, Raw::Tmsh) => {
+                ConnectedDriver::Tmsh(driver.connection().clone())
+            }
+            _ => return Err(invalid("only a REST or tmsh driver has raw operations")),
+        };
+        let providers = providers.map_or_else(Providers::in_memory, |p| p.0.clone());
+        wait(
+            call,
+            || None,
+            move |call| {
+                bigip_control_protocol::invoke_over_driver(
+                    request.as_bytes(),
+                    &driver,
+                    &providers,
+                    call,
+                )
+                .map_err(encode)
+            },
+        )
+    })
+}
 
 #[cfg(test)]
 mod tests {

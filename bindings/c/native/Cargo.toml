@@ -26,6 +26,7 @@ bigip-control = { workspace = true, features = ["ssh"] }
 bigip-control-protocol = { workspace = true, features = ["ssh"] }
 bigip-control-generator = { path = "../../generator" }
 bigip-transport-fixture.workspace = true
+zeroize.workspace = true
 
 # The workspace forbids unsafe code, and a C interface needs it.
 [lints.clippy]

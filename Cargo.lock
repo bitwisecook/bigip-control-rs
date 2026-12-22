@@ -332,6 +332,7 @@ dependencies = [
  "libc",
  "serde",
  "serde_json",
+ "zeroize",
 ]
 
 [[package]]

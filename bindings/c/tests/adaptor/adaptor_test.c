@@ -1126,6 +1126,74 @@ static void the_statistics_facet_preserves_counts_and_diagnostics(void) {
     bigip_adaptor_free(adaptor);
 }
 
+/* The fixture device, and the member that a raw read checks before and after. */
+static bool send_with_identity(void *context, const bigip_rest_message *request, bigip_rest_answer *answer) {
+    static const char member[] = "{\"items\":[{\"selfDevice\":true,\"machineId\":\"lab\"}]}";
+    if (strncmp(request->target, "/mgmt/tm/cm/device", 18) != 0) return send_request(context, request, answer);
+    ++((driver_state *)context)->calls;
+    return bigip_rest_answer_set_status(answer, 200) &&
+           bigip_rest_answer_add_body(answer, (const uint8_t *)member, sizeof member - 1);
+}
+
+static void a_driver_runs_raw_operations_without_an_adaptor(void) {
+    static const char inspect[] =
+        "{\"version\":1,\"operation\":\"rest_inspect\",\"input\":"
+        "{\"method\":\"GET\",\"route\":\"/mgmt/tm/sys/version\"}}";
+    bigip_fixture_device *lab = fixture();
+    driver_state state = {.device = lab};
+    const bigip_exchange *exchange = bigip_exchange_new(send_with_identity, &state, NULL, NULL);
+    bigip_connection *connection = driver_connection(exchange);
+    bigip_driver *rest = NULL, *tmsh = NULL, *archive = NULL;
+    assert(bigip_driver_rest(connection, &rest, NULL) == BIGIP_SUCCEEDED);
+    char *reply = NULL;
+    bigip_error *error = NULL;
+    assert(bigip_driver_invoke(rest, NULL, inspect, NULL, &reply, &error) == BIGIP_SUCCEEDED);
+    assert(strstr(reply, "\"status\":200") != NULL && state.calls > 0);
+    bigip_text_free(reply);
+
+    // A call that ended sends nothing, and an error of the operation is in the reply.
+    const int sent = state.calls;
+    bigip_call *done = bigip_call_new(0);
+    bigip_call_cancel(done);
+    assert(bigip_driver_invoke(rest, NULL, inspect, done, &reply, &error) == BIGIP_FAILED && reply == NULL);
+    expect_code(error, "bigip.wait.cancelled");
+    bigip_call_free(done);
+    assert(bigip_driver_invoke(rest, NULL, "{}", NULL, &reply, NULL) == BIGIP_SUCCEEDED);
+    assert(strstr(reply, "bigip.protocol.invalid-request") != NULL && state.calls == sent);
+    bigip_text_free(reply);
+
+    // The tmsh driver has only the tmsh operations, and an archive has none.
+    bigip_connection *login = NULL, *shell = NULL;
+    assert(bigip_connection_with_account(connection, "reader", &login, NULL) == BIGIP_SUCCEEDED);
+    assert(bigip_connection_shell_over_rest(login, &shell, NULL) == BIGIP_SUCCEEDED);
+    assert(bigip_driver_tmsh(shell, &tmsh, NULL) == BIGIP_SUCCEEDED);
+    assert(bigip_driver_invoke(tmsh, NULL, inspect, NULL, &reply, NULL) == BIGIP_SUCCEEDED);
+    assert(strstr(reply, "is not a raw tmsh operation") != NULL && state.calls == sent);
+    bigip_text_free(reply);
+    bigip_connection *file = NULL;
+    assert(bigip_connection_file("absent.scf", &file, NULL) == BIGIP_SUCCEEDED);
+    assert(bigip_driver_archive(file, &archive, NULL) == BIGIP_SUCCEEDED);
+    assert(bigip_driver_invoke(archive, NULL, inspect, NULL, &reply, &error) == BIGIP_FAILED);
+    bigip_error_free(error);
+
+    // An operation with no device needs no driver.
+    assert(bigip_driver_invoke(NULL, NULL,
+                               "{\"version\":1,\"operation\":\"monitor_policy\",\"input\":\"/Common/tcp\"}",
+                               NULL, &reply, NULL) == BIGIP_SUCCEEDED);
+    assert(strstr(reply, "/Common/tcp") != NULL);
+    bigip_text_free(reply);
+
+    bigip_driver_free(archive);
+    bigip_driver_free(tmsh);
+    bigip_driver_free(rest);
+    bigip_connection_free(file);
+    bigip_connection_free(shell);
+    bigip_connection_free(login);
+    bigip_connection_free(connection);
+    bigip_exchange_free(exchange);
+    bigip_fixture_device_free(lab);
+}
+
 int main(void) {
     a_load_gives_a_typed_view();
     a_transaction_commits_and_reverts();
@@ -1141,6 +1209,7 @@ int main(void) {
     an_estate_stage_prepares_and_recovers_a_lost_switch();
     estate_rules_run_before_any_prepare_write();
     the_statistics_facet_preserves_counts_and_diagnostics();
+    a_driver_runs_raw_operations_without_an_adaptor();
     puts("adaptor: ok");
     return 0;
 }

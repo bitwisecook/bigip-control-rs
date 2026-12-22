@@ -359,6 +359,83 @@ pub fn invoke_with_drivers(
     })
 }
 
+/// Sends through the transport of a driver until the call of the caller ends.
+#[cfg(not(target_family = "wasm"))]
+struct Bounded<T> {
+    transport: T,
+    call: bigip_control::Call,
+}
+
+#[cfg(not(target_family = "wasm"))]
+impl<T: HttpExchange> HttpExchange for Bounded<T> {
+    fn exchange(
+        &self,
+        call: &bigip_control::Call,
+        request: &bigip_transport::HttpRequest,
+    ) -> Result<bigip_transport::HttpReply, bigip_control::Problem> {
+        self.call.check()?;
+        self.transport.exchange(call, request)
+    }
+
+    fn page_path(&self, link: &str) -> Option<String> {
+        self.transport.page_path(link)
+    }
+
+    fn protects_secrets(&self) -> bool {
+        self.transport.protects_secrets()
+    }
+}
+
+/// Runs one raw operation on the connection of a native driver. The providers give the
+/// password of its account. The operation sends nothing more after the call ends.
+///
+/// # Errors
+/// Returns an error only if the response cannot be encoded.
+#[cfg(all(not(target_family = "wasm"), feature = "ssh"))]
+#[doc(hidden)]
+pub fn invoke_over_driver(
+    request: &[u8],
+    driver: &ConnectedDriver,
+    providers: &bigip_control::blocking::Providers,
+    call: &bigip_control::Call,
+) -> serde_json::Result<String> {
+    let refused = |reason: &str| reply(request, |_, _| Err(Failure::invalid(reason)));
+    let wire = match driver {
+        ConnectedDriver::Archive(_) => return refused("an archive driver has no raw operations"),
+        ConnectedDriver::Rest(connection) => connection,
+        ConnectedDriver::Tmsh(connection) => {
+            if let Some(ssh) = connection.ssh_carrier() {
+                providers.configure_connection(connection);
+                let writer = driver::tmsh::SshWriter::provided(ssh.clone());
+                return invoke_tmsh_over_ssh(request, &writer);
+            }
+            let Some(origin) = connection.shell_rest_origin() else {
+                return refused("raw tmsh requires an SSH or shell-over-REST connection");
+            };
+            if connection.account() != origin.account()
+                || connection.authority() != origin.authority()
+            {
+                return refused("raw tmsh must keep the account and authority of its REST origin");
+            }
+            origin
+        }
+    };
+    providers.configure_connection(wire);
+    let tmsh = matches!(driver, ConnectedDriver::Tmsh(_));
+    let transport = Bounded {
+        transport: wire.clone(),
+        call: call.clone(),
+    };
+    reply(request, |operation, input| {
+        if tmsh && !matches!(operation, "tmsh_read" | "tmsh_change") {
+            return Err(Failure::invalid(format!(
+                "{operation} is not a raw tmsh operation"
+            )));
+        }
+        invoke_value_over(operation, input, transport)
+    })
+}
+
 /// Runs a raw tmsh operation with an SSH writer backed by its credential provider.
 ///
 /// # Errors

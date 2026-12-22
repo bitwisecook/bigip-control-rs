@@ -256,6 +256,25 @@ bool bigip_providers_set_credentials(bigip_providers *providers, bigip_credentia
                                      void *context, void (*release)(void *context));
 void bigip_providers_free(bigip_providers *providers);
 
+/**
+ * Runs one request of the binding protocol on the connection of a driver, in this process. It is
+ * the raw layer: a write has no preview, journal or outcome. It is for a binding in another
+ * language, which already has its own types for the reply.
+ * @param driver REST or tmsh driver, or NULL for an operation that needs no device.
+ * @param providers The credentials function gives the password of the account. NULL if the
+ *     connection needs none.
+ * @param request JSON with `version`, `operation` and `input`. The `input` has no `driver`. The
+ *     library overwrites its own copy, which can contain the value of a secret.
+ * @param call Limit and cancellation of the wait, or NULL. After its end, the operation starts no
+ *     other exchange. A change that was sent can still occur.
+ * @param reply JSON reply, which also has each error of the operation. Free it with
+ *     bigip_text_free().
+ * @param error An argument that is not correct, or the end of the call.
+ */
+bigip_result bigip_driver_invoke(const bigip_driver *driver, const bigip_providers *providers,
+                                 const char *request, const bigip_call *call, char **reply,
+                                 bigip_error **error);
+
 /** An open adaptor. */
 typedef struct bigip_adaptor bigip_adaptor;
 /** A device of an adaptor. */
