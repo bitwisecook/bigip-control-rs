@@ -51,6 +51,33 @@ pub trait DeviceStep: Clone + Serialize + DeserializeOwned {
     /// # Errors
     /// Incomplete evidence, or a change that this step does not make.
     fn review(&self, state: &Self::State) -> Result<Review, Problem>;
+
+    /// Whether a satisfied state shows that a step without an acknowledgement
+    /// ran to its end.
+    fn proves(&self, _before: &Self::State, _now: &Self::State) -> bool {
+        true
+    }
+}
+
+/// Evaluates an expression with `$step` as the step type of a kind.
+macro_rules! for_kind {
+    ($kind:expr, $step:ident => $then:expr, else $otherwise:expr) => {
+        match $kind {
+            super::network_objects::KIND => {
+                type $step = super::network_objects::NetworkObject;
+                $then
+            }
+            super::license::KIND => {
+                type $step = super::license::LicenseStep;
+                $then
+            }
+            super::trust::KIND => {
+                type $step = super::trust::AddPeer;
+                $then
+            }
+            _ => $otherwise,
+        }
+    };
 }
 
 fn invalid() -> Problem {
@@ -74,13 +101,31 @@ pub fn incomplete(message: impl Into<String>) -> Problem {
 /// True for the kinds of the steps in this form.
 #[must_use]
 pub fn is_step(kind: &Kind) -> bool {
-    matches!(kind.path().as_str(), super::network_objects::KIND)
+    matches!(
+        kind.path().as_str(),
+        super::network_objects::KIND | super::license::KIND | super::trust::KIND
+    )
 }
 
 /// True for the routes of the steps in this form.
 #[must_use]
 pub fn is_route(route: &str) -> bool {
-    matches!(route, super::network_objects::ROUTE)
+    matches!(
+        route,
+        super::network_objects::ROUTE | super::license::ROUTE | super::trust::ROUTE
+    )
+}
+
+/// True for the operation of a valid step. Its value is a reviewed document
+/// of the engine, never native text.
+#[must_use]
+pub fn is_operation(operation: &Operation) -> bool {
+    let operations = std::slice::from_ref(operation);
+    for_kind!(
+        operation.target.kind.path().as_str(),
+        S => from_operations::<S>(operations).is_ok(),
+        else false
+    )
 }
 
 /// The sole edit of a step.
@@ -186,12 +231,11 @@ fn prepare<S: DeviceStep>(
 
 pub(crate) fn plan(baselines: &BTreeMap<ObjectRef, Observation>, edits: &[Edit]) -> Plan {
     let kind = edits[0].key().kind.path();
-    match kind.as_str() {
-        super::network_objects::KIND => {
-            prepare::<super::network_objects::NetworkObject>(baselines, edits)
-        }
-        _ => Err(invalid()),
-    }
+    for_kind!(
+        kind.as_str(),
+        S => prepare::<S>(baselines, edits),
+        else Err(invalid())
+    )
     .unwrap_or_else(|problem| Plan {
         blockers: vec![problem],
         ..Plan::default()

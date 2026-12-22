@@ -12,12 +12,14 @@ use crate::{Change, Edit, FieldPath, Operation, Plan, Planner, blocker};
 
 pub mod extensions;
 pub mod first_contact;
+pub mod license;
 pub mod network;
 pub mod network_objects;
 pub mod onboarding;
 pub mod software;
 pub mod software_boot;
 pub mod step;
+pub mod trust;
 
 /// The kind that carries a module's resource provisioning.
 pub const PROVISION: &str = "sys/provision";

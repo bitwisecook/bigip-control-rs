@@ -18,6 +18,7 @@ use bigip_transport::{TmshCarrier, TmshRequest};
 
 use super::TmshCodec;
 use super::device_step::NativeStep;
+use crate::port::Step;
 
 fn one<'a>(rows: &'a [Setting], key: &str) -> Option<&'a str> {
     let mut found = rows.iter().filter(|row| row.key == key);
@@ -198,7 +199,7 @@ impl NativeStep for NetworkObject {
         format!("device.network.{}.{}", self.component(), self.name())
     }
 
-    fn command(&self, before: &Observed) -> Result<String, Problem> {
+    fn native(&self, before: &Observed) -> Result<Step, Problem> {
         let create = *before == Observed::Absent;
         let fields = if create {
             match self {
@@ -218,7 +219,7 @@ impl NativeStep for NetworkObject {
         for field in fields {
             option(&mut out, self, field, create);
         }
-        Ok(out)
+        Ok(Step::Tmsh { command: out })
     }
 
     fn read<C: TmshCarrier>(

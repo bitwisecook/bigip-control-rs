@@ -353,6 +353,64 @@ impl Device {
             .map(|tx| Transaction(Arc::new(Mutex::new(tx))))
     }
 
+    /// Reads the licence evidence that a licence step compares.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::license_state`].
+    pub async fn license_state(
+        &self,
+        call: &Call,
+    ) -> Result<crate::baseline::license::Observed, Error> {
+        if self.0.place() == Place::Caller {
+            return self.0.license_state(call);
+        }
+        let (device, call) = (self.0.clone(), call.clone());
+        pool::run(move || device.license_state(&call)).await
+    }
+
+    /// Drafts a licence activation or reload.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::ensure_license`].
+    pub fn ensure_license(
+        &self,
+        step: &crate::baseline::license::LicenseStep,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        self.0
+            .ensure_license(step, request_id)
+            .map(|tx| Transaction(Arc::new(Mutex::new(tx))))
+    }
+
+    /// Reads the trust domain of the device.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::trust_domain`].
+    pub async fn trust_domain(
+        &self,
+        call: &Call,
+    ) -> Result<crate::baseline::trust::Observed, Error> {
+        if self.0.place() == Place::Caller {
+            return self.0.trust_domain(call);
+        }
+        let (device, call) = (self.0.clone(), call.clone());
+        pool::run(move || device.trust_domain(&call)).await
+    }
+
+    /// Drafts the addition of one peer to the trust domain.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::ensure_trusted_peer`].
+    pub fn ensure_trusted_peer(
+        &self,
+        peer: &crate::baseline::trust::AddPeer,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        self.0
+            .ensure_trusted_peer(peer, request_id)
+            .map(|tx| Transaction(Arc::new(Mutex::new(tx))))
+    }
+
     /// Reads the staged image and boot volume inventory through tmsh.
     ///
     /// # Errors

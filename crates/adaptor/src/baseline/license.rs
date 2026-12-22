@@ -1,10 +1,12 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-//! Licence evidence from the running device.
+//! Licence evidence from the running device, and the drafts of licence steps.
 
-use bigip_call::{Native, Problem};
+use bigip_call::secret::SecretToken;
+use bigip_call::{Class, Native, Problem};
 use bigip_conf_tree::tmsh::show;
+pub use bigip_planner::baseline::license::{Facts, LicenseFile, LicenseStep, Observed, Running};
 use serde::Serialize;
 use serde_json::Value as Json;
 
@@ -98,4 +100,120 @@ pub(crate) fn read_error(problem: &Problem) -> Problem {
     redacted.retry = problem.retry;
     redacted.retry_class = problem.retry_class;
     redacted
+}
+
+pub(crate) fn sha256(text: &str) -> String {
+    use sha2::Digest as _;
+    hex::encode(sha2::Sha256::digest(text.as_bytes()))
+}
+
+pub(crate) fn is_registration_key(text: &str) -> bool {
+    (5..=64).contains(&text.len())
+        && text.starts_with(|c: char| c.is_ascii_alphanumeric())
+        && text
+            .bytes()
+            .all(|byte| byte.is_ascii_uppercase() || byte.is_ascii_digit() || byte == b'-')
+}
+
+/// A date of the device as `YYYYMMDD`.
+fn date(text: &str) -> Option<String> {
+    let digits: String = text.chars().filter(|c| !matches!(c, '/' | '-')).collect();
+    (digits.len() == 8 && digits.bytes().all(|byte| byte.is_ascii_digit())).then_some(digits)
+}
+
+/// The facts of the running licence that a step compares. `None` for a report
+/// that does not give each of them clearly.
+pub(crate) fn running(text: &str) -> Option<Running> {
+    let show = show::field_fmt(text);
+    let [section] = show.sections.as_slice() else {
+        return None;
+    };
+    if !show.complete || section.header != "sys license" {
+        return None;
+    }
+    let field = |key| {
+        let mut fields = section.fields.iter().filter(|field| field.path == key);
+        let value = fields.next().map(|field| field.value.trim());
+        fields.next().is_none().then_some(value)
+    };
+    let day = |key| match field(key)? {
+        None | Some("" | "none") => Some(None),
+        Some(text) => date(text).map(Some),
+    };
+    let key = field("registration-key")?.filter(|key| !key.is_empty())?;
+    Some(Running::Loaded(Facts {
+        registration_sha256: sha256(key),
+        service_check_date: day("service-check-date")?,
+        end_date: day("license-end-date")?,
+    }))
+}
+
+fn unusable(message: &str) -> Problem {
+    Problem::new(Class::Invalid, "bigip.preview.path", message)
+}
+
+/// The activation of a registration key. The token names the same key for the
+/// driver. Only a digest of the key is kept.
+///
+/// # Errors
+/// `invalid` for text that is not one registration key.
+pub fn activation(token: SecretToken, key: &str) -> Result<LicenseStep, Problem> {
+    if !is_registration_key(key) {
+        return Err(unusable("the text is not one registration key"));
+    }
+    Ok(LicenseStep::Activate {
+        key: token,
+        registration_sha256: sha256(key),
+    })
+}
+
+/// The reload of a licence text that F5 issued for the dossier of this
+/// device. The token names the same text for the driver. Only digests and
+/// dates of the text are kept.
+///
+/// # Errors
+/// `invalid` for text without one registration key, one authorization and a
+/// service-check date.
+pub fn reload(token: SecretToken, text: &str) -> Result<LicenseStep, Problem> {
+    let field = |key: &str| {
+        let mut found = text.lines().filter_map(|line| {
+            let (name, value) = line.split_once(':')?;
+            name.trim()
+                .eq_ignore_ascii_case(key)
+                .then(|| value.trim())
+                .filter(|value| !value.is_empty())
+        });
+        let value = found.next();
+        found
+            .next()
+            .is_none()
+            .then_some(value)
+            .ok_or_else(|| unusable("the licence text repeats a field"))
+    };
+    let day = |key| match field(key)? {
+        None => Ok(None),
+        Some(text) => date(text)
+            .map(Some)
+            .ok_or_else(|| unusable("the licence text has an unusable date")),
+    };
+    if text.len() > 256 * 1024 || text.contains(['\r', '\0']) {
+        return Err(unusable("the licence text is not plain text"));
+    }
+    let key = field("Registration Key")?.filter(|key| is_registration_key(key));
+    let (Some(key), Some(_), Some(checked)) =
+        (key, field("Authorization")?, day("Service check date")?)
+    else {
+        return Err(unusable(
+            "the licence text needs a registration key, an authorization and a service-check date",
+        ));
+    };
+    Ok(LicenseStep::Reload {
+        text: token,
+        text_sha256: sha256(text),
+        facts: Facts {
+            registration_sha256: sha256(key),
+            service_check_date: Some(checked),
+            end_date: day("License end")?,
+        },
+    })
 }
