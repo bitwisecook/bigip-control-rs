@@ -323,6 +323,12 @@ impl Plan {
 pub fn plan(baselines: &BTreeMap<ObjectRef, Observation>, edits: &[Edit]) -> Plan {
     if edits
         .iter()
+        .any(|edit| baseline::step::is_step(&edit.key().kind))
+    {
+        return baseline::step::plan(baselines, edits);
+    }
+    if edits
+        .iter()
         .any(|edit| edit.key().kind.path() == baseline::network::KIND)
     {
         return baseline::network::plan(baselines, edits);

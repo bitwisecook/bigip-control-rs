@@ -323,15 +323,13 @@ impl<C: TmshCarrier> TmshCodec<C> {
         Ok(())
     }
 
-    fn install_device(&self, call: &Call) -> Result<DeviceIdentity, Problem> {
+    pub(super) fn local_device(&self, call: &Call) -> Result<DeviceIdentity, Problem> {
         let reply = self.software_read(call, MEMBERS)?;
         let member = local_member(&reply.stdout)
-            .ok_or_else(|| incomplete("software install cannot identify one local device"))?;
+            .ok_or_else(|| incomplete("the listing does not identify one local device"))?;
         let running = crate::Source::identity(self, call)?;
         if running.version.is_empty() || running.build.is_empty() {
-            return Err(incomplete(
-                "software install cannot identify the running build",
-            ));
+            return Err(incomplete("the device did not report its running build"));
         }
         Ok(DeviceIdentity {
             member,
@@ -341,7 +339,7 @@ impl<C: TmshCarrier> TmshCodec<C> {
     }
 
     fn verify_install_device(&self, call: &Call, device: &DeviceIdentity) -> Result<(), Problem> {
-        if self.install_device(call)? != *device {
+        if self.local_device(call)? != *device {
             return Err(Problem::new(
                 Class::Integrity,
                 "bigip.device.identity-changed",
@@ -354,7 +352,7 @@ impl<C: TmshCarrier> TmshCodec<C> {
     fn check_install(&self, call: &Call, unit: &Unit) -> Result<DeviceIdentity, Problem> {
         let (install, after) = decode(unit)?;
         self.require_software_connection()?;
-        let device = self.install_device(call)?;
+        let device = self.local_device(call)?;
         if after.running.release.as_ref().is_none_or(|release| {
             release.version != device.version || release.build != device.build
         }) {

@@ -323,16 +323,17 @@ impl Unit {
     #[must_use]
     pub fn needs_durable_onboarding_receipt(&self) -> bool {
         self.each().any(|unit| {
-            matches!(
-                unit.route.as_str(),
-                crate::codec::tmsh::PROVISION_ROUTE
-                    | bigip_planner::baseline::first_contact::ROUTE
-                    | bigip_planner::baseline::software::ROUTE
-                    | bigip_planner::baseline::software_boot::ROUTE
-                    | bigip_planner::baseline::network::ROUTE
-                    | crate::codec::onboarding::ROUTE
-                    | crate::codec::extensions::ROUTE
-            )
+            bigip_planner::baseline::step::is_route(&unit.route)
+                || matches!(
+                    unit.route.as_str(),
+                    crate::codec::tmsh::PROVISION_ROUTE
+                        | bigip_planner::baseline::first_contact::ROUTE
+                        | bigip_planner::baseline::software::ROUTE
+                        | bigip_planner::baseline::software_boot::ROUTE
+                        | bigip_planner::baseline::network::ROUTE
+                        | crate::codec::onboarding::ROUTE
+                        | crate::codec::extensions::ROUTE
+                )
         })
     }
 
@@ -1001,6 +1002,13 @@ pub enum Receipt {
         /// The install command returned its expected acknowledgement.
         acknowledged: bool,
     },
+    /// A possibly submitted device step, bound to its appliance.
+    DeviceStep {
+        /// The member and running build, recorded before the command.
+        device: Option<DeviceIdentity>,
+        /// The command returned its expected acknowledgement.
+        acknowledged: bool,
+    },
     /// One command outside a transaction.
     Single {
         /// The index of the step.
@@ -1020,7 +1028,7 @@ pub enum Receipt {
 }
 
 // Older install codecs hold this step in doubt and accept only step 2.
-const SOFTWARE_INSTALL_RECEIPT_STEP: u64 = 3;
+const DEVICE_RECEIPT_STEP: u64 = 3;
 
 impl Receipt {
     /// True when a change was sent, or possibly sent: the attempt then goes
@@ -1032,7 +1040,8 @@ impl Receipt {
             Self::Tmsh { submit_sent } => *submit_sent,
             Self::DeclarationReplacement { .. }
             | Self::DeclarationRetirement { .. }
-            | Self::SoftwareInstall { .. } => true,
+            | Self::SoftwareInstall { .. }
+            | Self::DeviceStep { .. } => true,
             Self::Declaration { sent }
             | Self::ExtensionPackage { sent, .. }
             | Self::Iapp { sent, .. }
@@ -1120,8 +1129,15 @@ impl Receipt {
                 device,
                 acknowledged,
             } => json!({"single": {
-                "step": SOFTWARE_INSTALL_RECEIPT_STEP, "sent": true,
+                "step": DEVICE_RECEIPT_STEP, "sent": true,
                 "software_install": {"device": device, "acknowledged": acknowledged},
+            }}),
+            Self::DeviceStep {
+                device,
+                acknowledged,
+            } => json!({"single": {
+                "step": DEVICE_RECEIPT_STEP, "sent": true,
+                "device_step": {"device": device, "acknowledged": acknowledged},
             }}),
             Self::Single { step, sent } => json!({"single": {"step": step, "sent": sent}}),
             Self::Form { at, sent } => json!({"form": {"at": at, "sent": sent}}),
@@ -1238,9 +1254,17 @@ fn read_single_receipt(body: &Json) -> Option<Receipt> {
     if let Some(install) = body.get("software_install") {
         return Some(Receipt::SoftwareInstall {
             device: read_appliance_identity(&install["device"]),
-            acknowledged: body["step"].as_u64() == Some(SOFTWARE_INSTALL_RECEIPT_STEP)
+            acknowledged: body["step"].as_u64() == Some(DEVICE_RECEIPT_STEP)
                 && body["sent"].as_bool() == Some(true)
                 && install["acknowledged"].as_bool() == Some(true),
+        });
+    }
+    if let Some(step) = body.get("device_step") {
+        return Some(Receipt::DeviceStep {
+            device: read_appliance_identity(&step["device"]),
+            acknowledged: body["step"].as_u64() == Some(DEVICE_RECEIPT_STEP)
+                && body["sent"].as_bool() == Some(true)
+                && step["acknowledged"].as_bool() == Some(true),
         });
     }
     Some(Receipt::Single {
