@@ -209,6 +209,20 @@ impl TmshCarrier for Disk {
     }
 }
 
+/// tmsh that refuses each input and repeats it.
+struct Echo;
+
+impl TmshCarrier for Echo {
+    fn run(&self, _call: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
+        let input = request.input.as_deref().unwrap_or_default();
+        Ok(TmshReply {
+            stdout: String::new(),
+            stderr: format!("01070734:3: not valid: {input}"),
+            exit: Some(1),
+        })
+    }
+}
+
 fn access(shell: LoginShell, partition: Partition, role: &str) -> Access {
     let account = AccountRef {
         name: "u".into(),
@@ -579,6 +593,31 @@ fn an_artefact_gives_its_file_size_and_digest() {
     let (input, secret) = disk.inputs.lock().unwrap().last().cloned().unwrap();
     assert_eq!(input, "save sys config file c passphrase \"dummy pass\"\n");
     assert!(secret);
+
+    // A refusal that repeats the line does not show the passphrase.
+    let refusing = |passphrase| {
+        let scf = Artefact::Scf {
+            name: FileName::new("d").unwrap(),
+            passphrase,
+        };
+        let carrier = Arc::new(Echo);
+        artefact::make(
+            &call,
+            &scf,
+            carrier,
+            &transfer,
+            &admin,
+            Some(&resolver),
+            false,
+        )
+        .unwrap_err()
+    };
+    let hidden = refusing(Some(SecretToken::new("scf-pass").unwrap()));
+    assert!(!format!("{hidden:?}").contains("dummy pass"), "{hidden:?}");
+    assert_eq!(hidden.code, "bigip.tmsh.error");
+    assert_eq!(hidden.native.message_id.as_deref(), Some("01070734"));
+    let shown = refusing(None);
+    assert!(shown.native.text.unwrap().contains("save sys config"));
 }
 
 #[test]

@@ -1364,6 +1364,17 @@ pub struct Evidence {
     pub audit: Option<crate::audit::Audit>,
 }
 
+/// The error of the exchange that commits. An HTTP 5xx reply is not proof
+/// that the change was not applied, so the attempt is in doubt, and the fence
+/// or the mark settles it.
+pub(crate) fn commit_error(cause: Problem) -> Problem {
+    let failed = matches!(cause.native.status, Some(500..=599));
+    if failed && cause.delivery == bigip_call::Delivery::Answered {
+        return cause.delivered(bigip_call::Delivery::MaybeDelivered);
+    }
+    cause
+}
+
 /// How long an attempt stays in doubt before the next check: the execution
 /// limit of a path, after which no late commit of it can start.
 pub const IN_DOUBT_CHECK: Duration = Duration::from_secs(30);

@@ -32,7 +32,7 @@ use crate::port::{
 };
 use crate::{Batch, DeviceIdentity, Native, ReadPlan, Source};
 
-mod device_step;
+pub(crate) mod device_step;
 mod license;
 mod network;
 mod network_objects;
@@ -222,7 +222,8 @@ impl<C: TmshCarrier> TmshCodec<C> {
                 cause,
             };
         }
-        match self.driver.merge(call, stanza) {
+        let sent = self.driver.merge(call, stanza);
+        match sent.map_err(crate::port::commit_error) {
             Ok(_) => crate::port::verify(self, call, unit, attempt),
             Err(cause) if cause.delivery == Delivery::NotSent => Outcome::NotCommitted {
                 proof: Proof::NotSent,
@@ -2078,7 +2079,7 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
             self.driver.transaction(call, &folder, &lines).map(drop)
         };
         drop(lines);
-        match sent {
+        match sent.map_err(crate::port::commit_error) {
             Ok(()) => crate::port::verify(self, call, unit, attempt),
             Err(cause) if cause.delivery == Delivery::NotSent => Outcome::NotCommitted {
                 proof: Proof::NotSent,

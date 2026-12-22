@@ -107,7 +107,7 @@ fn acknowledged(reply: &TmshReply) -> Result<(), Problem> {
 
 /// The problem of an exchange with a secret, without any text of the device
 /// or of the carrier.
-pub(super) fn redacted(problem: Problem) -> Problem {
+pub(crate) fn redacted(problem: Problem) -> Problem {
     let mut hidden = Problem::new(
         problem.class,
         &problem.code,

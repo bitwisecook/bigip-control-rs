@@ -126,6 +126,9 @@ pub enum Point {
     /// The device answers with this HTTP status and message, and applies
     /// nothing. tmsh has no status, so it gives the message as an error.
     Reply(u16, &'static str),
+    /// The device applies the request, and answers with this HTTP status and
+    /// message. For tmsh, this is a failure of the REST utility that runs it.
+    ReplyAfterApply(u16, &'static str),
 }
 
 /// A fault for one exchange, matched by method and a part of the path.
@@ -1741,6 +1744,7 @@ impl HttpExchange for Device {
         drop(state);
         match point {
             Some(Point::AfterApply) => Err(lost_reply("the connection closed before the reply")),
+            Some(Point::ReplyAfterApply(status, message)) => Ok(error(status, message)),
             Some(Point::Delay(delay)) => {
                 call.sleep(delay);
                 if call.check().is_err() {
@@ -2026,6 +2030,21 @@ impl TmshCarrier for Device {
             Some(Point::AfterApply) => {
                 self.answer_tmsh(request);
                 Err(lost_reply("the connection closed before the reply"))
+            }
+            Some(Point::ReplyAfterApply(status, message)) => {
+                self.answer_tmsh(request);
+                let native = bigip_call::Native {
+                    status: Some(status),
+                    text: Some(message.to_owned()),
+                    ..bigip_call::Native::default()
+                };
+                Err(Problem::new(
+                    bigip_call::Class::Unavailable,
+                    &format!("bigip.rest.{status}"),
+                    format!("the device replied {status}"),
+                )
+                .delivered(bigip_call::Delivery::Answered)
+                .native(native))
             }
             Some(Point::Delay(delay)) => {
                 let reply = self.answer_tmsh(request);

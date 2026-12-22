@@ -44,7 +44,7 @@ use super::{extensions, iapps, iapps_lx, onboarding};
 use crate::baseline::first_contact::{self, Probe};
 use crate::port::{
     ChangeSet, Fence, Guarantee, Need, Outcome, Proof, QueueReceipt, Receipt, Recorder, Step,
-    Transactions, Unit, expect, fence_name, next_check, operation_name,
+    Transactions, Unit, commit_error, expect, fence_name, next_check, operation_name,
 };
 use crate::{Batch, DeviceIdentity, Native, POOL, ReadPlan, Source};
 use bigip_planner::baseline::first_contact as bootstrap;
@@ -1332,7 +1332,7 @@ impl<E: HttpExchange> RestCodec<E> {
             let _ = self.driver.discard(call, transaction);
             return not_committed(cause);
         }
-        match self.driver.commit(call, transaction) {
+        match self.driver.commit(call, transaction).map_err(commit_error) {
             Ok(state) if state.state == "COMPLETED" => {
                 crate::port::verify(self, call, unit, attempt)
             }
@@ -1347,11 +1347,6 @@ impl<E: HttpExchange> RestCodec<E> {
                 .delivered(Delivery::Answered),
             },
             Err(cause) if cause.delivery == Delivery::NotSent => not_committed(cause),
-            Err(cause) if cause.delivery == Delivery::MaybeDelivered => Outcome::InDoubt {
-                next_check: next_check(),
-                receipt: Some(receipt),
-                cause,
-            },
             Err(cause)
                 if cause.native.message_id.as_deref() == Some(EXISTS)
                     && cause.native.text.as_deref().is_some_and(|t| {
@@ -1360,6 +1355,11 @@ impl<E: HttpExchange> RestCodec<E> {
             {
                 self.by_fence(call, unit, run, attempt, Some(receipt), cause)
             }
+            Err(cause) if cause.delivery == Delivery::MaybeDelivered => Outcome::InDoubt {
+                next_check: next_check(),
+                receipt: Some(receipt),
+                cause,
+            },
             Err(problem) => Outcome::Refused {
                 step: None,
                 problem,

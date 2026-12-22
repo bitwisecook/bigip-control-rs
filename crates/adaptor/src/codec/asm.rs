@@ -818,6 +818,7 @@ impl<X: HttpExchange> AsmCodec<X> {
         let task = match self
             .driver
             .send(call, &request, crate::steps::WAF_TASK.class)
+            .map_err(crate::port::commit_error)
         {
             Ok(reply) => reply,
             Err(cause) if cause.delivery == Delivery::NotSent => return not_committed(cause),

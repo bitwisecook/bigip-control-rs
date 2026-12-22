@@ -116,7 +116,7 @@ const ROUTES: [Route; 5] = [
 ];
 
 /// The failures of one exchange.
-const FAILURES: [(&str, Point); 12] = [
+const FAILURES: [(&str, Point); 13] = [
     ("not-sent", Point::BeforeSend),
     ("lost-before-apply", Point::AfterSend),
     ("lost-after-apply", Point::AfterApply),
@@ -131,6 +131,10 @@ const FAILURES: [(&str, Point); 12] = [
     ),
     ("status-429", Point::Reply(429, "too many requests")),
     ("status-500", Point::Reply(500, "internal error")),
+    (
+        "status-500-after-apply",
+        Point::ReplyAfterApply(500, "internal error"),
+    ),
     ("status-503", Point::Reply(503, "the service is not ready")),
 ];
 
@@ -317,15 +321,19 @@ fn unsent_cases() -> Vec<Json> {
 fn the_error_matrix_is_current() {
     let mut cases = unsent_cases();
     for (failure, point) in FAILURES {
+        let applied = matches!(point, Point::ReplyAfterApply(..));
         for driver in ["rest", "tmsh"] {
             // tmsh gives text and no status.
-            if driver == "rest" || !failure.starts_with("status-") || failure == "status-400" {
+            let text = !failure.starts_with("status-") || failure == "status-400";
+            if !applied && (driver == "rest" || text) {
                 cases.push(read_case(driver, failure, point));
             }
         }
         for route in &ROUTES {
             let tmsh = route.commit.0 == "TMSH";
-            if !tmsh || !failure.starts_with("status-") || failure == "status-400" {
+            let text = !failure.starts_with("status-") || failure == "status-400";
+            // A carrier of tmsh over REST can fail with a status.
+            if !tmsh || text || applied {
                 cases.push(write_case(route, failure, point));
             }
         }

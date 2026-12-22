@@ -48,6 +48,8 @@ The adaptor classifies a failure by the transport event, the HTTP status, and th
 
 A REST transaction that the device no longer knows is a special case: "not found" after a commit is not proof that nothing changed. The driver gives the reply as it is. The adaptor gives `InDoubt` and reads the fence.
 
+An HTTP 500 in reply to a commit is the same: the adaptor gives `InDoubt`, and the state of the transaction, the fence or the mark of the WAF task settles it. For a read, and for a step before the commit, a 500 is an answer.
+
 ### Limits
 
 - **The call budget.** Each `Call` carries a deadline and a cancellation. A second try never goes past the deadline. The driver gives the remaining budget to each exchange.

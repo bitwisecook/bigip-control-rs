@@ -302,8 +302,11 @@ fn save_tmsh(
     };
     line.push('\n');
     // An artefact is made once: a second try would make a second file.
-    driver.input(call, line, secret, RetryClass::Once)?;
-    Ok(())
+    match driver.input(call, line, secret, RetryClass::Once) {
+        Ok(_) => Ok(()),
+        Err(problem) if secret => Err(crate::codec::tmsh::device_step::redacted(problem)),
+        Err(problem) => Err(problem),
+    }
 }
 
 /// Gets an artefact back, at most `limit` bytes, and checks its digest.
