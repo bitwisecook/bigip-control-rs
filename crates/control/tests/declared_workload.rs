@@ -73,11 +73,19 @@ enum FixtureIdentity {
     Unreadable,
 }
 
+/// An error status in reply to a write, and whether the device applied it.
+#[derive(Clone, Copy)]
+struct Failure {
+    status: u16,
+    applied: bool,
+}
+
 #[derive(Default)]
 struct Appliance {
     declaration: Option<Json>,
     methods: Vec<String>,
     lose_reply: bool,
+    failure: Option<Failure>,
     replacement: Replacement,
     readback_fault: ReadbackFault,
     removal: Removal,
@@ -91,6 +99,27 @@ struct Exchange(Arc<Mutex<Appliance>>);
 
 impl HttpExchange for Exchange {
     fn exchange(&self, _: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
+        let failure = self.0.lock().unwrap().failure;
+        let Some(failure) = failure.filter(|_| request.method != "GET") else {
+            return self.answer(request);
+        };
+        if failure.applied {
+            self.answer(request)?;
+        } else {
+            let mut appliance = self.0.lock().unwrap();
+            appliance.methods.push(request.method.clone());
+        }
+        let body = json!({"code": failure.status, "message": DIAGNOSTIC_SENTINEL});
+        Ok(HttpReply {
+            status: failure.status,
+            headers: vec![],
+            body: body.to_string().into_bytes(),
+        })
+    }
+}
+
+impl Exchange {
+    fn answer(&self, request: &HttpRequest) -> Result<HttpReply, Problem> {
         let mut appliance = self.0.lock().unwrap();
         let reply = |status, body: Json| HttpReply {
             status,
@@ -356,6 +385,71 @@ fn deployment_creates_and_converges_through_the_checked_journal() {
     converged.load(&call).unwrap();
     assert_eq!(converged.preview().units.len(), 0);
     assert_eq!(appliance.lock().unwrap().methods, ["POST", "PUT"]);
+}
+
+/// Sends one write that the device answers with an error status, and gives
+/// the state of the run after the commit and after a recovery.
+fn failed_write(method: &str, failure: Failure) -> (String, String) {
+    let appliance = Arc::new(Mutex::new(Appliance::default()));
+    let rest = RestDriver::new(Connection::exchange(Exchange(Arc::clone(&appliance))));
+    let adaptor = Adaptor::open([("edge", rest)], Providers::in_memory()).unwrap();
+    let device = adaptor.device("edge").unwrap();
+    let call = Call::new();
+    if method != "POST" {
+        let mut create = device
+            .declared_workload(&declaration("old"), "payments", None)
+            .unwrap();
+        create.load(&call).unwrap();
+        assert!(create.commit(&call).unwrap().is_committed());
+    }
+    {
+        let mut state = appliance.lock().unwrap();
+        state.methods.clear();
+        state.failure = Some(failure);
+    }
+    let mut tx = if method == "DELETE" {
+        let path = ApplicationPath::new("P", "shop").unwrap();
+        device.declared_retirement(&path, "payments", Some("write"))
+    } else {
+        device.declared_workload(&declaration("new"), "payments", Some("write"))
+    }
+    .unwrap();
+    tx.load(&call).unwrap();
+    tx.accept_irreversible();
+    let committed = tx.commit(&call);
+    let run = adaptor.run_for_request("write").unwrap();
+    let state = run.status().unwrap().state;
+    match committed {
+        // The readback cannot tell who made the change.
+        Ok(outcome) => assert!(!outcome.is_committed(), "{method}"),
+        Err(error) => {
+            assert!(!error.retryable(), "{method}: {error:?}");
+            let code = format!("bigip.rest.{}", failure.status);
+            assert_eq!(error.problem().code, code, "{method}");
+        }
+    }
+    let _ = run.outcome(&call);
+    let status = run.status().unwrap();
+    assert_eq!(status.attempts, 1, "{method}");
+    assert_eq!(appliance.lock().unwrap().methods, [method]);
+    (state, status.state)
+}
+
+#[test]
+fn a_server_error_in_reply_to_a_declaration_is_settled_by_the_readback() {
+    for method in ["POST", "PUT", "DELETE"] {
+        for (status, applied, state) in [
+            (500, true, "satisfied"),
+            (500, false, "in-doubt"),
+            (503, true, "satisfied"),
+            (400, false, "refused"),
+            (422, false, "refused"),
+        ] {
+            let states = failed_write(method, Failure { status, applied });
+            let expected = (state.to_owned(), state.to_owned());
+            assert_eq!(states, expected, "{method} {status} applied: {applied}");
+        }
+    }
 }
 
 #[test]

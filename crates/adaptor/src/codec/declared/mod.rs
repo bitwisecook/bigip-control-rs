@@ -664,7 +664,8 @@ impl<E: HttpExchange> DeclaredCodec<E> {
                 cause,
             };
         }
-        match self.requests.send(call, method, path, body) {
+        let sent = self.requests.send(call, method, path, body);
+        match sent.map_err(crate::port::commit_error) {
             Ok(_) => match self.readback(call, unit, &receipt) {
                 Ok(read) if method != "DELETE" || read.shows => Outcome::Committed {
                     attempt: attempt.into(),
@@ -695,31 +696,21 @@ impl<E: HttpExchange> DeclaredCodec<E> {
                 proof: Proof::NotSent,
                 cause,
             },
-            // A refusal can echo the values that the request held.
-            Err(cause) if is_protected(unit) => {
-                let cause = redact_diagnostic(cause, "the protected declaration was not accepted");
-                if cause.delivery == Delivery::Answered
-                    && !matches!(cause.native.status, Some(502 | 504))
-                {
-                    Outcome::Refused {
+            Err(cause) => {
+                // A refusal can echo the values that the request held.
+                let cause = if is_protected(unit) {
+                    redact_diagnostic(cause, "the protected declaration was not accepted")
+                } else {
+                    cause
+                };
+                if cause.delivery == Delivery::Answered {
+                    return Outcome::Refused {
                         step: None,
                         problem: cause,
-                    }
-                } else {
-                    self.outcome(call, unit, &receipt, cause)
+                    };
                 }
+                self.outcome(call, unit, &receipt, cause)
             }
-            // After a gateway error the change can still complete.
-            Err(cause)
-                if cause.delivery == Delivery::Answered
-                    && !matches!(cause.native.status, Some(502 | 504)) =>
-            {
-                Outcome::Refused {
-                    step: None,
-                    problem: cause,
-                }
-            }
-            Err(cause) => self.outcome(call, unit, &receipt, cause),
         }
     }
 

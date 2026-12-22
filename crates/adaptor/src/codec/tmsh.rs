@@ -2427,6 +2427,105 @@ mod write_tests {
         assert!(check_merge(&merged[0]).is_ok());
     }
 
+    /// tmsh over the REST utility, which answers a merge with HTTP 500.
+    struct FailedMerge {
+        applied: bool,
+        rule: std::sync::Mutex<Option<String>>,
+        merges: std::sync::atomic::AtomicUsize,
+    }
+
+    impl TmshCarrier for &FailedMerge {
+        fn run(
+            &self,
+            _: &Call,
+            request: &TmshRequest,
+        ) -> Result<bigip_transport::TmshReply, Problem> {
+            let mut rule = self.rule.lock().unwrap();
+            if let Some(input) = &request.input {
+                let (_, stanza) = input.split_once("from-terminal\n").unwrap();
+                self.merges
+                    .fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+                if self.applied {
+                    *rule = Some(stanza.to_owned());
+                }
+                return Err(bigip_driver_rest::native_error(
+                    500,
+                    b"internal error",
+                    bigip_call::RetryClass::Once,
+                ));
+            }
+            let found = rule.is_some();
+            Ok(bigip_transport::TmshReply {
+                stdout: rule.clone().unwrap_or_default(),
+                stderr: if found {
+                    String::new()
+                } else {
+                    "01020036:3: The requested iRule (/P/redirect) was not found.".into()
+                },
+                exit: Some(i32::from(!found)),
+            })
+        }
+    }
+
+    #[test]
+    fn a_server_error_in_reply_to_a_merge_is_settled_by_the_readback() {
+        struct Receipts(std::sync::Mutex<Option<Receipt>>);
+        impl Recorder for Receipts {
+            fn receipt(&self, _: &str, receipt: &Receipt) -> Result<(), Problem> {
+                *self.0.lock().unwrap() = Some(receipt.clone());
+                Ok(())
+            }
+        }
+
+        let key = ObjectRef::new("ltm/rule", "/P/redirect");
+        let provenance = Provenance {
+            source: "tmsh".into(),
+            revision: None,
+            complete: true,
+        };
+        let mut absent = Observation::present("east-a", key.clone(), provenance);
+        absent.presence = bigip_object::Presence::Absent;
+        let source = Value::Text("when HTTP_REQUEST {\n    log local0. hit\n}".into());
+        let change = ChangeSet {
+            baselines: vec![absent],
+            operations: vec![Operation {
+                target: key,
+                field: None,
+                change: Change::Create(BTreeMap::from([(crate::CODE.into(), source)])),
+                inverse: Change::Delete,
+            }],
+        };
+        let unit = units(&change).unwrap().remove(0);
+        let call = Call::new();
+        for applied in [true, false] {
+            let device = FailedMerge {
+                applied,
+                rule: std::sync::Mutex::default(),
+                merges: std::sync::atomic::AtomicUsize::default(),
+            };
+            let codec = TmshCodec::new(&device);
+            let receipts = Receipts(std::sync::Mutex::default());
+            let sent = codec.submit(&call, &unit, "run", "attempt", &receipts);
+            let Outcome::InDoubt { cause, .. } = sent else {
+                panic!("a 500 does not prove a refusal: {sent:?}");
+            };
+            assert_eq!(cause.code, "bigip.rest.500");
+            assert_eq!(cause.delivery, Delivery::MaybeDelivered);
+            let receipt = receipts.0.lock().unwrap().clone();
+            let settled = codec.resolve(&call, &unit, "run", "attempt", receipt.as_ref());
+            match settled {
+                Outcome::Committed { readback, .. } => {
+                    assert!(applied);
+                    let verdict = readback.audit.unwrap().verdict;
+                    assert_eq!(verdict, crate::audit::Verdict::ReadbackOnly);
+                }
+                Outcome::InDoubt { .. } => assert!(!applied),
+                other => panic!("applied {applied}: {other:?}"),
+            }
+            assert_eq!(device.merges.load(std::sync::atomic::Ordering::SeqCst), 1);
+        }
+    }
+
     #[test]
     fn a_merge_into_an_object_that_exists_is_refused() {
         let key = ObjectRef::new("ltm/rule", "/P/redirect");
