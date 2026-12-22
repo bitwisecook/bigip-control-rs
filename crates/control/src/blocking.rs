@@ -2312,8 +2312,19 @@ pub struct Prepared {
 
 #[derive(Debug)]
 struct Keeper {
-    stop: Arc<(std::sync::Mutex<bool>, std::sync::Condvar)>,
+    stop: Arc<Stop>,
     thread: std::thread::JoinHandle<()>,
+}
+
+type Stop = (std::sync::Mutex<bool>, std::sync::Condvar);
+
+/// Waits for the stop. A stop from before the wait counts: its notification does not come again.
+fn stopped_within((flag, wake): &Stop, limit: std::time::Duration) -> bool {
+    let stopped = flag.lock().unwrap_or_else(PoisonError::into_inner);
+    let (stopped, _) = wake
+        .wait_timeout_while(stopped, limit, |stopped| !*stopped)
+        .unwrap_or_else(PoisonError::into_inner);
+    *stopped
 }
 
 impl Prepared {
@@ -2324,16 +2335,7 @@ impl Prepared {
             let (run, stop, estate) = (run.clone(), Arc::clone(&stop), estate.clone());
             std::thread::spawn(move || {
                 let every = std::time::Duration::from_secs(bigip_execution::LOCK_SECONDS / 4);
-                let (flag, wake) = &*stop;
-                let mut stopped = flag.lock().unwrap_or_else(PoisonError::into_inner);
-                loop {
-                    let (guard, _) = wake
-                        .wait_timeout(stopped, every)
-                        .unwrap_or_else(PoisonError::into_inner);
-                    stopped = guard;
-                    if *stopped {
-                        return;
-                    }
+                while !stopped_within(&stop, every) {
                     let kept = run.adaptor.with_executor(&run.authority, |e| {
                         Ok(e.for_estate(estate.as_deref())
                             .keep(&Call::new(), &run.id)?)
@@ -3043,5 +3045,22 @@ impl EstateTransaction {
             participants: out,
             config_sync,
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::time::{Duration, Instant};
+
+    use super::*;
+
+    #[test]
+    fn a_stop_before_the_wait_ends_it_at_once() {
+        let stop = Stop::default();
+        *stop.0.lock().unwrap() = true;
+        stop.1.notify_all();
+        let start = Instant::now();
+        assert!(stopped_within(&stop, Duration::from_secs(5)));
+        assert!(start.elapsed() < Duration::from_secs(5));
     }
 }
