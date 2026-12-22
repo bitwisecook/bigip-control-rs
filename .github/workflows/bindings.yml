@@ -498,8 +498,8 @@ jobs:
             CGO_ENABLED=0 go vet ./transport/native
           )
           (cd bindings/go && python ../../bindings/tests/test_rest_fixture.py -- go test -run '^TestVirtualRouteFixture$' -v ./driver/rest)
-          (cd bindings/go && python ../../bindings/tests/test_rest_catalogue.py -- go run ./internal/test/restcatalogue)
-          (cd bindings/go && python ../../bindings/tests/test_rest_catalogue.py -- env GOTOOLCHAIN=go1.22.12 go run ./internal/test/restcatalogue)
+          (cd bindings/go && python ../../bindings/tests/test_rest_catalogue.py --jobs 4 --timeout 360 -- go run ./internal/test/restcatalogue)
+          (cd bindings/go && python ../../bindings/tests/test_rest_catalogue.py --jobs 4 --timeout 360 -- env GOTOOLCHAIN=go1.22.12 go run ./internal/test/restcatalogue)
           (cd bindings/go && go build -o "$RUNNER_TEMP/go-rest-https-current" ./internal/test/restcataloguehttps)
           (cd bindings/go && GOTOOLCHAIN=go1.22.12 go build -o "$RUNNER_TEMP/go-rest-https-min" ./internal/test/restcataloguehttps)
           python bindings/tests/test_rest_catalogue_https.py --jobs 4 --out "$RUNNER_TEMP/rest-https/go-1.27.json" -- "$RUNNER_TEMP/go-rest-https-current"
@@ -551,7 +551,7 @@ jobs:
           ruby -I bindings/ruby/lib bindings/ruby/test/application/application_test.rb fixtures/estate/checkout-two-site-release.json
           python bindings/tests/test_rest_fixture.py -- ruby -I bindings/ruby/lib bindings/ruby/test/driver/rest_fixture_test.rb
           python bindings/tests/test_rest_target.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/driver/rest_target.rb
-          python bindings/tests/test_rest_catalogue.py -- ruby -I bindings/ruby/lib bindings/ruby/test/driver/rest_catalogue_fixture.rb
+          python bindings/tests/test_rest_catalogue.py --jobs 4 --timeout 360 -- ruby -I bindings/ruby/lib bindings/ruby/test/driver/rest_catalogue_fixture.rb
           runtime=$(ruby -e 'print RUBY_VERSION.split(".").first(2).join(".")')
           python bindings/tests/test_rest_catalogue_https.py --jobs 4 --out "$RUNNER_TEMP/rest-https/ruby-$runtime.json" -- ruby -I bindings/ruby/lib bindings/ruby/test/driver/rest_catalogue_https.rb
           python bindings/tests/test_rule_timing.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/profile/timing.rb
@@ -586,7 +586,7 @@ jobs:
           ruby -I bindings/ruby/lib bindings/ruby/test/application/application_test.rb fixtures/estate/checkout-two-site-release.json
           python bindings/tests/test_rest_fixture.py -- ruby -I bindings/ruby/lib bindings/ruby/test/driver/rest_fixture_test.rb
           python bindings/tests/test_rest_target.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/driver/rest_target.rb
-          python bindings/tests/test_rest_catalogue.py -- ruby -I bindings/ruby/lib bindings/ruby/test/driver/rest_catalogue_fixture.rb
+          python bindings/tests/test_rest_catalogue.py --jobs 4 --timeout 360 -- ruby -I bindings/ruby/lib bindings/ruby/test/driver/rest_catalogue_fixture.rb
           runtime=$(ruby -e 'print RUBY_VERSION.split(".").first(2).join(".")')
           python bindings/tests/test_rest_catalogue_https.py --jobs 4 --out "$RUNNER_TEMP/rest-https/ruby-$runtime.json" -- ruby -I bindings/ruby/lib bindings/ruby/test/driver/rest_catalogue_https.rb
           python bindings/tests/test_rule_timing.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/profile/timing.rb
@@ -618,7 +618,7 @@ jobs:
           ruby -I bindings/ruby/lib bindings/ruby/test/application/application_test.rb fixtures/estate/checkout-two-site-release.json
           python bindings/tests/test_rest_fixture.py -- ruby -I bindings/ruby/lib bindings/ruby/test/driver/rest_fixture_test.rb
           python bindings/tests/test_rest_target.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/driver/rest_target.rb
-          python bindings/tests/test_rest_catalogue.py -- ruby -I bindings/ruby/lib bindings/ruby/test/driver/rest_catalogue_fixture.rb
+          python bindings/tests/test_rest_catalogue.py --jobs 4 --timeout 360 -- ruby -I bindings/ruby/lib bindings/ruby/test/driver/rest_catalogue_fixture.rb
           runtime=$(ruby -e 'print RUBY_VERSION.split(".").first(2).join(".")')
           python bindings/tests/test_rest_catalogue_https.py --jobs 4 --out "$RUNNER_TEMP/rest-https/ruby-$runtime.json" -- ruby -I bindings/ruby/lib bindings/ruby/test/driver/rest_catalogue_https.rb
           python bindings/tests/test_rule_timing.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/profile/timing.rb
