@@ -44,6 +44,45 @@ Post a request with the target guest or pair, test and time slot, read or write 
 
 Workers track the scratch accounts, objects, files, tasks and journals they create. Remove or restore your own changes, verify the agreed post-test state, and post what changed before releasing the slot. Report anything that remains, including unsettled journals. The steward records the new baseline and preserves configurations that other chunks can reuse.
 
+## Lab verification queue
+
+Everything here must run on a real BIG-IP from a device with lab access. Cloud workers cannot reach the lab, so they add items through their handoffs and leave the matching plan item open. James or a lab worker runs them after the steward releases the lab and books the slot. Fixture evidence does not close an item.
+
+Before the first run, confirm each guest's build, HA state, routes, free scratch space and open journals against [Lab configuration](#lab-configuration). For each item, record the control revision, guest, build, role, carrier, commands, receipt, readback and cleanup in the evidence store. Then set the state to `PASS` or `FAIL` with the evidence file name.
+
+The setup column is the steward's reading of the plan unless the plan names the guest. Confirm it when booking.
+
+| ID | Chunk | Setup | Verify on the device | State |
+| --- | --- | --- | --- | --- |
+| LAB-01 | 3b | lab1 | Find a supported disposition for the original DO receipt that prevents a second submission. Do this before any other DO write on lab1. | OPEN |
+| LAB-02 | 1 | Pair | Find a supported disposition for the following-participant pilot receipt before repeating that pilot. | OPEN |
+| LAB-03 | 1 | Pair, exclusive, two management hosts | Grouped retry and revert across independently configured hosts, and against a writer outside the shared journal. | OPEN |
+| LAB-04 | 1 | Pair plus an independent eligible guest | Native refusal by the following participant after an earlier switch. | OPEN, needs equipment |
+| LAB-05 | 1 | Two independent writable authorities plus a participant that can refuse | Multiple independent inverses in reverse switch order. | OPEN, needs equipment |
+| LAB-06 | 1 | Provisioned GTM writer and scratch delegation | Delegated DNS cutover against the actual serving cohort. | OPEN, needs equipment |
+| LAB-07 | 3b | lab3 | Complete saved-configuration effects of DO, and exclusion across independent DO writers. | OPEN |
+| LAB-08 | 3b | Standalone guest | Licence activation, offline reload, service-specific readiness, and additional roles. | OPEN |
+| LAB-09 | 3b | Standalone guest | Provisioning and management DNS/NTP effects, and exclusion across independent writers. | OPEN |
+| LAB-10 | 3b | Standalone guest, then pair for trust | Typed network writes, then trust, device-group and failover lifecycle writes. | OPEN, needs 3a |
+| LAB-11 | 3b | Standalone guest with a second boot volume and a snapshot | Software install and file custody, checked reboot with an exclusive writer, rollback, and recovery from an installed alternate slot. | OPEN |
+| LAB-12 | 3b | Standalone guest | Extension package install, upgrade and removal, protection of staged bytes until the manager opens them, and package ownership of processors and templates. | OPEN |
+| LAB-13 | 4b | One guest, scratch partition | Native workload readiness coverage. | OPEN |
+| LAB-14 | 4b | One guest, reviewed template | Classic iApp creation, reconfiguration, retirement and template-input readback, with drift attribution and exclusion across writers. | OPEN |
+| LAB-15 | 4b | One guest, iApps LX package | iApps LX lifecycle for each processor and installed package, with protected-input and block-ownership evidence. | OPEN |
+| LAB-16 | 4b | One guest, further builds where available | Declarative API roles, workload effects, restore coverage and attributable proof of the applied version. | OPEN |
+| LAB-17 | 2b | Pair, read-only where possible | Statistics by carrier and role beyond the serving-listener check. Device sample time, and counter epoch across a TMM restart and an explicit statistics reset. | OPEN |
+| LAB-18 | 2b | One guest, disposable accounts | Access role by role, scoped partition saves, and checked named-field secret writes over SSH. | OPEN |
+| LAB-19 | 2b | One guest, administrator and partition roles | Content and file evidence field by field, including encrypted UCS creation. | OPEN |
+| LAB-20 | 2b | One guest | Transaction drop, REST restart and concurrency matrix, including the WAF bulk task and access apply. | OPEN |
+| LAB-21 | 2b | One guest with Access and LTM policies | Apply-cycle activation and recovery for the remaining routes and field effects. | OPEN |
+| LAB-22 | 2b | One guest with Advanced WAF provisioned | WAF apply, inverse, and policy comparison across carriers and documents. | OPEN |
+| LAB-23 | 2b | One guest with Access and Advanced WAF provisioned | One mixed-policy prepare, switch and finish, with a failure in each phase and a fence refusal. | OPEN |
+| LAB-24 | 2b | One guest | Ordered tmsh and REST changes with readback after each, and a refusal that keeps the earlier change without resending. | OPEN |
+| LAB-25 | 2b | One guest with DNS provisioned | ZoneRunner record, zone, view and option changes, each with a dropped reply. | OPEN |
+| LAB-26 | 2b | One guest | tmui save of each covered item, and recovery after a dropped reply without another save. | OPEN |
+| LAB-27 | 6 | Set by each engine | Terraform and Ansible parity for the original object kinds, replacement, nested entries, generated writes and each onboarding and workload engine. | OPEN, needs host repositories |
+| LAB-28 | 7b | Set by the acceptance matrix | Live parts of milestones 3, 4 and 7 on the published release revisions. | OPEN, runs last |
+
 ## Inbox
 
 Use `Chunk-ID | UTC | from → to | OPEN / ANSWERED / CLOSED | request or decision`. The addressee acknowledges or answers the same thread. The steward can route a question, answer for another chunk, or pause work. A paused worker resumes after the steward records approval here.
@@ -55,8 +94,8 @@ Use `Chunk-ID | UTC | from → to | OPEN / ANSWERED / CLOSED | request or decisi
 - WB-006 | Integration → Steward | CLOSED | Linked-object fixture now handles the Rust SDK token login. The same loopback command that reproduced HTTP 501 passed with the correction. CI recheck remains in chunk 7.
 - WB-007 | Steward → Integration | OPEN | Management bindings fails at `e1f6bdec` in [run 50843225641](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50843225641). The Python `virtual_configuration.py` example sends a POST that `bindings/tests/test_rest_virtual_configuration.py` answers with HTTP 501. Compare the WB-006 token login fix, and check the steps after it.
 - WB-008 | Steward → HA, Onboarding | OPEN | Two old receipts need a supported disposition that prevents a second submission: the lab1 DO receipt and the following-participant pilot receipt. Do not reuse either authority until this closes.
-- WB-009 | Steward → James | OPEN | Name the machine that holds the lab evidence store and the Terraform and Ansible repositories. Lab work and chunk 6 wait for this.
-- WB-010 | Steward → Drivers, SDKs | ANSWERED | Error and fault matrix split. 2a owns the Rust taxonomy, retry and fault cases in `crates/` and `catalogue/errors.toml`. Chunk 5 owns every file under `bindings/`, including the protocol and each language's error tests. 2a hands chunk 5 a case table with the code, class, delivery, retry class and expected outcome. Chunk 5 adds the binding and installed checks from it.
+- WB-009 | Steward → James | OPEN | Name the machine that holds the lab evidence store and the Terraform and Ansible repositories. James will start lab work later from a device with lab access, using the [queue](#lab-verification-queue). The location is still needed for that and for chunk 6.
+- WB-010 | Steward → Drivers, SDKs | ANSWERED | Error and fault matrix split. 2a owns the Rust taxonomy, retry and fault cases in `crates/` and `catalogue/errors.toml`. Chunk 5 owns every file under `bindings/`, including the protocol and each language's error tests and the shared table `bindings/tests/errors.json`. 2a hands chunk 5 a case table with the code, class, delivery, retry class and expected outcome. Chunk 5 adds the binding and installed checks from it.
 
 ## Handoffs
 
