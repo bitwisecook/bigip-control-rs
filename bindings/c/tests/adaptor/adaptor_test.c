@@ -132,6 +132,11 @@ static void a_load_gives_a_typed_view(void) {
     const bigip_field *members = bigip_observation_field(observed, "members");
     assert(members->value.type == BIGIP_DATA_LIST && members->value.count == 2);
     assert(strcmp(members->value.items[0].text, WEB1) == 0);
+    char *json = NULL;
+    assert(bigip_view_json(view, &json, NULL) == BIGIP_SUCCEEDED && strstr(json, POOL) != NULL);
+    bigip_text_free(json);
+    json = NULL;
+    assert(bigip_view_json(NULL, &json, NULL) == BIGIP_FAILED && json == NULL);
 
     bigip_load_options nothing = {0};
     bigip_view *none = NULL;

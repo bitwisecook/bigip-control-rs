@@ -28,10 +28,9 @@ no SCF argument.
 ## Deploy a fixture
 
 Give `estate.CheckDeployment` and `estate.Deploy` a `FixtureBackend`, which runs
-the transaction in memory. The two functions also accept a `ConnectedEstateInput`.
-For connected authorities, the check always has a blocker and `Deploy` returns
-an `APIError` with code `bigip.deploy.blocked`. The library does not write to a
-device.
+the transaction in memory. They do not write to a device. To change devices, use
+[a coordinated change](reference/adaptor/native.md) of the package
+`adaptor/native`.
 
 Run the program above in `deploy` mode for a deployment that succeeds:
 

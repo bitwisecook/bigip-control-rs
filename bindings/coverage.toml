@@ -710,8 +710,8 @@ test = "bindings/tests/test_timing_sample.py"
 [[proof]]
 language = "go"
 items = ["operation:profile_timing_sample"]
-symbol = "adaptor.Rule.SampleTiming"
-manual = "go-api/adaptor/Rule.html#SampleTiming"
+symbol = "native.RestDriver.SampleRuleTiming"
+manual = "go-api/adaptor/native/RestDriver.html#SampleRuleTiming"
 example = "bindings/go/examples/profile/sample-timing/main.go"
 test = "bindings/tests/test_timing_sample.py"
 
@@ -833,7 +833,7 @@ items = ["operation:endpoint_parse"]
 symbol = "model.ParseEndpoint"
 manual = "go-api/model/Endpoint.html#ParseEndpoint"
 example = "bindings/go/examples/adaptor/managed/main.go"
-test = "bindings/go/adaptor/adaptor_test.go"
+test = "bindings/go/model/identity_test.go"
 
 [[proof]]
 language = "python"
@@ -982,8 +982,8 @@ site_diagram = ["bindings/python/examples/estate.svg"]
 [[proof]]
 language = "go"
 items = ["operation:estate_deploy_fixture"]
-symbol = "estate.Estate.Deploy"
-manual = "go-api/estate/Estate.html#Deploy"
+symbol = "estate.Deploy"
+manual = "go-api/estate/RehearsalResult.html#Deploy"
 example = "bindings/go/examples/estate/estate/main.go"
 test = "bindings/go/estate/estate_test.go"
 scenario = "multi-device"
@@ -1132,8 +1132,8 @@ site_diagram = ["bindings/go/examples/estate.svg"]
 [[proof]]
 language = "go"
 items = ["operation:estate_preview_drivers"]
-symbol = "estate.PreviewEstateWithDrivers"
-manual = "go-api/estate/ConnectedPreview.html#PreviewEstateWithDrivers"
+symbol = "native.Drivers.PreviewEstate"
+manual = "go-api/adaptor/native/Drivers.html#PreviewEstate"
 example = "bindings/go/examples/estate/estate/main.go"
 test = "bindings/go/estate/estate_test.go"
 scenario = "multi-device"
@@ -1142,8 +1142,8 @@ site_diagram = ["bindings/go/examples/estate.svg"]
 [[proof]]
 language = "go"
 items = ["operation:estate_check_fixture"]
-symbol = "estate.Estate.Check"
-manual = "go-api/estate/Estate.html#Check"
+symbol = "estate.CheckDeployment"
+manual = "go-api/estate/DeploymentCheck.html#CheckDeployment"
 example = "bindings/go/examples/estate/estate/main.go"
 test = "bindings/go/estate/estate_test.go"
 scenario = "multi-device"
@@ -1446,34 +1446,34 @@ test = "bindings/python/tests/driver/test_rest.py"
 [[proof]]
 language = "go"
 items = ["operation:rest_inspect", "rest:GET /mgmt/tm/ltm/virtual"]
-symbol = "rest.Route.Get"
+symbol = "native.RestDriver.Inspect"
 manual = "reference/go/rest/routes/mgmt-tm-ltm-virtual-fbc81f82d3/get.html#go"
-example = "tools/render_rest_usage.py"
-test = "bindings/go/driver/rest/rest_test.go"
+example = "bindings/go/examples/driver/inspect-rest/main.go"
+test = "bindings/tests/test_rest_manual.py"
 
 [[proof]]
 language = "go"
 items = ["rest:OPTIONS /mgmt/tm/ltm/virtual"]
-symbol = "rest.Route.Options"
+symbol = "native.RestDriver.Inspect"
 manual = "reference/go/rest/routes/mgmt-tm-ltm-virtual-fbc81f82d3/options.html#go"
-example = "tools/render_rest_usage.py"
-test = "bindings/go/driver/rest/rest_test.go"
+example = "bindings/go/examples/driver/inspect-rest/main.go"
+test = "bindings/tests/test_rest_manual.py"
 
 [[proof]]
 language = "go"
 items = ["rest:GET /mgmt/tm/ltm/virtual/{resource-id}"]
-symbol = "rest.Route.Get"
+symbol = "native.RestDriver.Inspect"
 manual = "reference/go/rest/routes/mgmt-tm-ltm-virtual-resource-id-cf58872671/get.html#go"
-example = "tools/render_rest_usage.py"
-test = "bindings/go/driver/rest/rest_test.go"
+example = "bindings/go/examples/driver/inspect-rest/main.go"
+test = "bindings/tests/test_rest_manual.py"
 
 [[proof]]
 language = "go"
 items = ["rest:OPTIONS /mgmt/tm/ltm/virtual/{resource-id}"]
-symbol = "rest.Route.Options"
+symbol = "native.RestDriver.Inspect"
 manual = "reference/go/rest/routes/mgmt-tm-ltm-virtual-resource-id-cf58872671/options.html#go"
-example = "tools/render_rest_usage.py"
-test = "bindings/go/driver/rest/rest_test.go"
+example = "bindings/go/examples/driver/inspect-rest/main.go"
+test = "bindings/tests/test_rest_manual.py"
 
 [[proof]]
 language = "tcl"
@@ -1726,34 +1726,34 @@ test = "bindings/python/tests/driver/test_tmsh.py"
 [[proof]]
 language = "go"
 items = ["tmsh:modules/ltm/ltm_virtual.html"]
-symbol = "adaptor.Adaptor.VirtualServer"
+symbol = "native.Device.Load"
 manual = "reference/go/tmsh/topics/ltm/ltm_virtual.html#go"
-example = "tools/render_tcl_reference.py"
-test = "bindings/go/adaptor/tmsh_fixture_test.go"
+example = "bindings/go/examples/adaptor/object/main.go"
+test = "bindings/go/adaptor/native/tmsh_fixture_test.go"
 
 [[proof]]
 language = "go"
 items = ["tmsh:modules/ltm/ltm_pool.html"]
-symbol = "adaptor.Adaptor.Pool"
+symbol = "native.Device.Load"
 manual = "reference/go/tmsh/topics/ltm/ltm_pool.html#go"
-example = "tools/render_tcl_reference.py"
-test = "bindings/go/adaptor/tmsh_fixture_test.go"
+example = "bindings/go/examples/adaptor/object/main.go"
+test = "bindings/go/adaptor/native/tmsh_fixture_test.go"
 
 [[proof]]
 language = "go"
 items = ["tmsh:modules/ltm/ltm_rule.html"]
-symbol = "adaptor.Adaptor.Rule"
+symbol = "native.Device.Load"
 manual = "reference/go/tmsh/topics/ltm/ltm_rule.html#go"
-example = "tools/render_tcl_reference.py"
-test = "bindings/go/adaptor/tmsh_fixture_test.go"
+example = "bindings/go/examples/adaptor/object/main.go"
+test = "bindings/go/adaptor/native/tmsh_fixture_test.go"
 
 [[proof]]
 language = "go"
 items = ["tmsh:modules/ltm/ltm_monitor_tcp.html"]
-symbol = "adaptor.Adaptor.Monitor"
+symbol = "native.Device.Load"
 manual = "reference/go/tmsh/topics/ltm/ltm_monitor_tcp.html#go"
-example = "tools/render_tcl_reference.py"
-test = "bindings/go/adaptor/tmsh_fixture_test.go"
+example = "bindings/go/examples/adaptor/object/main.go"
+test = "bindings/go/adaptor/native/tmsh_fixture_test.go"
 
 [[proof]]
 language = "tcl"
@@ -2252,8 +2252,8 @@ test = "bindings/tests/test_connection_sample.py"
 [[proof]]
 language = "go"
 items = ["operation:connection_sample"]
-symbol = "adaptor.Adaptor.SampleConnections"
-manual = "go-api/adaptor/Adaptor.html#SampleConnections"
+symbol = "native.RestDriver.SampleConnections"
+manual = "go-api/adaptor/native/RestDriver.html#SampleConnections"
 example = "bindings/go/examples/profile/sample-connections/main.go"
 test = "bindings/tests/test_connection_sample.py"
 
@@ -2693,24 +2693,24 @@ test = "bindings/go/driver/declared/declared_test.go"
 [[proof]]
 language = "go"
 items = ["operation:declared_applications"]
-symbol = "adaptor.Adaptor.DeclaredApplications"
-manual = "go-api/adaptor/Adaptor.html#DeclaredApplications"
+symbol = "native.RestDriver.DeclaredApplications"
+manual = "go-api/adaptor/native/RestDriver.html#DeclaredApplications"
 example = "bindings/go/examples/driver/declared/main.go"
 test = "bindings/tests/test_declared.py"
 
 [[proof]]
 language = "go"
 items = ["operation:declared_application"]
-symbol = "adaptor.Adaptor.DeclaredApplication"
-manual = "go-api/adaptor/Adaptor.html#DeclaredApplication"
+symbol = "native.RestDriver.DeclaredApplication"
+manual = "go-api/adaptor/native/RestDriver.html#DeclaredApplication"
 example = "bindings/go/examples/driver/declared/main.go"
 test = "bindings/tests/test_declared.py"
 
 [[proof]]
 language = "go"
 items = ["operation:declared_check"]
-symbol = "adaptor.Adaptor.CheckDeclared"
-manual = "go-api/adaptor/Adaptor.html#CheckDeclared"
+symbol = "native.RestDriver.CheckDeclared"
+manual = "go-api/adaptor/native/RestDriver.html#CheckDeclared"
 example = "bindings/go/examples/driver/declared/main.go"
 test = "bindings/tests/test_declared.py"
 
@@ -2719,7 +2719,7 @@ language = "go"
 family = "Rust API"
 group = "declared_traits"
 reason = "A Rust trait has no equivalent in this language. The fields and the methods of the type are available."
-manual = "go-api/adaptor/Adaptor.html#CheckDeclared"
+manual = "go-api/adaptor/native/RestDriver.html#CheckDeclared"
 test = "bindings/go/driver/declared/declared_test.go"
 
 [[unavailable]]
@@ -2727,7 +2727,7 @@ language = "go"
 family = "Rust API"
 group = "declared_rehearsal_check"
 reason = "The rehearsal operation includes its own checks. The binding does not expose a separate check on the simulated appliance."
-manual = "go-api/adaptor/Adaptor.html#CheckDeclared"
+manual = "go-api/adaptor/native/RestDriver.html#CheckDeclared"
 test = "bindings/go/driver/declared/declared_test.go"
 
 [[proof]]
@@ -3940,8 +3940,8 @@ test = "bindings/tests/test_driver.py"
 [[proof]]
 language = "go"
 items = ["rust:transport::HttpExchange::exchange"]
-symbol = "transport.RESTOver"
-manual = "go-api/transport/ReadDriver.html#RESTOver"
+symbol = "native.Exchange"
+manual = "go-api/adaptor/native/Connection.html#Exchange"
 example = "bindings/go/examples/transport/driver/main.go"
 test = "bindings/tests/test_driver.py"
 
@@ -4380,8 +4380,8 @@ test = "bindings/tests/test_rest_pool_members.py"
 [[proof]]
 language = "go"
 items = ["rest:GET /mgmt/tm/ltm/pool/{resource-id}/members"]
-symbol = "adaptor.Pool.Members"
-manual = "go-api/adaptor/Pool.html#Members"
+symbol = "native.Observation.Parts"
+manual = "go-api/adaptor/native/Observation.html#Parts"
 example = "bindings/go/examples/adaptor/pool-members/main.go"
 test = "bindings/tests/test_rest_pool_members.py"
 
@@ -4460,8 +4460,8 @@ test = "bindings/tests/test_rest_pool_members.py"
 [[proof]]
 language = "go"
 items = ["rest:GET /mgmt/tm/ltm/pool/{resource-id}"]
-symbol = "adaptor.Pool.ReadConfiguration"
-manual = "go-api/adaptor/Pool.html#ReadConfiguration"
+symbol = "native.Device.Load"
+manual = "go-api/adaptor/native/Device.html#Load"
 example = "bindings/go/examples/adaptor/pool-members/main.go"
 test = "bindings/tests/test_rest_pool_members.py"
 
@@ -4540,8 +4540,8 @@ test = "bindings/tests/test_rest_monitor_timing.py"
 [[proof]]
 language = "go"
 items = ["rest:GET /mgmt/tm/ltm/monitor/tcp/{resource-id}"]
-symbol = "adaptor.Monitor.ReadTiming"
-manual = "go-api/adaptor/Monitor.html#ReadTiming"
+symbol = "native.Device.Load"
+manual = "go-api/adaptor/native/Device.html#Load"
 example = "bindings/go/examples/adaptor/monitor-timing/main.go"
 test = "bindings/tests/test_rest_monitor_timing.py"
 
@@ -4886,8 +4886,8 @@ test = "bindings/python/tests/driver/tmsh_change.py"
 language = "go"
 group = "tmsh_read_call"
 items = ["operation:tmsh_read"]
-symbol = "tmsh.Read"
-manual = "go-api/driver/tmsh/TmshOutput.html#Read"
+symbol = "native.TmshDriver.Read"
+manual = "go-api/adaptor/native/TmshDriver.html#Read"
 example = "bindings/go/examples/driver/tmsh-change/main.go"
 test = "bindings/go/driver/tmsh/tmsh_test.go"
 
@@ -4918,8 +4918,8 @@ test = "bindings/go/driver/tmsh/tmsh_test.go"
 [[proof]]
 language = "go"
 group = "tmsh_writer_parts"
-symbol = "tmsh.TmshWriter"
-manual = "go-api/driver/tmsh/TmshWriter.html"
+symbol = "native.TmshWriter"
+manual = "go-api/adaptor/native/TmshWriter.html"
 example = "bindings/go/examples/driver/tmsh-change/main.go"
 test = "bindings/go/driver/tmsh/tmsh_test.go"
 
@@ -4927,24 +4927,24 @@ test = "bindings/go/driver/tmsh/tmsh_test.go"
 language = "go"
 group = "tmsh_run_call"
 items = ["operation:tmsh_change"]
-symbol = "tmsh.TmshWriter.Run"
-manual = "go-api/driver/tmsh/TmshWriter.html#Run"
+symbol = "native.TmshWriter.Run"
+manual = "go-api/adaptor/native/TmshWriter.html#Run"
 example = "bindings/go/examples/driver/tmsh-change/main.go"
 test = "bindings/go/driver/tmsh/tmsh_test.go"
 
 [[proof]]
 language = "go"
 group = "tmsh_transaction_call"
-symbol = "tmsh.TmshWriter.Transaction"
-manual = "go-api/driver/tmsh/TmshWriter.html#Transaction"
+symbol = "native.TmshWriter.Transaction"
+manual = "go-api/adaptor/native/TmshWriter.html#Transaction"
 example = "bindings/go/examples/driver/tmsh-change/main.go"
 test = "bindings/go/driver/tmsh/tmsh_test.go"
 
 [[proof]]
 language = "go"
 group = "tmsh_merge_call"
-symbol = "tmsh.TmshWriter.Merge"
-manual = "go-api/driver/tmsh/TmshWriter.html#Merge"
+symbol = "native.TmshWriter.Merge"
+manual = "go-api/adaptor/native/TmshWriter.html#Merge"
 example = "bindings/go/examples/driver/tmsh-change/main.go"
 test = "bindings/go/driver/tmsh/tmsh_test.go"
 

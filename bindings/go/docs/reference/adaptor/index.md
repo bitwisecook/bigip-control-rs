@@ -1,13 +1,12 @@
-# Go managed adaptor
+# Go adaptor and drivers
 
 [Go manual](../../index.md)
 
 - [Front door: adaptor, device, view and transaction](native.md)
-- [adaptor.Observe](observe.md)
 - [iControl REST driver](rest.md)
-- [rest.InspectREST](rest.md#inspect-a-catalogued-route)
+- [RestDriver.Inspect](rest.md#inspect-a-catalogued-route)
 - [tmsh over SSH](ssh.md)
-- [tmsh.Read and tmsh.NewTmshWriter](../../index.md#use-any-tmsh-component)
+- [TmshDriver.Read and TmshWriter](../../index.md#use-any-tmsh-component)
 - [Checked secret updates](../../index.md#use-secrets)
 - [SCF, UCS and QKView](archive.md)
 - [Managed object reference](../../../../../reference/go/objects/index.html)

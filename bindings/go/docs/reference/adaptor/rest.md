@@ -2,29 +2,31 @@
 
 [Go adaptor](index.md) · [REST method reference](../../../../../reference/go/rest/index.html)
 
-Use `transport.ReadDriver{Kind: transport.RESTDriver}` with `Host`, `Username` and
-`Password`. The default port is 443 and the default timeout is 30 seconds. To
-change them, set `Port` or `TimeoutSeconds`. If `VerifyTLS` is nil, the driver
-validates the server certificate. The client sends the credentials to the bridge
-on standard input.
+Make a connection with `native.HTTPS`, and put it in a `native.RestDriver`. The
+authority contains the host and the port, such as `bigip.example:443`. The zero
+`TLSOptions` verifies the certificate. At each login, the driver asks
+`Providers.Credentials` for the password. The end of the context is the limit of a
+call.
 
-To run tmsh through iControl REST, give this driver to `transport.TMSHOverREST`.
+To run tmsh through iControl REST, use `native.ShellOverREST` with a
+[TmshDriver](ssh.md).
 
-To [write a secret](../../index.md#use-secrets), set `Secrets` to a `SecretResolver`.
-The text of a driver does not show its password or its resolver.
+To [write a secret](../../index.md#use-secrets), set `Providers.Secrets` to a
+`SecretResolver`.
 
-For an estate preview, use this driver for the authority whose writer is the
-connected device. See
-[PreviewEstateWithDrivers](../estate/preview-with-drivers.md).
+For an estate preview, put this driver in the `Drivers` of the connected
+authority. See [Drivers.PreviewEstate](../estate/preview-with-drivers.md).
 
 ## Inspect a catalogued route
 
-Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`.
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. From
+`bindings/go/examples`, run
+`go run ./driver/inspect-rest GET /mgmt/tm/ltm/pool/{resource-id} /Common/backend`.
 
-<!-- example: rest Go -->
+<!-- example: source bindings/go/examples/driver/inspect-rest/main.go -->
 
 The result contains the HTTP status, all the headers and the body. Examine the
 status, because an error status is also a response. `Parameters` contains the
-values for the template segments, in path order. The client accepts GET, HEAD
+values for the template segments, in path order. The driver accepts GET, HEAD
 and OPTIONS. See [REST routes and
 methods](../../../../../reference/go/rest/index.html).

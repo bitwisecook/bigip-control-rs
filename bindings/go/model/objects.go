@@ -369,8 +369,8 @@ type viewMessage struct {
 	Objects   []*record       `json:"objects"`
 }
 
-// ReadView makes a view from the reply of the operation object_view, such as
-// adaptor.Adaptor.Load reads. The client runs the drafts of the view.
+// ReadView makes a view from the reply of the operation object_view. For a view
+// of adaptor/native, use View.Model of that package. The client runs the drafts of the view.
 func ReadView(client bigip.Client, raw json.RawMessage) (*View, error) {
 	var message viewMessage
 	if err := json.Unmarshal(raw, &message); err != nil {

@@ -4,7 +4,7 @@
 
 [Go package reference](../doc.go)
 
-To change a device, use the [front door](reference/adaptor/native.md) of the
+To read or change a device, use the [front door](reference/adaptor/native.md) of the
 package `adaptor/native`: `native.Open`, `Adaptor.Device`, `Device.Load` and
 `Device.Transaction`. It needs cgo, because the bridge cannot hold a session or
 a run. A `Connection` (`native.HTTPS`, `native.SSH`, `native.Fixture`,
@@ -26,18 +26,22 @@ go run ./adaptor/managed ../../../fixtures/estate/checkout.scf /Common/checkout
 
 <!-- example: source bindings/go/examples/adaptor/managed/main.go -->
 
-`estate.New` connects a manifest to a deployment target, for previews, checks
-and deployments. `estate.NewDesiredObject` makes an object for the manifest from a
-typed pool, listener, monitor, iRule or DNS configuration. A route from `rest.NewRoute` reads
-an iControl REST route and returns the HTTP status, an `http.Header` and the
-bytes of the body.
+`Drivers.PreviewEstate` compares a manifest with the devices.
+`estate.NewDesiredObject` makes an object for the manifest from a typed pool,
+listener, monitor, iRule or DNS configuration. `RestDriver.Inspect` reads an
+iControl REST route and returns the HTTP status, an `http.Header` and the bytes
+of the body.
+
+The examples below that connect to a device use the small package
+[connect](../examples/connect/connect.go). It makes a driver from the environment, and
+loads an object.
 
 [API and driver coverage](../../coverage.md) · [Preview and rehearse an estate](estate-deployment.md)
 
 [Manual index](../../README.md) · [Source](../doc.go)
 
-Package bigip uses the bigip-control-bridge program. Put the program on PATH, or
-set `Client.Executable`. Use a `replace` directive to import this module from a
+The packages that do not connect use the bigip-control-bridge program. Put the
+program on PATH, or set `Client.Executable`. Use a `replace` directive to import this module from a
 local folder. Run `go doc` to read the API. Each call accepts a context. If the
 context ends, the bridge process stops.
 
@@ -121,10 +125,9 @@ counter that is not in the reply.
 
 ## Sample timing from a connected rule
 
-Put `bigip-control-bridge` on PATH. Set `BIGIP_HOST`, `BIGIP_USERNAME` and
-`BIGIP_PASSWORD`. From `bindings/go/examples`, run
-`go run ./profile/sample-timing /Common/checkout`. `Rule.SampleTiming` returns the
-identity of the device, its warning and the counters of each event.
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. From
+`bindings/go/examples`, run `go run ./profile/sample-timing /Common/checkout`.
+`RestDriver.SampleRuleTiming` returns the identity of the device, its warning and the counters of each event.
 
 <!-- example: source bindings/go/examples/profile/sample-timing/main.go -->
 
@@ -138,8 +141,7 @@ expression as the first argument.
 
 ## Read a topology snapshot
 
-Put `bigip-control-bridge` on PATH. The program reads LTM and BIG-IP DNS objects
-from an SCF, UCS or QKView file. To read the sample, run these commands from the
+The program reads LTM and BIG-IP DNS objects from an SCF, UCS or QKView file. To read the sample, run these commands from the
 repository root:
 
 ```sh
@@ -152,6 +154,15 @@ folder must contain the objects that the program names. The default is
 `/Tenant/App`.
 
 <!-- example: source bindings/go/examples/adaptor/archive/main.go -->
+
+## Read one object of any kind
+
+From `bindings/go/examples`, run
+`go run ./adaptor/object -from ../../../fixtures/archive-objects.scf ltm/pool /Tenant/App/backend`. The
+arguments are the component and the full path of an object. To read a device, use
+`-from rest`, `-from ssh` or `-from shell`, which is tmsh over HTTPS.
+
+<!-- example: source bindings/go/examples/adaptor/object/main.go -->
 
 ## Preview a REST request target
 
@@ -171,7 +182,7 @@ separate counters for the two legs.
 
 <!-- example: source bindings/go/examples/profile/sample-connections/main.go -->
 
-[Go API reference](../../../go-api/adaptor/Adaptor.html#SampleConnections)
+[Go API reference](../../../go-api/adaptor/native/RestDriver.html#SampleConnections)
 
 ## Plan a declared application
 
@@ -193,7 +204,7 @@ change an application.
 
 <!-- example: source bindings/go/examples/driver/declared/main.go -->
 
-[Go API reference](../../../go-api/adaptor/Adaptor.html#CheckDeclared) · [Rules and limits](../../protocol/docs/declared.md)
+[Go API reference](../../../go-api/adaptor/native/RestDriver.html#CheckDeclared) · [Rules and limits](../../protocol/docs/declared.md)
 
 ## Use secrets
 
@@ -267,13 +278,15 @@ From `bindings/go/examples`, run `go run ./driver/tmsh-change /Common/web "Web s
   `save` with the component `sys config`.
 - `TmshArguments` is a list or a group of settings, and a `TmshWord` is one name, option or
   value. `TmshWords` makes arguments that are all words.
+- `TmshDriver.Read` runs a `TmshQuery`. `TmshDriver.Writer` gives a `TmshWriter`, and
+  its `Run` sends one `TmshCommand`.
 - `Transaction` sends commands together or not at all, `Merge` sends configuration text such
   as an iRule, and `Edit` gives the text of one object to your function.
 - To find how far a change came, use `errors.As` with a `*TmshError`, and read its
   `Delivery`. The cause can be a `*SecretError`.
 - A `SecretToken` can be an argument. Only SSH accepts it.
 
-`tmsh.NewTmshWriter` · [Rules and limits](../../protocol/docs/tmsh.md)
+[Go API reference](../../../go-api/adaptor/native/TmshWriter.html) · [Rules and limits](../../protocol/docs/tmsh.md)
 
 ## Write a driver in Go
 
@@ -299,16 +312,16 @@ issued by a private CA. From `bindings/go/examples`, run
 
 Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. From
 `bindings/go/examples`, run `go run ./adaptor/pool-members /Common/backend` with the
-full path of your pool. `Pool.Members` reads all the pages of the collection. If
-the driver cannot resolve the address of a member, its endpoint is nil.
+full path of your pool. Each member is a `Part` of the pool, and
+`Part.PoolMemberEndpoint` gives its address and its port. If the driver cannot
+resolve the address of a member, the address is not valid.
 
-Use `--with-monitor` to call `Pool.ReadConfiguration`. Its `PoolReadback`
-contains the members, the monitor policy and the revision. If the pool changes
-while the driver reads the pages, the method returns a `ProjectionError`.
+Use `--with-monitor` to print the monitor policy and the revision of the same
+load.
 
 <!-- example: source bindings/go/examples/adaptor/pool-members/main.go -->
 
-[Go API reference](../../../go-api/adaptor/Pool.html#Members)
+[Go API reference](../../../go-api/adaptor/native/Observation.html#Parts)
 
 ## Read TCP monitor timing
 
@@ -324,8 +337,8 @@ REST and tmsh drivers read TCP monitors only.
 Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. From
 `bindings/go/examples`, run `go run ./adaptor/virtual-configuration /Common/frontend`.
 The result contains the listener, the optional pool and the iRules in order,
-with one revision. If the driver does not establish all the fields, the method
-returns an error. An empty iRule list and an absent pool are valid results.
+with one revision. If the driver does not establish all the fields, the program
+stops with an error. An empty iRule list and an absent pool are valid results.
 
 To read through tmsh with the same HTTPS account, run
 `go run ./adaptor/virtual-configuration -tmsh /Common/frontend`.
@@ -335,10 +348,9 @@ To read through tmsh with the same HTTPS account, run
 ## Follow linked objects and plan changes
 
 Each object has links to the objects that it uses, and `UsedBy` gives the
-objects that use it. `Adaptor.Load` reads them into a view that does not change.
-`Load` must have an archive or the iControl REST driver. A `Draft` contains
-changes to a view, and `Plan` puts them in a safe order. The library does not
-write to a device.
+objects that use it. `View.Model` gives these objects for a loaded view. A
+`Draft` contains changes to a view, and `Preview` puts them in a safe order. A
+draft does not write to a device.
 
 From `bindings/go/examples`, run `go run ./model/objects` with the path of
 `checkout.conf` from `fixtures/objects`. Without a path, the program reads the

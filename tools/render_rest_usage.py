@@ -9,7 +9,7 @@ import json
 import html_rewrite
 from shlex import join
 
-from manual_examples import REST_ENV, example_block, go_client, python_driver, tcl_read
+from manual_examples import REST_ENV, example_block, python_driver, tcl_read
 
 VIRTUAL = "/mgmt/tm/ltm/virtual"
 READ_METHODS = {"GET", "HEAD", "OPTIONS"}
@@ -80,19 +80,8 @@ def example_programs(path, method):
     )
     arguments = ", ".join(json.dumps(value) for value in parameters)
     python_options = f", {arguments}" if parameters else ""
-    route_args = f", {arguments}" if parameters else ""
-    go_query = "nil"
     if virtual_list:
-        go_query = 'url.Values{"$select": {"name,partition,destination,pool"}, "$top": {"10"}}'
         python_options += ', select=("name", "partition", "destination", "pool"), top=10'
-    go = go_client(
-        f'route, err := rest.NewRoute(client, driver, {json.dumps(path)}{route_args})\n'
-        'if err != nil {\n\tlog.Fatal(err)\n}\n'
-        f'reply, err := route.{method.title()}(context.Background(), {go_query})\n'
-        'if err != nil {\n\tlog.Fatal(err)\n}\n'
-        'result := struct { Status int; Body string }{reply.StatusCode, string(reply.Body)}',
-        packages=("net/url",) if virtual_list else (),
-    )
     python = (
         "import os\nfrom bigip_control import Connection, Providers, RestDriver, adaptor\n\n"
         'providers = Providers(credentials=lambda authority, account: os.environ["BIGIP_PASSWORD"])\n'
@@ -100,7 +89,7 @@ def example_programs(path, method):
         f"reply = appliance.rest[{json.dumps(path)}].{method.lower()}({python_options.removeprefix(', ')})\n"
         "print(reply.status, reply.content)"
     )
-    return parameters, virtual_list, {"Tcl": tcl, "Go": go, "Python": python}
+    return parameters, virtual_list, {"Tcl": tcl, "Python": python}
 
 
 INSPECTION_PROGRAMS = {
@@ -118,6 +107,7 @@ INSPECTION_PROGRAMS = {
         ["java", "--enable-native-access=ALL-UNNAMED", "-Djava.library.path=target/inspect-java/jni",
          "-cp", "target/inspect-java/classes", "bindings/java/examples/driver/BigipInspectRest.java"],
     ),
+    "Go": ("bindings/go/examples/driver/inspect-rest/main.go", ["go", "run", "-C", "bindings/go/examples", "./driver/inspect-rest"]),
 }
 
 def native_example_setup(language, source, executable):
@@ -133,6 +123,8 @@ def native_example_setup(language, source, executable):
         build = f"python3 tools/ruby_binding.py {library}"
     elif language in {"JavaScript", "TypeScript"}:
         build = f"python3 tools/node_binding.py {library}"
+    elif language == "Go":
+        build = f"cp {library} bindings/go/adaptor/native/libbigip-control.a"
     else:
         return ""
     return f"make setup\ncargo build --locked -p bigip-control-c\n{build}\n"

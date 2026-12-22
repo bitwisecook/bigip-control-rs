@@ -65,7 +65,7 @@ the module:
 cargo build --locked --release -p bigip-control-c
 python3 tools/ruby_binding.py target/release/libbigip_control_c.a
 python3 tools/node_binding.py target/release/libbigip_control_c.a
-cp target/release/libbigip_control_c.a bindings/go/transport/native/libbigip-control.a
+cp target/release/libbigip_control_c.a bindings/go/adaptor/native/libbigip-control.a
 ```
 
 - **Ruby** needs one module for each minor version, such as 3.4. The gem has the

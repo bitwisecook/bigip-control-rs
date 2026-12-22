@@ -116,10 +116,11 @@ static void check_driver(void) {
     assert(lab.releases == 1);
 }
 
-static void check_reply(const bigip_exchange *driver, const char *request, const char *expected) {
-    char *reply = bigip_exchange_invoke(driver, request);
+static void check_reply(const bigip_driver *driver, const char *request, const char *expected) {
+    char *reply = NULL;
+    assert(bigip_driver_invoke(driver, NULL, request, NULL, &reply, NULL) == BIGIP_SUCCEEDED);
     assert(reply && strstr(reply, expected) && !strstr(reply, SECRET));
-    bigip_parse_error_free(reply);
+    bigip_text_free(reply);
 }
 
 static void check_requests(void) {
@@ -129,7 +130,9 @@ static void check_requests(void) {
         "{\"component\":\"ltm monitor http\",\"object\":\"/Common/probe\",\"field\":\"password\"},"
         "\"token\":{\"secret\":\"checkout-probe\"},\"value\":\"sentinel-hunter2\"}}";
     device lab = {0};
-    const bigip_exchange *driver = bigip_exchange_new(send_request, &lab, release_device, NULL);
+    const bigip_exchange *exchange = bigip_exchange_new(send_request, &lab, release_device, NULL);
+    bigip_driver *driver = rest_driver(exchange);
+    bigip_exchange_free(exchange);
     check_reply(driver, READ, "\"status\":200");
     const int reads = lab.calls;
     check_reply(driver, WRITE, "bigip.protocol.invalid-request");
@@ -137,8 +140,10 @@ static void check_requests(void) {
     check_reply(driver, "sentinel-hunter2", "bigip.protocol.invalid-request");
     lab.behaviour = IS_OFFLINE;
     check_reply(driver, READ, "the function of the driver failed");
-    assert(!bigip_exchange_invoke(driver, NULL) && !bigip_exchange_invoke(NULL, READ));
-    bigip_exchange_free(driver);
+    char *reply = NULL;
+    assert(bigip_driver_invoke(driver, NULL, NULL, NULL, &reply, NULL) == BIGIP_FAILED && !reply);
+    assert(bigip_driver_invoke(NULL, NULL, READ, NULL, &reply, NULL) == BIGIP_FAILED && !reply);
+    bigip_driver_free(driver);
     assert(lab.releases == 1);
 }
 

@@ -15,13 +15,13 @@ process for each call, so it cannot hold a session, a transaction or a run.
 | Need | Package | cgo |
 |---|---|---|
 | `Open`, `Device`, `Load`, `Transaction`, `Run`, `Outcome` | `adaptor/native` | Yes |
-| Your `http.RoundTripper` for the older adaptor calls | `transport/native` | Yes |
+| `RestDriver.Inspect`, `TmshDriver.Read`, `TmshWriter`, `Drivers.PreviewEstate`, timing and connection samples | `adaptor/native` | Yes |
 | Your `transport.Exchange` for a connection | `transport` (the interface), `adaptor/native` (the connection) | Yes |
-| `adaptor.New`, the estate, the model drafts, the profile decoders | The bridge | No |
+| Plans of an estate from saved observations, the model drafts, the profile decoders | The bridge | No |
 | The error taxonomy: `bigip.Error`, `bigip.Retryable` | `bigip` | No |
 
 The package needs a C compiler and `libbigip-control.a`. It finds the library in
-the folder of `transport/native`, or in a folder of `CGO_LDFLAGS`, for example
+the folder of the package, or in a folder of `CGO_LDFLAGS`, for example
 `CGO_LDFLAGS=-L/opt/bigip/lib`. Without cgo the package has only its value types,
 so a program that calls `Open` does not compile.
 
@@ -468,15 +468,9 @@ retains its parent when it has one. Values use the same integer and text
 types as observations. `TimeUnixNS` and `Epoch` are nil when unknown.
 A `TmctlDriver` can participate in the driver order alongside REST or tmsh.
 
-## Older names
+## Drafts of a typed model
 
-| Older name | The one way |
-|---|---|
-| `model.Draft.Plan` | `model.Draft.Preview` offline, or `Transaction.Preview` |
-
+`View.Model` gives the typed objects of a view, with their links.
 `model.Draft.ResultView` gives the projected view, including edits that fail
 validation. `model.Draft.Preview` gives ordered steps or the reason they are
 blocked. Both work offline with an archive-backed view.
-
-`adaptor.New` stays without a deprecation: it is the bridge form of the older
-adaptor calls.

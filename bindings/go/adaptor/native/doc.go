@@ -15,9 +15,8 @@
 //	err = tx.Set(pool, []string{"members", "/P/web1:8443", "ratio"}, native.Integer(5))
 //	outcome, err := tx.Commit(ctx)
 //
-// The package needs cgo, a C compiler and libbigip-control.a, as the package
-// transport/native does. It finds the library in the folder of that package, or
-// in a folder of CGO_LDFLAGS. Without cgo the package has only the value types,
+// The package needs cgo, a C compiler and libbigip-control.a. It finds the
+// library in its own folder, or in a folder of CGO_LDFLAGS. Without cgo the package has only the value types,
 // so a program that opens an adaptor does not compile. The bridge cannot hold a
 // session, a transaction or a run, so no call of this package works through it.
 //

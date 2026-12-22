@@ -103,18 +103,6 @@ void bigip_exchange_free(const bigip_exchange *driver);
  */
 void bigip_exchange_set_verifies_tls(const bigip_exchange *driver, bool verifies);
 
-/**
- * Runs one request of the binding protocol over your driver, in this process. It is for a binding in
- * another language, which already has its own types for the reply.
- * @param driver Driver.
- * @param request JSON request, as for bigip_invoke(), but the `input` has no `driver`. The operation
- *     must be for one device. The legacy operations of an estate need a driver of the
- *     library. The request can contain the value of a secret, so overwrite it after the call.
- * @return JSON reply, which also has each error. Free it with bigip_parse_error_free(). NULL if an
- *     argument is NULL or the library has a fault.
- */
-char *bigip_exchange_invoke(const bigip_exchange *driver, const char *request);
-
 #ifdef __cplusplus
 }
 #endif

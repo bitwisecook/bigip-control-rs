@@ -242,10 +242,10 @@ def go_package(package, scratch, env):
             for path in sorted((BINDING / "go" / folder).glob("*")):
                 if path.is_file() and path.suffix != ".a":
                     archive.write(path, f"{prefix}/{folder}{path.name}")
-        archive.write(BINDING / "c/bigip.h", f"{prefix}/transport/native/bigip.h")
+        archive.write(BINDING / "c/bigip.h", f"{prefix}/adaptor/native/bigip.h")
         for header in sorted((BINDING / "c/bigip").glob("*.h")):
-            archive.write(header, f"{prefix}/transport/native/bigip/{header.name}")
-        archive.write(C_LIBRARY, f"{prefix}/transport/native/libbigip-control.a")
+            archive.write(header, f"{prefix}/adaptor/native/bigip/{header.name}")
+        archive.write(C_LIBRARY, f"{prefix}/adaptor/native/libbigip-control.a")
         archive.write(ROOT / "LICENSE", f"{prefix}/LICENSE")
     consumer = scratch / "go-consumer"
     consumer.mkdir()

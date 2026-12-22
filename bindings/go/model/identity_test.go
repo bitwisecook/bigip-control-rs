@@ -43,4 +43,16 @@ func TestTypedOperationsWithBridge(t *testing.T) {
 		quorum.Monitors[0] != "/Common/Checkout/tcp" || quorum.Monitors[1] != "/Common/https" {
 		t.Fatalf("quorum monitor policy = %+v, %v", quorum, err)
 	}
+
+	endpoint, err := model.ParseEndpoint(ctx, client, "/Tenant/App/2001:db8::1%7.443")
+	port, hasPort := endpoint.Port()
+	domain, hasDomain := endpoint.RouteDomain()
+	if err != nil || endpoint.IP().String() != "2001:db8::1" || port != 443 || !hasPort || domain != 7 || !hasDomain ||
+		endpoint.Folder() != "/Tenant/App" {
+		t.Fatalf("endpoint = %+v, %v", endpoint, err)
+	}
+	endpoints, err := model.ParseEndpoints(ctx, client, []string{"/Common/192.0.2.1:80", "/Common/web.example:8080"})
+	if err != nil || len(endpoints) != 2 || endpoints[1].Hostname() != "web.example" || endpoints[1].PortSpelling() != "8080" {
+		t.Fatalf("endpoints = %+v, %v", endpoints, err)
+	}
 }

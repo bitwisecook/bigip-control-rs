@@ -28,21 +28,19 @@ the correct revision beside this repository, run
 [tcl-lsp](https://github.com/bitwisecook/tcl-lsp) repository supplies the compiler
 for the profiler and the Tcl functions for the parser.
 
-**By default, the library only reads. The REST transport blocks every write, and
-a read session has no function that changes a device. In Rust, a
-[REST client can permit changes](docs/guides/rest-protocol.md#permit-changes).**
+**A load only reads. A change goes through a transaction, which you preview and
+then commit. The raw REST client blocks every write, unless you
+[permit changes](docs/guides/rest-protocol.md#permit-changes) in Rust.**
 
 ## Read configuration with tmsh
 
-`managed::TmshDriver` gives typed reads of virtual servers, pools, iRules and TCP
-monitors. In Rust, `ReadSession::tmsh` also reads any other tmsh component, and a
-`Writer` sends changes.
+`Device::load` gives typed reads of any object over tmsh. In Rust, a tmsh `Query`
+also reads any other tmsh component, and a `Writer` sends changes.
 [Use any tmsh component](docs/guides/managed-appliance.md#use-any-tmsh-component)
 
-- For SSH, build with the `ssh` feature and open a `managed::ReadSession` with
-  an `SshConnection`.
-- For HTTPS, use a `RestConnection` with `tmsh: true`. The iControl REST driver
-  then runs the same reads.
+- For SSH, build with the `ssh` feature and use an SSH connection.
+- For HTTPS, use the shell of iControl REST. The tmsh driver then runs the same
+  reads.
 
 The `tmsh_topology` example reads `BIGIP_HOST`, `BIGIP_USERNAME` and
 `BIGIP_PASSWORD` from the environment.

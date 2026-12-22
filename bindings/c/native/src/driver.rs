@@ -5,7 +5,6 @@
 
 use std::{
     ffi::{CStr, CString, c_char, c_void},
-    panic::{AssertUnwindSafe, catch_unwind},
     sync::{
         Arc,
         atomic::{AtomicBool, Ordering},
@@ -20,7 +19,6 @@ use bigip_control::{
     },
     transport::{HttpExchange, HttpReply, HttpRequest},
 };
-use bigip_control_protocol::invoke_bytes_over;
 
 use crate::{
     ffi::{Bytes, Out, OwnedText, Result, array, reply, string},
@@ -294,29 +292,6 @@ pub extern "C" fn bigip_exchange_set_verifies_tls(driver: Option<&Driver>, verif
 /// Releases a driver. Null is safe.
 #[unsafe(no_mangle)]
 pub extern "C" fn bigip_exchange_free(_: Option<Box<Driver>>) {}
-
-fn shared(driver: Option<&Driver>) -> Result<Driver> {
-    Ok(driver.ok_or("missing REST driver")?.clone())
-}
-
-/// # Safety
-/// A non-null request must be a readable C string.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_exchange_invoke(
-    driver: Option<&Driver>,
-    request: *const c_char,
-) -> OwnedText {
-    let run = || -> Result<OwnedText> {
-        // SAFETY: the caller has the same obligation.
-        let request = unsafe { string(request) }?;
-        let reply = invoke_bytes_over(request.as_bytes(), shared(driver)?)?;
-        Ok(CString::new(reply)?.into())
-    };
-    // An unwind must not go into C. The reply has all the other errors.
-    catch_unwind(AssertUnwindSafe(run))
-        .unwrap_or_else(|_| Ok(OwnedText::default()))
-        .unwrap_or_default()
-}
 
 #[cfg(test)]
 mod tests {

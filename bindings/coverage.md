@@ -90,9 +90,9 @@ have an address that is not resolved.
 - **Python** has graph links, typed endpoint properties with `ipaddress`, and an
   [adaptor](python/docs/adaptor.md). The adaptor gives driver options, managed
   identities, observation states and typed destinations.
-- **Go** has typed requests and results for all five offline operations. Managed
-  objects give linked pools, monitors and named members, with `netip.Addr`
-  values for endpoints. Typed desired configurations make estate objects. Large
+- **Go** has typed requests and results for all five offline operations. Loaded
+  views give typed fields and linked objects, with `netip.Addr` values for
+  addresses. Typed desired configurations make estate objects. Large
   counters use `uint64`. [Go API](go/docs/index.md)
 - **TypeScript** has typed requests and results for all five offline operations.
   Convert a decimal counter from the profiler to `bigint` before you calculate
@@ -123,34 +123,34 @@ have an address that is not resolved.
 | `endpoint_parse` | `Endpoint` | `model.ParseEndpoint` | `Endpoint.parse` |
 | `application_plan` | `Application plan` | `application.PlanApplication` | `application.plan` |
 | `estate_preview` | `Estate preview` | `estate.PreviewEstate` | `estate.preview` |
-| `estate_preview_drivers` | `Estate preview_with_drivers` | `estate.PreviewEstateWithDrivers` | `estate.preview_with_drivers` |
-| `estate_check_deployment` | `Estate check_deployment` | `estate.CheckDeployment` | `estate.check_deployment` |
-| `estate_deploy` | `Estate deploy` | `estate.Deploy` | `estate.deploy` |
+| `estate_preview_drivers` | `Estate preview_with_drivers` | `native.Drivers.PreviewEstate` | `estate.preview_with_drivers` |
+| `estate_check_deployment` | `Estate check_deployment` | Not available | `estate.check_deployment` |
+| `estate_deploy` | `Estate deploy` | Not available | `estate.deploy` |
 | `estate_check_fixture` | `Estate check_deployment` with a `FixtureBackend` | `estate.CheckDeployment` with a `FixtureBackend` | `estate.check_deployment` with a `FixtureBackend` |
 | `estate_deploy_fixture` | `Estate deploy` with a `FixtureBackend` | `estate.Deploy` with a `FixtureBackend` | `estate.deploy` with a `FixtureBackend` |
 | `estate_rehearse` | `Estate rehearse` | `estate.RehearseEstate` | `estate.rehearse` |
-| `managed_observe` | `Adaptor observe` | `adaptor.Observe` | `Adaptor.observe` and managed object properties |
-| `object_view` | Not available | `Adaptor.Load` | `Adaptor.load` |
+| `managed_observe` | `Adaptor observe` | Not available. Use `native.Device.Load` | `Adaptor.observe` and managed object properties |
+| `object_view` | Not available | Not available. Use `native.View.Model` | `Adaptor.load` |
 | `object_draft` | Not available | `View.Draft` and the changes on `Draft` | `View.draft` and the changes on `Draft` |
 | `monitor_policy` | `Adaptor parse_monitor_policy` | `model.ParseMonitorPolicy` | `adaptor.parse_monitor_policy` |
 | `profile_replay` | `Profiler replay` | `profile.ReplayProfile` | `profile.replay` |
 | `profile_disassemble` | `Profiler disassemble` | `profile.DisassembleProfile` | `profile.disassemble` |
 | `profile_timing_decode` | `Profiler parse_timing` | `profile.ParseRuleTiming` | `profile.parse_timing` |
-| `profile_timing_sample` | `Rule sample_timing` | `Rule.SampleTiming` | `ManagedRule.sample_timing` through the native session |
-| `connection_sample` | `Adaptor sample_connections` | `Adaptor.SampleConnections` | `Adaptor.sample_connections` through the native session |
+| `profile_timing_sample` | `Rule sample_timing` | `native.RestDriver.SampleRuleTiming` | `ManagedRule.sample_timing` through the native session |
+| `connection_sample` | `Adaptor sample_connections` | `native.RestDriver.SampleConnections` | `Adaptor.sample_connections` through the native session |
 | `declared_plan` | `Application plan_declared` | `declared.PlanDeclared` | `declared.plan` |
-| `declared_applications` | `Adaptor declared_applications` | `Adaptor.DeclaredApplications` | `Adaptor.declared_applications` through the native session |
-| `declared_application` | `Adaptor declared_application` | `Adaptor.DeclaredApplication` | `Adaptor.declared_application` through the native session |
-| `declared_check` | `Adaptor check_declared` | `Adaptor.CheckDeclared` | `Adaptor.check_declared` through the native session |
+| `declared_applications` | `Adaptor declared_applications` | `native.RestDriver.DeclaredApplications` | `Adaptor.declared_applications` through the native session |
+| `declared_application` | `Adaptor declared_application` | `native.RestDriver.DeclaredApplication` | `Adaptor.declared_application` through the native session |
+| `declared_check` | `Adaptor check_declared` | `native.RestDriver.CheckDeclared` | `Adaptor.check_declared` through the native session |
 | `declared_compare` | `Application compare_declared` | `declared.CompareDeclared` | `declared.compare` |
 | `declared_rehearse` | `Application rehearse_declared` | `declared.RehearseDeclared` | `declared.rehearse` |
 | `secret_map` | `SecretMap` | `secret.ParseSecretMap` | `SecretMap.loads` |
 | `secret_lookup` | `SecretMap lookup` | `SecretMap.Lookup` | `SecretMap.lookup` |
-| `tmsh_read` | `Adaptor tmsh` | `tmsh.Read` | `Adaptor.tmsh` |
-| `tmsh_change` | `Adaptor tmsh_run`, `tmsh_transaction`, `tmsh_merge` and `tmsh_edit` | `tmsh.NewTmshWriter` | `tmsh.Writer` |
+| `tmsh_read` | `Adaptor tmsh` | `native.TmshDriver.Read` | `Adaptor.tmsh` |
+| `tmsh_change` | `Adaptor tmsh_run`, `tmsh_transaction`, `tmsh_merge` and `tmsh_edit` | `native.TmshWriter` | `tmsh.Writer` |
 | `estate_secrets` | `Estate secrets` | `estate.EstateSecrets` | `estate.secrets` |
 | `rest_bind` | `RestCatalogue request_target` | `rest.RESTRequestTarget` | `rest.request_target` |
-| `rest_inspect` | `Adaptor route` with `get/head/options` | `rest.InspectREST` | `Adaptor.rest[route].get/head/options` and `estate.inspect_rest` |
+| `rest_inspect` | `Adaptor route` with `get/head/options` | `native.RestDriver.Inspect` | `Adaptor.rest[route].get/head/options` and `estate.inspect_rest` |
 
 The table gives the shared binding protocol. For the layered Go SDK, use
 `native.Open`, `Adaptor.Device` and `Device.Load`. A loaded view owns its

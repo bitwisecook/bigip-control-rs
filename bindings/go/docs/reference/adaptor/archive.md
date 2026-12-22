@@ -2,9 +2,10 @@
 
 [Go adaptor](index.md)
 
-Use `transport.ReadDriver{Kind: transport.ArchiveDriver}`. Set `Format` to `scf`, `ucs`
-or `qkview`, and `Path` to the path of the file. For an encrypted UCS, set the
-`Passphrase` pointer.
+Make a connection with `native.File` or `native.Bytes`, and put it in a
+`native.ArchiveDriver`. The library finds the format of an SCF, a UCS or a QKView. For
+an encrypted UCS, or to select the format, use `ArchiveDriver.WithOptions` with
+`ArchiveOptions`.
 
 <!-- example: source bindings/go/examples/estate/estate/main.go -->
 

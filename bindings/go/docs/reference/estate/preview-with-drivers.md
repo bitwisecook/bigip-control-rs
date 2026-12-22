@@ -1,15 +1,16 @@
-# estate.PreviewEstateWithDrivers
+# Drivers.PreviewEstate
 
 [Go estate](index.md) · [Drivers](../adaptor/index.md)
 
 ![The wide IP advertises the LTM listener through its DNS pool and server virtual.](../../../../../docs/guides/estate-topology.svg)
 
 ```go
-func PreviewEstateWithDrivers(ctx context.Context, client bigip.Client, input ConnectedEstateInput) (ConnectedPreview, error)
+func (drivers Drivers) PreviewEstate(ctx context.Context, providers Providers, manifest estate.Manifest) (estate.ConnectedPreview, error)
 ```
 
-The input contains a `Manifest` and a map from each authority name to its
-`transport.ReadDriver`. The result contains `Steps` in dependency order, and
+The package `adaptor/native` has this method. `Drivers` is a map from each
+authority name to its driver, and each authority has one REST, tmsh or archive
+driver. The result contains `Steps` in dependency order, and
 `Diagnostics` for the reads that failed. If a driver cannot connect or a read fails, the steps
 that depend on it are blocked.
 
