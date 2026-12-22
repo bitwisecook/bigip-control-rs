@@ -2,7 +2,7 @@
 
 The steward coordinates [the plan](docs/plan.md), integration, and lab access here. [PROMPTS.md](PROMPTS.md) has one copyable prompt for every numbered chunk. Workers use this board in the shared checkout even when developing in a separate checkout. The steward reviews handoffs, verifies their scope, and publishes accepted commits directly to remote `main`.
 
-Last steward check-in: 2026-12-22 20:28 UTC.
+Last steward check-in: 2026-12-22 20:56 UTC.
 
 **Release, 2026-12-22 16:28 UTC.** All chunks were paused at the 2026-12-21 checkpoint. James approved resuming wave 1 with no lab work: 7a, 5, 4a, 2a, 3a and 8a. The base revision is control `e1f6bdec`. Work from clean GitHub clones. All other scopes stay paused, and no lab access is released. Candidate 7a lands first. The steward lands the others one at a time and is the only editor of the plan and this board during the wave. Workers send board and plan updates in their handoffs.
 
@@ -15,7 +15,7 @@ Last steward check-in: 2026-12-22 20:28 UTC.
 | 2. Drivers and checked execution | 2a thread | 2a in progress, 2b paused | 2a: WAF codec and GUI coverage, checked named-field secret writes over SSH, and the error and fault matrix, in fixtures. Agree binding files with chunk 5. Secret writes over SSH, WAF coverage and the error matrix landed. An HTTP 5xx commit reply is in doubt until the fence or WAF mark settles it. The declared routes follow the same rule through a readback. A lost create without a fence is settled by its content. No open candidate. 2b: live role, carrier, sample time, counter epoch and mixed-driver qualification. |
 | 3. Device onboarding and baseline | 3a thread | 3a in progress, 3b paused | 3a: typed licence activation and offline reload, network and trust writes, and service-specific readiness, in fixtures and Rust core only. Readiness, network objects, licence and trust landed, which completes 3a. 3b: DO saved effects and writer exclusion, package lifecycle, software install and reboot, live. One positive DO change has settled on lab3. |
 | 4. Workload engines | 4a thread | 4a in progress, 4b paused | 4a: inventory-derived dimensions, cross-authority bridges, pack expansion, content artefacts, and deferred and protected inputs, in fixtures. All four handoffs landed. Rule source, DNS entries and reference names landed. The interface name fix (`f73f074`) waits for the tag in WB-014. QKView unknowns landed with chunk 5's test changes. 4b: live lifecycle, drift and ownership evidence by engine. |
-| 5. SDKs and retirement | Chunk 5 thread | In progress | Retire the remaining legacy names and archive settings, migrate callers, and extend installed checks. Sole owner of `bindings/` during the wave. Candidates 1 to 3 of 6 landed, and the QKView expectations. C and C++ are next, then Java and Kotlin. |
+| 5. SDKs and retirement | Chunk 5 thread | In progress | Retire the remaining legacy names and archive settings, migrate callers, and extend installed checks. Sole owner of `bindings/` during the wave. Candidates 1 to 4 of 6 landed, and the QKView expectations. Java and Kotlin are next, with the old C session functions. Then Go, Tcl and Python. |
 | 6. Terraform and Ansible hosts | Unassigned | Paused | Both host repositories are local-only. Needs their location and remotes, the SDK surface from chunk 5, and engine evidence from chunks 3 and 4. |
 | 7. Integrated validation and milestones | 7a thread | 7a complete, 7b paused | 7a: the workflow fixes landed. All three workflows passed on main at `4ed660f6`. 7b: the full installed, host and live matrix and milestones 1 to 7. |
 | 8. f5q-rs migration | 8a thread | 8a done, 8b waiting | 8a: landed on f5q-rs main at `de6b4199`. 8b: migrate after the other rearchitecture gates. |
@@ -109,6 +109,7 @@ The setup column is the steward's reading of the plan unless the plan names the 
 | LAB-53 | 2b | Disposable box with PEM, administrator, GUI over HTTPS | Create a metadata format through the GUI form, drop the connection after the post, then recover. Expect the results of LAB-52, also for an object with other content. | OPEN |
 | LAB-54 | 2b | Disposable box with DNS, administrator with a shell, SSH | Create a view, a zone and a record set through ZoneRunner, drop the connection after each commit step, then recover. Expect the results of LAB-52. The SOA serial and the daemon's layout are the likely differences. | OPEN |
 | LAB-55 | 4b | One guest with a trunk | GET a `net/trunk` and list it with tmsh. Record the full name of the trunk and of its interfaces. | OPEN |
+| LAB-56 | 7b | One guest, administrator, HTTPS and SSH | Run the C and C++ examples for raw REST, tmsh read and change, rule timing, connections and estate preview. Expect the same results as Rust. A change without a clear reply must say `maybe-delivered` and not retryable. | OPEN |
 
 ## Inbox
 
@@ -127,7 +128,7 @@ Use `Chunk-ID | UTC | from → to | OPEN / ANSWERED / CLOSED | request or decisi
 - WB-012 | Steward → James | OPEN | SSH accepts and records an unknown host key at first contact, including before a secret write. Decide whether a secret write must require a known or pinned key before LAB-34.
 - WB-013 | Steward → James | OPEN | bigip-conf-rs main is `fd43f068` with archive pin `bigip-connections-v1.1` and tree pin `bigip-shared-object-v1`. The cloud session may not push tags. Push tag `bigip-shared-object-v1` on that commit before 8b moves the f5q-rs pins.
 - WB-014 | Steward → James | OPEN | bigip-conf-tree-rs `0a7c6138` resolves a bare name, such as the interface `1.1`. Tag it `bigip-shared-object-v2`, because the pin in `bigip-conf-tree-rs.rev` takes only a tag. Then move that pin here and in bigip-conf-rs, and land `f73f074`.
-- WB-015 | Steward → SDKs | OPEN | The manuals job failed at `5e2b7991` in run 51151186231: 12 types of the browser reference had no link after the JavaScript change. `8e618b87` adds the links, and typedoc passes. Close when the hosted job passes. Chunk 5 builds the manual of each language that it changes before a handoff.
+- WB-015 | Steward → SDKs | CLOSED | The manuals job failed at `5e2b7991` in run 51151186231: 12 types of the browser reference had no link after the JavaScript change. `8e618b87` adds the links, and typedoc passes. Close when the hosted job passes. Chunk 5 builds the manual of each language that it changes before a handoff. Closed: the manuals job passed at `0d96a80b` in run 51161949358.
 
 ## Published revisions
 
@@ -151,6 +152,7 @@ Use `Chunk-ID | UTC | from → to | OPEN / ANSWERED / CLOSED | request or decisi
 | bigip-conf-tree-rs | `0a7c6138` | Lookup of a bare name. 245 tests pass. Not tagged. |
 | bigip-control-rs | `b3d3b74f` | QKView fields that are missing are unread, with the SDK expectations |
 | bigip-control-rs | `8e618b87` | Browser manual links |
+| bigip-control-rs | `c8134974` | Chunk 5 candidate 4, C and C++ retirement, and the delivery of a raw tmsh change |
 | bigip-conf-rs | `fd43f068` | Shared-object tree and current archive pins, not tagged |
 | f5q-rs | `de6b4199` | 8a query source fixtures and pin upgrade plan |
 
