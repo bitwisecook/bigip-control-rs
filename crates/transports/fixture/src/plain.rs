@@ -280,6 +280,21 @@ fn full(name: &str) -> String {
     format!("/{}", name.trim_start_matches('/'))
 }
 
+/// The answer to a command that ends with the name of a secret.
+pub(crate) fn without_value(command: &str) -> Option<String> {
+    let words: Vec<&str> = command.split_whitespace().collect();
+    let [
+        "create" | "modify",
+        rest @ ..,
+        option @ ("passphrase" | "secret"),
+    ] = &words[..]
+    else {
+        return None;
+    };
+    target(rest)?;
+    Some(format!("Syntax Error: \"{option}\" requires a value"))
+}
+
 /// One line of a tmsh transaction, or `None` for another kind.
 pub(crate) fn line(
     objects: &mut Objects,
@@ -355,6 +370,9 @@ pub(crate) fn line(
     }
     let fields = Value::Object(fields);
     if *verb == "create" {
+        if kind == "ltm/auth/radius-server" && fields["secret"].is_null() {
+            return Some(Err("Data Input Error: a value must be provided for \"secret\" attribute when creating \"radius-server\"".into()));
+        }
         if of_kind.contains_key(&name) {
             return Some(Err(format!("01020066:3: {name} already exists")));
         }

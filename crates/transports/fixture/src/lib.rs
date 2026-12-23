@@ -2566,6 +2566,13 @@ impl Device {
         {
             return self.tmsh_option(name, option);
         }
+        if let Some(stderr) = plain::without_value(&command) {
+            return TmshReply {
+                stdout: String::new(),
+                stderr,
+                exit: Some(1),
+            };
+        }
         let words = tmsh::words(&command);
         let name = words
             .iter()

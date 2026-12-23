@@ -12,7 +12,7 @@ use bigip_object::{ObjectRef, Observation, Value, catalogue::Part};
 use bigip_planner::{Change, Plan};
 
 /// Whether the vendor tables say that a new object of the kind needs the field.
-fn needs(kind: &str, field: &str) -> bool {
+pub(crate) fn needs(kind: &str, field: &str) -> bool {
     static REQUIRED: OnceLock<BTreeSet<Box<str>>> = OnceLock::new();
     REQUIRED
         .get_or_init(|| {
