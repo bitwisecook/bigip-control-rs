@@ -154,20 +154,13 @@ const STATES: [(&str, State); 8] = [
 ];
 
 impl State {
-    /// The one state that the words of a reply name. The label of the state
-    /// is not confirmed on a device, so the reader does not use it.
-    pub(crate) fn find<'t>(words: impl IntoIterator<Item = &'t str>) -> Option<Self> {
-        let mut found = None;
-        for word in words {
-            let state = STATES.iter().find(|(name, _)| *name == word);
-            if let Some((name, state)) = state {
-                match found {
-                    Some((other, _)) if other != name => return None,
-                    _ => found = Some((name, *state)),
-                }
-            }
-        }
-        found.map(|(_, state)| state)
+    /// The state of its word in a reply.
+    pub(crate) fn read(word: Option<&str>) -> Result<Self, Problem> {
+        STATES
+            .iter()
+            .find(|(name, _)| Some(*name) == word)
+            .map(|(_, state)| *state)
+            .ok_or_else(|| unreadable("the state"))
     }
 
     fn as_str(self) -> &'static str {
@@ -198,23 +191,24 @@ pub(crate) enum Phase {
 }
 
 impl Phase {
-    /// The object that has the mode of the phase and starts it.
-    pub(crate) fn component(self) -> &'static str {
+    /// The object that has the mode of the phase and starts it. The current
+    /// state shows the mode under the same name.
+    pub(crate) fn name(self) -> &'static str {
         match self {
-            Self::Compile => "security firewall on-demand-compilation",
-            Self::Deploy => "security firewall on-demand-rule-deploy",
+            Self::Compile => "on-demand-compilation",
+            Self::Deploy => "on-demand-rule-deploy",
         }
     }
 
     fn step(self, tmsh: bool) -> Step {
         if tmsh {
             return Step::Tmsh {
-                command: format!("run {}", self.component()),
+                command: format!("run security firewall {}", self.name()),
             };
         }
         Step::Rest {
             method: "POST".into(),
-            path: format!("/mgmt/tm/{}", self.component().replace(' ', "/")),
+            path: format!("/mgmt/tm/security/firewall/{}", self.name()),
             body: json!({"command": "run"}),
         }
     }
@@ -238,15 +232,20 @@ pub(crate) fn unreadable(what: &str) -> Problem {
 }
 
 /// The mode in a reply: `enabled` waits for a `run`.
-pub(crate) fn mode<'t>(words: impl IntoIterator<Item = &'t str>) -> Result<bool, Problem> {
-    words
-        .into_iter()
-        .find_map(|word| match word {
-            "enabled" => Some(true),
-            "disabled" => Some(false),
-            _ => None,
-        })
-        .ok_or_else(|| unreadable("the mode"))
+pub(crate) fn mode(word: Option<&str>) -> Result<bool, Problem> {
+    match word {
+        Some("enabled") => Ok(true),
+        Some("disabled") => Ok(false),
+        _ => Err(unreadable("the mode")),
+    }
+}
+
+/// The word after a label of the current state, as tmsh prints it with
+/// `field-fmt`.
+pub(crate) fn labelled<'t>(text: &'t str, label: &str) -> Option<&'t str> {
+    text.lines()
+        .find_map(|line| line.trim().strip_prefix(label)?.strip_prefix(' '))
+        .map(str::trim)
 }
 
 fn covered(kind: &Kind) -> bool {
@@ -424,7 +423,8 @@ fn start(
             let kept = recorder.receipt(attempt, &none);
             return Err(doubt(Some(none), kept.err().unwrap_or(cause)));
         }
-        // The device refuses a run when nothing waits for it.
+        // The device refuses a run when nothing waits for it: 0107199a for
+        // the compile and 01071996 for the deploy.
         Err(problem) => {
             return match compiler.state(call) {
                 Ok(state) if state.phase() != Some(phase) => Ok(Started::Elsewhere),

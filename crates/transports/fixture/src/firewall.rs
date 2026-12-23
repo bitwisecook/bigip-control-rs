@@ -2,8 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 //! The firewall of AFM: the rules of each policy, and the compiler that puts
-//! them into effect. The states and the commands are those of the manual
-//! pages of 21.0.0.1. No lab reply confirms the labels in the replies yet.
+//! them into effect. The replies are those of 21.1.0.4 (LAB-84).
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -35,6 +34,8 @@ pub struct Firewall {
     pub state: Option<&'static str>,
     /// The next compile fails.
     pub fails: bool,
+    /// Another writer starts the phase just before the next `run`.
+    pub taken: bool,
     /// The number of runs that the device accepted.
     pub runs: u32,
 }
@@ -66,17 +67,25 @@ impl Firewall {
         now
     }
 
-    fn run(&mut self, component: &str) -> bool {
+    fn run(&mut self, component: &str) -> Result<(), &'static str> {
         let (waits, next) = match component {
             "on-demand-compilation" => ("pending-compilation", "being-compiled"),
             _ => ("pending-deployment", "being-deployed"),
         };
-        let waiting = self.state == Some(waits);
-        if waiting {
-            self.state = Some(next);
-            self.runs += 1;
+        let refusal = if component == "on-demand-compilation" {
+            "0107199a:3: On-demand compilation can only be run when pccd status is pending-compilation, failed-compilation, or failed-deployment."
+        } else {
+            "01071996:3: On-demand rule deploy can only be run when pccd status is pending-deployment or failed-deployment."
+        };
+        if self.state != Some(waits) {
+            return Err(refusal);
         }
-        waiting
+        self.state = Some(next);
+        if std::mem::take(&mut self.taken) {
+            return Err(refusal);
+        }
+        self.runs += 1;
+        Ok(())
     }
 
     fn mode(&self, component: &str) -> &'static str {
@@ -93,16 +102,20 @@ impl Firewall {
         let answer = match (method, route.trim_start_matches('/')) {
             ("GET", "current-state/stats") => json!({"entries": {
                 format!("https://localhost{BASE}/current-state/0/stats"): {"nestedStats": {"entries": {
+                    "activeBlob": {"description": "pktclass1"},
+                    "compilationEndTimeFmt": {"description": "N/A"},
                     "onDemandCompilation": {"description": self.mode("on-demand-compilation")},
+                    "onDemandRuleDeploy": {"description": self.mode("on-demand-rule-deploy")},
                     "pccdStatus": {"description": self.look()},
+                    "uruleCount": {"value": 0},
                 }}}
             }}),
             ("GET", name @ ("on-demand-compilation" | "on-demand-rule-deploy")) => {
                 json!({"mode": self.mode(name)})
             }
             ("POST", name @ ("on-demand-compilation" | "on-demand-rule-deploy")) => {
-                if !self.run(name) {
-                    return Some(Err("01071aa1:3: nothing is pending".into()));
+                if let Err(refusal) = self.run(name) {
+                    return Some(Err(refusal.into()));
                 }
                 json!({"command": "run"})
             }
@@ -162,15 +175,15 @@ impl Firewall {
         };
         Some(match (verb, words.as_slice()) {
             ("show", ["current-state", ..]) => reply(format!(
-                "security firewall current-state {{\n    pccd-status {}\n}}\n",
+                "security firewall security {{\n    active-blob pktclass1\n    on-demand-compilation {}\n    on-demand-rule-deploy {}\n    pccd-status {}\n    urule-count 0\n}}\n",
+                self.mode("on-demand-compilation"),
+                self.mode("on-demand-rule-deploy"),
                 self.look()
             )),
-            ("list", [name, "mode"]) => reply(format!(
-                "security firewall {name} {{\n    mode {}\n}}\n",
-                self.mode(name)
-            )),
-            ("run", [name]) if self.run(name) => reply(String::new()),
-            ("run", _) => refuse("01071aa1:3: nothing is pending"),
+            ("run", [name]) => match self.run(name) {
+                Ok(()) => reply(String::new()),
+                Err(refusal) => refuse(refusal),
+            },
             ("list", ["policy", name, ..]) => {
                 let Some(rules) = self.stored.get(*name) else {
                     return Some(refuse("01020036:3: The requested policy was not found."));

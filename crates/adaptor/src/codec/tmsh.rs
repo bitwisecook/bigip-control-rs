@@ -908,10 +908,8 @@ impl<C: TmshCarrier> crate::codec::firewall::Compiler for TmshCodec<C> {
     }
 
     fn state(&self, call: &Call) -> Result<crate::codec::firewall::State, Problem> {
-        let command = "show security firewall current-state field-fmt";
-        let text = self.command(call, command, crate::steps::TMSH_READ.class)?;
-        crate::codec::firewall::State::find(text.split_whitespace())
-            .ok_or_else(|| crate::codec::firewall::unreadable("the state"))
+        let text = self.firewall_state(call)?;
+        crate::codec::firewall::State::read(crate::codec::firewall::labelled(&text, "pccd-status"))
     }
 
     fn on_demand(
@@ -919,9 +917,9 @@ impl<C: TmshCarrier> crate::codec::firewall::Compiler for TmshCodec<C> {
         call: &Call,
         phase: crate::codec::firewall::Phase,
     ) -> Result<bool, Problem> {
-        let command = format!("list {} mode", phase.component());
-        let text = self.command(call, &command, crate::steps::TMSH_READ.class)?;
-        crate::codec::firewall::mode(text.split_whitespace())
+        // `list` of the mode prints an empty block for the default.
+        let text = self.firewall_state(call)?;
+        crate::codec::firewall::mode(crate::codec::firewall::labelled(&text, phase.name()))
     }
 
     fn start(&self, call: &Call, step: &Step) -> Result<(), Problem> {
@@ -934,6 +932,11 @@ impl<C: TmshCarrier> crate::codec::firewall::Compiler for TmshCodec<C> {
 }
 
 impl<C: TmshCarrier> TmshCodec<C> {
+    fn firewall_state(&self, call: &Call) -> Result<String, Problem> {
+        let command = "show security firewall current-state field-fmt";
+        self.command(call, command, crate::steps::TMSH_READ.class)
+    }
+
     fn command(
         &self,
         call: &Call,
