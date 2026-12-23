@@ -86,6 +86,86 @@ rest = "isModified"
 device = true
 display = "Changes not applied"
 
+# The next fields are in settings resources of the policy. The REST name has
+# the last word of the route before the `/`. The names come from the pages of
+# the GUI, and most of them are also in the public schema of the declarative
+# policy. LAB-91 shows the names and the types that 21.1.0.4 gives. No default
+# is here, because the template of a policy sets it.
+
+[[kind.field]]
+name = "enforcement-readiness-period"
+form = "integer"
+rest = "general/enforcementReadinessPeriod"
+display = "Enforcement readiness period, in days"
+
+[[kind.field]]
+name = "mask-credit-card-numbers-in-request"
+form = "flag"
+rest = "general/maskCreditCardNumbersInRequest"
+display = "Mask credit card numbers in the request log"
+
+[[kind.field]]
+name = "path-parameter-handling"
+form = "text"
+rest = "general/pathParameterHandling"
+keywords = ["as-parameters", "as-url", "ignore"]
+display = "Handling of path parameters"
+
+[[kind.field]]
+name = "trigger-asm-irule-event"
+form = "text"
+rest = "general/triggerAsmIruleEvent"
+display = "Trigger WAF iRule events"
+
+[[kind.field]]
+name = "trust-xff"
+form = "flag"
+rest = "general/trustXff"
+display = "Trust the XFF header"
+
+[[kind.field]]
+name = "enable-event-correlation"
+form = "flag"
+rest = "general/enableEventCorrelation"
+display = "Event correlation"
+
+# The device gives the two lengths as text, such as "8192".
+[[kind.field]]
+name = "maximum-cookie-header-length"
+form = "text"
+rest = "cookie-settings/maximumCookieHeaderLength"
+display = "Maximum cookie header length"
+
+[[kind.field]]
+name = "maximum-http-header-length"
+form = "text"
+rest = "header-settings/maximumHttpHeaderLength"
+display = "Maximum HTTP header length"
+
+[[kind.field]]
+name = "fully-automatic-learning"
+form = "flag"
+rest = "policy-builder/fullyAutomatic"
+display = "Fully automatic policy building"
+
+[[kind.field]]
+name = "learning-mode"
+form = "text"
+rest = "policy-builder/learningMode"
+display = "Learning mode"
+
+[[kind.field]]
+name = "minimum-accuracy-for-auto-added-signatures"
+form = "text"
+rest = "signature-settings/minimumAccuracyForAutoAddedSignatures"
+display = "Minimum accuracy of signatures that are added automatically"
+
+[[kind.field]]
+name = "signature-staging"
+form = "flag"
+rest = "signature-settings/signatureStaging"
+display = "Signature staging"
+
 [[kind.field]]
 name = "urls"
 form = "parts"
