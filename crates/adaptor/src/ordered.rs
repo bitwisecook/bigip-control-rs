@@ -22,9 +22,9 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
+use crate::cycle::Choices;
 use bigip_call::{Call, Class, Delivery, Problem};
 use bigip_object::{Kind, ObjectRef, Observation};
-use bigip_planner::Activation;
 
 use crate::appliance::{Capability, capabilities};
 use crate::port::{ChangeSet, Outcome, Receipt, Recorder, Step, Transactions, Unit};
@@ -155,13 +155,11 @@ impl Ordered {
         index: usize,
         baselines: &BTreeMap<ObjectRef, Observation>,
         change: &ChangeSet,
-        activations: &BTreeMap<ObjectRef, Activation>,
+        choices: &Choices,
         strict: bool,
     ) -> Result<Vec<Unit>, Problem> {
         let driver = &self.drivers[index];
-        let units = driver
-            .transactions
-            .arrange(baselines, change, activations)?;
+        let units = driver.transactions.arrange(baselines, change, choices)?;
         let owned = |unit: &Unit| self.owner_index(unit) == index;
         let all = |unit: &Unit| owned(unit) && unit.joined.iter().all(owned);
         if units
@@ -588,7 +586,7 @@ fn join(batch: &mut Batch, other: &Batch) {
 
 impl Transactions for Ordered {
     fn units(&self, change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
-        self.arrange(&BTreeMap::new(), change, &BTreeMap::new())
+        self.arrange(&BTreeMap::new(), change, &Choices::default())
     }
 
     /// The units of the first driver in the order of the drivers that
@@ -600,7 +598,7 @@ impl Transactions for Ordered {
         &self,
         baselines: &BTreeMap<ObjectRef, Observation>,
         change: &ChangeSet,
-        activations: &BTreeMap<ObjectRef, Activation>,
+        choices: &Choices,
     ) -> Result<Vec<Unit>, Problem> {
         if change
             .operations
@@ -610,7 +608,7 @@ impl Transactions for Ordered {
         {
             // Make the native preview even on a build whose capability has
             // not qualified. Appliance::qualify enforces the record.
-            return driver.transactions.arrange(baselines, change, activations);
+            return driver.transactions.arrange(baselines, change, choices);
         }
         if change
             .operations
@@ -618,7 +616,7 @@ impl Transactions for Ordered {
             .any(|op| op.target.kind.path() == bigip_planner::baseline::onboarding::KIND)
             && let Some(driver) = self.onboarding_driver()
         {
-            return driver.transactions.arrange(baselines, change, activations);
+            return driver.transactions.arrange(baselines, change, choices);
         }
         if change
             .operations
@@ -626,16 +624,31 @@ impl Transactions for Ordered {
             .any(|op| rest_engine_kind(&op.target.kind))
             && let Some(driver) = self.drivers.iter().find(|driver| driver.name == "rest")
         {
-            return driver.transactions.arrange(baselines, change, activations);
+            return driver.transactions.arrange(baselines, change, choices);
         }
         // One driver keeps the whole change in one switch: the first in the
         // order of the drivers that carries it.
         for index in 0..self.drivers.len() {
-            if let Ok(units) = self.carry(index, baselines, change, activations, true) {
+            if let Ok(units) = self.carry(index, baselines, change, choices, true) {
                 return Ok(units);
             }
         }
         let owners = owners(change);
+        if owners.is_empty() {
+            return self.carry(0, baselines, change, choices, false);
+        }
+        // The last group gives traffic back to the objects that it used.
+        let each = Choices {
+            switch_back: BTreeMap::new(),
+            ..choices.clone()
+        };
+        let choices = |end: usize| {
+            if end + 1 == owners.len() {
+                choices
+            } else {
+                &each
+            }
+        };
         let mut out = Vec::new();
         let mut start = 0;
         while start < owners.len() {
@@ -643,7 +656,7 @@ impl Transactions for Ordered {
             'drivers: for index in 0..self.drivers.len() {
                 for end in (start..owners.len()).rev() {
                     let part = subset(change, &owners[start..=end]);
-                    if let Ok(units) = self.carry(index, baselines, &part, activations, true) {
+                    if let Ok(units) = self.carry(index, baselines, &part, choices(end), true) {
                         group = Some((end, units));
                         break 'drivers;
                     }
@@ -655,7 +668,10 @@ impl Transactions for Ordered {
                 group
             } else {
                 let part = subset(change, &owners[start..=start]);
-                (start, self.carry(0, baselines, &part, activations, false)?)
+                (
+                    start,
+                    self.carry(0, baselines, &part, choices(start), false)?,
+                )
             };
             out.extend(units);
             start = end + 1;
