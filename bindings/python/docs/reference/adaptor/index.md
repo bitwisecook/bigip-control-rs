@@ -90,6 +90,12 @@ sent.
 YAML or JSON workload for the device. The document supplies the owner and the
 resources to manage or read. Placement maps roles to authorities.
 
+`device.workload_status(document, placement=roles)` reads the state of each
+object and entry that the workload writes. An `ObjectStatus` has a `key` and a
+`state`: `available`, `offline`, `absent` or `unknown`. `no_status` tells why a
+state is unknown. `availability`, `enabled` and `reason` have the words of the
+device. The read changes no run. `AsyncDevice` has the same method, awaited.
+
 `device.declared_workload(document, owner=owner, request_id=...)` drafts
 a Declarative API workload from JSON. Its application path comes from the
 declaration and the baseline determines whether to create or replace it. Open

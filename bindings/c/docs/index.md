@@ -141,6 +141,12 @@ carrier to read the licensed version, platform, end date and service-check
 date reported by the running device. Missing fields are JSON null. Free the
 result with `bigip_text_free`.
 
+Call `bigip_device_workload_status` with a native workload document and its
+placement to read the state of each object and entry that the workload writes.
+The JSON gives `available`, `offline`, `absent` or `unknown`, next to the words
+of the device. `no_status` tells why a state is unknown. The read changes no
+run. Free the result with `bigip_text_free`.
+
 Call `bigip_device_network_settings` with `dns` or `ntp` to read the device's
 management lists. `bigip_device_network_baseline` drafts their replacement from
 settings JSON. Use `{"service":"dns","search":["example.net"]}` or

@@ -40,6 +40,7 @@ mod read_error;
 pub use read_error::ReadError;
 pub mod secret;
 pub mod statistics;
+pub mod workload_status;
 
 #[cfg(not(target_family = "wasm"))]
 use adaptor::{native, operations};

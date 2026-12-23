@@ -457,6 +457,23 @@ class LicenseStatus:
     @property
     def service_check_date(self) -> str | None: ...
 
+class ObjectStatus:
+    """The state that the device reports for an object or an entry that a workload writes."""
+
+    @property
+    def key(self) -> Key: ...
+    @property
+    def state(self) -> Literal["available", "offline", "absent", "unknown"]: ...
+    @property
+    def no_status(self) -> Literal["unsupported", "denied", "not-reported", "other"] | None:
+        """Why the state is unknown."""
+    @property
+    def availability(self) -> str | None: ...
+    @property
+    def enabled(self) -> str | None: ...
+    @property
+    def reason(self) -> str | None: ...
+
 class BaselineReadiness:
     @property
     def mcp_phase(self) -> str | None: ...
@@ -556,6 +573,10 @@ class Device:
         self, document: str, *, placement: Mapping[str, str] | None = None,
         request_id: str | None = None,
     ) -> Transaction: ...
+    def workload_status(
+        self, document: str, *, placement: Mapping[str, str] | None = None,
+        timeout: float | None = None,
+    ) -> list[ObjectStatus]: ...
     def restore(self, stored: dict[str, Any]) -> Transaction: ...
     def adopt(
         self,
@@ -901,6 +922,9 @@ class AsyncDevice:
         self, document: str, *, placement: Mapping[str, str] | None = None,
         request_id: str | None = None,
     ) -> AsyncTransaction: ...
+    async def workload_status(
+        self, document: str, *, placement: Mapping[str, str] | None = None,
+    ) -> list[ObjectStatus]: ...
     def restore(self, stored: dict[str, Any]) -> AsyncTransaction: ...
     async def adopt(
         self,

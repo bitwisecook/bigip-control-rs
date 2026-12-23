@@ -557,6 +557,14 @@ bigip_result bigip_device_declared_retirement(const bigip_device *device, const 
 bigip_result bigip_device_workload(const bigip_device *device, const char *document,
                                    const char *placement, const char *request_id,
                                    bigip_transaction **transaction, bigip_error **error);
+/** Reads the state that the device reports for each object and entry that a native workload writes.
+ *  It changes no run. The JSON is a list of object, state (available, offline, absent or unknown),
+ *  no_status (unsupported, denied, not-reported or other, for an unknown state), availability,
+ *  enabled and reason. The last three have the words of the device or null. The call can be NULL.
+ *  Free the result with bigip_text_free(). */
+bigip_result bigip_device_workload_status(const bigip_device *device, const char *document,
+                                          const char *placement, const bigip_call *call,
+                                          char **json, bigip_error **error);
 /** A transaction from the stored form of a preview. Qualify reads again. */
 bigip_result bigip_device_restore(const bigip_device *device, const char *stored,
                                   bigip_transaction **transaction, bigip_error **error);

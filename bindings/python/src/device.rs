@@ -3,7 +3,7 @@
 
 //! One device and its ownership claims.
 
-use bigip_control::application::native::{Document, Placement, compile};
+use bigip_control::application::native::{Document, Placement, Workload, compile};
 use bigip_control::baseline::ProvisionLevel;
 use bigip_control::blocking::{self, Place as CorePlace};
 use bigip_control::{Kind, ObjectRef, Read};
@@ -43,6 +43,63 @@ impl PyLicenseStatus {
     fn service_check_date(&self) -> Option<&str> {
         self.0.service_check_date.as_deref()
     }
+}
+
+/// The state that the device reports for one object of a workload.
+#[derive(Debug)]
+#[pyclass(frozen, module = "bigip_control._native", name = "ObjectStatus")]
+pub(crate) struct PyObjectStatus(bigip_control::status::ObjectStatus);
+
+#[pymethods]
+impl PyObjectStatus {
+    #[getter]
+    fn key(&self) -> PyKey {
+        PyKey(self.0.object.clone())
+    }
+
+    #[getter]
+    fn state(&self) -> &'static str {
+        self.0.state.as_str()
+    }
+
+    #[getter]
+    fn no_status(&self) -> Option<&'static str> {
+        self.0
+            .state
+            .no_status()
+            .map(bigip_control::status::NoStatus::as_str)
+    }
+
+    #[getter]
+    fn availability(&self) -> Option<&str> {
+        self.0.availability.as_deref()
+    }
+
+    #[getter]
+    fn enabled(&self) -> Option<&str> {
+        self.0.enabled.as_deref()
+    }
+
+    #[getter]
+    fn reason(&self) -> Option<&str> {
+        self.0.reason.as_deref()
+    }
+
+    fn __repr__(&self) -> String {
+        format!("<ObjectStatus {} {}>", self.0.object, self.state())
+    }
+}
+
+/// The report of a workload as a list.
+pub(crate) fn status_list(
+    py: Python<'_>,
+    report: Vec<bigip_control::status::ObjectStatus>,
+) -> PyResult<Py<PyAny>> {
+    let report = report
+        .into_iter()
+        .map(|status| Py::new(py, PyObjectStatus(status)))
+        .collect::<PyResult<Vec<_>>>()?;
+    Ok(report.into_pyobject(py)?.into_any().unbind())
 }
 
 /// The device's local readiness evidence.
@@ -513,6 +570,29 @@ impl PyDevice {
         workload(py, &self.0, document, placement, request_id).map(|tx| PyTransaction(shared(tx)))
     }
 
+    /// Reads the state that the device reports for each object and entry that
+    /// a native workload writes. It changes no run.
+    #[pyo3(signature = (document, *, placement = None, timeout = None))]
+    fn workload_status(
+        &self,
+        py: Python<'_>,
+        document: &str,
+        placement: Option<Placement>,
+        timeout: Option<f64>,
+    ) -> PyResult<Py<PyAny>> {
+        let workload = compiled(py, &self.0, document, placement)?;
+        let device = self.0.clone();
+        let caller = device.place() == CorePlace::Caller;
+        let report = wait(
+            py,
+            timeout,
+            caller,
+            || None,
+            move |call| device.workload_status(call, &workload),
+        )?;
+        status_list(py, report)
+    }
+
     /// Records ownership claims of existing objects, with no change to their
     /// fields: the live revision, the managed fields, the actor and the
     /// approval. With `expected`, each object must be as that view read it.
@@ -923,13 +1003,22 @@ pub(crate) fn workload(
     placement: Option<Placement>,
     request_id: Option<&str>,
 ) -> PyResult<blocking::Transaction> {
+    let workload = compiled(py, device, document, placement)?;
+    core(py, device.workload(&workload, request_id))
+}
+
+pub(crate) fn compiled(
+    py: Python<'_>,
+    device: &blocking::Device,
+    document: &str,
+    placement: Option<Placement>,
+) -> PyResult<Workload> {
     let document = core(py, Document::parse(document).map_err(Into::into))?;
     let placement = placement.unwrap_or_default();
-    let workload = core(
+    core(
         py,
         compile(&document, device.authority(), &placement).map_err(Into::into),
-    )?;
-    core(py, device.workload(&workload, request_id))
+    )
 }
 
 /// What a load reads: every object of `kind`, the one named `name`, or the

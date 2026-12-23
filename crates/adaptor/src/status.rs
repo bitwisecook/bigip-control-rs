@@ -62,6 +62,41 @@ pub enum NoStatus {
     Other,
 }
 
+impl State {
+    /// The word, such as `available`.
+    #[must_use]
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Available => "available",
+            Self::Offline => "offline",
+            Self::Absent => "absent",
+            Self::Unknown(_) => "unknown",
+        }
+    }
+
+    /// Why the state is not known, or `None` for a known one.
+    #[must_use]
+    pub fn no_status(self) -> Option<NoStatus> {
+        match self {
+            Self::Unknown(why) => Some(why),
+            _ => None,
+        }
+    }
+}
+
+impl NoStatus {
+    /// The word, such as `denied`.
+    #[must_use]
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Unsupported => "unsupported",
+            Self::Denied => "denied",
+            Self::NotReported => "not-reported",
+            Self::Other => "other",
+        }
+    }
+}
+
 impl ObjectStatus {
     fn without(object: &ObjectRef, state: State) -> Self {
         Self {

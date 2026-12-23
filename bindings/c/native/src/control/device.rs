@@ -303,3 +303,39 @@ fn statistics(
         move |call| device.statistics(call, &view, &kind),
     )
 }
+
+/// Reads the state that the device reports for each object of a native workload.
+/// Free the JSON result with the text-free function.
+///
+/// # Safety
+/// The document and the placement are readable C strings.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_device_workload_status(
+    device: Option<&DeviceHandle>,
+    document: *const c_char,
+    placement: *const c_char,
+    call: Option<&CallHandle>,
+    out: Out<'_, *mut c_char>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    // SAFETY: the caller promises readable text.
+    let (document, placement) = unsafe {
+        (
+            text_in(document, "native workload document"),
+            text_in(placement, "placement"),
+        )
+    };
+    json_out(out, error, || {
+        let device = device
+            .ok_or_else(|| invalid("missing device"))?
+            .device
+            .clone();
+        let workload = super::transaction::native_workload(&device, document?, placement?)?;
+        let report = wait(
+            call,
+            || None,
+            move |call| device.workload_status(call, &workload),
+        )?;
+        Ok(bigip_control_protocol::workload_status::report(&report))
+    })
+}

@@ -155,6 +155,31 @@ static void a_load_gives_a_typed_view(void) {
     bigip_fixture_device_free(lab);
 }
 
+static void a_workload_status_names_the_unknown_and_the_absent(void) {
+    const char *document = "{\"version\":1,\"application\":\"checkout\",\"owner\":\"payments\",\"components\":{"
+        "\"a\":{\"kind\":\"ltm/pool\",\"role\":\"edge\",\"name\":\"/P/checkout\","
+        "\"spec\":{\"load-balancing-mode\":\"ratio-member\"}},"
+        "\"b\":{\"kind\":\"ltm/pool\",\"role\":\"edge\",\"name\":\"/P/new\","
+        "\"spec\":{\"load-balancing-mode\":\"ratio-member\"}}}}";
+    bigip_fixture_device *lab = fixture();
+    bigip_adaptor *adaptor = open_fixture(lab);
+    bigip_device *device = device_of(adaptor);
+    char *json = NULL;
+    bigip_error *error = NULL;
+    assert(bigip_device_workload_status(device, document, "{\"edge\":\"east-a\"}", NULL, &json, NULL) == BIGIP_SUCCEEDED);
+    assert(strstr(json, "\"no_status\":\"not-reported\"") != NULL);
+    assert(strstr(json, "\"state\":\"absent\"") != NULL);
+    bigip_text_free(json);
+    json = NULL;
+    assert(bigip_device_workload_status(device, document, "{\"edge\":\"other\"}", NULL, &json, &error) == BIGIP_FAILED);
+    assert(json == NULL);
+    expect_code(error, "bigip.preview.path");
+    assert(bigip_device_workload_status(device, NULL, "{}", NULL, &json, NULL) == BIGIP_FAILED);
+    bigip_device_free(device);
+    bigip_adaptor_free(adaptor);
+    bigip_fixture_device_free(lab);
+}
+
 static void a_transaction_commits_and_reverts(void) {
     bigip_fixture_device *lab = fixture();
     bigip_adaptor *adaptor = open_fixture(lab);
@@ -1331,6 +1356,7 @@ int main(void) {
     the_library_refuses_headers_of_another_version();
     private_authorities_need_a_certificate_and_verification();
     a_load_gives_a_typed_view();
+    a_workload_status_names_the_unknown_and_the_absent();
     a_transaction_commits_and_reverts();
     a_named_entry_is_added_or_deleted();
     edits_converge_pending_and_a_stored_preview();

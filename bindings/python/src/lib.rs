@@ -60,6 +60,7 @@ fn native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_class::<adaptor::PyAdaptor>()?;
     module.add_class::<device::PyBaselineReadiness>()?;
     module.add_class::<device::PyLicenseStatus>()?;
+    module.add_class::<device::PyObjectStatus>()?;
     module.add_class::<device::PyDevice>()?;
     module.add_class::<view::PyView>()?;
     module.add_class::<statistics::PyStatistics>()?;

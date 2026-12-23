@@ -7,7 +7,7 @@ use std::ffi::{CString, c_char};
 use std::ptr;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, TryLockError};
 
-use bigip_control::application::native::{Document, Placement, compile};
+use bigip_control::application::native::{Document, Placement, Workload, compile};
 use bigip_control::baseline::ProvisionLevel;
 use bigip_control::blocking;
 use bigip_control::secret::SecretToken;
@@ -711,6 +711,21 @@ pub unsafe extern "C" fn bigip_device_declared_retirement(
     })
 }
 
+/// Compiles a native workload document for a device.
+pub(super) fn native_workload(
+    device: &blocking::Device,
+    document: &str,
+    placement: &str,
+) -> Outcome<Workload> {
+    let placement = serde_json::from_str::<Placement>(placement)
+        .map_err(|_| invalid("expected a JSON mapping of workload roles to authorities"))?;
+    Ok(compile(
+        &Document::parse(document)?,
+        device.authority(),
+        &placement,
+    )?)
+}
+
 /// Plans a native workload document with its role-to-authority placement.
 /// The device binds the document to its authority and owner. No I/O.
 ///
@@ -735,13 +750,7 @@ pub unsafe extern "C" fn bigip_device_workload(
                 request_id_of(request_id)?,
             )
         };
-        let placement = serde_json::from_str::<Placement>(placement)
-            .map_err(|_| invalid("expected a JSON mapping of workload roles to authorities"))?;
-        let workload = compile(
-            &Document::parse(document)?,
-            device.device.authority(),
-            &placement,
-        )?;
+        let workload = native_workload(&device.device, document, placement)?;
         Ok(TransactionHandle::new(
             device.device.workload(&workload, id)?,
         ))
