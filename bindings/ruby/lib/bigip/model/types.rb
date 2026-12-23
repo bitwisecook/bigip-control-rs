@@ -121,9 +121,26 @@ module BigIP
       folder&.partition
     end
 
+    # True if the folder, the address, the route domain and the port number are equal. The spelling
+    # does not count. No route domain is not route domain 0.
+    def ==(other)
+      other.is_a?(Endpoint) && parts == other.parts
+    end
+    alias eql? ==
+
+    def hash
+      parts.hash
+    end
+
     # The original text of the endpoint.
     def to_s
       @source
+    end
+
+    protected
+
+    def parts
+      [@folder&.to_s, @hostname || @ip.to_s, @route_domain, @port]
     end
   end
 end

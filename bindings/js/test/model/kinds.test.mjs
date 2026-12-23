@@ -150,3 +150,14 @@ test("a link refuses an object of another kind", async () => {
   for (const right of [checkout, key, POOL]) edit.defaultPool = right;
   await adaptor.close();
 });
+
+test("endpoints are equal by their parts", () => {
+  for (const [one, other] of [["/Common/10.0.0.1%5:any", "/Common/10.0.0.1%5:0"], ["[2001:db8:0::1]:443", "2001:db8::1.443"]]) {
+    assert.ok(Endpoint.parse(one).equals(Endpoint.parse(other)), one);
+    assert.equal(Endpoint.parse(one).id, Endpoint.parse(other).id);
+  }
+  const different = ["10.0.0.1:443", "10.0.0.1%0:443", "10.0.0.1%5:443", "10.0.0.1:80", "10.0.0.1",
+    "10.0.0.2:443", "/Common/10.0.0.1:443", "/Common/App/10.0.0.1:443", "web.example.test:443"];
+  assert.equal(new Set(Endpoint.parseAll(different).map(({ id }) => id)).size, different.length);
+  assert.equal(Endpoint.parse("10.0.0.1:443").equals("10.0.0.1:443"), false);
+});

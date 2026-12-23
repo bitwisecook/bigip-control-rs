@@ -41,6 +41,13 @@ export class Endpoint {
   readonly portSpelling: string | null;
   readonly ip: string | null;
   readonly hostname: string | null;
+  /** One text for all endpoints that are equal, for the key of a Map. */
+  get id(): string;
+  /**
+   * True if the folder, the address, the route domain and the port number are equal. The spelling does not count. No
+   * route domain is not route domain 0.
+   */
+  equals(other: unknown): boolean;
   toString(): string;
   toJSON(): string;
 }

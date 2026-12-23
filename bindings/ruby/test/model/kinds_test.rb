@@ -79,6 +79,16 @@ class KindsTest < Minitest::Test
     [checkout, key, POOL].each { |right| edit.default_pool = right }
   end
 
+  def test_endpoints_are_equal_by_their_parts
+    [["/Common/10.0.0.1%5:any", "/Common/10.0.0.1%5:0"], ["[2001:db8:0::1]:443", "2001:db8::1.443"]].each do |pair|
+      assert_equal 1, BigIP::Endpoint.parse_all(pair).uniq.size, pair
+    end
+    different = ["10.0.0.1:443", "10.0.0.1%0:443", "10.0.0.1%5:443", "10.0.0.1:80", "10.0.0.1",
+                 "10.0.0.2:443", "/Common/10.0.0.1:443", "/Common/App/10.0.0.1:443", "web.example.test:443"]
+    assert_equal different.size, BigIP::Endpoint.parse_all(different).to_h { |endpoint| [endpoint, 1] }.size
+    refute_equal BigIP::Endpoint.parse("10.0.0.1:443"), "10.0.0.1:443"
+  end
+
   def test_an_edit_class_sets_and_clears_through_the_transaction
     lab, device = opened
     tx = device.transaction

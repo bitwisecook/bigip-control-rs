@@ -168,6 +168,25 @@ static void the_kinds_and_the_catalogue_are_there(void) {
     assert(strncmp(BIGIP_MODEL_CATALOGUE, "sha256:", 7) == 0);
 }
 
+static void endpoints_are_equal_by_their_parts(void) {
+    const struct { const char *one, *other; bool equal; } cases[] = {
+        {"/Common/10.0.0.1%5:any", "/Common/10.0.0.1%5:0", true}, {"[2001:db8:0::1]:443", "2001:db8::1.443", true},
+        {"10.0.0.1:443", "10.0.0.1%0:443", false}, {"10.0.0.1:443", "10.0.0.1:80", false},
+        {"10.0.0.1:443", "10.0.0.1", false}, {"10.0.0.1:443", "10.0.0.2:443", false},
+        {"10.0.0.1:443", "/Common/10.0.0.1:443", false}, {"10.0.0.1:443", "web.example.test:443", false},
+    };
+    for (size_t i = 0; i < sizeof cases / sizeof *cases; ++i) {
+        const bigip_endpoint *one = bigip_endpoint_parse(cases[i].one, NULL);
+        const bigip_endpoint *other = bigip_endpoint_parse(cases[i].other, NULL);
+        assert(one != NULL && other != NULL);
+        assert(bigip_endpoint_equal(one, other) == cases[i].equal);
+        assert((bigip_endpoint_hash(one) == bigip_endpoint_hash(other)) == cases[i].equal);
+        assert(!bigip_endpoint_equal(one, NULL));
+        bigip_endpoint_free(one);
+        bigip_endpoint_free(other);
+    }
+}
+
 int main(void) {
     a_struct_reads_typed_fields_of_an_observation();
     a_field_that_the_load_did_not_read_is_not_loaded_not_empty();
@@ -175,6 +194,7 @@ int main(void) {
     an_edit_struct_sets_and_clears_through_the_transaction();
     an_edit_of_a_pool_field_is_in_the_preview();
     the_kinds_and_the_catalogue_are_there();
+    endpoints_are_equal_by_their_parts();
     puts("c model kinds: ok");
     return 0;
 }

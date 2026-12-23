@@ -152,6 +152,30 @@ func (endpoint Endpoint) Port() (uint16, bool) {
 // PortSpelling returns the port as the text had it, such as "any".
 func (endpoint Endpoint) PortSpelling() string { return endpoint.portSpelling }
 
+// EndpointKey has the parts of an [Endpoint] that make it equal to another. It
+// is comparable, so it can be the key of a map. Get one from [Endpoint.Key].
+type EndpointKey struct {
+	ip                      netip.Addr
+	hostname                string
+	folder                  Folder
+	routeDomain             RouteDomain
+	port                    uint16
+	hasRouteDomain, hasPort bool
+}
+
+// Key returns the folder, the address, the route domain and the port number.
+// The spelling is not in it. No route domain is not route domain 0. Do not
+// compare two endpoints with ==, because that also compares how they were made.
+func (endpoint Endpoint) Key() EndpointKey {
+	key := EndpointKey{ip: endpoint.ip, hostname: endpoint.hostname, folder: endpoint.folder}
+	key.routeDomain, key.hasRouteDomain = endpoint.RouteDomain()
+	key.port, key.hasPort = endpoint.Port()
+	return key
+}
+
+// Equal reports whether the two endpoints have the same [Endpoint.Key].
+func (endpoint Endpoint) Equal(other Endpoint) bool { return endpoint.Key() == other.Key() }
+
 // String returns the text that ParseEndpoint read.
 func (endpoint Endpoint) String() string { return endpoint.source }
 
