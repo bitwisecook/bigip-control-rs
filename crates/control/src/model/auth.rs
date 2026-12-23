@@ -56,7 +56,7 @@ impl<'v> ApmAuth<'v> {
         self.0.text("description")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -201,7 +201,7 @@ impl<'v> CertLdap<'v> {
         self.0.text("login-name")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -466,7 +466,7 @@ impl<'v> Ldap<'v> {
         self.0.text("login-attribute")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -595,7 +595,7 @@ read_kind! {
 }
 
 impl<'v> LoginFailures<'v> {
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -637,7 +637,7 @@ read_kind! {
 }
 
 impl<'v> Password<'v> {
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -799,7 +799,7 @@ impl<'v> Radius<'v> {
         self.0.text("description")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -856,7 +856,7 @@ impl<'v> RadiusServer<'v> {
         self.0.text("description")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -1117,7 +1117,7 @@ impl<'v> Tacacs<'v> {
         self.0.text("encryption")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.

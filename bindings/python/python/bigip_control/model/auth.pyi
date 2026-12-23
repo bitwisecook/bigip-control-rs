@@ -37,7 +37,7 @@ class ApmAuth(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def profile_access(self) -> str | None:
         """profile-access."""
@@ -97,7 +97,7 @@ class CertLdap(Object):
         """login-name."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def port(self) -> int | None:
         """port. Default: ``389``."""
@@ -202,7 +202,7 @@ class Ldap(Object):
         """login-attribute."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def port(self) -> int | None:
         """port. Default: ``389``."""
@@ -256,7 +256,7 @@ class LoginFailures(Object):
     ACCESS: ClassVar[str]
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class Partition(Object):
     """auth/partition.
@@ -283,7 +283,7 @@ class Password(Object):
     ACCESS: ClassVar[str]
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class PasswordPolicy(Object):
     """auth/password-policy.
@@ -355,7 +355,7 @@ class Radius(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def retries(self) -> int | None:
         """retries. Default: ``3``."""
@@ -382,7 +382,7 @@ class RadiusServer(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def port(self) -> int | None:
         """port. Default: ``1812``."""
@@ -508,7 +508,7 @@ class Tacacs(Object):
         """encryption. Default: ``enabled``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def protocol(self) -> str | None:
         """protocol."""

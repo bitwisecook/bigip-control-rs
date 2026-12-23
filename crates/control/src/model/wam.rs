@@ -56,7 +56,7 @@ impl<'v> AdPolicy<'v> {
         self.0.text("description")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -161,7 +161,7 @@ impl<'v> Application<'v> {
         self.0.text("multibox")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -313,7 +313,7 @@ impl<'v> ObjectType<'v> {
         self.0.text("group")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -386,7 +386,7 @@ impl<'v> Policy<'v> {
         self.0.text("hints")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -1148,7 +1148,7 @@ impl<'v> ResourceConcatSet<'v> {
         self.0.text("members")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -1205,7 +1205,7 @@ impl<'v> ResourceDomainList<'v> {
         self.0.text("domains")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -1230,7 +1230,7 @@ impl<'v> ResourceUrl<'v> {
         self.0.text("app-service")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.

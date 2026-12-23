@@ -103,7 +103,7 @@ val Arp.ipAddress: String?
 val Arp.macAddress: String?
     get() = macAddress().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val Arp.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -151,7 +151,7 @@ val BwcPolicy.maxUserRatePps: Long?
 val BwcPolicy.measure: String?
     get() = measure().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val BwcPolicy.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -167,7 +167,7 @@ val BwcPriorityGroup.appService: String?
 val BwcPriorityGroup.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val BwcPriorityGroup.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -183,7 +183,7 @@ val BwcProbe.appService: String?
 val BwcProbe.flowId: String?
     get() = flowId().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val BwcProbe.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -307,7 +307,7 @@ val DnsResolver.description: String?
 val DnsResolver.idx: Long?
     get() = idx().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val DnsResolver.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -351,7 +351,7 @@ val F5optics.slot: String?
 val FdbTunnel.appService: String?
     get() = appService().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val FdbTunnel.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -363,7 +363,7 @@ val FdbTunnel.records: String?
 val FdbVlan.appService: String?
     get() = appService().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val FdbVlan.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -707,7 +707,7 @@ val IpsecIpsecPolicy.ipcomp: String?
 val IpsecIpsecPolicy.mode: String?
     get() = mode().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val IpsecIpsecPolicy.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -831,7 +831,7 @@ val IpsecTrafficSelector.ipsecPolicy: String?
 val IpsecTrafficSelector.order: Long?
     get() = order().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val IpsecTrafficSelector.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -911,7 +911,7 @@ val Ndp.ipAddress: String?
 val Ndp.macAddress: String?
     get() = macAddress().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val Ndp.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1291,7 +1291,7 @@ val RouteDomain.ipIntelligencePolicy: String?
 val RouteDomain.parentValue: String?
     get() = parentValue().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val RouteDomain.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1575,7 +1575,7 @@ val RouterAdvertisement.noOtherConfig: Boolean?
 val RouterAdvertisement.otherConfig: Boolean?
     get() = otherConfig().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val RouterAdvertisement.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1675,7 +1675,7 @@ val Self.fwStagedPolicy: String?
 val Self.inheritedTrafficGroup: String?
     get() = inheritedTrafficGroup().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val Self.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1891,7 +1891,7 @@ val ServicePolicy.appService: String?
 val ServicePolicy.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ServicePolicy.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1967,7 +1967,7 @@ val TimerPolicy.appService: String?
 val TimerPolicy.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val TimerPolicy.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2055,7 +2055,7 @@ val TunnelsEtherip.defaultsFrom: String?
 val TunnelsEtherip.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val TunnelsEtherip.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2095,7 +2095,7 @@ val TunnelsFec.keepaliveInterval: Long?
 val TunnelsFec.lzo: String?
     get() = lzo().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val TunnelsFec.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2135,7 +2135,7 @@ val TunnelsGeneve.description: String?
 val TunnelsGeneve.floodingType: String?
     get() = floodingType().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val TunnelsGeneve.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2163,7 +2163,7 @@ val TunnelsGre.encapsulation: String?
 val TunnelsGre.floodingType: String?
     get() = floodingType().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val TunnelsGre.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2191,7 +2191,7 @@ val TunnelsIpip.description: String?
 val TunnelsIpip.dsLite: String?
     get() = dsLite().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val TunnelsIpip.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2211,7 +2211,7 @@ val TunnelsIpsec.defaultsFrom: String?
 val TunnelsIpsec.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val TunnelsIpsec.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2239,7 +2239,7 @@ val TunnelsLw4o6.description: String?
 val TunnelsLw4o6.lwtblFile: String?
     get() = lwtblFile().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val TunnelsLw4o6.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2271,7 +2271,7 @@ val TunnelsMap.ip4Prefix: String?
 val TunnelsMap.ip6Prefix: String?
     get() = ip6Prefix().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val TunnelsMap.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2307,7 +2307,7 @@ val TunnelsPpp.lcpEchoFailure: Long?
 val TunnelsPpp.lcpEchoInterval: Long?
     get() = lcpEchoInterval().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val TunnelsPpp.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2327,7 +2327,7 @@ val TunnelsTcpForward.defaultsFrom: String?
 val TunnelsTcpForward.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val TunnelsTcpForward.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2367,7 +2367,7 @@ val TunnelsTunnel.mode: String?
 val TunnelsTunnel.mtu: Long?
     get() = mtu().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val TunnelsTunnel.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2448,7 +2448,7 @@ var TunnelsTunnelEdit.mtu: Long
     get() = writeOnly("mtu")
     set(value) = setMtu(value)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 var TunnelsTunnelEdit.tmPartition: String
     get() = writeOnly("tm-partition")
     set(value) = setTmPartition(value)
@@ -2508,7 +2508,7 @@ val TunnelsV6rd.ipv4prefix: String?
 val TunnelsV6rd.ipv4prefixlen: Long?
     get() = ipv4prefixlen().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val TunnelsV6rd.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2540,7 +2540,7 @@ val TunnelsVxlan.encapsulationType: String?
 val TunnelsVxlan.floodingType: String?
     get() = floodingType().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val TunnelsVxlan.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2560,7 +2560,7 @@ val TunnelsWccp.defaultsFrom: String?
 val TunnelsWccp.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val TunnelsWccp.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2632,7 +2632,7 @@ val Vlan.learning: String?
 val Vlan.mtu: Long?
     get() = mtu().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val Vlan.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2692,7 +2692,7 @@ val VlanGroup.migrationKeepalive: String?
 val VlanGroup.mode: String?
     get() = mode().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val VlanGroup.tmPartition: String?
     get() = tmPartition().orElse(null)
 

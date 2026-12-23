@@ -34,7 +34,7 @@ module BigIP
         # description.
         def description: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
       end
 
@@ -57,7 +57,7 @@ module BigIP
         # host.
         def host: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # port. Default: <tt>389</tt>.
@@ -86,7 +86,7 @@ module BigIP
         # description.
         def description: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # protocol-transition. Default: <tt>disabled</tt>.
@@ -148,7 +148,7 @@ module BigIP
         # login-attribute.
         def login_attribute: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # port. Default: <tt>389</tt>.
@@ -237,7 +237,7 @@ module BigIP
         # nonce. Default: <tt>enabled</tt>.
         def nonce: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # sign-digest. Default: <tt>sha1</tt>.
@@ -323,7 +323,7 @@ module BigIP
         # idle-timeout. Default: <tt>300</tt>.
         def idle_timeout: () -> Integer?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # rule.
@@ -355,7 +355,7 @@ module BigIP
         # description.
         def description: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # retries. Default: <tt>3</tt>.
@@ -381,7 +381,7 @@ module BigIP
         # description.
         def description: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # port. Default: <tt>1812</tt>.
@@ -440,7 +440,7 @@ module BigIP
         # group-member-key.
         def group_member_key: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # role-key.
@@ -490,7 +490,7 @@ module BigIP
         # description.
         def description: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # update-interval. Default: <tt>0</tt>.
@@ -516,7 +516,7 @@ module BigIP
         # description.
         def description: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # responders.
@@ -548,7 +548,7 @@ module BigIP
         # encryption. Default: <tt>enabled</tt>.
         def encryption: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # protocol.
@@ -592,7 +592,7 @@ module BigIP
         # ordering. Default: <tt>default</tt>.
         def ordering: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
       end
 
@@ -631,7 +631,7 @@ module BigIP
         # Clears <tt>ordering</tt>.
         def clear_ordering: () -> self
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition=: (String value) -> String
         # Clears <tt>tm-partition</tt>.
         def clear_tm_partition: () -> self
@@ -656,7 +656,7 @@ module BigIP
         # description.
         def description: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
       end
 
@@ -685,7 +685,7 @@ module BigIP
         # Clears <tt>description</tt>.
         def clear_description: () -> self
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition=: (String value) -> String
         # Clears <tt>tm-partition</tt>.
         def clear_tm_partition: () -> self
@@ -713,7 +713,7 @@ module BigIP
         # description.
         def description: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # predefined. Default: <tt>no</tt>.
@@ -761,7 +761,7 @@ module BigIP
         # irule-event. Default: <tt>disabled</tt>.
         def irule_event: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # state. Default: <tt>enabled</tt>.
@@ -796,7 +796,7 @@ module BigIP
         # flow-bundling. Default: <tt>on</tt>.
         def flow_bundling: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # policies.
@@ -831,7 +831,7 @@ module BigIP
         # message.
         def message: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # progress-status. Default: <tt>none</tt>.
@@ -854,7 +854,7 @@ module BigIP
         # auto-update-interval. Default: <tt>weekly</tt>.
         def auto_update_interval: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
       end
 
@@ -883,7 +883,7 @@ module BigIP
         # im-version.
         def im_version: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # qm-protocols-filename.
@@ -960,7 +960,7 @@ module BigIP
         # description.
         def description: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # feed-lists.
@@ -983,7 +983,7 @@ module BigIP
         # irule-event. Default: <tt>disabled</tt>.
         def irule_event: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # urlcat-id.
@@ -1012,7 +1012,7 @@ module BigIP
         # enabled. Default: <tt>false</tt>.
         def enabled: () -> bool?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # password.
@@ -1062,7 +1062,7 @@ module BigIP
         # mode. Default: <tt>0</tt>.
         def mode: () -> Integer?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # revision. Default: <tt>0</tt>.
@@ -1125,7 +1125,7 @@ module BigIP
         # description.
         def description: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # type.
@@ -1152,7 +1152,7 @@ module BigIP
         # Clears <tt>description</tt>.
         def clear_description: () -> self
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition=: (String value) -> String
         # Clears <tt>tm-partition</tt>.
         def clear_tm_partition: () -> self
@@ -1176,7 +1176,7 @@ module BigIP
         # description.
         def description: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # type.
@@ -1380,7 +1380,7 @@ module BigIP
         # nameserver-cache-count. Default: <tt>16536</tt>.
         def nameserver_cache_count: () -> Integer?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # randomize-query-name-case. Default: <tt>yes</tt>.
@@ -1439,7 +1439,7 @@ module BigIP
         # msg-cache-size. Default: <tt>1048576</tt>.
         def msg_cache_size: () -> Integer?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # rrset-cache-size. Default: <tt>10485760</tt>.
@@ -1498,7 +1498,7 @@ module BigIP
         # nameserver-cache-count. Default: <tt>16536</tt>.
         def nameserver_cache_count: () -> Integer?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # prefetch-key. Default: <tt>yes</tt>.
@@ -1686,7 +1686,7 @@ module BigIP
         # app-service.
         def app_service: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # port. Default: <tt>53</tt>.
@@ -1712,7 +1712,7 @@ module BigIP
         # app-service.
         def app_service: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # secret.
@@ -1744,7 +1744,7 @@ module BigIP
         # dns-express-server.
         def dns_express_server: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # response-policy. Default: <tt>no</tt>.
@@ -1776,7 +1776,7 @@ module BigIP
         # low-water. Default: <tt>85</tt>.
         def low_water: () -> Integer?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
       end
 
@@ -1912,7 +1912,7 @@ module BigIP
         # description.
         def description: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
       end
 
@@ -1929,7 +1929,7 @@ module BigIP
         # description.
         def description: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
       end
 
@@ -1946,7 +1946,7 @@ module BigIP
         # description.
         def description: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
       end
 
@@ -1963,7 +1963,7 @@ module BigIP
         # description.
         def description: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
       end
 
@@ -1980,7 +1980,7 @@ module BigIP
         # description.
         def description: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
       end
 
@@ -1997,7 +1997,7 @@ module BigIP
         # description.
         def description: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
       end
 
@@ -2014,7 +2014,7 @@ module BigIP
         # description.
         def description: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
       end
 
@@ -2034,7 +2034,7 @@ module BigIP
         # file-name.
         def file_name: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
       end
 
@@ -2089,7 +2089,7 @@ module BigIP
         # description.
         def description: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
       end
 
@@ -2133,7 +2133,7 @@ module BigIP
         # mode. Default: <tt>napt</tt>.
         def mode: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # route-advertisement. Default: <tt>disabled</tt>.
@@ -4686,7 +4686,7 @@ module BigIP
         # originating-address.
         def originating_address: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # traffic-group.
@@ -4750,7 +4750,7 @@ module BigIP
         # logging. Default: <tt>disabled</tt>.
         def logging: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # rate-limit. Default: <tt>0</tt>.
@@ -4808,7 +4808,7 @@ module BigIP
         # Clears <tt>logging</tt>.
         def clear_logging: () -> self
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition=: (String value) -> String
         # Clears <tt>tm-partition</tt>.
         def clear_tm_partition: () -> self
@@ -4890,7 +4890,7 @@ module BigIP
         # override-connection-limit. Default: <tt>disabled</tt>.
         def override_connection_limit: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # secure. Default: <tt>enabled</tt>.
@@ -4940,7 +4940,7 @@ module BigIP
         # override-connection-limit. Default: <tt>disabled</tt>.
         def override_connection_limit: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # timeout. Default: <tt>180</tt>.
@@ -5019,7 +5019,7 @@ module BigIP
         # override-connection-limit. Default: <tt>disabled</tt>.
         def override_connection_limit: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # rule.
@@ -5063,7 +5063,7 @@ module BigIP
         # override-connection-limit. Default: <tt>disabled</tt>.
         def override_connection_limit: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # timeout. Default: <tt>180</tt>.
@@ -5115,7 +5115,7 @@ module BigIP
         # override-connection-limit. Default: <tt>disabled</tt>.
         def override_connection_limit: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # timeout. Default: <tt>180</tt>.
@@ -5185,7 +5185,7 @@ module BigIP
         # override-connection-limit. Default: <tt>disabled</tt>.
         def override_connection_limit: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # sip-info.
@@ -5244,7 +5244,7 @@ module BigIP
         # override-connection-limit. Default: <tt>disabled</tt>.
         def override_connection_limit: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # timeout. Default: <tt>180</tt>.
@@ -5285,7 +5285,7 @@ module BigIP
         # override-connection-limit. Default: <tt>disabled</tt>.
         def override_connection_limit: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # timeout. Default: <tt>180</tt>.
@@ -5326,7 +5326,7 @@ module BigIP
         # override-connection-limit. Default: <tt>disabled</tt>.
         def override_connection_limit: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # rule.
@@ -5370,7 +5370,7 @@ module BigIP
         # legacy.
         def legacy: () -> bool?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # published-copy.
@@ -5399,7 +5399,7 @@ module BigIP
         # app-service.
         def app_service: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # strategy. Default: <tt>first-match</tt>.
@@ -6408,7 +6408,7 @@ module BigIP
         # app-service.
         def app_service: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # traffic-acceleration-status. Default: <tt>none</tt>.
@@ -6541,7 +6541,7 @@ module BigIP
         # Clears <tt>app-service</tt>.
         def clear_app_service: () -> self
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition=: (String value) -> String
         # Clears <tt>tm-partition</tt>.
         def clear_tm_partition: () -> self
@@ -6792,7 +6792,7 @@ module BigIP
         # notification-email-addresses.
         def notification_email_addresses: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # publish-irule-statistics. Default: <tt>disabled</tt>.
@@ -6867,7 +6867,7 @@ module BigIP
         # location-specific. Default: <tt>false</tt>.
         def location_specific: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # update-crl.
@@ -6905,7 +6905,7 @@ module BigIP
         # log-unclassified-domain. Default: <tt>off</tt>.
         def log_unclassified_domain: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # preset. Default: <tt>/Common/ce</tt>.
@@ -6937,7 +6937,7 @@ module BigIP
         # description.
         def description: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
       end
 
@@ -7071,7 +7071,7 @@ module BigIP
         # ocsp-stapling. Default: <tt>disabled</tt>.
         def ocsp_stapling: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # passphrase.
@@ -7366,7 +7366,7 @@ module BigIP
         # Clears <tt>ocsp-stapling</tt>.
         def clear_ocsp_stapling: () -> self
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition=: (String value) -> String
         # Clears <tt>tm-partition</tt>.
         def clear_tm_partition: () -> self
@@ -7543,7 +7543,7 @@ module BigIP
         # mode. Default: <tt>relay</tt>.
         def mode: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # transaction-timeout. Default: <tt>45</tt>.
@@ -7581,7 +7581,7 @@ module BigIP
         # mode. Default: <tt>relay</tt>.
         def mode: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # transaction-timeout. Default: <tt>45</tt>.
@@ -7637,7 +7637,7 @@ module BigIP
         # parent-avp.
         def parent_avp: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # persist-avp.
@@ -7717,7 +7717,7 @@ module BigIP
         # log-profile.
         def log_profile: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # process-rd. Default: <tt>yes</tt>.
@@ -7773,7 +7773,7 @@ module BigIP
         # log-publisher.
         def log_publisher: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
       end
 
@@ -7860,7 +7860,7 @@ module BigIP
         # mss-override. Default: <tt>0</tt>.
         def mss_override: () -> Integer?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # receive-window-size.
@@ -7949,7 +7949,7 @@ module BigIP
         # mss-override. Default: <tt>0</tt>.
         def mss_override: () -> Integer?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # priority-to-client. Default: <tt>65535</tt>.
@@ -8059,7 +8059,7 @@ module BigIP
         # message-log-publisher.
         def message_log_publisher: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # quick-parsing. Default: <tt>false</tt>.
@@ -8109,7 +8109,7 @@ module BigIP
         # log-publisher.
         def log_publisher: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # port. Default: <tt>20</tt>.
@@ -8149,7 +8149,7 @@ module BigIP
         # ingress-max. Default: <tt>0</tt>.
         def ingress_max: () -> Integer?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
       end
 
@@ -8175,7 +8175,7 @@ module BigIP
         # description.
         def description: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # rules.
@@ -8234,7 +8234,7 @@ module BigIP
         # oneconnect-transformations.
         def oneconnect_transformations: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # proxy-type. Default: <tt>reverse</tt>.
@@ -8326,7 +8326,7 @@ module BigIP
         # min-size.
         def min_size: () -> Integer?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # selective.
@@ -8361,7 +8361,7 @@ module BigIP
         # description.
         def description: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
       end
 
@@ -8405,7 +8405,7 @@ module BigIP
         # insert-header-name. Default: <tt>X-HTTP2-Enabled</tt>.
         def insert_header_name: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # receive-window. Default: <tt>32</tt>.
@@ -8450,7 +8450,7 @@ module BigIP
         # host.
         def host: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # preview-length. Default: <tt>0</tt>.
@@ -8493,7 +8493,7 @@ module BigIP
         # mpi-channel.
         def mpi_channel: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # plugin.
@@ -8527,7 +8527,7 @@ module BigIP
         # idle-timeout. Default: <tt>60</tt>.
         def idle_timeout: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
       end
 
@@ -8559,7 +8559,7 @@ module BigIP
         # log-publisher.
         def log_publisher: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # pending-ike-connection-limit. Default: <tt>5</tt>.
@@ -8608,7 +8608,7 @@ module BigIP
         # ip6-prefix.
         def ip6_prefix: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # port-offset. Default: <tt>6</tt>.
@@ -8684,7 +8684,7 @@ module BigIP
         # description.
         def description: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
       end
 
@@ -8739,7 +8739,7 @@ module BigIP
         # netflow-version. Default: <tt>version-5</tt>.
         def netflow_version: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
       end
 
@@ -8823,7 +8823,7 @@ module BigIP
         # dns-resolver.
         def dns_resolver: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # proxy-server-pool.
@@ -8894,7 +8894,7 @@ module BigIP
         # max-size. Default: <tt>-1</tt>.
         def max_size: () -> Integer?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # share-pools. Default: <tt>disabled</tt>.
@@ -8947,7 +8947,7 @@ module BigIP
         # multicast-port. Default: <tt>5350</tt>.
         def multicast_port: () -> Integer?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # peer-oper-allowed. Default: <tt>disabled</tt>.
@@ -8993,7 +8993,7 @@ module BigIP
         # include-destination-ip. Default: <tt>disabled</tt>.
         def include_destination_ip: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # publisher-name.
@@ -9016,7 +9016,7 @@ module BigIP
         # description.
         def description: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # video.
@@ -9050,7 +9050,7 @@ module BigIP
         # description.
         def description: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # pem-protocol-profile-radius.
@@ -9105,7 +9105,7 @@ module BigIP
         # internal-virtual.
         def internal_virtual: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # preview-size. Default: <tt>1024</tt>.
@@ -9143,7 +9143,7 @@ module BigIP
         # log-response-logging-errors. Default: <tt>disabled</tt>.
         def log_response_logging_errors: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # proxy-close-on-error. Default: <tt>no</tt>.
@@ -9220,7 +9220,7 @@ module BigIP
         # internal-virtual.
         def internal_virtual: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # preview-size. Default: <tt>1024</tt>.
@@ -9273,7 +9273,7 @@ module BigIP
         # location-specific. Default: <tt>false</tt>.
         def location_specific: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # rewrite-list.
@@ -9334,7 +9334,7 @@ module BigIP
         # multicast-redirect. Default: <tt>disabled</tt>.
         def multicast_redirect: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # proxy. Default: <tt>none</tt>.
@@ -9414,7 +9414,7 @@ module BigIP
         # out-streams. Default: <tt>2</tt>.
         def out_streams: () -> Integer?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # proxy-buffer-high. Default: <tt>16384</tt>.
@@ -9479,7 +9479,7 @@ module BigIP
         # description.
         def description: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
       end
 
@@ -9571,7 +9571,7 @@ module BigIP
         # ocsp.
         def ocsp: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # passphrase.
@@ -9775,7 +9775,7 @@ module BigIP
         # Clears <tt>ocsp</tt>.
         def clear_ocsp: () -> self
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition=: (String value) -> String
         # Clears <tt>tm-partition</tt>.
         def clear_tm_partition: () -> self
@@ -9944,7 +9944,7 @@ module BigIP
         # max-size. Default: <tt>65535</tt>.
         def max_size: () -> Integer?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # registration-timeout. Default: <tt>3600</tt>.
@@ -10008,7 +10008,7 @@ module BigIP
         # description.
         def description: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
       end
 
@@ -10034,7 +10034,7 @@ module BigIP
         # dns-resolver.
         def dns_resolver: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # protocol-versions. Default: <tt>socks4 socks4a socks5</tt>.
@@ -10063,7 +10063,7 @@ module BigIP
         # description.
         def description: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # peer-ip.
@@ -10095,7 +10095,7 @@ module BigIP
         # listen-port.
         def listen_port: () -> Integer?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
       end
 
@@ -10219,7 +10219,7 @@ module BigIP
         # field9.
         def field9: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
       end
 
@@ -10245,7 +10245,7 @@ module BigIP
         # description.
         def description: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # source.
@@ -10427,7 +10427,7 @@ module BigIP
         # nagle. Default: <tt>disabled</tt>.
         def nagle: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # pkt-loss-ignore-burst. Default: <tt>0</tt>.
@@ -10564,7 +10564,7 @@ module BigIP
         # external-logging-publisher.
         def external_logging_publisher: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
       end
 
@@ -10609,7 +10609,7 @@ module BigIP
         # log-publisher.
         def log_publisher: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
       end
 
@@ -10632,7 +10632,7 @@ module BigIP
         # idle-timeout. Default: <tt>300000</tt>.
         def idle_timeout: () -> Integer?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # tcp-handshake-timeout. Default: <tt>5000</tt>.
@@ -10694,7 +10694,7 @@ module BigIP
         # no-checksum. Default: <tt>disabled</tt>.
         def no_checksum: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # proxy-mss.
@@ -10764,7 +10764,7 @@ module BigIP
         # metadata-cache-max-size. Default: <tt>25</tt>.
         def metadata_cache_max_size: () -> Integer?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
       end
 
@@ -10778,7 +10778,7 @@ module BigIP
         # defaults-from.
         def defaults_from: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
       end
 
@@ -10801,7 +10801,7 @@ module BigIP
         # masking. Default: <tt>selective</tt>.
         def masking: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
       end
 
@@ -10827,7 +10827,7 @@ module BigIP
         # namespace-mappings.
         def namespace_mappings: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # xpath-queries.
@@ -10982,7 +10982,7 @@ module BigIP
         # mirror.
         def mirror: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # snatpool.
@@ -11038,7 +11038,7 @@ module BigIP
         # ip-idle-timeout. Default: <tt>-1</tt>.
         def ip_idle_timeout: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # tcp-idle-timeout. Default: <tt>-1</tt>.
@@ -11070,7 +11070,7 @@ module BigIP
         # description.
         def description: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # traffic-acceleration-status. Default: <tt>none</tt>.
@@ -11102,7 +11102,7 @@ module BigIP
         # load-status. Default: <tt>successful</tt>.
         def load_status: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # password.
@@ -11155,7 +11155,7 @@ module BigIP
         # mode. Default: <tt>0</tt>.
         def mode: () -> Integer?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # revision. Default: <tt>0</tt>.
@@ -11184,7 +11184,7 @@ module BigIP
         # last-sync-datetime.
         def last_sync_datetime: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # poll-interval. Default: <tt>0</tt>.
@@ -11225,7 +11225,7 @@ module BigIP
         # mode. Default: <tt>0</tt>.
         def mode: () -> Integer?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # revision. Default: <tt>0</tt>.
@@ -11277,7 +11277,7 @@ module BigIP
         # destination-port.
         def destination_port: () -> Integer?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # protocol.
@@ -11474,7 +11474,7 @@ module BigIP
         # mobile-app-tunnel. Deprecated since version 13.1. Default: <tt>disabled</tt>.
         def mobile_app_tunnel: () -> String?
 
-        # tm-partition. Administrative partition indicated by this property. Default: <tt>Common</tt>.
+        # tm-partition. Administrative partition indicated by this property.
         def tm_partition: () -> String?
 
         # snat. Legacy SNAT automap setting. Use the source address translation group on supported builds.
@@ -11780,7 +11780,7 @@ module BigIP
         # Clears <tt>mobile-app-tunnel</tt>.
         def clear_mobile_app_tunnel: () -> self
 
-        # tm-partition. Administrative partition indicated by this property. Default: <tt>Common</tt>.
+        # tm-partition. Administrative partition indicated by this property.
         def tm_partition=: (String value) -> String
         # Clears <tt>tm-partition</tt>.
         def clear_tm_partition: () -> self
@@ -11916,7 +11916,7 @@ module BigIP
         # mask.
         def mask: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # route-advertisement. Default: <tt>disabled</tt>.

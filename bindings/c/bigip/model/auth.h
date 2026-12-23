@@ -199,7 +199,7 @@ static inline bigip_got bigip_auth_apm_auth_get_description(bigip_auth_apm_auth 
                                                             const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_auth_apm_auth_get_tm_partition(bigip_auth_apm_auth object,
                                                              const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -296,7 +296,7 @@ static inline bigip_got bigip_auth_cert_ldap_get_login_name(bigip_auth_cert_ldap
                                                             const char **value) {
     return bigip_model_text(object.observation, "login-name", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_auth_cert_ldap_get_tm_partition(bigip_auth_cert_ldap object,
                                                               const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -460,7 +460,7 @@ static inline bigip_got bigip_auth_ldap_get_login_attribute(bigip_auth_ldap obje
                                                             const char **value) {
     return bigip_model_text(object.observation, "login-attribute", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_auth_ldap_get_tm_partition(bigip_auth_ldap object,
                                                          const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -540,7 +540,7 @@ static inline bool bigip_auth_login_failures_of(const bigip_observation *observa
                                                 bigip_auth_login_failures *object) {
     return bigip_model_of(observation, "auth/login-failures", &object->observation);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_auth_login_failures_get_tm_partition(bigip_auth_login_failures object,
                                                                    const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -579,7 +579,7 @@ static inline bool bigip_auth_password_of(const bigip_observation *observation,
                                           bigip_auth_password *object) {
     return bigip_model_of(observation, "auth/password", &object->observation);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_auth_password_get_tm_partition(bigip_auth_password object,
                                                              const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -697,7 +697,7 @@ static inline bigip_got bigip_auth_radius_get_description(bigip_auth_radius obje
                                                           const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_auth_radius_get_tm_partition(bigip_auth_radius object,
                                                            const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -738,7 +738,7 @@ static inline bigip_got bigip_auth_radius_server_get_description(bigip_auth_radi
                                                                  const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_auth_radius_server_get_tm_partition(bigip_auth_radius_server object,
                                                                   const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -939,7 +939,7 @@ static inline bigip_got bigip_auth_tacacs_get_encryption(bigip_auth_tacacs objec
                                                          const char **value) {
     return bigip_model_text(object.observation, "encryption", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_auth_tacacs_get_tm_partition(bigip_auth_tacacs object,
                                                            const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);

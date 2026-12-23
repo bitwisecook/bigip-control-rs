@@ -120,7 +120,7 @@ impl<'v> AaaActiveDirectory<'v> {
         self.0.text("padata")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -185,7 +185,7 @@ impl<'v> AaaActiveDirectoryTrustedDomains<'v> {
         self.0.text("description")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -282,7 +282,7 @@ impl<'v> AaaCrldp<'v> {
         self.0.text("location-specific")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -435,7 +435,7 @@ impl<'v> AaaEndpointManagementSystem<'v> {
         self.0.text("mdm-token")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -626,7 +626,7 @@ impl<'v> AaaHttp<'v> {
         self.0.text("location-specific")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -713,7 +713,7 @@ impl<'v> AaaKerberos<'v> {
         self.0.text("location-specific")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -802,7 +802,7 @@ impl<'v> AaaKerberosKeytabFile<'v> {
         self.0.integer("mode")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -939,7 +939,7 @@ impl<'v> AaaLdap<'v> {
         self.0.text("location-specific")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -1028,7 +1028,7 @@ impl<'v> AaaLocaldb<'v> {
         self.0.integer("lockout-threshold")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -1157,7 +1157,7 @@ impl<'v> AaaOam<'v> {
         self.0.text("location-specific")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -1221,7 +1221,7 @@ impl<'v> AaaOauthProvider<'v> {
         self.0.text("description")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -1286,7 +1286,7 @@ impl<'v> AaaOauthRequest<'v> {
         self.0.text("method")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -1367,7 +1367,7 @@ impl<'v> AaaOauthServer<'v> {
         self.0.text("mode")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -1536,7 +1536,7 @@ impl<'v> AaaOcsp<'v> {
         self.0.text("nonce")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -1736,7 +1736,7 @@ impl<'v> AaaPingAccessPropertiesFile<'v> {
         self.0.integer("mode")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -1873,7 +1873,7 @@ impl<'v> AaaRadius<'v> {
         self.0.text("nas-ipv6-address")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -1986,7 +1986,7 @@ impl<'v> AaaRsaAa<'v> {
         self.0.text("organization")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -2155,7 +2155,7 @@ impl<'v> AaaSaml<'v> {
         self.0.text("name-id-policy-sp-name-qualifier")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -2308,7 +2308,7 @@ impl<'v> AaaSamlIdpAutomation<'v> {
         self.0.text("metadata-urls")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -2453,7 +2453,7 @@ impl<'v> AaaSamlIdpConnector<'v> {
         self.0.text("metadata-cert")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -2582,7 +2582,7 @@ impl<'v> AaaSecurid<'v> {
         self.0.text("location-specific")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -2678,7 +2678,7 @@ impl<'v> AaaTacacsplus<'v> {
         self.0.text("location-specific")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -2816,7 +2816,7 @@ impl<'v> Acl<'v> {
         self.0.text("location-specific")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -2873,7 +2873,7 @@ impl<'v> ApmAvrConfig<'v> {
         self.0.text("avr-sampling")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -2938,7 +2938,7 @@ impl<'v> Application<'v> {
         self.0.integer("id")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -2979,7 +2979,7 @@ impl<'v> ApplicationFamily<'v> {
         self.0.integer("id")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -3044,7 +3044,7 @@ impl<'v> ApplicationFilter<'v> {
         self.0.integer("int-blocked-applications")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -3069,7 +3069,7 @@ impl<'v> ClientPackaging<'v> {
         self.0.text("app-service")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -3165,7 +3165,7 @@ impl<'v> ConfigurationCaptcha<'v> {
         self.0.text("noscript-url")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -3382,7 +3382,7 @@ impl<'v> EpsecEpsecPackage<'v> {
         self.0.text("oesis-version")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -3439,7 +3439,7 @@ read_kind! {
 }
 
 impl<'v> EpsecSoftwareStatus<'v> {
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -3486,7 +3486,7 @@ impl<'v> LogSetting<'v> {
         self.0.text("description")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -3583,7 +3583,7 @@ impl<'v> NtlmMachineAccount<'v> {
         self.0.text("netbios-domain-name")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -3624,7 +3624,7 @@ impl<'v> NtlmNtlmAuth<'v> {
         self.0.text("machine-account-name")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -3665,7 +3665,7 @@ impl<'v> OauthDbInstance<'v> {
         self.0.text("description")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -3883,7 +3883,7 @@ impl<'v> OauthOauthClientApp<'v> {
         self.0.text("logo-url")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -4040,7 +4040,7 @@ impl<'v> OauthOauthResourceServer<'v> {
         self.0.text("description")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -4121,7 +4121,7 @@ impl<'v> OauthOauthScope<'v> {
         self.0.text("customization-group")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -4348,7 +4348,7 @@ impl<'v> PolicyAccessPolicy<'v> {
         self.0.integer("max-macro-loop-count")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -4472,7 +4472,7 @@ impl PolicyAccessPolicyEdit<'_> {
 
     /// Sets `tm-partition`.
     ///
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     pub fn set_tm_partition(&mut self, value: impl Into<Box<str>>) -> &mut Self {
         self.0.set("tm-partition", Value::Text(value.into()));
         self
@@ -4555,7 +4555,7 @@ impl<'v> PolicyAgentAaaActiveDirectory<'v> {
         self.0.integer("max-pwd-reset-attempt")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -4660,7 +4660,7 @@ impl<'v> PolicyAgentAaaClientCert<'v> {
         self.0.text("mode")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -4685,7 +4685,7 @@ impl<'v> PolicyAgentAaaCrldp<'v> {
         self.0.text("app-service")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -4740,7 +4740,7 @@ impl<'v> PolicyAgentAaaHttp<'v> {
         self.0.integer("max-logon-attempt")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -4773,7 +4773,7 @@ impl<'v> PolicyAgentAaaIdentity<'v> {
         self.0.text("app-service")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -4854,7 +4854,7 @@ impl<'v> PolicyAgentAaaLdap<'v> {
         self.0.text("modify-type")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -4943,7 +4943,7 @@ impl<'v> PolicyAgentAaaLocaldb<'v> {
         self.0.integer("max-logon-attempt")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -4968,7 +4968,7 @@ impl<'v> PolicyAgentAaaMadm<'v> {
         self.0.text("app-service")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -5017,7 +5017,7 @@ impl<'v> PolicyAgentAaaManagedEndpointNotification<'v> {
         self.0.text("message-title")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -5074,7 +5074,7 @@ impl<'v> PolicyAgentAaaManagedEndpointQuery<'v> {
         self.0.text("network-info")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -5123,7 +5123,7 @@ impl<'v> PolicyAgentAaaManagedEndpointStatus<'v> {
         self.0.text("app-service")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -5172,7 +5172,7 @@ impl<'v> PolicyAgentAaaOauth<'v> {
         self.0.text("grant-type")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -5269,7 +5269,7 @@ impl<'v> PolicyAgentAaaOcsp<'v> {
         self.0.text("ocsp-responder")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -5302,7 +5302,7 @@ impl<'v> PolicyAgentAaaRadius<'v> {
         self.0.integer("max-logon-attempt")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -5455,7 +5455,7 @@ impl<'v> PolicyAgentAaaRsaAa<'v> {
         self.0.integer("out-of-band-phone-min-phone-num")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -5568,7 +5568,7 @@ impl<'v> PolicyAgentAaaSaml<'v> {
         self.0.text("app-service")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -5609,7 +5609,7 @@ impl<'v> PolicyAgentAaaSecurid<'v> {
         self.0.integer("max-logon-attempt")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -5650,7 +5650,7 @@ impl<'v> PolicyAgentAcctRadius<'v> {
         self.0.text("app-service")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -5683,7 +5683,7 @@ impl<'v> PolicyAgentAcctTacacsplus<'v> {
         self.0.text("app-service")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -5745,7 +5745,7 @@ impl<'v> PolicyAgentApplicationFilterLookup<'v> {
         self.0.text("filter-name")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -5770,7 +5770,7 @@ impl<'v> PolicyAgentApplicationLookup<'v> {
         self.0.text("app-service")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -5811,7 +5811,7 @@ impl<'v> PolicyAgentCategoryLookup<'v> {
         self.0.text("lookup-type")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -5867,7 +5867,7 @@ impl<'v> PolicyAgentDecisionBox<'v> {
         self.0.text("customization-group")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -5900,7 +5900,7 @@ impl<'v> PolicyAgentDynamicAcl<'v> {
         self.0.text("app-service")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -5965,7 +5965,7 @@ impl<'v> PolicyAgentEmail<'v> {
         self.0.text("email-subject")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -6005,7 +6005,7 @@ impl<'v> PolicyAgentEndingAllow<'v> {
         self.0.text("app-service")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -6038,7 +6038,7 @@ impl<'v> PolicyAgentEndingDeny<'v> {
         self.0.text("customization-group")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -6071,7 +6071,7 @@ impl<'v> PolicyAgentEndingRedirect<'v> {
         self.0.text("close-session")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -6104,7 +6104,7 @@ impl<'v> PolicyAgentEndingReject<'v> {
         self.0.text("app-service")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -6161,7 +6161,7 @@ impl<'v> PolicyAgentEndpointCheckMachineCert<'v> {
         self.0.text("ocsp-responder-name")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -6258,7 +6258,7 @@ impl<'v> PolicyAgentEndpointCheckSoftware<'v> {
         self.0.text("continuous-check")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -6322,7 +6322,7 @@ impl<'v> PolicyAgentEndpointLinuxCheckFile<'v> {
         self.0.text("files")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -6363,7 +6363,7 @@ impl<'v> PolicyAgentEndpointLinuxCheckProcess<'v> {
         self.0.text("expression")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -6404,7 +6404,7 @@ impl<'v> PolicyAgentEndpointMacCheckFile<'v> {
         self.0.text("files")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -6445,7 +6445,7 @@ impl<'v> PolicyAgentEndpointMacCheckProcess<'v> {
         self.0.text("expression")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -6470,7 +6470,7 @@ impl<'v> PolicyAgentEndpointMachineInfo<'v> {
         self.0.text("app-service")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -6551,7 +6551,7 @@ impl<'v> PolicyAgentEndpointWindowsBrowserCacheCleaner<'v> {
         self.0.text("monitor-webtop")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -6600,7 +6600,7 @@ impl<'v> PolicyAgentEndpointWindowsCheckFile<'v> {
         self.0.text("files")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -6641,7 +6641,7 @@ impl<'v> PolicyAgentEndpointWindowsCheckProcess<'v> {
         self.0.text("expression")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -6682,7 +6682,7 @@ impl<'v> PolicyAgentEndpointWindowsCheckRegistry<'v> {
         self.0.text("expression")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -6714,7 +6714,7 @@ impl<'v> PolicyAgentEndpointWindowsInfoOs<'v> {
         self.0.text("app-service")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -6787,7 +6787,7 @@ impl<'v> PolicyAgentEndpointWindowsProtectedWorkspace<'v> {
         self.0.text("close-google-desktop-search")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -6859,7 +6859,7 @@ impl<'v> PolicyAgentExternalLogonPage<'v> {
         self.0.text("app-service")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -6907,7 +6907,7 @@ impl<'v> PolicyAgentHttpHeaderModify<'v> {
         self.0.text("app-service")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -6954,7 +6954,7 @@ impl<'v> PolicyAgentIruleEvent<'v> {
         self.0.text("id")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -6987,7 +6987,7 @@ impl<'v> PolicyAgentKerberos<'v> {
         self.0.integer("max-logon-attempt")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -7051,7 +7051,7 @@ impl<'v> PolicyAgentLocaldb<'v> {
         self.0.text("localdb-instance")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -7092,7 +7092,7 @@ impl<'v> PolicyAgentLogging<'v> {
         self.0.text("log-message")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -7285,7 +7285,7 @@ impl<'v> PolicyAgentLogonPage<'v> {
         self.0.text("http-401-auth-level")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -7478,7 +7478,7 @@ impl<'v> PolicyAgentMessageBox<'v> {
         self.0.text("customization-group")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -7519,7 +7519,7 @@ impl<'v> PolicyAgentOam<'v> {
         self.0.integer("max-logon-attempt")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -7576,7 +7576,7 @@ impl<'v> PolicyAgentOauthAuthz<'v> {
         self.0.text("customization-group")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -7632,7 +7632,7 @@ impl<'v> PolicyAgentOtpGenerate<'v> {
         self.0.integer("otp-timeout")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -7665,7 +7665,7 @@ impl<'v> PolicyAgentOtpVerify<'v> {
         self.0.integer("max-logon-attempt")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -7690,7 +7690,7 @@ impl<'v> PolicyAgentProtocolLookup<'v> {
         self.0.text("app-service")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -7715,7 +7715,7 @@ impl<'v> PolicyAgentProxySelect<'v> {
         self.0.text("app-service")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -7779,7 +7779,7 @@ impl<'v> PolicyAgentResourceAssign<'v> {
         self.0.text("app-service")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -7844,7 +7844,7 @@ impl<'v> PolicyAgentResponseAnalytics<'v> {
         self.0.text("excluded-content-types")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -7900,7 +7900,7 @@ impl<'v> PolicyAgentRouteDomainSelection<'v> {
         self.0.text("location-specific")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -7977,7 +7977,7 @@ impl<'v> PolicyAgentSslBypassLookup<'v> {
         self.0.text("app-service")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -8010,7 +8010,7 @@ impl<'v> PolicyAgentSslBypassSet<'v> {
         self.0.text("app-service")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -8042,7 +8042,7 @@ impl<'v> PolicyAgentSsoConfigurationSelect<'v> {
         self.0.text("app-service")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -8091,7 +8091,7 @@ impl<'v> PolicyAgentTacacsplus<'v> {
         self.0.integer("max-logon-attempt")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -8132,7 +8132,7 @@ impl<'v> PolicyAgentUrlFilterLookup<'v> {
         self.0.text("filter-name")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -8157,7 +8157,7 @@ impl<'v> PolicyAgentVariableAssign<'v> {
         self.0.text("app-service")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -8254,7 +8254,7 @@ impl<'v> PolicyCustomizationGroup<'v> {
         self.0.integer("mode")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -8333,7 +8333,7 @@ impl<'v> PolicyCustomizationLanguages<'v> {
         self.0.text("available")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -8429,7 +8429,7 @@ impl<'v> PolicyImageFile<'v> {
         self.0.integer("mode")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -8542,7 +8542,7 @@ impl<'v> PolicyPolicyItem<'v> {
         self.0.text("macro")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -8666,7 +8666,7 @@ impl PolicyPolicyItemEdit<'_> {
 
     /// Sets `tm-partition`.
     ///
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     pub fn set_tm_partition(&mut self, value: impl Into<Box<str>>) -> &mut Self {
         self.0.set("tm-partition", Value::Text(value.into()));
         self
@@ -8733,7 +8733,7 @@ impl<'v> PolicyPsyncData<'v> {
         self.0.text("has-location-specific")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -8854,7 +8854,7 @@ impl<'v> PolicyPsyncDataFile<'v> {
         self.0.integer("mode")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -8903,7 +8903,7 @@ impl<'v> PolicyPsyncDynamicResource<'v> {
         self.0.text("access-profile")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -8968,7 +8968,7 @@ impl<'v> PolicyPsyncHistory<'v> {
         self.0.text("lso-def-false-obj-list")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -9065,7 +9065,7 @@ impl<'v> PolicyPsyncStatus<'v> {
         self.0.text("create-time")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -9361,7 +9361,7 @@ impl<'v> ProfileAccess<'v> {
         self.0.text("oauth-profile")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -9870,7 +9870,7 @@ impl ProfileAccessEdit<'_> {
 
     /// Sets `tm-partition`.
     ///
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     pub fn set_tm_partition(&mut self, value: impl Into<Box<str>>) -> &mut Self {
         self.0.set("tm-partition", Value::Text(value.into()));
         self
@@ -10219,7 +10219,7 @@ impl<'v> ProfileConnectivity<'v> {
         self.0.text("location-specific")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -10267,7 +10267,7 @@ impl<'v> ProfileEca<'v> {
         self.0.text("app-service")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -10396,7 +10396,7 @@ impl<'v> ProfileExchange<'v> {
         self.0.text("offline-address-book-url")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -10525,7 +10525,7 @@ impl<'v> ProfileOauth<'v> {
         self.0.text("generate-refresh-token")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -10686,7 +10686,7 @@ impl<'v> ProfileOauthplugin<'v> {
         self.0.text("app-service")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -10711,7 +10711,7 @@ impl<'v> ProfilePingAccess<'v> {
         self.0.text("app-service")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -10784,7 +10784,7 @@ impl<'v> ProfileRemoteDesktop<'v> {
         self.0.text("location-specific")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -10841,7 +10841,7 @@ impl<'v> ProfileVdi<'v> {
         self.0.text("msrdp-ntlm-auth-name")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -10866,7 +10866,7 @@ impl<'v> ProfileVmwareView<'v> {
         self.0.text("app-service")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -10906,7 +10906,7 @@ impl<'v> ReportCustomReport<'v> {
         self.0.text("constraints")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -10963,7 +10963,7 @@ impl<'v> ReportCustomReportField<'v> {
         self.0.text("tm-name")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -11012,7 +11012,7 @@ impl<'v> ReportDefaultReport<'v> {
         self.0.text("app-service")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -11053,7 +11053,7 @@ impl<'v> ReportFavoriteReport<'v> {
         self.0.text("app-service")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -11165,7 +11165,7 @@ impl<'v> ResourceAppTunnel<'v> {
         self.0.text("location-specific")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -11261,7 +11261,7 @@ impl<'v> ResourceClientRateClass<'v> {
         self.0.text("mode")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -11310,7 +11310,7 @@ impl<'v> ResourceClientTrafficClassifier<'v> {
         self.0.text("location-specific")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -11366,7 +11366,7 @@ impl<'v> ResourceIpv6Leasepool<'v> {
         self.0.text("location-specific")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -11407,7 +11407,7 @@ impl<'v> ResourceLeasepool<'v> {
         self.0.text("location-specific")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -11840,7 +11840,7 @@ impl<'v> ResourceNetworkAccess<'v> {
         self.0.text("network-tunnel")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -12094,7 +12094,7 @@ impl<'v> ResourcePortalAccess<'v> {
         self.0.text("location-specific")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -12294,7 +12294,7 @@ impl<'v> ResourceRemoteDesktopCitrix<'v> {
         self.0.text("log")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -12375,7 +12375,7 @@ impl<'v> ResourceRemoteDesktopCitrixClientBundle<'v> {
         self.0.text("download-url")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -12558,7 +12558,7 @@ impl<'v> ResourceRemoteDesktopRdp<'v> {
         self.0.text("native-client")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -12863,7 +12863,7 @@ impl<'v> ResourceRemoteDesktopVmwareView<'v> {
         self.0.text("log")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -12968,7 +12968,7 @@ impl<'v> ResourceSandbox<'v> {
         self.0.integer("max-size")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -13063,7 +13063,7 @@ impl<'v> ResourceWebtop<'v> {
         self.0.text("minimize-to-tray")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -13176,7 +13176,7 @@ impl<'v> ResourceWebtopLink<'v> {
         self.0.text("location-specific")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -13241,7 +13241,7 @@ impl<'v> ResourceWebtopSection<'v> {
         self.0.text("initial-state")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -13290,7 +13290,7 @@ impl<'v> RiskClass<'v> {
         self.0.text("description")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -13379,7 +13379,7 @@ impl<'v> SamlArtifactResolutionService<'v> {
         self.0.text("location-specific")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -13450,7 +13450,7 @@ impl<'v> SamlAuthContextClassList<'v> {
         self.0.text("description")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -13522,7 +13522,7 @@ impl<'v> SsoBasic<'v> {
         self.0.text("oam-server")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -13635,7 +13635,7 @@ impl<'v> SsoFormBased<'v> {
         self.0.text("oam-server")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -13732,7 +13732,7 @@ impl<'v> SsoFormBasedv2<'v> {
         self.0.text("log-level")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -13828,7 +13828,7 @@ impl<'v> SsoKerberos<'v> {
         self.0.text("method")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -13957,7 +13957,7 @@ impl<'v> SsoNtlmv1<'v> {
         self.0.text("oam-server")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -14062,7 +14062,7 @@ impl<'v> SsoNtlmv2<'v> {
         self.0.text("oam-server")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -14135,7 +14135,7 @@ impl<'v> SsoOauthBearer<'v> {
         self.0.text("oauth-server")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -14335,7 +14335,7 @@ impl<'v> SsoSaml<'v> {
         self.0.text("metadata-signkey")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -14424,7 +14424,7 @@ impl<'v> SsoSamlResource<'v> {
         self.0.text("location-specific")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -14607,7 +14607,7 @@ impl<'v> SsoSamlSpConnector<'v> {
         self.0.text("metadata-cert")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -14728,7 +14728,7 @@ impl<'v> SwgContentType<'v> {
         self.0.text("app-service")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -14793,7 +14793,7 @@ impl<'v> SwgScheme<'v> {
         self.0.text("excluded-content-types")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -14890,7 +14890,7 @@ impl<'v> UrlFilter<'v> {
         self.0.integer("int-confirmed-cats")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.

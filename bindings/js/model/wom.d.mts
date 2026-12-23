@@ -162,7 +162,7 @@ export class ProfileCifs extends $kinds.KindObject {
   get fastSetFileInfo(): string | null;
   /** office-2003-extended. Default: `enabled`. */
   get office2003Extended(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** read-ahead. Default: `enabled`. */
   get readAhead(): string | null;
@@ -200,7 +200,7 @@ export class ProfileIsession extends $kinds.KindObject {
   get description(): string | null;
   /** mode. Default: `enabled`. */
   get mode(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** port-transparency. Default: `enabled`. */
   get portTransparency(): string | null;
@@ -228,7 +228,7 @@ export class ProfileMapi extends $kinds.KindObject {
   get discoverExchangeServers(): string | null;
   /** native-compression. Default: `disabled`. */
   get nativeCompression(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -240,7 +240,7 @@ export class ProfileMapi extends $kinds.KindObject {
 export class ProfilePassthruWocPlugin extends $kinds.KindObject {
   static readonly KIND: "wom/profile/passthru-woc-plugin";
   static readonly ACCESS: "read";
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 

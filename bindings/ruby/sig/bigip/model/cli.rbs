@@ -39,7 +39,7 @@ module BigIP
         # description.
         def description: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # user.
@@ -59,7 +59,7 @@ module BigIP
         # description.
         def description: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
       end
 
@@ -131,7 +131,7 @@ module BigIP
         # pager. Default: <tt>enabled</tt>.
         def pager: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # prompt.
@@ -184,7 +184,7 @@ module BigIP
         # ignore-verification. Default: <tt>false</tt>.
         def ignore_verification: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # proc.
@@ -237,7 +237,7 @@ module BigIP
         # Clears <tt>ignore-verification</tt>.
         def clear_ignore_verification: () -> self
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition=: (String value) -> String
         # Clears <tt>tm-partition</tt>.
         def clear_tm_partition: () -> self

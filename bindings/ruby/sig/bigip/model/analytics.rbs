@@ -105,7 +105,7 @@ module BigIP
         # next-time.
         def next_time: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # predefined-report-name.
@@ -213,7 +213,7 @@ module BigIP
         # next-time.
         def next_time: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # predefined-report-name.
@@ -363,7 +363,7 @@ module BigIP
         # next-time.
         def next_time: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # predefined-report-name.
@@ -463,7 +463,7 @@ module BigIP
         # next-time.
         def next_time: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # predefined-report-name.
@@ -563,7 +563,7 @@ module BigIP
         # next-time.
         def next_time: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # predefined-report-name.
@@ -663,7 +663,7 @@ module BigIP
         # next-time.
         def next_time: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # predefined-report-name.
@@ -863,7 +863,7 @@ module BigIP
         # next-time.
         def next_time: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # predefined-report-name.
@@ -1045,7 +1045,7 @@ module BigIP
         # next-time.
         def next_time: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # predefined-report-name.
@@ -1161,7 +1161,7 @@ module BigIP
         # next-time.
         def next_time: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # predefined-report-name.
@@ -1477,7 +1477,7 @@ module BigIP
         # next-time.
         def next_time: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # predefined-report-name.
@@ -1577,7 +1577,7 @@ module BigIP
         # next-time.
         def next_time: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # predefined-report-name.
@@ -1831,7 +1831,7 @@ module BigIP
         # tm-name.
         def tm_name: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # use-ecm. Default: <tt>disabled</tt>.
@@ -2034,7 +2034,7 @@ module BigIP
         # next-time.
         def next_time: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # predefined-report-name.
@@ -2134,7 +2134,7 @@ module BigIP
         # next-time.
         def next_time: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # predefined-report-name.
@@ -2234,7 +2234,7 @@ module BigIP
         # next-time.
         def next_time: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # predefined-report-name.
@@ -2334,7 +2334,7 @@ module BigIP
         # next-time.
         def next_time: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # predefined-report-name.
@@ -2442,7 +2442,7 @@ module BigIP
         # next-time.
         def next_time: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # predefined-report-name.
@@ -2542,7 +2542,7 @@ module BigIP
         # next-time.
         def next_time: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # predefined-report-name.
@@ -2665,7 +2665,7 @@ module BigIP
         # next-time.
         def next_time: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # predefined-report-name.
@@ -2765,7 +2765,7 @@ module BigIP
         # next-time.
         def next_time: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # predefined-report-name.
@@ -2821,7 +2821,7 @@ module BigIP
         # order-by.
         def order_by: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # relative-time-range. Default: <tt>0</tt>.
@@ -2924,7 +2924,7 @@ module BigIP
         # next-time.
         def next_time: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # predefined-report-name.
@@ -3032,7 +3032,7 @@ module BigIP
         # next-time.
         def next_time: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # predefined-report-name.
@@ -3132,7 +3132,7 @@ module BigIP
         # next-time.
         def next_time: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # predefined-report-name.
@@ -3282,7 +3282,7 @@ module BigIP
         # next-time.
         def next_time: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # predefined-report-name.
@@ -3382,7 +3382,7 @@ module BigIP
         # next-time.
         def next_time: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # predefined-report-name.
@@ -3498,7 +3498,7 @@ module BigIP
         # next-time.
         def next_time: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # predefined-report-name.
@@ -3598,7 +3598,7 @@ module BigIP
         # next-time.
         def next_time: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # predefined-report-name.
@@ -3698,7 +3698,7 @@ module BigIP
         # next-time.
         def next_time: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # predefined-report-name.
@@ -3848,7 +3848,7 @@ module BigIP
         # next-time.
         def next_time: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # predefined-report-name.
@@ -3948,7 +3948,7 @@ module BigIP
         # next-time.
         def next_time: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # predefined-report-name.
@@ -4098,7 +4098,7 @@ module BigIP
         # next-time.
         def next_time: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # predefined-report-name.
@@ -4198,7 +4198,7 @@ module BigIP
         # next-time.
         def next_time: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # predefined-report-name.
@@ -4306,7 +4306,7 @@ module BigIP
         # next-time.
         def next_time: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # predefined-report-name.
@@ -4406,7 +4406,7 @@ module BigIP
         # next-time.
         def next_time: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # predefined-report-name.

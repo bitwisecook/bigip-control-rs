@@ -36,7 +36,7 @@ export class AnalyticsSettings extends $kinds.KindObject {
   get collectedStatsInternalLogging(): string | null;
   /** tm-name. */
   get tmName(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** publisher. */
   get publisher(): string | null;
@@ -66,7 +66,7 @@ export class AntiFraudEngineUpdate extends $kinds.KindObject {
   get message(): string | null;
   /** tm-name. */
   get tmName(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** progress-status. Default: `none`. */
   get progressStatus(): string | null;
@@ -122,7 +122,7 @@ export class AntiFraudProfile extends $kinds.KindObject {
   get inspectedUsers(): string | null;
   /** javascript-location. Default: `/NJIUYTGHN/`. */
   get javascriptLocation(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** risk-engine-publisher. */
   get riskEnginePublisher(): string | null;
@@ -206,7 +206,7 @@ export class AntiFraudSignaturesUpdate extends $kinds.KindObject {
   get message(): string | null;
   /** tm-name. */
   get tmName(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** progress-status. Default: `none`. */
   get progressStatus(): string | null;
@@ -274,7 +274,7 @@ export class BlacklistPublisherCategory extends $kinds.KindObject {
   static readonly ACCESS: "read";
   /** app-service. */
   get appService(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** profile-names. */
   get profileNames(): $kinds.Links | null;
@@ -292,7 +292,7 @@ export class BlacklistPublisherProfile extends $kinds.KindObject {
   get appService(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** route-advertisement-nexthop. */
   get routeAdvertisementNexthop(): string | null;
@@ -336,7 +336,7 @@ export class BotDefenseAsmProfile extends $kinds.KindObject {
   get flags(): bigint | null;
   /** inject-javascript. Default: `disabled`. */
   get injectJavascript(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** send-brute-force-challenge. Default: `disabled`. */
   get sendBruteForceChallenge(): string | null;
@@ -668,7 +668,7 @@ export class DatasyncDeviceStats extends $kinds.KindObject {
   get appService(): string | null;
   /** device. */
   get device(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** profile-chksum. */
   get profileChksum(): bigint | null;
@@ -712,7 +712,7 @@ export class DatasyncGlobalProfile extends $kinds.KindObject {
   get modeOfOp(): string | null;
   /** params. */
   get params(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** regen-interval. Default: `2147483647`. */
   get regenInterval(): string | null;
@@ -786,7 +786,7 @@ export class DatasyncUpdateFile extends $kinds.KindObject {
   get originalCreateDevice(): string | null;
   /** original-create-time. */
   get originalCreateTime(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** revision. Default: `0`. */
   get revision(): bigint | null;
@@ -880,7 +880,7 @@ export class DnsProfile extends $kinds.KindObject {
   get appService(): string | null;
   /** header-opcode-exclusion. */
   get headerOpcodeExclusion(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** query-type-filter. */
   get queryTypeFilter(): string | null;
@@ -992,7 +992,7 @@ export class DosBotSignature extends $kinds.KindObject {
   get category(): string | null;
   /** domains. */
   get domains(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** risk. Default: `medium`. */
   get risk(): string | null;
@@ -1014,7 +1014,7 @@ export class DosBotSignatureCategory extends $kinds.KindObject {
   static readonly ACCESS: "read";
   /** app-service. */
   get appService(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** type. Default: `malicious`. */
   get type(): string | null;
@@ -1034,7 +1034,7 @@ export class DosDeviceConfig extends $kinds.KindObject {
   get autoThresholdSensitivity(): bigint | null;
   /** log-publisher. */
   get logPublisher(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** threshold-sensitivity. Default: `medium`. */
   get thresholdSensitivity(): string | null;
@@ -1128,7 +1128,7 @@ export class DosProfile extends $kinds.KindObject {
   get description(): string | null;
   /** http-whitelist. */
   get httpWhitelist(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** threshold-sensitivity. Default: `medium`. */
   get thresholdSensitivity(): string | null;
@@ -1282,7 +1282,7 @@ export class FirewallAddressList extends $kinds.KindObject {
   get appService(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -1350,7 +1350,7 @@ export class FirewallFqdnEntity extends $kinds.KindObject {
   static readonly ACCESS: "read";
   /** id. */
   get id(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -1566,7 +1566,7 @@ export class FirewallPolicy extends $kinds.KindObject {
   get copyFrom(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -1593,7 +1593,7 @@ export class FirewallPolicyEdit extends $kinds.KindEdit {
   set description(value: string);
   /** Clears `description`. */
   clearDescription(): void;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): never;
   set tmPartition(value: string);
   /** Clears `tm-partition`. */
@@ -1735,7 +1735,7 @@ export class FirewallPortList extends $kinds.KindObject {
   get appService(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -1755,7 +1755,7 @@ export class FirewallPortMisusePolicy extends $kinds.KindObject {
   get dropOnL7Mismatch(): string | null;
   /** log-on-l7-mismatch. Default: `no`. */
   get logOnL7Mismatch(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -1771,7 +1771,7 @@ export class FirewallRuleList extends $kinds.KindObject {
   get appService(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** rules. */
   get rules(): string | null;
@@ -1845,7 +1845,7 @@ export class FirewallSchedule extends $kinds.KindObject {
   get daysOfWeek(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -1863,7 +1863,7 @@ export class FirewallUserDomain extends $kinds.KindObject {
   get description(): string | null;
   /** domain. */
   get domain(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -1879,7 +1879,7 @@ export class FirewallUserGroupEntity extends $kinds.KindObject {
   get appService(): string | null;
   /** id. */
   get id(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -1895,7 +1895,7 @@ export class FirewallUserList extends $kinds.KindObject {
   get appService(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -1993,7 +1993,7 @@ export class HttpProfile extends $kinds.KindObject {
   get defaultsFrom(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -2011,7 +2011,7 @@ export class IpIntelligenceBlacklistCategory extends $kinds.KindObject {
   get blMatchDirection(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -2041,7 +2041,7 @@ export class IpIntelligenceFeedList extends $kinds.KindObject {
   get appService(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -2069,7 +2069,7 @@ export class IpIntelligenceGlobalPolicy extends $kinds.KindObject {
   get ipIntelligencePolicy(): string | null;
   /** tm-name. */
   get tmName(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -2107,7 +2107,7 @@ export class IpIntelligencePolicy extends $kinds.KindObject {
   get defaultLogBlacklistWhitelistHit(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** feed-lists. */
   get feedLists(): $kinds.Links | null;
@@ -2211,7 +2211,7 @@ export class LogProfile extends $kinds.KindObject {
   get description(): string | null;
   /** dos-network-publisher. */
   get dosNetworkPublisher(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** protocol-dns-dos-publisher. */
   get protocolDnsDosPublisher(): string | null;
@@ -2415,7 +2415,7 @@ export class NatDestinationTranslation extends $kinds.KindObject {
   get appService(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** type. */
   get type(): string | null;
@@ -2443,7 +2443,7 @@ export class NatPolicy extends $kinds.KindObject {
   get appService(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** rules. */
   get rules(): string | null;
@@ -2497,7 +2497,7 @@ export class NatSourceTranslation extends $kinds.KindObject {
   get icmpEcho(): string | null;
   /** inbound-mode. Default: `none`. */
   get inboundMode(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** pat-mode. Default: `napt`. */
   get patMode(): string | null;
@@ -3063,7 +3063,7 @@ export class SshProfile extends $kinds.KindObject {
   get appService(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** timeout. Default: `0`. */
   get timeout(): bigint | null;

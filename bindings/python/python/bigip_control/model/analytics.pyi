@@ -112,7 +112,7 @@ class AfmSweeperScheduledReport(Object):
         """next-time."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def predefined_report_name(self) -> str | None:
         """predefined-report-name."""
@@ -223,7 +223,7 @@ class ApplicationSecurityAnomaliesScheduledReport(Object):
         """next-time."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def predefined_report_name(self) -> str | None:
         """predefined-report-name."""
@@ -376,7 +376,7 @@ class ApplicationSecurityNetworkScheduledReport(Object):
         """next-time."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def predefined_report_name(self) -> str | None:
         """predefined-report-name."""
@@ -478,7 +478,7 @@ class ApplicationSecurityScheduledReport(Object):
         """next-time."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def predefined_report_name(self) -> str | None:
         """predefined-report-name."""
@@ -580,7 +580,7 @@ class AsmBypassScheduledReport(Object):
         """next-time."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def predefined_report_name(self) -> str | None:
         """predefined-report-name."""
@@ -682,7 +682,7 @@ class AsmCpuScheduledReport(Object):
         """next-time."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def predefined_report_name(self) -> str | None:
         """predefined-report-name."""
@@ -886,7 +886,7 @@ class AsmMemoryScheduledReport(Object):
         """next-time."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def predefined_report_name(self) -> str | None:
         """predefined-report-name."""
@@ -1075,7 +1075,7 @@ class CpuScheduledReport(Object):
         """next-time."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def predefined_report_name(self) -> str | None:
         """predefined-report-name."""
@@ -1195,7 +1195,7 @@ class DiskInfoScheduledReport(Object):
         """next-time."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def predefined_report_name(self) -> str | None:
         """predefined-report-name."""
@@ -1519,7 +1519,7 @@ class DnsScheduledReport(Object):
         """next-time."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def predefined_report_name(self) -> str | None:
         """predefined-report-name."""
@@ -1621,7 +1621,7 @@ class DosL3ScheduledReport(Object):
         """next-time."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def predefined_report_name(self) -> str | None:
         """predefined-report-name."""
@@ -1882,7 +1882,7 @@ class GlobalSettings(Object):
         """tm-name."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def use_ecm(self) -> str | None:
         """use-ecm. Default: ``disabled``."""
@@ -2089,7 +2089,7 @@ class HttpScheduledReport(Object):
         """next-time."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def predefined_report_name(self) -> str | None:
         """predefined-report-name."""
@@ -2191,7 +2191,7 @@ class IpIntelligenceScheduledReport(Object):
         """next-time."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def predefined_report_name(self) -> str | None:
         """predefined-report-name."""
@@ -2293,7 +2293,7 @@ class IpLayerScheduledReport(Object):
         """next-time."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def predefined_report_name(self) -> str | None:
         """predefined-report-name."""
@@ -2395,7 +2395,7 @@ class LsnPoolScheduledReport(Object):
         """next-time."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def predefined_report_name(self) -> str | None:
         """predefined-report-name."""
@@ -2506,7 +2506,7 @@ class MemoryScheduledReport(Object):
         """next-time."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def predefined_report_name(self) -> str | None:
         """predefined-report-name."""
@@ -2608,7 +2608,7 @@ class NetworkScheduledReport(Object):
         """next-time."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def predefined_report_name(self) -> str | None:
         """predefined-report-name."""
@@ -2734,7 +2734,7 @@ class PemScheduledReport(Object):
         """next-time."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def predefined_report_name(self) -> str | None:
         """predefined-report-name."""
@@ -2836,7 +2836,7 @@ class PoolTrafficScheduledReport(Object):
         """next-time."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def predefined_report_name(self) -> str | None:
         """predefined-report-name."""
@@ -2893,7 +2893,7 @@ class PredefinedReport(Object):
         """order-by."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def relative_time_range(self) -> int | None:
         """relative-time-range. Default: ``0``."""
@@ -2998,7 +2998,7 @@ class ProcCpuScheduledReport(Object):
         """next-time."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def predefined_report_name(self) -> str | None:
         """predefined-report-name."""
@@ -3109,7 +3109,7 @@ class ProtocolSecurityHttpScheduledReport(Object):
         """next-time."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def predefined_report_name(self) -> str | None:
         """predefined-report-name."""
@@ -3211,7 +3211,7 @@ class ProtocolSecurityScheduledReport(Object):
         """next-time."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def predefined_report_name(self) -> str | None:
         """predefined-report-name."""
@@ -3364,7 +3364,7 @@ class SipDosScheduledReport(Object):
         """next-time."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def predefined_report_name(self) -> str | None:
         """predefined-report-name."""
@@ -3466,7 +3466,7 @@ class SipScheduledReport(Object):
         """next-time."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def predefined_report_name(self) -> str | None:
         """predefined-report-name."""
@@ -3586,7 +3586,7 @@ class SslOrchestratorScheduledReport(Object):
         """next-time."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def predefined_report_name(self) -> str | None:
         """predefined-report-name."""
@@ -3688,7 +3688,7 @@ class SwgBlockedScheduledReport(Object):
         """next-time."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def predefined_report_name(self) -> str | None:
         """predefined-report-name."""
@@ -3790,7 +3790,7 @@ class SwgScheduledReport(Object):
         """next-time."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def predefined_report_name(self) -> str | None:
         """predefined-report-name."""
@@ -3943,7 +3943,7 @@ class TcpAnalyticsScheduledReport(Object):
         """next-time."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def predefined_report_name(self) -> str | None:
         """predefined-report-name."""
@@ -4045,7 +4045,7 @@ class TcpScheduledReport(Object):
         """next-time."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def predefined_report_name(self) -> str | None:
         """predefined-report-name."""
@@ -4198,7 +4198,7 @@ class TrafficClassificationScheduledReport(Object):
         """next-time."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def predefined_report_name(self) -> str | None:
         """predefined-report-name."""
@@ -4300,7 +4300,7 @@ class UdpScheduledReport(Object):
         """next-time."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def predefined_report_name(self) -> str | None:
         """predefined-report-name."""
@@ -4411,7 +4411,7 @@ class VcmpScheduledReport(Object):
         """next-time."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def predefined_report_name(self) -> str | None:
         """predefined-report-name."""
@@ -4513,7 +4513,7 @@ class VirtualScheduledReport(Object):
         """next-time."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def predefined_report_name(self) -> str | None:
         """predefined-report-name."""

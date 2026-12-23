@@ -66,7 +66,7 @@ export class Plugin extends $kinds.KindObject {
   get fromWorkspace(): string | null;
   /** log-publisher. Default: `/Common/local-db-publisher`. */
   get logPublisher(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** plugin-id. Default: `0`. */
   get pluginId(): bigint | null;
@@ -130,7 +130,7 @@ export class PluginExtensions extends $kinds.KindObject {
 export class Workspace extends $kinds.KindObject {
   static readonly KIND: "ilx/workspace";
   static readonly ACCESS: "read";
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** staged-directory. The device sets it. */
   get stagedDirectory(): string | null;

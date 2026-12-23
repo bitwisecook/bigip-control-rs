@@ -94,7 +94,7 @@ export class Cert extends $kinds.KindObject {
   get lastUpdateTime(): string | null;
   /** mode. Default: `0`. */
   get mode(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** revision. Default: `0`. */
   get revision(): bigint | null;
@@ -186,7 +186,7 @@ export class DeviceObject extends $kinds.KindObject {
   get multicastPort(): bigint | null;
   /** optional-modules. */
   get optionalModules(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** platform-id. */
   get platformId(): string | null;
@@ -228,7 +228,7 @@ export class DeviceGroup extends $kinds.KindObject {
   get incrementalConfigSyncSizeMax(): bigint | null;
   /** network-failover. Default: `enabled`. */
   get networkFailover(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** save-on-auto-sync. Default: `false`. */
   get saveOnAutoSync(): string | null;
@@ -290,7 +290,7 @@ export class KeyObject extends $kinds.KindObject {
   get lastUpdateTime(): string | null;
   /** mode. Default: `0`. */
   get mode(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** revision. Default: `0`. */
   get revision(): bigint | null;
@@ -380,7 +380,7 @@ export class TrafficGroup extends $kinds.KindObject {
   get isFloating(): string | null;
   /** mac. */
   get mac(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** unit-id. */
   get unitId(): bigint | null;
@@ -416,7 +416,7 @@ export class TrustDomain extends $kinds.KindObject {
   get tmName(): string | null;
   /** non-ca-devices. */
   get nonCaDevices(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** password. */
   get password(): string | null;

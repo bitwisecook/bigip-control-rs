@@ -340,7 +340,7 @@ static inline bigip_got bigip_cm_cert_get_last_update_time(bigip_cm_cert object,
 static inline bigip_got bigip_cm_cert_get_mode(bigip_cm_cert object, int64_t *value) {
     return bigip_model_integer(object.observation, "mode", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_cm_cert_get_tm_partition(bigip_cm_cert object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
@@ -522,7 +522,7 @@ static inline bigip_got bigip_cm_device_get_optional_modules(bigip_cm_device obj
                                                              const char **value) {
     return bigip_model_text(object.observation, "optional-modules", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_cm_device_get_tm_partition(bigip_cm_device object,
                                                          const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -612,7 +612,7 @@ static inline bigip_got bigip_cm_device_group_get_network_failover(bigip_cm_devi
                                                                    const char **value) {
     return bigip_model_text(object.observation, "network-failover", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_cm_device_group_get_tm_partition(bigip_cm_device_group object,
                                                                const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -717,7 +717,7 @@ static inline bigip_got bigip_cm_key_get_last_update_time(bigip_cm_key object, c
 static inline bigip_got bigip_cm_key_get_mode(bigip_cm_key object, int64_t *value) {
     return bigip_model_integer(object.observation, "mode", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_cm_key_get_tm_partition(bigip_cm_key object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
@@ -871,7 +871,7 @@ static inline bigip_got bigip_cm_traffic_group_get_mac(bigip_cm_traffic_group ob
                                                        const char **value) {
     return bigip_model_text(object.observation, "mac", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_cm_traffic_group_get_tm_partition(bigip_cm_traffic_group object,
                                                                 const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -948,7 +948,7 @@ static inline bigip_got bigip_cm_trust_domain_get_non_ca_devices(bigip_cm_trust_
                                                                  const char **value) {
     return bigip_model_text(object.observation, "non-ca-devices", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_cm_trust_domain_get_tm_partition(bigip_cm_trust_domain object,
                                                                const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);

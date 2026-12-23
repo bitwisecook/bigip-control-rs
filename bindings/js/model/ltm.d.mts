@@ -36,7 +36,7 @@ export class AlgLogProfile extends $kinds.KindObject {
   get defaultsFrom(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -56,7 +56,7 @@ export class AuthCrldpServer extends $kinds.KindObject {
   get description(): string | null;
   /** host. */
   get host(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** port. Default: `389`. */
   get port(): bigint | null;
@@ -80,7 +80,7 @@ export class AuthKerberosDelegation extends $kinds.KindObject {
   get debugLogging(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** protocol-transition. Default: `disabled`. */
   get protocolTransition(): string | null;
@@ -126,7 +126,7 @@ export class AuthLdap extends $kinds.KindObject {
   get ignoreUnknownUser(): string | null;
   /** login-attribute. */
   get loginAttribute(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** port. Default: `389`. */
   get port(): bigint | null;
@@ -190,7 +190,7 @@ export class AuthOcspResponder extends $kinds.KindObject {
   get intern(): string | null;
   /** nonce. Default: `enabled`. */
   get nonce(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** sign-digest. Default: `sha1`. */
   get signDigest(): string | null;
@@ -252,7 +252,7 @@ export class AuthProfile extends $kinds.KindObject {
   get fileName(): string | null;
   /** idle-timeout. Default: `300`. */
   get idleTimeout(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** rule. */
   get rule(): string | null;
@@ -278,7 +278,7 @@ export class AuthRadius extends $kinds.KindObject {
   get debug(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** retries. Default: `3`. */
   get retries(): bigint | null;
@@ -300,7 +300,7 @@ export class AuthRadiusServer extends $kinds.KindObject {
   get appService(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** port. Default: `1812`. */
   get port(): bigint | null;
@@ -344,7 +344,7 @@ export class AuthSslCcLdap extends $kinds.KindObject {
   get groupKey(): string | null;
   /** group-member-key. */
   get groupMemberKey(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** role-key. */
   get roleKey(): string | null;
@@ -382,7 +382,7 @@ export class AuthSslCrldp extends $kinds.KindObject {
   get connectionTimeout(): bigint | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** update-interval. Default: `0`. */
   get updateInterval(): bigint | null;
@@ -404,7 +404,7 @@ export class AuthSslOcsp extends $kinds.KindObject {
   get appService(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** responders. */
   get responders(): $kinds.Links | null;
@@ -430,7 +430,7 @@ export class AuthTacacs extends $kinds.KindObject {
   get description(): string | null;
   /** encryption. Default: `enabled`. */
   get encryption(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** protocol. */
   get protocol(): string | null;
@@ -464,7 +464,7 @@ export class CipherGroup extends $kinds.KindObject {
   get description(): string | null;
   /** ordering. Default: `default`. */
   get ordering(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -504,7 +504,7 @@ export class CipherGroupEdit extends $kinds.KindEdit {
   set ordering(value: string);
   /** Clears `ordering`. */
   clearOrdering(): void;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): never;
   set tmPartition(value: string);
   /** Clears `tm-partition`. */
@@ -527,7 +527,7 @@ export class CipherRule extends $kinds.KindObject {
   get appService(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -557,7 +557,7 @@ export class CipherRuleEdit extends $kinds.KindEdit {
   set description(value: string);
   /** Clears `description`. */
   clearDescription(): void;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): never;
   set tmPartition(value: string);
   /** Clears `tm-partition`. */
@@ -582,7 +582,7 @@ export class ClassificationApplication extends $kinds.KindObject {
   get deprecated(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** predefined. Default: `no`. */
   get predefined(): string | null;
@@ -628,7 +628,7 @@ export class ClassificationCategory extends $kinds.KindObject {
   get description(): string | null;
   /** irule-event. Default: `disabled`. */
   get iruleEvent(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** state. Default: `enabled`. */
   get state(): string | null;
@@ -656,7 +656,7 @@ export class ClassificationCe extends $kinds.KindObject {
   get description(): string | null;
   /** flow-bundling. Default: `on`. */
   get flowBundling(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** policies. */
   get policies(): $kinds.Links | null;
@@ -684,7 +684,7 @@ export class ClassificationSignatureDefinition extends $kinds.KindObject {
   get lastUpdateUser(): string | null;
   /** message. */
   get message(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** progress-status. Default: `none`. */
   get progressStatus(): string | null;
@@ -704,7 +704,7 @@ export class ClassificationSignatureUpdateSchedule extends $kinds.KindObject {
   get autoUpdateEnabled(): boolean | null;
   /** auto-update-interval. Default: `weekly`. */
   get autoUpdateInterval(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -728,7 +728,7 @@ export class ClassificationSignatureVersion extends $kinds.KindObject {
   get confVersion(): string | null;
   /** im-version. */
   get imVersion(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** qm-protocols-filename. */
   get qmProtocolsFilename(): string | null;
@@ -812,7 +812,7 @@ export class ClassificationUrlCatPolicy extends $kinds.KindObject {
   get appService(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** feed-lists. */
   get feedLists(): $kinds.Links | null;
@@ -832,7 +832,7 @@ export class ClassificationUrlCategory extends $kinds.KindObject {
   get description(): string | null;
   /** irule-event. Default: `disabled`. */
   get iruleEvent(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** urlcat-id. */
   get urlcatId(): bigint | null;
@@ -856,7 +856,7 @@ export class ClassificationUrldbFeedList extends $kinds.KindObject {
   get disabled(): boolean | null;
   /** enabled. Default: `false`. */
   get enabled(): boolean | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** password. */
   get password(): string | null;
@@ -894,7 +894,7 @@ export class ClassificationUrldbFile extends $kinds.KindObject {
   get lastUpdateTime(): string | null;
   /** mode. Default: `0`. */
   get mode(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** revision. Default: `0`. */
   get revision(): bigint | null;
@@ -950,7 +950,7 @@ export class DataGroupExternal extends $kinds.KindObject {
   get appService(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** type. */
   get type(): string | null;
@@ -977,7 +977,7 @@ export class DataGroupExternalEdit extends $kinds.KindEdit {
   set description(value: string);
   /** Clears `description`. */
   clearDescription(): void;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): never;
   set tmPartition(value: string);
   /** Clears `tm-partition`. */
@@ -1001,7 +1001,7 @@ export class DataGroupInternal extends $kinds.KindObject {
   get appService(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** type. */
   get type(): string | null;
@@ -1179,7 +1179,7 @@ export class DnsCacheResolver extends $kinds.KindObject {
   get msgCacheSize(): bigint | null;
   /** nameserver-cache-count. Default: `16536`. */
   get nameserverCacheCount(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** randomize-query-name-case. Default: `yes`. */
   get randomizeQueryNameCase(): string | null;
@@ -1223,7 +1223,7 @@ export class DnsCacheTransparent extends $kinds.KindObject {
   get localZones(): string | null;
   /** msg-cache-size. Default: `1048576`. */
   get msgCacheSize(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** rrset-cache-size. Default: `10485760`. */
   get rrsetCacheSize(): bigint | null;
@@ -1267,7 +1267,7 @@ export class DnsCacheValidatingResolver extends $kinds.KindObject {
   get msgCacheSize(): bigint | null;
   /** nameserver-cache-count. Default: `16536`. */
   get nameserverCacheCount(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** prefetch-key. Default: `yes`. */
   get prefetchKey(): string | null;
@@ -1425,7 +1425,7 @@ export class DnsNameserver extends $kinds.KindObject {
   get address(): string | null;
   /** app-service. */
   get appService(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** port. Default: `53`. */
   get port(): bigint | null;
@@ -1447,7 +1447,7 @@ export class DnsTsigKey extends $kinds.KindObject {
   get algorithm(): string | null;
   /** app-service. */
   get appService(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** secret. */
   get secret(): string | null;
@@ -1473,7 +1473,7 @@ export class DnsZone extends $kinds.KindObject {
   get dnsExpressNotifyTsigVerify(): string | null;
   /** dns-express-server. */
   get dnsExpressServer(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** response-policy. Default: `no`. */
   get responsePolicy(): string | null;
@@ -1499,7 +1499,7 @@ export class EvictionPolicy extends $kinds.KindObject {
   get highWater(): bigint | null;
   /** low-water. Default: `85`. */
   get lowWater(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -1613,7 +1613,7 @@ export class HtmlRuleCommentRaiseEvent extends $kinds.KindObject {
   get appService(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -1629,7 +1629,7 @@ export class HtmlRuleCommentRemove extends $kinds.KindObject {
   get appService(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -1645,7 +1645,7 @@ export class HtmlRuleTagAppendHtml extends $kinds.KindObject {
   get appService(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -1661,7 +1661,7 @@ export class HtmlRuleTagPrependHtml extends $kinds.KindObject {
   get appService(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -1677,7 +1677,7 @@ export class HtmlRuleTagRaiseEvent extends $kinds.KindObject {
   get appService(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -1693,7 +1693,7 @@ export class HtmlRuleTagRemove extends $kinds.KindObject {
   get appService(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -1709,7 +1709,7 @@ export class HtmlRuleTagRemoveAttribute extends $kinds.KindObject {
   get appService(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -1727,7 +1727,7 @@ export class Ifile extends $kinds.KindObject {
   get description(): string | null;
   /** file-name. */
   get fileName(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -1787,7 +1787,7 @@ export class LsnLogProfile extends $kinds.KindObject {
   get defaultsFrom(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -1821,7 +1821,7 @@ export class LsnPool extends $kinds.KindObject {
   get logPublisher(): string | null;
   /** mode. Default: `napt`. */
   get mode(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** route-advertisement. Default: `disabled`. */
   get routeAdvertisement(): string | null;
@@ -3878,7 +3878,7 @@ export class Nat extends $kinds.KindObject {
   get inheritedTrafficGroup(): string | null;
   /** originating-address. */
   get originatingAddress(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** traffic-group. */
   get trafficGroup(): string | null;
@@ -3930,7 +3930,7 @@ export class Node extends $kinds.KindObject {
   get ephemeral(): string | null;
   /** logging. Default: `disabled`. */
   get logging(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** rate-limit. Default: `0`. */
   get rateLimit(): string | null;
@@ -3986,7 +3986,7 @@ export class NodeEdit extends $kinds.KindEdit {
   set logging(value: string);
   /** Clears `logging`. */
   clearLogging(): void;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): never;
   set tmPartition(value: string);
   /** Clears `tm-partition`. */
@@ -4052,7 +4052,7 @@ export class PersistenceCookie extends $kinds.KindObject {
   get mode(): string | null;
   /** override-connection-limit. Default: `disabled`. */
   get overrideConnectionLimit(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** secure. Default: `enabled`. */
   get secure(): string | null;
@@ -4090,7 +4090,7 @@ export class PersistenceDestAddr extends $kinds.KindObject {
   get mode(): string | null;
   /** override-connection-limit. Default: `disabled`. */
   get overrideConnectionLimit(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** timeout. Default: `180`. */
   get timeout(): string | null;
@@ -4152,7 +4152,7 @@ export class PersistenceHash extends $kinds.KindObject {
   get mode(): string | null;
   /** override-connection-limit. Default: `disabled`. */
   get overrideConnectionLimit(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** rule. */
   get rule(): string | null;
@@ -4186,7 +4186,7 @@ export class PersistenceHost extends $kinds.KindObject {
   get mode(): string | null;
   /** override-connection-limit. Default: `disabled`. */
   get overrideConnectionLimit(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** timeout. Default: `180`. */
   get timeout(): string | null;
@@ -4230,7 +4230,7 @@ export class PersistenceMsrdp extends $kinds.KindObject {
   get mode(): string | null;
   /** override-connection-limit. Default: `disabled`. */
   get overrideConnectionLimit(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** timeout. Default: `180`. */
   get timeout(): string | null;
@@ -4286,7 +4286,7 @@ export class PersistenceSip extends $kinds.KindObject {
   get mode(): string | null;
   /** override-connection-limit. Default: `disabled`. */
   get overrideConnectionLimit(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** sip-info. */
   get sipInfo(): string | null;
@@ -4330,7 +4330,7 @@ export class PersistenceSourceAddr extends $kinds.KindObject {
   get mode(): string | null;
   /** override-connection-limit. Default: `disabled`. */
   get overrideConnectionLimit(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** timeout. Default: `180`. */
   get timeout(): string | null;
@@ -4362,7 +4362,7 @@ export class PersistenceSsl extends $kinds.KindObject {
   get mode(): string | null;
   /** override-connection-limit. Default: `disabled`. */
   get overrideConnectionLimit(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** timeout. Default: `180`. */
   get timeout(): string | null;
@@ -4394,7 +4394,7 @@ export class PersistenceUniversal extends $kinds.KindObject {
   get mode(): string | null;
   /** override-connection-limit. Default: `disabled`. */
   get overrideConnectionLimit(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** rule. */
   get rule(): string | null;
@@ -4428,7 +4428,7 @@ export class Policy extends $kinds.KindObject {
   get lastModified(): string | null;
   /** legacy. */
   get legacy(): boolean | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** published-copy. */
   get publishedCopy(): string | null;
@@ -4452,7 +4452,7 @@ export class PolicyStrategy extends $kinds.KindObject {
   static readonly ACCESS: "read";
   /** app-service. */
   get appService(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** strategy. Default: `first-match`. */
   get strategy(): string | null;
@@ -5148,7 +5148,7 @@ export class Pool extends $kinds.KindObject {
   get slowRampTime(): bigint | null;
   /** app-service. */
   get appService(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** traffic-acceleration-status. Default: `none`. */
   get trafficAccelerationStatus(): string | null;
@@ -5279,7 +5279,7 @@ export class PoolEdit extends $kinds.KindEdit {
   set appService(value: string);
   /** Clears `app-service`. */
   clearAppService(): void;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): never;
   set tmPartition(value: string);
   /** Clears `tm-partition`. */
@@ -5496,7 +5496,7 @@ export class ProfileAnalytics extends $kinds.KindObject {
   get notificationBySyslog(): string | null;
   /** notification-email-addresses. */
   get notificationEmailAddresses(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** publish-irule-statistics. Default: `disabled`. */
   get publishIruleStatistics(): string | null;
@@ -5560,7 +5560,7 @@ export class ProfileCertificateAuthority extends $kinds.KindObject {
   get description(): string | null;
   /** location-specific. Default: `false`. */
   get locationSpecific(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** update-crl. */
   get updateCrl(): string | null;
@@ -5590,7 +5590,7 @@ export class ProfileClassification extends $kinds.KindObject {
   get logPublisher(): string | null;
   /** log-unclassified-domain. Default: `off`. */
   get logUnclassifiedDomain(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** preset. Default: `/Common/ce`. */
   get preset(): string | null;
@@ -5616,7 +5616,7 @@ export class ProfileClientLdap extends $kinds.KindObject {
   get defaultsFrom(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -5710,7 +5710,7 @@ export class ProfileClientSsl extends $kinds.KindObject {
   get notifyCertStatusToVirtualServer(): string | null;
   /** ocsp-stapling. Default: `disabled`. */
   get ocspStapling(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** passphrase. */
   get passphrase(): string | null;
@@ -5979,7 +5979,7 @@ export class ProfileClientSslEdit extends $kinds.KindEdit {
   set ocspStapling(value: string);
   /** Clears `ocsp-stapling`. */
   clearOcspStapling(): void;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): never;
   set tmPartition(value: string);
   /** Clears `tm-partition`. */
@@ -6153,7 +6153,7 @@ export class ProfileDhcpv4 extends $kinds.KindObject {
   get maxHops(): bigint | null;
   /** mode. Default: `relay`. */
   get mode(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** transaction-timeout. Default: `45`. */
   get transactionTimeout(): bigint | null;
@@ -6183,7 +6183,7 @@ export class ProfileDhcpv6 extends $kinds.KindObject {
   get idleTimeout(): string | null;
   /** mode. Default: `relay`. */
   get mode(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** transaction-timeout. Default: `45`. */
   get transactionTimeout(): bigint | null;
@@ -6225,7 +6225,7 @@ export class ProfileDiameter extends $kinds.KindObject {
   get originRealmToServer(): string | null;
   /** parent-avp. */
   get parentAvp(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** persist-avp. */
   get persistAvp(): string | null;
@@ -6283,7 +6283,7 @@ export class ProfileDns extends $kinds.KindObject {
   get enableRapidResponse(): string | null;
   /** log-profile. */
   get logProfile(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** process-rd. Default: `yes`. */
   get processRd(): string | null;
@@ -6325,7 +6325,7 @@ export class ProfileDnsLogging extends $kinds.KindObject {
   get includeView(): string | null;
   /** log-publisher. */
   get logPublisher(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -6397,7 +6397,7 @@ export class ProfileFasthttp extends $kinds.KindObject {
   get maxRequests(): bigint | null;
   /** mss-override. Default: `0`. */
   get mssOverride(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** receive-window-size. */
   get receiveWindowSize(): bigint | null;
@@ -6461,7 +6461,7 @@ export class ProfileFastl4 extends $kinds.KindObject {
   get looseInitialization(): string | null;
   /** mss-override. Default: `0`. */
   get mssOverride(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** priority-to-client. Default: `65535`. */
   get priorityToClient(): string | null;
@@ -6539,7 +6539,7 @@ export class ProfileFix extends $kinds.KindObject {
   get fullLogonParsing(): string | null;
   /** message-log-publisher. */
   get messageLogPublisher(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** quick-parsing. Default: `false`. */
   get quickParsing(): string | null;
@@ -6577,7 +6577,7 @@ export class ProfileFtp extends $kinds.KindObject {
   get logProfile(): string | null;
   /** log-publisher. */
   get logPublisher(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** port. Default: `20`. */
   get port(): bigint | null;
@@ -6613,7 +6613,7 @@ export class ProfileGtp extends $kinds.KindObject {
   get description(): string | null;
   /** ingress-max. Default: `0`. */
   get ingressMax(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -6635,7 +6635,7 @@ export class ProfileHtml extends $kinds.KindObject {
   get defaultsFrom(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** rules. */
   get rules(): $kinds.Links | null;
@@ -6679,7 +6679,7 @@ export class ProfileHttp extends $kinds.KindObject {
   get lwsWidth(): bigint | null;
   /** oneconnect-transformations. */
   get oneconnectTransformations(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** proxy-type. Default: `reverse`. */
   get proxyType(): string | null;
@@ -6745,7 +6745,7 @@ export class ProfileHttpCompression extends $kinds.KindObject {
   get methodPrefer(): string | null;
   /** min-size. */
   get minSize(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** selective. */
   get selective(): string | null;
@@ -6773,7 +6773,7 @@ export class ProfileHttpProxyConnect extends $kinds.KindObject {
   get defaultsFrom(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -6807,7 +6807,7 @@ export class ProfileHttp2 extends $kinds.KindObject {
   get insertHeader(): string | null;
   /** insert-header-name. Default: `X-HTTP2-Enabled`. */
   get insertHeaderName(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** receive-window. Default: `32`. */
   get receiveWindow(): bigint | null;
@@ -6851,7 +6851,7 @@ export class ProfileIcap extends $kinds.KindObject {
   get headerFrom(): string | null;
   /** host. */
   get host(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** preview-length. Default: `0`. */
   get previewLength(): bigint | null;
@@ -6889,7 +6889,7 @@ export class ProfileIlx extends $kinds.KindObject {
   get description(): string | null;
   /** mpi-channel. */
   get mpiChannel(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** plugin. */
   get plugin(): string | null;
@@ -6921,7 +6921,7 @@ export class ProfileIpother extends $kinds.KindObject {
   get description(): string | null;
   /** idle-timeout. Default: `60`. */
   get idleTimeout(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -6947,7 +6947,7 @@ export class ProfileIpsecalg extends $kinds.KindObject {
   get logProfile(): string | null;
   /** log-publisher. */
   get logPublisher(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** pending-ike-connection-limit. Default: `5`. */
   get pendingIkeConnectionLimit(): bigint | null;
@@ -6989,7 +6989,7 @@ export class ProfileMapT extends $kinds.KindObject {
   get ip4Prefix(): string | null;
   /** ip6-prefix. */
   get ip6Prefix(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** port-offset. Default: `6`. */
   get portOffset(): bigint | null;
@@ -7049,7 +7049,7 @@ export class ProfileMqtt extends $kinds.KindObject {
   get defaultsFrom(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -7109,7 +7109,7 @@ export class ProfileNetflow extends $kinds.KindObject {
   get description(): string | null;
   /** netflow-version. Default: `version-5`. */
   get netflowVersion(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -7179,7 +7179,7 @@ export class ProfileOcspStaplingParams extends $kinds.KindObject {
   get description(): string | null;
   /** dns-resolver. */
   get dnsResolver(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** proxy-server-pool. */
   get proxyServerPool(): string | null;
@@ -7231,7 +7231,7 @@ export class ProfileOneConnect extends $kinds.KindObject {
   get maxReuse(): bigint | null;
   /** max-size. Default: `-1`. */
   get maxSize(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** share-pools. Default: `disabled`. */
   get sharePools(): string | null;
@@ -7271,7 +7271,7 @@ export class ProfilePcp extends $kinds.KindObject {
   get minMappingLifetime(): bigint | null;
   /** multicast-port. Default: `5350`. */
   get multicastPort(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** peer-oper-allowed. Default: `disabled`. */
   get peerOperAllowed(): string | null;
@@ -7311,7 +7311,7 @@ export class ProfilePptp extends $kinds.KindObject {
   get description(): string | null;
   /** include-destination-ip. Default: `disabled`. */
   get includeDestinationIp(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** publisher-name. */
   get publisherName(): string | null;
@@ -7331,7 +7331,7 @@ export class ProfileQoe extends $kinds.KindObject {
   get defaultsFrom(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** video. */
   get video(): string | null;
@@ -7363,7 +7363,7 @@ export class ProfileRadius extends $kinds.KindObject {
   get defaultsFrom(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** pem-protocol-profile-radius. */
   get pemProtocolProfileRadius(): string | null;
@@ -7409,7 +7409,7 @@ export class ProfileRequestAdapt extends $kinds.KindObject {
   get enabled(): string | null;
   /** internal-virtual. */
   get internalVirtual(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** preview-size. Default: `1024`. */
   get previewSize(): bigint | null;
@@ -7439,7 +7439,7 @@ export class ProfileRequestLog extends $kinds.KindObject {
   get logResponseByDefault(): string | null;
   /** log-response-logging-errors. Default: `disabled`. */
   get logResponseLoggingErrors(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** proxy-close-on-error. Default: `no`. */
   get proxyCloseOnError(): string | null;
@@ -7495,7 +7495,7 @@ export class ProfileResponseAdapt extends $kinds.KindObject {
   get enabled(): string | null;
   /** internal-virtual. */
   get internalVirtual(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** preview-size. Default: `1024`. */
   get previewSize(): bigint | null;
@@ -7535,7 +7535,7 @@ export class ProfileRewrite extends $kinds.KindObject {
   get javaSigner(): string | null;
   /** location-specific. Default: `false`. */
   get locationSpecific(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** rewrite-list. */
   get rewriteList(): string | null;
@@ -7585,7 +7585,7 @@ export class ProfileRtsp extends $kinds.KindObject {
   get maxQueuedData(): bigint | null;
   /** multicast-redirect. Default: `disabled`. */
   get multicastRedirect(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** proxy. Default: `none`. */
   get proxy(): string | null;
@@ -7643,7 +7643,7 @@ export class ProfileSctp extends $kinds.KindObject {
   get maxPathRetransmitLimit(): bigint | null;
   /** out-streams. Default: `2`. */
   get outStreams(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** proxy-buffer-high. Default: `16384`. */
   get proxyBufferHigh(): bigint | null;
@@ -7691,7 +7691,7 @@ export class ProfileServerLdap extends $kinds.KindObject {
   get defaultsFrom(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -7757,7 +7757,7 @@ export class ProfileServerSsl extends $kinds.KindObject {
   get mode(): string | null;
   /** ocsp. */
   get ocsp(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** passphrase. */
   get passphrase(): string | null;
@@ -7942,7 +7942,7 @@ export class ProfileServerSslEdit extends $kinds.KindEdit {
   set ocsp(value: string);
   /** Clears `ocsp`. */
   clearOcsp(): void;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): never;
   set tmPartition(value: string);
   /** Clears `tm-partition`. */
@@ -8099,7 +8099,7 @@ export class ProfileSip extends $kinds.KindObject {
   get maxSessionsPerRegistration(): bigint | null;
   /** max-size. Default: `65535`. */
   get maxSize(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** registration-timeout. Default: `3600`. */
   get registrationTimeout(): bigint | null;
@@ -8151,7 +8151,7 @@ export class ProfileSmtps extends $kinds.KindObject {
   get defaultsFrom(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -8173,7 +8173,7 @@ export class ProfileSocks extends $kinds.KindObject {
   get description(): string | null;
   /** dns-resolver. */
   get dnsResolver(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** protocol-versions. Default: `socks4 socks4a socks5`. */
   get protocolVersions(): string | null;
@@ -8197,7 +8197,7 @@ export class ProfileSplitsessionclient extends $kinds.KindObject {
   get defaultsFrom(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** peer-ip. */
   get peerIp(): string | null;
@@ -8223,7 +8223,7 @@ export class ProfileSplitsessionserver extends $kinds.KindObject {
   get listenIp(): string | null;
   /** listen-port. */
   get listenPort(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -8315,7 +8315,7 @@ export class ProfileStatistics extends $kinds.KindObject {
   get field8(): string | null;
   /** field9. */
   get field9(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -8337,7 +8337,7 @@ export class ProfileStream extends $kinds.KindObject {
   get defaultsFrom(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** source. */
   get source(): string | null;
@@ -8463,7 +8463,7 @@ export class ProfileTcp extends $kinds.KindObject {
   get mptcpTimeout(): bigint | null;
   /** nagle. Default: `disabled`. */
   get nagle(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** pkt-loss-ignore-burst. Default: `0`. */
   get pktLossIgnoreBurst(): bigint | null;
@@ -8559,7 +8559,7 @@ export class ProfileTcpAnalytics extends $kinds.KindObject {
   get description(): string | null;
   /** external-logging-publisher. */
   get externalLoggingPublisher(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -8603,7 +8603,7 @@ export class ProfileTftp extends $kinds.KindObject {
   get logProfile(): string | null;
   /** log-publisher. */
   get logPublisher(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -8623,7 +8623,7 @@ export class ProfileTrafficAcceleration extends $kinds.KindObject {
   get description(): string | null;
   /** idle-timeout. Default: `300000`. */
   get idleTimeout(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** tcp-handshake-timeout. Default: `5000`. */
   get tcpHandshakeTimeout(): bigint | null;
@@ -8669,7 +8669,7 @@ export class ProfileUdp extends $kinds.KindObject {
   get linkQosToClient(): string | null;
   /** no-checksum. Default: `disabled`. */
   get noChecksum(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** proxy-mss. */
   get proxyMss(): string | null;
@@ -8725,7 +8725,7 @@ export class ProfileWebAcceleration extends $kinds.KindObject {
   get defaultsFrom(): string | null;
   /** metadata-cache-max-size. Default: `25`. */
   get metadataCacheMaxSize(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -8739,7 +8739,7 @@ export class ProfileWebSecurity extends $kinds.KindObject {
   static readonly ACCESS: "read";
   /** defaults-from. */
   get defaultsFrom(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -8759,7 +8759,7 @@ export class ProfileWebsocket extends $kinds.KindObject {
   get description(): string | null;
   /** masking. Default: `selective`. */
   get masking(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -8781,7 +8781,7 @@ export class ProfileXml extends $kinds.KindObject {
   get multipleQueryMatches(): string | null;
   /** namespace-mappings. */
   get namespaceMappings(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** xpath-queries. */
   get xpathQueries(): string | null;
@@ -8924,7 +8924,7 @@ export class Snat extends $kinds.KindObject {
   get description(): string | null;
   /** mirror. */
   get mirror(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** snatpool. */
   get snatpool(): string | null;
@@ -8966,7 +8966,7 @@ export class SnatTranslation extends $kinds.KindObject {
   get inheritedTrafficGroup(): string | null;
   /** ip-idle-timeout. Default: `-1`. */
   get ipIdleTimeout(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** tcp-idle-timeout. Default: `-1`. */
   get tcpIdleTimeout(): string | null;
@@ -8992,7 +8992,7 @@ export class Snatpool extends $kinds.KindObject {
   get appService(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** traffic-acceleration-status. Default: `none`. */
   get trafficAccelerationStatus(): string | null;
@@ -9018,7 +9018,7 @@ export class TacdbCustomdb extends $kinds.KindObject {
   get lastSyncDatetime(): string | null;
   /** load-status. Default: `successful`. */
   get loadStatus(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** password. */
   get password(): string | null;
@@ -9058,7 +9058,7 @@ export class TacdbCustomdbFile extends $kinds.KindObject {
   get lastUpdateTime(): string | null;
   /** mode. Default: `0`. */
   get mode(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** revision. Default: `0`. */
   get revision(): bigint | null;
@@ -9082,7 +9082,7 @@ export class TacdbLicenseddb extends $kinds.KindObject {
   static readonly ACCESS: "read";
   /** last-sync-datetime. */
   get lastSyncDatetime(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** poll-interval. Default: `0`. */
   get pollInterval(): string | null;
@@ -9114,7 +9114,7 @@ export class TacdbLicenseddbFile extends $kinds.KindObject {
   get lastUpdateTime(): string | null;
   /** mode. Default: `0`. */
   get mode(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** revision. Default: `0`. */
   get revision(): bigint | null;
@@ -9158,7 +9158,7 @@ export class TrafficClass extends $kinds.KindObject {
   get destinationMask(): string | null;
   /** destination-port. */
   get destinationPort(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** protocol. */
   get protocol(): string | null;
@@ -9308,7 +9308,7 @@ export class Virtual extends $kinds.KindObject {
   get ipIntelligencePolicy(): string | null;
   /** mobile-app-tunnel. Deprecated since version 13.1. Default: `disabled`. */
   get mobileAppTunnel(): string | null;
-  /** tm-partition. Administrative partition indicated by this property. Default: `Common`. */
+  /** tm-partition. Administrative partition indicated by this property. */
   get tmPartition(): string | null;
   /** snat. Legacy SNAT automap setting. Use the source address translation group on supported builds. */
   get snat(): string | null;
@@ -9596,7 +9596,7 @@ export class VirtualEdit extends $kinds.KindEdit {
   set mobileAppTunnel(value: string);
   /** Clears `mobile-app-tunnel`. */
   clearMobileAppTunnel(): void;
-  /** tm-partition. Administrative partition indicated by this property. Default: `Common`. */
+  /** tm-partition. Administrative partition indicated by this property. */
   get tmPartition(): never;
   set tmPartition(value: string);
   /** Clears `tm-partition`. */
@@ -9723,7 +9723,7 @@ export class VirtualAddress extends $kinds.KindObject {
   get inheritedTrafficGroup(): string | null;
   /** mask. */
   get mask(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** route-advertisement. Default: `disabled`. */
   get routeAdvertisement(): string | null;

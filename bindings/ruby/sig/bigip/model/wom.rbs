@@ -188,7 +188,7 @@ module BigIP
         # office-2003-extended. Default: <tt>enabled</tt>.
         def office_2003_extended: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # read-ahead. Default: <tt>enabled</tt>.
@@ -238,7 +238,7 @@ module BigIP
         # mode. Default: <tt>enabled</tt>.
         def mode: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # port-transparency. Default: <tt>enabled</tt>.
@@ -273,7 +273,7 @@ module BigIP
         # native-compression. Default: <tt>disabled</tt>.
         def native_compression: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
       end
 
@@ -284,7 +284,7 @@ module BigIP
         KIND: String
         ACCESS: String
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
       end
 

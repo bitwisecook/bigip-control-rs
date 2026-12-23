@@ -65,7 +65,7 @@ impl<'v> AliasPrivate<'v> {
         self.0.text("description")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -106,7 +106,7 @@ impl<'v> AliasShared<'v> {
         self.0.text("description")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -259,7 +259,7 @@ impl<'v> Preference<'v> {
         self.0.text("pager")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -388,7 +388,7 @@ impl<'v> Script<'v> {
         self.0.text("ignore-verification")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -526,7 +526,7 @@ impl ScriptEdit<'_> {
 
     /// Sets `tm-partition`.
     ///
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     pub fn set_tm_partition(&mut self, value: impl Into<Box<str>>) -> &mut Self {
         self.0.set("tm-partition", Value::Text(value.into()));
         self

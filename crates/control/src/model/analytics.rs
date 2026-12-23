@@ -241,7 +241,7 @@ impl<'v> AfmSweeperScheduledReport<'v> {
         self.0.text("next-time")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -490,7 +490,7 @@ impl<'v> ApplicationSecurityAnomaliesScheduledReport<'v> {
         self.0.text("next-time")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -853,7 +853,7 @@ impl<'v> ApplicationSecurityNetworkScheduledReport<'v> {
         self.0.text("next-time")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -1095,7 +1095,7 @@ impl<'v> ApplicationSecurityScheduledReport<'v> {
         self.0.text("next-time")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -1337,7 +1337,7 @@ impl<'v> AsmBypassScheduledReport<'v> {
         self.0.text("next-time")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -1579,7 +1579,7 @@ impl<'v> AsmCpuScheduledReport<'v> {
         self.0.text("next-time")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -2063,7 +2063,7 @@ impl<'v> AsmMemoryScheduledReport<'v> {
         self.0.text("next-time")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -2454,7 +2454,7 @@ impl<'v> CpuScheduledReport<'v> {
         self.0.text("next-time")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -2710,7 +2710,7 @@ impl<'v> DiskInfoScheduledReport<'v> {
         self.0.text("next-time")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -3450,7 +3450,7 @@ impl<'v> DnsScheduledReport<'v> {
         self.0.text("next-time")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -3692,7 +3692,7 @@ impl<'v> DosL3ScheduledReport<'v> {
         self.0.text("next-time")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -4279,7 +4279,7 @@ impl<'v> GlobalSettings<'v> {
         self.0.text("tm-name")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -4771,7 +4771,7 @@ impl<'v> HttpScheduledReport<'v> {
         self.0.text("next-time")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -5013,7 +5013,7 @@ impl<'v> IpIntelligenceScheduledReport<'v> {
         self.0.text("next-time")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -5255,7 +5255,7 @@ impl<'v> IpLayerScheduledReport<'v> {
         self.0.text("next-time")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -5497,7 +5497,7 @@ impl<'v> LsnPoolScheduledReport<'v> {
         self.0.text("next-time")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -5746,7 +5746,7 @@ impl<'v> MemoryScheduledReport<'v> {
         self.0.text("next-time")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -5988,7 +5988,7 @@ impl<'v> NetworkScheduledReport<'v> {
         self.0.text("next-time")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -6279,7 +6279,7 @@ impl<'v> PemScheduledReport<'v> {
         self.0.text("next-time")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -6521,7 +6521,7 @@ impl<'v> PoolTrafficScheduledReport<'v> {
         self.0.text("next-time")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -6658,7 +6658,7 @@ impl<'v> PredefinedReport<'v> {
         self.0.text("order-by")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -6908,7 +6908,7 @@ impl<'v> ProcCpuScheduledReport<'v> {
         self.0.text("next-time")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -7157,7 +7157,7 @@ impl<'v> ProtocolSecurityHttpScheduledReport<'v> {
         self.0.text("next-time")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -7399,7 +7399,7 @@ impl<'v> ProtocolSecurityScheduledReport<'v> {
         self.0.text("next-time")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -7762,7 +7762,7 @@ impl<'v> SipDosScheduledReport<'v> {
         self.0.text("next-time")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -8004,7 +8004,7 @@ impl<'v> SipScheduledReport<'v> {
         self.0.text("next-time")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -8260,7 +8260,7 @@ impl<'v> SslOrchestratorScheduledReport<'v> {
         self.0.text("next-time")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -8502,7 +8502,7 @@ impl<'v> SwgBlockedScheduledReport<'v> {
         self.0.text("next-time")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -8744,7 +8744,7 @@ impl<'v> SwgScheduledReport<'v> {
         self.0.text("next-time")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -9107,7 +9107,7 @@ impl<'v> TcpAnalyticsScheduledReport<'v> {
         self.0.text("next-time")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -9349,7 +9349,7 @@ impl<'v> TcpScheduledReport<'v> {
         self.0.text("next-time")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -9712,7 +9712,7 @@ impl<'v> TrafficClassificationScheduledReport<'v> {
         self.0.text("next-time")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -9954,7 +9954,7 @@ impl<'v> UdpScheduledReport<'v> {
         self.0.text("next-time")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -10203,7 +10203,7 @@ impl<'v> VcmpScheduledReport<'v> {
         self.0.text("next-time")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -10445,7 +10445,7 @@ impl<'v> VirtualScheduledReport<'v> {
         self.0.text("next-time")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.

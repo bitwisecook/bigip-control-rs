@@ -237,7 +237,7 @@ public final class ProfileDns extends TypedObject {
     }
 
     /**
-     * tm-partition. Default: <code>Common</code>.
+     * tm-partition.
      *
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it

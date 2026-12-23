@@ -191,7 +191,7 @@ class Arp : public ::bigip::model::Object {
     ::std::optional<::std::string> ip_address() const { return text_("ip-address"); }
     /** mac-address. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> mac_address() const { return text_("mac-address"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
 };
 
@@ -230,7 +230,7 @@ class BwcPolicy : public ::bigip::model::Object {
     ::std::optional<::std::int64_t> max_user_rate_pps() const { return integer_("max-user-rate-pps"); }
     /** measure. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> measure() const { return text_("measure"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** traffic-priority-map. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> traffic_priority_map() const { return text_("traffic-priority-map"); }
@@ -254,7 +254,7 @@ class BwcPriorityGroup : public ::bigip::model::Object {
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** description. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** priority-classes. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> priority_classes() const { return text_("priority-classes"); }
@@ -293,7 +293,7 @@ class BwcProbe : public ::bigip::model::Object {
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** flow-id. Default: `5`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> flow_id() const { return text_("flow-id"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
 };
 
@@ -493,7 +493,7 @@ class DnsResolver : public ::bigip::model::Object {
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** idx. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> idx() const { return integer_("idx"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** randomize-query-name-case. Default: `yes`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> randomize_query_name_case() const { return text_("randomize-query-name-case"); }
@@ -561,7 +561,7 @@ class FdbTunnel : public ::bigip::model::Object {
     explicit FdbTunnel(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "FdbTunnel") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** records. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> records() const { return text_("records"); }
@@ -598,7 +598,7 @@ class FdbVlan : public ::bigip::model::Object {
     explicit FdbVlan(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "FdbVlan") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
 };
 
@@ -954,7 +954,7 @@ class IpsecIpsecPolicy : public ::bigip::model::Object {
     ::std::optional<::std::string> ipcomp() const { return text_("ipcomp"); }
     /** mode. Default: `transport`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> mode() const { return text_("mode"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** protocol. Default: `esp`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> protocol() const { return text_("protocol"); }
@@ -1064,7 +1064,7 @@ class IpsecTrafficSelector : public ::bigip::model::Object {
     ::std::optional<::std::string> ipsec_policy() const { return text_("ipsec-policy"); }
     /** order. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> order() const { return integer_("order"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** source-address. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> source_address() const { return text_("source-address"); }
@@ -1228,7 +1228,7 @@ class Ndp : public ::bigip::model::Object {
     ::std::optional<::std::string> ip_address() const { return text_("ip-address"); }
     /** mac-address. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> mac_address() const { return text_("mac-address"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
 };
 
@@ -1608,7 +1608,7 @@ class RouteDomain : public ::bigip::model::Object {
     ::std::optional<::std::string> ip_intelligence_policy() const { return text_("ip-intelligence-policy"); }
     /** parent. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> parent_value() const { return text_("parent"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** security-nat-policy. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> security_nat_policy() const { return text_("security-nat-policy"); }
@@ -1830,7 +1830,7 @@ class RouterAdvertisement : public ::bigip::model::Object {
     ::std::optional<bool> no_other_config() const { return flag_("no-other-config"); }
     /** other-config. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<bool> other_config() const { return flag_("other-config"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** reachable-time. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> reachable_time() const { return integer_("reachable-time"); }
@@ -2276,7 +2276,7 @@ class Self : public ::bigip::model::Object {
     ::std::optional<::std::string> fw_staged_policy() const { return text_("fw-staged-policy"); }
     /** inherited-traffic-group. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> inherited_traffic_group() const { return text_("inherited-traffic-group"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** service-policy. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> service_policy() const { return text_("service-policy"); }
@@ -2463,7 +2463,7 @@ class ServicePolicy : public ::bigip::model::Object {
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** description. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** port-misuse-policy. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> port_misuse_policy() const { return text_("port-misuse-policy"); }
@@ -2622,7 +2622,7 @@ class TimerPolicy : public ::bigip::model::Object {
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** description. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
 };
 
@@ -2713,7 +2713,7 @@ class TunnelsEtherip : public ::bigip::model::Object {
     ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
     /** description. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
 };
 
@@ -2748,7 +2748,7 @@ class TunnelsFec : public ::bigip::model::Object {
     ::std::optional<::std::int64_t> keepalive_interval() const { return integer_("keepalive-interval"); }
     /** lzo. Default: `enabled`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> lzo() const { return text_("lzo"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** repair-adaptive. Default: `enabled`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> repair_adaptive() const { return text_("repair-adaptive"); }
@@ -2800,7 +2800,7 @@ class TunnelsGeneve : public ::bigip::model::Object {
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** flooding-type. Default: `multipoint`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> flooding_type() const { return text_("flooding-type"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** port. Default: `6081`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> port() const { return integer_("port"); }
@@ -2829,7 +2829,7 @@ class TunnelsGre : public ::bigip::model::Object {
     ::std::optional<::std::string> encapsulation() const { return text_("encapsulation"); }
     /** flooding-type. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> flooding_type() const { return text_("flooding-type"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** rx-csum. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> rx_csum() const { return text_("rx-csum"); }
@@ -2858,7 +2858,7 @@ class TunnelsIpip : public ::bigip::model::Object {
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** ds-lite. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> ds_lite() const { return text_("ds-lite"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** proto. Default: `IPv4`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> proto() const { return text_("proto"); }
@@ -2884,7 +2884,7 @@ class TunnelsIpsec : public ::bigip::model::Object {
     ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
     /** description. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** traffic-selector. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> traffic_selector() const { return text_("traffic-selector"); }
@@ -2914,7 +2914,7 @@ class TunnelsLw4o6 : public ::bigip::model::Object {
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** lwtbl-file. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> lwtbl_file() const { return text_("lwtbl-file"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** psid-length. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> psid_length() const { return integer_("psid-length"); }
@@ -2945,7 +2945,7 @@ class TunnelsMap : public ::bigip::model::Object {
     ::std::optional<::std::string> ip4_prefix() const { return text_("ip4-prefix"); }
     /** ip6-prefix. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> ip6_prefix() const { return text_("ip6-prefix"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** port-offset. Default: `6`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> port_offset() const { return integer_("port-offset"); }
@@ -2978,7 +2978,7 @@ class TunnelsPpp : public ::bigip::model::Object {
     ::std::optional<::std::int64_t> lcp_echo_failure() const { return integer_("lcp-echo-failure"); }
     /** lcp-echo-interval. Default: `30`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> lcp_echo_interval() const { return integer_("lcp-echo-interval"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** vj. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> vj() const { return text_("vj"); }
@@ -3004,7 +3004,7 @@ class TunnelsTcpForward : public ::bigip::model::Object {
     ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
     /** description. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
 };
 
@@ -3040,7 +3040,7 @@ class TunnelsTunnel : public ::bigip::model::Object {
     ::std::optional<::std::string> mode() const { return text_("mode"); }
     /** mtu. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> mtu() const { return integer_("mtu"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** profile. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> profile() const { return text_("profile"); }
@@ -3165,7 +3165,7 @@ class TunnelsV6rd : public ::bigip::model::Object {
     ::std::optional<::std::string> ipv4prefix() const { return text_("ipv4prefix"); }
     /** ipv4prefixlen. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> ipv4prefixlen() const { return integer_("ipv4prefixlen"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** v6rdprefix. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> v6rdprefix() const { return text_("v6rdprefix"); }
@@ -3197,7 +3197,7 @@ class TunnelsVxlan : public ::bigip::model::Object {
     ::std::optional<::std::string> encapsulation_type() const { return text_("encapsulation-type"); }
     /** flooding-type. Default: `multicast`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> flooding_type() const { return text_("flooding-type"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** port. Default: `4789`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> port() const { return integer_("port"); }
@@ -3222,7 +3222,7 @@ class TunnelsWccp : public ::bigip::model::Object {
     ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
     /** description. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** rx-csum. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> rx_csum() const { return text_("rx-csum"); }
@@ -3273,7 +3273,7 @@ class Vlan : public ::bigip::model::Object {
     ::std::optional<::std::string> learning() const { return text_("learning"); }
     /** mtu. Default: `1500`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> mtu() const { return integer_("mtu"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** source-checking. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> source_checking() const { return text_("source-checking"); }
@@ -3333,7 +3333,7 @@ class VlanGroup : public ::bigip::model::Object {
     ::std::optional<::std::string> migration_keepalive() const { return text_("migration-keepalive"); }
     /** mode. Default: `translucent`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> mode() const { return text_("mode"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** members. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::vector<::std::string>> members() const { return links_("members"); }

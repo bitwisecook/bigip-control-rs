@@ -40,7 +40,7 @@ class AlgLogProfile(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class AuthCrldpServer(Object):
     """ltm/auth/crldp-server.
@@ -64,7 +64,7 @@ class AuthCrldpServer(Object):
         """host."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def port(self) -> int | None:
         """port. Default: ``389``."""
@@ -94,7 +94,7 @@ class AuthKerberosDelegation(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def protocol_transition(self) -> str | None:
         """protocol-transition. Default: ``disabled``."""
@@ -157,7 +157,7 @@ class AuthLdap(Object):
         """login-attribute."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def port(self) -> int | None:
         """port. Default: ``389``."""
@@ -247,7 +247,7 @@ class AuthOcspResponder(Object):
         """nonce. Default: ``enabled``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def sign_digest(self) -> str | None:
         """sign-digest. Default: ``sha1``."""
@@ -334,7 +334,7 @@ class AuthProfile(Object):
         """idle-timeout. Default: ``300``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def rule(self) -> str | None:
         """rule."""
@@ -367,7 +367,7 @@ class AuthRadius(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def retries(self) -> int | None:
         """retries. Default: ``3``."""
@@ -394,7 +394,7 @@ class AuthRadiusServer(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def port(self) -> int | None:
         """port. Default: ``1812``."""
@@ -454,7 +454,7 @@ class AuthSslCcLdap(Object):
         """group-member-key."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def role_key(self) -> str | None:
         """role-key."""
@@ -505,7 +505,7 @@ class AuthSslCrldp(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def update_interval(self) -> int | None:
         """update-interval. Default: ``0``."""
@@ -532,7 +532,7 @@ class AuthSslOcsp(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def responders(self) -> list[str] | None:
         """responders."""
@@ -565,7 +565,7 @@ class AuthTacacs(Object):
         """encryption. Default: ``enabled``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def protocol(self) -> str | None:
         """protocol."""
@@ -610,7 +610,7 @@ class CipherGroup(Object):
         """ordering. Default: ``default``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class CipherGroupEdit(Edit):
     """The changes to one ``ltm/cipher/group`` in a transaction. Assign a field to set it, and call
@@ -664,7 +664,7 @@ class CipherGroupEdit(Edit):
     def tm_partition(self) -> str | None: ...
     @tm_partition.setter
     def tm_partition(self, value: str) -> None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     def clear_tm_partition(self) -> None:
         """Clears ``tm-partition``."""
 
@@ -690,7 +690,7 @@ class CipherRule(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class CipherRuleEdit(Edit):
     """The changes to one ``ltm/cipher/rule`` in a transaction. Assign a field to set it, and call
@@ -730,7 +730,7 @@ class CipherRuleEdit(Edit):
     def tm_partition(self) -> str | None: ...
     @tm_partition.setter
     def tm_partition(self, value: str) -> None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     def clear_tm_partition(self) -> None:
         """Clears ``tm-partition``."""
 
@@ -759,7 +759,7 @@ class ClassificationApplication(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def predefined(self) -> str | None:
         """predefined. Default: ``no``."""
@@ -810,7 +810,7 @@ class ClassificationCategory(Object):
         """irule-event. Default: ``disabled``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def state(self) -> str | None:
         """state. Default: ``enabled``."""
@@ -846,7 +846,7 @@ class ClassificationCe(Object):
         """flow-bundling. Default: ``on``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def policies(self) -> list[str] | None:
         """policies."""
@@ -882,7 +882,7 @@ class ClassificationSignatureDefinition(Object):
         """message."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def progress_status(self) -> str | None:
         """progress-status. Default: ``none``."""
@@ -906,7 +906,7 @@ class ClassificationSignatureUpdateSchedule(Object):
         """auto-update-interval. Default: ``weekly``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class ClassificationSignatureVersion(Object):
     """ltm/classification/signature-version.
@@ -936,7 +936,7 @@ class ClassificationSignatureVersion(Object):
         """im-version."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def qm_protocols_filename(self) -> str | None:
         """qm-protocols-filename."""
@@ -1020,7 +1020,7 @@ class ClassificationUrlCatPolicy(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def feed_lists(self) -> list[str] | None:
         """feed-lists."""
@@ -1044,7 +1044,7 @@ class ClassificationUrlCategory(Object):
         """irule-event. Default: ``disabled``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def urlcat_id(self) -> int | None:
         """urlcat-id."""
@@ -1074,7 +1074,7 @@ class ClassificationUrldbFeedList(Object):
         """enabled. Default: ``false``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def password(self) -> str | None:
         """password."""
@@ -1125,7 +1125,7 @@ class ClassificationUrldbFile(Object):
         """mode. Default: ``0``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def revision(self) -> int | None:
         """revision. Default: ``0``."""
@@ -1191,7 +1191,7 @@ class DataGroupExternal(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def type_(self) -> str | None:
         """type."""
@@ -1227,7 +1227,7 @@ class DataGroupExternalEdit(Edit):
     def tm_partition(self) -> str | None: ...
     @tm_partition.setter
     def tm_partition(self, value: str) -> None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     def clear_tm_partition(self) -> None:
         """Clears ``tm-partition``."""
     @property
@@ -1254,7 +1254,7 @@ class DataGroupInternal(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def type_(self) -> str | None:
         """type."""
@@ -1467,7 +1467,7 @@ class DnsCacheResolver(Object):
         """nameserver-cache-count. Default: ``16536``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def randomize_query_name_case(self) -> str | None:
         """randomize-query-name-case. Default: ``yes``."""
@@ -1527,7 +1527,7 @@ class DnsCacheTransparent(Object):
         """msg-cache-size. Default: ``1048576``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def rrset_cache_size(self) -> int | None:
         """rrset-cache-size. Default: ``10485760``."""
@@ -1587,7 +1587,7 @@ class DnsCacheValidatingResolver(Object):
         """nameserver-cache-count. Default: ``16536``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def prefetch_key(self) -> str | None:
         """prefetch-key. Default: ``yes``."""
@@ -1782,7 +1782,7 @@ class DnsNameserver(Object):
         """app-service."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def port(self) -> int | None:
         """port. Default: ``53``."""
@@ -1809,7 +1809,7 @@ class DnsTsigKey(Object):
         """app-service."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def secret(self) -> str | None:
         """secret."""
@@ -1842,7 +1842,7 @@ class DnsZone(Object):
         """dns-express-server."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def response_policy(self) -> str | None:
         """response-policy. Default: ``no``."""
@@ -1875,7 +1875,7 @@ class EvictionPolicy(Object):
         """low-water. Default: ``85``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class GlobalSettingsConnection(Object):
     """ltm/global-settings/connection.
@@ -2016,7 +2016,7 @@ class HtmlRuleCommentRaiseEvent(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class HtmlRuleCommentRemove(Object):
     """ltm/html-rule/comment-remove.
@@ -2034,7 +2034,7 @@ class HtmlRuleCommentRemove(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class HtmlRuleTagAppendHtml(Object):
     """ltm/html-rule/tag-append-html.
@@ -2052,7 +2052,7 @@ class HtmlRuleTagAppendHtml(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class HtmlRuleTagPrependHtml(Object):
     """ltm/html-rule/tag-prepend-html.
@@ -2070,7 +2070,7 @@ class HtmlRuleTagPrependHtml(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class HtmlRuleTagRaiseEvent(Object):
     """ltm/html-rule/tag-raise-event.
@@ -2088,7 +2088,7 @@ class HtmlRuleTagRaiseEvent(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class HtmlRuleTagRemove(Object):
     """ltm/html-rule/tag-remove.
@@ -2106,7 +2106,7 @@ class HtmlRuleTagRemove(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class HtmlRuleTagRemoveAttribute(Object):
     """ltm/html-rule/tag-remove-attribute.
@@ -2124,7 +2124,7 @@ class HtmlRuleTagRemoveAttribute(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class Ifile(Object):
     """ltm/ifile.
@@ -2145,7 +2145,7 @@ class Ifile(Object):
         """file-name."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class IruleCmd(Object):
     """ltm/irule/cmd.
@@ -2205,7 +2205,7 @@ class LsnLogProfile(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class LsnPool(Object):
     """ltm/lsn-pool.
@@ -2250,7 +2250,7 @@ class LsnPool(Object):
         """mode. Default: ``napt``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def route_advertisement(self) -> str | None:
         """route-advertisement. Default: ``disabled``."""
@@ -4878,7 +4878,7 @@ class Nat(Object):
         """originating-address."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def traffic_group(self) -> str | None:
         """traffic-group."""
@@ -4944,7 +4944,7 @@ class Node(Object):
         """logging. Default: ``disabled``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def rate_limit(self) -> str | None:
         """rate-limit. Default: ``0``."""
@@ -5021,7 +5021,7 @@ class NodeEdit(Edit):
     def tm_partition(self) -> str | None: ...
     @tm_partition.setter
     def tm_partition(self, value: str) -> None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     def clear_tm_partition(self) -> None:
         """Clears ``tm-partition``."""
     @property
@@ -5110,7 +5110,7 @@ class PersistenceCookie(Object):
         """override-connection-limit. Default: ``disabled``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def secure(self) -> str | None:
         """secure. Default: ``enabled``."""
@@ -5161,7 +5161,7 @@ class PersistenceDestAddr(Object):
         """override-connection-limit. Default: ``disabled``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def timeout(self) -> str | None:
         """timeout. Default: ``180``."""
@@ -5242,7 +5242,7 @@ class PersistenceHash(Object):
         """override-connection-limit. Default: ``disabled``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def rule(self) -> str | None:
         """rule."""
@@ -5287,7 +5287,7 @@ class PersistenceHost(Object):
         """override-connection-limit. Default: ``disabled``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def timeout(self) -> str | None:
         """timeout. Default: ``180``."""
@@ -5341,7 +5341,7 @@ class PersistenceMsrdp(Object):
         """override-connection-limit. Default: ``disabled``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def timeout(self) -> str | None:
         """timeout. Default: ``180``."""
@@ -5413,7 +5413,7 @@ class PersistenceSip(Object):
         """override-connection-limit. Default: ``disabled``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def sip_info(self) -> str | None:
         """sip-info."""
@@ -5473,7 +5473,7 @@ class PersistenceSourceAddr(Object):
         """override-connection-limit. Default: ``disabled``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def timeout(self) -> str | None:
         """timeout. Default: ``180``."""
@@ -5515,7 +5515,7 @@ class PersistenceSsl(Object):
         """override-connection-limit. Default: ``disabled``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def timeout(self) -> str | None:
         """timeout. Default: ``180``."""
@@ -5557,7 +5557,7 @@ class PersistenceUniversal(Object):
         """override-connection-limit. Default: ``disabled``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def rule(self) -> str | None:
         """rule."""
@@ -5602,7 +5602,7 @@ class Policy(Object):
         """legacy."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def published_copy(self) -> str | None:
         """published-copy."""
@@ -5632,7 +5632,7 @@ class PolicyStrategy(Object):
         """app-service."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def strategy(self) -> str | None:
         """strategy. Default: ``first-match``."""
@@ -6646,7 +6646,7 @@ class Pool(Object):
         """app-service."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def traffic_acceleration_status(self) -> str | None:
         """traffic-acceleration-status. Default: ``none``."""
@@ -6828,7 +6828,7 @@ class PoolEdit(Edit):
     def tm_partition(self) -> str | None: ...
     @tm_partition.setter
     def tm_partition(self, value: str) -> None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     def clear_tm_partition(self) -> None:
         """Clears ``tm-partition``."""
     @property
@@ -7119,7 +7119,7 @@ class ProfileAnalytics(Object):
         """notification-email-addresses."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def publish_irule_statistics(self) -> str | None:
         """publish-irule-statistics. Default: ``disabled``."""
@@ -7197,7 +7197,7 @@ class ProfileCertificateAuthority(Object):
         """location-specific. Default: ``false``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def update_crl(self) -> str | None:
         """update-crl."""
@@ -7236,7 +7236,7 @@ class ProfileClassification(Object):
         """log-unclassified-domain. Default: ``off``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def preset(self) -> str | None:
         """preset. Default: ``/Common/ce``."""
@@ -7269,7 +7269,7 @@ class ProfileClientLdap(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class ProfileClientSsl(Object):
     """Client SSL profile.
@@ -7404,7 +7404,7 @@ class ProfileClientSsl(Object):
         """ocsp-stapling. Default: ``disabled``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def passphrase(self) -> str | None:
         """passphrase."""
@@ -7784,7 +7784,7 @@ class ProfileClientSslEdit(Edit):
     def tm_partition(self) -> str | None: ...
     @tm_partition.setter
     def tm_partition(self, value: str) -> None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     def clear_tm_partition(self) -> None:
         """Clears ``tm-partition``."""
     @property
@@ -8017,7 +8017,7 @@ class ProfileDhcpv4(Object):
         """mode. Default: ``relay``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def transaction_timeout(self) -> int | None:
         """transaction-timeout. Default: ``45``."""
@@ -8056,7 +8056,7 @@ class ProfileDhcpv6(Object):
         """mode. Default: ``relay``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def transaction_timeout(self) -> int | None:
         """transaction-timeout. Default: ``45``."""
@@ -8113,7 +8113,7 @@ class ProfileDiameter(Object):
         """parent-avp."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def persist_avp(self) -> str | None:
         """persist-avp."""
@@ -8194,7 +8194,7 @@ class ProfileDns(Object):
         """log-profile."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def process_rd(self) -> str | None:
         """process-rd. Default: ``yes``."""
@@ -8251,7 +8251,7 @@ class ProfileDnsLogging(Object):
         """log-publisher."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class ProfileDohProxy(Object):
     """ltm/profile/doh-proxy.
@@ -8341,7 +8341,7 @@ class ProfileFasthttp(Object):
         """mss-override. Default: ``0``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def receive_window_size(self) -> int | None:
         """receive-window-size."""
@@ -8431,7 +8431,7 @@ class ProfileFastl4(Object):
         """mss-override. Default: ``0``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def priority_to_client(self) -> str | None:
         """priority-to-client. Default: ``65535``."""
@@ -8542,7 +8542,7 @@ class ProfileFix(Object):
         """message-log-publisher."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def quick_parsing(self) -> str | None:
         """quick-parsing. Default: ``false``."""
@@ -8593,7 +8593,7 @@ class ProfileFtp(Object):
         """log-publisher."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def port(self) -> int | None:
         """port. Default: ``20``."""
@@ -8635,7 +8635,7 @@ class ProfileGtp(Object):
         """ingress-max. Default: ``0``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class ProfileHtml(Object):
     """ltm/profile/html.
@@ -8662,7 +8662,7 @@ class ProfileHtml(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def rules(self) -> list[str] | None:
         """rules."""
@@ -8722,7 +8722,7 @@ class ProfileHttp(Object):
         """oneconnect-transformations."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def proxy_type(self) -> str | None:
         """proxy-type. Default: ``reverse``."""
@@ -8815,7 +8815,7 @@ class ProfileHttpCompression(Object):
         """min-size."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def selective(self) -> str | None:
         """selective."""
@@ -8851,7 +8851,7 @@ class ProfileHttpProxyConnect(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class ProfileHttp2(Object):
     """ltm/profile/http2.
@@ -8896,7 +8896,7 @@ class ProfileHttp2(Object):
         """insert-header-name. Default: ``X-HTTP2-Enabled``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def receive_window(self) -> int | None:
         """receive-window. Default: ``32``."""
@@ -8944,7 +8944,7 @@ class ProfileIcap(Object):
         """host."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def preview_length(self) -> int | None:
         """preview-length. Default: ``0``."""
@@ -8989,7 +8989,7 @@ class ProfileIlx(Object):
         """mpi-channel."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def plugin(self) -> str | None:
         """plugin."""
@@ -9025,7 +9025,7 @@ class ProfileIpother(Object):
         """idle-timeout. Default: ``60``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class ProfileIpsecalg(Object):
     """ltm/profile/ipsecalg.
@@ -9058,7 +9058,7 @@ class ProfileIpsecalg(Object):
         """log-publisher."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def pending_ike_connection_limit(self) -> int | None:
         """pending-ike-connection-limit. Default: ``5``."""
@@ -9109,7 +9109,7 @@ class ProfileMapT(Object):
         """ip6-prefix."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def port_offset(self) -> int | None:
         """port-offset. Default: ``6``."""
@@ -9187,7 +9187,7 @@ class ProfileMqtt(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class ProfileMrRatelimit(Object):
     """ltm/profile/mr-ratelimit.
@@ -9247,7 +9247,7 @@ class ProfileNetflow(Object):
         """netflow-version. Default: ``version-5``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class ProfileNtlm(Object):
     """ltm/profile/ntlm.
@@ -9334,7 +9334,7 @@ class ProfileOcspStaplingParams(Object):
         """dns-resolver."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def proxy_server_pool(self) -> str | None:
         """proxy-server-pool."""
@@ -9406,7 +9406,7 @@ class ProfileOneConnect(Object):
         """max-size. Default: ``-1``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def share_pools(self) -> str | None:
         """share-pools. Default: ``disabled``."""
@@ -9460,7 +9460,7 @@ class ProfilePcp(Object):
         """multicast-port. Default: ``5350``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def peer_oper_allowed(self) -> str | None:
         """peer-oper-allowed. Default: ``disabled``."""
@@ -9508,7 +9508,7 @@ class ProfilePptp(Object):
         """include-destination-ip. Default: ``disabled``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def publisher_name(self) -> str | None:
         """publisher-name."""
@@ -9532,7 +9532,7 @@ class ProfileQoe(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def video(self) -> str | None:
         """video."""
@@ -9568,7 +9568,7 @@ class ProfileRadius(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def pem_protocol_profile_radius(self) -> str | None:
         """pem-protocol-profile-radius."""
@@ -9625,7 +9625,7 @@ class ProfileRequestAdapt(Object):
         """internal-virtual."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def preview_size(self) -> int | None:
         """preview-size. Default: ``1024``."""
@@ -9664,7 +9664,7 @@ class ProfileRequestLog(Object):
         """log-response-logging-errors. Default: ``disabled``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def proxy_close_on_error(self) -> str | None:
         """proxy-close-on-error. Default: ``no``."""
@@ -9742,7 +9742,7 @@ class ProfileResponseAdapt(Object):
         """internal-virtual."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def preview_size(self) -> int | None:
         """preview-size. Default: ``1024``."""
@@ -9796,7 +9796,7 @@ class ProfileRewrite(Object):
         """location-specific. Default: ``false``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def rewrite_list(self) -> str | None:
         """rewrite-list."""
@@ -9859,7 +9859,7 @@ class ProfileRtsp(Object):
         """multicast-redirect. Default: ``disabled``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def proxy(self) -> str | None:
         """proxy. Default: ``none``."""
@@ -9940,7 +9940,7 @@ class ProfileSctp(Object):
         """out-streams. Default: ``2``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def proxy_buffer_high(self) -> int | None:
         """proxy-buffer-high. Default: ``16384``."""
@@ -10006,7 +10006,7 @@ class ProfileServerLdap(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class ProfileServerSsl(Object):
     """Server SSL profile.
@@ -10099,7 +10099,7 @@ class ProfileServerSsl(Object):
         """ocsp."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def passphrase(self) -> str | None:
         """passphrase."""
@@ -10360,7 +10360,7 @@ class ProfileServerSslEdit(Edit):
     def tm_partition(self) -> str | None: ...
     @tm_partition.setter
     def tm_partition(self, value: str) -> None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     def clear_tm_partition(self) -> None:
         """Clears ``tm-partition``."""
     @property
@@ -10571,7 +10571,7 @@ class ProfileSip(Object):
         """max-size. Default: ``65535``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def registration_timeout(self) -> int | None:
         """registration-timeout. Default: ``3600``."""
@@ -10637,7 +10637,7 @@ class ProfileSmtps(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class ProfileSocks(Object):
     """ltm/profile/socks.
@@ -10664,7 +10664,7 @@ class ProfileSocks(Object):
         """dns-resolver."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def protocol_versions(self) -> str | None:
         """protocol-versions. Default: ``socks4 socks4a socks5``."""
@@ -10694,7 +10694,7 @@ class ProfileSplitsessionclient(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def peer_ip(self) -> str | None:
         """peer-ip."""
@@ -10727,7 +10727,7 @@ class ProfileSplitsessionserver(Object):
         """listen-port."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class ProfileSse(Object):
     """ltm/profile/sse.
@@ -10853,7 +10853,7 @@ class ProfileStatistics(Object):
         """field9."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class ProfileStream(Object):
     """ltm/profile/stream.
@@ -10880,7 +10880,7 @@ class ProfileStream(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def source(self) -> str | None:
         """source."""
@@ -11063,7 +11063,7 @@ class ProfileTcp(Object):
         """nagle. Default: ``disabled``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def pkt_loss_ignore_burst(self) -> int | None:
         """pkt-loss-ignore-burst. Default: ``0``."""
@@ -11201,7 +11201,7 @@ class ProfileTcpAnalytics(Object):
         """external-logging-publisher."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class ProfileTdr(Object):
     """ltm/profile/tdr.
@@ -11249,7 +11249,7 @@ class ProfileTftp(Object):
         """log-publisher."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class ProfileTrafficAcceleration(Object):
     """ltm/profile/traffic-acceleration.
@@ -11273,7 +11273,7 @@ class ProfileTrafficAcceleration(Object):
         """idle-timeout. Default: ``300000``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def tcp_handshake_timeout(self) -> int | None:
         """tcp-handshake-timeout. Default: ``5000``."""
@@ -11336,7 +11336,7 @@ class ProfileUdp(Object):
         """no-checksum. Default: ``disabled``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def proxy_mss(self) -> str | None:
         """proxy-mss."""
@@ -11408,7 +11408,7 @@ class ProfileWebAcceleration(Object):
         """metadata-cache-max-size. Default: ``25``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class ProfileWebSecurity(Object):
     """ltm/profile/web-security.
@@ -11423,7 +11423,7 @@ class ProfileWebSecurity(Object):
         """defaults-from."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class ProfileWebsocket(Object):
     """ltm/profile/websocket.
@@ -11447,7 +11447,7 @@ class ProfileWebsocket(Object):
         """masking. Default: ``selective``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class ProfileXml(Object):
     """ltm/profile/xml.
@@ -11474,7 +11474,7 @@ class ProfileXml(Object):
         """namespace-mappings."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def xpath_queries(self) -> str | None:
         """xpath-queries."""
@@ -11659,7 +11659,7 @@ class Snat(Object):
         """mirror."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def snatpool(self) -> str | None:
         """snatpool."""
@@ -11716,7 +11716,7 @@ class SnatTranslation(Object):
         """ip-idle-timeout. Default: ``-1``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def tcp_idle_timeout(self) -> str | None:
         """tcp-idle-timeout. Default: ``-1``."""
@@ -11749,7 +11749,7 @@ class Snatpool(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def traffic_acceleration_status(self) -> str | None:
         """traffic-acceleration-status. Default: ``none``."""
@@ -11782,7 +11782,7 @@ class TacdbCustomdb(Object):
         """load-status. Default: ``successful``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def password(self) -> str | None:
         """password."""
@@ -11836,7 +11836,7 @@ class TacdbCustomdbFile(Object):
         """mode. Default: ``0``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def revision(self) -> int | None:
         """revision. Default: ``0``."""
@@ -11866,7 +11866,7 @@ class TacdbLicenseddb(Object):
         """last-sync-datetime."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def poll_interval(self) -> str | None:
         """poll-interval. Default: ``0``."""
@@ -11908,7 +11908,7 @@ class TacdbLicenseddbFile(Object):
         """mode. Default: ``0``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def revision(self) -> int | None:
         """revision. Default: ``0``."""
@@ -11962,7 +11962,7 @@ class TrafficClass(Object):
         """destination-port."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def protocol(self) -> str | None:
         """protocol."""
@@ -12163,7 +12163,7 @@ class Virtual(Object):
         """mobile-app-tunnel. Deprecated since version 13.1. Default: ``disabled``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Administrative partition indicated by this property. Default: ``Common``."""
+        """tm-partition. Administrative partition indicated by this property."""
     @property
     def snat(self) -> str | None:
         """snat. Legacy SNAT automap setting. Use the source address translation group on supported builds."""
@@ -12568,7 +12568,7 @@ class VirtualEdit(Edit):
     def tm_partition(self) -> str | None: ...
     @tm_partition.setter
     def tm_partition(self, value: str) -> None:
-        """tm-partition. Administrative partition indicated by this property. Default: ``Common``."""
+        """tm-partition. Administrative partition indicated by this property."""
     def clear_tm_partition(self) -> None:
         """Clears ``tm-partition``."""
     @property
@@ -12741,7 +12741,7 @@ class VirtualAddress(Object):
         """mask."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def route_advertisement(self) -> str | None:
         """route-advertisement. Default: ``disabled``."""
