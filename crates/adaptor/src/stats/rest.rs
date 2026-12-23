@@ -159,15 +159,19 @@ impl<E: HttpExchange> RestSamples<E> {
     }
 }
 
-/// Whether the reply has only its kind and its link: BIG-IP leaves out
-/// `entries` when no connection matches.
+/// Whether the reply has only its kind, its link and the title of an empty
+/// table: BIG-IP leaves out `entries` when no connection matches (LAB-73).
 fn no_connections(body: &serde_json::Value) -> bool {
     let Some(fields) = body.as_object() else {
         return false;
     };
     let link = fields.get("selfLink").and_then(|link| link.as_str());
     link.is_some_and(|link| link.contains("/mgmt/tm/sys/connection"))
-        && fields.keys().all(|key| key == "kind" || key == "selfLink")
+        && fields.iter().all(|(key, value)| match key.as_str() {
+            "kind" | "selfLink" => true,
+            "apiRawValues" => *value == serde_json::json!({"apiAnonymous": "Sys::Connections\n"}),
+            _ => false,
+        })
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
