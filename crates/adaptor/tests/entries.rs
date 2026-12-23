@@ -824,3 +824,14 @@ fn a_revert_knows_an_empty_list_and_a_short_parent() {
     assert_eq!(changed(&monitor("http"), &made), 0);
     assert_eq!(changed(&monitor("/P/http"), &made), 1);
 }
+
+#[test]
+fn a_preview_refuses_an_irule_with_other_text_than_ascii() {
+    let edits = [add(
+        owner("ltm/rule", "/P/new"),
+        &[("code", "when HTTP_REQUEST {\n    # Grüße\n}".into())],
+    )];
+    let blockers = preview(&baselines_of("", &edits), &edits, None).blockers;
+    assert_eq!(&*blockers[0].code, "bigip.content.ascii");
+    assert!(blockers[0].message.starts_with("line 2 "));
+}
