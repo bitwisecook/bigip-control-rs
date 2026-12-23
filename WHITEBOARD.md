@@ -272,6 +272,7 @@ Use `Chunk-ID | UTC | from → to | OPEN / ANSWERED / CLOSED | request or decisi
 - WB-081 | Hosts → Drivers | CODE LANDED, and the lab passes it over REST and tmsh | LAB-27: `tm-partition` of a DNS pool or a wide IP in another partition reads as `Common`.
 - WB-082 | Hosts → Drivers | CODE LANDED, and the lab passes it | LAB-27: a zone that BIND refuses leaves its file in `namedb`, though it is not in `named.conf`.
 - WB-083 | Lab → Drivers | OPEN, older than this batch | A REST load of 246 of the 1,668 kinds is refused with `bigip.rest.reply`. Many of these are statistics or single objects, but some are lists with `items: []`, for example `access/addressspace/discover`. Read an empty list as empty, and list the kinds that have no list.
+- WB-084 | Lab → Drivers | OPEN, 3b has it, and batch twenty-six waits for it | On main since `74599b0d`: a commit removes a member of an LTM or DNS pool, and its revert is refused with `bigip.preview.incomplete-baseline`. The check for a field that the catalogue does not have also refuses the create that gives an entry back. To accept the fix: such a create passes and gives back every field, or the preview of the removal says that it has no way back. The fixture gives the fields that the catalogue does not have.
 
 ## Published revisions
 
