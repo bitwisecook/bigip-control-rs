@@ -10,6 +10,7 @@ import re
 import shlex
 import shutil
 import subprocess
+import sys
 
 
 def shells():
@@ -149,6 +150,20 @@ def test(root, package, env, abi):
         subprocess.run(
             [shell, root / "bindings/tcl/tests/test-tcl-binding.tcl"], cwd=root, env=test_env, check=True,
         )
+        # The tests of the typed layer: lifecycle, secrets, cancellation, errors and durable outcomes.
+        path = os.pathsep if os.name == "nt" else " "
+        library = path.join(filter(None, (str(package), env.get("TCLLIBPATH"))))
+        subprocess.run(
+            [shell, root / "bindings/tcl/tests/adaptor/test-adaptor.tcl"], cwd=root,
+            env=dict(test_env, TCLLIBPATH=library), check=True,
+        )
+        folder = next(package.rglob("pkgIndex.tcl")).parent
+        for check in (["test_abi_version.py", folder, "pkgIndex.tcl", "--", shell,
+                       root / "bindings/tcl/tests/errors/load.tcl"],
+                      ["test_errors.py", "tcl", "--", shell, root / "bindings/tcl/tests/errors/test-errors.tcl"],
+                      ["test_private_ca.py", "--", shell, root / "bindings/tcl/examples/driver/inspect_rest.tcl"]):
+            subprocess.run([sys.executable, root / "bindings/tests" / check[0], *check[1:]], cwd=root, env=test_env,
+                           check=True)
         tested = True
     if not tested:
         raise RuntimeError("No Tcl interpreter available for an installed ABI")
