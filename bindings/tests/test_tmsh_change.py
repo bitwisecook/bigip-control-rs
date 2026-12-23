@@ -39,6 +39,8 @@ CASES = (
     "cd /Common; delete ltm pool w*",
     MEMBERS,
     f"create cli transaction\n{MEMBERS}\nsubmit cli transaction validate-only",
+    # The lines go first without the `submit`.
+    f"create cli transaction\n{MEMBERS}",
     f"create cli transaction\n{MEMBERS}\nsubmit cli transaction",
     f"merge {STANZA}",
     f"merge verify {STANZA}",
@@ -90,6 +92,8 @@ def answer_case(command):
         return f"01020036:3: The requested object was not found.\n\n{STATUS}1\n"
     if re.match(r"(cd /Common; )?(list|show) ltm pool", command):
         return f"{POOL}\n{STATUS}0\n"
+    if command.startswith("create cli transaction\n"):
+        return f"Command added to the current transaction\n{STATUS}0\n"
     return f"done\n{STATUS}0\n"
 
 
