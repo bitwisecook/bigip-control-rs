@@ -10,6 +10,7 @@ use std::collections::BTreeSet;
 
 use bigip_application::iapps_lx::{self as model, Block, BlockId, Lifecycle, State};
 use bigip_call::{Call, Class, Delivery, Native as NativeProblem, Problem, RetryClass};
+use bigip_driver_rest::is_no_kind;
 use bigip_object::{Input, ObjectRef};
 use bigip_planner::iapps_lx::{creation_name, observed_state, of_operation, update_inputs};
 use bigip_transport::{HttpExchange, HttpRequest};
@@ -101,7 +102,7 @@ impl<E: HttpExchange> RestCodec<E> {
                 }
                 Ok(Some((block, reply)))
             }
-            Err(problem) if problem.class == Class::NotFound => Ok(None),
+            Err(problem) if problem.class == Class::NotFound && !is_no_kind(&problem) => Ok(None),
             Err(problem) => Err(safe_error(problem)),
         }
     }
@@ -518,7 +519,13 @@ fn bad_reply(message: &str) -> Problem {
 }
 
 fn safe_error(error: Problem) -> Problem {
-    let mut problem = Problem::new(error.class, &error.code, "iApps LX block request failed");
+    // The native text stays out, so the code keeps what it shows.
+    let code = if is_no_kind(&error) {
+        "bigip.rest.no-kind"
+    } else {
+        &error.code
+    };
+    let mut problem = Problem::new(error.class, code, "iApps LX block request failed");
     problem.delivery = error.delivery;
     problem.retry = error.retry;
     problem.retry_class = error.retry_class;

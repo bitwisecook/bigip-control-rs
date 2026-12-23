@@ -630,6 +630,23 @@ fn no_kind(kind: &Kind, reply: Problem) -> Problem {
     }
 }
 
+/// Leaves the object unread when the device does not have the service that holds
+/// it. That says nothing about the object.
+fn without_service(
+    key: &ObjectRef,
+    batch: &mut Batch,
+    read: Result<(), Problem>,
+) -> Result<(), Problem> {
+    match read {
+        Err(problem) if is_no_kind(&problem) => {
+            let unread = &mut batch.joined.unread.names;
+            unread.insert(key.clone(), no_kind(&key.kind, problem));
+            Ok(())
+        }
+        read => read,
+    }
+}
+
 fn unreadable(what: String) -> Problem {
     Problem::new(Class::Invalid, "bigip.rest.reply", what).operation("adaptor.load")
 }
@@ -637,11 +654,17 @@ fn unreadable(what: String) -> Problem {
 impl<E: HttpExchange> RestCodec<E> {
     fn read_key(&self, call: &Call, key: &ObjectRef, batch: &mut Batch) -> Result<(), Problem> {
         match key.kind.path().as_str() {
-            crate::codec::declared::KIND => return self.declared().read_into(call, key, batch),
+            crate::codec::declared::KIND => {
+                let read = self.declared().read_into(call, key, batch);
+                return without_service(key, batch, read);
+            }
             bigip_planner::iapps::SERVICE | bigip_planner::iapps::TEMPLATE => {
                 return self.iapp_read_into(call, key, batch);
             }
-            bigip_application::iapps_lx::KIND => return self.lx_block_into(call, key, batch),
+            bigip_application::iapps_lx::KIND => {
+                let read = self.lx_block_into(call, key, batch);
+                return without_service(key, batch, read);
+            }
             bigip_planner::baseline::extensions::KIND => {
                 return self.extensions_read_into(call, key, batch);
             }

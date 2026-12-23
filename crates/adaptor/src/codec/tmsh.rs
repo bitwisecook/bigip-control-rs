@@ -146,9 +146,7 @@ pub fn read_files(files: &[TextFile<'_>], plan: &ReadPlan, source: &str) -> Batc
             input: input.clone(),
             revision: None,
         }));
-        if crate::codec::zonerunner::is_zonerunner(&key.kind) {
-            // The configuration text never has it.
-            let problem = crate::codec::zonerunner::unreached(&key.kind);
+        if let Some(problem) = crate::codec::not_in_text(&key.kind) {
             batch.joined.unread.names.insert(key.clone(), problem);
         } else if batch.inputs.len() == before && read.complete {
             batch.absent.push(key.clone());
@@ -381,6 +379,12 @@ impl<C: TmshCarrier> TmshCodec<C> {
         }
         if key.kind.path() == bigip_planner::baseline::software_boot::KIND {
             return self.read_software_boot_into(call, key, batch);
+        }
+        if crate::codec::is_service_kind(&key.kind)
+            && let Some(problem) = crate::codec::not_in_text(&key.kind)
+        {
+            batch.joined.unread.names.insert(key.clone(), problem);
+            return Ok(());
         }
         let provisioning = key.kind.path() == bigip_planner::baseline::PROVISION;
         let kind = key.kind.as_str();

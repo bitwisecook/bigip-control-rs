@@ -12,7 +12,6 @@ use bigip_object::{Input, ObjectId, View};
 use bigip_secrets::{SecretResolver, SecretValue};
 use bigip_transport::ByteSource;
 
-use crate::codec::zonerunner::{is_zonerunner, unreached};
 use crate::{
     Batch, Bound, DeviceIdentity, Reach, Read, ReadPlan, Source,
     projection::{self, Fields, Options, Projected, Revision},
@@ -252,12 +251,10 @@ fn read_set(set: &ConfigSet, asked: &ReadPlan) -> Batch {
         #[cfg(feature = "certificates")]
         certificate::fill(&mut native.input, &certificates);
     }
-    for kind in asked.kinds.iter().filter(|kind| is_zonerunner(kind)) {
-        batch
-            .joined
-            .unread
-            .kinds
-            .insert(kind.clone(), unreached(kind));
+    for kind in &asked.kinds {
+        if let Some(problem) = crate::codec::not_in_text(kind) {
+            batch.joined.unread.kinds.insert(kind.clone(), problem);
+        }
     }
     batch.reach = match set.format {
         _ if plan.kinds.is_empty() => Reach::Kinds,

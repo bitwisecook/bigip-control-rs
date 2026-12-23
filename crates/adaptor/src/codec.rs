@@ -46,6 +46,43 @@ const NO_FOLDER: [&str; 12] = [
     "sys/software/volume",
 ];
 
+/// True for a kind that only a service of the REST interface has.
+pub(crate) fn is_service_kind(kind: &bigip_object::Kind) -> bool {
+    [
+        declared::KIND,
+        bigip_planner::iapps_lx::KIND,
+        bigip_planner::baseline::extensions::KIND,
+        bigip_planner::baseline::onboarding::KIND,
+    ]
+    .contains(&kind.path().as_str())
+}
+
+/// The problem of a kind that no configuration text has, so a text without
+/// it proves nothing. `None` for a kind that a text can have.
+pub(crate) fn not_in_text(kind: &bigip_object::Kind) -> Option<bigip_call::Problem> {
+    let steps = [
+        bigip_planner::baseline::network::KIND,
+        bigip_planner::baseline::software::KIND,
+        bigip_planner::baseline::software_boot::KIND,
+    ];
+    let path = kind.path();
+    if zonerunner::is_zonerunner(kind) {
+        return Some(zonerunner::unreached(kind));
+    }
+    let source = if is_service_kind(kind) {
+        "REST"
+    } else if bigip_planner::baseline::step::is_step(kind) || steps.contains(&path.as_str()) {
+        "tmsh"
+    } else {
+        return None;
+    };
+    Some(bigip_call::Problem::new(
+        bigip_call::Class::Unsupported,
+        "bigip.connection.carrier",
+        format!("only a {source} driver of the device gives {path}"),
+    ))
+}
+
 /// The partition whose rights decide if the account sees the object. `None`
 /// for a name in no partition, and for `/Common`, which each role reads.
 pub(crate) fn hidden_by(key: &bigip_object::ObjectRef) -> Option<&str> {

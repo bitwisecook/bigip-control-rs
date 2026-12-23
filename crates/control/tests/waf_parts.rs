@@ -542,3 +542,26 @@ fn a_refusal_of_the_next_driver_does_not_hide_the_policy() -> Result<(), Error> 
     }
     Ok(())
 }
+
+/// A build without one kind of part answers its page with 404. The policy is there,
+/// and only that list is unread.
+#[test]
+fn a_missing_kind_of_part_does_not_make_the_policy_absent() -> Result<(), Error> {
+    for (route, device, adaptor) in carriers() {
+        let east = adaptor.device("east-a")?;
+        for _ in 0..2 {
+            let reply = Point::Reply(404, "Public URI path not registered");
+            device.fault_at("GET", "/wpid/host-names", reply);
+        }
+        let view = east.load(&Call::new(), Read::key(policy()))?;
+        let found = view.observation(&policy()).unwrap();
+        assert_eq!(found.presence, Presence::Present, "{route}");
+        assert!(!found.fields["host-names"].is_read(), "{route}");
+        assert!(found.fields["urls"].is_read(), "{route}");
+        device.clear_faults();
+        let view = east.load(&Call::new(), Read::key(policy()))?;
+        let found = view.observation(&policy()).unwrap();
+        assert!(found.fields["host-names"].is_read(), "{route}");
+    }
+    Ok(())
+}
