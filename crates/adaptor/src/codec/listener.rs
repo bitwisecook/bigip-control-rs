@@ -30,6 +30,8 @@ pub(crate) const SNATPOOL: &str = "snatpool";
 /// The native names of the translation: in tmsh, then in REST.
 const NATIVE: [&str; 2] = ["source-address-translation", "sourceAddressTranslation"];
 const PROFILES: &str = "profiles";
+/// The partition of an object, by the name that the public reference gives it.
+pub(crate) const PARTITION: &str = "tm-partition";
 
 /// The kinds of the catalogue with the fields that it does not have.
 pub(crate) fn kinds(catalogue: &Schema) -> Vec<KindSchema> {
@@ -43,7 +45,6 @@ pub(crate) fn kinds(catalogue: &Schema) -> Vec<KindSchema> {
     ];
     [
         (VIRTUAL, vec![snat, snatpool]),
-        (ADDRESS, vec![]),
         ("ltm/profile/client-ssl", ssl.clone()),
         ("ltm/profile/server-ssl", ssl),
     ]
@@ -51,15 +52,7 @@ pub(crate) fn kinds(catalogue: &Schema) -> Vec<KindSchema> {
     .filter_map(|(kind, fields)| {
         let known = catalogue.get(&Kind::new(kind))?;
         let new = fields.into_iter().filter(|f| known.get(&f.name).is_none());
-        let mut known = new.fold(known.clone(), KindSchema::field);
-        // The public reference gives these a fixed default, but the device takes
-        // it from the destination and the type when it makes the object.
-        for field in &mut known.fields {
-            if has_no_fixed_default(kind, &field.name) {
-                field.omitted = None;
-            }
-        }
-        Some(known)
+        Some(new.fold(known.clone(), KindSchema::field))
     })
     // The catalogue also has a field `null` here, which is no property.
     .chain([KindSchema::new("ltm/virtual/profiles")
@@ -67,11 +60,12 @@ pub(crate) fn kinds(catalogue: &Schema) -> Vec<KindSchema> {
     .collect()
 }
 
-/// Whether the device takes the default of the field from the other fields of a new
-/// object. The public reference names one fixed value for it.
+/// Whether the device takes the default of the field from the name or the other
+/// fields of a new object. The public reference names one fixed value for it.
 #[must_use]
 pub fn has_no_fixed_default(kind: &str, field: &str) -> bool {
     match kind {
+        _ if field == PARTITION => true,
         VIRTUAL => matches!(
             field,
             "mask" | "source" | "translate-address" | "translate-port"
