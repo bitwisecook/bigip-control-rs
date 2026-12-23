@@ -331,10 +331,11 @@ pub fn native(kind: &bigip_object::Kind, reply: &Json) -> Result<Native, Problem
             input.parts.push(part);
         }
     }
-    if let Some((word, part)) = crate::codec::dns_entries(kind) {
-        // A wide IP has its pools in the reply, and not in a subcollection.
+    if let Some((word, part)) = crate::codec::text_entries(kind) {
+        // A wide IP and a data group have their entries in the reply, and not
+        // in a subcollection.
         let items = match word {
-            "pools" => &reply["pools"],
+            "pools" | "records" => &reply[word],
             "virtual-servers" => &reply["virtualServersReference"]["items"],
             _ => &reply["membersReference"]["items"],
         };

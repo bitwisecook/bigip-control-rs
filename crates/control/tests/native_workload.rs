@@ -2359,3 +2359,195 @@ fn a_refused_member_leaves_no_entry_and_a_repeat_makes_both() {
         assert!(members.contains(&"/P/edge-blue:/P/listener-new".to_owned()));
     }
 }
+
+const TABLE: &str = r"
+version: 1
+application: checkout
+owner: payments
+components:
+  hosts:
+    kind: ltm/data-group/internal
+    role: edge
+    name: /P/hosts
+    spec:
+      records: {api.example.net: v2, www.example.net: v1, plain.example.net: null}
+      unlisted: preserve
+";
+
+#[test]
+fn a_table_edits_only_the_records_that_it_lists() {
+    let (device, fixture) = fixture();
+    let records = [
+        ("blocked.example.net", "operator"),
+        ("www.example.net", "v0"),
+    ];
+    let records = records.map(|(name, data)| (name.to_owned(), data.to_owned()));
+    fixture
+        .state()
+        .data_groups
+        .insert("/P/hosts".into(), (records.into(), 100));
+    let mut tx = device.workload(&workload(TABLE), Some("table")).unwrap();
+    tx.load(&Call::new()).unwrap();
+    let preview = tx.preview();
+    assert_eq!(preview.blockers, []);
+    let made: Vec<_> = preview
+        .new_entries()
+        .iter()
+        .map(|e| e.key.name.clone())
+        .collect();
+    assert_eq!(
+        made,
+        [
+            Some("api.example.net".into()),
+            Some("plain.example.net".into())
+        ]
+    );
+    // The fenced write has the whole table, with the record of the operator.
+    let native = &preview.units[0].native;
+    for text in ["blocked.example.net", "operator", "v2", "v1"] {
+        assert!(native.contains(text), "{native}");
+    }
+    assert!(!native.contains("v0"), "{native}");
+    let refused = tx.commit(&Call::new()).unwrap_err();
+    assert_eq!(refused.problem().code, "bigip.qualify.capability");
+    assert_only_reads(&[&fixture]);
+
+    let same = TABLE.replace(
+        "api.example.net: v2, www.example.net: v1, plain.example.net: null",
+        "www.example.net: v0",
+    );
+    let mut tx = device
+        .workload(&workload(&same), Some("table-same"))
+        .unwrap();
+    tx.load(&Call::new()).unwrap();
+    assert_eq!(tx.preview().units, []);
+}
+
+#[test]
+fn a_table_refuses_records_that_it_cannot_keep_exactly() {
+    for (before, after, expected) in [
+        ("unlisted: preserve", "unlisted: remove", "only preserve"),
+        (
+            "plain.example.net: null",
+            "plain.example.net: [a]",
+            "one line of text",
+        ),
+        ("unlisted: preserve", "type: ip", "needs its prefix length"),
+        (
+            "kind: ltm/data-group/internal",
+            "kind: ltm/data-group/external",
+            "no writable catalogue field records",
+        ),
+    ] {
+        let text = TABLE.replace(before, after);
+        assert_ne!(text, TABLE);
+        let document = Document::parse(&text).unwrap();
+        let problem = compile(&document, "east-a", &placement()).unwrap_err();
+        assert!(problem.message.contains(expected), "{expected}: {problem}");
+    }
+}
+
+const WAF_BRIDGE: &str = r"
+version: 1
+application: checkout
+owner: payments
+components:
+  listener:
+    kind: ltm/virtual
+    role: edge
+    name: /P/listener
+    spec: {description: protected}
+    bridges:
+      - {to: protection, through: ltm/policy/rules, name: /P/routing, entry: waf}
+  protection:
+    kind: asm/policy
+    management: borrowed
+    name: /P/protection
+";
+
+/// A virtual server with these policies and profiles, and an LTM policy with
+/// one rule that enables this WAF policy.
+fn protected(policies: &[&str], profiles: &[&str], waf: &str) -> (Device, Fixture) {
+    let (device, fixture) = fixture();
+    fixture.add_waf_policy_at("w1", "/P/protection", &serde_json::json!({}));
+    fixture.add_ltm_policy("/P/routing", &[("waf", "0", waf)]);
+    let items = |names: &[&str]| {
+        let items: Vec<_> = names
+            .iter()
+            .map(|name| serde_json::json!({"name": name, "fullPath": name}))
+            .collect();
+        serde_json::json!({"link": "https://localhost/x", "isSubcollection": true, "items": items})
+    };
+    fixture.state().replies.insert(
+        "/mgmt/tm/ltm/virtual/~P~listener".into(),
+        serde_json::json!({
+            "kind": "tm:ltm:virtual:virtualstate", "name": "listener", "partition": "P",
+            "fullPath": "/P/listener", "generation": 7, "destination": "/P/192.0.2.10:443",
+            "policiesReference": items(policies), "profilesReference": items(profiles),
+        }),
+    );
+    (device, fixture)
+}
+
+#[test]
+fn a_waf_policy_needs_its_rule_the_policy_and_the_web_security_profile() {
+    let web = "/Common/websecurity";
+    let ready: (&[&str], &[&str], &str) =
+        (&["/P/routing"], &["/Common/http", web], "/P/protection");
+    for ((policies, profiles, waf), missing) in [
+        (ready, None),
+        (
+            (&["/P/routing-2"], ready.1, ready.2),
+            Some("no policies /P/routing"),
+        ),
+        (
+            (ready.0, &["/Common/http"], ready.2),
+            Some("no profiles /Common/websecurity"),
+        ),
+        (
+            (ready.0, ready.1, "/P/other"),
+            Some("no policy /P/protection"),
+        ),
+    ] {
+        let (device, fixture) = protected(policies, profiles, waf);
+        let mut tx = device.workload(&workload(WAF_BRIDGE), Some("waf")).unwrap();
+        tx.load(&Call::new()).unwrap();
+        let blockers = tx.preview().blockers;
+        match missing {
+            None => assert_eq!(blockers, []),
+            Some(text) => {
+                assert_eq!(blockers.len(), 1, "{blockers:#?}");
+                assert_eq!(blockers[0].code, "bigip.preview.absent");
+                assert!(blockers[0].message.contains(text), "{}", blockers[0]);
+            }
+        }
+        assert_only_reads(&[&fixture]);
+    }
+    let bridge = workload(WAF_BRIDGE).bridges()[0].clone();
+    assert_eq!(bridge.target.name.as_deref(), Some("/P/protection"));
+    assert_eq!(bridge.creates, None);
+}
+
+#[test]
+fn a_waf_bridge_refuses_what_no_codec_can_write() {
+    for (before, after, expected) in [
+        (
+            "entry: waf}",
+            "entry: waf, management: managed}",
+            "can only be borrowed",
+        ),
+        (", entry: waf}", "}", "needs the rule"),
+        ("kind: asm/policy", "kind: ltm/pool", "is not a WAF policy"),
+        (
+            "name: /P/routing",
+            "name: routing",
+            "explicit native partition paths",
+        ),
+    ] {
+        let text = WAF_BRIDGE.replace(before, after);
+        assert_ne!(text, WAF_BRIDGE);
+        let document = Document::parse(&text).unwrap();
+        let problem = compile(&document, "east-a", &placement()).unwrap_err();
+        assert!(problem.message.contains(expected), "{expected}: {problem}");
+    }
+}

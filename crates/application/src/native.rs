@@ -8,6 +8,7 @@ mod compile;
 mod dimensions;
 mod inputs;
 mod packs;
+mod tables;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;

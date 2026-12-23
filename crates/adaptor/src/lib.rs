@@ -374,7 +374,7 @@ pub fn schema() -> &'static Schema {
         let wide_ip_pools: Vec<_> = catalogue
             .kinds()
             .filter(|known| known.kind.path().starts_with("gtm/wideip/"))
-            .filter_map(|known| codec::dns_entries(&known.kind))
+            .filter_map(|known| codec::text_entries(&known.kind))
             .map(|(_, kind)| {
                 ["order", "ratio"]
                     .into_iter()
@@ -387,7 +387,7 @@ pub fn schema() -> &'static Schema {
         let dns_members: Vec<_> = catalogue
             .kinds()
             .filter(|known| known.kind.path().starts_with("gtm/pool/"))
-            .filter_map(|known| codec::dns_entries(&known.kind))
+            .filter_map(|known| codec::text_entries(&known.kind))
             .map(|(_, kind)| {
                 KindSchema::new(kind.as_str())
                     .field(
@@ -404,6 +404,8 @@ pub fn schema() -> &'static Schema {
                     .field(Field::new("monitor", Form::Text))
             })
             .collect();
+        let records = KindSchema::new("ltm/data-group/internal/records")
+            .field(Field::new("data", Form::Text));
         let mut schema = Schema::new(
             catalogue
                 .kinds()
@@ -415,6 +417,7 @@ pub fn schema() -> &'static Schema {
                     software,
                     software_boot,
                     network,
+                    records,
                 ])
                 .chain(steps)
                 .chain(iapps)

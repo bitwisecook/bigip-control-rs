@@ -81,11 +81,12 @@ pub(crate) fn bare_names(input: &mut Input, folder: &str) {
     }
 }
 
-/// The entries of a DNS object that the catalogue has only as text: the native
+/// The entries of an object that the catalogue has only as text: the native
 /// field and the kind of each entry. Each codec reads them as parts.
-pub(crate) fn dns_entries(kind: &Kind) -> Option<(&'static str, Kind)> {
+pub(crate) fn text_entries(kind: &Kind) -> Option<(&'static str, Kind)> {
     let path = kind.path();
     let field = match path.split('/').collect::<Vec<_>>()[..] {
+        ["ltm", "data-group", "internal"] => "records",
         ["gtm", "server"] => "virtual-servers",
         ["gtm", "pool", _] => "members",
         ["gtm", "wideip", _] => "pools",

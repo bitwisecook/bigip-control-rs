@@ -182,7 +182,7 @@ pub fn claims_against(
     let mut objects: std::collections::BTreeMap<&ObjectRef, Vec<&Edit>> =
         std::collections::BTreeMap::new();
     for edit in edits {
-        if !matches!(edit, Edit::RequirePresent { .. }) {
+        if !edit.is_requirement() {
             let object = owned_object(edit.key());
             objects.entry(object).or_default().push(edit);
         }

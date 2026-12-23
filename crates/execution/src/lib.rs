@@ -837,6 +837,9 @@ pub fn edit_json(edit: &Edit) -> Json {
         Edit::RequirePresent { key } => {
             serde_json::json!({"op": "require-present", "key": key_json(key)})
         }
+        Edit::RequireLink { key, field, name } => serde_json::json!({
+            "op": "require-link", "key": key_json(key), "field": field, "name": name,
+        }),
         Edit::Secret {
             key,
             path: p,
@@ -904,6 +907,11 @@ pub fn json_edit(value: &Json) -> Option<Edit> {
         },
         "delete" => Edit::Delete { key },
         "require-present" => Edit::RequirePresent { key },
+        "require-link" => Edit::RequireLink {
+            key,
+            field: value["field"].as_str()?.into(),
+            name: value["name"].as_str()?.into(),
+        },
         "secret" => Edit::Secret {
             key,
             path: path()?,
@@ -1295,7 +1303,10 @@ impl<'a> Executor<'a> {
         let requirements = |edits: &[Json]| {
             edits
                 .iter()
-                .filter(|edit| edit["op"] == "require-present" || edit["op"] == "ensure")
+                .filter(|edit| {
+                    let checks = ["require-present", "require-link", "ensure"];
+                    edit["op"].as_str().is_some_and(|op| checks.contains(&op))
+                })
                 .cloned()
                 .collect::<Vec<_>>()
         };

@@ -9,7 +9,7 @@ use bigip_adaptor::codec::tmsh::{read_text, units};
 use bigip_adaptor::port::{ChangeSet, Step};
 use bigip_adaptor::{Read, ReadPlan, assemble};
 use bigip_object::{Kind, ObjectRef, Observation, Value};
-use bigip_planner::{Edit, plan, root};
+use bigip_planner::{Desired, Edit, plan, root};
 
 const DEVICE: &str = "\
 gtm wideip a /P/www.example.net {
@@ -39,6 +39,18 @@ gtm server /P/edge {
             destination 192.0.2.1:80
         }
     }
+}
+ltm data-group internal /P/hosts {
+    records {
+        \"a key\" {
+            data \"two words\"
+        }
+        b.example.net {
+            data v1
+        }
+        c.example.net { }
+    }
+    type string
 }
 ltm pool /P/web {
     members {
@@ -167,4 +179,48 @@ fn a_flag_with_two_keywords_is_read_from_each() {
     };
     assert_eq!(enabled("/P/edge:/P/a"), Some(Value::Flag(false)));
     assert_ne!(enabled("/P/edge:/P/b"), Some(Value::Flag(false)));
+}
+
+#[test]
+fn the_records_of_a_data_group_are_entries() {
+    let hosts = owner("ltm/data-group/internal", "/P/hosts");
+    let record = |name: &str| hosts.clone().part("ltm/data-group/internal/records", name);
+    let edits = [
+        add(record("d.example.net"), &[("data", "v 2".into())]),
+        Edit::Converge {
+            key: record("b.example.net"),
+            desired: [("data".into(), Desired::Value("v2".into()))].into(),
+            managed: ["data".into()].into(),
+        },
+        Edit::Delete {
+            key: record("a key"),
+        },
+    ];
+    let seen = &baselines(&edits)[&hosts];
+    let data: Vec<_> = seen
+        .parts
+        .values()
+        .map(|part| {
+            (
+                part.key.name.as_deref().unwrap(),
+                part.field("data").value().cloned(),
+            )
+        })
+        .collect();
+    assert_eq!(
+        data,
+        [
+            ("a key", Some("two words".into())),
+            ("b.example.net", Some("v1".into())),
+            ("c.example.net", None),
+        ]
+    );
+    assert_eq!(
+        commands(&edits),
+        [
+            "modify ltm data-group internal /P/hosts records delete { \"a key\" }",
+            "modify ltm data-group internal /P/hosts records modify { b.example.net { data v2 } }",
+            "modify ltm data-group internal /P/hosts records add { d.example.net { data \"v 2\" } }",
+        ]
+    );
 }

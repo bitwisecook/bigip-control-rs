@@ -21,6 +21,10 @@ use super::{
 
 /// The object between a DNS pool and a virtual server.
 const SERVER_ENTRY: &str = "gtm/server/virtual-servers";
+/// The object between a virtual server and a WAF policy.
+const POLICY_RULE: &str = "ltm/policy/rules";
+/// The profile that a virtual server needs for a WAF policy.
+const WEB_SECURITY: &str = "/Common/websecurity";
 
 /// A bridge as a document declares it.
 #[derive(Clone, Deserialize)]
@@ -77,7 +81,32 @@ pub struct Bridge {
 impl Bridge {
     /// The edit of the object between the ends, which goes before those of
     /// the consumer, and the edit of the member, which goes after them.
-    pub(super) fn edits(&self) -> [Edit; 2] {
+    ///
+    /// A virtual server with a WAF policy must have the LTM policy and the web
+    /// security profile, and the rule must name the WAF policy.
+    pub(super) fn edits(&self) -> (Vec<Edit>, Vec<Edit>) {
+        let link = |key: &ObjectRef, field: &str, name: &str| Edit::RequireLink {
+            key: key.clone(),
+            field: field.into(),
+            name: name.into(),
+        };
+        let name = |key: &ObjectRef| key.name.as_deref().unwrap_or_default().to_owned();
+        if self.through.kind.path() == POLICY_RULE {
+            let server = bigip_planner::root(&self.member);
+            return (
+                vec![
+                    link(&self.through, "policy", &name(&self.target)),
+                    link(server, "policies", &name(&self.member)),
+                    link(server, "profiles", WEB_SECURITY),
+                ],
+                vec![],
+            );
+        }
+        let [through, member] = self.entries();
+        (vec![through], vec![member])
+    }
+
+    fn entries(&self) -> [Edit; 2] {
         let keys = [self.through.clone(), self.member.clone()];
         match &self.creates {
             None => keys.map(|key| Edit::RequirePresent { key }),
@@ -90,6 +119,67 @@ impl Bridge {
             }
         }
     }
+}
+
+/// The bridge from a virtual server to a WAF policy, through a rule of an LTM
+/// policy. All of them are on one device.
+fn policy_rule(
+    consumer: &Instance<'_>,
+    declared: &Declared,
+    inputs: &Inputs<'_>,
+    authority: &str,
+) -> Result<Bridge, Problem> {
+    let id = &consumer.id;
+    let refuse = |message: String| invalid(format!("component {id} bridge: {message}"));
+    if declared.management != Management::Borrowed
+        || !declared.spec.is_empty()
+        || !declared.member.is_empty()
+    {
+        return Err(refuse(format!(
+            "a {POLICY_RULE} can only be borrowed: no codec writes the rule, or the policies and the profiles of a virtual server"
+        )));
+    }
+    let mut targets = inputs
+        .instances
+        .get(declared.to.as_str())
+        .ok_or_else(|| refuse(format!("unknown component {}", declared.to)))?
+        .iter()
+        .filter(|target| target.aligned_with(consumer));
+    let (Some(target), None) = (targets.next(), targets.next()) else {
+        return Err(refuse(format!(
+            "needs one aligned instance of {}",
+            declared.to
+        )));
+    };
+    let native = &inputs.keys[&target.id];
+    if native.kind.path() != "asm/policy" {
+        return Err(refuse(format!("{} is not a WAF policy", target.id)));
+    }
+    if inputs.locations[&target.id].is_some_and(|other| other != authority) {
+        return Err(refuse(format!("{} is on another authority", target.id)));
+    }
+    let mut bindings = consumer.bindings.clone();
+    bindings.extend(target.bindings.clone());
+    let policy = render_name(id, &declared.name, &bindings)?;
+    if !full_path(&policy) {
+        return Err(refuse("needs explicit native partition paths".into()));
+    }
+    let rule = declared
+        .entry
+        .as_deref()
+        .ok_or_else(|| refuse(format!("needs the rule of {policy} as its entry")))?;
+    let rule = render_name(id, rule, &bindings)?;
+    Ok(Bridge {
+        consumer: id.clone(),
+        member: inputs.keys[id]
+            .clone()
+            .part("ltm/virtual/policies", &policy),
+        through: ObjectRef::new("ltm/policy", &policy).part(POLICY_RULE, &rule),
+        provider: target.id.clone(),
+        authority: authority.to_owned(),
+        target: native.clone(),
+        creates: None,
+    })
 }
 
 /// The literal fields of an entry of a kind.
@@ -128,6 +218,10 @@ pub(super) fn resolve(
     for declared in &consumer.component.bridges {
         let refuse = |message: String| invalid(format!("component {id} bridge: {message}"));
         let kind = key.kind.path();
+        if kind == "ltm/virtual" && declared.through == POLICY_RULE {
+            found.push(policy_rule(consumer, declared, inputs, authority)?);
+            continue;
+        }
         if !kind.starts_with("gtm/pool/") || declared.through != SERVER_ENTRY {
             return Err(refuse(format!(
                 "no pack bridges {kind} through {}",

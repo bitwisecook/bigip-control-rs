@@ -192,9 +192,9 @@ fn compile_on(
             // The entry of a server goes before the pool that names it.
             let mut before = Vec::new();
             for bridge in super::bridges::resolve(instance, inputs, schema, authority)? {
-                let [through, member] = bridge.edits();
-                before.push(through);
-                edits.push(member);
+                let (first, last) = bridge.edits();
+                before.extend(first);
+                edits.extend(last);
                 if bridge.authority == authority {
                     requires.insert(bridge.provider.clone());
                 }
@@ -408,6 +408,9 @@ fn compile_component(
     let mut desired = BTreeMap::new();
     let mut secret_edits = Vec::new();
     for (name, value) in &component.spec {
+        if super::tables::is_table_field(key, name) {
+            continue;
+        }
         let field = field(name)?;
         if let Some((_, token)) = secrets.iter().find(|(pointer, _)| {
             pointer == &format!("/{}", name.replace('~', "~0").replace('/', "~1"))
@@ -449,6 +452,7 @@ fn compile_component(
         desired,
     }];
     edits.extend(secret_edits);
+    edits.extend(super::tables::edits(key, &component.spec)?);
     Ok((edits, links.dependencies))
 }
 

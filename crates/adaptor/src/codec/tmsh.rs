@@ -96,7 +96,7 @@ pub fn read_files(files: &[TextFile<'_>], plan: &ReadPlan, source: &str) -> Batc
             None => read,
         };
         for input in &mut read.inputs {
-            dns_parts(input, file.folder);
+            text_parts(input, file.folder);
             crate::codec::bare_names(input, file.folder);
         }
         inputs.extend(read.inputs);
@@ -139,10 +139,10 @@ pub fn read_files(files: &[TextFile<'_>], plan: &ReadPlan, source: &str) -> Batc
     batch
 }
 
-/// Adds a part for each entry of a DNS object. The text of the field stays.
+/// Adds a part for each entry that the catalogue has only as text. The text of the field stays.
 /// Text that is not complete, or that the source states twice, has no parts.
-fn dns_parts(input: &mut Input, folder: &str) {
-    let Some((field, kind)) = crate::codec::dns_entries(&input.kind) else {
+fn text_parts(input: &mut Input, folder: &str) {
+    let Some((field, kind)) = crate::codec::text_entries(&input.kind) else {
         return;
     };
     let Some([text]) = input.lists.get(field).map(Vec::as_slice) else {
@@ -159,7 +159,7 @@ fn dns_parts(input: &mut Input, folder: &str) {
     let known = crate::schema().get(&kind);
     let entries = blocks.iter().map(|block| {
         let name = tmsh::unquote(block.header.trim());
-        let mut part = if field != "virtual-servers" && !name.starts_with('/') {
+        let mut part = if matches!(field, "members" | "pools") && !name.starts_with('/') {
             Input::new(
                 kind.clone(),
                 &format!("{}/{name}", folder.trim_end_matches('/')),
@@ -178,7 +178,7 @@ fn dns_parts(input: &mut Input, folder: &str) {
             if let Some((name, on)) = flag {
                 part.words.insert(name.into(), on.to_string().into());
             } else if known.is_some_and(|known| known.get(&key).is_some()) {
-                part.words.insert(key.into(), value.into());
+                part.words.insert(key.into(), tmsh::unquote(&value).into());
             } else {
                 part.lists.entry(key.into()).or_default().push(value.into());
             }
@@ -1237,7 +1237,7 @@ fn entry_clauses(object: &Observation, parts: &[&Operation]) -> Result<Vec<Strin
         };
         let path = kind.path();
         let supported = path == crate::MEMBER
-            || crate::codec::dns_entries(&owner.kind).is_some_and(|(_, part)| part == *kind);
+            || crate::codec::text_entries(&owner.kind).is_some_and(|(_, part)| part == *kind);
         if !supported {
             return Err(unsupported(
                 owner,

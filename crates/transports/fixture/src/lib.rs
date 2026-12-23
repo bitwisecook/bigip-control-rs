@@ -1482,7 +1482,7 @@ impl State {
         match self.data_groups.get(&name) {
             Some((records, generation)) => reply(
                 200,
-                &json!({"fullPath": name, "generation": generation,
+                &json!({"fullPath": name, "generation": generation, "type": "string",
                         "records": records.iter().map(|(k, v)| json!({"name": k, "data": v})).collect::<Vec<_>>()}),
             ),
             None => error(

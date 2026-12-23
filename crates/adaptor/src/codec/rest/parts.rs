@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 
 //! The entries of an object in REST. A subcollection takes one request for
-//! each entry, so the other entries do not change. A wide IP has its pools
-//! in the object, so a change writes the whole list in its order.
+//! each entry, so the other entries do not change. A wide IP has its pools in
+//! the object, and a data group its records, so a change writes the whole list.
 
 use std::collections::BTreeMap;
 
@@ -39,6 +39,7 @@ fn place(owner: &ObjectRef, kind: &Kind) -> Result<Place, Problem> {
             Ok(Place::Subcollection("virtual-servers", "virtualServers"))
         }
         ["gtm", "wideip", _, "pools"] => Ok(Place::Inline("pools")),
+        ["ltm", "data-group", "internal", "records"] => Ok(Place::Inline("records")),
         _ => Err(unsupported(
             owner,
             format!("no REST route adds, changes or removes an entry of {path}"),

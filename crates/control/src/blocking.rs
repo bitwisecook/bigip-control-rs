@@ -1729,9 +1729,11 @@ impl Device {
             claim.check(key, Some(&adoption.owner), None)?;
             if let Some(run) = active.iter().find(|run| {
                 run.edits.iter().any(|edit| {
-                    edit["op"] != "require-present"
-                        && bigip_adaptor::port::json_key(&edit["key"])
-                            .is_some_and(|k| k == *key || bigip_execution::owned_object(&k) == key)
+                    !matches!(
+                        edit["op"].as_str(),
+                        Some("require-present" | "require-link")
+                    ) && bigip_adaptor::port::json_key(&edit["key"])
+                        .is_some_and(|k| k == *key || bigip_execution::owned_object(&k) == key)
                 })
             }) {
                 return Err(Problem::new(
