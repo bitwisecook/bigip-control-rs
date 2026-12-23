@@ -207,6 +207,7 @@ impl HttpExchange for Exchange {
                     "membersReference": {"items": []}
                 }),
             ),
+            ("GET", "/mgmt/tm/sys/folder/~P") => reply(200, &json!({"fullPath": "/P"})),
             other => panic!("unexpected iApps request: {other:?}"),
         };
         Ok(response)

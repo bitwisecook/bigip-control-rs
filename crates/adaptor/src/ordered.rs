@@ -257,6 +257,17 @@ impl Source for Ordered {
             .and_then(|driver| driver.source.onboarding())
     }
 
+    fn sees_partition(&self, call: &Call, partition: &str) -> Result<bool, Problem> {
+        let mut failure = None;
+        for driver in &self.drivers {
+            match driver.source.sees_partition(call, partition) {
+                Err(problem) if not_sent(&problem) => failure = failure.or(Some(problem)),
+                answer => return answer,
+            }
+        }
+        failure.map_or(Ok(true), Err)
+    }
+
     fn baseline_readiness(
         &self,
         call: &Call,

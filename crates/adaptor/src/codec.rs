@@ -35,6 +35,24 @@ const NO_FOLDER: [&str; 12] = [
     "sys/software/volume",
 ];
 
+/// The partition whose rights decide if the account sees the object. `None`
+/// for a name in no partition, and for `/Common`, which each role reads.
+pub(crate) fn hidden_by(key: &bigip_object::ObjectRef) -> Option<&str> {
+    let mut root = key;
+    while let Some(parent) = root.parent.as_deref() {
+        root = parent;
+    }
+    if bigip_planner::baseline::step::is_step(&root.kind)
+        || zonerunner::is_zonerunner(&root.kind)
+        || root.kind.path() == bigip_planner::iapps_lx::KIND
+        || in_no_folder(std::slice::from_ref(&root.kind))
+    {
+        return None;
+    }
+    let (partition, _) = root.name.as_deref()?.strip_prefix('/')?.split_once('/')?;
+    (partition != "Common").then_some(partition)
+}
+
 fn in_no_folder(kinds: &[Kind]) -> bool {
     !kinds.is_empty() && kinds.iter().all(|kind| NO_FOLDER.contains(&&*kind.path()))
 }

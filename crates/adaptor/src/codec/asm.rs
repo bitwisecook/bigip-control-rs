@@ -1084,6 +1084,10 @@ impl<X: HttpExchange> crate::Source for AsmCodec<X> {
         ))
     }
 
+    fn sees_partition(&self, call: &Call, partition: &str) -> Result<bool, Problem> {
+        super::rest::sees_partition(&self.driver, call, partition)
+    }
+
     fn read(&self, call: &Call, plan: &crate::ReadPlan) -> Result<Batch, Problem> {
         let mut batch = Batch {
             inputs: vec![],

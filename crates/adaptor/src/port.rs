@@ -1641,7 +1641,10 @@ pub(crate) fn shows(owner: Option<&Observation>, expect: &Expect) -> bool {
     let present = object.is_some_and(|o| o.presence == Presence::Present);
     let Some(field) = &expect.field else {
         return match expect.expected {
-            Expected::Absent => !present,
+            Expected::Absent => {
+                let hidden = |o: &Observation| matches!(o.presence, Presence::Unknown(_));
+                !present && !owner.is_some_and(hidden) && !object.is_some_and(hidden)
+            }
             _ => present,
         };
     };
