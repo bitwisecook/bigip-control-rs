@@ -265,7 +265,7 @@ impl<'v> Cert<'v> {
         self.0.integer("mode")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -569,7 +569,7 @@ impl<'v> DeviceObject<'v> {
         self.0.text("optional-modules")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -706,7 +706,7 @@ impl<'v> DeviceGroup<'v> {
         self.0.text("network-failover")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -859,7 +859,7 @@ impl<'v> KeyObject<'v> {
         self.0.integer("mode")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -1058,7 +1058,7 @@ impl<'v> TrafficGroup<'v> {
         self.0.text("mac")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -1171,7 +1171,7 @@ impl<'v> TrustDomain<'v> {
         self.0.text("non-ca-devices")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.

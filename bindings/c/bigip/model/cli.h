@@ -162,7 +162,7 @@ static inline bigip_got bigip_cli_alias_private_get_description(bigip_cli_alias_
                                                                 const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_cli_alias_private_get_tm_partition(bigip_cli_alias_private object,
                                                                  const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -194,7 +194,7 @@ static inline bigip_got bigip_cli_alias_shared_get_description(bigip_cli_alias_s
                                                                const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_cli_alias_shared_get_tm_partition(bigip_cli_alias_shared object,
                                                                 const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -310,7 +310,7 @@ static inline bigip_got bigip_cli_preference_get_pager(bigip_cli_preference obje
                                                        const char **value) {
     return bigip_model_text(object.observation, "pager", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_cli_preference_get_tm_partition(bigip_cli_preference object,
                                                               const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -407,7 +407,7 @@ static inline bigip_got bigip_cli_script_get_app_service(bigip_cli_script object
                                                          const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_cli_script_get_tm_partition(bigip_cli_script object,
                                                           const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);

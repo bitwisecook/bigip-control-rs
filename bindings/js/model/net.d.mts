@@ -46,7 +46,7 @@ export class Arp extends $kinds.KindObject {
   get ipAddress(): string | null;
   /** mac-address. */
   get macAddress(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -80,7 +80,7 @@ export class BwcPolicy extends $kinds.KindObject {
   get maxUserRatePps(): bigint | null;
   /** measure. Default: `disabled`. */
   get measure(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** traffic-priority-map. */
   get trafficPriorityMap(): string | null;
@@ -98,7 +98,7 @@ export class BwcPriorityGroup extends $kinds.KindObject {
   get appService(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** priority-classes. */
   get priorityClasses(): string | null;
@@ -126,7 +126,7 @@ export class BwcProbe extends $kinds.KindObject {
   get appService(): string | null;
   /** flow-id. Default: `5`. */
   get flowId(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -278,7 +278,7 @@ export class DnsResolver extends $kinds.KindObject {
   get description(): string | null;
   /** idx. Default: `0`. */
   get idx(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** randomize-query-name-case. Default: `yes`. */
   get randomizeQueryNameCase(): string | null;
@@ -330,7 +330,7 @@ export class FdbTunnel extends $kinds.KindObject {
   static readonly ACCESS: "read";
   /** app-service. */
   get appService(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** records. */
   get records(): string | null;
@@ -356,7 +356,7 @@ export class FdbVlan extends $kinds.KindObject {
   static readonly ACCESS: "read";
   /** app-service. */
   get appService(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -638,7 +638,7 @@ export class IpsecIpsecPolicy extends $kinds.KindObject {
   get ipcomp(): string | null;
   /** mode. Default: `transport`. */
   get mode(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** protocol. Default: `esp`. */
   get protocol(): string | null;
@@ -730,7 +730,7 @@ export class IpsecTrafficSelector extends $kinds.KindObject {
   get ipsecPolicy(): string | null;
   /** order. */
   get order(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** source-address. */
   get sourceAddress(): string | null;
@@ -850,7 +850,7 @@ export class Ndp extends $kinds.KindObject {
   get ipAddress(): string | null;
   /** mac-address. */
   get macAddress(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -1160,7 +1160,7 @@ export class RouteDomain extends $kinds.KindObject {
   get ipIntelligencePolicy(): string | null;
   /** parent. */
   get parentValue(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** security-nat-policy. */
   get securityNatPolicy(): string | null;
@@ -1352,7 +1352,7 @@ export class RouterAdvertisement extends $kinds.KindObject {
   get noOtherConfig(): boolean | null;
   /** other-config. Default: `false`. */
   get otherConfig(): boolean | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** reachable-time. Default: `0`. */
   get reachableTime(): bigint | null;
@@ -1652,7 +1652,7 @@ export class Self extends $kinds.KindObject {
   get fwStagedPolicy(): string | null;
   /** inherited-traffic-group. */
   get inheritedTrafficGroup(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** service-policy. */
   get servicePolicy(): string | null;
@@ -1810,7 +1810,7 @@ export class ServicePolicy extends $kinds.KindObject {
   get appService(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** port-misuse-policy. */
   get portMisusePolicy(): string | null;
@@ -1928,7 +1928,7 @@ export class TimerPolicy extends $kinds.KindObject {
   get appService(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -2002,7 +2002,7 @@ export class TunnelsEtherip extends $kinds.KindObject {
   get defaultsFrom(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -2032,7 +2032,7 @@ export class TunnelsFec extends $kinds.KindObject {
   get keepaliveInterval(): bigint | null;
   /** lzo. Default: `enabled`. */
   get lzo(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** repair-adaptive. Default: `enabled`. */
   get repairAdaptive(): string | null;
@@ -2072,7 +2072,7 @@ export class TunnelsGeneve extends $kinds.KindObject {
   get description(): string | null;
   /** flooding-type. Default: `multipoint`. */
   get floodingType(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** port. Default: `6081`. */
   get port(): bigint | null;
@@ -2096,7 +2096,7 @@ export class TunnelsGre extends $kinds.KindObject {
   get encapsulation(): string | null;
   /** flooding-type. Default: `none`. */
   get floodingType(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** rx-csum. */
   get rxCsum(): string | null;
@@ -2120,7 +2120,7 @@ export class TunnelsIpip extends $kinds.KindObject {
   get description(): string | null;
   /** ds-lite. Default: `disabled`. */
   get dsLite(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** proto. Default: `IPv4`. */
   get proto(): string | null;
@@ -2140,7 +2140,7 @@ export class TunnelsIpsec extends $kinds.KindObject {
   get defaultsFrom(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** traffic-selector. */
   get trafficSelector(): string | null;
@@ -2164,7 +2164,7 @@ export class TunnelsLw4o6 extends $kinds.KindObject {
   get description(): string | null;
   /** lwtbl-file. */
   get lwtblFile(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** psid-length. Default: `0`. */
   get psidLength(): bigint | null;
@@ -2190,7 +2190,7 @@ export class TunnelsMap extends $kinds.KindObject {
   get ip4Prefix(): string | null;
   /** ip6-prefix. */
   get ip6Prefix(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** port-offset. Default: `6`. */
   get portOffset(): bigint | null;
@@ -2218,7 +2218,7 @@ export class TunnelsPpp extends $kinds.KindObject {
   get lcpEchoFailure(): bigint | null;
   /** lcp-echo-interval. Default: `30`. */
   get lcpEchoInterval(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** vj. Default: `disabled`. */
   get vj(): string | null;
@@ -2238,7 +2238,7 @@ export class TunnelsTcpForward extends $kinds.KindObject {
   get defaultsFrom(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -2268,7 +2268,7 @@ export class TunnelsTunnel extends $kinds.KindObject {
   get mode(): string | null;
   /** mtu. Default: `0`. */
   get mtu(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** profile. */
   get profile(): string | null;
@@ -2337,7 +2337,7 @@ export class TunnelsTunnelEdit extends $kinds.KindEdit {
   set mtu(value: bigint | number);
   /** Clears `mtu`. */
   clearMtu(): void;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): never;
   set tmPartition(value: string);
   /** Clears `tm-partition`. */
@@ -2397,7 +2397,7 @@ export class TunnelsV6rd extends $kinds.KindObject {
   get ipv4prefix(): string | null;
   /** ipv4prefixlen. Default: `0`. */
   get ipv4prefixlen(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** v6rdprefix. */
   get v6rdprefix(): string | null;
@@ -2423,7 +2423,7 @@ export class TunnelsVxlan extends $kinds.KindObject {
   get encapsulationType(): string | null;
   /** flooding-type. Default: `multicast`. */
   get floodingType(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** port. Default: `4789`. */
   get port(): bigint | null;
@@ -2443,7 +2443,7 @@ export class TunnelsWccp extends $kinds.KindObject {
   get defaultsFrom(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** rx-csum. */
   get rxCsum(): string | null;
@@ -2489,7 +2489,7 @@ export class Vlan extends $kinds.KindObject {
   get learning(): string | null;
   /** mtu. Default: `1500`. */
   get mtu(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** source-checking. Default: `disabled`. */
   get sourceChecking(): string | null;
@@ -2539,7 +2539,7 @@ export class VlanGroup extends $kinds.KindObject {
   get migrationKeepalive(): string | null;
   /** mode. Default: `translucent`. */
   get mode(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** members. */
   get members(): $kinds.Links | null;

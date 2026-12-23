@@ -88,7 +88,7 @@ export class AfmSweeperScheduledReport extends $kinds.KindObject {
   get moduleName(): string | null;
   /** next-time. */
   get nextTime(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** predefined-report-name. */
   get predefinedReportName(): string | null;
@@ -176,7 +176,7 @@ export class ApplicationSecurityAnomaliesScheduledReport
   get moduleName(): string | null;
   /** next-time. */
   get nextTime(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** predefined-report-name. */
   get predefinedReportName(): string | null;
@@ -292,7 +292,7 @@ export class ApplicationSecurityNetworkScheduledReport
   get moduleName(): string | null;
   /** next-time. */
   get nextTime(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** predefined-report-name. */
   get predefinedReportName(): string | null;
@@ -368,7 +368,7 @@ export class ApplicationSecurityScheduledReport extends $kinds.KindObject {
   get moduleName(): string | null;
   /** next-time. */
   get nextTime(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** predefined-report-name. */
   get predefinedReportName(): string | null;
@@ -444,7 +444,7 @@ export class AsmBypassScheduledReport extends $kinds.KindObject {
   get moduleName(): string | null;
   /** next-time. */
   get nextTime(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** predefined-report-name. */
   get predefinedReportName(): string | null;
@@ -520,7 +520,7 @@ export class AsmCpuScheduledReport extends $kinds.KindObject {
   get moduleName(): string | null;
   /** next-time. */
   get nextTime(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** predefined-report-name. */
   get predefinedReportName(): string | null;
@@ -672,7 +672,7 @@ export class AsmMemoryScheduledReport extends $kinds.KindObject {
   get moduleName(): string | null;
   /** next-time. */
   get nextTime(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** predefined-report-name. */
   get predefinedReportName(): string | null;
@@ -826,7 +826,7 @@ export class CpuScheduledReport extends $kinds.KindObject {
   get moduleName(): string | null;
   /** next-time. */
   get nextTime(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** predefined-report-name. */
   get predefinedReportName(): string | null;
@@ -922,7 +922,7 @@ export class DiskInfoScheduledReport extends $kinds.KindObject {
   get moduleName(): string | null;
   /** next-time. */
   get nextTime(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** predefined-report-name. */
   get predefinedReportName(): string | null;
@@ -1170,7 +1170,7 @@ export class DnsScheduledReport extends $kinds.KindObject {
   get moduleName(): string | null;
   /** next-time. */
   get nextTime(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** predefined-report-name. */
   get predefinedReportName(): string | null;
@@ -1246,7 +1246,7 @@ export class DosL3ScheduledReport extends $kinds.KindObject {
   get moduleName(): string | null;
   /** next-time. */
   get nextTime(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** predefined-report-name. */
   get predefinedReportName(): string | null;
@@ -1448,7 +1448,7 @@ export class GlobalSettings extends $kinds.KindObject {
   get externalLoggingPublisher(): string | null;
   /** tm-name. */
   get tmName(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** use-ecm. Default: `disabled`. */
   get useEcm(): string | null;
@@ -1602,7 +1602,7 @@ export class HttpScheduledReport extends $kinds.KindObject {
   get moduleName(): string | null;
   /** next-time. */
   get nextTime(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** predefined-report-name. */
   get predefinedReportName(): string | null;
@@ -1678,7 +1678,7 @@ export class IpIntelligenceScheduledReport extends $kinds.KindObject {
   get moduleName(): string | null;
   /** next-time. */
   get nextTime(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** predefined-report-name. */
   get predefinedReportName(): string | null;
@@ -1754,7 +1754,7 @@ export class IpLayerScheduledReport extends $kinds.KindObject {
   get moduleName(): string | null;
   /** next-time. */
   get nextTime(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** predefined-report-name. */
   get predefinedReportName(): string | null;
@@ -1830,7 +1830,7 @@ export class LsnPoolScheduledReport extends $kinds.KindObject {
   get moduleName(): string | null;
   /** next-time. */
   get nextTime(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** predefined-report-name. */
   get predefinedReportName(): string | null;
@@ -1916,7 +1916,7 @@ export class MemoryScheduledReport extends $kinds.KindObject {
   get moduleName(): string | null;
   /** next-time. */
   get nextTime(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** predefined-report-name. */
   get predefinedReportName(): string | null;
@@ -1992,7 +1992,7 @@ export class NetworkScheduledReport extends $kinds.KindObject {
   get moduleName(): string | null;
   /** next-time. */
   get nextTime(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** predefined-report-name. */
   get predefinedReportName(): string | null;
@@ -2088,7 +2088,7 @@ export class PemScheduledReport extends $kinds.KindObject {
   get moduleName(): string | null;
   /** next-time. */
   get nextTime(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** predefined-report-name. */
   get predefinedReportName(): string | null;
@@ -2164,7 +2164,7 @@ export class PoolTrafficScheduledReport extends $kinds.KindObject {
   get moduleName(): string | null;
   /** next-time. */
   get nextTime(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** predefined-report-name. */
   get predefinedReportName(): string | null;
@@ -2206,7 +2206,7 @@ export class PredefinedReport extends $kinds.KindObject {
   get moduleName(): string | null;
   /** order-by. */
   get orderBy(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** relative-time-range. Default: `0`. */
   get relativeTimeRange(): bigint | null;
@@ -2284,7 +2284,7 @@ export class ProcCpuScheduledReport extends $kinds.KindObject {
   get moduleName(): string | null;
   /** next-time. */
   get nextTime(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** predefined-report-name. */
   get predefinedReportName(): string | null;
@@ -2370,7 +2370,7 @@ export class ProtocolSecurityHttpScheduledReport extends $kinds.KindObject {
   get moduleName(): string | null;
   /** next-time. */
   get nextTime(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** predefined-report-name. */
   get predefinedReportName(): string | null;
@@ -2446,7 +2446,7 @@ export class ProtocolSecurityScheduledReport extends $kinds.KindObject {
   get moduleName(): string | null;
   /** next-time. */
   get nextTime(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** predefined-report-name. */
   get predefinedReportName(): string | null;
@@ -2560,7 +2560,7 @@ export class SipDosScheduledReport extends $kinds.KindObject {
   get moduleName(): string | null;
   /** next-time. */
   get nextTime(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** predefined-report-name. */
   get predefinedReportName(): string | null;
@@ -2636,7 +2636,7 @@ export class SipScheduledReport extends $kinds.KindObject {
   get moduleName(): string | null;
   /** next-time. */
   get nextTime(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** predefined-report-name. */
   get predefinedReportName(): string | null;
@@ -2734,7 +2734,7 @@ export class SslOrchestratorScheduledReport extends $kinds.KindObject {
   get moduleName(): string | null;
   /** next-time. */
   get nextTime(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** predefined-report-name. */
   get predefinedReportName(): string | null;
@@ -2810,7 +2810,7 @@ export class SwgBlockedScheduledReport extends $kinds.KindObject {
   get moduleName(): string | null;
   /** next-time. */
   get nextTime(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** predefined-report-name. */
   get predefinedReportName(): string | null;
@@ -2886,7 +2886,7 @@ export class SwgScheduledReport extends $kinds.KindObject {
   get moduleName(): string | null;
   /** next-time. */
   get nextTime(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** predefined-report-name. */
   get predefinedReportName(): string | null;
@@ -3000,7 +3000,7 @@ export class TcpAnalyticsScheduledReport extends $kinds.KindObject {
   get moduleName(): string | null;
   /** next-time. */
   get nextTime(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** predefined-report-name. */
   get predefinedReportName(): string | null;
@@ -3076,7 +3076,7 @@ export class TcpScheduledReport extends $kinds.KindObject {
   get moduleName(): string | null;
   /** next-time. */
   get nextTime(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** predefined-report-name. */
   get predefinedReportName(): string | null;
@@ -3190,7 +3190,7 @@ export class TrafficClassificationScheduledReport extends $kinds.KindObject {
   get moduleName(): string | null;
   /** next-time. */
   get nextTime(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** predefined-report-name. */
   get predefinedReportName(): string | null;
@@ -3266,7 +3266,7 @@ export class UdpScheduledReport extends $kinds.KindObject {
   get moduleName(): string | null;
   /** next-time. */
   get nextTime(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** predefined-report-name. */
   get predefinedReportName(): string | null;
@@ -3352,7 +3352,7 @@ export class VcmpScheduledReport extends $kinds.KindObject {
   get moduleName(): string | null;
   /** next-time. */
   get nextTime(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** predefined-report-name. */
   get predefinedReportName(): string | null;
@@ -3428,7 +3428,7 @@ export class VirtualScheduledReport extends $kinds.KindObject {
   get moduleName(): string | null;
   /** next-time. */
   get nextTime(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** predefined-report-name. */
   get predefinedReportName(): string | null;

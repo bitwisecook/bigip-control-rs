@@ -65,7 +65,7 @@ module BigIP
         # log-publisher. Default: <tt>/Common/local-db-publisher</tt>.
         def log_publisher: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # plugin-id. Default: <tt>0</tt>.
@@ -147,7 +147,7 @@ module BigIP
         KIND: String
         ACCESS: String
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # staged-directory. The device sets it.

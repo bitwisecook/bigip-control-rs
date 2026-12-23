@@ -226,7 +226,7 @@ static inline bigip_got bigip_wam_ad_policy_get_description(bigip_wam_ad_policy 
                                                             const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_wam_ad_policy_get_tm_partition(bigip_wam_ad_policy object,
                                                              const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -299,7 +299,7 @@ static inline bigip_got bigip_wam_application_get_multibox(bigip_wam_application
                                                            const char **value) {
     return bigip_model_text(object.observation, "multibox", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_wam_application_get_tm_partition(bigip_wam_application object,
                                                                const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -411,7 +411,7 @@ static inline bigip_got bigip_wam_object_type_get_group(bigip_wam_object_type ob
                                                         const char **value) {
     return bigip_model_text(object.observation, "group", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_wam_object_type_get_tm_partition(bigip_wam_object_type object,
                                                                const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -461,7 +461,7 @@ static inline bigip_got bigip_wam_policy_get_description(bigip_wam_policy object
 static inline bigip_got bigip_wam_policy_get_hints(bigip_wam_policy object, const char **value) {
     return bigip_model_text(object.observation, "hints", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_wam_policy_get_tm_partition(bigip_wam_policy object,
                                                           const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -1056,7 +1056,7 @@ bigip_wam_resource_concat_set_get_members(bigip_wam_resource_concat_set object,
                                           const char **value) {
     return bigip_model_text(object.observation, "members", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got
 bigip_wam_resource_concat_set_get_tm_partition(bigip_wam_resource_concat_set object,
                                                const char **value) {
@@ -1102,7 +1102,7 @@ bigip_wam_resource_domain_list_get_domains(bigip_wam_resource_domain_list object
                                            const char **value) {
     return bigip_model_text(object.observation, "domains", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got
 bigip_wam_resource_domain_list_get_tm_partition(bigip_wam_resource_domain_list object,
                                                 const char **value) {
@@ -1125,7 +1125,7 @@ static inline bigip_got bigip_wam_resource_url_get_app_service(bigip_wam_resourc
                                                                const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_wam_resource_url_get_tm_partition(bigip_wam_resource_url object,
                                                                 const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);

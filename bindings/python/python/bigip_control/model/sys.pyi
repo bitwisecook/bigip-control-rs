@@ -102,7 +102,7 @@ class AppiqConfig(Object):
         """host-ip."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class ApplicationAplScript(Object):
     """sys/application/apl-script.
@@ -126,7 +126,7 @@ class ApplicationAplScript(Object):
         """ignore-verification. Default: ``false``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def public_cert(self) -> str | None:
         """public-cert."""
@@ -192,7 +192,7 @@ class ApplicationService(Object):
         """inherited-traffic-group."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def strict_updates(self) -> str | None:
         """strict-updates. Default: ``enabled``."""
@@ -225,7 +225,7 @@ class ApplicationTemplate(Object):
         """ignore-verification. Default: ``false``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def prerequisite_errors(self) -> str | None:
         """prerequisite-errors."""
@@ -486,7 +486,7 @@ class CryptoCaBundleManager(Object):
         """managed-bundle."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def proxy_port(self) -> int | None:
         """proxy-port. Default: ``3128``."""
@@ -636,7 +636,7 @@ class CryptoCertValidatorOcsp(Object):
         """dns-resolver."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def proxy_server_pool(self) -> str | None:
         """proxy-server-pool."""
@@ -729,7 +729,7 @@ class CryptoClient(Object):
         """max-retries. Default: ``65535``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def port(self) -> int | None:
         """port. Default: ``0``."""
@@ -1020,7 +1020,7 @@ class CryptoServer(Object):
         """enabled. Default: ``true``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def port(self) -> int | None:
         """port. Default: ``0``."""
@@ -1497,7 +1497,7 @@ class EcmCloudProvider(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class EcmConfig(Object):
     """sys/ecm/config.
@@ -1545,7 +1545,7 @@ class EcmConfig(Object):
         """max-num-nodes."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def password(self) -> str | None:
         """password."""
@@ -1683,7 +1683,7 @@ class FileApacheSslCert(Object):
         """mode. Default: ``0``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def revision(self) -> int | None:
         """revision. Default: ``0``."""
@@ -1758,7 +1758,7 @@ class FileBrowserCapabilitiesDb(Object):
         """mode. Default: ``0``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def revision(self) -> int | None:
         """revision. Default: ``0``."""
@@ -1809,7 +1809,7 @@ class FileDashboardViewset(Object):
         """mode. Default: ``0``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def revision(self) -> int | None:
         """revision. Default: ``0``."""
@@ -1860,7 +1860,7 @@ class FileDataGroup(Object):
         """mode. Default: ``0``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def revision(self) -> int | None:
         """revision. Default: ``0``."""
@@ -1917,7 +1917,7 @@ class FileDeviceCapabilitiesDb(Object):
         """mode. Default: ``0``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def revision(self) -> int | None:
         """revision. Default: ``0``."""
@@ -1968,7 +1968,7 @@ class FileExternalMonitor(Object):
         """mode. Default: ``0``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def revision(self) -> int | None:
         """revision. Default: ``0``."""
@@ -2019,7 +2019,7 @@ class FileIfile(Object):
         """mode. Default: ``0``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def revision(self) -> int | None:
         """revision. Default: ``0``."""
@@ -2070,7 +2070,7 @@ class FileLwtunneltbl(Object):
         """mode. Default: ``0``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def revision(self) -> int | None:
         """revision. Default: ``0``."""
@@ -2172,7 +2172,7 @@ class FileSslCert(Object):
         """mode. Default: ``0``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def revision(self) -> int | None:
         """revision. Default: ``0``."""
@@ -2299,7 +2299,7 @@ class FileSslCertEdit(Edit):
     def tm_partition(self) -> str | None: ...
     @tm_partition.setter
     def tm_partition(self, value: str) -> None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     def clear_tm_partition(self) -> None:
         """Clears ``tm-partition``."""
     @property
@@ -2439,7 +2439,7 @@ class FileSslCrl(Object):
         """mode. Default: ``0``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def revision(self) -> int | None:
         """revision. Default: ``0``."""
@@ -2508,7 +2508,7 @@ class FileSslCsr(Object):
         """mode. Default: ``0``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def revision(self) -> int | None:
         """revision. Default: ``0``."""
@@ -2577,7 +2577,7 @@ class FileSslKey(Object):
         """mode. Default: ``0``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def passphrase(self) -> str | None:
         """passphrase."""
@@ -2679,7 +2679,7 @@ class FileSystemSslCert(Object):
         """mode. Default: ``0``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def revision(self) -> int | None:
         """revision. Default: ``0``."""
@@ -2763,7 +2763,7 @@ class FileSystemSslKey(Object):
         """mode. Default: ``0``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def passphrase(self) -> str | None:
         """passphrase."""
@@ -4473,7 +4473,7 @@ class SflowDataSourceHttp(Object):
         """app-service."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class SflowDataSourceInterface(Object):
     """sys/sflow/data-source/interface.
@@ -4488,7 +4488,7 @@ class SflowDataSourceInterface(Object):
         """app-service."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class SflowDataSourceSystem(Object):
     """sys/sflow/data-source/system.
@@ -4512,7 +4512,7 @@ class SflowDataSourceVlan(Object):
         """app-service."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class SflowGlobalSettingsHttp(Object):
     """sys/sflow/global-settings/http.
@@ -4602,7 +4602,7 @@ class SflowReceiver(Object):
         """max-datagram-size. Default: ``1400``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def port(self) -> int | None:
         """port. Default: ``6343``."""
@@ -4638,7 +4638,7 @@ class SmtpServer(Object):
         """local-host-name."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def password(self) -> str | None:
         """password."""
@@ -5391,7 +5391,7 @@ class UrlDbDownloadResult(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def ret_code(self) -> int | None:
         """ret-code."""
@@ -5418,7 +5418,7 @@ class UrlDbDownloadSchedule(Object):
         """end-time. Default: ``10800``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def start_time(self) -> str | None:
         """start-time. Default: ``3600``."""
@@ -5475,7 +5475,7 @@ class UrlDbUrlCategory(Object):
         """parent-cat-number."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def severity_level(self) -> int | None:
         """severity-level."""

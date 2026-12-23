@@ -40,7 +40,7 @@ class AnalyticsSettings(Object):
         """tm-name."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def publisher(self) -> str | None:
         """publisher."""
@@ -79,7 +79,7 @@ class AntiFraudEngineUpdate(Object):
         """tm-name."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def progress_status(self) -> str | None:
         """progress-status. Default: ``none``."""
@@ -157,7 +157,7 @@ class AntiFraudProfile(Object):
         """javascript-location. Default: ``/NJIUYTGHN/``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def risk_engine_publisher(self) -> str | None:
         """risk-engine-publisher."""
@@ -253,7 +253,7 @@ class AntiFraudSignaturesUpdate(Object):
         """tm-name."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def progress_status(self) -> str | None:
         """progress-status. Default: ``none``."""
@@ -322,7 +322,7 @@ class BlacklistPublisherCategory(Object):
         """app-service."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def profile_names(self) -> list[str] | None:
         """profile-names."""
@@ -343,7 +343,7 @@ class BlacklistPublisherProfile(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def route_advertisement_nexthop(self) -> str | None:
         """route-advertisement-nexthop."""
@@ -391,7 +391,7 @@ class BotDefenseAsmProfile(Object):
         """inject-javascript. Default: ``disabled``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def send_brute_force_challenge(self) -> str | None:
         """send-brute-force-challenge. Default: ``disabled``."""
@@ -694,7 +694,7 @@ class DatasyncDeviceStats(Object):
         """device."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def profile_chksum(self) -> int | None:
         """profile-chksum."""
@@ -754,7 +754,7 @@ class DatasyncGlobalProfile(Object):
         """params."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def regen_interval(self) -> str | None:
         """regen-interval. Default: ``2147483647``."""
@@ -853,7 +853,7 @@ class DatasyncUpdateFile(Object):
         """original-create-time."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def revision(self) -> int | None:
         """revision. Default: ``0``."""
@@ -952,7 +952,7 @@ class DnsProfile(Object):
         """header-opcode-exclusion."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def query_type_filter(self) -> str | None:
         """query-type-filter."""
@@ -1060,7 +1060,7 @@ class DosBotSignature(Object):
         """domains."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def risk(self) -> str | None:
         """risk. Default: ``medium``."""
@@ -1087,7 +1087,7 @@ class DosBotSignatureCategory(Object):
         """app-service."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def type_(self) -> str | None:
         """type. Default: ``malicious``."""
@@ -1111,7 +1111,7 @@ class DosDeviceConfig(Object):
         """log-publisher."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def threshold_sensitivity(self) -> str | None:
         """threshold-sensitivity. Default: ``medium``."""
@@ -1204,7 +1204,7 @@ class DosProfile(Object):
         """http-whitelist."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def threshold_sensitivity(self) -> str | None:
         """threshold-sensitivity. Default: ``medium``."""
@@ -1375,7 +1375,7 @@ class FirewallAddressList(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class FirewallConfigChangeLog(Object):
     """security/firewall/config-change-log.
@@ -1441,7 +1441,7 @@ class FirewallFqdnEntity(Object):
         """id."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class FirewallFqdnInfo(Object):
     """security/firewall/fqdn-info.
@@ -1687,7 +1687,7 @@ class FirewallPolicy(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class FirewallPolicyEdit(Edit):
     """The changes to one ``security/firewall/policy`` in a transaction. Assign a field to set it, and call
@@ -1723,7 +1723,7 @@ class FirewallPolicyEdit(Edit):
     def tm_partition(self) -> str | None: ...
     @tm_partition.setter
     def tm_partition(self, value: str) -> None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     def clear_tm_partition(self) -> None:
         """Clears ``tm-partition``."""
 
@@ -1909,7 +1909,7 @@ class FirewallPortList(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class FirewallPortMisusePolicy(Object):
     """security/firewall/port-misuse-policy.
@@ -1933,7 +1933,7 @@ class FirewallPortMisusePolicy(Object):
         """log-on-l7-mismatch. Default: ``no``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class FirewallRuleList(Object):
     """security/firewall/rule-list.
@@ -1951,7 +1951,7 @@ class FirewallRuleList(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def rules(self) -> str | None:
         """rules."""
@@ -2044,7 +2044,7 @@ class FirewallSchedule(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class FirewallUserDomain(Object):
     """security/firewall/user-domain.
@@ -2065,7 +2065,7 @@ class FirewallUserDomain(Object):
         """domain."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class FirewallUserGroupEntity(Object):
     """security/firewall/user-group-entity.
@@ -2083,7 +2083,7 @@ class FirewallUserGroupEntity(Object):
         """id."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class FirewallUserList(Object):
     """security/firewall/user-list.
@@ -2101,7 +2101,7 @@ class FirewallUserList(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class FirewallUuidDefaultAutogenerate(Object):
     """security/firewall/uuid-default-autogenerate.
@@ -2197,7 +2197,7 @@ class HttpProfile(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class IpIntelligenceBlacklistCategory(Object):
     """security/ip-intelligence/blacklist-category.
@@ -2218,7 +2218,7 @@ class IpIntelligenceBlacklistCategory(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class IpIntelligenceCategory(Object):
     """security/ip-intelligence/category.
@@ -2251,7 +2251,7 @@ class IpIntelligenceFeedList(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class IpIntelligenceFqdnEntity(Object):
     """security/ip-intelligence/fqdn-entity.
@@ -2281,7 +2281,7 @@ class IpIntelligenceGlobalPolicy(Object):
         """tm-name."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class IpIntelligenceInfo(Object):
     """security/ip-intelligence/info.
@@ -2326,7 +2326,7 @@ class IpIntelligencePolicy(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def feed_lists(self) -> list[str] | None:
         """feed-lists."""
@@ -2428,7 +2428,7 @@ class LogProfile(Object):
         """dos-network-publisher."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def protocol_dns_dos_publisher(self) -> str | None:
         """protocol-dns-dos-publisher."""
@@ -2656,7 +2656,7 @@ class NatDestinationTranslation(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def type_(self) -> str | None:
         """type."""
@@ -2686,7 +2686,7 @@ class NatPolicy(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def rules(self) -> str | None:
         """rules."""
@@ -2755,7 +2755,7 @@ class NatSourceTranslation(Object):
         """inbound-mode. Default: ``none``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def pat_mode(self) -> str | None:
         """pat-mode. Default: ``napt``."""
@@ -3262,7 +3262,7 @@ class SshProfile(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def timeout(self) -> int | None:
         """timeout. Default: ``0``."""

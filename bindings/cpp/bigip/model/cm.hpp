@@ -135,7 +135,7 @@ class Cert : public ::bigip::model::Object {
     ::std::optional<::std::string> last_update_time() const { return text_("last-update-time"); }
     /** mode. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> mode() const { return integer_("mode"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** revision. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> revision() const { return integer_("revision"); }
@@ -238,7 +238,7 @@ class DeviceObject : public ::bigip::model::Object {
     ::std::optional<::std::int64_t> multicast_port() const { return integer_("multicast-port"); }
     /** optional-modules. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> optional_modules() const { return text_("optional-modules"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** platform-id. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> platform_id() const { return text_("platform-id"); }
@@ -288,7 +288,7 @@ class DeviceGroup : public ::bigip::model::Object {
     }
     /** network-failover. Default: `enabled`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> network_failover() const { return text_("network-failover"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** save-on-auto-sync. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> save_on_auto_sync() const { return text_("save-on-auto-sync"); }
@@ -367,7 +367,7 @@ class KeyObject : public ::bigip::model::Object {
     ::std::optional<::std::string> last_update_time() const { return text_("last-update-time"); }
     /** mode. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> mode() const { return integer_("mode"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** revision. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> revision() const { return integer_("revision"); }
@@ -486,7 +486,7 @@ class TrafficGroup : public ::bigip::model::Object {
     ::std::optional<::std::string> is_floating() const { return text_("is-floating"); }
     /** mac. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> mac() const { return text_("mac"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** unit-id. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> unit_id() const { return integer_("unit-id"); }
@@ -527,7 +527,7 @@ class TrustDomain : public ::bigip::model::Object {
     ::std::optional<::std::string> tm_name() const { return text_("tm-name"); }
     /** non-ca-devices. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> non_ca_devices() const { return text_("non-ca-devices"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** password. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> password() const { return text_("password"); }
