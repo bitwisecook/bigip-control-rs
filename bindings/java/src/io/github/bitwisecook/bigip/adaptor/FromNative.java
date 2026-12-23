@@ -181,7 +181,8 @@ final class FromNative {
             groups.add(new Preview.Group(text(group[0]), keys));
         }
         return new Preview(text(parts[0]), number(parts[1]) != 0, text(parts[2]), changes,
-            problems((Object[]) parts[4]), problems((Object[]) parts[5]), problems((Object[]) parts[6]), groups);
+            problems((Object[]) parts[4]), problems((Object[]) parts[5]), problems((Object[]) parts[6]),
+            problems((Object[]) parts[8]), groups);
     }
 
     static RunStatus status(Object tree) {

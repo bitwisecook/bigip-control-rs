@@ -241,6 +241,7 @@ sources again.
 - A list of drivers, such as `["east-a": [try TmshDriver(ssh), try RestDriver(https)]]`, reaches one device through more than one driver, in this order. A live list may include tmctl alongside its configuration drivers. A configuration read uses the next driver only when the one before it did not send. A write goes through the first driver that carries the whole change. When no driver carries it, it runs as ordered groups, each in its own native transaction, and `preview().groups` lists them. Commit refuses them with `bigip.plan.ordered` until `acceptOrdered()`.
 - When two drivers give a field differently, the first driver in the list wins. `Observation.sources` gives the driver of each field that another driver gave, and `sourceOf(_:)` the driver of one field. `Observation.differences` and `View.differences` give the values of the other drivers.
 - `activation(key, "in-place")` changes a WAF policy or an access profile that traffic uses before the switch, with no copy, and `preview().inPlace` lists it as a `BigipError`. `"copy"` stages a copy and switches to it.
+- `preview().warnings` gives what the plan cannot check and the program should, as a list of `BigipError`. A warning blocks nothing.
 
 ## Limits
 

@@ -113,6 +113,7 @@ set ::adaptor_test::root [file normalize [file join [file dirname [info script]]
 ::adaptor_test::an_archive_resolves_its_passphrase_only_for_an_encrypted_read [file dirname [file dirname [file dirname [file dirname [file dirname [file normalize [info script]]]]]]]
 ::adaptor_test::a_deleted_interpreter_frees_its_handles
 ::adaptor_test::an_exchange_in_tcl_carries_a_secret
+::adaptor_test::the_inputs_of_an_iapp_give_a_warning
 ::adaptor_test::a_secret_write_example_uses_the_native_transaction $::adaptor_test::root
 ::adaptor_test::a_limit_ends_a_held_wait_and_not_the_run
 ::adaptor_test::an_interp_cancel_ends_a_wait

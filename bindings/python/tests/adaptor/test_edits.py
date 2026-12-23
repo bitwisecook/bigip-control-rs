@@ -9,7 +9,7 @@ import unittest
 
 from bigip_control import Adaptor, BigipError, InDoubtError, Pending, Connection, RestDriver, Providers, StaleError, pool
 from bigip_control.secret import SecretLookup, SecretToken, SecretValue
-from bigip_control.transport import Request, Response
+from bigip_control.transport import Exchange, Request, Response
 from bigip_control.transport.fixture import FixtureDevice
 
 POOL = "/P/checkout"
@@ -38,6 +38,25 @@ class Store:
 
 
 class EditsTest(unittest.TestCase):
+    def test_the_inputs_of_an_iapp_give_a_warning(self) -> None:
+        class Iapp(Exchange):
+            """A device with no iApp service, and a folder for it."""
+
+            def send(self, request: Request) -> Response:
+                status = 404 if "/application/service/" in request.target else 200
+                return Response(status, (), b'{"fullPath":"/P"}')
+
+        device = Adaptor.open({"east-a": RestDriver(Connection.exchange(Iapp()))}).device("east-a")
+        inputs = SecretToken("inputs", version="v1")
+        tx = device.iapp_creation("/P/shop", template=("/P/web", 5), parameters=inputs, owner="payments")
+        self.assertEqual(tx.preview().warnings, [])
+        tx.load(timeout=10)
+        preview = tx.preview()
+        self.assertTrue(preview.is_ready())
+        [warning] = preview.warnings
+        self.assertEqual(warning["target"], "sys application service /P/shop.app/shop")
+        self.assertIn("a double quote or a backslash", warning["reason"])
+
     def test_an_owner_that_traffic_uses_changes_in_place_on_request(self) -> None:
         lab = fixture()
         lab.add_portal("/P/portal")

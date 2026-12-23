@@ -52,11 +52,12 @@ oo::class create ::bigip::adaptor::Transaction {
     method load {args} {my Native tx_load [my Timeout $args]}
 
     # The preview, which is a dictionary: digest, ready, changes, blockers, irreversible, in_place,
-    # groups and json. Each change has the key, the path, the classification, the operation, and the value
+    # warnings, groups and json. Each change has the key, the path, the classification, the operation, and the value
     # before and after where there is one. Each blocker has the fields of an error and its message.
     # Each step of irreversible has no inverse: a dictionary with its code, target and reason. Each
     # owner of in_place changes in place, before the switch: a dictionary with its target and
-    # reason. Each ordered group is a dictionary with its driver and its keys; the list is empty
+    # reason. Each of warnings says what the plan cannot check, and blocks nothing: a dictionary with
+    # its code, target and reason. Each ordered group is a dictionary with its driver and its keys; the list is empty
     # when one driver carries the whole change as one switch. No I/O.
     method preview {} {return [my Native preview]}
 

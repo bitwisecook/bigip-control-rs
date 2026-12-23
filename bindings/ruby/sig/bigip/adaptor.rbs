@@ -296,6 +296,14 @@ module BigIP
     def to_h: () -> Hash[Symbol, String?]
   end
 
+  class PreviewWarning
+    attr_reader code: String
+    attr_reader target: String?
+    attr_reader reason: String
+
+    def to_h: () -> Hash[Symbol, String?]
+  end
+
   class OrderedGroup
     attr_reader driver: String
     attr_reader keys: Array[String]
@@ -309,6 +317,7 @@ module BigIP
     attr_reader blockers: Array[Error]
     attr_reader irreversible: Array[IrreversibleStep]
     attr_reader in_place: Array[InPlaceOwner]
+    attr_reader warnings: Array[PreviewWarning]
     attr_reader groups: Array[OrderedGroup]
 
     def ready?: () -> bool

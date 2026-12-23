@@ -109,6 +109,7 @@ public class AdaptorTest {
         aNamedEntryIsAddedOrDeleted();
         editsConvergePendingAndAStoredPreview();
         aDriverOfTheProgramCarriesASecret();
+        theInputsOfAnIappGiveAWarning();
         aFailingDriverGivesNoAnswer();
         anInterruptEndsTheWaitAndNotTheRun();
         anInterruptBeforeTheAdmissionEndsTheRequest();
@@ -430,6 +431,25 @@ public class AdaptorTest {
                     assert driver.lastThread.get().isVirtual() : "the driver runs on a virtual thread";
                     expectCode("bigip.revert.irreversible", outcome::revert);
                 }
+            }
+        }
+    }
+
+    static void theInputsOfAnIappGiveAWarning() {
+        // A device with no iApp service, and a folder for it.
+        Exchange exchange = request -> RestResponse.of(request.target().contains("/application/service/") ? 404 : 200,
+            Map.of("Content-Type", List.of("application/json")), "{\"fullPath\":\"/P\"}".getBytes(StandardCharsets.UTF_8));
+        try (var adaptor = Adaptor.open(Map.of("east-a", new RestDriver(Connection.exchange(exchange))))) {
+            var device = adaptor.device("east-a");
+            var service = device.key("sys/application/service", "/P/shop.app/shop");
+            try (var tx = device.transaction()) {
+                tx.set(service, List.of("review"), "{\"path\":\"/P/web\",\"generation\":5}");
+                tx.secret(service, List.of("parameters"), new SecretToken("inputs", Optional.empty(), Optional.of("v1")));
+                tx.load();
+                var preview = tx.preview();
+                assert preview.ready() && preview.warnings().size() == 1 : preview.warnings();
+                var warning = preview.warnings().get(0);
+                assert warning.getMessage().contains("a double quote or a backslash") : warning.getMessage();
             }
         }
     }

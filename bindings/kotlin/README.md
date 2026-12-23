@@ -122,6 +122,8 @@ device.transaction {
 - **Activation.** `activation(key, "in-place")` changes a WAF policy or an access
   profile that traffic uses before the switch, with no copy, and
   `preview().inPlace()` lists it. `"copy"` stages a copy and switches to it.
+- **Warnings.** `preview().warnings()` lists what the plan cannot check and the
+  program should. A warning blocks nothing.
 - **Ownership.** `adopt(keys, owner, actor, approval, managed, expected)` is a
   `suspend fun`. It records a `Claim` of each existing object in the journal, and
   writes nothing to the device. With `expected`, a change since that view throws
