@@ -184,6 +184,7 @@ The setup column is the steward's reading of the plan unless the plan names the 
 | LAB-118 | 1 | One guest, throwaway monitors | Set and revert `send` with `\r\n` of an HTTP monitor over tmsh and REST. The bytes stay the same in the preview, on the device and after the revert. Then the same for a TCP, an HTTPS and a GTM monitor, and for `recv-disable`. | PASS on `a7540594` with bigip-conf-tree-rs `552a1a07`, from a report: HTTP, TCP and HTTPS monitors of LTM and GTM, and `recv-disable` for LTM only. The names of data group records, and a monitor that an earlier build damaged, are not tested |
 | LAB-119 | 4b | Two separate authorities | A monitor, a pool with members and a virtual server on both, in one stage over REST, with no private record. Then the same document again. | PASS on `cacc334d`, from a report. The second apply writes nothing |
 | LAB-120 | 4b | One guest | The document of a full HTTPS application over REST and tmsh: apply twice, change, revert, and a revert to a field that was empty. | PASS on `ded6105b`, from a report, over REST and over tmsh without an iRule. `snat`, `defaults-from`, `vlans: []` and `rules: []` each give an empty second preview and an exact revert |
+| LAB-121 | 4b | One guest, private records for `add-part` and `remove-part` of `ltm/virtual/policies` on `route:rest-part:1` and `route:tmsh-transaction:1` | Attach an LTM policy to a virtual server. In one commit attach a second one and detach the first. Revert each. Expect the object as before. Repeat with a policy that enables a WAF policy, and see if a detach also removes the profile that BIG-IP adds by itself. | OPEN |
 
 ## Inbox
 
@@ -340,8 +341,10 @@ Use `Chunk-ID | UTC | from → to | OPEN / ANSWERED / CLOSED | request or decisi
 | bigip-report | `5ce0786` | The pin of f5q-rs at `bigip-control-v1` |
 | f5q-rs | `f3b615a9` | The pin of bigip-conf-rs at `bigip-shared-object-v4`. F5Q refuses to edit a field of an object with two definitions in one file, because the later one can win. No tag yet |
 | bigip-report | `a42bc76f` | The query console is built again |
-| bigip-conf-tree-rs | `cbbff0a9` | A draft knows which values a program gave. No tag yet |
-| bigip-control-rs | The commit of this row | Two definitions of one object in text are merged as BIG-IP does it, a source says "not known" where it cannot show that something is absent, pool members with a domain name, and the own passphrase of a new SSL profile |
+| bigip-conf-tree-rs | `cbbff0a9` | A draft knows which values a program gave. The tag `bigip-shared-object-v5` is on it |
+| bigip-control-rs | `952b2871` | Two definitions of one object in text are merged as BIG-IP does it, a source says "not known" where it cannot show that something is absent, pool members with a domain name, and the own passphrase of a new SSL profile |
+| bigip-conf-rs | `8432ffb9` | The pin of bigip-conf-tree-rs at `bigip-shared-object-v5`. No tag yet |
+| bigip-control-rs | The commit of this row | A create keeps each value that a program gave, also one that equals the default of the catalogue. Public records for a push to a pair and for a software install, both for build 0.0.3. LTM policies as entries of a virtual server: the SDK reads them and plans a change, and refuses the write until LAB-121 passes. Pin at `bigip-shared-object-v5` |
 | bigip-conf-rs | `fd43f068` | Shared-object tree and current archive pins, not tagged |
 | f5q-rs | `de6b4199` | 8a query source fixtures and pin upgrade plan |
 
