@@ -469,3 +469,35 @@ fn no_option_of_the_catalogue_is_without_a_test() {
         assert_eq!(missing, [""; 0], "{kind}");
     }
 }
+
+/// BIG-IP switches the ACME challenge off when a write replaces the whole list of
+/// profiles (WB-075). So a profile is an entry that is added or deleted, and a write
+/// of the list is refused.
+#[test]
+fn a_change_of_the_profiles_never_writes_the_whole_list() -> Result<(), Error> {
+    for (route, add, delete) in [
+        (Route::Rest, "POST", "DELETE"),
+        (Route::Tmsh, "profiles add {", "profiles delete {"),
+    ] {
+        let lab = Lab::new(route, VIRTUAL)?;
+        lab.create(&[("acmev2-challenge", "enabled".into())])?;
+        lab.device
+            .add_virtual(NEW, &["/Common/tcp", "/Common/http"]);
+        let profile = |name: &str| lab.key.clone().part("ltm/virtual/profiles", name);
+        let mut tx = lab.draft(|tx| {
+            tx.delete(&profile("/Common/tcp"));
+            tx.add(&profile("/Common/f5-tcp-progressive"), vec![]);
+        });
+        tx.load(&lab.call)?;
+        assert!(tx.preview().is_ready(), "{:?}", tx.preview().blockers);
+        let steps = tx.preview().to_json()["units"][0]["steps"].to_string();
+        assert!(steps.contains(add) && steps.contains(delete), "{steps}");
+        assert!(!steps.contains("PATCH") && !steps.contains("replace-all-with"));
+
+        let list = Value::List(vec!["/Common/tcp".into(), "/Common/http".into()]);
+        let mut tx = lab.draft(|tx| tx.set(&lab.key, &["profiles"], list));
+        tx.load(&lab.call)?;
+        assert!(!tx.preview().is_ready());
+    }
+    Ok(())
+}
