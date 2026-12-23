@@ -116,63 +116,48 @@ impl TrafficControl for PyControl {
     }
 }
 
-#[pymethods]
-impl PyEstateTransaction {
-    /// Drafts one stage of a release with a traffic control of the program.
-    /// `scopes` maps each scope to the devices that move its traffic. Each
-    /// device must have the share from before the stage, or the share that the
-    /// stage gives. No I/O.
-    fn use_traffic_stage(
-        &self,
-        stage: &Bound<'_, PyAny>,
-        scopes: &Bound<'_, PyAny>,
-        control: &Bound<'_, PyAny>,
-    ) -> PyResult<()> {
-        let py = stage.py();
-        let (stage, scopes): (TrafficStage, TrafficScopes) = (input(stage)?, input(scopes)?);
-        let failure = Arc::new(Mutex::new(None));
-        let control = Arc::new(PyControl {
-            version: control.getattr("version")?.extract()?,
-            object: control.clone().unbind(),
-            adaptor: self.adaptor.clone(),
-            raised: Arc::clone(&failure),
-        });
-        let mut tx = self.tx.lock().unwrap_or_else(PoisonError::into_inner);
-        let used = tx.use_traffic_stage(&stage, &scopes, control);
-        let raised = failure
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .take();
-        raised.map_or_else(|| core(py, used), Err)
-    }
+pub(crate) fn use_traffic_stage(
+    this: &PyEstateTransaction,
+    stage: &Bound<'_, PyAny>,
+    scopes: &Bound<'_, PyAny>,
+    control: &Bound<'_, PyAny>,
+) -> PyResult<()> {
+    let py = stage.py();
+    let (stage, scopes): (TrafficStage, TrafficScopes) = (input(stage)?, input(scopes)?);
+    let failure = Arc::new(Mutex::new(None));
+    let control = Arc::new(PyControl {
+        version: control.getattr("version")?.extract()?,
+        object: control.clone().unbind(),
+        adaptor: this.adaptor.clone(),
+        raised: Arc::clone(&failure),
+    });
+    let mut tx = this.tx.lock().unwrap_or_else(PoisonError::into_inner);
+    let used = tx.use_traffic_stage(&stage, &scopes, control);
+    let raised = failure
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .take();
+    raised.map_or_else(|| core(py, used), Err)
 }
 
-#[pymethods]
-impl PyEstate {
-    /// The estate with a limit for the devices that a stage prepares at one
-    /// time. The default is 10, and a limit of 0 is 1.
-    fn parallel(&self, limit: usize) -> Self {
-        Self(self.0.clone().parallel(limit))
-    }
+pub(crate) fn parallel(this: &PyEstate, limit: usize) -> PyEstate {
+    PyEstate(this.0.clone().parallel(limit))
 }
 
-#[pymethods]
-impl PyEstateStatus {
-    /// The number and the shares of a release stage, with the version of its
-    /// control. A share is before and after the stage, in basis points.
-    #[getter]
-    fn release_stage<'py>(&self, py: Python<'py>) -> PyResult<Option<Bound<'py, PyAny>>> {
-        let Some(stage) = &self.0.release_stage else {
-            return Ok(None);
-        };
-        let shares: BTreeMap<_, _> = stage
-            .shares
-            .iter()
-            .map(|(scope, (before, after))| (scope, json!({"before": before, "after": after})))
-            .collect();
-        let record = json!({"number": stage.number, "control": stage.control, "shares": shares});
-        output(py, &record).map(Some)
-    }
+pub(crate) fn release_stage<'py>(
+    this: &PyEstateStatus,
+    py: Python<'py>,
+) -> PyResult<Option<Bound<'py, PyAny>>> {
+    let Some(stage) = &this.0.release_stage else {
+        return Ok(None);
+    };
+    let shares: BTreeMap<_, _> = stage
+        .shares
+        .iter()
+        .map(|(scope, (before, after))| (scope, json!({"before": before, "after": after})))
+        .collect();
+    let record = json!({"number": stage.number, "control": stage.control, "shares": shares});
+    output(py, &record).map(Some)
 }
 
 pub(super) fn register(module: &Bound<'_, PyModule>) -> PyResult<()> {

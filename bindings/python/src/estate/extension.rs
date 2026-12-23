@@ -159,35 +159,33 @@ impl AllocationProvider for PyAllocator {
     }
 }
 
-#[pymethods]
-impl PyProviders {
-    /// The providers with an allocator of the program: an object with the
-    /// methods of `bigip_control.extension.Allocator`. Each method is sync.
-    fn allocator(&self, allocator: &Bound<'_, PyAny>) -> PyResult<Self> {
-        for method in [
-            "candidates",
-            "reserve",
-            "inspect",
-            "renew",
-            "commit",
-            "release",
-        ] {
-            if is_async(&allocator.getattr(method)?, method)? {
-                return Err(async_in_sync(allocator.py()));
-            }
+pub(crate) fn allocator(this: &PyProviders, allocator: &Bound<'_, PyAny>) -> PyResult<PyProviders> {
+    for method in [
+        "candidates",
+        "reserve",
+        "inspect",
+        "renew",
+        "commit",
+        "release",
+    ] {
+        if is_async(&allocator.getattr(method)?, method)? {
+            return Err(async_in_sync(allocator.py()));
         }
-        let provider = PyAllocator {
-            identity: Identity {
-                name: allocator.getattr("name")?.extract()?,
-                version: allocator.getattr("version")?.extract()?,
-            },
-            repeats: allocator
-                .getattr_opt("repeats")?
-                .map_or(Ok(false), |repeats| repeats.is_truthy())?,
-            object: allocator.clone().unbind(),
-        };
-        Ok(Self(self.0.clone().allocator(Arc::new(provider)), self.1))
     }
+    let provider = PyAllocator {
+        identity: Identity {
+            name: allocator.getattr("name")?.extract()?,
+            version: allocator.getattr("version")?.extract()?,
+        },
+        repeats: allocator
+            .getattr_opt("repeats")?
+            .map_or(Ok(false), |repeats| repeats.is_truthy())?,
+        object: allocator.clone().unbind(),
+    };
+    Ok(PyProviders(
+        this.0.clone().allocator(Arc::new(provider)),
+        this.1,
+    ))
 }
 
 /// The reservations of one allocator, in the journal of the adaptor.
@@ -314,62 +312,51 @@ impl PyAllocations {
     }
 }
 
-#[pymethods]
-impl PyAdaptor {
-    /// The reservations of the allocator with this name. No I/O.
-    fn allocations(&self, py: Python<'_>, name: &str) -> PyResult<PyAllocations> {
-        core(py, self.0.allocations(name)).map(PyAllocations)
-    }
+pub(crate) fn allocations(this: &PyAdaptor, py: Python<'_>, name: &str) -> PyResult<PyAllocations> {
+    core(py, this.0.allocations(name)).map(PyAllocations)
 }
 
-#[pymethods]
-impl PyEstateTransaction {
-    /// Compiles a native workload for the units of an estate placement. No
-    /// I/O. `authorities` maps each role and unit to its reviewed authority.
-    /// `names` has the names from `names_for_placement`, and `values` has the
-    /// deferred inputs.
-    #[pyo3(signature = (document, placement, authorities, *, names = None, values = None, request_scope = None, accept_irreversible = false))]
-    #[expect(
-        clippy::too_many_arguments,
-        reason = "each is a keyword argument in Python"
-    )]
-    fn use_placement(
-        &self,
-        document: &str,
-        placement: &Bound<'_, PyAny>,
-        authorities: &Bound<'_, PyAny>,
-        names: Option<&Bound<'_, PyAny>>,
-        values: Option<&Bound<'_, PyAny>>,
-        request_scope: Option<String>,
-        accept_irreversible: bool,
-    ) -> PyResult<()> {
-        let py = placement.py();
-        let (names, values): (Names, BTreeMap<String, Value>) =
-            (optional(names)?, optional(values)?);
-        let (placement, authorities) = (input(placement)?, input(authorities)?);
-        let workloads = Document::parse(document)
-            .and_then(|document| document.supply(&values))
-            .and_then(|document| {
-                compile_for_placement(&document.with_names(names), &placement, &authorities)
-            });
-        let mut tx = self.tx.lock().unwrap_or_else(PoisonError::into_inner);
-        let used = workloads.map_err(CoreError::from).and_then(|workloads| {
-            if request_scope.is_none() && !accept_irreversible {
-                return tx.use_workload(&workloads);
-            }
-            let scope = request_scope.unwrap_or_default();
-            tx.use_scoped_workload(&workloads, scope, accept_irreversible)
+#[expect(
+    clippy::too_many_arguments,
+    reason = "each is a keyword argument in Python"
+)]
+pub(crate) fn use_placement(
+    this: &PyEstateTransaction,
+    document: &str,
+    placement: &Bound<'_, PyAny>,
+    authorities: &Bound<'_, PyAny>,
+    names: Option<&Bound<'_, PyAny>>,
+    values: Option<&Bound<'_, PyAny>>,
+    request_scope: Option<String>,
+    accept_irreversible: bool,
+) -> PyResult<()> {
+    let py = placement.py();
+    let (names, values): (Names, BTreeMap<String, Value>) = (optional(names)?, optional(values)?);
+    let (placement, authorities) = (input(placement)?, input(authorities)?);
+    let workloads = Document::parse(document)
+        .and_then(|document| document.supply(&values))
+        .and_then(|document| {
+            compile_for_placement(&document.with_names(names), &placement, &authorities)
         });
-        core(py, used)
-    }
+    let mut tx = this.tx.lock().unwrap_or_else(PoisonError::into_inner);
+    let used = workloads.map_err(CoreError::from).and_then(|workloads| {
+        if request_scope.is_none() && !accept_irreversible {
+            return tx.use_workload(&workloads);
+        }
+        let scope = request_scope.unwrap_or_default();
+        tx.use_scoped_workload(&workloads, scope, accept_irreversible)
+    });
+    core(py, used)
+}
 
-    /// Uses a reservation in this stage, for the objects that get its
-    /// address. The stage commits the reservation just before its decision.
-    fn use_allocation(&self, id: &str, binding: &Bound<'_, PyAny>) -> PyResult<()> {
-        let to = input(binding)?;
-        let mut tx = self.tx.lock().unwrap_or_else(PoisonError::into_inner);
-        core(binding.py(), tx.use_allocation(id, to))
-    }
+pub(crate) fn use_allocation(
+    this: &PyEstateTransaction,
+    id: &str,
+    binding: &Bound<'_, PyAny>,
+) -> PyResult<()> {
+    let to = input(binding)?;
+    let mut tx = this.tx.lock().unwrap_or_else(PoisonError::into_inner);
+    core(binding.py(), tx.use_allocation(id, to))
 }
 
 /// An estate definition, with the functions of the program that it names.
@@ -546,31 +533,29 @@ fn names_for_placement<'py>(
     output(py, &core(py, names.map_err(Into::into))?)
 }
 
-#[pymethods]
-impl PyFixture {
-    /// Adds a virtual server without a pool.
-    fn add_listener(&self, name: &str, destination: &str) {
-        self.0.add_listener(name, destination);
-    }
+pub(crate) fn add_listener(this: &PyFixture, name: &str, destination: &str) {
+    this.0.add_listener(name, destination);
+}
 
-    /// Sets the state of a virtual server, with the connections of each row
-    /// of its statistics.
-    fn set_listener(&self, name: &str, enabled: bool, connections: Vec<u64>) -> PyResult<()> {
-        let mut state = self.0.state();
-        let listener = state
-            .listeners
-            .get_mut(name)
-            .ok_or_else(|| PyValueError::new_err(format!("no virtual server {name}")))?;
-        listener.enabled = enabled;
-        listener.connections = connections;
-        Ok(())
-    }
+pub(crate) fn set_listener(
+    this: &PyFixture,
+    name: &str,
+    enabled: bool,
+    connections: Vec<u64>,
+) -> PyResult<()> {
+    let mut state = this.0.state();
+    let listener = state
+        .listeners
+        .get_mut(name)
+        .ok_or_else(|| PyValueError::new_err(format!("no virtual server {name}")))?;
+    listener.enabled = enabled;
+    listener.connections = connections;
+    Ok(())
+}
 
-    /// The address and the port of a virtual server.
-    fn destination(&self, name: &str) -> Option<String> {
-        let state = self.0.state();
-        Some(state.listeners.get(name)?.destination.clone())
-    }
+pub(crate) fn destination(this: &PyFixture, name: &str) -> Option<String> {
+    let state = this.0.state();
+    Some(state.listeners.get(name)?.destination.clone())
 }
 
 pub(super) fn register(module: &Bound<'_, PyModule>) -> PyResult<()> {

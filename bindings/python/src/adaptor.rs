@@ -17,6 +17,7 @@ use crate::call::{async_in_sync, is_async, wait};
 use crate::connection::{PyProviders, drivers_of};
 use crate::device::PyDevice;
 use crate::error::core;
+use crate::estate::extension;
 use crate::run::{PyRun, PyRunStatus};
 use crate::source::{PyPlace, add_source};
 
@@ -116,5 +117,10 @@ impl PyAdaptor {
         _trace: Option<&Bound<'_, PyAny>>,
     ) -> bool {
         false
+    }
+
+    /// The reservations of the allocator with this name. No I/O.
+    fn allocations(&self, py: Python<'_>, name: &str) -> PyResult<extension::PyAllocations> {
+        extension::allocations(self, py, name)
     }
 }
