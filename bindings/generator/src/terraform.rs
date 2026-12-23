@@ -697,6 +697,7 @@ mod tests {
             .map(|k| k.id.clone())
             // The library itself describes these entries.
             .chain([
+                "ltm/virtual/policies".into(),
                 "ltm/virtual/profiles".into(),
                 "ltm/profile/client-ssl/cert-key-chain".into(),
             ])
