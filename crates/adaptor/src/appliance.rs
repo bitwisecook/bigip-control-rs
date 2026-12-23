@@ -1050,6 +1050,7 @@ pub fn preview(
     } else {
         let mut plan = plan_with(baselines, edits, Some(crate::schema()));
         refuse_fixed(&mut plan);
+        crate::copy::successor::settle(&mut plan, baselines);
         let activations = activations(edits, &mut plan);
         let change = change(baselines, &plan);
         let units = if change
@@ -1098,6 +1099,7 @@ fn preview_with(
 ) -> Preview {
     let mut plan = plan_with(baselines, edits, Some(crate::schema()));
     refuse_fixed(&mut plan);
+    crate::copy::successor::settle(&mut plan, baselines);
     let activations = activations(edits, &mut plan);
     let units = codec.arrange(baselines, &change(baselines, &plan), &activations);
     let units: Vec<Unit> = match units {
