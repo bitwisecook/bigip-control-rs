@@ -690,6 +690,16 @@ field = "asm/policy#enable-event-correlation"
 [[record]]
 part = "waf"
 record = "gui-control"
+id = "gui/generalSettings/policy-behavioral-enforcement-enableBehavioralEnforcement"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "generalSettings"
+control = "$ctrl.policy['behavioral-enforcement'].enableBehavioralEnforcement"
+field = "asm/policy#enable-behavioral-enforcement"
+
+[[record]]
+part = "waf"
+record = "gui-control"
 id = "gui/generalSettings/policy-cookie-settings-maximumCookieHeaderLength"
 [record.facts]
 build = "21.1.0.4-0.0.3"
@@ -706,6 +716,36 @@ build = "21.1.0.4-0.0.3"
 page = "generalSettings"
 control = "$ctrl.policy['header-settings'].maximumHttpHeaderLength"
 field = "asm/policy#maximum-http-header-length"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/generalSettings/policy-database-protection-databaseProtectionEnabled"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "generalSettings"
+control = "$ctrl.policy['database-protection'].databaseProtectionEnabled"
+field = "asm/policy#database-protection-enabled"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/generalSettings/policy-database-protection-userSource"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "generalSettings"
+control = "$ctrl.policy['database-protection'].userSource"
+field = "asm/policy#database-protection-user-source"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/generalSettings/policy-antivirus-inspectHttpUploads"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "generalSettings"
+control = "$ctrl.policy.antivirus.inspectHttpUploads"
+field = "asm/policy#inspect-http-uploads"
 
 [[record]]
 part = "waf"
@@ -736,6 +776,16 @@ build = "21.1.0.4-0.0.3"
 page = "createPolicy"
 control = "$ctrl.newPolicy.general.enforcementReadinessPeriod"
 field = "asm/policy#enforcement-readiness-period"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/createPolicy/newPolicy-behavioral-enforcement-enableBehavioralEnforcement"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "createPolicy"
+control = "$ctrl.newPolicy['behavioral-enforcement'].enableBehavioralEnforcement"
+field = "asm/policy#enable-behavioral-enforcement"
 
 [[record]]
 part = "waf"
