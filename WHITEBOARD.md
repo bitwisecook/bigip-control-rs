@@ -337,6 +337,8 @@ Use `Chunk-ID | UTC | from → to | OPEN / ANSWERED / CLOSED | request or decisi
 | bigip-conf-rs | `0bb5ac35` | The pin of bigip-conf-tree-rs at `bigip-shared-object-v4`. The same tag is on this commit |
 | f5q-rs | `837d12c` | A name without a folder is a link in each field, so `cleanup` no longer lists an object in use as unused. The tag `bigip-control-v1` of f5q-rs is on it |
 | bigip-report | `5ce0786` | The pin of f5q-rs at `bigip-control-v1` |
+| f5q-rs | `f3b615a9` | The pin of bigip-conf-rs at `bigip-shared-object-v4`. F5Q refuses to edit a field of an object with two definitions in one file, because the later one can win. No tag yet |
+| bigip-report | `a42bc76f` | The query console is built again |
 | bigip-conf-tree-rs | `cbbff0a9` | A draft knows which values a program gave. No tag yet |
 | bigip-control-rs | The commit of this row | Two definitions of one object in text are merged as BIG-IP does it, a source says "not known" where it cannot show that something is absent, pool members with a domain name, and the own passphrase of a new SSL profile |
 | bigip-conf-rs | `fd43f068` | Shared-object tree and current archive pins, not tagged |
