@@ -720,17 +720,45 @@ mod inventory {
     }
 
     #[test]
+    fn an_application_that_is_only_in_the_list_is_read_again() {
+        let path = "/Store/shop?preview#fragment".parse().unwrap();
+        let listed = || {
+            let entry = json!([{"name": "shop?preview#fragment", "partition": "Store"}]);
+            [(ITEM, 404, json!({"code": 404})), (LIST, 200, entry)]
+        };
+        let found = json!({
+            "name": "shop?preview#fragment", "partition": "Store", "resources": [],
+        });
+        let mut replies = VecDeque::from(identity("local"));
+        replies.extend(listed());
+        replies.push_back((ITEM, 200, found));
+        replies.extend(identity("local"));
+        let source = Replies(Mutex::new(replies));
+        let (_, application) = DeclaredCodec::new(&source)
+            .application(&Call::new(), &path)
+            .unwrap();
+        assert!(application.is_some());
+        assert!(source.0.lock().unwrap().is_empty());
+
+        let mut replies = VecDeque::from(identity("local"));
+        replies.extend([listed(), listed()].into_iter().flatten());
+        let source = Replies(Mutex::new(replies));
+        let call = Call::new().retry(bigip_call::RetryPolicy::default().attempts(2));
+        let error = DeclaredCodec::new(&source)
+            .application(&call, &path)
+            .unwrap_err();
+        assert_eq!(error.class, Class::Unavailable);
+        assert!(error.retryable(), "{error:?}");
+        assert_eq!(error.native.attempts.len(), 2);
+    }
+
+    #[test]
     fn item_absence_needs_a_matching_list_and_the_same_appliance() {
         let path = "/Store/shop?preview#fragment".parse().unwrap();
         let missing = || (ITEM, 404, json!({"code": 404}));
         let collection = |paths: Json| (LIST, 200, paths);
 
         let scripts = [
-            (
-                json!([{"name": "shop?preview#fragment", "partition": "Store"}]),
-                "local",
-                Some("bigip.rest.reply"),
-            ),
             (
                 json!([]),
                 "other-peer",
@@ -741,9 +769,7 @@ mod inventory {
         for (paths, peer, error) in scripts {
             let mut replies = VecDeque::from(identity("local"));
             replies.extend([missing(), collection(paths)]);
-            if error != Some("bigip.rest.reply") {
-                replies.extend(identity(peer));
-            }
+            replies.extend(identity(peer));
             let source = Replies(Mutex::new(replies));
             let codec = DeclaredCodec::new(&source);
             let result = codec.application(&Call::new(), &path);
