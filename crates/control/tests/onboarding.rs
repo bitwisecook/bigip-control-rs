@@ -1332,7 +1332,7 @@ fn communities_are_counted_and_their_strings_are_hidden() {
             .unwrap();
         transaction.load(&Call::new()).unwrap();
         let preview = transaction.preview();
-        assert!(preview.is_ready(), "{:?}", preview.blockers);
+        unproven::check(&preview);
         let note = &preview.irreversible[1].message;
         for effect in effects {
             assert!(note.contains(effect), "{note}");
