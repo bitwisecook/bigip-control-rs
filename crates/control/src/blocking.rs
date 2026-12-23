@@ -814,10 +814,14 @@ impl Device {
     /// DO also changes what the document does not name: it puts back the
     /// configuration that it recorded at its first deployment. So it can
     /// remove a VLAN that another tool made after that. `irreversible` of the
-    /// preview names each VLAN, self IP, route and module that DO can change
-    /// in this way, and no other class. To keep an object, name it in
-    /// the document. A change of these objects after the preview makes the
+    /// preview names VLANs, self IPs, routes and modules that DO can change in
+    /// this way. A change of these objects after the preview makes the
     /// submission stale.
+    ///
+    /// **The list is not complete** (LAB-07, WB-051). If the document names one
+    /// VLAN or one self IP, DO also tries to delete the others in `/Common`,
+    /// and the preview does not name them. Do not deploy to a device that
+    /// matters until this has a fix.
     ///
     /// The submission refuses a database variable that the device does not
     /// have, before it sends the document. DO tries such a document again for
