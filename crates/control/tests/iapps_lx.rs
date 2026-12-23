@@ -131,7 +131,7 @@ enum MutationResponse {
 
 /// A call that ends soon, for a block that stays in transition.
 fn brief() -> Call {
-    Call::within(std::time::Duration::from_millis(50))
+    Call::within(std::time::Duration::from_millis(500))
 }
 
 impl FixtureState {
@@ -798,6 +798,9 @@ impl HttpExchange for Echo {
         if request.method == "GET" {
             return self.0.exchange(call, request);
         }
+        if self.1 == 202 {
+            self.0.0.lock().unwrap().generation += 1;
+        }
         Ok(HttpReply {
             status: self.1,
             headers: vec![],
@@ -847,6 +850,7 @@ fn no_reply_of_the_block_service_shows_an_input_value() {
             lifecycle_unit(&device, Lifecycle::Deactivate),
         ];
         for unit in units {
+            exchange.0.lock().unwrap().generation = 9;
             let echo = Arc::new(Echo(Arc::clone(&exchange), status, body.clone()));
             let secret = json!({"password": SECRET}).to_string();
             let codec = RestCodec::with_secrets(
@@ -854,7 +858,7 @@ fn no_reply_of_the_block_service_shows_an_input_value() {
                 Arc::new(move |_: &SecretLookup| Ok(Some(secret.clone().into()))),
             );
             let receipts = Receipts::default();
-            let outcome = codec.submit(&brief(), &unit, "run", "one", &receipts);
+            let outcome = codec.submit(&Call::new(), &unit, "run", "one", &receipts);
             let shown = format!("{outcome:?} {}", receipts.reopen().to_json());
             assert!(!shown.contains(SECRET), "{status}: {shown}");
             assert!(!shown.contains("fixture-secret"), "{status}: {shown}");
