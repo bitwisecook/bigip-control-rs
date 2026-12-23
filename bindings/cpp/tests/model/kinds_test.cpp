@@ -75,9 +75,9 @@ static void a_field_that_the_load_did_not_read_throws_not_empty() {
     const auto o = opened();
     const auto view = o.device.load(o.key);
     const ltm::Pool checkout(view.at(o.key));
-    assert(checkout.field_state("allow-nat") == bigip::FieldState::unread);
+    assert(checkout.field_state("allow-snat") == bigip::FieldState::unread);
     try {
-        (void) checkout.allow_nat();
+        (void) checkout.allow_snat();
         assert(false);
     } catch (const bigip::not_loaded_error &error) {
         assert(error.code_text() == "bigip.view.not-loaded");

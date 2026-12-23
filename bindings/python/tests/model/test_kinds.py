@@ -42,9 +42,9 @@ class GeneratedClassesTest(unittest.TestCase):
     def test_a_field_that_the_load_did_not_read_is_an_error_not_none(self) -> None:
         _, device = opened()
         checkout = ltm.Pool(device.load(keys=[pool(POOL)]).get(pool(POOL)))
-        self.assertEqual(checkout.field_state("allow-nat").state, "unread")
+        self.assertEqual(checkout.field_state("allow-snat").state, "unread")
         with self.assertRaises(NotLoadedError) as raised:
-            checkout.allow_nat
+            checkout.allow_snat
         self.assertEqual(raised.exception.code, "bigip.view.not-loaded")
 
     def test_classes_have_slots_and_no_dynamic_attributes(self) -> None:

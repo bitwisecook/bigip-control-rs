@@ -114,8 +114,8 @@ public class KindsTest {
     static void aFieldThatTheLoadDidNotReadIsAnErrorNotEmpty() {
         try (var lab = fixture(); var adaptor = Adaptor.open(Map.of("east-a", new RestDriver(Connection.fixture(lab))))) {
             var pool = checkout(adaptor.device("east-a"));
-            assert pool.fieldState("allow-nat") == FieldState.UNREAD : pool.fieldState("allow-nat");
-            var error = expect(NotLoadedException.class, pool::allowNat);
+            assert pool.fieldState("allow-snat") == FieldState.UNREAD : pool.fieldState("allow-snat");
+            var error = expect(NotLoadedException.class, pool::allowSnat);
             assert error.code().equals("bigip.view.not-loaded") && error.errorClass().equals("invalid");
             assert !error.retryable() && error.retry().equals("refresh");
         }
