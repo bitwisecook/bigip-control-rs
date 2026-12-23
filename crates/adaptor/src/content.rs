@@ -213,6 +213,9 @@ impl Content {
         // A declaration is a JSON document, which goes as the body.
         let document = field == crate::codec::declared::FIELD;
         if quoted && form != ContentForm::Script && field != crate::CODE && !document {
+            if let Some(problem) = no_field(kind, field) {
+                return Err(problem);
+            }
             let mut problem = Problem::new(
                 Class::Invalid,
                 "bigip.content.quote",
@@ -229,6 +232,9 @@ impl Content {
             _ => false,
         };
         if broken && matches!(form, ContentForm::Line | ContentForm::Unknown) {
+            if let Some(problem) = no_field(kind, field) {
+                return Err(problem);
+            }
             let mut problem = Problem::new(
                 Class::Invalid,
                 "bigip.content.form",
@@ -321,6 +327,25 @@ pub fn normalise(normalise: Normalise, text: &str) -> String {
     }
 }
 
+/// The problem of a field that a script kind does not have, such as `source`
+/// of an iRule. The limits of a value would hide it.
+fn no_field(kind: &str, field: &str) -> Option<Problem> {
+    let known = crate::schema().get(&bigip_object::Kind::new(kind))?;
+    if known.code.is_none() || known.get(field).is_some() {
+        return None;
+    }
+    let mut problem = Problem::new(
+        Class::Invalid,
+        "bigip.preview.path",
+        format!(
+            "{kind} has no field {field}: its script is the field {}",
+            crate::CODE
+        ),
+    );
+    problem.retry = Advice::Never;
+    Some(problem)
+}
+
 #[cfg(test)]
 mod tests {
     use bigip_object::ObjectRef;
@@ -339,6 +364,11 @@ mod tests {
         ] {
             let refused = content.check(kind, field, &quoted).unwrap_err();
             assert_eq!(refused.code, "bigip.content.quote", "{kind} {field}");
+        }
+        for value in ["when X {\"a\"}", "a\nb"] {
+            let value = Value::Text(value.into());
+            let refused = content.check("ltm/rule", "source", &value).unwrap_err();
+            assert!(refused.message.contains("has no field source"), "{refused}");
         }
         let list = Value::List(vec![Value::Text("x\"y".into())]);
         assert!(content.check("ltm/virtual", "rules", &list).is_err());
