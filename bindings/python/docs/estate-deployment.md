@@ -63,4 +63,4 @@ python3 bindings/python/examples/estate/estate.py release fixtures/estate/checko
 ```
 
 Each stage contains its traffic allocations and its estate steps in dependency
-order. [Rehearse release promotion and compensation](stack-examples.md#traffic-allocation-and-application-releases).
+order. [Commit and revert a canary](stack-examples.md#commit-and-revert-a-canary-on-simulated-devices).

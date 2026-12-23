@@ -7,7 +7,7 @@
 | Driver | A connection or a snapshot path | The reads and writes of one interface. It has no journal and no policy. |
 | Adaptor | One driver, or drivers in order, for each authority | A `Device` for each authority. `device.load` gives an immutable view of typed observations, and `device.transaction` changes them. |
 | Estate | A `Manifest` and an authority-to-driver map or fixture | A preview in dependency order, a list of blockers, or the outcome of a transaction. A manifest records writers, site roles, object identities, desired values and the publication dependency. |
-| Application | A `Release` with that topology, two revisions, the ingress targets and a strategy | A plan in stages. Each stage has the weights before and after the change at each site, and the ordered estate steps. The package changes traffic only in the fixture. |
+| Application | A `Release` with that topology, two revisions, the ingress targets and a strategy | A plan in stages. Each stage has the weights before and after the change at each site, and the ordered estate steps. `Estate(adaptor).transaction` carries out a stage. |
 
 Give the driver details only when you open the adaptor. All the reads and changes of a
 device use its drivers. The path, folder and partition are subclasses of `str`. An
@@ -91,4 +91,4 @@ for stage in plan.stages:
         print(site, [(target.target.name, target.basis_points) for target in allocation.after])
 ```
 
-[Two-site release input](../../../fixtures/estate/checkout-two-site-release.json) · [Run promotion and compensation in the fixture](stack-examples.md#traffic-allocation-and-application-releases)
+[Two-site release input](../../../fixtures/estate/checkout-two-site-release.json) · [Commit and revert a canary](stack-examples.md#commit-and-revert-a-canary-on-simulated-devices)

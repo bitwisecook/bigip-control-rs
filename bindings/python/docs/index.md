@@ -10,16 +10,18 @@
 
 ```python
 import sys
-from bigip_control import Graph, invoke
+from bigip_control import Adaptor, ArchiveDriver, Connection, invoke
+from bigip_control.model.objects import View
 
 # Pass the checkout.scf fixture as the first argument.
-response = invoke("monitor_policy", "min 1 of { /Common/tcp /Common/https }")
-print(response)
-graph = Graph.from_archive(sys.argv[1], format="scf", authority="east")
-print(graph.virtual_server("/Common/checkout").destination.address)
+print(invoke("monitor_policy", "min 1 of { /Common/tcp /Common/https }"))
+device = Adaptor.open({"east": ArchiveDriver(Connection.file(sys.argv[1]))}).device("east")
+view = View.from_observations(device.load("ltm/virtual", follow=["default-pool"]))
+print(view.ltm.virtuals["/Common/checkout"].destination.ip)
 ```
 
-`invoke` runs in the Python process and returns an envelope with a result or an error. The typed graph uses `ipaddress` values. `FixtureRollout` runs promotion and rollback in memory. The [package README](../README.md) has the fixture example.
+`invoke` runs in the Python process and returns an envelope with a result or an error.
+The typed views use `ipaddress` values.
 
 The [managed adaptor](adaptor.md) reads the objects of a device into typed views and
 changes them in transactions. The [REST route interface](reference/adaptor/rest.md)
@@ -41,85 +43,10 @@ gives the native status, headers and body of any route.
 
 Run one version 1 request and return its response envelope.
 
-## `Graph`
-
-`from_archive(path, *, format, authority=Ellipsis, passphrase=None)`
-
-Open a supported archive and read its configuration members into a graph.
-
-`from_scf(source, *, authority=Ellipsis)`
-
-Build an immutable view of the configuration text.
-
-`pool_link(virtual_server)`
-
-Return the link to the configured default pool, also if the link is unresolved.
-
-`pool_links(virtual_server)`
-
-Return the pool links of the virtual server and of its iRules and policies.
-
-`pools(virtual_server)`
-
-Return each resolved pool one time, in the order of its first link.
-
-## `FixtureRollout`
-
-`apply(*, reject_site=None, fail_verification_site=None)`
-
-Apply one stage. The rollout advances to the next stage only after the verification of the current stage.
-
-`from_json(manifest)`
-
-Prepare a release on a simulated estate with all traffic on blue.
-
-`rollback()`
-
-Restore the allocation from the start of the current stage and report the pending objects.
-
-## Graph example
-
-This script reads an SCF configuration from a string.
-
-```python
-from bigip_control import Graph
-
-graph = Graph.from_scf("""
-ltm pool /Common/backend {
-    monitor min 1 of { /Common/tcp /Common/https }
-    members { /Common/192.0.2.20:8443 { } }
-}
-ltm virtual /Common/checkout {
-    destination /Common/[2001:db8::10%0]:any
-    pool /Common/backend
-}
-""", authority="east")
-vs = graph.virtual_server("/Common/checkout")
-pool = graph.pool("/Common/backend")
-assert vs.pool.path == pool.path
-```
-
 ## API reference
 
 - [`Endpoint`](endpoint.md)
-- [`FixtureRollout`](fixture-rollout.md)
-- [`Graph`](graph.md)
-- [`GraphObject`](graph-object.md)
-- [`ManagedObjectId`](managed-object-id.md)
-- [`Pool`](pool.md)
-- [`PoolLink`](pool-link.md)
-- [`PoolMember`](pool-member.md)
-- [`PoolMonitorMode`](pool-monitor-mode.md)
-- [`PoolMonitorPolicy`](pool-monitor-policy.md)
-- [`RolloutMode`](rollout-mode.md)
-- [`RolloutOutcome`](rollout-outcome.md)
-- [`TrafficWeights`](traffic-weights.md)
-- [`UnresolvedReferenceError`](unresolved-reference-error.md)
-- [`VirtualServer`](virtual-server.md)
-- [`WriteReceipt`](write-receipt.md)
 - [`invoke`](invoke.md)
-
-The [package README](../README.md) shows archive reads, and promotion in stages with compensation.
 
 [Python management examples](stack-examples.md).
 

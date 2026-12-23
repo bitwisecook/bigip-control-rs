@@ -19,9 +19,9 @@ The name of the application, the names of the blue and green revisions, and the
   `before` and `after` arrays of `target` and `basis_points`.
 - Each step has an `id`, `requires` and `activation`.
 
-This operation only shows the changes. To apply a release to a simulated estate or
-roll it back, use the
-[Python fixture rollout](../../python/docs/fixture-rollout.md).
+This operation only shows the changes. To carry out a stage and revert it, use an
+estate transaction, as in the
+[Python example](../../python/docs/stack-examples.md#commit-and-revert-a-canary-on-simulated-devices).
 
 ## Example
 

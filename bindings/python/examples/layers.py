@@ -1,43 +1,40 @@
 # Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 # SPDX-License-Identifier: MIT
 
-"""Run the shared operations, or inspect typed graphs and rehearse a rollout."""
+"""Run the shared operations, or read a snapshot and run a canary on simulated devices."""
 
 import argparse
 import ipaddress
 import json
 from pathlib import Path
 
-from bigip_control import FixtureRollout, Graph, invoke
+from bigip_control import Adaptor, ArchiveDriver, Connection, Estate, RestDriver, Stage, invoke, pool
+from bigip_control.model.objects import View
+from bigip_control.transport.fixture import FixtureDevice
 
 ROOT = Path(__file__).resolve().parents[3]
 
 
 def typed_examples():
-    snapshot = ROOT / "fixtures/checkout.scf"
-    graph = Graph.from_archive(snapshot, format="scf", authority="east")
-    virtual = graph.virtual_server("/Common/checkout")
-    assert isinstance(virtual.destination.address, ipaddress.IPv6Address)
+    driver = ArchiveDriver(Connection.file(ROOT / "fixtures/checkout.scf"))
+    device = Adaptor.open({"east": driver}).device("east")
+    loaded = device.load("ltm/virtual", "/Common/checkout", follow=["default-pool"])
+    virtual = View.from_observations(loaded).ltm.virtuals["/Common/checkout"]
+    assert isinstance(virtual.destination.ip, ipaddress.IPv6Address)
     assert virtual.destination.route_domain == 7
-    for link in graph.pool_links(virtual):
-        print(link.parent.path, link.parent_prop, link.target.path)
+    print(virtual.links.default_pool.path)
 
-    manifest = ROOT / "fixtures/estate/checkout-two-site-release.json"
-    rollout = FixtureRollout.from_json(manifest.read_text())
-    rollout.apply()
-    assert rollout.weights("east").green == 500
-    failed = rollout.apply(reject_site="west")
-    assert failed.failure and not failed.pending
-    assert rollout.weights("east").green == 500
-    assert rollout.weights("west").green == 0
-    print(failed.failure)
-
-    successful = FixtureRollout.from_json(manifest.read_text())
-    successful.apply()
-    successful.apply()
-    for site in ("east", "west"):
-        assert successful.weights(site).green == 10_000
-    print("Both sites promoted to green")
+    # A canary on simulated devices: the change goes to one site, and then comes back.
+    checkout, member = pool("/Common/checkout"), "/Common/web1:80"
+    sites = {name: FixtureDevice.with_pool("/Common/checkout", [(member, 1)]) for name in ("east", "west")}
+    estate = Estate(Adaptor.open({name: RestDriver(Connection.exchange(site)) for name, site in sites.items()}))
+    canary = estate.transaction("release-7", Stage("canary", ["east"]))
+    canary.edit_each(lambda authority, tx: tx.set(checkout, ["members", member, "ratio"], 5))
+    outcomes = canary.commit(timeout=30)
+    assert [site.ratio("/Common/checkout", member) for site in sites.values()] == [5, 1]
+    assert outcomes["east"].revert().committed
+    assert sites["east"].ratio("/Common/checkout", member) == 1
+    print("The canary was committed and reverted")
 
 
 def main():

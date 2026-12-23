@@ -52,29 +52,14 @@ its parameters and examples.
 API reference
 -------------
 
-Configuration graph and fixtures
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Values and offline operations
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. autosummary::
    :toctree: api
    :nosignatures:
 
    bigip_control.Endpoint
-   bigip_control.FixtureRollout
-   bigip_control.Graph
-   bigip_control.GraphObject
-   bigip_control.ManagedObjectId
-   bigip_control.Pool
-   bigip_control.PoolLink
-   bigip_control.PoolMember
-   bigip_control.PoolMonitorMode
-   bigip_control.PoolMonitorPolicy
-   bigip_control.RolloutMode
-   bigip_control.RolloutOutcome
-   bigip_control.TrafficWeights
-   bigip_control.UnresolvedReferenceError
-   bigip_control.VirtualServer
-   bigip_control.WriteReceipt
    bigip_control.invoke
 
 Adaptor and drivers
@@ -87,6 +72,11 @@ Adaptor and drivers
    bigip_control.Adaptor
    bigip_control.Device
    bigip_control.Transaction
+   bigip_control.Estate
+   bigip_control.EstateTransaction
+   bigip_control.Stage
+   bigip_control.CommitOutcome
+   bigip_control.transport.fixture.FixtureDevice
    bigip_control.AsyncAdaptor
    bigip_control.AsyncDevice
    bigip_control.AsyncTransaction
@@ -245,7 +235,6 @@ Application rollouts
    bigip_control.application.ReleasePlan
    bigip_control.application.ReleaseStage
    bigip_control.application.plan
-   bigip_control.application.rehearse
 
 Plan a two-site canary
 ^^^^^^^^^^^^^^^^^^^^^^

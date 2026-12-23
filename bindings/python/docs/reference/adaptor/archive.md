@@ -49,4 +49,3 @@ python3 bindings/python/examples/adaptor/observe.py /Common/checkout --scf fixtu
 ```
 
 [Observations](../../adaptor.md#observations) have the state of each field.
-[Graph](../../index.md#graph) gives the typed links in an archive.

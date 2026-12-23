@@ -398,6 +398,7 @@ jobs:
           python bindings/python/examples/adaptor/object.py fixtures/archive-objects.scf ltm/pool /Tenant/App/backend
           python bindings/python/examples/adaptor/observe.py /Common/checkout --scf fixtures/checkout.scf
           python bindings/python/examples/layers.py --typed
+          python bindings/tests/test_native_rollout.py -- python bindings/python/examples/orchestrator/rollout.py
           bash bindings/tests/test-bindings.sh python
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         id: python-min

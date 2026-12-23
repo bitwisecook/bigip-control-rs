@@ -200,12 +200,7 @@ class EstateTests(unittest.TestCase):
              for name, ingress in release["ingress"].items()},
             application.Canary(release["rollout"]["stages"]),
         )
-        rehearsal = application.rehearse(typed_release)
-        self.assertEqual(rehearsal.weights("east").green, 0)
-        rehearsal.apply()
-        self.assertEqual(rehearsal.weights("east").green, 500)
-        rehearsal.rollback()
-        self.assertEqual(rehearsal.weights("east").green, 0)
+        self.assertEqual(application.plan(typed_release), plan)
 
     def test_unqualified_authority_name_stays_a_name(self):
         plan = self.manifest

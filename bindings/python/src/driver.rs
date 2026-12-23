@@ -5,7 +5,7 @@
 
 use std::collections::BTreeMap;
 
-use bigip_control::{Class, Problem, blocking::Providers};
+use bigip_control::{Class, Delivery, Problem, blocking::Providers};
 use bigip_control_protocol::{ConnectedDriver, adaptor::raw::Gate};
 use pyo3::prelude::*;
 
@@ -42,13 +42,18 @@ fn shared(providers: Option<&PyProviders>) -> Providers {
     providers.map_or_else(Providers::in_memory, |providers| providers.0.clone())
 }
 
-fn unencodable(error: &serde_json::Error) -> bigip_control::Error {
-    Problem::new(
+/// The request ran, but its reply is not JSON.
+fn unencodable(error: &serde_json::Error, sent: bool) -> bigip_control::Error {
+    let problem = Problem::new(
         Class::Internal,
         "bigip.protocol.internal",
         error.to_string(),
-    )
-    .into()
+    );
+    if sent {
+        problem.delivered(Delivery::MaybeDelivered).into()
+    } else {
+        problem.into()
+    }
 }
 
 /// Runs one raw operation on the connection of a driver. Gives the JSON reply, and the last
@@ -83,7 +88,10 @@ pub(crate) fn invoke_driver(
                     &gate,
                 )
             });
-            Ok((reply.map_err(|error| unencodable(&error))?, raised))
+            Ok((
+                reply.map_err(|error| unencodable(&error, gate.sent()))?,
+                raised,
+            ))
         },
     )
 }
@@ -112,7 +120,7 @@ pub(crate) fn invoke_drivers(
         || None,
         move |_| {
             bigip_control_protocol::invoke_with_drivers(&request, drivers, &providers)
-                .map_err(|error| unencodable(&error))
+                .map_err(|error| unencodable(&error, false))
         },
     )
 }

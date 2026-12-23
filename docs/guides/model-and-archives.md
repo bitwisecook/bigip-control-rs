@@ -1,6 +1,6 @@
-# Typed model, graph and archives
+# Typed model and archives
 
-[Stack manual](README.md) · [Archive API](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/driver/archive/index.html) · [Python graph API](../../bindings/python/docs/graph.md)
+[Stack manual](README.md) · [Archive API](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/driver/archive/index.html) · [Python archive driver](../../bindings/python/docs/reference/adaptor/archive.md)
 
 The registry describes object kinds, properties and reference roles.
 `bigip-conf-tree` owns the configuration parser, the typed values and the
@@ -54,15 +54,11 @@ does not give the record type gives an unknown observation.
 Archive coverage here means configuration. Logs, statistics and capture
 durations have separate inputs.
 
-[Python example](../../bindings/python/docs/stack-examples.md#typed-model-graph-and-archives)
+[Python example](../../bindings/python/docs/stack-examples.md#typed-views-of-a-snapshot)
 
-Use `Graph.from_archive(path, format="ucs", authority="east")` to load a view
-from a file with its archive provenance. `VirtualServer.pool` raises
-`UnresolvedReferenceError` when the graph cannot resolve the configured
-default pool. Use `Graph.pool_link` to keep the unresolved relationship for
-diagnosis. `Graph.pools` returns the different resolved pools across the
-supported relationships. [Pool links](../../bindings/python/docs/pool-link.md)
-· [Endpoint](../../bindings/python/docs/endpoint.md)
+In Python, load the archive through a device, and build the typed view with
+`View.from_observations`. A link to an object that the view does not contain keeps its
+path and has a `reason`.
 
 ## Queries, reports and source positions
 
@@ -70,7 +66,7 @@ The query engine and report generator of the CLI use structured configuration
 and relationship data. The editor can use source spans to go to objects and
 references.
 
-The graph from an archive identifies the captured data. It does not prove the
+The view of an archive identifies the captured data. It does not prove the
 state, the synchronisation or the certificate validity of a live device at a
 later time.
 [Query internals](https://github.com/bitwisecook/f5q-rs/blob/main/docs/design/f5/f5-query-engine-internals.md)

@@ -223,15 +223,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "bigip-archive-input"
-version = "0.1.1"
-dependencies = [
- "bigip-archive",
- "percent-encoding",
- "thiserror",
-]
-
-[[package]]
 name = "bigip-call"
 version = "0.1.0"
 dependencies = [
@@ -333,8 +324,6 @@ dependencies = [
 name = "bigip-control-python"
 version = "0.1.0"
 dependencies = [
- "bigip-archive",
- "bigip-archive-input",
  "bigip-conf-tree",
  "bigip-control",
  "bigip-control-generator",

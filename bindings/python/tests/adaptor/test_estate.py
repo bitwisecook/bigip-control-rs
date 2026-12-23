@@ -202,15 +202,6 @@ components:
         with self.assertRaisesRegex(RuntimeError, "no edit for east-a"):
             tx.edit_each(broken)
 
-    def test_the_fixture_rollout_is_deprecated(self) -> None:
-        from bigip_control import FixtureRollout
-
-        with self.assertWarnsRegex(DeprecationWarning, r"Estate\(adaptor\)\.transaction"):
-            try:
-                FixtureRollout.from_json("{}")
-            except ValueError:
-                pass
-
 
 if __name__ == "__main__":
     unittest.main()

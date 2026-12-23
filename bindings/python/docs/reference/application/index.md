@@ -6,4 +6,4 @@
 
 - [Plan an application release](plan.md)
 - [Release and stage schema](release.md)
-- [FixtureRollout](fixture-rollout.md)
+- [Commit and revert a stage](../../stack-examples.md#commit-and-revert-a-canary-on-simulated-devices)

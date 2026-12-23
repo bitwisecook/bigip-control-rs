@@ -8,7 +8,7 @@ build-backend = "maturin"
 [project]
 name = "bigip-control"
 version = "0.1.0"
-description = "Typed BIG-IP snapshots and fixture-backed rollouts"
+description = "Typed views and checked changes of BIG-IP devices"
 requires-python = ">=3.11"
 license = "MIT"
 readme = "README.md"

@@ -73,8 +73,7 @@ Disassembly accepts the same document as `f5-query profile disassemble`.
 Counters are decimal strings, because JSON numbers cannot hold large counts.
 
 You can decode saved data offline. Connected reads use the native managed API.
-Python also supplies a typed graph and a fixture rollout. The bridge gets the
-connection options in each request.
+The bridge gets the connection options in each request.
 
 ## Rust dependency source
 

@@ -10,17 +10,16 @@ mod connection;
 mod device;
 mod driver;
 mod edit;
+mod endpoint;
 mod error;
 mod estate;
 mod exchange;
 mod fixture;
-mod graph;
 mod interface;
 mod key;
 mod objects;
 mod observation;
 mod preview;
-mod rollout;
 mod run;
 mod secret;
 mod source;
@@ -38,25 +37,7 @@ fn native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(driver::invoke_driver, module)?)?;
     module.add_class::<objects::ObjectView>()?;
     module.add_class::<objects::ObjectDraft>()?;
-    module.add_class::<graph::Graph>()?;
-    module.add_class::<graph::GraphObject>()?;
-    module.add_class::<graph::VirtualServer>()?;
-    module.add_class::<graph::Pool>()?;
-    module.add_class::<graph::PoolMember>()?;
-    module.add_class::<graph::PoolMonitorMode>()?;
-    module.add_class::<graph::PoolMonitorPolicy>()?;
-    module.add_class::<graph::Endpoint>()?;
-    module.add_class::<graph::PoolLink>()?;
-    module.add(
-        "UnresolvedReferenceError",
-        module.py().get_type::<graph::UnresolvedReferenceError>(),
-    )?;
-    module.add_class::<rollout::FixtureRollout>()?;
-    module.add_class::<rollout::RolloutMode>()?;
-    module.add_class::<rollout::TrafficWeights>()?;
-    module.add_class::<rollout::RolloutOutcome>()?;
-    module.add_class::<rollout::WriteReceipt>()?;
-    module.add_class::<rollout::ManagedObjectId>()?;
+    module.add_class::<endpoint::Endpoint>()?;
     module.add_function(wrap_pyfunction!(key::pool, module)?)?;
     module.add_class::<key::PyKey>()?;
     module.add_class::<observation::PyFieldState>()?;
