@@ -1011,6 +1011,12 @@ facts = { class = "unsupported", advice = "never", template = "a source of the c
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.load.no-list"
+facts = { class = "unsupported", advice = "never", template = "{kind} has no list of objects with names" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.load.runtime"
 facts = { class = "unsupported", advice = "never", template = "{kind} has records of the running system, and no configuration" }
 
