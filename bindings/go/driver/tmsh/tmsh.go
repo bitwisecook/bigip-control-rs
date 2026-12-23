@@ -194,12 +194,12 @@ type TmshDelivery string
 
 const (
 	// TmshNotSent means that the device did not get the change.
-	TmshNotSent TmshDelivery = "NotSent"
+	TmshNotSent TmshDelivery = "not-sent"
 	// TmshMaybeDelivered means that the result is not known. Read the objects
 	// before you send another change.
-	TmshMaybeDelivered TmshDelivery = "MaybeDelivered"
+	TmshMaybeDelivered TmshDelivery = "maybe-delivered"
 	// TmshAnswered means that the device refused the change.
-	TmshAnswered TmshDelivery = "Answered"
+	TmshAnswered TmshDelivery = "answered"
 )
 
 // TmshError is returned if the device did not confirm a change. Its text has no

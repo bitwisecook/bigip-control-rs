@@ -702,8 +702,8 @@ test = "bindings/tests/test_timing_sample.py"
 [[proof]]
 language = "python"
 items = ["rust:stats::rest::RestSamples::rule_timing"]
-symbol = "ManagedRule.sample_timing"
-manual = "python-api/api/bigip_control.adaptor.ManagedRule.html#bigip_control.adaptor.ManagedRule.sample_timing"
+symbol = "profile.sample_timing"
+manual = "python-api/api/bigip_control.profile.sample_timing.html#bigip_control.profile.sample_timing"
 example = "bindings/python/examples/profile/sample_timing.py"
 test = "bindings/tests/test_timing_sample.py"
 
@@ -862,8 +862,8 @@ test = "bindings/go/model/identity_test.go"
 [[proof]]
 language = "python"
 items = ["operation:monitor_policy"]
-symbol = "bigip_control.adaptor.parse_monitor_policy"
-manual = "python-api/api/bigip_control.adaptor.parse_monitor_policy.html#bigip_control.adaptor.parse_monitor_policy"
+symbol = "model.parse_monitor_policy"
+manual = "python-api/api/bigip_control.model.parse_monitor_policy.html#bigip_control.model.parse_monitor_policy"
 example = "bindings/python/examples/adaptor/monitor_policy.py"
 test = "bindings/python/tests/adaptor/test_slice.py"
 
@@ -1416,32 +1416,32 @@ language = "python"
 items = ["operation:rest_inspect", "rest:GET /mgmt/tm/ltm/virtual"]
 symbol = "Route.get"
 manual = "reference/python/rest/routes/mgmt-tm-ltm-virtual-fbc81f82d3/get.html#python"
-example = "tools/render_rest_usage.py"
-test = "bindings/python/tests/driver/test_rest.py"
+example = "bindings/python/examples/driver/inspect_rest.py"
+test = "bindings/tests/test_rest_manual.py"
 
 [[proof]]
 language = "python"
 items = ["rest:OPTIONS /mgmt/tm/ltm/virtual"]
 symbol = "Route.options"
 manual = "reference/python/rest/routes/mgmt-tm-ltm-virtual-fbc81f82d3/options.html#python"
-example = "tools/render_rest_usage.py"
-test = "bindings/python/tests/driver/test_rest.py"
+example = "bindings/python/examples/driver/inspect_rest.py"
+test = "bindings/tests/test_rest_manual.py"
 
 [[proof]]
 language = "python"
 items = ["rest:GET /mgmt/tm/ltm/virtual/{resource-id}"]
 symbol = "Route.get"
 manual = "reference/python/rest/routes/mgmt-tm-ltm-virtual-resource-id-cf58872671/get.html#python"
-example = "tools/render_rest_usage.py"
-test = "bindings/python/tests/driver/test_rest.py"
+example = "bindings/python/examples/driver/inspect_rest.py"
+test = "bindings/tests/test_rest_manual.py"
 
 [[proof]]
 language = "python"
 items = ["rest:OPTIONS /mgmt/tm/ltm/virtual/{resource-id}"]
 symbol = "Route.options"
 manual = "reference/python/rest/routes/mgmt-tm-ltm-virtual-resource-id-cf58872671/options.html#python"
-example = "tools/render_rest_usage.py"
-test = "bindings/python/tests/driver/test_rest.py"
+example = "bindings/python/examples/driver/inspect_rest.py"
+test = "bindings/tests/test_rest_manual.py"
 
 [[proof]]
 language = "go"
@@ -1606,7 +1606,7 @@ test = "bindings/tests/test_rest_manual.py"
 [[proof]]
 language = "python"
 group = "archive_topology"
-symbol = "Adaptor archive topology"
+symbol = "ArchiveDriver and Adaptor.open"
 manual = "python-api/index.html#read-a-topology-snapshot"
 example = "bindings/python/examples/adaptor/archive.py"
 test = "bindings/tests/test_archive_fixture.py"
@@ -1694,33 +1694,33 @@ test = "bindings/java/test/adaptor/ArchiveTest.java"
 [[proof]]
 language = "python"
 items = ["tmsh:modules/ltm/ltm_virtual.html"]
-symbol = "Adaptor.virtual_server"
+symbol = "Device.load"
 manual = "reference/python/tmsh/topics/ltm/ltm_virtual.html#python"
-example = "tools/render_tcl_reference.py"
+example = "bindings/python/examples/adaptor/object.py"
 test = "bindings/python/tests/driver/test_tmsh.py"
 
 [[proof]]
 language = "python"
 items = ["tmsh:modules/ltm/ltm_pool.html"]
-symbol = "Adaptor.pool"
+symbol = "Device.load"
 manual = "reference/python/tmsh/topics/ltm/ltm_pool.html#python"
-example = "tools/render_tcl_reference.py"
+example = "bindings/python/examples/adaptor/object.py"
 test = "bindings/python/tests/driver/test_tmsh.py"
 
 [[proof]]
 language = "python"
 items = ["tmsh:modules/ltm/ltm_rule.html"]
-symbol = "Adaptor.rule"
+symbol = "Device.load"
 manual = "reference/python/tmsh/topics/ltm/ltm_rule.html#python"
-example = "tools/render_tcl_reference.py"
+example = "bindings/python/examples/adaptor/object.py"
 test = "bindings/python/tests/driver/test_tmsh.py"
 
 [[proof]]
 language = "python"
 items = ["tmsh:modules/ltm/ltm_monitor_tcp.html"]
-symbol = "Adaptor.monitor"
+symbol = "Device.load"
 manual = "reference/python/tmsh/topics/ltm/ltm_monitor_tcp.html#python"
-example = "tools/render_tcl_reference.py"
+example = "bindings/python/examples/adaptor/object.py"
 test = "bindings/python/tests/driver/test_tmsh.py"
 
 [[proof]]
@@ -1912,14 +1912,6 @@ language = "ruby"
 items = ["tmsh:modules/ltm/ltm_monitor_tcp.html"]
 symbol = "BigIP::Device#load"
 manual = "reference/ruby/tmsh/topics/ltm/ltm_monitor_tcp.html#ruby"
-example = "bindings/ruby/examples/driver/tmsh.rb"
-test = "bindings/tests/test_tmsh_fixture.py"
-
-[[proof]]
-language = "ruby"
-items = ["operation:managed_observe"]
-symbol = "BigIP::Device#load"
-manual = "ruby-api/BigIP/Device.html#method-i-load"
 example = "bindings/ruby/examples/driver/tmsh.rb"
 test = "bindings/tests/test_tmsh_fixture.py"
 
@@ -2244,8 +2236,8 @@ test = "bindings/tests/test_connection_sample.py"
 [[proof]]
 language = "python"
 items = ["rust:stats::rest::RestSamples::connections"]
-symbol = "Adaptor.sample_connections"
-manual = "python-api/api/bigip_control.adaptor.Adaptor.html#bigip_control.adaptor.Adaptor.sample_connections"
+symbol = "profile.connections.sample_connections"
+manual = "python-api/api/bigip_control.profile.connections.sample_connections.html#bigip_control.profile.connections.sample_connections"
 example = "bindings/python/examples/profile/sample_connections.py"
 test = "bindings/tests/test_connection_sample.py"
 
@@ -2554,24 +2546,24 @@ test = "bindings/python/tests/driver/test_declared.py"
 [[proof]]
 language = "python"
 items = ["operation:declared_applications"]
-symbol = "Adaptor.declared_applications"
-manual = "python-api/api/bigip_control.adaptor.Adaptor.html#bigip_control.adaptor.Adaptor.declared_applications"
+symbol = "declared.applications"
+manual = "python-api/api/bigip_control.driver.declared.applications.html#bigip_control.driver.declared.applications"
 example = "bindings/python/examples/driver/declared.py"
 test = "bindings/tests/test_declared.py"
 
 [[proof]]
 language = "python"
 items = ["operation:declared_application"]
-symbol = "Adaptor.declared_application"
-manual = "python-api/api/bigip_control.adaptor.Adaptor.html#bigip_control.adaptor.Adaptor.declared_application"
+symbol = "declared.application"
+manual = "python-api/api/bigip_control.driver.declared.application.html#bigip_control.driver.declared.application"
 example = "bindings/python/examples/driver/declared.py"
 test = "bindings/tests/test_declared.py"
 
 [[proof]]
 language = "python"
 items = ["operation:declared_check"]
-symbol = "Adaptor.check_declared"
-manual = "python-api/api/bigip_control.adaptor.Adaptor.html#bigip_control.adaptor.Adaptor.check_declared"
+symbol = "declared.check"
+manual = "python-api/api/bigip_control.driver.declared.check.html#bigip_control.driver.declared.check"
 example = "bindings/python/examples/driver/declared.py"
 test = "bindings/tests/test_declared.py"
 
@@ -2580,7 +2572,7 @@ language = "python"
 family = "Rust API"
 group = "declared_traits"
 reason = "A Rust trait has no equivalent in this language. The fields and the methods of the type are available."
-manual = "python-api/api/bigip_control.adaptor.Adaptor.html#bigip_control.adaptor.Adaptor.check_declared"
+manual = "python-api/api/bigip_control.driver.declared.check.html#bigip_control.driver.declared.check"
 test = "bindings/python/tests/driver/test_declared.py"
 
 [[unavailable]]
@@ -2588,7 +2580,7 @@ language = "python"
 family = "Rust API"
 group = "declared_rehearsal_check"
 reason = "The rehearsal operation includes its own checks. The binding does not expose a separate check on the simulated appliance."
-manual = "python-api/api/bigip_control.adaptor.Adaptor.html#bigip_control.adaptor.Adaptor.check_declared"
+manual = "python-api/api/bigip_control.driver.declared.check.html#bigip_control.driver.declared.check"
 test = "bindings/python/tests/driver/test_declared.py"
 
 [[proof]]
@@ -4372,8 +4364,8 @@ test = "bindings/tests/test_rest_pool_members.py"
 [[proof]]
 language = "python"
 items = ["rest:GET /mgmt/tm/ltm/pool/{resource-id}/members"]
-symbol = "ManagedPool.members"
-manual = "python-api/api/bigip_control.adaptor.ManagedPool.html#bigip_control.adaptor.ManagedPool.members"
+symbol = "Device.load"
+manual = "python-api/api/bigip_control.Device.html#bigip_control.Device.load"
 example = "bindings/python/examples/adaptor/pool_members.py"
 test = "bindings/tests/test_rest_pool_members.py"
 
@@ -4452,8 +4444,8 @@ test = "bindings/tests/test_rest_pool_members.py"
 [[proof]]
 language = "python"
 items = ["rest:GET /mgmt/tm/ltm/pool/{resource-id}"]
-symbol = "ManagedPool.read_configuration"
-manual = "python-api/api/bigip_control.adaptor.ManagedPool.html#bigip_control.adaptor.ManagedPool.read_configuration"
+symbol = "Device.load"
+manual = "python-api/api/bigip_control.Device.html#bigip_control.Device.load"
 example = "bindings/python/examples/adaptor/pool_members.py"
 test = "bindings/tests/test_rest_pool_members.py"
 
@@ -4532,8 +4524,8 @@ test = "bindings/tests/test_rest_monitor_timing.py"
 [[proof]]
 language = "python"
 items = ["rest:GET /mgmt/tm/ltm/monitor/tcp/{resource-id}"]
-symbol = "ManagedMonitor.read_timing"
-manual = "python-api/api/bigip_control.adaptor.ManagedMonitor.html#bigip_control.adaptor.ManagedMonitor.read_timing"
+symbol = "Device.load"
+manual = "python-api/api/bigip_control.Device.html#bigip_control.Device.load"
 example = "bindings/python/examples/adaptor/monitor_timing.py"
 test = "bindings/tests/test_rest_monitor_timing.py"
 
@@ -4812,8 +4804,8 @@ test = "crates/drivers/tmsh/tests/changes.rs"
 language = "python"
 group = "tmsh_read_call"
 items = ["operation:tmsh_read"]
-symbol = "Adaptor.tmsh"
-manual = "python-api/api/bigip_control.adaptor.Adaptor.html#bigip_control.adaptor.Adaptor.tmsh"
+symbol = "tmsh.read"
+manual = "python-api/api/bigip_control.driver.tmsh.read.html#bigip_control.driver.tmsh.read"
 example = "bindings/python/examples/driver/tmsh_change.py"
 test = "bindings/python/tests/driver/tmsh_change.py"
 

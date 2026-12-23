@@ -21,7 +21,6 @@ COMPLETE = {
     "pool": "/Tenant/Apps/backend",
     "rules": ["/Tenant/Apps/second", "/Common/first"],
 }
-REVISION = "machineId:sdk-fixture:21.1.0:0.0.26:9"
 
 
 class VirtualHandler(TokenHandler):
@@ -51,7 +50,7 @@ def canonical_address(output):
         return output
 
 
-def verify(command, response, expected, loaded):
+def verify(command, response, expected):
     requests = []
     with serve_https(partial(VirtualHandler, response, requests)) as port:
         env = dict(os.environ, BIGIP_HOST="127.0.0.1", BIGIP_USERNAME="reader", BIGIP_PASSWORD="fixture",
@@ -61,13 +60,12 @@ def verify(command, response, expected, loaded):
     success = (result.returncode != 0 and not result.stdout) if expected is None else (
         result.returncode == 0 and output == expected
     )
-    if not only(requests, TARGET, loaded) or not success:
+    if not only(requests, TARGET) or not success:
         raise SystemExit(f"virtual fixture returned {result.stdout!r} {result.stderr!r} for {requests!r}")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--loaded", action="store_true", help="the client reads a loaded view, whose revision is the generation")
     parser.add_argument("command", nargs=argparse.REMAINDER)
     args = parser.parse_args()
     command = args.command
@@ -75,18 +73,17 @@ if __name__ == "__main__":
         command = command[1:]
     if not command:
         parser.error("supply the virtual configuration client command")
-    revision = "9" if args.loaded else REVISION
-    verify(command, COMPLETE, f"2001:db8::1 0 0 {revision}\npool /Tenant/Apps/backend\n"
-                              "rule /Tenant/Apps/second\nrule /Common/first\n", args.loaded)
+    verify(command, COMPLETE, "2001:db8::1 0 0 9\npool /Tenant/Apps/backend\n"
+                              "rule /Tenant/Apps/second\nrule /Common/first\n")
     verify(command, dict(COMPLETE, destination="/Tenant/Apps/192.0.2.1:443", pool=None, rules=[]),
-           f"192.0.2.1 - 443 {revision}\npool -\n", args.loaded)
+           "192.0.2.1 - 443 9\npool -\n")
     bare = {key: value for key, value in COMPLETE.items() if key not in ("pool", "rules")}
-    verify(command, bare, f"2001:db8::1 0 0 {revision}\npool -\n", args.loaded)
+    verify(command, bare, "2001:db8::1 0 0 9\npool -\n")
     without = {field: {key: value for key, value in COMPLETE.items() if key != field} for field in ("destination", "generation")}
-    verify(command, without["destination"], None, args.loaded)
+    verify(command, without["destination"], None)
     # A loaded view has no revision for an object without a generation.
     verify(command, without["generation"], "2001:db8::1 0 0 -\npool /Tenant/Apps/backend\n"
-           "rule /Tenant/Apps/second\nrule /Common/first\n" if args.loaded else None, args.loaded)
+           "rule /Tenant/Apps/second\nrule /Common/first\n")
     # REST does not tell the folder of a short name, so the iRules are not readable.
-    verify(command, dict(COMPLETE, rules=["unqualified"]), None, args.loaded)
-    verify(command, dict(COMPLETE, fullPath="/Tenant/Apps/other"), None, args.loaded)
+    verify(command, dict(COMPLETE, rules=["unqualified"]), None)
+    verify(command, dict(COMPLETE, fullPath="/Tenant/Apps/other"), None)

@@ -47,6 +47,39 @@ pub struct Pool {
 }
 
 impl Pool {
+    fn add_member(
+        &mut self,
+        pool: &str,
+        body: &Value,
+        generation: u64,
+    ) -> Result<(), (u16, String)> {
+        let name = body["name"].as_str().unwrap_or_default().to_owned();
+        if self.members.contains_key(&name) {
+            return Err((
+                409,
+                format!(
+                    "01020066:3: The requested Pool Member ({pool} {name}) already exists in partition P."
+                ),
+            ));
+        }
+        let member = Member {
+            ratio: body["ratio"].as_i64().unwrap_or(1),
+            session: body["session"].as_str().unwrap_or("user-enabled").into(),
+            generation,
+        };
+        self.members.insert(name, member);
+        Ok(())
+    }
+
+    fn remove_member(&mut self, name: &str) -> Result<(), (u16, String)> {
+        self.members.remove(name).map(|_| ()).ok_or_else(|| {
+            (
+                404,
+                format!("01020036:3: The requested pool member ({name}) was not found."),
+            )
+        })
+    }
+
     fn replace_members(
         &mut self,
         pool_name: &str,
@@ -1309,14 +1342,15 @@ impl State {
                 return Err((409, "the pool exists".into()));
             }
             let mode = body["loadBalancingMode"].as_str().unwrap_or("round-robin");
-            self.pools.insert(
-                name,
-                Pool {
-                    mode: mode.into(),
-                    generation,
-                    ..Pool::default()
-                },
-            );
+            let mut pool = Pool {
+                mode: mode.into(),
+                generation,
+                ..Pool::default()
+            };
+            if body.get("members").is_some() {
+                pool.replace_members(&name, body, generation)?;
+            }
+            self.pools.insert(name, pool);
             self.generation = generation;
             return Ok(json!({"generation": generation}));
         }
@@ -1352,6 +1386,10 @@ impl State {
                         m.session = session.into();
                     }
                     m.generation = generation;
+                }
+                ("DELETE", Some(member)) if !member.is_empty() => pool.remove_member(&member)?,
+                ("POST", Some(member)) if member.is_empty() => {
+                    pool.add_member(&pool_name, body, generation)?;
                 }
                 ("PATCH", None) if body.get("members").is_none() => {
                     let mode = body["loadBalancingMode"]
@@ -1389,6 +1427,7 @@ impl State {
             self.virtuals.clone(),
         );
         let ltm_policies = self.ltm_policies.clone();
+        let gtm = self.gtm.clone();
         for (method, path, body) in &commands {
             if let Err((status, text)) = self.apply(method, path, body) {
                 (
@@ -1402,6 +1441,7 @@ impl State {
                     self.virtuals,
                 ) = saved;
                 self.ltm_policies = ltm_policies;
+                self.gtm = gtm;
                 self.transactions.get_mut(&id).unwrap().0 = "FAILED".into();
                 return error(status, &format!("transaction failed:{text}"));
             }

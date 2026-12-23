@@ -9,9 +9,9 @@ import unittest
 
 from bigip_control import ArchiveDriver, Connection, RestDriver, TmshDriver
 from bigip_control import application, transport, estate
-from bigip_control.adaptor import DriverError, ObjectId, Observation, ObservationState
+from bigip_control.estate import Observation, ObservationState
 from bigip_control.driver.rest import Response
-from bigip_control.model import ObjectPath
+from bigip_control.model import ObjectId, ObjectPath
 
 ESTATE = Path(__file__).resolve().parents[4] / "fixtures/estate"
 
@@ -50,7 +50,7 @@ class EstateTests(unittest.TestCase):
             all(item.observation.state is ObservationState.VERSIONED_ABSENT for item in rejected.observed)
         )
 
-    def test_deploy_fixture_and_reject_connected_mutation(self):
+    def test_deploy_takes_only_a_fixture(self):
         backend = estate.FixtureBackend(
             observed=self.observed,
             reject=ObjectId(**self.manifest["publication"]),
@@ -65,12 +65,10 @@ class EstateTests(unittest.TestCase):
         )
 
         connections = {"east": ArchiveDriver(Connection.file(ESTATE / "checkout.scf"))}
-        check = estate.check_deployment(self.manifest, connections)
-        self.assertFalse(check.ready)
-        self.assertTrue(any("live connection" in blocker.reason for blocker in check.blockers))
-        with self.assertRaises(DriverError) as error:
-            estate.deploy(self.manifest, connections)
-        self.assertEqual(error.exception.code, "bigip.deploy.blocked")
+        connected = estate.Estate(self.manifest, connections)
+        for call in (connected.check, connected.deploy):
+            with self.assertRaisesRegex(TypeError, "FixtureBackend"):
+                call()
 
     def test_archive_preview_blocks_unbound_dns_authority(self):
         connections = {"east": ArchiveDriver(Connection.file(ESTATE / "checkout.scf"))}
@@ -202,12 +200,7 @@ class EstateTests(unittest.TestCase):
              for name, ingress in release["ingress"].items()},
             application.Canary(release["rollout"]["stages"]),
         )
-        rehearsal = application.rehearse(typed_release)
-        self.assertEqual(rehearsal.weights("east").green, 0)
-        rehearsal.apply()
-        self.assertEqual(rehearsal.weights("east").green, 500)
-        rehearsal.rollback()
-        self.assertEqual(rehearsal.weights("east").green, 0)
+        self.assertEqual(application.plan(typed_release), plan)
 
     def test_unqualified_authority_name_stays_a_name(self):
         plan = self.manifest
@@ -219,8 +212,3 @@ class EstateTests(unittest.TestCase):
         self.assertIsNone(result.steps[-1].id.path)
         self.assertIsNone(ObjectId("east", "ltm/pool", "backend").path)
         self.assertEqual(ObjectId("east", "ltm/pool", "/Tenant/backend").partition, "Tenant")
-
-    def test_native_rest_inspection_rejects_writes_before_connecting(self):
-        driver = RestDriver(Connection.https("test.invalid", "reader"))
-        with self.assertRaisesRegex(RuntimeError, "unknown variant"):
-            estate.inspect_rest(driver, "POST", "/mgmt/tm/ltm/virtual")

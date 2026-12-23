@@ -123,7 +123,8 @@ func fieldValues(args *memory, fields map[string]Value) (*C.bigip_field_value, C
 	return &values[0], C.size_t(len(names))
 }
 
-// Add creates an object with these fields. A field can be [Pending].
+// Add creates an object with these fields. It refuses a [Pending] value: use
+// [Transaction.Converge] for one.
 func (tx *Transaction) Add(key Key, fields map[string]Value) error {
 	return tx.edit(key, nil, func(ptr *C.bigip_transaction, made *C.bigip_key, args *memory, _ **C.char, _ C.size_t, problem **C.bigip_error) C.bigip_result {
 		values, count := fieldValues(args, fields)

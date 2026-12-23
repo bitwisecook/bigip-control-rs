@@ -1,0 +1,182 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+//! Entries of an object, such as the members of a pool: their place among
+//! the others, and the facts that a create of an entry restores.
+
+use std::collections::{BTreeMap, BTreeSet};
+
+use bigip_call::{Class, Problem};
+use bigip_object::{Kind, ObjectRef, Observation, Presence, Value};
+
+use crate::{Change, Edit, Operation, Plan, blocker, root};
+
+/// The field that gives an entry its place, for a kind whose entries have an
+/// order with a meaning.
+#[must_use]
+pub fn order_field(kind: &Kind) -> Option<&'static str> {
+    match kind.path().split('/').collect::<Vec<_>>()[..] {
+        ["gtm", "pool", _, "members"] => Some("member-order"),
+        ["gtm", "wideip", _, "pools"] => Some("order"),
+        _ => None,
+    }
+}
+
+/// The objects that the edits can make.
+pub(crate) fn made(edits: &[Edit]) -> BTreeSet<&ObjectRef> {
+    edits
+        .iter()
+        .filter(|edit| matches!(edit, Edit::Add { .. } | Edit::Converge { .. }))
+        .map(Edit::key)
+        .collect()
+}
+
+/// The entries of `owner` of one kind with their places, after the
+/// operations. The place is `None` when no source shows it.
+fn places(
+    owner: Option<&Observation>,
+    key: &ObjectRef,
+    kind: &Kind,
+    field: &str,
+    operations: &[Operation],
+) -> BTreeMap<ObjectRef, Option<i64>> {
+    let place = |value: Option<&Value>| match value {
+        Some(Value::Integer(place)) => Some(*place),
+        _ => None,
+    };
+    let mut out: BTreeMap<_, _> = owner
+        .filter(|owner| owner.presence == Presence::Present)
+        .into_iter()
+        .flat_map(|owner| owner.parts.values())
+        .filter(|part| part.key.kind == *kind)
+        .map(|part| (part.key.clone(), place(part.field(field).value())))
+        .collect();
+    for op in operations
+        .iter()
+        .filter(|op| op.target.parent.as_deref() == Some(key) && op.target.kind == *kind)
+    {
+        match (&op.change, op.field.as_deref()) {
+            (Change::Create(fields), _) => {
+                out.insert(op.target.clone(), place(fields.get(field)));
+            }
+            (Change::Delete, _) => {
+                out.remove(&op.target);
+            }
+            (Change::Set(value), Some(name)) if name == field => {
+                out.insert(op.target.clone(), place(Some(value)));
+            }
+            _ => {}
+        }
+    }
+    out
+}
+
+/// Gives a new entry the place after the last one, if the program gives none.
+pub(crate) fn append(
+    baselines: &BTreeMap<ObjectRef, Observation>,
+    operations: &[Operation],
+    key: &ObjectRef,
+    fields: &mut BTreeMap<Box<str>, Value>,
+) -> Result<(), Problem> {
+    let (Some(field), Some(owner)) = (order_field(&key.kind), key.parent.as_deref()) else {
+        return Ok(());
+    };
+    if fields.contains_key(field) {
+        return Ok(());
+    }
+    let mut next = 0;
+    for (other, place) in places(baselines.get(owner), owner, &key.kind, field, operations) {
+        let place = place.ok_or_else(|| {
+            blocker(
+                Class::Stale,
+                "bigip.preview.incomplete-baseline",
+                format!("the read did not show the {field} of {other}, so {key} has no place"),
+                key,
+            )
+        })?;
+        next = next.max(place.saturating_add(1));
+    }
+    fields.insert(field.into(), Value::Integer(next));
+    Ok(())
+}
+
+/// A blocker for each entry that the plan puts in the place of another one.
+/// The device does not say which of the two comes first.
+pub(crate) fn check_places(baselines: &BTreeMap<ObjectRef, Observation>, plan: &mut Plan) {
+    let mut checked = BTreeSet::new();
+    let mut blockers = Vec::new();
+    for op in &plan.operations {
+        let (Some(field), Some(owner)) =
+            (order_field(&op.target.kind), op.target.parent.as_deref())
+        else {
+            continue;
+        };
+        if !checked.insert((owner, &op.target.kind)) {
+            continue;
+        }
+        let entries = places(
+            baselines.get(owner),
+            owner,
+            &op.target.kind,
+            field,
+            &plan.operations,
+        );
+        let moved = |key: &ObjectRef| {
+            plan.operations.iter().any(|op| {
+                op.target == *key
+                    && (matches!(op.change, Change::Create(_))
+                        || op.field.as_deref() == Some(field))
+            })
+        };
+        let mut taken: BTreeMap<i64, &ObjectRef> = BTreeMap::new();
+        for (key, place) in &entries {
+            let Some(place) = place else { continue };
+            if let Some(other) = taken.insert(*place, key)
+                && (moved(key) || moved(other))
+            {
+                blockers.push(blocker(
+                    Class::Conflict,
+                    "bigip.preview.exists",
+                    format!("{key} and {other} both have {field} {place}"),
+                    owner,
+                ));
+            }
+        }
+    }
+    plan.blockers.extend(blockers);
+}
+
+/// The blocker for an entry of an object that is absent and that no edit
+/// makes.
+pub(crate) fn no_owner(key: &ObjectRef) -> Problem {
+    let owner = root(key);
+    blocker(
+        Class::NotFound,
+        "bigip.preview.absent",
+        format!("{owner} is not present, so {key} has no place"),
+        owner,
+    )
+}
+
+/// Whether a field that the catalogue does not describe has the value that
+/// the device gives to each new pool member. A create gives it again.
+pub(crate) fn implied(kind: &Kind, name: &str, text: &str) -> bool {
+    if kind.path() != "ltm/pool/members" {
+        return false;
+    }
+    let name: String = name
+        .chars()
+        .filter(|c| *c != '-')
+        .map(|c| c.to_ascii_lowercase())
+        .collect();
+    match name.as_str() {
+        "connectionlimit" => text == "0",
+        "dynamicratio" => text == "1",
+        "ephemeral" => text == "false",
+        "fqdn" | "logging" | "ratelimit" => text == "disabled",
+        "inheritprofile" => text == "enabled",
+        // A status that the monitor gives, and not a setting.
+        "state" => matches!(text, "up" | "down" | "unchecked" | "checking"),
+        _ => false,
+    }
+}

@@ -1,63 +1,88 @@
 # SPDX-License-Identifier: MIT
 
+import json
 import os
+import time
 import unittest
 
-from bigip_control.driver.rest import RestClient
+from bigip_control import Connection, InvalidError, Providers, RestDriver, TmshDriver
+from bigip_control.driver.rest import Response, Route
+from bigip_control.transport import Exchange
 
 
-class Session:
-    def __init__(self):
+class Appliance(Exchange):
+    """A device in this process. It keeps each request that is not for its identity."""
+
+    def __init__(self, delay=0.0):
+        self.delay = delay
         self.requests = []
 
-    def inspect(self, method, template, parameters, query):
-        self.requests.append((method, template, parameters, dict(query)))
-        return 200, [("set-cookie", "one"), ("set-cookie", "two")], b'{"ok":true}'
+    def send(self, request):
+        identity = {
+            "/mgmt/tm/sys/version": {"entries": {"version": {"nestedStats": {"entries": {
+                "Version": {"description": "21.1.0.4"}, "Build": {"description": "0.0.3"}}}}}},
+            "/mgmt/tm/cm/device": {"items": [{"selfDevice": True, "machineId": "lab"}]},
+        }.get(request.target)
+        if identity is not None:
+            return Response(200, (), json.dumps(identity).encode())
+        self.requests.append((request.method, request.target))
+        time.sleep(self.delay)
+        return Response(200, (("set-cookie", "one"), ("set-cookie", "two")), b'{"ok":true}')
+
+
+def route(device, template, **options):
+    return Route(RestDriver(Connection.exchange(device)), template, **options)
 
 
 class RestTests(unittest.TestCase):
-    def test_bound_route_uses_native_values(self):
-        session = Session()
-        client = RestClient(session)
-        path = "/mgmt/tm/ltm/virtual/{resource-id}"
-        route = client[path]
-        response = route.get("/Common/example", select=("name", "destination"), top=5)
-        self.assertEqual(session.requests[0], (
-            "GET", path, ["/Common/example"], {"$select": "name,destination", "$top": "5"},
-        ))
+    def test_a_route_encodes_the_request_and_keeps_the_native_response(self):
+        device = Appliance()
+        virtual = route(device, "/mgmt/tm/ltm/virtual/{resource-id}")
+        response = virtual.get("/Common/example", select=("name", "destination"), top=5)
         self.assertEqual(response.status, 200)
         self.assertEqual(response.headers, (("set-cookie", "one"), ("set-cookie", "two")))
-        self.assertEqual(response.json(), {"ok": True})
-        route.head("/Common/example")
-        route.options("/Common/example")
-        self.assertEqual([method for method, *_ in session.requests], ["GET", "HEAD", "OPTIONS"])
+        self.assertEqual((response.content, response.json()), (b'{"ok":true}', {"ok": True}))
+        virtual.head("/Common/example")
+        virtual.options("/Common/example")
+        target = "/mgmt/tm/ltm/virtual/~Common~example"
+        method, first = device.requests[0]
+        self.assertEqual((method, first.partition("?")[0]), ("GET", target))
+        self.assertEqual(first, virtual.request_target(
+            "/Common/example", query={"$select": "name,destination", "$top": 5}))
+        self.assertEqual(device.requests[1:], [("HEAD", target), ("OPTIONS", target)])
 
-    def test_invalid_queries_fail_before_io(self):
-        session = Session()
-        route = RestClient(session)["/mgmt/tm/ltm/virtual"]
+    def test_a_request_that_is_not_valid_is_not_sent(self):
+        device = Appliance()
+        virtuals = route(device, "/mgmt/tm/ltm/virtual")
         for options in ({"select": "name"}, {"top": 0}, {"top": 3, "query": {"$top": "2"}}):
             with self.assertRaises((TypeError, ValueError)):
-                route.get(**options)
-        self.assertEqual(session.requests, [])
+                virtuals.get(**options)
+        with self.assertRaises(InvalidError):
+            route(device, "/mgmt/tm/ltm/nothing").get()
+        with self.assertRaisesRegex(InvalidError, "not a raw tmsh operation"):
+            shell = Connection.shell_over_rest(Connection.exchange(device))
+            Route(TmshDriver(shell), "/mgmt/tm/ltm/virtual").get()
+        self.assertEqual(device.requests, [])
+
+    def test_the_limit_ends_the_wait(self):
+        with self.assertRaises(TimeoutError):
+            route(Appliance(delay=1.0), "/mgmt/tm/ltm/virtual", timeout=0.05).get()
 
 
 class LoopbackFixtureTests(unittest.TestCase):
     @unittest.skipUnless(os.environ.get("BIGIP_REST_FIXTURE_PORT"), "run with the loopback HTTPS fixture")
     def test_virtual_routes(self):
-        from bigip_control import Connection, Providers, RestDriver, adaptor, estate
-
         authority = f'127.0.0.1:{os.environ["BIGIP_REST_FIXTURE_PORT"]}'
         driver = RestDriver(Connection.https(authority, "reader", verify_tls=False))
         providers = Providers(credentials=lambda authority, account: "fixture")
-        appliance = adaptor.Adaptor(driver=driver, providers=providers)
-        collection = appliance.rest["/mgmt/tm/ltm/virtual"]
+        collection = Route(driver, "/mgmt/tm/ltm/virtual", providers=providers)
         response = collection.get(select=("name", "partition", "destination", "pool"), top=10)
         self.assertEqual(response.status, 200)
         self.assertEqual([value for key, value in response.headers if key.lower() == "set-cookie"], ["a=1", "b=2"])
         self.assertEqual(response.json()["items"][0]["name"], "checkout")
 
         key = "/Tenant/Apps/checkout"
-        instance = appliance.rest["/mgmt/tm/ltm/virtual/{resource-id}"]
+        instance = Route(driver, "/mgmt/tm/ltm/virtual/{resource-id}", providers=providers)
         response = instance.get(key)
         self.assertEqual(response.status, 200)
         self.assertEqual(response.json()["fullPath"], key)
@@ -67,9 +92,4 @@ class LoopbackFixtureTests(unittest.TestCase):
         self.assertEqual(response.status, 204)
         self.assertIn(("allow", "GET, OPTIONS"), response.headers)
         self.assertEqual(response.content, b"")
-
-        inspected = estate.inspect_rest(
-            driver, "OPTIONS", "/mgmt/tm/ltm/virtual/{resource-id}", parameters=(key,), providers=providers,
-        )
-        self.assertEqual(inspected["status"], 204)
-        self.assertIn(["allow", "GET, OPTIONS"], inspected["headers"])
+        self.assertEqual(instance.options(key).status, 204)

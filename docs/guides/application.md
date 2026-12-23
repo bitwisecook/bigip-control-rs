@@ -1,6 +1,6 @@
 # Traffic allocation and application releases
 
-[Stack manual](README.md) · [Application API](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/application/index.html) · [Python fixture API](../../bindings/python/docs/fixture-rollout.md)
+[Stack manual](README.md) · [Application API](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/application/index.html) · [Python examples](../../bindings/python/docs/stack-examples.md#traffic-allocation-and-application-releases)
 
 Application rollout selects the serving revision that receives traffic, and
 when to go to the next stage. Estate makes the changes for one stage and makes

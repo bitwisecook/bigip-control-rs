@@ -7,14 +7,14 @@ import json
 
 from collections.abc import Mapping, Sequence
 from dataclasses import asdict, dataclass, field, fields
+from enum import Enum
 from ipaddress import IPv4Address, IPv4Network, IPv6Address, IPv6Network
 from typing import Literal, TypedDict, cast
 
 from bigip_control import ArchiveDriver, Endpoint, Providers, RestDriver, TmshDriver
-from bigip_control._native import inspect_rest as _inspect_rest
-from bigip_control._native import invoke_connected
+from bigip_control._native import invoke_drivers
 from bigip_control._protocol import request as _request, result as _result
-from bigip_control.adaptor import ManagedObject, MonitorPolicy, ObjectId, Observation, ObservationState
+from bigip_control.model import MonitorPolicy, ObjectId
 from bigip_control.secret import SecretMap, SecretToken, _encode
 
 
@@ -53,8 +53,8 @@ class ListenerConfiguration:
     """The desired destination of a listener, with its optional linked objects."""
 
     destination: Endpoint
-    pool: str | ObjectId | ManagedObject | None = None
-    rules: Sequence[str | ObjectId | ManagedObject] | None = None
+    pool: str | ObjectId | None = None
+    rules: Sequence[str | ObjectId] | None = None
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -125,8 +125,6 @@ def _configuration(value: object) -> object:
         return value.to_wire()
     if isinstance(value, (IPv4Address, IPv6Address, IPv4Network, IPv6Network)):
         return str(value)
-    if isinstance(value, ManagedObject):
-        return value.path
     if isinstance(value, ObjectId):
         return value.name
     if isinstance(value, MonitorPolicy):
@@ -173,6 +171,33 @@ def _manifest_input(manifest: ManifestInput) -> dict[str, object]:
             for item in manifest.objects
         ],
     }
+
+
+class ObservationState(str, Enum):
+    """What a read established about an object.
+
+    ``UNKNOWN`` does not mean that the object is absent. ``VERSIONED_ABSENT`` is an
+    absence with a revision.
+    """
+
+    ABSENT = "absent"
+    VERSIONED_ABSENT = "versioned_absent"
+    PRESENT = "present"
+    UNKNOWN = "unknown"
+
+
+@dataclass(frozen=True)
+class Observation:
+    """The state of an object in a fixture.
+
+    ``restorable`` is True if ``value`` is sufficient to restore the object.
+    """
+
+    state: ObservationState
+    revision: str | None = None
+    owner: str | None = None
+    value: dict[str, object] | None = None
+    restorable: bool = False
 
 
 @dataclass(frozen=True)
@@ -334,29 +359,9 @@ def _transaction_result(result: dict) -> RehearsalResult:
 ConnectedDriver = ArchiveDriver | RestDriver | TmshDriver
 
 
-def _connected_request(
-    operation: str,
-    manifest: ManifestInput,
-    connections: Mapping[str, ConnectedDriver],
-    providers: Providers | None,
-) -> object:
-    request = json.dumps({
-        "version": 1,
-        "operation": operation,
-        "input": {"manifest": _manifest_input(manifest), "drivers": {}},
-    }, default=_encode)
-    return _result(json.loads(invoke_connected(request, dict(connections), providers)))
-
-
-def check_deployment(
-    manifest: ManifestInput, target: FixtureBackend | Mapping[str, ConnectedDriver],
-    *, providers: Providers | None = None,
-) -> DeploymentCheck:
-    """Examine the changes and their inverses on a fixture or on devices. Changes nothing."""
-    if isinstance(target, FixtureBackend):
-        result = _request("estate_check_fixture", target._input(manifest))
-    else:
-        result = cast(dict, _connected_request("estate_check_deployment", manifest, target, providers))
+def check_deployment(manifest: ManifestInput, target: FixtureBackend) -> DeploymentCheck:
+    """Examine the changes and their inverses on a fixture. Changes nothing."""
+    result = _request("estate_check_fixture", target._input(manifest))
     return DeploymentCheck(
         result["ready"],
         [
@@ -366,20 +371,12 @@ def check_deployment(
     )
 
 
-def deploy(
-    manifest: ManifestInput, target: FixtureBackend | Mapping[str, ConnectedDriver],
-    *, providers: Providers | None = None,
-) -> RehearsalResult:
-    """Examine a deployment, then run it.
+def deploy(manifest: ManifestInput, target: FixtureBackend) -> RehearsalResult:
+    """Examine a deployment, then run it on a fixture.
 
-    No driver supplies a qualified write. Thus a target of drivers always raises
-    :class:`~bigip_control.adaptor.DriverError`, and only a fixture can change.
+    To change devices, use a transaction of :class:`bigip_control.Estate`.
     """
-    if isinstance(target, FixtureBackend):
-        result = _request("estate_deploy_fixture", target._input(manifest))
-    else:
-        result = cast(dict, _connected_request("estate_deploy", manifest, target, providers))
-    return _transaction_result(result)
+    return _transaction_result(_request("estate_deploy_fixture", target._input(manifest)))
 
 
 def preview_with_drivers(
@@ -387,7 +384,12 @@ def preview_with_drivers(
     providers: Providers | None = None,
 ) -> ConnectedPreview:
     """Read each authority through its driver and preview the estate."""
-    return cast(ConnectedPreview, _connected_request("estate_preview_drivers", manifest, connections, providers))
+    request = json.dumps({
+        "version": 1,
+        "operation": "estate_preview_drivers",
+        "input": {"manifest": _manifest_input(manifest)},
+    }, default=_encode)
+    return cast(ConnectedPreview, _result(json.loads(invoke_drivers(request, dict(connections), providers))))
 
 
 @dataclass(frozen=True)
@@ -416,7 +418,7 @@ class EstatePreview:
 
 @dataclass(frozen=True)
 class Estate:
-    """A desired topology with its deployment target."""
+    """A desired topology with its target: a fixture, or the driver of each authority to preview."""
 
     manifest: ManifestInput
     target: FixtureBackend | Mapping[str, ConnectedDriver]
@@ -449,47 +451,15 @@ class Estate:
         """The secrets that the agent of each authority must supply. See :func:`secrets`."""
         return secrets(self.manifest)
 
+    def _fixture(self) -> FixtureBackend:
+        if not isinstance(self.target, FixtureBackend):
+            raise TypeError("expected a FixtureBackend. To change devices, use bigip_control.Estate")
+        return self.target
+
     def check(self) -> DeploymentCheck:
-        """Examine the changes and their inverses. Changes nothing."""
-        return check_deployment(self.manifest, self.target, providers=self.providers)
+        """Examine the changes and their inverses on the fixture. Changes nothing."""
+        return check_deployment(self.manifest, self._fixture())
 
     def deploy(self) -> RehearsalResult:
-        """Read the target again, then run the deployment. See :func:`deploy`."""
-        return deploy(self.manifest, self.target, providers=self.providers)
-
-
-class _RESTOriginalBody(TypedDict, total=False):
-    body_base64: str
-
-
-class RESTResponse(_RESTOriginalBody):
-    status: int
-    headers: list[list[str]]
-    encoding: Literal["json", "text", "base64"]
-    body: object
-
-
-def inspect_rest(
-    driver: RestDriver,
-    method: Literal["GET", "HEAD", "OPTIONS"],
-    route: str,
-    *,
-    parameters: Sequence[str] = (),
-    query: Mapping[str, str] | None = None,
-    providers: Providers | None = None,
-) -> RESTResponse:
-    """Read one route of the v21 catalogue and return the native response.
-
-    ``parameters`` are the values for the route template, in order.
-    """
-    request = json.dumps({
-        "version": 1,
-        "operation": "rest_inspect",
-        "input": {
-            "method": method,
-            "route": route,
-            "parameters": list(parameters),
-            "query": dict(query or {}),
-        },
-    })
-    return cast(RESTResponse, _result(json.loads(_inspect_rest(driver, request, providers))))
+        """Run the deployment on the fixture. See :func:`deploy`."""
+        return deploy(self.manifest, self._fixture())

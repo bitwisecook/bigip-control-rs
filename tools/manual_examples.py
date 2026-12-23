@@ -43,10 +43,3 @@ def example_source(root, language, name):
     folder = root / "crates/control" if language == "Rust" else (
         root / "bindings" / EXAMPLE_FOLDERS.get(language, language.lower()))
     return (folder / "examples" / name).read_text(encoding="utf-8")
-
-
-def python_driver(*, ssh=False):
-    if ssh:
-        return ('TmshDriver(Connection.ssh(os.environ["BIGIP_HOST"], os.environ["BIGIP_USERNAME"], '
-                'os.environ["BIGIP_KNOWN_HOSTS"]))')
-    return 'RestDriver(Connection.https(os.environ["BIGIP_HOST"], os.environ["BIGIP_USERNAME"]))'

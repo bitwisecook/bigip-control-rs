@@ -3,6 +3,8 @@
 
 //! Drivers of the program.
 
+use std::cell::RefCell;
+
 use bigip_control::transport::{HttpExchange, HttpReply, HttpRequest};
 use bigip_control::{Call, Problem};
 use pyo3::prelude::*;
@@ -15,10 +17,44 @@ use crate::error::problem_of_raised;
 /// `Request` and `Response` of `bigip_control.transport`.
 pub(crate) struct PyExchange(pub(crate) Py<PyAny>);
 
+/// The exception of the last request.
+#[derive(Default)]
+struct Raised(Option<PyErr>);
+
+thread_local! {
+    /// Set only while an operation on this thread asks for the exception.
+    static RAISED: RefCell<Option<Raised>> = const { RefCell::new(None) };
+}
+
+/// Runs one operation, and gives the exception that its last request raised.
+pub(crate) fn capture<T>(run: impl FnOnce() -> T) -> (T, Option<PyErr>) {
+    // An exchange can start an operation of its own, so the outer slot comes back at the end.
+    struct Restore(Option<Raised>);
+    impl Drop for Restore {
+        fn drop(&mut self) {
+            RAISED.replace(self.0.take());
+        }
+    }
+
+    let _restore = Restore(RAISED.replace(Some(Raised::default())));
+    let result = run();
+    (result, RAISED.take().and_then(|slot| slot.0))
+}
+
+fn keep(raised: Option<PyErr>) {
+    RAISED.with_borrow_mut(|slot| {
+        if let Some(slot) = slot {
+            slot.0 = raised;
+        }
+    });
+}
+
 impl HttpExchange for PyExchange {
     fn exchange(&self, _call: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
+        keep(None);
         Python::attach(|py| {
             let raised = |e: PyErr| {
+                keep(Some(e.clone_ref(py)));
                 problem_of_raised(py, &e, "bigip.driver.raised")
                     .delivered(bigip_control::Delivery::MaybeDelivered)
             };

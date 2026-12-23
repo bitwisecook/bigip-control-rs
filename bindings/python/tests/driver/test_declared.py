@@ -1,17 +1,17 @@
 # SPDX-License-Identifier: MIT
 
+import itertools
 import json
 import unittest
 
-from bigip_control import ArchiveDriver, Connection
-from bigip_control.adaptor import Adaptor, DriverError
+from bigip_control import ArchiveDriver, BigipError, Connection, InvalidError, RestDriver
 from bigip_control.driver.declared import (
     Action, ApplyError, BlockerReason, Comparison, Declaration, DeclarationError, DeclarationReason, Doubt, Fault,
-    Member, Outcome, Resource, ResourceAction, _application_read, _check, compare, plan, rehearse,
+    Member, Outcome, Resource, ResourceAction, _application_read, _check, application, applications, check, compare,
+    plan, rehearse,
 )
 from bigip_control.driver.rest import Response
 from bigip_control.transport import Exchange
-from tests.model.test_objects import CONFIGURATION
 
 WEB = Member("tm:ltm:pool", "web")
 
@@ -112,9 +112,9 @@ class RehearsalTest(unittest.TestCase):
     def test_each_failure_has_its_outcome(self):
         change = plan(shop("before"), shop("after"))
         for error, options in (
-            (("blocked", "NotSent", "bigip.deploy.blocked"), {"current": shop("other", "/Common/other")}),
-            (("refused", "Answered", "bigip.read.failed"), {"fault": Fault.REFUSE}),
-            (("uncertain", "MaybeDelivered", "bigip.read.failed"), {"fault": Fault.LOSE_RESPONSE}),
+            (("blocked", "not-sent", "bigip.deploy.blocked"), {"current": shop("other", "/Common/other")}),
+            (("refused", "answered", "bigip.read.failed"), {"fault": Fault.REFUSE}),
+            (("uncertain", "maybe-delivered", "bigip.read.failed"), {"fault": Fault.LOSE_RESPONSE}),
         ):
             with self.subTest(error), self.assertRaises(ApplyError) as raised:
                 rehearse(change, **options)
@@ -133,7 +133,7 @@ class CompareTest(unittest.TestCase):
         found = compare(shop("after"), response)
         self.assertEqual(found.application.resources[0].path, "/Common/shop/web")
         self.assertIs(found.comparison.unconfirmed[0].doubt, Doubt.DIFFERENT)
-        with self.assertRaises(DriverError):
+        with self.assertRaises(InvalidError):
             compare(shop("after", "/Common/other"), response)
 
 
@@ -141,7 +141,7 @@ class MessageTest(unittest.TestCase):
     DEVICE = {"member": "machineId:one", "version": "21.1.0", "build": "0.0.26"}
 
     def test_each_blocker_and_doubt_has_a_type(self):
-        check = _check({
+        found = _check({
             "device": self.DEVICE, "ready": False,
             "blockers": [
                 {"reason": "missing_partition", "partition": "Store", "message": "no Store"},
@@ -153,13 +153,13 @@ class MessageTest(unittest.TestCase):
                 "incomplete": True,
             },
         })
-        partition, resource = check.blockers
+        partition, resource = found.blockers
         self.assertEqual((partition.reason, partition.partition, str(partition)),
                          (BlockerReason.MISSING_PARTITION, "Store", "no Store"))
         self.assertEqual((resource.reason, resource.resource), (BlockerReason.MISSING_RESOURCE, WEB))
-        self.assertFalse(check.ready or check.comparison.is_confirmed)
-        self.assertIs(check.comparison.unconfirmed[0].doubt, Doubt.NOT_REPORTED)
-        self.assertTrue(check.comparison.incomplete)
+        self.assertFalse(found.ready or found.comparison.is_confirmed)
+        self.assertIs(found.comparison.unconfirmed[0].doubt, Doubt.NOT_REPORTED)
+        self.assertTrue(found.comparison.incomplete)
         self.assertTrue(Comparison((), (), ()).is_confirmed)
         self.assertFalse(Comparison((), (), (), incomplete=True).is_confirmed)
 
@@ -168,10 +168,10 @@ class MessageTest(unittest.TestCase):
 
 
 class DriverTest(unittest.TestCase):
-    def test_inventory_keeps_the_opened_peer_and_the_callback_exception(self):
+    def test_inventory_keeps_one_peer_and_the_exception_of_the_exchange(self):
         class Appliance(Exchange):
-            peer = "opened-peer"
-            reads = 0
+            peers = iter(())
+            inventory = b'[{"name": "/Common/shop", "partition": "Common"}]'
 
             def send(self, request):
                 if request.target == "/mgmt/tm/sys/version":
@@ -180,36 +180,35 @@ class DriverTest(unittest.TestCase):
                         "Build": {"description": "0.0.3"},
                     }}}}}
                 elif request.target == "/mgmt/tm/cm/device":
-                    body = {"items": [{"selfDevice": True, "machineId": self.peer}]}
-                else:
-                    self.reads += 1
+                    body = {"items": [{"selfDevice": True, "machineId": next(self.peers)}]}
+                elif self.inventory is None:
                     raise ConnectionError("inventory callback failed")
+                else:
+                    return Response(200, (), self.inventory)
                 return Response(200, (), json.dumps(body).encode())
 
         exchange = Appliance()
-        adaptor = Adaptor(driver=exchange)
-        exchange.peer = "different-peer"
-        with self.assertRaises(DriverError) as changed:
-            adaptor.declared_applications()
+        driver = RestDriver(Connection.exchange(exchange))
+        exchange.peers = itertools.chain(["one"], itertools.repeat("other"))
+        with self.assertRaises(BigipError) as changed:
+            applications(driver)
         self.assertEqual(changed.exception.code, "bigip.device.identity-changed")
-        self.assertEqual(exchange.reads, 0)
+        self.assertIsNone(changed.exception.__cause__)
 
-        exchange.peer = "opened-peer"
-        with self.assertRaises(DriverError) as unavailable:
-            adaptor.declared_applications()
-        self.assertIsInstance(unavailable.exception.__cause__.__cause__, ConnectionError)
-        self.assertGreater(exchange.reads, 0)
+        exchange.peers, exchange.inventory = itertools.repeat("one"), None
+        with self.assertRaises(BigipError) as unavailable:
+            applications(driver)
+        self.assertIsInstance(unavailable.exception.__cause__, ConnectionError)
         self.assertNotIn("inventory callback failed", str(unavailable.exception))
 
     def test_an_archive_has_no_declarative_api(self):
-        archive = Adaptor(driver=ArchiveDriver(Connection.file(CONFIGURATION)))
-        change = plan(None, shop("after"))
+        archive = ArchiveDriver(Connection.file("bigip.conf"))
         for call in (
-            archive.declared_applications,
-            lambda: archive.declared_application("/Common/shop"),
-            lambda: archive.check_declared(change),
+            lambda: applications(archive),
+            lambda: application(archive, "/Common/shop"),
+            lambda: check(archive, plan(None, shop("after"))),
         ):
-            with self.assertRaises(TypeError):
+            with self.assertRaisesRegex(InvalidError, "archive driver"):
                 call()
 
 

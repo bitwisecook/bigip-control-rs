@@ -311,7 +311,7 @@ module BigIP
     # a read shows the same application, :uncertain if the application possibly changed, or
     # :not_sent if the connection or a read failed before the change.
     attr_reader :outcome
-    # How far the request came: "NotSent", "MaybeDelivered" or "Answered".
+    # How far the request came: "not-sent", "maybe-delivered" or "answered".
     attr_reader :delivery
     # The path of the application. It is nil for :not_sent.
     attr_reader :application

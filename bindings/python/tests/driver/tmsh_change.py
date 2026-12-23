@@ -6,8 +6,7 @@
 import json
 import os
 
-from bigip_control import ArchiveDriver, Connection, Providers, TmshDriver
-from bigip_control.adaptor import Adaptor, DriverError
+from bigip_control import ArchiveDriver, BigipError, Connection, Providers, TmshDriver
 from bigip_control.transport import Request, Exchange
 from bigip_control.driver.rest import Response
 from bigip_control.secret import SecretError, SecretReason, SecretToken
@@ -44,8 +43,8 @@ def check_reads(read, writer: Writer) -> None:
     read(Query("ltm pool", folder="/Common", without_defaults=True))
     help_page = read(Query("ltm pool", action=Action.HELP))
     assert help_page.entries is None and help_page.text == "done"
-    assert "01020036:3" in str(fails(DriverError, read, Query("sys nothing", "a")))
-    fails(DriverError, read, Query("ltm pool", "all"))
+    assert "01020036:3" in str(fails(BigipError, read, Query("sys nothing", "a")))
+    fails(BigipError, read, Query("ltm pool", "all"))
     check_pool(writer.read(pool))
 
 
@@ -105,13 +104,14 @@ class Device(Exchange):
 
 def check_driver() -> None:
     device = Device()
-    writer = Writer(device)
+    driver = TmshDriver(Connection.shell_over_rest(Connection.exchange(device)))
+    writer = Writer(driver)
     assert writer.run(Command(Verb.SAVE, "sys config")) == "done"
-    assert Adaptor(driver=device).tmsh(Query("ltm", action=Action.HELP)).text == "done"
+    assert read(driver, Query("ltm", action=Action.HELP)).text == "done"
     device.offline = True
     error = refused(Delivery.MAYBE_DELIVERED, "OSError", writer.run, Command(Verb.REBOOT))
     assert isinstance(error.__cause__, OSError)
-    assert isinstance(fails(DriverError, writer.read, Query("ltm pool")).__cause__, OSError)
+    assert isinstance(fails(BigipError, writer.read, Query("ltm pool")).__cause__, OSError)
 
 
 def main() -> None:

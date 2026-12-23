@@ -5,8 +5,9 @@
 
 A :class:`Declaration` holds all the objects of one application. :func:`plan` compares
 two declarations, :func:`compare` examines a saved response, and :func:`rehearse` runs a
-plan in memory. They open no connection. :class:`.adaptor.Adaptor` reads the
-applications, checks a plan and applies it.
+plan in memory. They open no connection. :func:`applications`, :func:`application` and
+:func:`check` read a device through its REST driver. To apply a plan, use a transaction of
+the device.
 """
 
 from __future__ import annotations
@@ -17,7 +18,7 @@ from enum import Enum
 from typing import Any
 
 from bigip_control import errors as _errors
-from bigip_control.adaptor import DriverError
+from bigip_control._native import Providers, RestDriver
 from bigip_control.profile import DeviceIdentity
 
 
@@ -119,28 +120,28 @@ class Outcome(str, Enum):
     NOT_SENT = "not_sent"
 
 
-class DeclarationError(DriverError, _errors.InvalidError):
+class DeclarationError(_errors.InvalidError):
     """A declaration or a plan that is not valid.
 
     ``fields`` has the values that the reason refers to, for example ``kind``, ``name``
     and ``property``. It never has the value of a secret.
     """
 
-    def __init__(
-        self, message: str, reason: DeclarationReason, fields: Mapping[str, str],
-        code: str = "bigip.protocol.invalid-request",
-        *, _record: _errors._Record | None = None,
-    ) -> None:
-        super().__init__(message, None, None, code, _record=_record)
+    def __init__(self, record: _errors._Record, reason: DeclarationReason, fields: Mapping[str, str]) -> None:
+        super().__init__(record)
         self.reason = reason
         self.fields = fields
+
+
+def _not_valid(message: str, reason: DeclarationReason, fields: Mapping[str, str]) -> DeclarationError:
+    return DeclarationError(_errors._local("invalid", "bigip.protocol.invalid-request", message), reason, fields)
 
 
 def _check_settings(settings: Mapping[str, object], fields: set[str]) -> None:
     reserved = settings.keys() & fields
     if reserved:
         setting = min(reserved)
-        raise DeclarationError(
+        raise _not_valid(
             f"{setting!r} is not a setting", DeclarationReason.SETTING, {"field": setting})
 
 
@@ -180,7 +181,7 @@ class Declaration:
         # /Common/shop has an empty first part.
         root, partition, name = (*self.application.split("/", 2), "", "")[:3]
         if root or not partition or not name:
-            raise DeclarationError(
+            raise _not_valid(
                 f"{self.application!r} is not an application path such as /Common/shop",
                 DeclarationReason.PATH, {"path": self.application},
             )
@@ -379,7 +380,7 @@ class ComparedApplication:
     comparison: Comparison
 
 
-class ApplyError(DriverError):
+class ApplyError(_errors.BigipError):
     """A change that did not run, or with a result that is not known.
 
     ``application`` is None if ``outcome`` is ``NOT_SENT``. ``blockers`` has a value only
@@ -388,10 +389,10 @@ class ApplyError(DriverError):
     """
 
     def __init__(
-        self, message: str, code: str, delivery: str | None, outcome: Outcome, application: str | None,
-        blockers: tuple[Blocker, ...], observed: ObservedApplication | None, *, _record: _errors._Record | None = None,
+        self, record: _errors._Record, outcome: Outcome, application: str | None,
+        blockers: tuple[Blocker, ...], observed: ObservedApplication | None,
     ) -> None:
-        super().__init__(message, None, delivery, code, _record=_record)
+        super().__init__(record)
         self.outcome = outcome
         self.application = application
         self.blockers = blockers
@@ -401,7 +402,7 @@ class ApplyError(DriverError):
 def compare(declaration: Declaration, response: Mapping[str, object]) -> ComparedApplication:
     """Compare a declaration with a response for its application that you saved.
 
-    Opens no connection. Raises :class:`.adaptor.DriverError` if the response is not for
+    Opens no connection. Raises :class:`.errors.InvalidError` if the response is not for
     the application.
     """
     from bigip_control._protocol import request
@@ -426,6 +427,38 @@ def rehearse(plan: Plan, *, current: Declaration | None = None, fault: Fault | N
         "current": None if current is None else current._message(),
         "fault": None if fault is None else fault.value,
     }))
+
+
+def applications(
+    driver: RestDriver, *, providers: Providers | None = None, timeout: float | None = None,
+) -> Applications:
+    """Read the path of each application of the Declarative API.
+
+    The ``providers`` give the password of the account. ``timeout`` is the limit in seconds; after
+    it, the read raises ``TimeoutError``. A read that fails raises a
+    :class:`~bigip_control.errors.BigipError`.
+    """
+    from bigip_control._protocol import call
+
+    return _applications(call(driver, "declared_applications", {}, providers, timeout))
+
+
+def application(
+    driver: RestDriver, path: str, *, providers: Providers | None = None, timeout: float | None = None,
+) -> ApplicationRead:
+    """Read an application, for example ``/Common/shop``, as it is now. See :func:`applications`."""
+    from bigip_control._protocol import call
+
+    return _application_read(call(driver, "declared_application", {"application": path}, providers, timeout))
+
+
+def check(
+    driver: RestDriver, plan: Plan, *, providers: Providers | None = None, timeout: float | None = None,
+) -> Check:
+    """Find what prevents a plan on this device. Changes nothing. See :func:`applications`."""
+    from bigip_control._protocol import call
+
+    return _check(call(driver, "declared_check", _pair(plan.previous, plan.desired), providers, timeout))
 
 
 def _pair(previous: Declaration | None, desired: Declaration | None) -> dict[str, object]:
@@ -460,17 +493,16 @@ def _observed(row: dict[str, Any]) -> ObservedApplication:
     )
 
 
-def _failure(error: dict[str, Any]) -> DriverError:
+def _failure(error: dict[str, Any]) -> _errors.BigipError:
     detail = dict(error["detail"])
     record = _errors._record_from_fields(error)
     if "reason" in detail:
         reason = DeclarationReason(detail.pop("reason"))
-        return DeclarationError(record.message, reason, detail, record.code, _record=record)
+        return DeclarationError(record, reason, detail)
     observed = detail.get("observed")
     return ApplyError(
-        record.message, record.code, detail["delivery"], Outcome(detail["outcome"]),
-        detail.get("application"), tuple(_blocker(row) for row in detail.get("blockers", ())),
-        None if observed is None else _observed(observed), _record=record,
+        record, Outcome(detail["outcome"]), detail.get("application"), tuple(_blocker(row) for row in detail.get("blockers", ())),
+        None if observed is None else _observed(observed),
     )
 
 

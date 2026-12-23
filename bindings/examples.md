@@ -82,14 +82,9 @@ cargo run --locked --manifest-path Cargo.toml -p bigip-control-protocol --exampl
 
 Install maturin in an active virtual environment, and then run the
 [Python example](python/examples/layers.py). It calls `bigip_control.invoke` for
-the shared requests. In typed mode it uses `Graph.from_archive`,
-`graph.pool_links` and `FixtureRollout.apply`.
-
-The typed example has two rehearsals:
-
-- The first promotion fails. East keeps 500 basis points on green from the canary,
-  and west stays fully on blue.
-- The second promotion is successful, and the two sites are 100% green.
+the shared requests. In typed mode it reads a snapshot into a typed view. Then it
+commits a canary with `estate.transaction` on simulated devices, and reverts it with
+`outcome.revert`.
 
 ```sh
 requests_dir=$(mktemp -d)

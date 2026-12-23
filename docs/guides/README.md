@@ -18,7 +18,7 @@ Start at the highest layer that gives the output for your task:
 | [Transport](transport.md) | Management origins, TLS, credentials, deadlines, delivery and recorded transports |
 | [iControl REST protocol](rest-protocol.md) | Native requests, response classification, collections, transactions, range transfers and the [endpoint index](https://clouddocs.f5.com/api/icontrol-rest/) |
 | [Managed appliance and drivers](managed-appliance.md) | REST and [tmsh](https://clouddocs.f5.com/cli/tmsh-reference/latest/) reads, normalised properties, connections, typed statistics and job ownership |
-| [Model, graph and archives](model-and-archives.md) | Registry, typed values, source references, snapshot coverage and use by queries and reports |
+| [Model and archives](model-and-archives.md) | Registry, typed values, source references, snapshot coverage and use by queries and reports |
 | [Object lifecycle](object-lifecycle.md) | Observations, forward and inverse changes, checked attachment edits, fences and recovery |
 | [Estate orchestration](estate.md) | Authorities, plan validation, preflight, the journal, worker routes, compensation and retirement |
 | [Traffic and application releases](application.md) | Blue/green and canary stages, checks of the initial state, decisions, telemetry and fixture rollback |
@@ -32,7 +32,7 @@ Start at the highest layer that gives the output for your task:
 | Inspect an authorised device | Native REST reads and qualified tmsh reads over SSH. The endpoint, the device build, the role and the partition set the available capability. |
 | Inspect a saved snapshot | SCF, UCS and supported QKView layouts. Each observation carries its coverage and provenance. |
 | Preview changes on more than one device | Native Rust, the CLI or the versioned offline binding API. |
-| Rehearse a release and rollback | The Rust coordinator in the same process, with fixture workers, or `FixtureRollout` in Python. |
+| Rehearse a release and rollback | The Rust coordinator in the same process, with fixture workers, or `Estate.transaction` on `FixtureDevice` in Python. |
 | Read or replay profiling data | Native timing and connection reads, offline log replay and bytecode import. |
 | Apply changes to a live estate | Live writes are disabled. |
 

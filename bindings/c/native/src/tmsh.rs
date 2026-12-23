@@ -10,7 +10,7 @@ use bigip_control::{
     driver::tmsh::query::{Argument, Output, Query},
 };
 
-use bigip_control_protocol::adaptor::settings::timeout_from_seconds;
+use bigip_control_protocol::driver::tmsh::timeout_from_seconds;
 
 use bigip_control_protocol::{
     adaptor::{raw::RawChanges, session::Session as Reader},

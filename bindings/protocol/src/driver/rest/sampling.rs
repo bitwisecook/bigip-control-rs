@@ -7,19 +7,15 @@ use bigip_control::{
     profile::TimingSample,
     stats::rest::{ConnectionQuery, ConnectionSample, RestSamples, Rule},
 };
+use bigip_transport::HttpExchange;
 use serde::Deserialize;
 use serde_json::Value;
 
 use crate::{
     Failure,
-    adaptor::{
-        session::Session,
-        source::{Source, rest_read_failure},
-    },
+    adaptor::{operations::rest_read_failure, session::Session},
     driver::pinned_rest::read_pinned,
 };
-
-const RESPONSE_LIMIT: u64 = 256 * 1024 * 1024;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -33,12 +29,11 @@ struct ConnectionInput {
     listener_port: u16,
 }
 
-pub(crate) fn timing(input: Value, source: impl Source) -> Result<Value, Failure> {
+pub(crate) fn timing(input: Value, transport: impl HttpExchange) -> Result<Value, Failure> {
     let TimingInput { rule } = serde_json::from_value(input)?;
     let rule = rule.parse::<Rule>()?;
     let call = Call::new();
-    let exchange = source.rest_exchange("rule timing", Some(RESPONSE_LIMIT))?;
-    let samples = RestSamples::connect(&call, exchange).map_err(rest_read_failure)?;
+    let samples = RestSamples::connect(&call, transport).map_err(rest_read_failure)?;
     Ok(serde_json::to_value(
         samples
             .rule_timing(&call, &rule)
@@ -46,11 +41,10 @@ pub(crate) fn timing(input: Value, source: impl Source) -> Result<Value, Failure
     )?)
 }
 
-pub(crate) fn connections(input: Value, source: impl Source) -> Result<Value, Failure> {
+pub(crate) fn connections(input: Value, transport: impl HttpExchange) -> Result<Value, Failure> {
     let ConnectionInput { listener_port } = serde_json::from_value(input)?;
     let call = Call::new();
-    let exchange = source.rest_exchange("connection sampling", Some(RESPONSE_LIMIT))?;
-    let samples = RestSamples::connect(&call, exchange).map_err(rest_read_failure)?;
+    let samples = RestSamples::connect(&call, transport).map_err(rest_read_failure)?;
     Ok(serde_json::to_value(
         samples
             .connections(&call, ConnectionQuery { listener_port })
@@ -86,4 +80,42 @@ pub fn sample_connections(
                 .connections(call, ConnectionQuery { listener_port })
         },
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use bigip_control::Problem;
+    use bigip_transport::{HttpReply, HttpRequest};
+    use serde_json::json;
+
+    use super::*;
+    use crate::{Code, invoke_value_over};
+
+    struct NoDevice;
+
+    impl HttpExchange for NoDevice {
+        fn exchange(&self, _: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
+            panic!("unexpected request for {}", request.path)
+        }
+    }
+
+    #[test]
+    fn a_sample_refuses_its_input_before_a_request() {
+        for (operation, input, reason) in [
+            (
+                "profile_timing_sample",
+                json!({"rule": "checkout"}),
+                "not a full object path",
+            ),
+            (
+                "connection_sample",
+                json!({"listener_port": 65_536}),
+                "65536",
+            ),
+        ] {
+            let error = invoke_value_over(operation, input, NoDevice).unwrap_err();
+            assert_eq!(error.code, Code::InvalidRequest);
+            assert!(error.message.contains(reason), "{error}");
+        }
+    }
 }

@@ -209,6 +209,10 @@ impl TmshCarrier for Fixture {
                     "cm device Common/a.example {{\n management-ip 192.0.2.1\n self-device true\n}}\n{peers}"
                 )
             }
+            "cd / ; list /cm device-group recursive all-properties" => {
+                "cm device-group Common/device_trust_group {\n devices none\n hidden true\n}\n"
+                    .into()
+            }
             "cd / ; list /cm trust-domain Common/Root ca-devices non-ca-devices" => format!(
                 "cm trust-domain Common/Root {{\n ca-devices {{ Common/a.example {} }}\n non-ca-devices none\n}}\n",
                 state
@@ -808,4 +812,23 @@ fn a_reload_that_stopped_before_its_end_stays_in_doubt() {
         .ensure_license(&lab.reload(&same), Some("step"))
         .unwrap();
     assert_eq!(recover("same-facts", &lab, tx, LOCAL), RunState::InDoubt);
+}
+
+/// A journal from before trust removal holds a peer without a tag.
+#[test]
+fn an_older_trust_record_still_reads_as_an_addition() {
+    use bigip_control::baseline::trust::{Observed, TrustStep};
+    let peer = Lab::new(Reply::Acknowledge).peer();
+    let old = serde_json::to_string(&peer).unwrap();
+    let step: TrustStep = serde_json::from_str(&old).unwrap();
+    assert_eq!(step, TrustStep::Add(peer));
+    assert_eq!(serde_json::to_string(&step).unwrap(), old);
+
+    let partial = old.replace("\"username\"", "\"user\"");
+    assert!(serde_json::from_str::<TrustStep>(&partial).is_err());
+    let state = r#"{"local":"/Common/a","devices":{},"certificate":[],"subordinate":[]}"#;
+    assert_eq!(
+        serde_json::from_str::<Observed>(state).unwrap().groups,
+        None
+    );
 }

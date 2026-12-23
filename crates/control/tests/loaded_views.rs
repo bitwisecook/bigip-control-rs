@@ -189,8 +189,16 @@ fn each_driver_gives_the_entries_of_dns_objects_as_typed_parts() {
         assert_eq!(
             entries(view, &pool),
             [
-                part("gtm/pool/a/members", "/Common/edge:/P/blue", ""),
-                part("gtm/pool/a/members", "/Common/edge:/P/green", ""),
+                part(
+                    "gtm/pool/a/members",
+                    "/Common/edge:/P/blue",
+                    "member-order=0"
+                ),
+                part(
+                    "gtm/pool/a/members",
+                    "/Common/edge:/P/green",
+                    "member-order=1"
+                ),
             ],
             "{source}"
         );
@@ -222,12 +230,16 @@ fn each_driver_gives_the_entries_of_dns_objects_as_typed_parts() {
     for (format, view) in archives(DNS_OBJECTS, &keys) {
         check(&view, &format!("{format:?}"));
     }
-    let items = |names: [&str; 2]| json!({"isSubcollection": true, "items": names.map(|name| json!({"name": name, "fullPath": name}))});
     let (_, device) = rest(&[
         (
             "gtm/pool/a",
             "/P/answers",
-            json!({"membersReference": items(["/Common/edge:/P/blue", "/Common/edge:/P/green"])}),
+            json!({"membersReference": {"isSubcollection": true, "items": [
+                {"name": "blue", "partition": "Common", "subPath": "edge:/P",
+                 "fullPath": "/Common/edge:/P/blue", "memberOrder": 0},
+                {"name": "green", "partition": "Common", "subPath": "edge:/P",
+                 "fullPath": "/Common/edge:/P/green", "memberOrder": 1}
+            ]}}),
         ),
         (
             "gtm/wideip/a",
@@ -264,7 +276,8 @@ fn dns_entries_that_an_archive_does_not_state_once_are_not_parts() {
     }
 }
 
-/// The objects of a partition whose references have no folder.
+/// The objects of a partition whose references have no folder. An interface is
+/// in no partition, so `1.1` is its full name.
 const SHORT_NAMES: &str = "\
 ltm pool /P/checkout {
     members {
@@ -290,6 +303,13 @@ gtm wideip a /P/www.example.net {
         }
     }
 }
+net trunk uplink {
+    interfaces {
+        1.1
+        1/1.2
+    }
+}
+net interface 1.1 { }
 ";
 
 fn short_name_keys() -> [ObjectRef; 3] {
@@ -303,13 +323,22 @@ fn short_name_keys() -> [ObjectRef; 3] {
 #[test]
 fn an_archive_completes_a_short_name_in_the_folder_that_it_states() -> Result<(), Error> {
     let [pool, server, wide_ip] = short_name_keys();
-    let keys = [pool.clone(), server.clone(), wide_ip.clone()];
+    let trunk = ObjectRef::new("net/trunk", "uplink");
+    let interface = ObjectRef::new("net/interface", "1.1");
+    let keys = [
+        pool.clone(),
+        server.clone(),
+        wide_ip.clone(),
+        trunk.clone(),
+        interface.clone(),
+    ];
     let views = archives(SHORT_NAMES, &keys);
     for format in [Format::Ucs, Format::Qkview] {
         let bytes = tar_gzip("config/partitions/P/bigip.conf", SHORT_NAMES);
         let driver = ArchiveDriver::new(Connection::bytes("archive", bytes));
         let device = device(Driver::archive(&driver, Some(format), None));
-        let view = device.load(&Call::new(), std::slice::from_ref(&server))?;
+        let view = device.load(&Call::new(), &[server.clone(), trunk.clone()])?;
+        assert!(view.observation(&trunk).is_some());
         let web: ltm::Virtual = model::get(&view, &server)?;
         assert_eq!(web.default_pool()?.as_deref(), Some("/P/checkout"));
         assert_eq!(
@@ -333,6 +362,13 @@ fn an_archive_completes_a_short_name_in_the_folder_that_it_states() -> Result<()
             ["/Common/unqualified", "/Common/redirect"]
         );
         assert_eq!(entries(view, &wide_ip)[0].1, "/Common/answers");
+        assert_eq!(
+            view.observation(&trunk).unwrap().field("interfaces"),
+            FieldState::explicit(Value::List(vec!["1.1".into(), "1/1.2".into()])),
+            "{format:?}"
+        );
+        let user = view.get(&interface).unwrap().used_by().next();
+        assert_eq!(user.unwrap().object.name(), trunk.name.as_deref());
     }
     Ok(())
 }
@@ -340,8 +376,8 @@ fn an_archive_completes_a_short_name_in_the_folder_that_it_states() -> Result<()
 #[test]
 fn a_short_name_from_rest_is_not_readable_and_keeps_its_text() -> Result<(), Error> {
     let [pool, server, wide_ip] = short_name_keys();
-    // An interface is in no partition, so this bare name is its full name.
     let trunk = ObjectRef::new("net/trunk", "uplink");
+    let interface = ObjectRef::new("net/interface", "1.1");
     let (_, device) = rest(&[
         (
             "ltm/virtual",
@@ -363,6 +399,7 @@ fn a_short_name_from_rest_is_not_readable_and_keeps_its_text() -> Result<(), Err
             "uplink",
             json!({"interfaces": ["1.1", "1/1.2"]}),
         ),
+        ("net/interface", "1.1", json!({})),
         (
             "ltm/node",
             "/P/web1",
@@ -377,6 +414,7 @@ fn a_short_name_from_rest_is_not_readable_and_keeps_its_text() -> Result<(), Err
         full.clone(),
         wide_ip.clone(),
         trunk.clone(),
+        interface.clone(),
         node.clone(),
     ];
     let view = device.load(&Call::new(), &keys)?;
@@ -410,6 +448,8 @@ fn a_short_name_from_rest_is_not_readable_and_keeps_its_text() -> Result<(), Err
         view.observation(&trunk).unwrap().field("interfaces"),
         FieldState::explicit(Value::List(vec!["1.1".into(), "1/1.2".into()]))
     );
+    let user = view.get(&interface).unwrap().used_by().next();
+    assert_eq!(user.unwrap().object.name(), Some("uplink"));
     Ok(())
 }
 

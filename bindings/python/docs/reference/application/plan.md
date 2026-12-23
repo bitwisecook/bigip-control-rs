@@ -16,5 +16,5 @@ python3 bindings/python/examples/estate/estate.py release fixtures/estate/checko
 ```
 
 Each stage has the estate revision, the promotion flag, the traffic allocations and
-the steps in dependency order. To rehearse the stages and their compensation, use
-[FixtureRollout](fixture-rollout.md).
+the steps in dependency order. To carry out a stage and to revert it, use
+[one transaction for many devices](../../adaptor.md#change-many-devices-in-one-transaction).

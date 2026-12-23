@@ -690,6 +690,10 @@ The planner gives semantic operations, such as "set the ratio of this member". I
 | Archive | None. An archive is read-only. | | |
 
 - A codec can make the footprint wider than the step, for example a write of the whole pool. The preview shows the actual footprint, as the [canonical change example](api/adapter.md#canonical-change-example) says.
+- An entry of an object, such as a pool member, has its own create and delete. `Edit::Add` and `Edit::Delete` name the entry, and the operation has an inverse. The entry shares the fence of its object. REST sends one request for each entry of a pool or of a DNS server, so the other entries do not change. A wide IP stores its pools in one ordered list, so REST writes the whole list, and the footprint names each entry of the list. tmsh uses `add`, `modify` and `delete` on the collection.
+- A new object carries its new entries in its create. A delete of an object can be reversed when the draft also deletes each of its entries.
+- The members of a DNS pool and the pools of a wide IP have a place with a meaning. A new entry without a place goes after the last one. A place that another entry has is a blocker. The planner refuses a new entry when the read did not show the place of each other entry.
+- No device has qualified a create or a delete of an entry. `qualify` refuses it until a lab record exists.
 - `qualify` refuses a write until a capability record exists for the operation, the kind, the driver and the build. The list of approved writes in `appliance.rs` becomes such records.
 - Apply, save and activate are three separate operations. `save sys config` and policy apply are never a side effect of another operation. When to save is a [decision of the user](#decisions-of-the-user). The [apply cycle](#apply-cycles) of a kind is a step of the plan.
 - The device saves its configuration by itself shortly after a WAF change, with the unsaved changes of all sessions. The adaptor cannot prevent this, so `qualify` treats each WAF change as a save.

@@ -205,24 +205,24 @@ jobs:
           library="$CARGO_TARGET_DIR/debug/libbigip_control_c.a"
           cc -std=c11 -Wall -Wextra -Werror -pedantic -I bindings bindings/c/examples/adaptor/pool_members.c "$library" -lpthread -ldl -lm -o "$RUNNER_TEMP/c-pool-members"
           c++ -std=c++17 -Wall -Wextra -Werror -pedantic -I bindings bindings/cpp/examples/adaptor/pool_members.cpp "$library" -lpthread -ldl -lm -o "$RUNNER_TEMP/cpp-pool-members"
-          python bindings/tests/test_rest_pool_members.py --configuration --loaded -- "$RUNNER_TEMP/c-pool-members"
-          python bindings/tests/test_rest_pool_members.py --configuration --loaded -- "$RUNNER_TEMP/cpp-pool-members"
+          python bindings/tests/test_rest_pool_members.py --configuration -- "$RUNNER_TEMP/c-pool-members"
+          python bindings/tests/test_rest_pool_members.py --configuration -- "$RUNNER_TEMP/cpp-pool-members"
       - name: Check managed TCP monitor timing in C and C++
         run: |
           library="$CARGO_TARGET_DIR/debug/libbigip_control_c.a"
           cc -std=c11 -Wall -Wextra -Werror -pedantic -I bindings bindings/c/examples/adaptor/monitor_timing.c "$library" -lpthread -ldl -lm -o "$RUNNER_TEMP/c-monitor-timing"
           c++ -std=c++17 -Wall -Wextra -Werror -pedantic -I bindings bindings/cpp/examples/adaptor/monitor_timing.cpp "$library" -lpthread -ldl -lm -o "$RUNNER_TEMP/cpp-monitor-timing"
-          python bindings/tests/test_rest_monitor_timing.py --full-width --loaded -- "$RUNNER_TEMP/c-monitor-timing"
-          python bindings/tests/test_rest_monitor_timing.py --full-width --loaded -- "$RUNNER_TEMP/cpp-monitor-timing"
+          python bindings/tests/test_rest_monitor_timing.py --full-width -- "$RUNNER_TEMP/c-monitor-timing"
+          python bindings/tests/test_rest_monitor_timing.py --full-width -- "$RUNNER_TEMP/cpp-monitor-timing"
       - name: Check managed virtual-server configuration in C and C++
         run: |
           library="$CARGO_TARGET_DIR/debug/libbigip_control_c.a"
           cc -std=c11 -Wall -Wextra -Werror -pedantic -I bindings bindings/c/examples/adaptor/virtual_configuration.c "$library" -lpthread -ldl -lm -o "$RUNNER_TEMP/c-virtual-configuration"
           c++ -std=c++17 -Wall -Wextra -Werror -pedantic -I bindings bindings/cpp/examples/adaptor/virtual_configuration.cpp "$library" -lpthread -ldl -lm -o "$RUNNER_TEMP/cpp-virtual-configuration"
-          python bindings/tests/test_rest_virtual_configuration.py --loaded -- "$RUNNER_TEMP/c-virtual-configuration"
-          python bindings/tests/test_tmsh_https.py --loaded --virtual-configuration -- "$RUNNER_TEMP/c-virtual-configuration" /Tenant/App/checkout --tmsh
-          python bindings/tests/test_rest_virtual_configuration.py --loaded -- "$RUNNER_TEMP/cpp-virtual-configuration"
-          python bindings/tests/test_tmsh_https.py --loaded --virtual-configuration -- "$RUNNER_TEMP/cpp-virtual-configuration" /Tenant/App/checkout --tmsh
+          python bindings/tests/test_rest_virtual_configuration.py -- "$RUNNER_TEMP/c-virtual-configuration"
+          python bindings/tests/test_tmsh_https.py --virtual-configuration -- "$RUNNER_TEMP/c-virtual-configuration" /Tenant/App/checkout --tmsh
+          python bindings/tests/test_rest_virtual_configuration.py -- "$RUNNER_TEMP/cpp-virtual-configuration"
+          python bindings/tests/test_tmsh_https.py --virtual-configuration -- "$RUNNER_TEMP/cpp-virtual-configuration" /Tenant/App/checkout --tmsh
       - name: Check C and C++ REST manual examples
         run: |
           library="$CARGO_TARGET_DIR/debug/libbigip_control_c.a"
@@ -266,10 +266,10 @@ jobs:
           npm exec --yes --package=typescript@5.9.3 -- tsc --target ES2022 --module NodeNext --strict --rootDir bindings/js --outDir "$transpiled" bindings/js/test/driver/rest.fixture.mts bindings/js/test/driver/rest-catalogue.fixture.mts bindings/js/examples/adaptor/archive.mts bindings/js/examples/driver/tmsh.mts bindings/js/examples/driver/rest_target.mts
           cp -R bindings/js/{index,errors,internal}.mjs bindings/js/{transport,driver,model,adaptor,application,estate,secret,profile,native} "$transpiled/"
           python bindings/tests/test_rest_fixture.py -- npm exec --yes --package=node@18.20.8 -- node "$transpiled/test/driver/rest.fixture.mjs"
-          python bindings/tests/test_archive_fixture.py --loaded -- node bindings/js/examples/adaptor/archive.mjs
-          python bindings/tests/test_archive_fixture.py --loaded -- npm exec --yes --package=node@18.20.8 -- node bindings/js/examples/adaptor/archive.mjs
-          python bindings/tests/test_archive_fixture.py --loaded -- node bindings/js/examples/adaptor/archive.mts
-          python bindings/tests/test_archive_fixture.py --loaded -- npm exec --yes --package=node@18.20.8 -- node "$transpiled/examples/adaptor/archive.mjs"
+          python bindings/tests/test_archive_fixture.py -- node bindings/js/examples/adaptor/archive.mjs
+          python bindings/tests/test_archive_fixture.py -- npm exec --yes --package=node@18.20.8 -- node bindings/js/examples/adaptor/archive.mjs
+          python bindings/tests/test_archive_fixture.py -- node bindings/js/examples/adaptor/archive.mts
+          python bindings/tests/test_archive_fixture.py -- npm exec --yes --package=node@18.20.8 -- node "$transpiled/examples/adaptor/archive.mjs"
           ssh_fixture="$CARGO_TARGET_DIR/debug/examples/tmsh_fixture"
           python bindings/tests/test_tmsh_fixture.py --check-topology-output "$ssh_fixture" -- node bindings/js/examples/driver/tmsh.mjs /Tenant/App/checkout
           python bindings/tests/test_tmsh_https.py -- node bindings/js/examples/driver/tmsh.mjs /Tenant/App/checkout
@@ -359,22 +359,22 @@ jobs:
           python bindings/tests/test_driver.py -- npm exec --yes --package=node@18.20.8 -- node bindings/js/examples/transport/driver.mjs
           python bindings/tests/test_driver.py -- node bindings/js/examples/transport/driver.mts
           python bindings/tests/test_driver.py -- npm exec --yes --package=node@18.20.8 -- node "$transpiled/examples/transport/driver.mjs"
-          python bindings/tests/test_rest_pool_members.py --loaded --configuration -- node bindings/js/examples/adaptor/pool_members.mjs
-          python bindings/tests/test_rest_pool_members.py --loaded --configuration -- npm exec --yes --package=node@18.20.8 -- node bindings/js/examples/adaptor/pool_members.mjs
-          python bindings/tests/test_rest_pool_members.py --loaded --configuration -- node bindings/js/examples/adaptor/pool_members.mts
-          python bindings/tests/test_rest_pool_members.py --loaded --configuration -- npm exec --yes --package=node@18.20.8 -- node "$transpiled/examples/adaptor/pool_members.mjs"
-          python bindings/tests/test_rest_monitor_timing.py --loaded -- node bindings/js/examples/adaptor/monitor_timing.mjs
-          python bindings/tests/test_rest_virtual_configuration.py --loaded -- node bindings/js/examples/adaptor/virtual_configuration.mjs
-          python bindings/tests/test_tmsh_https.py --loaded --virtual-configuration -- node bindings/js/examples/adaptor/virtual_configuration.mjs /Tenant/App/checkout --tmsh
-          python bindings/tests/test_rest_monitor_timing.py --loaded -- npm exec --yes --package=node@18.20.8 -- node bindings/js/examples/adaptor/monitor_timing.mjs
-          python bindings/tests/test_rest_virtual_configuration.py --loaded -- npm exec --yes --package=node@18.20.8 -- node bindings/js/examples/adaptor/virtual_configuration.mjs
-          python bindings/tests/test_tmsh_https.py --loaded --virtual-configuration -- npm exec --yes --package=node@18.20.8 -- node bindings/js/examples/adaptor/virtual_configuration.mjs /Tenant/App/checkout --tmsh
-          python bindings/tests/test_rest_monitor_timing.py --loaded -- node bindings/js/examples/adaptor/monitor_timing.mts
-          python bindings/tests/test_rest_virtual_configuration.py --loaded -- node bindings/js/examples/adaptor/virtual_configuration.mts
-          python bindings/tests/test_tmsh_https.py --loaded --virtual-configuration -- node bindings/js/examples/adaptor/virtual_configuration.mts /Tenant/App/checkout --tmsh
-          python bindings/tests/test_rest_monitor_timing.py --loaded -- npm exec --yes --package=node@18.20.8 -- node "$transpiled/examples/adaptor/monitor_timing.mjs"
-          python bindings/tests/test_rest_virtual_configuration.py --loaded -- npm exec --yes --package=node@18.20.8 -- node "$transpiled/examples/adaptor/virtual_configuration.mjs"
-          python bindings/tests/test_tmsh_https.py --loaded --virtual-configuration -- npm exec --yes --package=node@18.20.8 -- node "$transpiled/examples/adaptor/virtual_configuration.mjs" /Tenant/App/checkout --tmsh
+          python bindings/tests/test_rest_pool_members.py --configuration -- node bindings/js/examples/adaptor/pool_members.mjs
+          python bindings/tests/test_rest_pool_members.py --configuration -- npm exec --yes --package=node@18.20.8 -- node bindings/js/examples/adaptor/pool_members.mjs
+          python bindings/tests/test_rest_pool_members.py --configuration -- node bindings/js/examples/adaptor/pool_members.mts
+          python bindings/tests/test_rest_pool_members.py --configuration -- npm exec --yes --package=node@18.20.8 -- node "$transpiled/examples/adaptor/pool_members.mjs"
+          python bindings/tests/test_rest_monitor_timing.py -- node bindings/js/examples/adaptor/monitor_timing.mjs
+          python bindings/tests/test_rest_virtual_configuration.py -- node bindings/js/examples/adaptor/virtual_configuration.mjs
+          python bindings/tests/test_tmsh_https.py --virtual-configuration -- node bindings/js/examples/adaptor/virtual_configuration.mjs /Tenant/App/checkout --tmsh
+          python bindings/tests/test_rest_monitor_timing.py -- npm exec --yes --package=node@18.20.8 -- node bindings/js/examples/adaptor/monitor_timing.mjs
+          python bindings/tests/test_rest_virtual_configuration.py -- npm exec --yes --package=node@18.20.8 -- node bindings/js/examples/adaptor/virtual_configuration.mjs
+          python bindings/tests/test_tmsh_https.py --virtual-configuration -- npm exec --yes --package=node@18.20.8 -- node bindings/js/examples/adaptor/virtual_configuration.mjs /Tenant/App/checkout --tmsh
+          python bindings/tests/test_rest_monitor_timing.py -- node bindings/js/examples/adaptor/monitor_timing.mts
+          python bindings/tests/test_rest_virtual_configuration.py -- node bindings/js/examples/adaptor/virtual_configuration.mts
+          python bindings/tests/test_tmsh_https.py --virtual-configuration -- node bindings/js/examples/adaptor/virtual_configuration.mts /Tenant/App/checkout --tmsh
+          python bindings/tests/test_rest_monitor_timing.py -- npm exec --yes --package=node@18.20.8 -- node "$transpiled/examples/adaptor/monitor_timing.mjs"
+          python bindings/tests/test_rest_virtual_configuration.py -- npm exec --yes --package=node@18.20.8 -- node "$transpiled/examples/adaptor/virtual_configuration.mjs"
+          python bindings/tests/test_tmsh_https.py --virtual-configuration -- npm exec --yes --package=node@18.20.8 -- node "$transpiled/examples/adaptor/virtual_configuration.mjs" /Tenant/App/checkout --tmsh
           python bindings/tests/test_rest_manual.py --language JavaScript -- node bindings/js/examples/driver/inspect_rest.mjs
           python bindings/tests/test_rest_manual.py --language JavaScript -- npm exec --yes --package=node@18.20.8 -- node bindings/js/examples/driver/inspect_rest.mjs
           python bindings/tests/test_rest_manual.py --language TypeScript -- node bindings/js/examples/driver/inspect_rest.mts
@@ -394,7 +394,11 @@ jobs:
           python bindings/tests/test_rest_catalogue.py -- python bindings/python/tests/driver/rest_catalogue_fixture.py
           python bindings/tests/test_tmsh_fixture.py --raw-change "$CARGO_TARGET_DIR/debug/examples/tmsh_fixture" -- python -m unittest discover -s bindings/python/tests -t bindings/python -p test_tmsh.py
           python bindings/tests/test_archive_fixture.py -- python bindings/python/examples/adaptor/archive.py
+          python bindings/tests/test_rest_manual.py --language Python -- python bindings/python/examples/driver/inspect_rest.py
+          python bindings/python/examples/adaptor/object.py fixtures/archive-objects.scf ltm/pool /Tenant/App/backend
+          python bindings/python/examples/adaptor/observe.py /Common/checkout --scf fixtures/checkout.scf
           python bindings/python/examples/layers.py --typed
+          python bindings/tests/test_native_rollout.py -- python bindings/python/examples/orchestrator/rollout.py
           bash bindings/tests/test-bindings.sh python
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         id: python-min
@@ -424,16 +428,16 @@ jobs:
             runtime=$("$interpreter" -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")')
             python bindings/tests/test_rest_catalogue_https.py --out "$RUNNER_TEMP/rest-https/python-$runtime.json" -- "$interpreter" bindings/python/tests/driver/rest_catalogue_https.py
             python bindings/tests/test_rule_timing.py -- "$interpreter" bindings/python/examples/profile/timing.py
-            python bindings/tests/test_timing_sample.py -- "$interpreter" bindings/python/examples/profile/sample_timing.py
-            python bindings/tests/test_connection_sample.py -- "$interpreter" bindings/python/examples/profile/sample_connections.py
-            python bindings/tests/test_declared.py -- "$interpreter" bindings/python/examples/driver/declared.py
+            python bindings/tests/test_timing_sample.py --taxonomy-codes -- "$interpreter" bindings/python/examples/profile/sample_timing.py
+            python bindings/tests/test_connection_sample.py --taxonomy-codes -- "$interpreter" bindings/python/examples/profile/sample_connections.py
+            python bindings/tests/test_declared.py --taxonomy-codes -- "$interpreter" bindings/python/examples/driver/declared.py
             python bindings/tests/test_secrets.py -- "$interpreter" bindings/python/examples/secret/agent_secrets.py
             "$interpreter" bindings/python/examples/secret/write_secret.py --help
             "$interpreter" -m unittest discover -s bindings/python/tests -t bindings/python -p test_edits.py
             python bindings/tests/test_tmsh_change.py --example -- "$interpreter" bindings/python/examples/driver/tmsh_change.py
             python bindings/tests/test_tmsh_change.py -- "$interpreter" bindings/python/tests/driver/tmsh_change.py
             python bindings/tests/test_rest_pool_members.py --configuration -- "$interpreter" bindings/python/examples/adaptor/pool_members.py
-            python bindings/tests/test_rest_monitor_timing.py -- "$interpreter" bindings/python/examples/adaptor/monitor_timing.py
+            python bindings/tests/test_rest_monitor_timing.py --full-width -- "$interpreter" bindings/python/examples/adaptor/monitor_timing.py
             python bindings/tests/test_rest_virtual_configuration.py -- "$interpreter" bindings/python/examples/adaptor/virtual_configuration.py
             python bindings/tests/test_tmsh_https.py --self-check -- "$interpreter" -m unittest discover -s bindings/python/tests -t bindings/python -p test_tmsh.py
             python bindings/tests/test_tmsh_https.py --virtual-configuration -- "$interpreter" bindings/python/examples/adaptor/virtual_configuration.py /Tenant/App/checkout --tmsh
@@ -470,13 +474,13 @@ jobs:
             TCLLIBPATH="$BIGIP_TCL_PACKAGE_DIR ${TCLLIBPATH:-}" python bindings/tests/test_tmsh_change.py --example -- "$shell" bindings/tcl/examples/driver/tmsh_change.tcl
             TCLLIBPATH="$BIGIP_TCL_PACKAGE_DIR ${TCLLIBPATH:-}" python bindings/tests/test_tmsh_change.py -- "$shell" bindings/tcl/tests/driver/test-tmsh.tcl
             TCLLIBPATH="$BIGIP_TCL_PACKAGE_DIR ${TCLLIBPATH:-}" "$shell" bindings/tcl/tests/adaptor/test-adaptor.tcl
-            TCLLIBPATH="$BIGIP_TCL_PACKAGE_DIR ${TCLLIBPATH:-}" python bindings/tests/test_rest_pool_members.py --configuration --loaded -- "$shell" bindings/tcl/examples/adaptor/pool_members.tcl
-            TCLLIBPATH="$BIGIP_TCL_PACKAGE_DIR ${TCLLIBPATH:-}" python bindings/tests/test_rest_monitor_timing.py --loaded -- "$shell" bindings/tcl/examples/adaptor/monitor_timing.tcl
-            TCLLIBPATH="$BIGIP_TCL_PACKAGE_DIR ${TCLLIBPATH:-}" python bindings/tests/test_rest_virtual_configuration.py --loaded -- "$shell" bindings/tcl/examples/adaptor/virtual_configuration.tcl
+            TCLLIBPATH="$BIGIP_TCL_PACKAGE_DIR ${TCLLIBPATH:-}" python bindings/tests/test_rest_pool_members.py --configuration -- "$shell" bindings/tcl/examples/adaptor/pool_members.tcl
+            TCLLIBPATH="$BIGIP_TCL_PACKAGE_DIR ${TCLLIBPATH:-}" python bindings/tests/test_rest_monitor_timing.py -- "$shell" bindings/tcl/examples/adaptor/monitor_timing.tcl
+            TCLLIBPATH="$BIGIP_TCL_PACKAGE_DIR ${TCLLIBPATH:-}" python bindings/tests/test_rest_virtual_configuration.py -- "$shell" bindings/tcl/examples/adaptor/virtual_configuration.tcl
             python bindings/tests/test_tmsh_fixture.py "$CARGO_TARGET_DIR/debug/examples/tmsh_fixture" -- "$shell" bindings/tcl/tests/driver/test-tmsh-fixture.tcl
             python bindings/tests/test_tmsh_https.py --self-check -- "$shell" bindings/tcl/tests/driver/test-tmsh-fixture.tcl
-            TCLLIBPATH="$BIGIP_TCL_PACKAGE_DIR ${TCLLIBPATH:-}" python bindings/tests/test_tmsh_https.py --virtual-configuration --loaded -- "$shell" bindings/tcl/examples/adaptor/virtual_configuration.tcl /Tenant/App/checkout --tmsh
-            python bindings/tests/test_archive_fixture.py --loaded -- "$shell" bindings/tcl/examples/adaptor/archive.tcl
+            TCLLIBPATH="$BIGIP_TCL_PACKAGE_DIR ${TCLLIBPATH:-}" python bindings/tests/test_tmsh_https.py --virtual-configuration -- "$shell" bindings/tcl/examples/adaptor/virtual_configuration.tcl /Tenant/App/checkout --tmsh
+            python bindings/tests/test_archive_fixture.py -- "$shell" bindings/tcl/examples/adaptor/archive.tcl
           done
           export PATH="$CARGO_TARGET_DIR/debug:$PATH"
           ln -s "$CARGO_TARGET_DIR/debug/libbigip_control_c.a" bindings/go/adaptor/native/libbigip-control.a
@@ -526,17 +530,17 @@ jobs:
           env GOTOOLCHAIN=go1.22.12 go run ./secret/write-secret -h
           python ../../../bindings/tests/test_tmsh_change.py --example -- env GOTOOLCHAIN=go1.22.12 go run ./driver/tmsh-change
           python ../../../bindings/tests/test_driver.py -- env GOTOOLCHAIN=go1.22.12 go run ./transport/driver
-          python ../../../bindings/tests/test_rest_pool_members.py --configuration --loaded -- go run ./adaptor/pool-members
-          python ../../../bindings/tests/test_rest_pool_members.py --configuration --loaded -- env GOTOOLCHAIN=go1.22.12 go run ./adaptor/pool-members
-          python ../../../bindings/tests/test_rest_monitor_timing.py --loaded -- go run ./adaptor/monitor-timing
-          python ../../../bindings/tests/test_rest_virtual_configuration.py --loaded -- go run ./adaptor/virtual-configuration
-          python ../../../bindings/tests/test_rest_monitor_timing.py --loaded -- env GOTOOLCHAIN=go1.22.12 go run ./adaptor/monitor-timing
-          python ../../../bindings/tests/test_rest_virtual_configuration.py --loaded -- env GOTOOLCHAIN=go1.22.12 go run ./adaptor/virtual-configuration
-          python ../../../bindings/tests/test_tmsh_https.py --virtual-configuration --loaded -- go run ./adaptor/virtual-configuration -tmsh /Tenant/App/checkout
-          python ../../../bindings/tests/test_tmsh_https.py --virtual-configuration --loaded -- env GOTOOLCHAIN=go1.22.12 go run ./adaptor/virtual-configuration -tmsh /Tenant/App/checkout
+          python ../../../bindings/tests/test_rest_pool_members.py --configuration -- go run ./adaptor/pool-members
+          python ../../../bindings/tests/test_rest_pool_members.py --configuration -- env GOTOOLCHAIN=go1.22.12 go run ./adaptor/pool-members
+          python ../../../bindings/tests/test_rest_monitor_timing.py -- go run ./adaptor/monitor-timing
+          python ../../../bindings/tests/test_rest_virtual_configuration.py -- go run ./adaptor/virtual-configuration
+          python ../../../bindings/tests/test_rest_monitor_timing.py -- env GOTOOLCHAIN=go1.22.12 go run ./adaptor/monitor-timing
+          python ../../../bindings/tests/test_rest_virtual_configuration.py -- env GOTOOLCHAIN=go1.22.12 go run ./adaptor/virtual-configuration
+          python ../../../bindings/tests/test_tmsh_https.py --virtual-configuration -- go run ./adaptor/virtual-configuration -tmsh /Tenant/App/checkout
+          python ../../../bindings/tests/test_tmsh_https.py --virtual-configuration -- env GOTOOLCHAIN=go1.22.12 go run ./adaptor/virtual-configuration -tmsh /Tenant/App/checkout
           python ../../../bindings/tests/test_objects.py -- go run ./model/objects
           python ../../../bindings/tests/test_objects.py -- env GOTOOLCHAIN=go1.22.12 go run ./model/objects
-          python ../../../bindings/tests/test_archive_fixture.py --loaded -- go run ./adaptor/archive
+          python ../../../bindings/tests/test_archive_fixture.py -- go run ./adaptor/archive
           python ../../../bindings/tests/test_rest_manual.py --language Go -- go run ./driver/inspect-rest
           python ../../../bindings/tests/test_rest_manual.py --language Go -- env GOTOOLCHAIN=go1.22.12 go run ./driver/inspect-rest
           go run ./adaptor/object -from ../../../fixtures/archive-objects.scf ltm/pool /Tenant/App/backend
@@ -567,11 +571,11 @@ jobs:
           ruby -w -I bindings/ruby/lib bindings/ruby/test/transport/driver_test.rb
           python bindings/tests/test_tmsh_change.py -- ruby -w -I bindings/ruby/lib bindings/ruby/test/driver/tmsh_change_test.rb
           python bindings/tests/test_driver.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/transport/driver.rb
-          python bindings/tests/test_rest_pool_members.py --loaded --configuration -- ruby -I bindings/ruby/lib bindings/ruby/examples/adaptor/pool_members.rb
-          python bindings/tests/test_rest_monitor_timing.py --loaded -- ruby -I bindings/ruby/lib bindings/ruby/examples/adaptor/monitor_timing.rb
-          python bindings/tests/test_rest_virtual_configuration.py --loaded -- ruby -I bindings/ruby/lib bindings/ruby/examples/adaptor/virtual_configuration.rb
-          python bindings/tests/test_tmsh_https.py --loaded --virtual-configuration -- ruby -I bindings/ruby/lib bindings/ruby/examples/adaptor/virtual_configuration.rb /Tenant/App/checkout --tmsh
-          python bindings/tests/test_archive_fixture.py --loaded -- ruby -I bindings/ruby/lib bindings/ruby/test/adaptor/archive_fixture_test.rb
+          python bindings/tests/test_rest_pool_members.py --configuration -- ruby -I bindings/ruby/lib bindings/ruby/examples/adaptor/pool_members.rb
+          python bindings/tests/test_rest_monitor_timing.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/adaptor/monitor_timing.rb
+          python bindings/tests/test_rest_virtual_configuration.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/adaptor/virtual_configuration.rb
+          python bindings/tests/test_tmsh_https.py --virtual-configuration -- ruby -I bindings/ruby/lib bindings/ruby/examples/adaptor/virtual_configuration.rb /Tenant/App/checkout --tmsh
+          python bindings/tests/test_archive_fixture.py -- ruby -I bindings/ruby/lib bindings/ruby/test/adaptor/archive_fixture_test.rb
           python bindings/tests/test_tmsh_fixture.py --check-topology-output "$CARGO_TARGET_DIR/debug/examples/tmsh_fixture" -- ruby -I bindings/ruby/lib bindings/ruby/examples/driver/tmsh.rb /Tenant/App/checkout
           python bindings/tests/test_tmsh_https.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/driver/tmsh.rb /Tenant/App/checkout
           python bindings/tests/test_rest_manual.py --language Ruby -- ruby -I bindings/ruby/lib bindings/ruby/examples/driver/inspect_rest.rb
@@ -602,11 +606,11 @@ jobs:
           ruby -w -I bindings/ruby/lib bindings/ruby/test/transport/driver_test.rb
           python bindings/tests/test_tmsh_change.py -- ruby -w -I bindings/ruby/lib bindings/ruby/test/driver/tmsh_change_test.rb
           python bindings/tests/test_driver.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/transport/driver.rb
-          python bindings/tests/test_rest_pool_members.py --loaded --configuration -- ruby -I bindings/ruby/lib bindings/ruby/examples/adaptor/pool_members.rb
-          python bindings/tests/test_rest_monitor_timing.py --loaded -- ruby -I bindings/ruby/lib bindings/ruby/examples/adaptor/monitor_timing.rb
-          python bindings/tests/test_rest_virtual_configuration.py --loaded -- ruby -I bindings/ruby/lib bindings/ruby/examples/adaptor/virtual_configuration.rb
-          python bindings/tests/test_tmsh_https.py --loaded --virtual-configuration -- ruby -I bindings/ruby/lib bindings/ruby/examples/adaptor/virtual_configuration.rb /Tenant/App/checkout --tmsh
-          python bindings/tests/test_archive_fixture.py --loaded -- ruby -I bindings/ruby/lib bindings/ruby/test/adaptor/archive_fixture_test.rb
+          python bindings/tests/test_rest_pool_members.py --configuration -- ruby -I bindings/ruby/lib bindings/ruby/examples/adaptor/pool_members.rb
+          python bindings/tests/test_rest_monitor_timing.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/adaptor/monitor_timing.rb
+          python bindings/tests/test_rest_virtual_configuration.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/adaptor/virtual_configuration.rb
+          python bindings/tests/test_tmsh_https.py --virtual-configuration -- ruby -I bindings/ruby/lib bindings/ruby/examples/adaptor/virtual_configuration.rb /Tenant/App/checkout --tmsh
+          python bindings/tests/test_archive_fixture.py -- ruby -I bindings/ruby/lib bindings/ruby/test/adaptor/archive_fixture_test.rb
           python bindings/tests/test_tmsh_fixture.py --check-topology-output "$CARGO_TARGET_DIR/debug/examples/tmsh_fixture" -- ruby -I bindings/ruby/lib bindings/ruby/examples/driver/tmsh.rb /Tenant/App/checkout
           python bindings/tests/test_tmsh_https.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/driver/tmsh.rb /Tenant/App/checkout
           python bindings/tests/test_rest_manual.py --language Ruby -- ruby -I bindings/ruby/lib bindings/ruby/examples/driver/inspect_rest.rb
@@ -634,11 +638,11 @@ jobs:
           ruby -w -I bindings/ruby/lib bindings/ruby/test/transport/driver_test.rb
           python bindings/tests/test_tmsh_change.py -- ruby -w -I bindings/ruby/lib bindings/ruby/test/driver/tmsh_change_test.rb
           python bindings/tests/test_driver.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/transport/driver.rb
-          python bindings/tests/test_rest_pool_members.py --loaded --configuration -- ruby -I bindings/ruby/lib bindings/ruby/examples/adaptor/pool_members.rb
-          python bindings/tests/test_rest_monitor_timing.py --loaded -- ruby -I bindings/ruby/lib bindings/ruby/examples/adaptor/monitor_timing.rb
-          python bindings/tests/test_rest_virtual_configuration.py --loaded -- ruby -I bindings/ruby/lib bindings/ruby/examples/adaptor/virtual_configuration.rb
-          python bindings/tests/test_tmsh_https.py --loaded --virtual-configuration -- ruby -I bindings/ruby/lib bindings/ruby/examples/adaptor/virtual_configuration.rb /Tenant/App/checkout --tmsh
-          python bindings/tests/test_archive_fixture.py --loaded -- ruby -I bindings/ruby/lib bindings/ruby/test/adaptor/archive_fixture_test.rb
+          python bindings/tests/test_rest_pool_members.py --configuration -- ruby -I bindings/ruby/lib bindings/ruby/examples/adaptor/pool_members.rb
+          python bindings/tests/test_rest_monitor_timing.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/adaptor/monitor_timing.rb
+          python bindings/tests/test_rest_virtual_configuration.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/adaptor/virtual_configuration.rb
+          python bindings/tests/test_tmsh_https.py --virtual-configuration -- ruby -I bindings/ruby/lib bindings/ruby/examples/adaptor/virtual_configuration.rb /Tenant/App/checkout --tmsh
+          python bindings/tests/test_archive_fixture.py -- ruby -I bindings/ruby/lib bindings/ruby/test/adaptor/archive_fixture_test.rb
           python bindings/tests/test_tmsh_fixture.py --check-topology-output "$CARGO_TARGET_DIR/debug/examples/tmsh_fixture" -- ruby -I bindings/ruby/lib bindings/ruby/examples/driver/tmsh.rb /Tenant/App/checkout
           python bindings/tests/test_tmsh_https.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/driver/tmsh.rb /Tenant/App/checkout
           python bindings/tests/test_rest_manual.py --language Ruby -- ruby -I bindings/ruby/lib bindings/ruby/examples/driver/inspect_rest.rb

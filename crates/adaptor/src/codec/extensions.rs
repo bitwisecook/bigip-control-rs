@@ -7,15 +7,17 @@ use std::collections::BTreeSet;
 
 use bigip_call::{Call, Class, Delivery, Native as NativeProblem, Problem, RetryClass};
 use bigip_object::{Input, ObjectRef};
-use bigip_planner::baseline::extensions::{self as model, Action, Package, Workloads};
-use bigip_transport::{HttpExchange, HttpRequest};
+use bigip_planner::baseline::extensions::{
+    self as model, Action, DOWNLOADS, Package, Workloads, custody_folder,
+};
+use bigip_transport::{HttpExchange, HttpRequest, ShellCarrier as _, ShellRequest};
 use bigip_transport_shell_over_rest::ShellOverRest;
 use serde_json::{Value as Json, json};
 
 use super::rest::RestCodec;
 use crate::audit::{Audit, FieldAudit, Standing, Verdict};
 use crate::baseline::TaskId;
-use crate::files::{Digest, Transfer};
+use crate::files::Digest;
 use crate::port::{
     ChangeSet, Evidence, Guarantee, Need, Outcome, Proof, Receipt, Recorder, Step, Unit,
     baseline_digest, next_check,
@@ -25,7 +27,10 @@ use crate::{Batch, Native, Read};
 /// The one-send route for a device-wide LX package operation.
 pub(crate) const ROUTE: &str = "route:rest-extension-package:1";
 const TASKS: &str = "/mgmt/shared/iapp/package-management-tasks";
-const DOWNLOADS: &str = "/var/config/rest/downloads";
+/// The exit status of the custody script for other bytes, and for a folder
+/// that another account can use.
+const DIFFERS: i32 = 4;
+const FOLDER: i32 = 5;
 
 impl<E: HttpExchange> RestCodec<E> {
     pub(super) fn extensions_read_into(
@@ -165,11 +170,14 @@ impl<E: HttpExchange> RestCodec<E> {
                 ),
             };
         }
-        if !matches!(action, Action::Uninstall(_))
-            && let Err(problem) = self.verify_staged_rpm(call, &action, expected_digest)
-        {
-            return not_sent(problem.delivered(Delivery::NotSent));
-        }
+        let custody = if matches!(action, Action::Uninstall(_)) {
+            None
+        } else {
+            match self.take_custody(call, &action, expected_digest) {
+                Ok(custody) => Some(custody),
+                Err(problem) => return not_sent(problem.delivered(Delivery::NotSent)),
+            }
+        };
         if action.displaces_installed()
             && let Err(problem) = self.extension_workloads(call).check()
         {
@@ -185,11 +193,16 @@ impl<E: HttpExchange> RestCodec<E> {
             sent: true,
             task: None,
             device: Some(device.clone()),
+            custody: custody.clone(),
         };
         if let Err(problem) = recorder.receipt(attempt, &pending) {
             return not_sent(problem);
         }
-        let task = match self.start_extension_task(call, &body(&action), operation(&action)) {
+        let task = match self.start_extension_task(
+            call,
+            &body(&action, expected_digest),
+            operation(&action),
+        ) {
             Ok(task) => task,
             Err(problem) if problem.delivery == Delivery::NotSent => return not_sent(problem),
             Err(problem) => return uncertain(Some(&pending), problem),
@@ -198,6 +211,7 @@ impl<E: HttpExchange> RestCodec<E> {
             sent: true,
             task: Some(task),
             device: Some(device),
+            custody,
         };
         if let Err(problem) = recorder.receipt(attempt, &receipt) {
             return uncertain(Some(&pending), problem);
@@ -205,12 +219,62 @@ impl<E: HttpExchange> RestCodec<E> {
         self.extension_resolve(call, unit, attempt, Some(&receipt))
     }
 
-    fn verify_staged_rpm(
+    /// Runs one custody script and reads the evidence that it prints.
+    fn custody(&self, call: &Call, script: String, expected: &Digest) -> Result<String, Problem> {
+        let shell = ShellOverRest::new(
+            bigip_driver_rest::RestDriver::new(self.driver.exchange())
+                .with_classifier(crate::classify),
+        );
+        let reply = shell
+            .run(call, &ShellRequest::new(script))
+            .map_err(|error| {
+                Problem::new(
+                    error.class,
+                    &error.code,
+                    "the device shell did not take custody of the staged extension RPM",
+                )
+            })?;
+        let digest = |message| Err(Problem::new(Class::Integrity, "bigip.file.digest", message));
+        let refused = |message| Err(Problem::new(Class::Invalid, "bigip.file.shell", message));
+        match reply.exit {
+            Some(0) => {}
+            Some(DIFFERS) => {
+                return digest("the staged extension RPM digest differs from the reviewed digest");
+            }
+            Some(FOLDER) => {
+                return refused(
+                    "the private folder for the extension RPM has another owner or mode",
+                );
+            }
+            _ => return refused("the device has no readable copy of the staged extension RPM"),
+        }
+        let text = String::from_utf8_lossy(&reply.stdout);
+        let lines: Vec<_> = text.lines().filter(|line| !line.is_empty()).collect();
+        let stamp = |line: &str| {
+            line.split(':').count() >= 4
+                && line
+                    .bytes()
+                    .all(|byte| byte.is_ascii_digit() || b":. +-".contains(&byte))
+        };
+        match lines.as_slice() {
+            [folder, file, sum]
+                if stamp(folder)
+                    && stamp(file)
+                    && sum.split_whitespace().next() == Some(expected.as_str()) =>
+            {
+                Ok(format!("{folder}\n{file}"))
+            }
+            _ => digest("the device gave no matching digest of the private extension RPM"),
+        }
+    }
+
+    /// Copies the staged RPM to a private folder, and checks the copy there.
+    fn take_custody(
         &self,
         call: &Call,
         action: &Action,
         expected: Option<&str>,
-    ) -> Result<(), Problem> {
+    ) -> Result<String, Problem> {
         let expected = expected.ok_or_else(|| {
             Problem::new(
                 Class::Invalid,
@@ -219,26 +283,34 @@ impl<E: HttpExchange> RestCodec<E> {
             )
         })?;
         let expected = Digest::from_hex(expected)?;
-        let shell = ShellOverRest::new(
-            bigip_driver_rest::RestDriver::new(self.driver.exchange())
-                .with_classifier(crate::classify),
-        );
-        let actual =
-            Transfer::shell_digest(&shell, call, &staged_path(action)).map_err(|error| {
-                Problem::new(
-                    error.class,
-                    &error.code,
-                    "could not read the staged extension RPM digest from the device",
-                )
-            })?;
-        if actual != expected {
-            return Err(Problem::new(
-                Class::Integrity,
-                "bigip.file.digest",
-                "the staged extension RPM digest differs from the reviewed digest",
-            ));
+        self.custody(call, custody_script(action, expected.as_str()), &expected)
+    }
+
+    /// Shows that nothing changed the private copy since its digest matched.
+    /// A write, a rename or a replacement gives another change time or inode.
+    fn verify_custody(
+        &self,
+        call: &Call,
+        action: &Action,
+        expected: Option<&str>,
+        custody: Option<&str>,
+    ) -> Result<(), Problem> {
+        if matches!(action, Action::Uninstall(_)) {
+            return Ok(());
         }
-        Ok(())
+        let (Some(expected), Some(custody)) = (expected, custody) else {
+            return Err(pending(
+                "the package submission has no custody evidence of its RPM",
+            ));
+        };
+        let expected = Digest::from_hex(expected)?;
+        let script = evidence_script(action, expected.as_str());
+        if self.custody(call, script, &expected)? == custody {
+            return Ok(());
+        }
+        Err(pending(
+            "the private RPM changed after its digest check, so the installed bytes are unknown",
+        ))
     }
 
     pub(super) fn extension_resolve(
@@ -248,13 +320,14 @@ impl<E: HttpExchange> RestCodec<E> {
         attempt: &str,
         receipt: Option<&Receipt>,
     ) -> Outcome {
-        let Some((action, _)) = checked_action(unit) else {
+        let Some((action, expected_digest)) = checked_action(unit) else {
             return uncertain(receipt, invalid_unit());
         };
         let Some(Receipt::ExtensionPackage {
             sent: true,
             task: Some(task),
             device,
+            custody,
         }) = receipt
         else {
             return uncertain(
@@ -279,6 +352,11 @@ impl<E: HttpExchange> RestCodec<E> {
             Err(problem) => return uncertain(receipt, problem),
         };
         if let Err(problem) = check_finished_task(&reply, action.package()) {
+            return uncertain(receipt, problem);
+        }
+        if let Err(problem) =
+            self.verify_custody(call, &action, expected_digest, custody.as_deref())
+        {
             return uncertain(receipt, problem);
         }
         let installed = match self.query_extensions(call) {
@@ -341,11 +419,14 @@ fn operation(action: &Action) -> &'static str {
     }
 }
 
-fn body(action: &Action) -> Json {
+fn body(action: &Action, digest: Option<&str>) -> Json {
     match action {
         Action::Install(_) | Action::Upgrade(_) => json!({
             "operation": operation(action),
-            "packageFilePath": staged_path(action),
+            "packageFilePath": digest.map_or_else(
+                || staged_path(action),
+                |digest| custody_path(action, digest),
+            ),
         }),
         Action::Uninstall(id) => json!({
             "operation": operation(action),
@@ -356,6 +437,43 @@ fn body(action: &Action) -> Json {
 
 fn staged_path(action: &Action) -> String {
     format!("{DOWNLOADS}/{}.rpm", action.package())
+}
+
+fn custody_path(action: &Action, digest: &str) -> String {
+    format!("{}/{}.rpm", custody_folder(digest), action.package())
+}
+
+/// Prints the identity and the change time of the folder and the copy around
+/// one digest. The planner validated every character of both paths.
+fn evidence_script(action: &Action, digest: &str) -> String {
+    format!(
+        "d='{}'; f='{}'; \
+         [ -f \"$f\" ] && [ ! -L \"$f\" ] || exit 3; \
+         a=$(stat -c '%d:%i:%s:%z' -- \"$d\" \"$f\") && h=$(sha256sum -- \"$f\") && \
+         [ \"$a\" = \"$(stat -c '%d:%i:%s:%z' -- \"$d\" \"$f\")\" ] || exit 3; \
+         echo \"$a\"; echo \"$h\"",
+        custody_folder(digest),
+        custody_path(action, digest),
+    )
+}
+
+/// Makes the private copy once. A copy with other bytes never gets the final
+/// name, and an upload cannot reach a file below the private folder.
+fn custody_script(action: &Action, digest: &str) -> String {
+    format!(
+        "umask 077; s='{}'; d='{}'; f='{}'; \
+         if [ ! -e \"$d\" ] && [ ! -L \"$d\" ]; then [ -f \"$s\" ] && mkdir -m 700 -- \"$d\" || exit 3; fi; \
+         [ ! -L \"$d\" ] && [ \"$(stat -c '%u %a %F' -- \"$d\")\" = \"$(id -u) 700 directory\" ] || exit {FOLDER}; \
+         if [ ! -e \"$f\" ] && [ ! -L \"$f\" ]; then \
+         n=$(mktemp \"$d/XXXXXXXX\") && cat -- \"$s\" > \"$n\" || {{ rm -f -- \"$n\"; rmdir -- \"$d\"; exit 3; }}; \
+         [ \"$(sha256sum < \"$n\" | cut -c1-64)\" = {digest} ] || {{ rm -f -- \"$n\"; rmdir -- \"$d\"; exit {DIFFERS}; }}; \
+         chmod 400 -- \"$n\" && mv -f -- \"$n\" \"$f\" || exit 3; fi; \
+         {}",
+        staged_path(action),
+        custody_folder(digest),
+        custody_path(action, digest),
+        evidence_script(action, digest),
+    )
 }
 
 fn inventory(reply: &Json) -> Result<Vec<Package>, Problem> {
@@ -384,11 +502,11 @@ fn inventory(reply: &Json) -> Result<Vec<Package>, Problem> {
     Ok(packages)
 }
 
-fn step(action: &Action) -> Step {
+fn step(action: &Action, digest: Option<&str>) -> Step {
     Step::Rest {
         method: "POST".into(),
         path: TASKS.into(),
-        body: body(action),
+        body: body(action, digest),
     }
 }
 
@@ -397,7 +515,7 @@ fn checked_action(unit: &Unit) -> Option<(Action, Option<&str>)> {
         return None;
     };
     let (action, digest) = model::of_operation(operation)?;
-    (unit.key == model::key() && unit.joined.is_empty() && unit.steps == [step(&action)])
+    (unit.key == model::key() && unit.joined.is_empty() && unit.steps == [step(&action, digest)])
         .then_some((action, digest))
 }
 
@@ -409,7 +527,7 @@ pub(super) fn unit(change: &ChangeSet) -> Result<Option<Unit>, Problem> {
     else {
         return Err(invalid_unit());
     };
-    let (action, _) = model::of_operation(operation).ok_or_else(invalid_unit)?;
+    let (action, digest) = model::of_operation(operation).ok_or_else(invalid_unit)?;
     if baseline.key != model::key() {
         return Err(invalid_unit());
     }
@@ -422,7 +540,7 @@ pub(super) fn unit(change: &ChangeSet) -> Result<Option<Unit>, Problem> {
         fence: String::new(),
         guard: vec![],
         joined: vec![],
-        steps: vec![step(&action)],
+        steps: vec![step(&action, digest)],
         footprint: vec!["device.extension-packages".into()],
         expect: vec![],
         needs: vec![Need {

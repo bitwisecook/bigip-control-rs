@@ -481,7 +481,7 @@ impl Appliance {
         purpose: crate::baseline::services::Purpose,
     ) -> Result<crate::baseline::services::ServiceReadiness, Problem> {
         let baseline = self.baseline_readiness(call)?;
-        let services = match self.live_source() {
+        let report = match self.live_source() {
             Some(source) => source.service_states(call, purpose.services())?,
             None => None,
         }
@@ -496,8 +496,46 @@ impl Appliance {
         Ok(crate::baseline::services::ServiceReadiness {
             purpose,
             baseline,
-            services,
+            refusal: self.service_refusal(call, &report.refused),
+            services: report.states,
         })
+    }
+
+    /// The diagnosis for services that the device did not show. The role is
+    /// part of the text only, so a failure to read it is not an error.
+    fn service_refusal(
+        &self,
+        call: &Call,
+        refused: &std::collections::BTreeSet<crate::baseline::services::Service>,
+    ) -> Option<Problem> {
+        if refused.is_empty() {
+            return None;
+        }
+        let roles: std::collections::BTreeSet<_> = self
+            .session_access(call)
+            .ok()
+            .flatten()
+            .map_or_default(|access| access.roles.values().map(|role| &**role).collect());
+        let role = if roles.is_empty() {
+            "the role of the account".into()
+        } else {
+            format!(
+                "the role {}",
+                roles.into_iter().collect::<Vec<_>>().join(", ")
+            )
+        };
+        let names: Vec<_> = refused.iter().map(|service| service.as_str()).collect();
+        let mut problem = Problem::new(
+            Class::Denied,
+            "bigip.access.not-in-role",
+            format!(
+                "{role} cannot read the state of {}: the device needs a role with root rights",
+                names.join(", ")
+            ),
+        )
+        .device(&self.authority);
+        problem.retry = bigip_call::Advice::Never;
+        Some(problem)
     }
 
     /// Returns the Declarative Onboarding read interface on this authority.
@@ -891,7 +929,12 @@ impl Appliance {
             .units_for_execution()
             .iter()
             .flat_map(|u| u.each().map(|one| one.key.clone()))
-            .chain(preview.differences.iter().map(|d| d.key.clone()))
+            .chain(
+                preview
+                    .differences
+                    .iter()
+                    .map(|d| bigip_planner::root(&d.key).clone()),
+            )
             .chain(edits.iter().map(|edit| edit.read_key().clone()))
             .chain(bigip_planner::baseline::extensions::workload_read(edits))
             .collect();

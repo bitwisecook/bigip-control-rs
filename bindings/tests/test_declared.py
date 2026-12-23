@@ -97,25 +97,21 @@ def fails(command, mode, message, code):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    codes = parser.add_mutually_exclusive_group()
-    codes.add_argument("--check-codes", action="store_true", help="check the codes of direct Declarative API clients")
-    codes.add_argument("--taxonomy-codes", action="store_true", help="check the namespaced codes of bridge clients")
+    parser.add_argument("--taxonomy-codes", action="store_true", help="check the code before the message of each error")
     parser.add_argument("command", nargs=argparse.REMAINDER)
     args = parser.parse_args()
     command = args.command[1:] if args.command[:1] == ["--"] else args.command
     if not command:
         parser.error("supply the declared example command")
 
-    def code(direct, taxonomy):
-        if args.taxonomy_codes:
-            return taxonomy
-        return direct if args.check_codes else None
+    def code(expected):
+        return expected if args.taxonomy_codes else None
 
     result, paths = run(command, "read")
     if result.returncode != 0 or result.stdout != READ or not {LIST, ITEM} <= paths:
         raise SystemExit(f"read: unexpected result {result.stdout!r} {result.stderr!r} {paths}")
-    fails(command, "peer_change", "belongs to another device or build", code("wrong_device", "bigip.device.identity-changed"))
-    fails(command, "denied", "doesn't have access", code("denied", "bigip.protocol.denied"))
+    fails(command, "peer_change", "belongs to another device or build", code("bigip.device.identity-changed"))
+    fails(command, "denied", "doesn't have access", code("bigip.protocol.denied"))
 
 
 if __name__ == "__main__":

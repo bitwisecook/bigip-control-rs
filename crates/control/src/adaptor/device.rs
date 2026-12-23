@@ -411,6 +411,78 @@ impl Device {
             .map(|tx| Transaction(Arc::new(Mutex::new(tx))))
     }
 
+    /// Drafts the removal of one peer from the trust domain.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::remove_trusted_peer`].
+    pub fn remove_trusted_peer(
+        &self,
+        peer: &crate::baseline::trust::RemovePeer,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        self.0
+            .remove_trusted_peer(peer, request_id)
+            .map(|tx| Transaction(Arc::new(Mutex::new(tx))))
+    }
+
+    /// Reads the device groups and the members of the trust domain.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::device_groups`].
+    pub async fn device_groups(
+        &self,
+        call: &Call,
+    ) -> Result<crate::baseline::device_groups::Observed, Error> {
+        if self.0.place() == Place::Caller {
+            return self.0.device_groups(call);
+        }
+        let (device, call) = (self.0.clone(), call.clone());
+        pool::run(move || device.device_groups(&call)).await
+    }
+
+    /// Drafts the creation, change or removal of one device group.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::change_device_group`].
+    pub fn change_device_group(
+        &self,
+        step: &crate::baseline::device_groups::GroupStep,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        self.0
+            .change_device_group(step, request_id)
+            .map(|tx| Transaction(Arc::new(Mutex::new(tx))))
+    }
+
+    /// Reads the failover mode and the state of each traffic group.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::failover_state`].
+    pub async fn failover_state(
+        &self,
+        call: &Call,
+    ) -> Result<crate::baseline::failover::Observed, Error> {
+        if self.0.place() == Place::Caller {
+            return self.0.failover_state(call);
+        }
+        let (device, call) = (self.0.clone(), call.clone());
+        pool::run(move || device.failover_state(&call)).await
+    }
+
+    /// Drafts one failover command.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::change_failover`].
+    pub fn change_failover(
+        &self,
+        step: &crate::baseline::failover::FailoverStep,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        self.0
+            .change_failover(step, request_id)
+            .map(|tx| Transaction(Arc::new(Mutex::new(tx))))
+    }
+
     /// Reads the staged image and boot volume inventory through tmsh.
     ///
     /// # Errors

@@ -37,7 +37,8 @@ from bigip_control.model import addresses
 if TYPE_CHECKING:
     from typing_extensions import Self
 
-    from bigip_control import Device, FieldState, Key, Observation, Transaction, View
+    import bigip_control
+    from bigip_control import Device, FieldState, Key, Transaction
 
 T = TypeVar("T")
 O = TypeVar("O", bound="Object")
@@ -175,7 +176,7 @@ class Object:
     ACCESS: ClassVar[str] = "refer"
     """``manage``, ``read`` or ``refer``."""
 
-    def __init__(self, observation: Observation) -> None:
+    def __init__(self, observation: bigip_control.Observation) -> None:
         if observation.key.kind != self.KIND:
             raise TypeError(f"{type(self).__name__} reads {self.KIND}, not {observation.key.kind}")
         self._observation = observation
@@ -186,7 +187,7 @@ class Object:
         return device.key(cls.KIND, path)
 
     @classmethod
-    def all_in(cls, view: View) -> dict[str, Self]:
+    def all_in(cls, view: bigip_control.View) -> dict[str, Self]:
         """Each object of this kind in the view, by its full path."""
         found: dict[str, Self] = {}
         for key in view.keys():
@@ -206,7 +207,7 @@ class Object:
         return self._observation.key.name
 
     @property
-    def observation(self) -> Observation:
+    def observation(self) -> bigip_control.Observation:
         return self._observation
 
     def field_state(self, field: str) -> FieldState:

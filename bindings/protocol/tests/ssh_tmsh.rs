@@ -23,7 +23,7 @@ use bigip_control::{
         change::{ChangeError, Command, Mode, Verb, Writer},
         query::Query,
     },
-    transport::ssh::{Ssh, SshConnection},
+    transport::ssh::Ssh,
 };
 use bigip_control_protocol::{
     adaptor::{raw::Gate, session::Session as Reads},
@@ -105,7 +105,11 @@ impl Device {
     }
 
     /// Starts the server, and returns a connection to it.
-    fn serve(&self) -> (SshConnection, KnownHosts) {
+    fn serve(&self) -> (Arc<Ssh>, KnownHosts) {
+        self.serve_with("fixture")
+    }
+
+    fn serve_with(&self, password: &'static str) -> (Arc<Ssh>, KnownHosts) {
         let device = self.clone();
         let (send, port) = mpsc::channel();
         std::thread::spawn(move || {
@@ -133,15 +137,20 @@ impl Device {
         });
         let port = port.recv().unwrap();
         let hosts = KnownHosts::new(port);
-        let connection = SshConnection {
-            host: "127.0.0.1".into(),
-            username: "admin".into(),
-            password: "fixture".into(),
-            known_hosts: hosts.0.join("known_hosts"),
-            port,
-        };
-        (connection, hosts)
+        (connect(port, &hosts, password), hosts)
     }
+}
+
+fn connect(port: u16, hosts: &KnownHosts, password: &'static str) -> Arc<Ssh> {
+    let ssh = Ssh::new(
+        &format!("127.0.0.1:{port}"),
+        "admin",
+        hosts.0.join("known_hosts"),
+        CredentialSlot::with(Arc::new(move |_: &Call, _: &str, _: &str| {
+            Ok(Password::new(password))
+        })),
+    );
+    Arc::new(ssh.unwrap())
 }
 
 /// A directory that the test deletes.
@@ -311,7 +320,7 @@ fn a_query_reads_any_component_with_each_login_shell() {
     for (login, expected) in [(Login::Shell, LIST), (Login::Tmsh, LIST_TMSH)] {
         let device = Device::new(login, answer);
         let (connection, _hosts) = device.serve();
-        let output = pools().run(&Call::new(), &connection).unwrap();
+        let output = pools().run(&Call::new(), connection.as_ref()).unwrap();
         assert_eq!(
             output.entries.unwrap()[0].name.as_deref(),
             Some("/Common/web")
@@ -329,7 +338,7 @@ fn a_refused_read_has_the_message_of_tmsh() {
         let (connection, _hosts) = device.serve();
         let error = pools()
             .named("/Common/web")
-            .run(&Call::new(), &connection)
+            .run(&Call::new(), connection.as_ref())
             .unwrap_err();
         assert_eq!(error.code, "bigip.tmsh.error");
         assert_eq!(error.native.text.as_deref(), Some(missing.trim()));
@@ -344,7 +353,7 @@ fn a_change_has_the_form_for_the_login_shell() {
     for login in [Login::Shell, Login::Tmsh] {
         let device = Device::new(login, Answer(Some(0), "done", WARNING));
         let (connection, _hosts) = device.serve();
-        let writer = Writer::new(SshWriter::new(connection));
+        let writer = Writer::new(SshWriter::new(connection, Gate::default()));
         assert_eq!(writer.run(&delete()).unwrap(), "done");
         writer.transaction(&[delete()], Mode::Apply).unwrap();
         writer.merge("ltm pool a { }\n", Mode::Apply).unwrap();
@@ -399,7 +408,7 @@ fn a_change_that_is_not_confirmed_has_its_delivery() {
     ] {
         let device = Device::new(login, answer);
         let (connection, _hosts) = device.serve();
-        let error = Writer::new(SshWriter::new(connection))
+        let error = Writer::new(SshWriter::new(connection, Gate::default()))
             .run(&delete())
             .unwrap_err();
         assert_eq!(error.delivery(), delivery, "{error}");
@@ -422,18 +431,8 @@ fn a_change_is_not_sent_after_the_end_of_its_call() {
             ..Device::new(Login::Shell, DONE)
         };
         let (connection, _hosts) = device.serve();
-        let ssh = Ssh::new(
-            &format!("127.0.0.1:{}", connection.port),
-            "admin",
-            &connection.known_hosts,
-            CredentialSlot::with(Arc::new(|_: &Call, _: &str, _: &str| {
-                Ok(Password::new("fixture"))
-            })),
-        )
-        .unwrap();
-        let ssh = Arc::new(ssh);
         let gate = Gate::new(Call::new(), call.clone());
-        let writer = Writer::new(SshWriter::provided(ssh.clone(), gate.clone()));
+        let writer = Writer::new(SshWriter::new(connection.clone(), gate.clone()));
         let changed = writer.run(&delete());
         assert_eq!(gate.sent(), sent);
         assert_eq!(device.received().len(), usize::from(sent));
@@ -441,7 +440,7 @@ fn a_change_is_not_sent_after_the_end_of_its_call() {
         // The call ended, so nothing more goes to the device.
         let error = writer.run(&delete()).unwrap_err();
         assert_eq!(error.delivery(), Delivery::NotSent);
-        let session = Reads::over_ssh(ssh, call);
+        let session = Reads::over_ssh(connection, call);
         assert!(session.read_tmsh(&pools()).is_err());
         assert_eq!(device.received(), []);
     }
@@ -451,14 +450,10 @@ fn a_change_is_not_sent_after_the_end_of_its_call() {
 fn a_wrong_password_is_refused_with_each_login_method() {
     for login in [Login::Shell, Login::Tmsh] {
         let device = Device::new(login, DONE);
-        let (connection, _hosts) = device.serve();
-        let password = "wrong".into();
-        let error = Writer::new(SshWriter::new(SshConnection {
-            password,
-            ..connection
-        }))
-        .run(&delete())
-        .unwrap_err();
+        let (connection, _hosts) = device.serve_with("wrong");
+        let error = Writer::new(SshWriter::new(connection, Gate::default()))
+            .run(&delete())
+            .unwrap_err();
         assert_eq!(error.delivery(), Delivery::NotSent);
         let text = Report::new(&error).to_string();
         assert!(text.contains("refused the password"), "{text}");
@@ -472,7 +467,7 @@ fn a_large_merge_goes_as_input() {
     let (connection, _hosts) = device.serve();
     // Input has no limit of an argument.
     let large = "a".repeat(200_000);
-    Writer::new(SshWriter::new(connection))
+    Writer::new(SshWriter::new(connection, Gate::default()))
         .merge(&large, Mode::Apply)
         .unwrap();
     assert_eq!(device.received()[0].1.len(), 36 + 200_000 + 1);
@@ -480,12 +475,11 @@ fn a_large_merge_goes_as_input() {
 
 #[test]
 fn a_change_without_a_connection_is_not_sent() {
-    let device = Device::new(Login::Tmsh, DONE);
-    let (connection, _hosts) = device.serve();
     let closed = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
     let port = closed.local_addr().unwrap().port();
     drop(closed);
-    let error = Writer::new(SshWriter::new(SshConnection { port, ..connection }))
+    let connection = connect(port, &KnownHosts::new(port), "fixture");
+    let error = Writer::new(SshWriter::new(connection, Gate::default()))
         .within(Duration::from_secs(5))
         .run(&delete())
         .unwrap_err();
@@ -500,7 +494,7 @@ fn a_secret_and_a_line_break_have_a_safe_form_for_each_login_shell() {
     for login in [Login::Shell, Login::Tmsh] {
         let device = Device::new(login, DONE);
         let (connection, _hosts) = device.serve();
-        let writer = Writer::new(SshWriter::new(connection));
+        let writer = Writer::new(SshWriter::new(connection, Gate::default()));
         writer.run(&secret).unwrap();
         writer.run(&lines).unwrap();
         let received = device.received();
@@ -523,7 +517,9 @@ fn a_tmsh_login_shell_runs_a_folder_pattern_as_tmsh() {
     let (connection, _hosts) = device.serve();
     let reset =
         Command::new(Verb::ResetStats, "ltm pool".parse().unwrap()).matching("/Tenant/web*");
-    Writer::new(SshWriter::new(connection)).run(&reset).unwrap();
+    Writer::new(SshWriter::new(connection, Gate::default()))
+        .run(&reset)
+        .unwrap();
     let command = r#"cd /Tenant; reset-stats ltm pool "web*""#;
     assert_eq!(device.received(), [(Some(command.into()), String::new())]);
 }
@@ -548,14 +544,15 @@ fn the_carriers_use_the_form_of_each_login_shell() {
 
     let shell = Device::new(Login::Shell, Answer(Some(0), "ltm pool p { }\n", WARNING));
     let (connection, _hosts) = shell.serve();
-    let reply = TmshCarrier::run(&connection, &call, &list).unwrap();
+    let reply = TmshCarrier::run(connection.as_ref(), &call, &list).unwrap();
     assert_eq!(
         (reply.stdout.as_str(), reply.exit),
         ("ltm pool p { }\n", Some(0))
     );
     assert_eq!(reply.stderr, WARNING);
-    TmshCarrier::run(&connection, &call, &lines).unwrap();
-    let reply = ShellCarrier::run(&connection, &call, &ShellRequest::new("tmctl -a")).unwrap();
+    TmshCarrier::run(connection.as_ref(), &call, &lines).unwrap();
+    let reply =
+        ShellCarrier::run(connection.as_ref(), &call, &ShellRequest::new("tmctl -a")).unwrap();
     assert_eq!(reply.exit, Some(0));
     assert_eq!(
         shell.received(),
@@ -571,8 +568,8 @@ fn the_carriers_use_the_form_of_each_login_shell() {
 
     let tmsh = Device::new(Login::Tmsh, Answer(Some(0), "ltm pool p { }\n", ""));
     let (connection, _hosts) = tmsh.serve();
-    TmshCarrier::run(&connection, &call, &list).unwrap();
-    TmshCarrier::run(&connection, &call, &lines).unwrap();
+    TmshCarrier::run(connection.as_ref(), &call, &list).unwrap();
+    TmshCarrier::run(connection.as_ref(), &call, &lines).unwrap();
     assert_eq!(
         tmsh.received(),
         [
@@ -590,7 +587,8 @@ fn the_carriers_use_the_form_of_each_login_shell() {
         Answer(Some(0), "rows\n\n__bigip_shell_status=3\n", ""),
     );
     let (connection, _hosts) = wrapped.serve();
-    let reply = ShellCarrier::run(&connection, &call, &ShellRequest::new("tmctl -a")).unwrap();
+    let reply =
+        ShellCarrier::run(connection.as_ref(), &call, &ShellRequest::new("tmctl -a")).unwrap();
     assert_eq!(
         (reply.stdout.as_slice(), reply.exit),
         (&b"rows\n"[..], Some(3))
@@ -622,7 +620,7 @@ fn the_driver_query_chooses_one_command_for_each_native_login_shell() {
     for (login, expected) in [(Login::Shell, LIST), (Login::Tmsh, LIST_TMSH)] {
         let device = Device::new(login, answer);
         let (connection, _hosts) = device.serve();
-        let reply = pools().run(&Call::new(), &connection).unwrap();
+        let reply = pools().run(&Call::new(), connection.as_ref()).unwrap();
         assert_eq!(reply.warnings, ["ltm/pool is deprecated"]);
         assert_eq!(
             reply.entries.unwrap()[0].name.as_deref(),

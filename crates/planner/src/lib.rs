@@ -17,6 +17,7 @@ pub mod iapps;
 pub mod iapps_lx;
 pub mod lifecycle;
 pub mod order;
+pub mod parts;
 
 /// A path in an object, such as `members` / `/P/web1:8443` / `ratio`.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -179,17 +180,17 @@ impl Edit {
     }
 
     /// The object to read for the edit. A device gives a part only in the
-    /// object that has it, so a required part needs the read of its owner.
+    /// object that has it, so an edit of a part needs the read of its owner.
     #[must_use]
     pub fn read_key(&self) -> &ObjectRef {
-        match self {
-            Self::RequirePresent { key } => root(key),
-            _ => self.key(),
-        }
+        root(self.key())
     }
 }
 
-fn root(mut key: &ObjectRef) -> &ObjectRef {
+/// The object that the device stores: the owner of a part, or the object
+/// itself.
+#[must_use]
+pub fn root(mut key: &ObjectRef) -> &ObjectRef {
     while let Some(parent) = key.parent.as_deref() {
         key = parent;
     }
@@ -405,9 +406,22 @@ pub fn plan(baselines: &BTreeMap<ObjectRef, Observation>, edits: &[Edit]) -> Pla
         baselines,
         plan: Plan::default(),
     };
+    let made = parts::made(edits);
     for edit in edits {
+        let key = edit.key();
+        if key.parent.is_some()
+            && matches!(edit, Edit::Add { .. } | Edit::Converge { .. })
+            && baselines
+                .get(root(key))
+                .is_some_and(|owner| owner.presence == Presence::Absent)
+            && !made.contains(root(key))
+        {
+            planner.plan.blockers.push(parts::no_owner(key));
+            continue;
+        }
         planner.edit(edit);
     }
+    parts::check_places(baselines, &mut planner.plan);
     planner.plan
 }
 
@@ -470,7 +484,7 @@ impl Planner<'_> {
         } else {
             let with_owner = || {
                 let owner = self.baselines.get(root(key))?;
-                (matches!(edit, Edit::RequirePresent { .. }) && owner.presence == Presence::Absent)
+                (key.parent.is_some() && owner.presence == Presence::Absent)
                     .then(|| absent_part(owner, key))
             };
             let Some(part) = part_baseline(self.baselines, key).or_else(with_owner) else {
@@ -804,10 +818,17 @@ impl Planner<'_> {
         }
         match baseline.presence {
             Presence::Absent => {
+                let mut fields = fields.clone();
+                if let Err(problem) =
+                    parts::append(self.baselines, &self.plan.operations, key, &mut fields)
+                {
+                    self.plan.blockers.push(problem);
+                    return;
+                }
                 self.plan.operations.push(Operation {
                     target: key.clone(),
                     field: None,
-                    change: Change::Create(fields.clone()),
+                    change: Change::Create(fields),
                     inverse: Change::Delete,
                 });
                 self.object_difference(baseline, Proposed::Present, true);
@@ -845,7 +866,15 @@ impl Planner<'_> {
                 let inverse = if key.kind.path() == "sys/app-service" {
                     Err("the observed declaration cannot prove complete restoration".into())
                 } else {
-                    sealed.map_or_else(|| restorable(baseline), Err)
+                    // The draft removes each entry too, so its own inverse
+                    // gives the entry back.
+                    let covered = baseline.parts.values().all(|part| {
+                        self.plan
+                            .operations
+                            .iter()
+                            .any(|op| op.target == part.key && op.change == Change::Delete)
+                    });
+                    sealed.map_or_else(|| restorable(baseline, covered), Err)
                 };
                 let inverse = match inverse {
                     Ok(fields) => Change::Create(fields),
@@ -897,16 +926,26 @@ impl Planner<'_> {
 
 /// The explicit fields of an object, if a create can restore it, or why
 /// it cannot.
-fn restorable(baseline: &Observation) -> Result<BTreeMap<Box<str>, Value>, String> {
+fn restorable(
+    baseline: &Observation,
+    parts_covered: bool,
+) -> Result<BTreeMap<Box<str>, Value>, String> {
     let key = &baseline.key;
-    if !baseline.parts.is_empty() {
+    if !parts_covered {
         return Err(format!(
             "{key} has parts that a create does not restore yet"
         ));
     }
     let mut fields = BTreeMap::new();
+    let collections: BTreeSet<String> = baseline
+        .parts
+        .values()
+        .filter_map(|part| Some(part.key.kind.path().rsplit('/').next()?.to_owned()))
+        .collect();
     for (name, state) in &baseline.fields {
-        if is_secret_field(name) {
+        // The entries of a covered collection come back with their own
+        // creates.
+        if is_secret_field(name) || collections.contains(&**name) {
             continue;
         }
         match state {
@@ -916,6 +955,7 @@ fn restorable(baseline: &Observation) -> Result<BTreeMap<Box<str>, Value>, Strin
             } => {
                 fields.insert(name.clone(), value.clone());
             }
+            FieldState::Opaque(text) if parts::implied(&key.kind, name, text) => {}
             // A field that the catalogue does not describe keeps the
             // native name and the text of the source that read it. One
             // word goes back as it was, through the same route.

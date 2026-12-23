@@ -23,7 +23,7 @@ use crate::ffi::{Bytes, Out};
 use crate::resolver::{Answer, Resolver};
 use crate::secrets::TokenInput;
 
-use super::call::{CallHandle, wait_for_request};
+use super::call::{CallHandle, wait, wait_for_request};
 use super::error::{ErrorOut, Outcome, done, invalid, status, text_out};
 use super::fixture::FixtureDevice;
 use super::raw::connected;
@@ -660,7 +660,7 @@ pub unsafe extern "C" fn bigip_driver_invoke(
     })
 }
 
-/// Runs one connected estate request over the drivers of its authorities.
+/// Previews an estate over the drivers of its authorities.
 ///
 /// # Safety
 /// The request is a readable C string.
@@ -681,12 +681,14 @@ pub unsafe extern "C" fn bigip_drivers_invoke(
             .ok_or_else(|| invalid("missing drivers"))?
             .connected()?;
         let providers = providers.map_or_else(Providers::in_memory, |p| p.0.clone());
-        wait_for_request(call, move |gate| {
-            // A deployment does not look at the call after its start.
-            gate.admit()?;
-            bigip_control_protocol::invoke_with_drivers(&request, drivers, &providers)
-                .map_err(|error| encode(&error))
-        })
+        wait(
+            call,
+            || None,
+            move |_| {
+                bigip_control_protocol::invoke_with_drivers(&request, drivers, &providers)
+                    .map_err(|error| encode(&error))
+            },
+        )
     })
 }
 

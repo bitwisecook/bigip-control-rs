@@ -519,13 +519,20 @@ fn a_whole_archive_proves_what_is_missing() {
 }
 
 #[test]
-fn tmsh_names_without_the_first_slash_are_full() {
+fn tmsh_names_without_the_first_slash_are_full_and_an_interface_has_no_folder() {
     use bigip_adaptor::{ReadPlan, assemble, codec::tmsh::read_text};
     use bigip_object::FieldState;
 
     let server = ObjectRef::new("ltm/virtual", "/P/web");
+    let trunk = ObjectRef::new("net/trunk", "uplink");
+    let interface = ObjectRef::new("net/interface", "1.1");
     let pool = ObjectRef::new("gtm/pool/a", "/P/answers");
-    let names = vec![server.clone(), pool.clone()];
+    let names = vec![
+        server.clone(),
+        trunk.clone(),
+        interface.clone(),
+        pool.clone(),
+    ];
     let text = "\
 ltm virtual P/web {
     pool P/checkout
@@ -540,6 +547,12 @@ gtm pool a P/answers {
         }
     }
 }
+net trunk uplink {
+    interfaces {
+        1.1
+    }
+}
+net interface 1.1 { }
 ";
     let plan = ReadPlan {
         names,
@@ -555,6 +568,46 @@ gtm pool a P/answers {
         FieldState::explicit(Value::Text("/P/checkout".into()))
     );
     assert_eq!(field(&server, "rules"), names("/Common/redirect"));
+    assert_eq!(field(&trunk, "interfaces"), names("1.1"));
+    assert!(view.observation(&interface).is_some());
     let members: Vec<_> = view.observation(&pool).unwrap().parts.values().collect();
     assert_eq!(members[0].key.name.as_deref(), Some("/Common/edge:web"));
+}
+
+#[test]
+fn an_object_in_no_partition_keeps_its_bare_name() {
+    use bigip_adaptor::{ReadPlan, codec::tmsh::read_text};
+
+    let bare = [
+        ("auth/partition", "Tenant"),
+        ("auth/user", "operator"),
+        ("net/interface", "1.1"),
+        ("net/trunk", "uplink"),
+        ("sys/db", "ui.advisory.enabled"),
+        ("sys/disk/logical-disk", "HD1"),
+        ("sys/management-ip", "192.0.2.5/24"),
+        ("sys/service", "named"),
+        ("sys/software/image", "BIGIP-21.1.0.4-0.0.3.iso"),
+        ("sys/software/volume", "HD1.2"),
+    ];
+    let foldered = [
+        ("cm/device-group", "failover"),
+        ("cm/traffic-group", "traffic-group-1"),
+        ("net/route-domain", "0"),
+        ("net/vlan", "external"),
+    ];
+    let stanza = |(kind, name): &(&str, &str)| format!("{} {name} {{ }}\n", kind.replace('/', " "));
+    let text: String = bare.iter().chain(&foldered).map(stanza).collect();
+    let bare = bare.map(|(kind, name)| ObjectRef::new(kind, name));
+    let foldered = foldered.map(|(kind, name)| ObjectRef::new(kind, &format!("/Common/{name}")));
+    let plan = ReadPlan {
+        names: bare.into_iter().chain(foldered).collect(),
+        ..ReadPlan::default()
+    };
+    for folder in ["/Common", "/Common/"] {
+        let batch = read_text(&text, folder, &plan, "tmsh");
+        assert!(batch.complete);
+        assert_eq!(batch.absent, [] as [ObjectRef; 0], "{folder}");
+        assert_eq!(batch.inputs.len(), plan.names.len());
+    }
 }

@@ -9,9 +9,9 @@ import { frozen, then } from "../internal.mjs";
 import { SecretError, SecretToken, resolving } from "../secret/secret.mjs";
 
 /**
- * How far a change came. `NotSent`: the device did not get it. `MaybeDelivered`: the result is not known, so read the
- * objects before you send another change. `Answered`: the device refused it.
- * @typedef {"NotSent"|"MaybeDelivered"|"Answered"} TmshDelivery
+ * How far a change came. `not-sent`: the device did not get it. `maybe-delivered`: the result is not known, so read the
+ * objects before you send another change. `answered`: the device refused it.
+ * @typedef {"not-sent"|"maybe-delivered"|"answered"} TmshDelivery
  */
 
 /**
@@ -119,12 +119,9 @@ function tmshTokens(values) {
   return values.flatMap(value => Array.isArray(value) ? tmshTokens(value) : value instanceof SecretToken ? [value] : []);
 }
 
-const deliveries = { "not-sent": "NotSent", answered: "Answered" };
-
 /** A failure of a change, with the delivery of its record. Without one, the result is not known. */
 export function tmshError(error) {
-  const delivery = error.detail?.tmsh?.delivery ??
-    deliveries[isBigipError(error) ? error.delivery : error.record?.delivery] ?? "MaybeDelivered";
+  const delivery = (isBigipError(error) ? error.delivery : error.record?.delivery) ?? "maybe-delivered";
   return new TmshError(delivery, error.message, { cause: error.cause ?? error });
 }
 
@@ -220,7 +217,7 @@ export class TmshWriter {
         { providers: this.#providers }, this.#sync)).text;
     } catch (error) {
       if (error instanceof TypeError) throw error;
-      throw new TmshError("NotSent", error.message, { cause: error });
+      throw new TmshError("not-sent", error.message, { cause: error });
     }
     const text = yield edit(current);
     if (text === current) return false;

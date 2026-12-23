@@ -28,15 +28,12 @@ with Adaptor.open({"east": driver}, providers=providers) as adaptor:
     pools = adaptor.device("east").load("ltm/pool")
 ```
 
-The projection adaptor and connected estate preview also accept an archive driver
-and protected providers. Both file and in-memory connections can detect the format
-when omitted.
+The connected estate preview also accepts an archive driver and protected providers.
+Both file and in-memory connections can detect the format when omitted.
 
 ```python
-from bigip_control.adaptor import Adaptor as ProjectionAdaptor
 from bigip_control.estate import Estate, preview_with_drivers
 
-projection = ProjectionAdaptor(driver=driver, authority="east", providers=providers)
 preview = preview_with_drivers(manifest, connections={"east": driver}, providers=providers)
 estate = Estate(manifest, {"east": driver}, providers=providers)
 ```
@@ -51,5 +48,4 @@ an absent object or property is unknown.
 python3 bindings/python/examples/adaptor/observe.py /Common/checkout --scf fixtures/checkout.scf
 ```
 
-[Adaptor.observe](observe.md) reads a managed projection.
-[Graph](../../index.md#graph) gives the typed links in an archive.
+[Observations](../../adaptor.md#observations) have the state of each field.

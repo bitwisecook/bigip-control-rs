@@ -10,7 +10,7 @@ use bigip_call::secret::{self, SecretToken};
 use bigip_call::{Call, Class, Delivery, DeviceIdentity, Problem, RetryClass};
 use bigip_object::{Input, ObjectRef, Value};
 use bigip_planner::baseline::step::{self, DeviceStep, Review, incomplete};
-use bigip_planner::baseline::{license, network_objects, trust};
+use bigip_planner::baseline::{device_groups, failover, license, network_objects, trust};
 use bigip_secrets::zeroize::Zeroizing;
 use bigip_transport::{TmshCarrier, TmshReply, TmshRequest};
 
@@ -37,7 +37,15 @@ macro_rules! for_step {
                 $then
             }
             trust::KIND => {
-                type $step = trust::AddPeer;
+                type $step = trust::TrustStep;
+                $then
+            }
+            device_groups::KIND => {
+                type $step = device_groups::GroupStep;
+                $then
+            }
+            failover::KIND => {
+                type $step = failover::FailoverStep;
                 $then
             }
             _ => $otherwise,
@@ -87,12 +95,7 @@ pub(super) trait NativeStep: DeviceStep {
         let Step::Tmsh { command } = self.native(before)? else {
             return Err(incomplete("the device step has no tmsh command"));
         };
-        let request = TmshRequest {
-            command: Some(command),
-            input: None,
-            secret: false,
-        };
-        acknowledged(&codec.driver.run(call, &request, RetryClass::Once)?)
+        codec.send_step(call, command)
     }
 }
 
@@ -137,6 +140,16 @@ impl<C: TmshCarrier> TmshCodec<C> {
                     format!("the value for {token} is not text"),
                 )
             })
+    }
+
+    /// Sends one tmsh command without a secret.
+    pub(super) fn send_step(&self, call: &Call, command: String) -> Result<(), Problem> {
+        let request = TmshRequest {
+            command: Some(command),
+            input: None,
+            secret: false,
+        };
+        acknowledged(&self.driver.run(call, &request, RetryClass::Once)?)
     }
 
     /// Sends one tmsh command that holds a secret, as input.

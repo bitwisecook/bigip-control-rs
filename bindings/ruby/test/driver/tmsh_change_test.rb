@@ -73,15 +73,15 @@ writer.merge(stanza, :validate)
 same(writer.edit("ltm pool", "/Common/web", :apply) { |text| text }, false)
 same(writer.edit("ltm pool", "/Common/web", :apply) { |text| "#{text}# edited\n" }, true)
 
-refused("Answered", "01020036:3") { writer.run(command(:save, "sys config")) }
-refused("MaybeDelivered", "not known") { writer.run(command(:run, "util ping")) }
-refused("NotSent", "more than one object") { writer.run(command(:delete, "ltm pool", name: "all")) }
-refused("NotSent", "no commands") { writer.transaction([], :apply) }
-refused("NotSent", "only create, modify and delete") { writer.transaction([command(:reboot)], :apply) }
+refused("answered", "01020036:3") { writer.run(command(:save, "sys config")) }
+refused("maybe-delivered", "not known") { writer.run(command(:run, "util ping")) }
+refused("not-sent", "more than one object") { writer.run(command(:delete, "ltm pool", name: "all")) }
+refused("not-sent", "no commands") { writer.transaction([], :apply) }
+refused("not-sent", "only create, modify and delete") { writer.transaction([command(:reboot)], :apply) }
 password = command(:modify, "ltm monitor http", name: "p", arguments: [:password, BigIP::SecretToken.new("probe")])
 same(fails(BigIP::SecretError) { writer.run(password) }.reason, :no_resolver)
 with_secrets = driver.writer(providers: providers.with_secrets { "sentinel-hunter2" })
-refused("NotSent", "Use SSH") { with_secrets.run(password) }
+refused("not-sent", "Use SSH") { with_secrets.run(password) }
 fails(TypeError) { command(:reboot, arguments: "slot") }
 fails(ArgumentError) { driver.writer(limit: 0) }
 sleeping = providers.with_credentials { sleep }
@@ -106,11 +106,11 @@ own = BigIP::TmshDriver.new(BigIP::Connection.shell_over_rest(exchange))
 same(own.read(BigIP::TmshQuery.new("ltm", action: :help)).text, "done")
 same(own.writer.run(command(:save, "sys config")), "done")
 offline = true
-lost = refused("MaybeDelivered", "not known") { own.writer.run(command(:reboot)) }
+lost = refused("maybe-delivered", "not known") { own.writer.run(command(:reboot)) }
 same(lost.cause.message, "sentinel-hunter2")
 
 # A failure without a known delivery is in doubt.
-{ nil => "MaybeDelivered", {} => "MaybeDelivered", { "delivery" => "maybe-delivered" } => "MaybeDelivered",
-  { "delivery" => "not-sent" } => "NotSent", { "delivery" => "answered" } => "Answered" }.each do |record, delivery|
+{ nil => "maybe-delivered", {} => "maybe-delivered", { "delivery" => "maybe-delivered" } => "maybe-delivered",
+  { "delivery" => "not-sent" } => "not-sent", { "delivery" => "answered" } => "answered" }.each do |record, delivery|
   same(BigIP::TmshError.of(BigIP::BindingError.new("bigip.c.panic", "fault", record)).delivery, delivery)
 end

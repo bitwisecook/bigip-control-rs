@@ -244,8 +244,8 @@ void bigip_providers_free(bigip_providers *providers);
  * @param driver REST or tmsh driver, or NULL for an operation that needs no device.
  * @param providers The credentials function gives the password of the account. NULL if the
  *     connection needs none.
- * @param request JSON with `version`, `operation` and `input`. The `input` has no `driver`. The
- *     library overwrites its own copy, which can contain the value of a secret.
+ * @param request JSON with `version`, `operation` and `input`. The library overwrites its own copy,
+ *     which can contain the value of a secret.
  * @param call Limit and cancellation of the wait, or NULL. After its end, the operation starts no
  *     other exchange. A change that was sent can still occur.
  * @param reply JSON reply, which also has each error of the operation. Free it with
@@ -256,10 +256,9 @@ bigip_result bigip_driver_invoke(const bigip_driver *driver, const bigip_provide
                                  const char *request, const bigip_call *call, char **reply,
                                  bigip_error **error);
 /**
- * Runs one connected estate request of the binding protocol, such as `estate_preview_drivers`, as
- * bigip_driver_invoke() does. The `drivers` of the input are empty: each authority has one REST, tmsh
- * or archive driver in the set. These requests only read. After the end of the call, a read that
- * started can continue until its own limit.
+ * Runs the request `estate_preview_drivers` of the binding protocol, as bigip_driver_invoke() does.
+ * Each authority has one REST, tmsh or archive driver in the set. The request only reads. After the
+ * end of the call, a read that started can continue until its own limit.
  */
 bigip_result bigip_drivers_invoke(const bigip_drivers *drivers, const bigip_providers *providers,
                                   const char *request, const bigip_call *call, char **reply,

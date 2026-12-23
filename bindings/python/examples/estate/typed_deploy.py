@@ -4,9 +4,9 @@
 
 import argparse
 
-from bigip_control import ArchiveDriver, Connection
-from bigip_control import Endpoint, transport, estate
-from bigip_control.adaptor import Adaptor, ObjectId, Observation, ObservationState
+from bigip_control import Adaptor, ArchiveDriver, Connection, Endpoint, estate
+from bigip_control.estate import Observation, ObservationState
+from bigip_control.model import ObjectId, ltm
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--scf", help="Use an SCF snapshot to supply the desired LTM destination and pool")
@@ -20,16 +20,17 @@ wide_ip = ObjectId.from_path("dns", "gtm/wideip/a", "/Common/checkout.example.ne
 destination = Endpoint.parse("192.0.2.10:443")
 members = [Endpoint.parse("192.0.2.20:8443")]
 if args.scf:
-    appliance = Adaptor(driver=ArchiveDriver(Connection.file(args.scf)), authority="east")
-    virtual = appliance.virtual_server(listener.name)
-    pool = virtual.pool
-    if pool is None:
+    device = Adaptor.open({"east": ArchiveDriver(Connection.file(args.scf))}).device("east")
+    view = device.load("ltm/virtual", follow=["default-pool"])
+    virtual = ltm.Virtual(view.get(device.key("ltm/virtual", listener.name)))
+    if virtual.default_pool is None:
         parser.error("the source virtual server needs a default pool")
-    listener, backend = virtual.id, pool.id
-    destination = virtual.destination
+    backend = ObjectId.from_path("east", "ltm/pool", virtual.default_pool)
+    destination = Endpoint.parse(str(virtual.destination))
+    pool = ltm.Pool(view.get(device.key("ltm/pool", virtual.default_pool)))
     members = [
-        estate.PoolMemberSpec(name=member.name, address=member.endpoint)
-        for member in pool.members if member.endpoint is not None
+        estate.PoolMemberSpec(name=name.rpartition("/")[2], address=Endpoint.parse(name))
+        for name in pool.members
     ]
 
 manifest = estate.Manifest(

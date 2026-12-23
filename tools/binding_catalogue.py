@@ -10,10 +10,10 @@ ROOT = Path(__file__).resolve().parents[1]
 TMSH_TOPICS = ROOT.parent / "bigip-conf-tree-rs/crates/bigip-catalogue/packs/tmsh-v17-topics.tsv"
 TMSH = "https://clouddocs.f5.com/cli/tmsh-reference/latest/"
 TMSH_READS = {
-    "ltm monitor tcp": ("monitor", "interval timeout"),
-    "ltm pool": ("pool", "members monitor_policy"),
-    "ltm rule": ("rule", "source"),
-    "ltm virtual": ("virtual", "destination pool rule_paths"),
+    "ltm monitor tcp": "monitor",
+    "ltm pool": "pool",
+    "ltm rule": "rule",
+    "ltm virtual": "virtual",
 }
 
 

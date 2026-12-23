@@ -16,6 +16,16 @@ pub const KIND: &str = "sys/extension-packages";
 /// The installed package inventory on the key.
 pub const STATE: &str = "state";
 
+/// The folder on the device where uploads arrive.
+pub const DOWNLOADS: &str = "/var/config/rest/downloads";
+
+/// The private folder that holds the reviewed bytes of a staged RPM. Its name
+/// has the digest, so a second attempt with the same bytes uses the same copy.
+#[must_use]
+pub fn custody_folder(digest: &str) -> String {
+    format!("{DOWNLOADS}/bigip-control-{}", digest.to_ascii_lowercase())
+}
+
 /// The workload collection states relevant to replacing an installed RPM.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Workloads {
@@ -455,6 +465,28 @@ pub fn inventory(object: &Observation) -> Option<Vec<Package>> {
     serde_json::from_str(text).ok()
 }
 
+fn effect(action: &Action, digest: Option<&str>) -> String {
+    let effect = match action {
+        Action::Upgrade(upgrade) => format!(
+            "replacing {} with {} can interrupt extension services and change running workloads; an inverse is unverified",
+            upgrade.previous(),
+            upgrade.replacement()
+        ),
+        _ => format!(
+            "{} of {} can interrupt extension services and change running workloads; an inverse is unverified",
+            action.operation(),
+            action.package()
+        ),
+    };
+    match digest {
+        Some(digest) => format!(
+            "{effect}; a private copy of the RPM stays in {}",
+            custody_folder(digest)
+        ),
+        None => effect,
+    }
+}
+
 pub(crate) fn plan(baselines: &BTreeMap<ObjectRef, Observation>, edits: &[Edit]) -> Plan {
     let target = key();
     let blocked = |class, code, message| Plan {
@@ -489,7 +521,7 @@ pub(crate) fn plan(baselines: &BTreeMap<ObjectRef, Observation>, edits: &[Edit])
             "invalid package inventory key".into(),
         );
     }
-    let Some((action, _)) = Action::parse(field, value) else {
+    let Some((action, digest)) = Action::parse(field, value) else {
         return blocked(
             Class::Invalid,
             "bigip.preview.path",
@@ -526,18 +558,6 @@ pub(crate) fn plan(baselines: &BTreeMap<ObjectRef, Observation>, edits: &[Edit])
             return blocked(problem.class, &problem.code, problem.message);
         }
     }
-    let effect = match &action {
-        Action::Upgrade(upgrade) => format!(
-            "replacing {} with {} can interrupt extension services and change running workloads; an inverse is unverified",
-            upgrade.previous(),
-            upgrade.replacement()
-        ),
-        _ => format!(
-            "{} of {} can interrupt extension services and change running workloads; an inverse is unverified",
-            action.operation(),
-            action.package()
-        ),
-    };
     Plan {
         operations: vec![Operation {
             target: target.clone(),
@@ -548,7 +568,7 @@ pub(crate) fn plan(baselines: &BTreeMap<ObjectRef, Observation>, edits: &[Edit])
         irreversible: vec![blocker(
             Class::Invalid,
             "bigip.preview.irreversible",
-            effect,
+            effect(&action, digest),
             &target,
         )],
         ..Plan::default()

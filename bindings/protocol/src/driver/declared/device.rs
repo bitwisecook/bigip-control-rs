@@ -6,24 +6,20 @@ use bigip_control::{
     Call, Class, Report,
     application::declared::{ApplicationPath, ApplyError, Blocker, Check, Fault, Plan, Rehearsal},
 };
+use bigip_transport::HttpExchange;
 use serde::Deserialize;
 use serde_json::{Value, json};
 
 use super::{DeclarationInput, PlanInput, declaration};
-use crate::{
-    Code, Failure,
-    adaptor::source::{Source, rest_read_failure},
-};
-
-const DECLARED: &str = "the Declarative API";
+use crate::{Code, Failure, adaptor::operations::rest_read_failure};
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct ListInput {}
 
-pub(crate) fn applications(input: Value, source: impl Source) -> Result<Value, Failure> {
+pub(crate) fn applications(input: Value, transport: impl HttpExchange) -> Result<Value, Failure> {
     let ListInput {} = serde_json::from_value(input)?;
-    let codec = DeclaredCodec::new(source.rest_exchange(DECLARED, None)?);
+    let codec = DeclaredCodec::new(transport);
     let (device, applications) = codec
         .applications(&Call::new())
         .map_err(rest_read_failure)?;
@@ -36,9 +32,9 @@ struct ReadInput {
     application: ApplicationPath,
 }
 
-pub(crate) fn application(input: Value, source: impl Source) -> Result<Value, Failure> {
+pub(crate) fn application(input: Value, transport: impl HttpExchange) -> Result<Value, Failure> {
     let input: ReadInput = serde_json::from_value(input)?;
-    let codec = DeclaredCodec::new(source.rest_exchange(DECLARED, None)?);
+    let codec = DeclaredCodec::new(transport);
     let (device, application) = codec
         .application(&Call::new(), &input.application)
         .map_err(rest_read_failure)?;
@@ -59,9 +55,9 @@ impl ChangeInput {
     }
 }
 
-pub(crate) fn check(input: Value, source: impl Source) -> Result<Value, Failure> {
+pub(crate) fn check(input: Value, transport: impl HttpExchange) -> Result<Value, Failure> {
     let plan = ChangeInput::parse(input)?;
-    let codec = DeclaredCodec::new(source.rest_exchange(DECLARED, None)?);
+    let codec = DeclaredCodec::new(transport);
     let check = codec
         .check(&Call::new(), &plan)
         .map_err(rest_read_failure)?;
@@ -138,7 +134,7 @@ pub fn failure_detail(error: &ApplyError) -> Value {
         } => json!({"outcome": "uncertain", "application": application, "observed": observed}),
         _ => json!({"outcome": "not_sent"}),
     };
-    detail["delivery"] = json!(crate::legacy_delivery(error.delivery()));
+    detail["delivery"] = json!(error.delivery().as_str());
     detail
 }
 
@@ -155,6 +151,40 @@ impl From<ApplyError> for Failure {
             },
             _ => Code::DriverError,
         };
-        Self::new(code, Report::new(&error).to_string()).with_detail(detail)
+        let class = match &error {
+            ApplyError::Refused { cause, .. } => Some(cause.class),
+            _ => None,
+        };
+        let message = Report::new(&error).to_string();
+        // A program sends again by the record, so it must say how far the change came.
+        let problem = code.problem(&message, class).delivered(error.delivery());
+        Self::new(code, message)
+            .with_error(&problem.into())
+            .with_detail(detail)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_failed_change_records_how_far_it_came() {
+        for (fault, class, delivery) in [
+            ("refuse", "refused", "answered"),
+            ("lose_response", "unavailable", "maybe-delivered"),
+        ] {
+            let pool = json!({"kind": "tm:ltm:pool", "properties": {"name": "web"}});
+            let input = json!({
+                "previous": null, "fault": fault,
+                "desired": {"name": "shop", "partition": "Common", "resources": [pool]},
+            });
+            let error = serde_json::to_value(rehearse(input).unwrap_err()).unwrap();
+            assert_eq!(
+                (&error["class"], &error["delivery"], &error["retryable"]),
+                (&json!(class), &json!(delivery), &json!(false)),
+                "{error}"
+            );
+        }
     }
 }

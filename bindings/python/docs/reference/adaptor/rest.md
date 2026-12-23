@@ -10,27 +10,28 @@ providers = Providers(credentials=credentials)
 The credentials function receives the authority and account when the REST driver
 logs in. For an estate authority, use the device identity as its writer.
 
-[Observe a projection](observe.md) · [Preview an estate with drivers](../estate/preview-with-drivers.md)
+[Observations](../../adaptor.md#observations) · [Preview an estate with drivers](../estate/preview-with-drivers.md)
 
 ## Inspect a catalogued route
 
-Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`.
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Then run
+`python inspect_rest.py GET /mgmt/tm/ltm/pool/{resource-id} /Common/web`.
 
-<!-- example: rest Python -->
+<!-- example: source bindings/python/examples/driver/inspect_rest.py -->
 
 The result has the native HTTP status, the header pairs and the body. A header name
-can occur more than one time. Examine the status before you use the body.
-`parameters` gives the values for the route template, in order. Only GET, HEAD and
-OPTIONS are available.
+can occur more than one time. Examine the status before you use the body. Only GET,
+HEAD and OPTIONS are available.
 [REST routes and methods](../../../../../reference/python/rest/index.html)
 
-A bound route uses the connection of the adaptor. Pass the resource keys to `get`,
-`head` or `options`, in order.
+A `Route` holds the driver, the template, the providers and an optional `timeout` in
+seconds. Pass the resource keys to `get`, `head` or `options`, in the order of the
+template.
 
 - `select` gives the field names.
 - `top` limits the number of items on the first page.
 - `query` gives the other native options.
 
 The response has `status`, `headers`, the raw `content`, `text` and `json()`. For
-common objects, use the [managed properties](../../adaptor.md#managed-object-handles)
+common objects, use the [typed classes](../../adaptor.md#typed-classes-for-each-kind)
 instead.

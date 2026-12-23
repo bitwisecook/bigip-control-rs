@@ -9,7 +9,7 @@ import json
 import html_rewrite
 from shlex import join
 
-from manual_examples import REST_ENV, example_block, python_driver
+from manual_examples import REST_ENV, example_block
 
 VIRTUAL = "/mgmt/tm/ltm/virtual"
 READ_METHODS = {"GET", "HEAD", "OPTIONS"}
@@ -65,23 +65,6 @@ def example_parameters(path):
     ]
 
 
-def example_programs(path, method):
-    parameters = example_parameters(path)
-    virtual_list = method == "GET" and path == VIRTUAL
-    arguments = ", ".join(json.dumps(value) for value in parameters)
-    python_options = f", {arguments}" if parameters else ""
-    if virtual_list:
-        python_options += ', select=("name", "partition", "destination", "pool"), top=10'
-    python = (
-        "import os\nfrom bigip_control import Connection, Providers, RestDriver, adaptor\n\n"
-        'providers = Providers(credentials=lambda authority, account: os.environ["BIGIP_PASSWORD"])\n'
-        f"appliance = adaptor.Adaptor(driver={python_driver()}, providers=providers)\n"
-        f"reply = appliance.rest[{json.dumps(path)}].{method.lower()}({python_options.removeprefix(', ')})\n"
-        "print(reply.status, reply.content)"
-    )
-    return parameters, virtual_list, {"Python": python}
-
-
 INSPECTION_PROGRAMS = {
     "Rust": (
         "crates/control/examples/inspect_rest.rs",
@@ -98,15 +81,19 @@ INSPECTION_PROGRAMS = {
          "-cp", "target/inspect-java/classes", "bindings/java/examples/driver/BigipInspectRest.java"],
     ),
     "Go": ("bindings/go/examples/driver/inspect-rest/main.go", ["go", "run", "-C", "bindings/go/examples", "./driver/inspect-rest"]),
+    "Python": ("bindings/python/examples/driver/inspect_rest.py", ["python", "bindings/python/examples/driver/inspect_rest.py"]),
     "Tcl": ("bindings/tcl/examples/driver/inspect_rest.tcl", ["tclsh", "bindings/tcl/examples/driver/inspect_rest.tcl"]),
 }
 
+PYTHON_SETUP = "make setup\npython -m pip install ./bindings/python\n"
 TCL_SETUP = 'make tcl\nexport BIGIP_TCL_PACKAGE_DIR="$PWD/dist/tcl"\n'
 
 
 def native_example_setup(language, source, executable):
     if language == "Tcl":
         return TCL_SETUP
+    if language == "Python":
+        return PYTHON_SETUP
     library = '"${CARGO_TARGET_DIR:-target}/debug/libbigip_control_c.a"'
     if language in {"C", "C++"}:
         compiler = "cc -std=c11" if language == "C" else "c++ -std=c++17"
@@ -162,20 +149,4 @@ def inspection_example(root, path, method, language):
 def examples(path, method, language, *, root):
     if method not in READ_METHODS:
         return '<h2>Binding availability</h2><p>The bindings allow GET, HEAD and OPTIONS. This method is an operation of the device, and the page is for reference only.</p>'
-    if language in INSPECTION_PROGRAMS:
-        return inspection_example(root, path, method, language)
-    parameters, virtual_list, programs = example_programs(path, method)
-    body = (
-        f"<h2>Call this route</h2><p>{REST_ENV} "
-        "Replace the example keys with the keys of your object. <code>status</code> is the native "
-        "HTTP status. Examine it and the response body for errors. A response with a successful "
-        "HTTP status can also contain an error.</p>"
-    )
-    if parameters:
-        body += "<p><code>parameters</code> gives one value for each segment of the template, in order. Do not escape full names.</p>"
-    if virtual_list:
-        body += (
-            "<p><code>$select</code> selects the fields of each item. <code>$top</code> limits "
-            "the size of the page. This example reads one page. BIG-IP can leave out fields of an item.</p>"
-        )
-    return body + example_block(language, programs[language])
+    return inspection_example(root, path, method, language)

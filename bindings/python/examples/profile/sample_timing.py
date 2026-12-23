@@ -3,8 +3,8 @@
 from os import environ
 import sys
 
-from bigip_control import Connection, Providers, RestDriver
-from bigip_control.adaptor import Adaptor
+from bigip_control import BigipError, Connection, Providers, RestDriver
+from bigip_control.profile import sample_timing
 
 route, = sys.argv[1:]
 host = environ["BIGIP_HOST"]
@@ -16,7 +16,10 @@ connection = Connection.https(
 )
 driver = RestDriver(connection)
 providers = Providers(credentials=lambda authority, account: environ["BIGIP_PASSWORD"])
-sample = Adaptor(driver=driver, providers=providers).rule(route).sample_timing()
+try:
+    sample = sample_timing(driver, route, providers=providers)
+except BigipError as error:
+    sys.exit(f"{error.code}: {error.message}")
 print(sample.device.member, sample.device.version, sample.device.build)
 print(sample.timing.warning or "-")
 for row in sample.timing.events:

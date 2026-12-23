@@ -313,7 +313,7 @@ const (
 type DeclaredApplyError struct {
 	*bigip.APIError
 	Outcome DeclaredOutcome
-	// Delivery is how far the request came: NotSent, MaybeDelivered or Answered.
+	// Delivery is how far the request came: not-sent, maybe-delivered or answered.
 	Delivery string
 	// Application is empty if Outcome is DeclaredNotSent.
 	Application model.ObjectPath

@@ -4,7 +4,7 @@ import argparse
 import os
 
 from bigip_control import Adaptor, ArchiveDriver, Connection, Providers, RestDriver
-from bigip_control.adaptor import parse_monitor_policy
+from bigip_control.model import parse_monitor_policy
 from bigip_control.model.objects import View
 
 parser = argparse.ArgumentParser(description="Read a virtual server and follow its default pool.")

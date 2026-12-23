@@ -2,9 +2,9 @@
 
 [Python manual](../../index.md) · [Adaptor quick start](../../adaptor.md)
 
-- [Adaptor.observe](observe.md)
+- [Observations](../../adaptor.md#observations)
 - [REST driver](rest.md)
-- [estate.inspect_rest](rest.md#inspect-a-catalogued-route)
+- [REST routes](rest.md#inspect-a-catalogued-route)
 - [tmsh driver](ssh.md)
 - [SCF, UCS and QKView](archive.md)
 - [Managed object reference](../../../../../reference/python/objects/index.html)

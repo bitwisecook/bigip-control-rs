@@ -67,6 +67,7 @@ API = {
     "JavaScript": ("JavaScript API for ArchiveDriver", "ArchiveDriver", ""),
     "TypeScript": ("TypeScript API for ArchiveDriver", "classes/ArchiveDriver", ""),
     "Ruby": ("Ruby API for ArchiveDriver", "BigIP/ArchiveDriver", ""),
+    "Python": ("Python API for ArchiveDriver", "bigip_control.ArchiveDriver", ""),
     "Tcl": ("TclOO API for ArchiveDriver", "ArchiveDriver", ""),
     "Go": ("Go API for ArchiveDriver", "adaptor/native/ArchiveDriver", ""),
     BROWSER: ("Browser archive API", "index", "read-a-topology-snapshot"),
@@ -75,12 +76,6 @@ API = {
 
 def language_slug(language):
     return "wasm" if language == BROWSER else reference_slug(language)
-
-
-def archive_api(language, format_name):
-    if language == "Python":
-        return ("Python API for ArchiveDriver", "bigip_control.ArchiveDriver", "")
-    return API[language]
 
 
 def archive_example(root, language, format_name):
@@ -107,8 +102,6 @@ def archive_example(root, language, format_name):
             path = "../../../fixtures/archive-objects.scf"
     elif language == "Rust":
         setup = "make setup\n"
-    elif language == "Python":
-        setup = "make setup\npython -m pip install ./bindings/python\n"
     command = f"{setup}{runner} {format_name} {path}"
     return (
         "<h2>Read a saved snapshot</h2><p>Start at the repository root. The script uses the objects "
@@ -145,7 +138,7 @@ def render(root: Path, language, page):
          "</ul>", parent)
     for name, (format_title, introduction) in FORMATS.items():
         example = archive_example(root, language, name)
-        api = archive_api(language, name)
+        api = API[language]
         fields = ""
         for kind, members in projections.items():
             label, descriptions = FIELDS[kind]

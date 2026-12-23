@@ -13,63 +13,15 @@ use bigip_control::blocking::{
     self, Cohort, Estate, EstateStatus, EstateTransaction, PreparedEstate, ReleasePolicy, Rule,
     ServingPath, Stage, TrafficPlan,
 };
-use bigip_control_protocol::ConnectedDriver;
 use pyo3::prelude::*;
 use pyo3::types::PyDict;
 
 use crate::adaptor::PyAdaptor;
 use crate::call::wait;
-use crate::connection::{PyArchiveDriver, PyProviders, PyRestDriver, PyTmshDriver};
 use crate::error::core;
 use crate::preview::PyPreview;
 use crate::run::PyCommitOutcome;
 use crate::transaction::{PyTransaction, shared};
-
-#[derive(FromPyObject)]
-pub(crate) enum PyConnectedDriver {
-    Archive(PyArchiveDriver),
-    Rest(PyRestDriver),
-    Tmsh(PyTmshDriver),
-}
-
-impl PyConnectedDriver {
-    fn is_async(&self) -> bool {
-        match self {
-            Self::Archive(driver) => driver.is_async(),
-            Self::Rest(driver) => driver.primary_connection().1,
-            Self::Tmsh(driver) => driver.primary_connection().1,
-        }
-    }
-
-    fn native(self) -> ConnectedDriver {
-        match self {
-            Self::Archive(driver) => ConnectedDriver::Archive(driver.driver().clone()),
-            Self::Rest(driver) => ConnectedDriver::Rest(driver.primary_connection().0.clone()),
-            Self::Tmsh(driver) => ConnectedDriver::Tmsh(driver.primary_connection().0.clone()),
-        }
-    }
-}
-
-/// Connected estate drivers stay native throughout the request.
-#[pyfunction]
-#[pyo3(signature = (request, drivers, providers=None))]
-pub(crate) fn invoke_connected(
-    py: Python<'_>,
-    request: &str,
-    drivers: BTreeMap<String, PyConnectedDriver>,
-    providers: Option<&PyProviders>,
-) -> PyResult<String> {
-    if providers.is_some_and(|p| p.1) || drivers.values().any(PyConnectedDriver::is_async) {
-        return Err(crate::call::async_in_sync(py));
-    }
-    let drivers = drivers
-        .into_iter()
-        .map(|(authority, driver)| (authority, driver.native()))
-        .collect();
-    let providers = providers.map_or_else(blocking::Providers::in_memory, |p| p.0.clone());
-    py.detach(|| bigip_control_protocol::invoke_with_drivers(request, drivers, &providers))
-        .map_err(crate::adaptor::value_error)
-}
 
 /// The devices of one stage of a release, in the order of their commits.
 #[pyclass(frozen, module = "bigip_control._native", name = "Stage")]
