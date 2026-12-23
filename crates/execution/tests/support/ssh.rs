@@ -63,6 +63,8 @@ impl Point {
 pub enum Close {
     Connection,
     Channel,
+    /// The connection stays open, and the server sends nothing more.
+    Silence,
 }
 
 /// The part of the server that a test controls.
@@ -161,17 +163,18 @@ impl Connection {
         (status, reply.stdout, reply.stderr)
     }
 
-    fn cut(&self, channel: ChannelId, session: &mut Session) -> Result<(), russh::Error> {
+    async fn cut(&self, channel: ChannelId, session: &mut Session) -> Result<(), russh::Error> {
         let cut_reads = &self.server.control.cut_reads;
         cut_reads.store(self.server.then_cut_reads, Ordering::SeqCst);
         match self.server.close {
             Close::Connection => session.disconnect(Disconnect::ByApplication, "cut", "en"),
             Close::Channel => session.close(channel),
+            Close::Silence => std::future::pending().await,
         }
     }
 
     /// A change arrives as input, which no read does.
-    fn open_input(
+    async fn open_input(
         &mut self,
         channel: ChannelId,
         session: &mut Session,
@@ -179,13 +182,13 @@ impl Connection {
         session.channel_success(channel)?;
         if self.server.point == Point::BeforeRequest {
             self.server.control.changes.fetch_add(1, Ordering::SeqCst);
-            return self.cut(channel, session);
+            return self.cut(channel, session).await;
         }
         self.inputs.insert(channel, Vec::new());
         Ok(())
     }
 
-    fn change(
+    async fn change(
         &self,
         channel: ChannelId,
         input: &str,
@@ -204,7 +207,7 @@ impl Connection {
         if !shown.is_empty() {
             session.data(channel, shown.as_bytes().to_vec())?;
         }
-        self.cut(channel, session)
+        self.cut(channel, session).await
     }
 }
 
@@ -238,7 +241,7 @@ impl server::Handler for Connection {
     ) -> Result<(), russh::Error> {
         let command = std::str::from_utf8(command).unwrap();
         if command == "tmsh -q" {
-            return self.open_input(channel, session);
+            return self.open_input(channel, session).await;
         }
         session.channel_success(channel)?;
         // The client asks the login shell with `true`.
@@ -268,7 +271,7 @@ impl server::Handler for Connection {
         channel: ChannelId,
         session: &mut Session,
     ) -> Result<(), russh::Error> {
-        self.open_input(channel, session)
+        self.open_input(channel, session).await
     }
 
     async fn data(
@@ -289,7 +292,10 @@ impl server::Handler for Connection {
         session: &mut Session,
     ) -> Result<(), russh::Error> {
         match self.inputs.remove(&channel) {
-            Some(input) => self.change(channel, &String::from_utf8(input).unwrap(), session),
+            Some(input) => {
+                self.change(channel, &String::from_utf8(input).unwrap(), session)
+                    .await
+            }
             None => Ok(()),
         }
     }
