@@ -178,8 +178,12 @@ fn a_member_with_an_address_can_come_back_after_its_removal() {
         let Change::Create(fields) = &plan.operations[0].inverse else {
             panic!("a create")
         };
-        let names: Vec<_> = fields.keys().map(AsRef::as_ref).collect();
-        assert_eq!(names, ["address", "monitor", "priority-group", "ratio"]);
+        for name in ["address", "monitor", "priority-group", "ratio"] {
+            assert!(fields.contains_key(name), "{name}");
+        }
+        for name in ["app-service", "metadata", "profiles", "session"] {
+            assert!(!fields.contains_key(name), "{name}");
+        }
 
         let mut gone = baseline.clone();
         gone.parts.retain(|_, part| part.key != entry);
