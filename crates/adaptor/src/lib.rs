@@ -174,6 +174,8 @@ pub struct Joined {
     pub fields: std::collections::BTreeMap<ObjectRef, std::collections::BTreeMap<Box<str>, String>>,
     /// The batch of each other driver that the read asked, in order.
     pub others: Vec<Batch>,
+    /// Why the last driver did not give the fields that are still unread.
+    pub failed: std::collections::BTreeMap<ObjectRef, String>,
     /// The objects that another driver gave whole, present or absent, because
     /// this one cannot reach their kind: the name of that driver.
     pub objects: std::collections::BTreeMap<ObjectRef, String>,
@@ -556,6 +558,16 @@ fn undeclared_parts(
 /// field that another driver gives with a different value. The first driver
 /// keeps its value.
 fn annotate(authority: &str, observations: &mut [Observation], joined: &Joined) {
+    for mine in observations.iter_mut() {
+        let Some(why) = joined.failed.get(&mine.key) else {
+            continue;
+        };
+        for state in mine.fields.values_mut() {
+            if *state == FieldState::Unread(UnreadReason::Unsupported) {
+                *state = FieldState::Unread(UnreadReason::Failed(why.as_str().into()));
+            }
+        }
+    }
     for other in &joined.others {
         let theirs: BTreeMap<ObjectRef, Observation> = normalise(authority, other)
             .into_iter()

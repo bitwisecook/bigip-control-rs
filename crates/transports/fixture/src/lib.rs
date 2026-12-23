@@ -2568,6 +2568,9 @@ impl Device {
                 exit: Some(0),
             };
         }
+        if let Some(rest) = command.strip_prefix("cd / ; list asm policy ") {
+            return self.state().waf.tmsh_policy(rest);
+        }
         // The fixture keeps no LTM policy in tmsh form: a list finds none.
         if command.contains("list ltm policy") {
             return TmshReply {
