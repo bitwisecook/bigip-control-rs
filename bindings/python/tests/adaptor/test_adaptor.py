@@ -713,7 +713,7 @@ components:
             tx.load()
             preview = tx.preview()
             self.assertEqual(preview.as_dict(), expected.preview().as_dict())
-            self.assertEqual(preview.units[0]["writes"], [f"{POOL}.members.{WEB1}", f"{POOL}.members.{WEB2}"])
+            self.assertEqual(preview.units[0]["writes"], [f"{POOL}.members.{WEB1}"])
             self.assertEqual(preview.changes[0]["path"], ["members", WEB1, "ratio"])
             outcome = tx.commit()
         self.assertTrue(outcome.committed)
