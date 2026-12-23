@@ -6,6 +6,26 @@
 require_relative "adaptor_case"
 
 class SecretTest < AdaptorCase
+  def test_the_inputs_of_an_iapp_give_a_warning
+    # A device with no iApp service, and a folder for it.
+    driver = rest_over do |request|
+      status = request.target.include?("/application/service/") ? 404 : 200
+      [status, { "Content-Type" => "application/json" }, '{"fullPath":"/P"}']
+    end
+    device = device_of(driver)
+    service = device.key("sys/application/service", "/P/shop.app/shop")
+    tx = device.transaction
+    tx.set(service, ["review"], JSON.generate(path: "/P/web", generation: 5))
+    tx.secret(service, ["parameters"], BigIP::SecretToken.new("inputs", version: "v1"))
+    preview = tx.load.preview
+    assert preview.ready?
+    assert_equal 1, preview.warnings.size
+    warning = preview.warnings.first
+    assert warning.frozen?
+    assert_equal "sys application service /P/shop.app/shop", warning.target
+    assert_includes warning.reason, "a double quote or a backslash"
+  end
+
   def test_an_exchange_of_the_program_carries_a_secret
     lab = fixture.verified
     lab.add_monitor(PROBE, 5)

@@ -129,6 +129,8 @@ try (var adaptor = Adaptor.open(Map.of("east-a", new RestDriver(https)), provide
   switches to it, and `in-place` runs the store and the apply before the switch.
   `preview().inPlace()` lists each owner that changes in place. Another mode throws
   `InvalidException`, and another kind is the blocker `bigip.activation.kind`.
+- **Warnings.** `preview().warnings()` lists what the plan cannot check and the
+  program should. A warning blocks nothing.
 - **Blocking calls.** The native call runs on a platform thread of the binding, with
   a `bigip_call` of the C ABI. Your thread waits with `get`, so a virtual thread
   parks. An interrupt cancels the call, keeps the interrupt flag and throws

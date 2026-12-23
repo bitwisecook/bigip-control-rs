@@ -486,6 +486,27 @@ final class Counter: Sendable {
         #expect(lab.ratio(pool: pool, member: web1) == 7 && lab.locks == 0)
     }
 
+    @Test func theInputsOfAnIappGiveAWarning() async throws {
+        // A device with no iApp service, and a folder for it.
+        let connection = try Connection.exchange { request in
+            Response(
+                status: request.target.contains("/application/service/") ? 404 : 200,
+                headers: [Header("Content-Type", "application/json")], body: Array(#"{"fullPath":"/P"}"#.utf8))
+        }
+        let adaptor = try await Adaptor.open(["east-a": try RestDriver(connection)])
+        let device = try adaptor.device("east-a")
+        let service = try device.key(kind: "sys/application/service", path: "/P/shop.app/shop")
+        let tx = try device.transaction()
+        try tx.set(service, ["review"], to: .text(#"{"path":"/P/web","generation":5}"#))
+        try tx.secret(service, ["parameters"], SecretToken("inputs", version: "v1"))
+        try await tx.load()
+        let preview = try tx.preview()
+        #expect(preview.isReady && preview.warnings.count == 1)
+        let warning = try #require(preview.warnings.first)
+        #expect(warning.detail.message.contains("a double quote or a backslash"))
+        #expect(warning.detail.record.contains("/P/shop.app/shop"))
+    }
+
     @Test func anOwnerThatTrafficUsesChangesByCopyOrInPlace() async throws {
         let lab = try fixture()
         #expect(lab.addPortal("/P/portal"))

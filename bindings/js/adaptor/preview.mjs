@@ -26,6 +26,8 @@ export class Preview {
     this.irreversible = frozen((json.irreversible ?? []).map(({ code, target, reason }) => ({ code, target, reason })));
     /** Each owner that traffic uses and that changes in place, before the switch: `{ target, reason }`. @readonly */
     this.inPlace = frozen((json.in_place ?? []).map(({ target, reason }) => ({ target, reason })));
+    /** What the plan cannot check and the program should: `{ code, target, reason }`. It blocks nothing. @readonly */
+    this.warnings = frozen((json.warnings ?? []).map(({ code, target, reason }) => ({ code, target, reason })));
     /** The units of the change. @readonly */
     this.units = frozen(json.units ?? []);
     /** What the change needs. @readonly */

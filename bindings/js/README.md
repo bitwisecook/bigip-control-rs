@@ -121,6 +121,8 @@ try {
   that traffic uses before the switch, with no copy, and
   `tx.preview().inPlace` lists it as `{ target, reason }`. `"copy"` stages a
   copy and switches to it. Another mode throws an `InvalidError`.
+- `tx.preview().warnings` lists what the plan cannot check and the program
+  should, each as `{ code, target, reason }`. A warning blocks nothing.
 - `device.adopt(keys, { owner, actor, approval, managed, expected })` records
   a `Claim` of each existing object in the journal. It writes nothing to the
   device. `managed` limits the claim to these fields. `expected`, a view of the

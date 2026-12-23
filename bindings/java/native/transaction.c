@@ -67,10 +67,10 @@ static jobject group_tree(const jni_context *c, const bigip_preview *preview, si
 }
 
 /* Object[]{digest, Long ready, json, Object[] changes, Object[] blockers, Object[] irreversible,
- * Object[] in_place, Object[] groups}. */
+ * Object[] in_place, Object[] groups, Object[] warnings}. */
 static jobject preview_tree(const jni_context *c, const bigip_preview *preview) {
     if (!frame(c)) return NULL;
-    jobjectArray tree = objects(c, 8);
+    jobjectArray tree = objects(c, 9);
     put(c, tree, 0, text(c, bigip_preview_digest(preview)));
     put(c, tree, 1, box(c, bigip_preview_ready(preview) ? 1 : 0));
     put(c, tree, 2, text(c, bigip_preview_json(preview)));
@@ -102,6 +102,12 @@ static jobject preview_tree(const jni_context *c, const bigip_preview *preview) 
     jobjectArray groups = objects(c, group_count);
     for (size_t i = 0; i < group_count && !failed(c); ++i) put(c, groups, i, group_tree(c, preview, i));
     put(c, tree, 7, groups);
+    const size_t warning_count = bigip_preview_warning_count(preview);
+    jobjectArray warnings = objects(c, warning_count);
+    for (size_t i = 0; i < warning_count && !failed(c); ++i) {
+        put(c, warnings, i, error_tree(c, bigip_preview_warning_at(preview, i)));
+    }
+    put(c, tree, 8, warnings);
     return keep(c, tree);
 }
 

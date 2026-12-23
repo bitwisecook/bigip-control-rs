@@ -578,6 +578,9 @@ fn preview_out(preview: &bigip_control::Preview) -> String {
     let mut out = preview.to_json();
     out["digest"] = json!(preview.digest());
     out["ready"] = json!(preview.is_ready());
+    if preview.warnings.is_empty() {
+        out["warnings"] = json!([]);
+    }
     out.to_string()
 }
 
@@ -757,7 +760,8 @@ impl NativeTransaction {
     }
 
     /// The pure preview, as JSON, with its digest, `ready`, the
-    /// `irreversible` steps and the `in_place` owners.
+    /// `irreversible` steps, the `in_place` owners and the `warnings`, which
+    /// block nothing.
     ///
     /// # Errors
     /// The record of the error.

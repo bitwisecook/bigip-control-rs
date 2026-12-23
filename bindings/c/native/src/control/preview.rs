@@ -86,6 +86,7 @@ pub struct PreviewHandle {
     blockers: Vec<ErrorHandle>,
     irreversible: Vec<ErrorHandle>,
     in_place: Vec<ErrorHandle>,
+    warnings: Vec<ErrorHandle>,
     groups: Vec<(CString, Vec<KeyHandle>)>,
 }
 
@@ -113,6 +114,11 @@ impl PreviewHandle {
                 .collect(),
             in_place: preview
                 .in_place
+                .iter()
+                .map(|p| ErrorHandle::from(&CoreError::from(p.clone())))
+                .collect(),
+            warnings: preview
+                .warnings
                 .iter()
                 .map(|p| ErrorHandle::from(&CoreError::from(p.clone())))
                 .collect(),
@@ -250,4 +256,20 @@ pub extern "C" fn bigip_preview_in_place_at(
     index: usize,
 ) -> Option<&ErrorHandle> {
     preview.and_then(|p| p.in_place.get(index))
+}
+
+/// The number of warnings. A warning blocks nothing.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_preview_warning_count(preview: Option<&PreviewHandle>) -> usize {
+    preview.map_or(0, |p| p.warnings.len())
+}
+
+/// What the plan cannot check, by index, with the object as the target and
+/// the advice as the message; lent until the preview is freed, or NULL.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_preview_warning_at(
+    preview: Option<&PreviewHandle>,
+    index: usize,
+) -> Option<&ErrorHandle> {
+    preview.and_then(|p| p.warnings.get(index))
 }

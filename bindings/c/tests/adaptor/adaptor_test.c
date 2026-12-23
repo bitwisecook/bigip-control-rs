@@ -486,6 +486,46 @@ static void a_driver_of_the_program_carries_a_secret(void) {
     bigip_fixture_device_free(plain);
 }
 
+/* A device with no iApp service, and a folder for it. */
+static bool answer_iapp(void *context, const bigip_rest_message *request,
+                        bigip_rest_answer *answer) {
+    (void)context;
+    static const char body[] = "{\"fullPath\":\"/P\"}";
+    bool service = strstr(request->target, "/application/service/") != NULL;
+    return bigip_rest_answer_set_status(answer, service ? 404 : 200) &&
+           bigip_rest_answer_add_header(answer, "Content-Type", "application/json") &&
+           bigip_rest_answer_add_body(answer, body, strlen(body));
+}
+
+static void the_inputs_of_an_iapp_give_a_warning(void) {
+    bigip_adaptor *adaptor =
+        open_driver(bigip_exchange_new(answer_iapp, NULL, NULL, NULL), bigip_providers_in_memory());
+    bigip_device *device = device_of(adaptor);
+    bigip_key *service = key_of(device, "sys/application/service", "/P/shop.app/shop");
+    bigip_transaction *tx = NULL;
+    assert(bigip_device_transaction(device, NULL, &tx, NULL) == BIGIP_SUCCEEDED);
+    const char *review[] = {"review"};
+    bigip_data template = {.type = BIGIP_DATA_TEXT,
+                           .text = "{\"path\":\"/P/web\",\"generation\":5}"};
+    assert(bigip_transaction_set(tx, service, review, 1, &template, NULL) == BIGIP_SUCCEEDED);
+    const char *parameters[] = {"parameters"};
+    bigip_secret_token token = {.secret = "inputs", .version = "v1"};
+    assert(bigip_transaction_secret(tx, service, parameters, 1, &token, NULL) == BIGIP_SUCCEEDED);
+    assert(bigip_transaction_load(tx, NULL, NULL) == BIGIP_SUCCEEDED);
+    bigip_preview *preview = NULL;
+    assert(bigip_transaction_preview(tx, &preview, NULL) == BIGIP_SUCCEEDED);
+    assert(bigip_preview_ready(preview) && bigip_preview_warning_count(preview) == 1);
+    const bigip_error *warning = bigip_preview_warning_at(preview, 0);
+    assert(strcmp(bigip_error_target(warning), "sys application service /P/shop.app/shop") == 0);
+    assert(strstr(bigip_error_message(warning), "a double quote or a backslash") != NULL);
+    assert(bigip_preview_warning_at(preview, 1) == NULL && bigip_preview_warning_count(NULL) == 0);
+    bigip_preview_free(preview);
+    bigip_transaction_free(tx);
+    bigip_key_free(service);
+    bigip_device_free(device);
+    bigip_adaptor_free(adaptor);
+}
+
 static void a_limit_ends_the_wait_and_not_the_run(void) {
     bigip_fixture_device *lab = fixture();
     driver_state state = {.device = lab, .pause_ms = 150, .by_reply = true};
@@ -1410,6 +1450,7 @@ int main(void) {
     a_named_entry_is_added_or_deleted();
     edits_converge_pending_and_a_stored_preview();
     a_driver_of_the_program_carries_a_secret();
+    the_inputs_of_an_iapp_give_a_warning();
     a_limit_ends_the_wait_and_not_the_run();
     a_cancel_from_another_thread_ends_the_wait_and_not_the_run();
     a_prepared_transaction_switches_on_commit_or_stops();
