@@ -321,6 +321,9 @@ fn a_device_setting_needs_a_role_for_the_whole_device() {
         let unit = unit(op);
         let check = |role: &str, scope: &str| access(role, scope).grants.check_unit(&unit);
         assert_eq!(check("admin", "all-partitions"), Ok(()), "{kind}");
+        // No lab result shows one of these changes for this role.
+        let limited = check("resource-admin", "all-partitions").unwrap_err();
+        assert_eq!(limited.code, "bigip.access.not-in-role", "{kind}");
         for scope in ["Common", "tenant-a"] {
             let refused = check("admin", scope).unwrap_err();
             assert_eq!(refused.code, "bigip.access.partition");

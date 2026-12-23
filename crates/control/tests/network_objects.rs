@@ -728,6 +728,7 @@ fn a_role_applies_to_the_partition_of_the_object_and_not_to_its_type() {
         for object in &objects_in(partition) {
             assert_eq!(unit(object).partition(), partition);
             assert_eq!(check("admin", "all-partitions", object), Ok(()));
+            assert_eq!(check("resource-admin", "all-partitions", object), Ok(()));
             assert_eq!(check("admin", partition, object), Ok(()));
             let other = check("admin", "tenant-b", object).unwrap_err();
             assert_eq!(other.class, Class::Denied);
