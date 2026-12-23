@@ -12,7 +12,7 @@ use bigip_planner::baseline::software::{
 use bigip_transport::{TmshCarrier, TmshReply, TmshRequest};
 use serde::{Deserialize, Serialize};
 
-use super::{TmshCodec, ViaTmsh};
+use super::{SameDevice, TmshCodec, ViaTmsh};
 use crate::audit::{Audit, FieldAudit, Standing, Verdict};
 use crate::codec::zonerunner::Shell;
 use crate::files::Digest;
@@ -24,6 +24,7 @@ use crate::{Batch, Native, Read};
 
 const IMAGES: &str = "list /sys software image";
 const MEMBERS: &str = "list /cm device recursive self-device base-mac";
+const REST_MEMBERS: &str = "/mgmt/tm/cm/device?$select=selfDevice,baseMac";
 pub(super) const VOLUMES: &str = "show /sys software status field-fmt";
 const AFTER: &str = "install-readback";
 
@@ -227,7 +228,10 @@ fn local_member(text: &str) -> Option<String> {
             _ => return None,
         }
     }
-    let mac = local?;
+    member(local?)
+}
+
+fn member(mac: &str) -> Option<String> {
     let octets = mac.split(':').collect::<Vec<_>>();
     if octets.len() != 6
         || !octets
@@ -326,8 +330,29 @@ impl<C: TmshCarrier> TmshCodec<C> {
 
     pub(super) fn local_device(&self, call: &Call) -> Result<DeviceIdentity, Problem> {
         let reply = self.software_read(call, MEMBERS)?;
-        let member = local_member(&reply.stdout)
-            .ok_or_else(|| incomplete("the listing does not identify one local device"))?;
+        self.device_of(call, local_member(&reply.stdout))
+    }
+
+    /// As [`Self::local_device`], also for an account of one partition. tmsh
+    /// gives it an empty list without an error, and REST gives the device.
+    pub(super) fn local_device_of_step(&self, call: &Call) -> Result<DeviceIdentity, Problem> {
+        let reply = self.software_read(call, MEMBERS)?;
+        if !reply.stdout.trim().is_empty() {
+            return self.device_of(call, local_member(&reply.stdout));
+        }
+        let SameDevice(rest) = self.rest.as_ref().ok_or_else(|| {
+            incomplete(
+                "tmsh shows no device to this account, so the local device is not known; add a REST driver of the same device, or use an account that can read /cm device",
+            )
+        })?;
+        let local = bigip_driver_rest::local_member(&rest.get(call, REST_MEMBERS)?);
+        let mac = local.as_deref().and_then(|id| id.strip_prefix("baseMac:"));
+        self.device_of(call, mac.and_then(member))
+    }
+
+    fn device_of(&self, call: &Call, member: Option<String>) -> Result<DeviceIdentity, Problem> {
+        let member =
+            member.ok_or_else(|| incomplete("the listing does not identify one local device"))?;
         let running = crate::Source::identity(self, call)?;
         if running.version.is_empty() || running.build.is_empty() {
             return Err(incomplete("the device did not report its running build"));
