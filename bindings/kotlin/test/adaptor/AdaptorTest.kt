@@ -27,6 +27,7 @@ import io.github.bitwisecook.bigip.kotlin.transport.Connection
 import io.github.bitwisecook.bigip.kotlin.transport.Exchange
 import io.github.bitwisecook.bigip.secret.SecretToken
 import io.github.bitwisecook.bigip.secret.SecretValue
+import io.github.bitwisecook.bigip.transport.CaCertificates
 import io.github.bitwisecook.bigip.transport.FixtureDevice
 import io.github.bitwisecook.bigip.transport.RestResponse
 import java.nio.file.Files
@@ -349,6 +350,9 @@ suspend fun aListOfDriversReadsAndWritesThroughItsFirstDriver() {
         check(expect<BigipException> {
             Adaptor.open(mapOf("east-a" to listOf(RestDriver(Connection.fixture(lab)), ArchiveDriver(Connection.bytes("a.scf", ByteArray(0))))))
         }.code() == "bigip.adaptor.drivers")
+        for (ca in listOf(CaCertificates.ofPem("no certificate"), CaCertificates.ofFile(Path.of("missing.pem")))) {
+            check(expect<BigipException> { Connection.https("bigip.example", "admin", ca) }.code() == "bigip.connection.ca")
+        }
         check(expect<BigipException> { Adaptor.open(mapOf("east-a" to emptyList<Driver>())) }.code() ==
             "bigip.adaptor.drivers")
     }

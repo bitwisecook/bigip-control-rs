@@ -487,6 +487,10 @@ static void an_ordered_list_reads_and_writes_through_its_first_driver() {
     mixed.add("east-a", {bigip::Driver::rest(Connection::fixture(lab)),
                          bigip::Driver::archive(Connection::bytes("east-a.scf", "x"))});
     expect<bigip::invalid_error>([&] { bigip::Adaptor::open(mixed); }, "bigip.adaptor.drivers");
+    using bigip::transport::CaCertificates;
+    for (const auto &ca : {CaCertificates::pem("no certificate"), CaCertificates::file("missing.pem")}) {
+        expect<bigip::invalid_error>([&] { Connection::https("bigip.example", "admin", ca); }, "bigip.connection.ca");
+    }
     expect<bigip::invalid_error>(
         [&] { bigip::Drivers().add("east-a", bigip::Driver::tmui(Connection::fixture(lab))); }, "bigip.c.argument");
 }

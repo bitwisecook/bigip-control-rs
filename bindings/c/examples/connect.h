@@ -65,7 +65,9 @@ static inline bigip_connection *open_https(void) {
                          strcmp(setting("BIGIP_REST_TEST_INSECURE", "0"), "1") == 0;
     bigip_connection *connection = NULL;
     bigip_error *error = NULL;
-    check(bigip_connection_https(authority, setting("BIGIP_USERNAME", NULL), !fixture, &connection, &error), &error);
+    // BIGIP_CA_FILE is the certificate authority of your company or lab, if it is not a public one.
+    const bigip_tls_options tls = {.insecure_skip_verify = fixture, .ca_file = getenv("BIGIP_CA_FILE")};
+    check(bigip_connection_https(authority, setting("BIGIP_USERNAME", NULL), &tls, &connection, &error), &error);
     return connection;
 }
 

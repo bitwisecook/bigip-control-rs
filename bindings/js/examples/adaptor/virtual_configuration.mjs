@@ -11,6 +11,7 @@ if (!path || (option !== undefined && option !== "--tmsh") || extra.length || !h
 }
 const connection = Connection.https(`${host}:${port}`, account, {
   verifyTls: !(host === "127.0.0.1" && insecure === "1"),
+  caFile: process.env.BIGIP_CA_FILE,
 });
 const providers = Providers.inMemory().credentials(() => password);
 const driver = option === "--tmsh" ? new TmshDriver(Connection.shellOverRest(connection)) : new RestDriver(connection);

@@ -10,11 +10,19 @@
 oo::class create ::bigip::Connection {
     superclass ::bigip::adaptor::Handle
 
-    # HTTPS to a management authority, such as `bigip.example:443`, for one account.
+    # HTTPS to a management authority, such as `bigip.example:443`, for one account. The
+    # certificate of the device must come from a public certificate authority. `-ca_file` or
+    # `-ca_pem` gives your own authorities, as a PEM file or PEM text, in place of the public ones.
     self method https {authority account args} {
-        set verify [dict get [::bigip::_options $args {-verify_tls 1}] -verify_tls]
+        set options [::bigip::_options $args {-verify_tls 1 -ca_file {} -ca_pem {}}]
+        set verify [dict get $options -verify_tls]
         if {![string is boolean -strict $verify]} {::bigip::_invalid "-verify_tls takes a Boolean"}
-        return [my Make connection_https $authority $account [expr {$verify ? 1 : 0}]]
+        # An empty value that the caller gives is an error of the library, and not the default.
+        set ca {}
+        foreach option {-ca_file -ca_pem} {
+            if {[dict exists $args $option]} {lappend ca $option [dict get $options $option]}
+        }
+        return [my Make connection_https $authority $account [expr {$verify ? 1 : 0}] $ca]
     }
     # SSH to an authority, such as `bigip.example` or `bigip.example:2222`, for one account, with
     # an OpenSSH known-hosts file. The first connection to a new host records its key; a changed

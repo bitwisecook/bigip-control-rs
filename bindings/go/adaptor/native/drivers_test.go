@@ -103,6 +103,14 @@ func TestAConnectionChecksItsAuthorityAndItsCarrier(t *testing.T) {
 		_, err := native.HTTPS(authority, "deploy", native.TLSOptions{})
 		expectCode(t, err, "bigip.connection.authority")
 	}
+	none := []byte("no certificate")
+	for _, options := range []native.TLSOptions{
+		{CAPEM: none}, {CAPEM: []byte{}}, {CAFile: "missing.pem"}, {CAFile: "missing.pem", CAPEM: none},
+		{CAPEM: none, InsecureSkipVerify: true},
+	} {
+		_, err := native.HTTPS("bigip.example", "deploy", options)
+		expectCode(t, err, "bigip.connection.ca")
+	}
 	file := connection(t)(native.File("lab.ucs"))
 	_, err := native.ShellOverREST(file)
 	expectCode(t, err, "bigip.connection.carrier")

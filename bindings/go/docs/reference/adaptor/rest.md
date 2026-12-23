@@ -3,10 +3,18 @@
 [Go adaptor](index.md) · [REST method reference](../../../../../reference/go/rest/index.html)
 
 Make a connection with `native.HTTPS`, and put it in a `native.RestDriver`. The
-authority contains the host and the port, such as `bigip.example:443`. The zero
-`TLSOptions` verifies the certificate. At each login, the driver asks
-`Providers.Credentials` for the password. The end of the context is the limit of a
-call.
+authority contains the host and the port, such as `bigip.example:443`. At each
+login, the driver asks `Providers.Credentials` for the password. The end of the
+context is the limit of a call.
+
+The certificate of a device must come from a public certificate authority. The
+`CAFile` or `CAPEM` of the `TLSOptions` gives your own authorities, such as
+that of your company, as a PEM file or PEM text. Then only those are trusted.
+The first call fails with the code `bigip.transport.certificate` if the
+certificate is not from them, or does not have the name or the address that you
+connect to in its subject alternative name. The certificate that a new BIG-IP
+makes for itself normally does not have it, so give the device its own
+certificate first.
 
 To run tmsh through iControl REST, use `native.ShellOverREST` with a
 [TmshDriver](ssh.md).

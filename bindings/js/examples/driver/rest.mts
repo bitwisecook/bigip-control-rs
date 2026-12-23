@@ -4,12 +4,12 @@ import { Connection, Providers, RestDriver, type RestResponse } from "../../inde
 
 declare const process: { env: Record<string, string | undefined>; argv: string[] };
 
-const { BIGIP_HOST, BIGIP_USERNAME, BIGIP_PASSWORD } = process.env;
+const { BIGIP_HOST, BIGIP_USERNAME, BIGIP_PASSWORD, BIGIP_CA_FILE } = process.env;
 if (!BIGIP_HOST || !BIGIP_USERNAME || !BIGIP_PASSWORD) {
   throw new Error("Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD");
 }
 
-const driver = new RestDriver(Connection.https(BIGIP_HOST, BIGIP_USERNAME));
+const driver = new RestDriver(Connection.https(BIGIP_HOST, BIGIP_USERNAME, { caFile: BIGIP_CA_FILE }));
 const options = { providers: Providers.inMemory().credentials(() => BIGIP_PASSWORD) };
 const path = "/mgmt/tm/ltm/virtual";
 const collection = driver.route(path);

@@ -55,7 +55,7 @@ A `Connection` is the transport to one authority. It holds no password.
 
 | Constructor | Transport |
 |---|---|
-| `HTTPS(authority, account, TLSOptions)` | HTTPS to a management authority, such as `bigip.example:443`. The zero `TLSOptions` verifies the certificate. |
+| `HTTPS(authority, account, TLSOptions)` | HTTPS to a management authority, such as `bigip.example:443`. The zero `TLSOptions` trusts the public certificate authorities. `CAFile` or `CAPEM` gives your own. |
 | `SSH(authority, account, knownHosts)` | SSH, with an OpenSSH known-hosts file. A changed host key fails. |
 | `ShellOverREST(https)` | The device shell and tmsh through iControl REST of an HTTPS connection |
 | `ASMShell(shell)` | The `/mgmt/tm/asm` routes through the device shell, for `TmshDriver.ASM` |

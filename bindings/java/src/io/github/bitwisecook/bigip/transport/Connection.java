@@ -33,7 +33,8 @@ public final class Connection {
     }
 
     /**
-     * HTTPS to a management authority, for one account. It verifies the certificate of the device.
+     * HTTPS to a management authority, for one account. The certificate of the device must come from a
+     * public certificate authority.
      *
      * @param authority authority, such as {@code bigip.example:443}
      * @param account account that logs in
@@ -48,15 +49,39 @@ public final class Connection {
      *
      * @param authority authority, such as {@code bigip.example:443}
      * @param account account that logs in
-     * @param verifyTls false only for a lab device with a certificate that you cannot verify
+     * @param verifyTls false only for a lab device with a certificate that you cannot verify. The
+     *     connection then carries no secret.
      * @return the connection
      * @throws io.github.bitwisecook.bigip.errors.BigipException with the code
      *     {@code bigip.connection.authority} if the authority is not valid
      */
     public static Connection https(String authority, String account, boolean verifyTls) {
+        return https(authority, account, verifyTls, null, null);
+    }
+
+    /**
+     * HTTPS to a management authority, for one account, that trusts only your own certificate
+     * authorities. The first call fails with the code {@code bigip.transport.certificate} if the
+     * certificate of the device is not from them, or has another name.
+     *
+     * @param authority authority, such as {@code bigip.example:443}
+     * @param account account that logs in
+     * @param ca authorities to trust in place of the public ones
+     * @return the connection
+     * @throws io.github.bitwisecook.bigip.errors.BigipException with the code
+     *     {@code bigip.connection.authority} if the authority is not valid, or
+     *     {@code bigip.connection.ca} if there is no certificate in {@code ca}
+     */
+    public static Connection https(String authority, String account, CaCertificates ca) {
+        return https(authority, account, true,
+            ca.file == null ? null : NativeText.encode(ca.file, "certificate authority file"),
+            ca.pem == null ? null : NativeText.encode(ca.pem, "certificate authorities"));
+    }
+
+    private static Connection https(String authority, String account, boolean verifyTls, byte[] caFile, byte[] caPem) {
         var place = NativeText.encode(authority, "authority");
         var user = NativeText.encode(account, "account");
-        return new Connection(Native.https(place, user, verifyTls));
+        return new Connection(Native.https(place, user, verifyTls, caFile, caPem));
     }
 
     /**
@@ -209,7 +234,8 @@ public final class Connection {
     private static final class Native {
         static { System.loadLibrary("bigip_control_jni"); }
 
-        private static native long https(byte[] authority, byte[] account, boolean verifyTls);
+        private static native long https(byte[] authority, byte[] account, boolean verifyTls, byte[] caFile,
+                                         byte[] caPem);
         private static native long ssh(byte[] authority, byte[] account, byte[] knownHosts);
         private static native long shellOverRest(long https);
         private static native long asmShell(long shell);

@@ -18,6 +18,7 @@ const shop = (description: string): Declaration => new Declaration(application, 
 
 const connection = Connection.https(`${host}:${port}`, account, {
   verifyTls: !(host === "127.0.0.1" && insecure === "1"),
+  caFile: process.env.BIGIP_CA_FILE,
 });
 const providers = Providers.inMemory().credentials(() => password);
 const driver = new RestDriver(connection);

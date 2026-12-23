@@ -15,7 +15,7 @@ port = int(environ.get("BIGIP_REST_PORT", "443"))
 verify_tls = not (host == "127.0.0.1" and environ.get("BIGIP_REST_TEST_INSECURE") == "1")
 username = environ["BIGIP_USERNAME"]
 authority = f"[{host}]:{port}" if ":" in host and not host.startswith("[") else f"{host}:{port}"
-https = Connection.https(authority, username, verify_tls=verify_tls)
+https = Connection.https(authority, username, verify_tls=verify_tls, ca_file=environ.get("BIGIP_CA_FILE"))
 driver = TmshDriver(Connection.shell_over_rest(https)) if args.tmsh else RestDriver(https)
 providers = Providers(credentials=lambda authority, account: environ["BIGIP_PASSWORD"])
 device = Adaptor.open({"site": driver}, providers).device("site")

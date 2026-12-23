@@ -100,6 +100,14 @@ bigip_call_free(call);
   `bigip_connection_ssh` ask the function of `bigip_providers_set_credentials`
   at each login, with the authority and the account. More than one
   `bigip_drivers_add` for one authority gives the drivers in that order.
+- The certificate of a device must come from a public certificate authority.
+  The `ca_file` or `ca_pem` of `bigip_tls_options` gives your own authorities,
+  such as that of your company, as a PEM file or PEM text. Then only those are
+  trusted. The first call fails with the code `bigip.transport.certificate` if
+  the certificate is not from them, or does not have the name or the address
+  that you connect to in its subject alternative name. The certificate that a
+  new BIG-IP makes for itself normally does not have it, so give the device its
+  own certificate first.
 
 The [test](../tests/adaptor/adaptor_test.c) uses each function with the fixture
 device.

@@ -2,7 +2,8 @@
 
 require "bigip"
 
-driver = BigIP::RestDriver.new(BigIP::Connection.https(ENV.fetch("BIGIP_HOST"), ENV.fetch("BIGIP_USERNAME")))
+driver = BigIP::RestDriver.new(BigIP::Connection.https(ENV.fetch("BIGIP_HOST"), ENV.fetch("BIGIP_USERNAME"),
+                                                          ca_file: ENV["BIGIP_CA_FILE"]))
 providers = BigIP::Providers.in_memory(credentials: ->(_authority, _account) { ENV.fetch("BIGIP_PASSWORD") })
 path = "/mgmt/tm/ltm/virtual"
 collection = driver.route(path, providers: providers)
