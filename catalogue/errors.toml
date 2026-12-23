@@ -705,6 +705,12 @@ facts = { class = "invalid", advice = "never", template = "" }
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.copy.superseded"
+facts = { class = "invalid", advice = "never", template = "traffic uses {copy}, a copy of {owner}, so this change has no effect on traffic: change the copy" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.credentials.failed"
 facts = { class = "unauthenticated", advice = "never", template = "the credentials function gave no password for {account} on {authority}" }
 
