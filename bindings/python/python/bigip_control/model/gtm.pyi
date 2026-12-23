@@ -2221,7 +2221,7 @@ class PoolA(Object):
         """enabled. Default: ``true``."""
     @property
     def fallback_ip(self) -> str | None:
-        """fallback-ip. Default: ``0.0.0.0``."""
+        """fallback-ip. Default: ``any``."""
     @property
     def fallback_mode(self) -> str | None:
         """fallback-mode. Default: ``return-to-dns``."""
@@ -2335,7 +2335,7 @@ class PoolAaaa(Object):
         """enabled. Default: ``true``."""
     @property
     def fallback_ip(self) -> str | None:
-        """fallback-ip. Default: ``0.0.0.0``."""
+        """fallback-ip. Default: ``any``."""
     @property
     def fallback_mode(self) -> str | None:
         """fallback-mode. Default: ``return-to-dns``."""

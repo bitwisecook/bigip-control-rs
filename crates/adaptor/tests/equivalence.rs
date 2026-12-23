@@ -439,3 +439,14 @@ fn an_object_of_a_service_is_unknown_without_the_service() {
         }
     }
 }
+
+/// A new DNS pool has the fallback address `any`, and the public reference says
+/// `0.0.0.0`.
+#[test]
+fn a_dns_pool_without_a_fallback_address_has_any() {
+    for kind in ["gtm/pool/a", "gtm/pool/aaaa"] {
+        let known = bigip_adaptor::schema().get(&kind.into()).unwrap();
+        let field = known.get("fallback-ip").unwrap();
+        assert_eq!(field.omitted.as_deref(), Some("any"), "{kind}");
+    }
+}
