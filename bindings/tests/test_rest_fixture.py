@@ -139,9 +139,9 @@ class TokenHandler(Handler):
             self.send(HTTPStatus.BAD_REQUEST)
 
 
-def only(requests, target, loaded):
+def only(requests, target):
     """One read of the target. A load can read it again, to find a change during the load."""
-    return set(requests) == {target} if loaded else requests == [target]
+    return set(requests) == {target}
 
 
 @contextmanager

@@ -52,7 +52,7 @@ for language in "$@"; do
             "${compiler[@]}" "bindings/$language/examples/model/endpoint.$extension" "$library" -lpthread -ldl -lm -o "$scratch/endpoint-example"
             [[ $("$scratch/endpoint-example") == "$expected" ]]
             "${compiler[@]}" "bindings/$language/examples/adaptor/archive.$extension" "$library" -lpthread -ldl -lm -o "$scratch/archive-example"
-            python3 bindings/tests/test_archive_fixture.py --loaded -- "$scratch/archive-example" >&2
+            python3 bindings/tests/test_archive_fixture.py -- "$scratch/archive-example" >&2
             "$scratch/client" "${requests[@]}"
             ;;
         go)
@@ -76,7 +76,7 @@ for language in "$@"; do
             java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" EndpointTest
             java --enable-native-access=ALL-UNNAMED -Djava.library.path="$scratch/jni" -cp "$scratch/java" BigipEndpoint > "$scratch/endpoint.log"
             grep -Fxq 'Route domain 0' "$scratch/endpoint.log"
-            python3 bindings/tests/test_archive_fixture.py --loaded -- java --enable-native-access=ALL-UNNAMED \
+            python3 bindings/tests/test_archive_fixture.py -- java --enable-native-access=ALL-UNNAMED \
                 -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" ArchiveTest >&2
             java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" \
                 RolloutTest fixtures/estate/checkout-two-site-release.json
@@ -126,15 +126,15 @@ for language in "$@"; do
                 DriverTest >&2
             python3 bindings/tests/test_driver.py -- java --enable-native-access=ALL-UNNAMED \
                 -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" BigipDriver >&2
-            python3 bindings/tests/test_rest_pool_members.py --configuration --loaded -- java --enable-native-access=ALL-UNNAMED \
+            python3 bindings/tests/test_rest_pool_members.py --configuration -- java --enable-native-access=ALL-UNNAMED \
                 -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" BigipPoolMembers >&2
-            python3 bindings/tests/test_rest_monitor_timing.py --full-width --loaded -- java --enable-native-access=ALL-UNNAMED \
+            python3 bindings/tests/test_rest_monitor_timing.py --full-width -- java --enable-native-access=ALL-UNNAMED \
                 -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" BigipMonitorTiming >&2
-            python3 bindings/tests/test_rest_virtual_configuration.py --loaded -- java --enable-native-access=ALL-UNNAMED \
+            python3 bindings/tests/test_rest_virtual_configuration.py -- java --enable-native-access=ALL-UNNAMED \
                 -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" BigipVirtualConfiguration >&2
             python3 bindings/tests/test_tmsh_https.py --check-topology-lines -- java --enable-native-access=ALL-UNNAMED \
                 -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" TmshTest /Tenant/App/checkout >&2
-            python3 bindings/tests/test_tmsh_https.py --loaded --virtual-configuration -- java --enable-native-access=ALL-UNNAMED \
+            python3 bindings/tests/test_tmsh_https.py --virtual-configuration -- java --enable-native-access=ALL-UNNAMED \
                 -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" BigipVirtualConfiguration /Tenant/App/checkout --tmsh >&2
             if [[ -n ${BIGIP_TMSH_FIXTURE:-} ]]; then
                 python3 bindings/tests/test_tmsh_fixture.py --check-topology-lines "$BIGIP_TMSH_FIXTURE" -- \

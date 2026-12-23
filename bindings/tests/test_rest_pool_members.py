@@ -93,12 +93,11 @@ def verify(command, mode, loaded=False):
         if mode == "configuration":
             arguments.append("--with-monitor")
         result = subprocess.run(arguments, env=env, encoding="utf-8", capture_output=True, timeout=60, check=False)
-    success = only(requests, ROUTE, loaded)
+    success = only(requests, ROUTE)
     if mode == "configuration":
         expected = (
             re.escape(EXPECTED + "policy at_least:1\n")
-            + (r"revision 15\n" if loaded else r"revision machineId:sdk-fixture:21\.1\.0:0\.0\.26:15/[0-9a-f]{64}\n")
-            + re.escape("monitor /Common/tcp\nmonitor /Common/http\n")
+            + re.escape("revision 15\nmonitor /Common/tcp\nmonitor /Common/http\n")
         )
         output = canonical_members(result.stdout)
         success = success and result.returncode == 0 and output is not None and re.fullmatch(expected, output) is not None
@@ -116,7 +115,6 @@ def verify(command, mode, loaded=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--configuration", action="store_true")
-    parser.add_argument("--loaded", action="store_true", help="the client reads a loaded view, whose revision is the generation")
     parser.add_argument("command", nargs=argparse.REMAINDER)
     args = parser.parse_args()
     command = args.command
@@ -125,6 +123,6 @@ if __name__ == "__main__":
     if not command:
         parser.error("supply the pool member client command")
     for mode in ("members", "empty", "omitted", "repeated"):
-        verify(command, mode, args.loaded)
+        verify(command, mode)
     if args.configuration:
-        verify(command, "configuration", args.loaded)
+        verify(command, "configuration")

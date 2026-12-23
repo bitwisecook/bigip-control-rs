@@ -350,15 +350,7 @@ def check_coverage():
     if modules != documented:
         raise SystemExit(f"Update the API coverage table for: {', '.join(sorted(modules ^ documented))}")
 
-    protocol = (ROOT / "bindings/protocol/src/lib.rs").read_text()
-    # The connected estate wrapper has its own narrower dispatch.
-    public_dispatch = protocol.split("pub fn invoke_value(", 1)[1]
-    dispatch = public_dispatch.split("match operation {", 1)[1].split('        _ =>', 1)[0]
-    operations = {
-        operation
-        for line in re.findall(r'^        ("\w+"(?:\s+\| "\w+")*) =>', dispatch, re.M)
-        for operation in re.findall(r'"(\w+)"', line)
-    }
+    operations = binding_coverage.operations()
     documented_operations = set(re.findall(r"^\| `(\w+)` \|", coverage, re.M))
     if operations != documented_operations:
         raise SystemExit(f"Update binding operation coverage for: {', '.join(sorted(operations ^ documented_operations))}")

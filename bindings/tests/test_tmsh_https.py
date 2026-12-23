@@ -72,7 +72,6 @@ def main():
     checks.add_argument("--check-topology-lines", action="store_true", help="check the native example's line output")
     checks.add_argument("--self-check", action="store_true", help="the fixture client checks its own topology")
     checks.add_argument("--virtual-configuration", action="store_true", help="check the combined virtual read example")
-    parser.add_argument("--loaded", action="store_true", help="the client reads a loaded view")
     parser.add_argument("command", nargs=argparse.REMAINDER)
     args = parser.parse_args()
     command = args.command[1:] if args.command[:1] == ["--"] else args.command
@@ -86,12 +85,11 @@ def main():
         result = subprocess.run(command, env=env, check=True, text=True,
                                 stdout=None if args.self_check else subprocess.PIPE, timeout=180)
     if args.virtual_configuration:
-        revision = "[0-9]+" if args.loaded else "tmsh:[0-9a-f]{64}"
-        expected = rf"0 443 {revision}\npool /Tenant/App/backend\nrule /Tenant/App/policy\n"
+        expected = r"0 443 [0-9]+\npool /Tenant/App/backend\nrule /Tenant/App/policy\n"
         address, _, fields = result.stdout.partition(" ")
         if not re.fullmatch(expected, fields) or ip_address(address) != ip_address("2001:db8::10"):
             raise SystemExit(f"unexpected virtual configuration: {result.stdout!r}")
-        if not only(requests, "tmsh list ltm virtual /Tenant/App/checkout", args.loaded):
+        if not only(requests, "tmsh list ltm virtual /Tenant/App/checkout"):
             raise SystemExit(f"unexpected tmsh requests for one virtual observation: {requests}")
         print("HTTPS fixture: virtual configuration matched one tmsh read")
     else:

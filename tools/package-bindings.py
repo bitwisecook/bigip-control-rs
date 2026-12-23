@@ -165,7 +165,7 @@ def c_package(package, scratch, env):
         example = native / ("c" if compiler == "cc" else "cpp") / "examples" / source
         run(compiler, "-std=c11" if compiler == "cc" else "-std=c++17",
             "-I", native / "include", example, library, "-lpthread", "-ldl", "-lm", "-o", binary)
-        run(sys.executable, ROOT / "bindings/tests/test_archive_fixture.py", "--loaded", "--", binary, env=env)
+        run(sys.executable, ROOT / "bindings/tests/test_archive_fixture.py", "--", binary, env=env)
     for compiler, source in (("cc", "adaptor/tmsh.c"), ("c++", "adaptor/tmsh.cpp"),
                              ("cc", "driver/rest.c"), ("c++", "driver/rest.cpp")):
         example = native / ("c" if compiler == "cc" else "cpp") / "examples" / source
@@ -303,7 +303,7 @@ def java_package(package, scratch, env):
         BINDING / "java/test/secret/SecretsTest.java", BINDING / "java/examples/transport/BigipDriver.java",
         BINDING / "java/test/transport/DriverTest.java", BINDING / "java/examples/driver/BigipTmshChange.java",
         BINDING / "java/test/driver/TmshChangeTest.java")
-    run(sys.executable, ROOT / "bindings/tests/test_archive_fixture.py", "--loaded", "--", "java",
+    run(sys.executable, ROOT / "bindings/tests/test_archive_fixture.py", "--", "java",
         "--enable-native-access=ALL-UNNAMED", "-Xcheck:jni", "-ea", f"-Djava.library.path={package}",
         "-cp", f"{jar}{os.pathsep}{example}", "ArchiveTest", env=env)
     run("java", "--enable-native-access=ALL-UNNAMED", "-Xcheck:jni", "-ea", f"-Djava.library.path={package}",
@@ -416,7 +416,7 @@ console.log(invoke({json.dumps(REQUEST)}));"""
         assert_response(run("node", "--input-type=module", "-", input=smoke, env=env, capture=True))
         archive_example = installed / "package/archive-example.mjs"
         shutil.copy(BINDING / "wasm/examples/adaptor/archive.mjs", archive_example)
-        run(sys.executable, ROOT / "bindings/tests/test_archive_fixture.py", "--loaded", "--", "node",
+        run(sys.executable, ROOT / "bindings/tests/test_archive_fixture.py", "--", "node",
             BINDING / "wasm/test/adaptor/archive.mjs", entry, browser, archive_example.as_uri(), env=env)
         run("node", BINDING / "wasm/test/adaptor/statistics.mjs", entry, browser, env=env)
         estate_example = installed / "package/estate-example.mjs"
@@ -529,7 +529,7 @@ def ruby_package(package, scratch, env):
             BINDING / "ruby/test/driver/tmsh_change_test.rb", env=installed)
         run(sys.executable, ROOT / "bindings/tests/test_driver.py", "--", ruby,
             source / "examples/transport/driver.rb", env=installed)
-    run(sys.executable, ROOT / "bindings/tests/test_archive_fixture.py", "--loaded", "--", "ruby",
+    run(sys.executable, ROOT / "bindings/tests/test_archive_fixture.py", "--", "ruby",
         BINDING / "ruby/test/adaptor/archive_fixture_test.rb", env=installed)
     run("ruby", BINDING / "ruby/test/estate/estate_test.rb",
         ROOT / "fixtures/estate/checkout-rehearsal.json", env=installed)
