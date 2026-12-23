@@ -1,6 +1,8 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
+mod unproven;
+
 mod settled;
 
 use std::sync::{Arc, Mutex};
@@ -266,7 +268,7 @@ fn retirement_preview_names_the_folder_and_declines_live_qualification_without_e
     transaction.load(&call).unwrap();
     let preview = transaction.preview();
     assert_eq!(preview.warnings, [], "a retirement has no inputs");
-    assert!(preview.is_ready(), "{:?}", preview.blockers);
+    unproven::check(&preview);
     assert_eq!(preview.units[0].writes, ["/P/shop.app", "/P/shop.app/shop"]);
     assert_eq!(preview.inverse()[0].change, Change::Irreversible);
     assert_protected_inputs_redacted(&transaction.stored().to_string());
@@ -382,7 +384,7 @@ fn protected_creation_checks_the_reviewed_template_and_persists_acknowledgement(
         let mut transaction = create(&device, generation);
         transaction.load(&call).unwrap();
         let preview = transaction.preview();
-        assert!(preview.is_ready(), "{:?}", preview.blockers);
+        unproven::check(&preview);
         assert_eq!(preview.units[0].writes, ["/P/shop.app", "/P/shop.app/shop"]);
         assert_eq!(preview.warnings.len(), 1);
         assert!(

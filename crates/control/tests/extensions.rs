@@ -1,6 +1,8 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
+mod unproven;
+
 use std::path::PathBuf;
 use std::process::Command;
 use std::sync::atomic::{AtomicU32, Ordering};
@@ -321,7 +323,7 @@ fn queries_installed_versions_and_qualifies_a_device_scoped_package_preview() {
     let mut removal = device.extension_package(&Action::Uninstall(id()), Some("remove-extension"));
     removal.load(&call).unwrap();
     let preview = removal.preview();
-    assert!(preview.is_ready());
+    unproven::check(&preview);
     assert_eq!(preview.units[0].writes, ["device.extension-packages"]);
     assert!(preview.units_for_execution()[0].device_wide());
     assert_eq!(preview.inverse()[0].change, Change::Irreversible);

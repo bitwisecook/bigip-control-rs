@@ -4,6 +4,8 @@
 //! Licence and trust steps against one fixture device with a tmsh carrier
 //! and a shell.
 
+mod unproven;
+
 use std::process::{Command, Stdio};
 use std::sync::{Arc, Mutex};
 
@@ -399,7 +401,7 @@ impl Lab {
 fn unit(mut tx: Transaction) -> Unit {
     tx.load(&Call::new()).unwrap();
     let preview = tx.preview();
-    assert!(preview.is_ready(), "{:?}", preview.blockers);
+    unproven::check(&preview);
     preview.units_for_execution()[0].clone()
 }
 
@@ -446,7 +448,7 @@ fn previews_name_the_secret_and_submission_stays_refused() {
         let mut tx = tx;
         tx.load(&call).unwrap();
         let preview = tx.preview();
-        assert!(preview.is_ready(), "{:?}", preview.blockers);
+        unproven::check(&preview);
         assert!(preview.units[0].native.contains(native));
         assert!(preview.units_for_execution()[0].device_wide());
         assert!(preview.irreversible[0].message.contains(effect));

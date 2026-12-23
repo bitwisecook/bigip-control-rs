@@ -1,6 +1,8 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
+mod unproven;
+
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{Arc, Mutex};
 
@@ -208,7 +210,7 @@ fn draft_unit(fixture: &Arc<Fixture>, object: &NetworkObject) -> Unit {
     let mut tx = device(fixture).ensure_network_object(object, None).unwrap();
     tx.load(&Call::new()).unwrap();
     let preview = tx.preview();
-    assert!(preview.is_ready(), "{:?}", preview.blockers);
+    unproven::check(&preview);
     preview.units_for_execution()[0].clone()
 }
 
@@ -216,7 +218,7 @@ fn native(fixture: &Arc<Fixture>, object: &NetworkObject) -> String {
     let mut tx = device(fixture).ensure_network_object(object, None).unwrap();
     tx.load(&Call::new()).unwrap();
     let preview = tx.preview();
-    assert!(preview.is_ready(), "{:?}", preview.blockers);
+    unproven::check(&preview);
     preview.units[0].native.clone()
 }
 
@@ -239,7 +241,7 @@ fn the_preview_shows_one_command_and_its_effect_and_stays_refused() {
     assert_eq!(tx.preview().requirements.len(), 1);
     tx.load(&call).unwrap();
     let preview = tx.preview();
-    assert!(preview.is_ready(), "{:?}", preview.blockers);
+    unproven::check(&preview);
     assert_eq!(preview.units[0].native, CREATE_VLAN);
     assert_eq!(
         preview.units[0].writes,

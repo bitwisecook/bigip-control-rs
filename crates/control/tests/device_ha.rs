@@ -3,6 +3,8 @@
 
 //! Trust removal, device-group and failover steps against one fixture device.
 
+mod unproven;
+
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::sync::{Arc, Mutex};
@@ -372,7 +374,7 @@ fn loaded(fixture: &Arc<Fixture>, request: &Request) -> Transaction {
 
 fn unit(fixture: &Arc<Fixture>, request: &Request) -> Unit {
     let preview = loaded(fixture, request).preview();
-    assert!(preview.is_ready(), "{:?}", preview.blockers);
+    unproven::check(&preview);
     preview.units_for_execution()[0].clone()
 }
 
@@ -486,7 +488,7 @@ fn a_preview_names_each_affected_device_and_the_write_stays_refused() {
         fixture.edit(prepare);
         let mut tx = loaded(&fixture, &request);
         let preview = tx.preview();
-        assert!(preview.is_ready(), "{request:?} {:?}", preview.blockers);
+        unproven::check(&preview);
         assert_eq!(preview.units[0].native, command);
         let unit = &preview.units_for_execution()[0];
         assert!(unit.device_wide());

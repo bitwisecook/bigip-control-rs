@@ -18,7 +18,8 @@ class SecretTest < AdaptorCase
     tx.set(service, ["review"], JSON.generate(path: "/P/web", generation: 5))
     tx.secret(service, ["parameters"], BigIP::SecretToken.new("inputs", version: "v1"))
     preview = tx.load.preview
-    assert preview.ready?
+    # No lab record permits an iApp service, so the preview is not ready.
+    assert_equal ["bigip.qualify.capability"], preview.blocker_codes
     assert_equal 1, preview.warnings.size
     warning = preview.warnings.first
     assert warning.frozen?

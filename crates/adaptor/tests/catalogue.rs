@@ -164,13 +164,36 @@ fn the_approved_writes_are_capability_records() {
         "set-field",
         bigip_adaptor::codec::rest::OBJECT_ROUTE
     ));
-    assert_eq!(routes.len(), 70);
+    assert_eq!(routes.len(), 84);
     // The attach of a WAF policy changes the profiles of a virtual server.
     let effects = catalogue().switch_effects();
     assert!(effects.iter().any(|e| &*e.kind == "asm/policy"
         && e.on.as_deref() == Some("ltm/virtual")
         && e.adds.as_deref() == Some("security/bot-defense/asm-profile")));
     assert!(routes.iter().all(|c| c.version == "21.1.0.4"));
+}
+
+#[test]
+fn the_objects_of_a_native_application_come_and_go_over_rest() {
+    let routes = bigip_adaptor::appliance::capabilities();
+    for kind in [
+        "ltm/virtual",
+        "ltm/monitor/http",
+        "ltm/monitor/tcp",
+        "ltm/node",
+        "ltm/rule",
+        "ltm/profile/http",
+        "ltm/profile/client-ssl",
+    ] {
+        for operation in ["create", "delete"] {
+            let record = |c: &&bigip_adaptor::appliance::Capability| {
+                c.kind == kind && c.operation == operation
+            };
+            let found: Vec<_> = routes.iter().filter(record).collect();
+            assert_eq!(found.len(), 1, "{operation} of {kind}");
+            assert_eq!(found[0].route, bigip_adaptor::codec::rest::OBJECT_ROUTE);
+        }
+    }
 }
 
 #[test]

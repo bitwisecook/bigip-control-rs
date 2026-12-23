@@ -261,7 +261,7 @@ class AdaptorTest(unittest.TestCase):
                 self.assertEqual((await device.network_settings("dns"))["search"], ["old.example"])
                 tx = device.network_baseline(change)
                 await tx.load()
-                self.assertTrue(tx.preview().is_ready())
+                self.assertEqual([b.code for b in tx.preview().blockers], ["bigip.qualify.capability"])
 
         asyncio.run(check_async())
 
@@ -293,7 +293,7 @@ class AdaptorTest(unittest.TestCase):
             self.assertEqual(device.software_inventory()["images"][0]["name"], image)
             tx = device.software_install(image, digest, "HD1.2")
             tx.load()
-            self.assertTrue(tx.preview().is_ready())
+            self.assertEqual([b.code for b in tx.preview().blockers], ["bigip.qualify.capability"])
 
         async def check_async():
             async with AsyncAdaptor.open(drivers) as adaptor:
@@ -302,7 +302,7 @@ class AdaptorTest(unittest.TestCase):
                 self.assertIs(inventory["volumes"][1]["active"], False)
                 tx = device.software_install(image, digest, "HD1.2")
                 await tx.load()
-                self.assertTrue(tx.preview().is_ready())
+                self.assertEqual([b.code for b in tx.preview().blockers], ["bigip.qualify.capability"])
 
         asyncio.run(check_async())
 

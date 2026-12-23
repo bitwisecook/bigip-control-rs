@@ -1,6 +1,8 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
+mod unproven;
+
 use bigip_control::application::native::{
     Artefacts, Document, Origin, Pack, Packs, Placement, PlacementAuthorities, Workload,
     authority_order, compile, compile_estate, compile_for_placement,
@@ -1674,7 +1676,7 @@ fn a_content_artefact_replaces_a_rule_by_its_digest_and_reverts() {
 }
 
 #[test]
-fn a_new_rule_previews_its_artefact_and_waits_for_a_create_capability() {
+fn a_new_rule_previews_its_artefact_commits_and_reverts() {
     let mut artefacts = Artefacts::default();
     let digest = artefacts.add(RULE);
     let (device, fixture) = fixture();
@@ -1684,13 +1686,62 @@ fn a_new_rule_previews_its_artefact_and_waits_for_a_create_capability() {
         .unwrap();
     tx.load(&call).unwrap();
     let preview = tx.preview();
-    assert!(preview.is_ready(), "{:?}", preview.blockers);
+    assert_eq!(preview.blockers, []);
     let native = &preview.units[0].native;
     assert!(native.contains("/mgmt/tm/ltm/rule"), "{native}");
-    let problem = tx.commit(&call).unwrap_err();
-    assert_eq!(problem.problem().code, "bigip.qualify.capability");
+    let applied = tx.commit(&call).unwrap();
+    assert!(fixture.state().gtm.contains_key("ltm/rule"));
+    applied.revert(&call).unwrap();
+    assert!(fixture.state().gtm["ltm/rule"].is_empty());
+}
+
+const NATIVE_APPLICATION: &str = r"
+version: 1
+application: shop
+owner: web-team
+components:
+  health:
+    kind: ltm/monitor/http
+    role: edge
+    name: /P/shop-health
+    spec: {interval: 5, timeout: 16}
+  backend:
+    kind: ltm/pool
+    role: edge
+    name: /P/shop-pool
+    uses: {monitor: health}
+  listener:
+    kind: ltm/virtual
+    role: edge
+    name: /P/shop
+    spec:
+      destination: 192.0.2.10:80
+      ip-protocol: tcp
+      default-pool: {ref: backend}
+";
+
+#[test]
+fn a_preview_is_ready_only_when_each_create_has_a_record() {
+    let (device, fixture) = fixture();
+    let blockers = |text: &str| {
+        let mut tx = device.workload(&workload(text), Some("shop")).unwrap();
+        tx.load(&Call::new()).unwrap();
+        let preview = tx.preview();
+        assert_eq!(preview.is_ready(), preview.blockers.is_empty());
+        let messages = preview.blockers.iter().map(|one| one.message.clone());
+        messages.collect::<Vec<_>>()
+    };
+    assert_eq!(blockers(NATIVE_APPLICATION), <[String; 0]>::default());
+    let other = format!(
+        "{NATIVE_APPLICATION}  answers:\n    kind: gtm/rule\n    role: edge\n    name: /P/answers\n"
+    );
+    let found = blockers(&other);
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert!(
+        found[0].contains("no capability record for create of gtm/rule"),
+        "{found:?}"
+    );
     assert_eq!(fixture.state().commits, 0);
-    assert!(!fixture.state().gtm.contains_key("ltm/rule"));
 }
 
 #[test]
@@ -2253,7 +2304,7 @@ fn a_managed_bridge_shows_each_entry_and_needs_a_qualified_device() {
     let mut tx = device.workload(&managed_bridge(), Some("bridge")).unwrap();
     tx.load(&Call::new()).unwrap();
     let preview = tx.preview();
-    assert_eq!(preview.blockers, []);
+    unproven::check(&preview);
     let stored = preview.to_json();
     let shown: Vec<_> = stored["entries"]
         .as_array()
@@ -2413,7 +2464,7 @@ fn a_table_edits_only_the_records_that_it_lists() {
     let mut tx = device.workload(&workload(TABLE), Some("table")).unwrap();
     tx.load(&Call::new()).unwrap();
     let preview = tx.preview();
-    assert_eq!(preview.blockers, []);
+    unproven::check(&preview);
     let made: Vec<_> = preview
         .new_entries()
         .iter()
@@ -2731,7 +2782,7 @@ fn a_pool_edits_only_the_members_that_it_lists_and_shows_the_others() {
     let mut tx = device.workload(&workload(MEMBERS), Some("pool")).unwrap();
     tx.load(&Call::new()).unwrap();
     let preview = tx.preview();
-    assert_eq!(preview.blockers, []);
+    unproven::check(&preview);
     let names = |keys: Vec<&bigip_control::ObjectRef>| -> Vec<String> {
         let names = keys.into_iter().map(|key| key.name.as_deref().unwrap());
         names.map(str::to_owned).collect()
@@ -2837,7 +2888,7 @@ fn a_document_makes_dns_objects_with_their_entries_in_order() {
     let mut tx = device.workload(&plan, Some("dns")).unwrap();
     tx.load(&Call::new()).unwrap();
     let preview = tx.preview();
-    assert_eq!(preview.blockers, []);
+    unproven::check(&preview);
     assert_eq!(preview.preserved, []);
     assert_only_reads(&[&west]);
 }
@@ -2855,6 +2906,7 @@ fn a_new_dns_server_needs_common_and_a_device_with_an_address() {
         tx.load(&Call::new()).unwrap();
         let preview = tx.preview();
         let found = preview.blockers.iter();
+        let found = found.filter(|one| one.code != "bigip.qualify.capability");
         let found = found.map(|one| format!("{} {}", one.code, one.message));
         let found = found.collect();
         assert_only_reads(&[&west]);
