@@ -354,6 +354,21 @@ fn unusable_evidence_and_replacements_block_the_preview() {
         .code,
         incomplete
     );
+    // A change of the interfaces would lose the mode, and another change does not.
+    let mode = vlan_text(200).replacen("tag-mode none", "tag-mode double", 1);
+    let problem = blocked(&at(READ_VLAN, &mode), &vlan());
+    assert_eq!(problem.code, incomplete);
+    assert!(problem.message.contains("tag-mode"), "{problem:?}");
+    let mtu = NetworkObject::Vlan {
+        name: "/Common/client".into(),
+        tag: None,
+        interfaces: None,
+        mtu: Some(1400),
+    };
+    assert_eq!(
+        native(&at(READ_VLAN, &mode), &mtu),
+        "modify /net vlan /Common/client mtu 1400"
+    );
     let moved = self_text("none").replace("192.0.2.10", "192.0.2.11");
     let problem = blocked(&at(READ_SELF, &moved), &self_ip(AllowService::None));
     assert_eq!(problem.class, Class::Unsupported);
