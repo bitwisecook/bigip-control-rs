@@ -22,7 +22,7 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use bigip_call::{Call, Class, Delivery, Problem};
-use bigip_driver_rest::{RestDriver, encode};
+use bigip_driver_rest::{RestDriver, encode, page_items};
 use bigip_object::{
     Activation, Applier, Field, Form, Kind, KindSchema, ObjectRef, Observation, Unapplied, Value,
 };
@@ -285,6 +285,10 @@ fn unreadable(message: String) -> Problem {
     Problem::new(Class::Invalid, "bigip.waf.reply", message).operation("adaptor.load")
 }
 
+/// The page of each kind of part, in order. `None` for a kind that the build does
+/// not have.
+type Pages = Vec<Option<Json>>;
+
 impl<X: HttpExchange> AsmCodec<X> {
     /// A codec over a carrier of the `/mgmt/tm/asm` routes, such as asm over
     /// shell.
@@ -313,17 +317,15 @@ impl<X: HttpExchange> AsmCodec<X> {
     /// The problem of the driver.
     pub fn policy_id(&self, call: &Call, full_path: &str) -> Result<Option<String>, Problem> {
         let filter = format!("fullPath eq '{full_path}'");
-        let reply = self.driver.get(
+        let mut reply = self.driver.get(
             call,
             &format!(
                 "{POLICIES}?%24filter={}&%24select=id,fullPath",
                 encode(&filter)
             ),
         )?;
-        Ok(reply["items"]
-            .as_array()
-            .into_iter()
-            .flatten()
+        Ok(page_items(&mut reply, POLICIES)?
+            .iter()
             .find(|item| item["fullPath"] == full_path)
             .and_then(|item| item["id"].as_str())
             .map(str::to_owned))
@@ -362,14 +364,10 @@ impl<X: HttpExchange> AsmCodec<X> {
                 .iter()
                 .map(|p| format!("{base}/{}?%24top={PAGE}", p.segment)),
         );
-        let replies = match self.driver.get_all(call, &paths) {
-            Err(problem) if problem.class == Class::NotFound => {
-                batch.absent.push(key.clone());
-                return Ok(());
-            }
-            other => other?,
+        let Some((mut reply, pages)) = self.policy_of(call, &paths)? else {
+            batch.absent.push(key.clone());
+            return Ok(());
         };
-        let mut reply = replies[0].clone();
         if let Some(fields) = reply.as_object_mut() {
             fields.remove("id");
         }
@@ -377,8 +375,13 @@ impl<X: HttpExchange> AsmCodec<X> {
             add_settings(&mut reply, resource, &values);
         }
         plain_links(&key.kind, &mut reply);
-        for (part, page) in parts.iter().zip(&replies[1..]) {
-            let mut items = page["items"].as_array().cloned().unwrap_or_default();
+        let mut missing = Vec::new();
+        for (part, page) in parts.iter().zip(pages) {
+            let Some(mut page) = page else {
+                missing.push(&part.field);
+                continue;
+            };
+            let mut items = page_items(&mut page, &format!("{base}/{}", part.segment))?;
             if items.len() >= PAGE {
                 items = self
                     .driver
@@ -417,6 +420,9 @@ impl<X: HttpExchange> AsmCodec<X> {
         );
         let mut input = crate::codec::rest::read_object(&key.kind, &reply, crate::schema())
             .map_err(|error| unreadable(error.to_string()))?;
+        for field in missing {
+            input.not_given.insert(field.as_ref().into());
+        }
         // The service gives each setting, also at its default. One that it
         // does not give is not known to this build or this account.
         let known = crate::schema().get(&key.kind);
@@ -433,6 +439,30 @@ impl<X: HttpExchange> AsmCodec<X> {
             revision: None,
         });
         Ok(())
+    }
+
+    /// The policy at the first path, and the page of parts at each other path.
+    /// `None` when the policy is not there.
+    fn policy_of(&self, call: &Call, paths: &[String]) -> Result<Option<(Json, Pages)>, Problem> {
+        match self.driver.get_all(call, paths) {
+            Ok(mut replies) => {
+                let pages = replies.split_off(1);
+                let policy = replies.pop().unwrap_or_default();
+                return Ok(Some((policy, pages.into_iter().map(Some).collect())));
+            }
+            Err(problem) if problem.class == Class::NotFound => {}
+            Err(problem) => return Err(problem),
+        }
+        // The answer does not say which of the paths the service did not find.
+        let mut found = paths.iter().map(|path| match self.driver.get(call, path) {
+            Ok(reply) => Ok(Some(reply)),
+            Err(problem) if problem.class == Class::NotFound => Ok(None),
+            Err(problem) => Err(problem),
+        });
+        match found.next().transpose()?.flatten() {
+            Some(policy) => Ok(Some((policy, found.collect::<Result<_, _>>()?))),
+            None => Ok(None),
+        }
     }
 
     /// The settings resources of a policy. One that the build does not have
@@ -1091,11 +1121,9 @@ impl<X: HttpExchange> AsmCodec<X> {
         unit: &Unit,
         attempt: Option<&str>,
     ) -> Result<Vec<Json>, Problem> {
-        let tasks = self.driver.get(call, BULK_PATH)?;
-        Ok(tasks["items"]
-            .as_array()
-            .into_iter()
-            .flatten()
+        let mut tasks = self.driver.get(call, BULK_PATH)?;
+        Ok(page_items(&mut tasks, BULK_PATH)?
+            .iter()
             .filter(|task| {
                 let uri = task["commands"][0]["uri"].as_str().unwrap_or_default();
                 let query = uri.split_once('?').map_or("", |(_, q)| q);

@@ -1140,13 +1140,27 @@ pub const SOURCE: &str = "driver:rest";
 /// the driver asks for large pages.
 pub const PAGE: usize = 500;
 
+/// Takes the items of one page. The device leaves the list out of an empty
+/// collection, and its kind then says that the reply is a collection.
+///
+/// # Errors
+/// `integrity` for a reply that is not a page. It does not show that the
+/// collection is empty.
+pub fn page_items(page: &mut Value, path: &str) -> Result<Vec<Value>, Problem> {
+    let is_collection = |page: &Value| {
+        let kind = page["kind"].as_str();
+        kind.is_some_and(|kind| kind.ends_with("collectionstate"))
+    };
+    match page.get_mut("items").map(Value::take) {
+        Some(Value::Array(found)) => Ok(found),
+        None if is_collection(page) => Ok(vec![]),
+        _ => Err(unpaged(format!("{path}: a page has no list of items"))),
+    }
+}
+
 /// Adds the items of one page, and gives their number.
 fn add_page(items: &mut Vec<Value>, mut page: Value, path: &str) -> Result<usize, Problem> {
-    let found = match page.get_mut("items").map(Value::take) {
-        Some(Value::Array(found)) => found,
-        None => vec![],
-        Some(_) => return Err(unpaged(format!("{path}: a page has no list of items"))),
-    };
+    let found = page_items(&mut page, path)?;
     // Without this test, a service that ignores `$skip` never stops.
     if found.first().is_some_and(|first| items.contains(first)) {
         return Err(unpaged(format!("{path}: the same page came again")));
@@ -1442,6 +1456,16 @@ mod tests {
             ),
             Mutex::default(),
         ))
+    }
+
+    #[test]
+    fn a_reply_without_a_list_is_empty_only_for_a_collection() {
+        let items = |page: Value| page_items(&mut page.clone(), "/a").map_err(|p| p.code);
+        let kind = "tm:asm:policies:urls:urlcollectionstate";
+        assert_eq!(items(serde_json::json!({"kind": kind})), Ok(vec![]));
+        assert_eq!(items(serde_json::json!({"items": [1]})), Ok(vec![1.into()]));
+        assert!(items(serde_json::json!({})).is_err());
+        assert!(items(serde_json::json!({"kind": kind, "items": {}})).is_err());
     }
 
     #[test]

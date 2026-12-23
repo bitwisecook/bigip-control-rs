@@ -14,7 +14,7 @@ use bigip_adaptor::{
     codec::tmsh::read_text, load,
 };
 use bigip_call::{Call, Class, Problem};
-use bigip_object::{FieldState, Input, ObjectRef, Value};
+use bigip_object::{FieldState, Input, ObjectRef, Presence, Value};
 use bigip_transport::{HttpExchange, HttpReply, HttpRequest};
 use bigip_transport_file::Bytes;
 use serde_json::{Value as Json, json};
@@ -375,5 +375,57 @@ fn the_partition_of_an_object_comes_from_its_name() {
         let view = load(&Call::new(), "east-a", &codec, &Read::keys([key.clone()])).unwrap();
         let state = field(&view, &key, &["tm-partition"]);
         assert_eq!(state.value(), Some(&Value::from(want)), "{key}");
+    }
+}
+
+/// A device whose REST interface answers each read with 404 and this message.
+struct Missing(&'static str);
+
+impl HttpExchange for Missing {
+    fn exchange(&self, _: &Call, _: &HttpRequest) -> Result<HttpReply, Problem> {
+        Ok(HttpReply {
+            status: 404,
+            headers: vec![],
+            body: json!({"code": 404, "message": self.0})
+                .to_string()
+                .into_bytes(),
+        })
+    }
+}
+
+/// These objects are only in a service of the REST interface. A source without the
+/// service does not know them.
+#[test]
+fn an_object_of_a_service_is_unknown_without_the_service() {
+    let bytes = Arc::new(Bytes::new(
+        "bigip.conf",
+        b"#TMSH-VERSION: 21.1.0\n".to_vec(),
+    ));
+    let archive = Bound::Codec(Arc::new(ArchiveCodec::new(bytes)));
+    let rest = |message| Bound::Codec(Arc::new(RestCodec::new(Missing(message))));
+    let unregistered = rest("Public URI path not registered: /shared/any");
+    let gone = rest("The requested object was not found.");
+    for (kind, name) in [
+        (
+            "sys/iapps-lx-block",
+            "/9ec8ded9-3d05-4822-92df-ae6b104a1854",
+        ),
+        ("sys/app-service", "/LAB/shop"),
+    ] {
+        let key = ObjectRef::new(kind, name);
+        let presence = |source: &Bound| {
+            let view = load(&Call::new(), "east-a", source, &Read::key(key.clone())).unwrap();
+            view.observation(&key).unwrap().presence.clone()
+        };
+        assert!(matches!(presence(&archive), Presence::Unknown(_)), "{kind}");
+        let no_service = presence(&unregistered);
+        assert!(
+            matches!(no_service, Presence::Unknown(_)),
+            "{kind}: {no_service:?}"
+        );
+        // An application is absent only when a list confirms it.
+        if kind == "sys/iapps-lx-block" {
+            assert_eq!(presence(&gone), Presence::Absent);
+        }
     }
 }
