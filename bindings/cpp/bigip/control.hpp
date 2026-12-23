@@ -141,6 +141,7 @@ struct ErrorRecord {
     std::size_t attempts = 0;
     int error_number = 0;
     std::shared_ptr<const ErrorRecord> cause;
+    std::vector<std::pair<std::string, std::shared_ptr<const ErrorRecord>>> outcomes;
     std::string record;
 };
 }
@@ -227,6 +228,11 @@ public:
      * std::rethrow_if_nested gives it.
      */
     std::optional<error> cause() const;
+    /**
+     * The items of a partial error, such as the participants of an estate: each name with its error,
+     * or no error if the item succeeded. Another error has no items.
+     */
+    std::vector<std::pair<std::string, std::optional<error>>> outcomes() const;
     /** The whole record as JSON, with the outcomes of a partial error. */
     const std::string &record() const noexcept { return record_->record; }
 
@@ -318,7 +324,7 @@ BIGIP_ERROR_TYPE(unknown_error, std::runtime_error)
  * Never send again. It is never a network or timeout error.
  */
 BIGIP_ERROR_TYPE(in_doubt_error, std::runtime_error)
-/** Some items or participants failed and others succeeded. record() has each outcome. */
+/** Some items or participants failed and others succeeded. outcomes() has each item. */
 BIGIP_ERROR_TYPE(partial_error, std::runtime_error)
 
 #undef BIGIP_ERROR_TYPE
@@ -376,6 +382,11 @@ inline std::shared_ptr<const ErrorRecord> error_record(const bigip_error *native
     record->attempts = bigip_error_attempts(native);
     record->error_number = bigip_error_errno(native);
     if (const auto *cause = bigip_error_cause(native)) record->cause = error_record(cause);
+    for (std::size_t i = 0; i < bigip_error_outcome_count(native); ++i) {
+        const auto *failure = bigip_error_outcome_error(native, i);
+        record->outcomes.emplace_back(error_text(bigip_error_outcome_name(native, i)),
+                                      failure ? error_record(failure) : nullptr);
+    }
     record->kind = error_text(bigip_error_kind(native));
     record->code = error_text(bigip_error_code(native));
     record->class_name = error_text(bigip_error_class(native));
@@ -514,6 +525,14 @@ inline void error::raise() const { detail::throw_typed(record_, nullptr); }
 inline std::optional<error> error::cause() const {
     if (!record_->cause) return std::nullopt;
     return error(record_->cause);
+}
+
+inline std::vector<std::pair<std::string, std::optional<error>>> error::outcomes() const {
+    std::vector<std::pair<std::string, std::optional<error>>> out;
+    for (const auto &[name, failure] : record_->outcomes) {
+        out.emplace_back(name, failure ? std::optional<error>(error(failure)) : std::nullopt);
+    }
+    return out;
 }
 
 inline error error::from_record(std::string_view json) {

@@ -87,6 +87,12 @@ uint64_t bigip_error_retry_after(const bigip_error *error);
 size_t bigip_error_attempts(const bigip_error *error);
 /** Error of the layer below, which the error lends, or NULL. */
 const bigip_error *bigip_error_cause(const bigip_error *error);
+/** Number of items of a partial error, such as the participants of an estate, or 0. */
+size_t bigip_error_outcome_count(const bigip_error *error);
+/** Name of an item of a partial error, or NULL after the last one. */
+const char *bigip_error_outcome_name(const bigip_error *error, size_t index);
+/** Error of an item, which the partial error lends, or NULL if the item succeeded. */
+const bigip_error *bigip_error_outcome_error(const bigip_error *error, size_t index);
 /** True for an error in doubt: an effect was possibly applied. Never send again. */
 bool bigip_error_is_in_doubt(const bigip_error *error);
 /** `errno` of the meaning of the class, such as `ECONNREFUSED`, or 0. */
