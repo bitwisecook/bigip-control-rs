@@ -38,6 +38,7 @@ fn place(owner: &ObjectRef, kind: &Kind) -> Result<Place, Problem> {
         ["gtm", "server", "virtual-servers"] => {
             Ok(Place::Subcollection("virtual-servers", "virtualServers"))
         }
+        ["gtm", "server", "devices"] => Ok(Place::Subcollection("devices", "devices")),
         ["gtm", "wideip", _, "pools"] => Ok(Place::Inline("pools")),
         ["ltm", "data-group", "internal", "records"] => Ok(Place::Inline("records")),
         ["security", "firewall", "policy", "rules"] => Ok(Place::Subcollection("rules", "rules")),

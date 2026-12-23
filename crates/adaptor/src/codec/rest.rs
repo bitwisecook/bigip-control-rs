@@ -329,12 +329,13 @@ pub fn native(kind: &bigip_object::Kind, reply: &Json) -> Result<Native, Problem
             input.parts.push(part);
         }
     }
-    if let Some((word, part)) = crate::codec::text_entries(kind) {
+    for (word, part) in crate::codec::text_entries(kind) {
         // A wide IP and a data group have their entries in the reply, and not
         // in a subcollection.
         let items = match word {
             "pools" | "records" => &reply[word],
             "virtual-servers" => &reply["virtualServersReference"]["items"],
+            "devices" => &reply["devicesReference"]["items"],
             _ => &reply["membersReference"]["items"],
         };
         let items = items.as_array().map_or(&[][..], Vec::as_slice);
@@ -349,9 +350,11 @@ pub fn native(kind: &bigip_object::Kind, reply: &Json) -> Result<Native, Problem
             if word == "pools" {
                 entry.name = reply::link_name(item).map(Into::into);
             }
+            crate::codec::dns::from_rest(&mut entry, item);
             input.parts.push(entry);
         }
     }
+    crate::codec::dns::drop_copies(&mut input);
     let parts = reply.as_object().into_iter().flatten();
     let parts = parts.filter(|(key, _)| key.ends_with("Reference"));
     let parts = parts
@@ -755,7 +758,7 @@ fn field<'s>(kind: &Kind, name: &str) -> Option<&'s bigip_object::Field> {
     crate::schema().get(kind)?.get(name)
 }
 
-fn unsupported(key: &ObjectRef, message: String) -> Problem {
+pub(super) fn unsupported(key: &ObjectRef, message: String) -> Problem {
     Problem::new(Class::Unsupported, "bigip.units.field", message).target(key.to_string())
 }
 
@@ -849,6 +852,9 @@ fn rest_field(
             opposite.to_string()
         };
         return Ok((word, json!(true)));
+    }
+    if let Some(value) = crate::codec::dns::rest_value(kind, key, name, change) {
+        return Ok((name.to_owned(), value?));
     }
     Ok((
         rest_name_of(kind, name),

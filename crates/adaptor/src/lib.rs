@@ -403,40 +403,6 @@ pub fn schema() -> &'static Schema {
             KindSchema::new(kind)
                 .field(Field::new(bigip_planner::baseline::step::STATE, Form::Text))
         });
-        // The catalogue has no kind for an entry of a wide IP.
-        let wide_ip_pools: Vec<_> = catalogue
-            .kinds()
-            .filter(|known| known.kind.path().starts_with("gtm/wideip/"))
-            .filter_map(|known| codec::text_entries(&known.kind))
-            .map(|(_, kind)| {
-                ["order", "ratio"]
-                    .into_iter()
-                    .fold(KindSchema::new(kind.as_str()), |schema, field| {
-                        schema.field(Field::new(field, Form::Integer))
-                    })
-            })
-            .collect();
-        // The catalogue has this kind with no fields.
-        let dns_members: Vec<_> = catalogue
-            .kinds()
-            .filter(|known| known.kind.path().starts_with("gtm/pool/"))
-            .filter_map(|known| codec::text_entries(&known.kind))
-            .map(|(_, kind)| {
-                KindSchema::new(kind.as_str())
-                    .field(
-                        Field::new("member-order", Form::Integer)
-                            .named("member-order", "memberOrder"),
-                    )
-                    .field(Field::new("ratio", Form::Integer).omitted("1"))
-                    .field(
-                        Field::new("enabled", Form::Flag)
-                            .opposite("disabled", "disabled")
-                            .omitted("true"),
-                    )
-                    .field(Field::new("description", Form::Text).keywords(&["none"]))
-                    .field(Field::new("monitor", Form::Text))
-            })
-            .collect();
         let records = KindSchema::new("ltm/data-group/internal/records")
             .field(Field::new("data", Form::Text));
         let mut schema = Schema::new(
@@ -454,8 +420,7 @@ pub fn schema() -> &'static Schema {
                 ])
                 .chain(steps)
                 .chain(iapps)
-                .chain(wide_ip_pools)
-                .chain(dns_members),
+                .chain(codec::dns::kinds(&catalogue)),
         );
         schema.supplied = catalogue.supplied;
         schema.digest = catalogue.digest;

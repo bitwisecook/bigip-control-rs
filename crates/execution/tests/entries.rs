@@ -360,6 +360,53 @@ fn a_dns_entry_and_its_pool_member_keep_the_order_of_the_others() {
     assert!(planned.blockers[0].message.contains("member-order 1"));
 }
 
+/// LAB-81: the reply of a new pool has `membersReference`, and the reply of a
+/// server has the addresses of its devices one more time.
+#[test]
+fn a_new_dns_server_and_its_pool_can_be_reverted() {
+    const DEVICES: &str = "gtm/server/devices";
+    let device = dns();
+    let store = MemoryStore::default();
+    let server = ObjectRef::new("gtm/server", "/Common/new");
+    let pool = ObjectRef::new("gtm/pool/a", "/P/new");
+    let edge = server.clone().part(DEVICES, "edge-1");
+    let edits = [
+        add(server.clone(), &[]),
+        add(edge.clone(), &[("addresses", "192.0.2.9".into())]),
+        add(
+            server.clone().part("gtm/server/virtual-servers", "web"),
+            &[("destination", "192.0.2.3:80".into())],
+        ),
+        add(pool.clone(), &[]),
+        add(pool.part("gtm/pool/a/members", "/Common/new:web"), &[]),
+    ];
+    let record = run(&device, &store, "new", &edits);
+    assert_eq!(record.state, RunState::Committed, "{record:#?}");
+    let undo = inverse(&record);
+    assert_eq!(preview(&device, &undo).irreversible, []);
+    let record = run(&device, &store, "undo", &undo);
+    assert_eq!(record.state, RunState::Committed, "{record:#?}");
+    let gone = |kind: &str, name: &str| !device.state().gtm[kind].contains_key(name);
+    assert!(gone("gtm/server", "/Common/new") && gone("gtm/pool/a", "/P/new"));
+
+    run(&device, &store, "again", &edits);
+    device
+        .state()
+        .gtm
+        .get_mut("gtm/server")
+        .unwrap()
+        .get_mut("/Common/new")
+        .unwrap()["devicesReference"]["items"][0]["addresses"][0]["translation"] =
+        json!("198.51.100.9");
+    let change = Edit::Set {
+        key: edge,
+        path: FieldPath::new(["addresses"]),
+        value: "192.0.2.10".into(),
+    };
+    let blocked = preview(&device, &[change]).blockers;
+    assert_eq!(blocked.len(), 1, "a write would lose the translation");
+}
+
 #[test]
 fn the_pools_of_a_wide_ip_are_written_in_order() {
     let device = Device::with_pool("/P/shared", &[]);

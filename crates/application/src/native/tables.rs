@@ -1,14 +1,15 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-//! Tables: the records of a data group, the members of a pool, the virtual
-//! servers of a DNS server and the pools of a wide IP. Each of them is one entry with its own edit, so the entries of other writers stay.
+//! Tables: the records of a data group, the members of a pool, the devices and
+//! the virtual servers of a DNS server, and the pools of a wide IP. Each of them
+//! is one entry with its own edit, so the entries of other writers stay.
 
 use std::collections::{BTreeMap, BTreeSet};
 
 use bigip_call::Problem;
 use bigip_object::name::split_port;
-use bigip_object::{Field, Form, Kind, ObjectRef, Schema, Value};
+use bigip_object::{Address, Field, Form, Kind, ObjectRef, Schema, Value};
 use bigip_planner::{Desired, Edit};
 use serde_json::{Map, Value as Json};
 
@@ -19,21 +20,22 @@ const GROUP: &str = "ltm/data-group/internal";
 /// No device has shown that a record keeps these characters.
 const UNPROVEN: [char; 5] = ['\n', '\r', '\0', '"', '\\'];
 
-/// The field of a kind that a component states as a map of entries.
-fn table(kind: &Kind) -> Option<&'static str> {
+/// The fields of a kind that a component states as a map of entries.
+fn tables(kind: &Kind) -> &'static [&'static str] {
     let path = kind.path();
     match path.split('/').collect::<Vec<_>>()[..] {
-        ["ltm", "data-group", "internal"] => Some("records"),
-        ["ltm", "pool"] | ["gtm", "pool", _] => Some("members"),
-        ["gtm", "server"] => Some("virtual-servers"),
-        ["gtm", "wideip", _] => Some("pools"),
-        _ => None,
+        ["ltm", "data-group", "internal"] => &["records"],
+        ["ltm", "pool"] | ["gtm", "pool", _] => &["members"],
+        ["gtm", "server"] => &["devices", "virtual-servers"],
+        ["gtm", "wideip", _] => &["pools"],
+        _ => &[],
     }
 }
 
 /// Whether a field of a component states its table and not a native field.
 pub(super) fn is_table_field(key: &ObjectRef, field: &str) -> bool {
-    table(&key.kind).is_some_and(|word| field == word || field == "unlisted")
+    let tables = tables(&key.kind);
+    tables.contains(&field) || field == "unlisted" && !tables.is_empty()
 }
 
 /// The pools that a wide IP can name through `uses`.
@@ -54,49 +56,81 @@ pub(super) fn edits(
     used: &[Value],
     schema: &Schema,
 ) -> Result<Vec<Edit>, Problem> {
-    let Some(word) = table(&key.kind) else {
-        return Ok(vec![]);
-    };
-    if let Some(unlisted) = spec.get("unlisted")
-        && unlisted != "preserve"
-    {
-        return Err(invalid(format!(
-            "{key} can only preserve the unlisted {word}"
-        )));
-    }
-    let empty = Map::new();
-    let listed = match spec.get(word) {
-        None if !used.is_empty() || !spec.contains_key("unlisted") => &empty,
-        Some(Json::Object(entries)) if !entries.is_empty() => entries,
-        Some(Json::Object(_)) | None => {
+    let words = tables(&key.kind);
+    let all = words.join(" or ");
+    if let Some(unlisted) = spec.get("unlisted") {
+        if unlisted != "preserve" {
             return Err(invalid(format!(
-                "{key} lists no {word}, so it states no table"
+                "{key} can only preserve the unlisted {all}"
             )));
         }
-        Some(_) => return Err(invalid(format!("{key} needs its {word} as a map"))),
-    };
-    if word == "records" {
-        return records(key, spec, listed);
+        if used.is_empty() && !words.iter().any(|word| spec.contains_key(*word)) {
+            return Err(invalid(format!(
+                "{key} lists no {all}, so it states no table"
+            )));
+        }
     }
     let used: Vec<String> = used.iter().map(ToString::to_string).collect();
-    let rest = listed.iter().filter(|(name, _)| !used.contains(name));
-    used.iter()
-        .map(|name| (name, listed.get(name).unwrap_or(&Json::Null)))
-        .chain(rest)
-        .map(|(name, fields)| object(key, word, (name, fields), schema))
-        .collect()
+    let mut edits = Vec::new();
+    for word in words {
+        let empty = Map::new();
+        let listed = match spec.get(*word) {
+            None => &empty,
+            Some(Json::Object(entries)) if !entries.is_empty() => entries,
+            Some(Json::Object(_)) => {
+                return Err(invalid(format!(
+                    "{key} lists no {word}, so it states no table"
+                )));
+            }
+            Some(_) => return Err(invalid(format!("{key} needs its {word} as a map"))),
+        };
+        if *word == "records" {
+            return records(key, spec, listed);
+        }
+        let rest = listed.iter().filter(|(name, _)| !used.contains(name));
+        let entries = used
+            .iter()
+            .map(|name| (name, listed.get(name).unwrap_or(&Json::Null)))
+            .chain(rest)
+            .map(|(name, fields)| object(key, word, (name, fields), schema));
+        edits.extend(entries.collect::<Result<Vec<_>, _>>()?);
+    }
+    Ok(edits)
+}
+
+/// The addresses of a device of a DNS server: one, or a list of them.
+fn addresses(key: &ObjectRef, name: &str, value: &Json) -> Result<Value, Problem> {
+    let refused = || {
+        invalid(format!(
+            "{key} {name} needs an IP address or a list of them in addresses"
+        ))
+    };
+    let all = match value {
+        Json::Array(all) if !all.is_empty() => all.as_slice(),
+        Json::String(_) => std::slice::from_ref(value),
+        _ => return Err(refused()),
+    };
+    let all: Vec<String> = all
+        .iter()
+        .map(|one| {
+            let address: Address = one.as_str()?.parse().ok()?;
+            Some(address.to_string())
+        })
+        .collect::<Option<_>>()
+        .ok_or_else(refused)?;
+    Ok(Value::Text(all.join(" ").into()))
 }
 
 /// Whether an entry has a name of the form that its kind needs, and an example
 /// of that form.
 fn named(kind: &Kind, name: &str) -> (bool, &'static str) {
-    let server = |name: &str| {
-        full_path(name)
-            || !name.is_empty()
-                && name
-                    .bytes()
-                    .all(|byte| byte.is_ascii_alphanumeric() || b"_.-".contains(&byte))
+    let word = |name: &str| {
+        !name.is_empty()
+            && name
+                .bytes()
+                .all(|byte| byte.is_ascii_alphanumeric() || b"_.-".contains(&byte))
     };
+    let server = |name: &str| full_path(name) || word(name);
     match kind.path().split('/').collect::<Vec<_>>()[..] {
         ["ltm", ..] => (full_path(name) && split_port(name).is_some(), "/P/node:443"),
         ["gtm", "pool", ..] => (
@@ -104,6 +138,7 @@ fn named(kind: &Kind, name: &str) -> (bool, &'static str) {
                 .is_some_and(|(owner, name)| full_path(owner) && server(name)),
             "/P/server:/P/virtual",
         ),
+        ["gtm", "server", "devices"] => (word(name), "edge-1"),
         ["gtm", "server", ..] => (server(name), "/P/virtual"),
         _ => (full_path(name), "/P/pool"),
     }
@@ -121,7 +156,7 @@ fn object(
     let (valid, example) = named(&kind, name);
     if !valid {
         return Err(invalid(format!(
-            "{key} has the entry {name} in {word}, which needs a full name such as {example}"
+            "{key} has the entry {name} in {word}, which needs a name such as {example}"
         )));
     }
     let known = schema
@@ -141,6 +176,9 @@ fn object(
             .ok_or_else(|| invalid(format!("{key} {name} has no writable field {field}")))?;
         let value = match value {
             Json::Null => Desired::Null,
+            value if word == "devices" && field == "addresses" => {
+                Desired::Value(addresses(key, name, value)?)
+            }
             value => Desired::Value(literal(state, value)?),
         };
         desired.insert(field.as_str().into(), value);
