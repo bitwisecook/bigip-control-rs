@@ -70,6 +70,27 @@ class AdoptTest(unittest.TestCase):
         with self.assertRaises(NotFoundError):
             east.relinquish([pool(POOL)], owner="shop", actor="ops", approval="CHG-2")
 
+    def test_the_list_of_fields_is_a_limit_until_a_reviewed_adoption(self) -> None:
+        device = fixture()
+        east = Adaptor.open({"east-a": RestDriver(Connection.exchange(device))}).device("east-a")
+        adopt(east)
+        tx = east.transaction(owner="shop")
+        tx.converge(pool(POOL), {"load-balancing-mode": "ratio-member"}, managed=["load-balancing-mode"])
+        tx.load()
+        [blocker] = tx.preview().blockers
+        self.assertEqual(blocker.code, "bigip.ownership.unmanaged")
+        self.assertIn("load-balancing-mode", blocker.message)
+        with self.assertRaises(ConflictError):
+            tx.commit()
+        self.assertEqual(writes(device), 0)
+        wider = {"owner": "shop", "managed": ["members", "load-balancing-mode"], "actor": "ops", "approval": "CHG-2"}
+        with self.assertRaises(InvalidError):
+            east.adopt([pool(POOL)], **wider)
+        east.adopt([pool(POOL)], expected=east.load(keys=[pool(POOL)]), **wider)
+        tx = east.transaction(owner="shop")
+        tx.converge(pool(POOL), {"load-balancing-mode": "ratio-member"}, managed=["load-balancing-mode"])
+        self.assertTrue(tx.commit().committed)
+
     def test_an_adoption_needs_the_object_as_reviewed(self) -> None:
         device = fixture()
         east = Adaptor.open({"east-a": RestDriver(Connection.exchange(device))}).device("east-a")

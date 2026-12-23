@@ -202,6 +202,10 @@ Adoption lets the planner manage an existing resource and does not change the co
 
 - Discovery and review work offline, and write access is not necessary. An archive can support a review. A claim must have a live observation of the same object.
 - An adopted object keeps its name, its unmanaged fields and its place in shared structures.
+- The list of managed fields is a limit. The preview refuses a change of another field by the same owner, with the names of the fields (`bigip.ownership.unmanaged`), and nothing is sent. A change of an entry is a change of the field that has it, so `members` includes each member of a pool. A delete of the object needs the full object.
+- An empty list is the full object, with no limit. This is also the meaning of an old record with an empty list, and of a record for an object that the library created.
+- To add fields, review the object and adopt it again with the new list and the view of the review. The adoption is refused without that view, if the view did not read an added field, or if the object changed after it. A shorter list needs no review.
+- If another program deletes the object, the owner can make it again with the fields in its list. For other fields, it must first `relinquish` the claim.
 - Adoption proves ownership only. The first change must still have a complete before-image and a qualified inverse.
 - The designated owner adopts a shared object once. First list all consumers, also those that are outside the selected scope.
 - When you retire an application, its adopted objects stay by default. A separate approval is necessary to delete them.

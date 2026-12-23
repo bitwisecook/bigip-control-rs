@@ -7,11 +7,12 @@
 //! changes no field.
 
 use bigip_call::{Class, Problem};
-use bigip_object::ObjectRef;
+use bigip_object::{Form, ObjectRef};
 use bigip_planner::{Edit, FieldPath};
 use serde::{Deserialize, Serialize};
 use serde_json::Value as Json;
 use sha2::{Digest as _, Sha256};
+use std::collections::BTreeSet;
 
 use crate::Store;
 
@@ -33,7 +34,8 @@ pub struct Claim {
     pub key: Json,
     /// The owner: a deployment, a Terraform resource or an Ansible task.
     pub owner: String,
-    /// The fields that the owner manages. Empty for the full object.
+    /// The fields that the owner manages. Empty for the full object, also in
+    /// a record from before the list was a limit.
     pub managed: Vec<String>,
     /// The revision of the object when the owner adopted it.
     pub revision: Option<u64>,
@@ -83,6 +85,50 @@ impl Claim {
             return Err(claimed_by_other(key, self, owner));
         }
         Ok(())
+    }
+
+    /// The fields of `managed` that this claim does not have. An empty list is
+    /// the full object, so `None` is each field that is not in the claim.
+    #[must_use]
+    pub fn added(&self, managed: &[String]) -> Option<Vec<String>> {
+        if self.managed.is_empty() {
+            return Some(Vec::new());
+        }
+        let added = managed.iter().filter(|field| !self.managed.contains(field));
+        (!managed.is_empty()).then(|| added.cloned().collect())
+    }
+
+    /// Checks that the edits of the object change only the managed fields.
+    fn check_fields(&self, object: &ObjectRef, edits: &[&Edit]) -> Result<(), Problem> {
+        if self.managed.is_empty() {
+            return Ok(());
+        }
+        let what = if edits
+            .iter()
+            .any(|edit| matches!(edit, Edit::Delete { key } if key == object))
+        {
+            "a delete of the full object".to_owned()
+        } else {
+            let fields: BTreeSet<_> = edits.iter().flat_map(|edit| fields(object, edit)).collect();
+            let other: Vec<_> = fields
+                .into_iter()
+                .filter(|field| !self.managed.contains(field))
+                .collect();
+            if other.is_empty() {
+                return Ok(());
+            }
+            other.join(", ")
+        };
+        Err(Problem::new(
+            Class::Conflict,
+            "bigip.ownership.unmanaged",
+            format!(
+                "the adoption of {object} by {} does not include {what}; adopt it again with \
+                 the full list and the view of a review, or relinquish it if the object is gone",
+                self.owner
+            ),
+        )
+        .target(object.to_string()))
     }
 
     /// The key of the object.
@@ -161,6 +207,35 @@ fn path(edit: &Edit) -> Option<&FieldPath> {
     }
 }
 
+/// The fields of an object that an edit can change. An entry is in the field
+/// that has its kind.
+fn fields(object: &ObjectRef, edit: &Edit) -> Vec<String> {
+    let key = edit.key();
+    let entry = std::iter::successors(Some(key), |key| key.parent.as_deref())
+        .find(|key| key.parent.as_deref() == Some(object));
+    if let Some(entry) = entry {
+        let known = bigip_adaptor::schema().get(&object.kind);
+        let field = known.and_then(|known| {
+            let mut all = known.fields.iter();
+            all.find(|field| matches!(&field.form, Form::Parts(kind) if *kind == entry.kind))
+        });
+        return vec![
+            field.map_or_else(|| entry.kind.path().clone(), |field| field.name.to_string()),
+        ];
+    }
+    match edit {
+        Edit::Add { fields, .. } | Edit::Ensure { fields, .. } => {
+            fields.keys().map(ToString::to_string).collect()
+        }
+        Edit::Converge { managed, .. } => managed.iter().map(ToString::to_string).collect(),
+        _ => path(edit)
+            .and_then(|path| path.0.first())
+            .map(ToString::to_string)
+            .into_iter()
+            .collect(),
+    }
+}
+
 /// Whether an edit can change an entry: an edit of the entry, a delete of an
 /// object that has it, or a path through it.
 fn touches(edit: &Edit, entry: &ObjectRef) -> bool {
@@ -173,8 +248,8 @@ fn touches(edit: &Edit, entry: &ObjectRef) -> bool {
 }
 
 /// A problem for each claim that stops the edits of an owner: a claim of
-/// another owner, or a reservation of another run, on an object that they
-/// change or on an entry in it.
+/// another owner, a reservation of another run, or an adoption without a field
+/// that they change, on an object or on an entry in it.
 ///
 /// # Errors
 /// The problem of the store.
@@ -196,7 +271,9 @@ pub fn claims_against(
     let mut found = Vec::new();
     for (object, edits) in objects {
         if let Some(claim) = store.get_claim(&claim_id(authority, object))?
-            && let Err(problem) = claim.check(object, owner, run)
+            && let Err(problem) = claim
+                .check(object, owner, run)
+                .and_then(|()| claim.check_fields(object, &edits))
         {
             found.push(problem);
             continue;

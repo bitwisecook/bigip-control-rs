@@ -196,3 +196,154 @@ fn an_adoption_needs_a_live_object_as_reviewed() -> Result<(), Error> {
     assert_eq!(east.claims(&[pool(POOL)])?, vec![None]);
     Ok(())
 }
+
+/// The codes of the blockers of one edit by the owner, with their messages.
+fn refused(
+    device: &blocking::Device,
+    change: impl FnOnce(&mut blocking::Transaction),
+) -> Result<Vec<String>, Error> {
+    let call = Call::new();
+    let mut tx = device.transaction(None);
+    tx.set_owner("shop");
+    change(&mut tx);
+    tx.load(&call)?;
+    let blockers = tx.preview().blockers;
+    if let Some(first) = blockers.first() {
+        let error = tx.commit(&call).expect_err("a blocker stops the commit");
+        assert_eq!(error.problem().code, first.code);
+    }
+    Ok(blockers
+        .iter()
+        .map(|b| format!("{} {}", b.code, b.message))
+        .collect())
+}
+
+#[test]
+fn an_owner_changes_only_the_fields_that_it_adopted() -> Result<(), Error> {
+    let device = fixture();
+    let adaptor = open(&device, Providers::in_memory())?;
+    let east = adaptor.device("east-a")?;
+    let call = Call::new();
+    let mut members = adoption("shop");
+    members.managed = vec!["members".into()];
+    east.adopt(&call, &[pool(POOL)], &members, None)?;
+
+    let member = pool(POOL).part("ltm/pool/members", "/P/web2:8443");
+    let describe = |tx: &mut blocking::Transaction| {
+        tx.set(&pool(POOL), &["description"], "ours".into());
+    };
+    let found = refused(&east, |tx| {
+        describe(tx);
+        tx.set(&pool(POOL), &["load-balancing-mode"], "ratio-member".into());
+        tx.set(&pool(POOL), &["members", WEB1, "ratio"], 5.into());
+    })?;
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert!(
+        found[0].starts_with("bigip.ownership.unmanaged")
+            && found[0].contains("does not include description, load-balancing-mode;"),
+        "{found:?}"
+    );
+    let found = refused(&east, |tx| {
+        tx.delete(&pool(POOL));
+    })?;
+    assert!(
+        found[0].contains("a delete of the full object"),
+        "{found:?}"
+    );
+    assert_eq!(writes(&device), 0);
+
+    // An entry is in the field that has it.
+    let none: Vec<String> = vec![];
+    assert_eq!(refused(&east, |tx| tx.delete(&member))?, none);
+    let mut other = adoption("shop");
+    other.managed = vec!["description".into()];
+    let mut ready = ratio(&east, Some("shop"), 5)?;
+    assert_eq!(ready.preview().blockers, vec![]);
+    east.relinquish(&[pool(POOL)], &members)?;
+    east.adopt(&call, &[pool(POOL)], &other, None)?;
+    let error = ready.commit(&call).expect_err("narrowed after the preview");
+    assert_eq!(error.problem().code, "bigip.ownership.unmanaged");
+    assert_eq!(writes(&device), 0);
+    let found = refused(&east, |tx| tx.delete(&member))?;
+    assert!(found[0].contains("does not include members;"), "{found:?}");
+    assert_eq!(refused(&east, describe)?, none);
+
+    // Another program deleted the object. The owner makes it again with the
+    // fields that it adopted, and with no other.
+    device.state().pools.clear();
+    let make = |fields: &[(&str, bigip_object::Value)]| {
+        let fields = fields
+            .iter()
+            .map(|(name, value)| ((*name).to_owned(), value.clone()));
+        refused(&east, |tx| tx.add(&pool(POOL), fields))
+    };
+    let ours = ("description", "ours".into());
+    assert_eq!(make(std::slice::from_ref(&ours))?, none);
+    let found = make(&[ours, ("load-balancing-mode", "ratio-member".into())])?;
+    assert!(
+        found[0].contains("does not include load-balancing-mode;")
+            && found[0].contains("relinquish it if the object is gone"),
+        "{found:?}"
+    );
+    Ok(())
+}
+
+#[test]
+fn an_owner_adds_a_field_after_a_review_of_its_value() -> Result<(), Error> {
+    let device = fixture();
+    let adaptor = open(&device, Providers::in_memory())?;
+    let east = adaptor.device("east-a")?;
+    let call = Call::new();
+    let key = [pool(POOL)];
+    let list = |fields: &[&str]| {
+        let mut adoption = adoption("shop");
+        adoption.managed = fields.iter().map(|&field| field.into()).collect();
+        adoption
+    };
+    east.adopt(&call, &key, &list(&["members"]), None)?;
+
+    // More fields, and the full object, need the review.
+    for wider in [list(&["members", "load-balancing-mode"]), list(&[])] {
+        let error = east
+            .adopt(&call, &key, &wider, None)
+            .expect_err("no review");
+        assert_eq!(error.problem().code, "bigip.adopt.invalid");
+    }
+    let review = east.load(&call, key.to_vec())?;
+    let mut tx = ratio(&east, Some("shop"), 7)?;
+    tx.commit(&call)?;
+    let error = east
+        .adopt(
+            &call,
+            &key,
+            &list(&["members", "load-balancing-mode"]),
+            Some(&review),
+        )
+        .expect_err("changed after the review");
+    assert_eq!(error.problem().code, "bigip.adopt.changed");
+    let before = writes(&device);
+
+    let review = east.load(&call, key.to_vec())?;
+    let claims = east.adopt(
+        &call,
+        &key,
+        &list(&["members", "load-balancing-mode"]),
+        Some(&review),
+    )?;
+    assert_eq!(claims[0].managed, ["members", "load-balancing-mode"]);
+    assert_eq!(writes(&device), before);
+    let mut tx = east.transaction(None);
+    tx.set_owner("shop");
+    tx.set(&key[0], &["load-balancing-mode"], "ratio-member".into());
+    assert!(tx.commit(&call)?.is_committed());
+
+    // The full object includes a delete.
+    let review = east.load(&call, key.to_vec())?;
+    east.adopt(&call, &key, &list(&[]), Some(&review))?;
+    let mut tx = east.transaction(None);
+    tx.set_owner("shop");
+    tx.delete(&key[0]);
+    tx.load(&call)?;
+    assert_eq!(tx.preview().blockers, vec![]);
+    Ok(())
+}

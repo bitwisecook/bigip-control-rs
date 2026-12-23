@@ -43,7 +43,7 @@ use bigip_execution::{
     AuditPolicy, Claim, Executor, FileStore, Gate, LastWriter, MemoryStore, PARALLEL, RunRecord,
     RunState, Store, problem_of,
 };
-use bigip_object::{ObjectRef, Value};
+use bigip_object::{FieldState, ObjectRef, Observation, Value};
 use bigip_planner::{Change, Desired, Edit, FieldPath};
 use bigip_secrets::SecretResolver;
 use serde_json::{Value as Json, json};
@@ -1685,12 +1685,16 @@ impl Device {
     /// Records ownership claims of existing objects: a name binding of each
     /// object to the owner, with its live revision, the actor and the
     /// approval. It changes no field, and it leaves nothing on the device.
-    /// The owner can claim again, for example with other managed fields. A
+    /// With a list of managed fields, a change of another field is refused
+    /// with `bigip.ownership.unmanaged`, and so is a delete. An empty list is
+    /// the full object. The owner can claim again with another list. To add a
+    /// field, it must give `expected`, the view of its present values. A
     /// claim must have a live observation, and with `expected` the object
     /// must be as the review read it. All claims are written, or none.
     ///
     /// # Errors
-    /// `invalid` for a part or an unknown field, `not-found` for an object
+    /// `invalid` for a part, an unknown field or an added field without a
+    /// review, `not-found` for an object
     /// that is not there, `stale` with `bigip.adopt.changed` for an object
     /// that changed since the review, `conflict` with
     /// `bigip.ownership.other` for an object of another owner, or the
@@ -1714,11 +1718,11 @@ impl Device {
                 .into());
             }
             let schema = bigip_adaptor::schema().get(&key.kind);
-            if let Some(field) = adoption
-                .managed
-                .iter()
-                .find(|f| schema.is_none_or(|s| s.get(f).is_none()))
-            {
+            if let Some(field) = adoption.managed.iter().find(|f| {
+                schema.is_none_or(|s| {
+                    s.get(f).is_none() && (*f != bigip_adaptor::CODE || s.code.is_none())
+                })
+            }) {
                 return Err(Problem::new(
                     Class::Invalid,
                     "bigip.adopt.invalid",
@@ -1762,6 +1766,7 @@ impl Device {
             let old = store.get_claim(&bigip_execution::claim_id(&self.authority, key))?;
             if let Some(old) = &old {
                 old.check(key, Some(&adoption.owner), None)?;
+                reviewed_fields(key, old, adoption, observation, expected.is_some())?;
             }
             // A claim on the object includes each entry in it.
             for (entry, claim) in bigip_execution::claims_inside(&**store, &self.authority, key)? {
@@ -1907,6 +1912,41 @@ impl Adoption {
         }
         Ok(())
     }
+}
+
+/// Checks that the owner saw the present value of each field that a new
+/// adoption adds to the old one.
+fn reviewed_fields(
+    key: &ObjectRef,
+    old: &Claim,
+    adoption: &Adoption,
+    live: &Observation,
+    reviewed: bool,
+) -> Result<(), Problem> {
+    let added = old.added(&adoption.managed);
+    let what = match &added {
+        Some(fields) if fields.is_empty() => return Ok(()),
+        Some(fields) => fields.join(", "),
+        None => "all other fields".to_owned(),
+    };
+    let problem =
+        |class, code, message| Err(Problem::new(class, code, message).target(key.to_string()));
+    if !reviewed {
+        return problem(
+            Class::Invalid,
+            "bigip.adopt.invalid",
+            format!("to add {what} to the adoption of {key}, give the view of the review"),
+        );
+    }
+    let unread = |field: &&String| matches!(live.field(field), FieldState::Unread(_));
+    if let Some(field) = added.iter().flatten().find(unread) {
+        return problem(
+            Class::Stale,
+            "bigip.preview.incomplete-baseline",
+            format!("{key} {field} was not read"),
+        );
+    }
+    Ok(())
 }
 
 fn new_request_id() -> String {
