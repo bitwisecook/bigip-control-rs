@@ -41,7 +41,8 @@ pub struct Policies {
 pub(crate) const POLICIES: &str = "/mgmt/tm/asm/policies";
 /// The settings resources that a build can have. A policy without one of them
 /// answers as a build that does not know the route.
-const SETTINGS: [&str; 8] = [
+const SETTINGS: [&str; 9] = [
+    "data-guard",
     "antivirus",
     "behavioral-enforcement",
     "cookie-settings",
@@ -212,7 +213,9 @@ impl Policies {
                     .fields
                     .get_mut(segment)
                     .and_then(Value::as_object_mut);
-                merge(settings.ok_or("Could not find the settings")?, body)?;
+                let settings = settings.ok_or("Could not find the settings")?;
+                merge(settings, body)?;
+                switched(segment, settings);
             }
             ("POST", Some(segment), None) => {
                 let items = policy.parts.entry(segment.into()).or_default();
@@ -391,6 +394,29 @@ impl Policies {
         Ok(
             json!({"status": "COMPLETED", "result": {"message": format!("The security policy name is '{full_path}'.")}}),
         )
+    }
+}
+
+/// The fields of a settings resource with a switch, after a change. While the
+/// switch is off, the device keeps no other field, and it drops a change of
+/// one without an error. A switch to on gives each other field a value.
+fn switched(segment: &str, settings: &mut Map<String, Value>) {
+    let (kept, details) = match segment {
+        "data-guard" => (
+            ["enabled", "enforcementMode"].as_slice(),
+            json!({"creditCardNumbers": true, "usSocialSecurityNumbers": true,
+                "customPatterns": false, "exceptionPatterns": false,
+                "fileContentDetection": false, "maskData": false,
+                "lastCcnDigitsToExpose": 4, "lastSsnDigitsToExpose": 4}),
+        ),
+        _ => return,
+    };
+    if settings["enabled"] == false {
+        settings.retain(|name, _| kept.contains(&name.as_str()));
+        return;
+    }
+    for (name, value) in details.as_object().into_iter().flatten() {
+        settings.entry(name).or_insert_with(|| value.clone());
     }
 }
 
