@@ -792,6 +792,10 @@ impl Device {
     /// The reviewed declaration supplies the schema and scope. The versioned
     /// token names the immutable document to send through the secret resolver.
     ///
+    /// The run waits for the task of the device until the deadline of the
+    /// call, or 10 minutes without a deadline. A run that stops before the
+    /// task ends is in doubt, and a later `outcome` reads the same task.
+    ///
     /// # Errors
     /// An invalid local document or an unversioned document reference.
     pub fn onboarding_deployment(
@@ -1165,6 +1169,10 @@ impl Device {
     }
 
     /// Makes an install or upgrade transaction for a staged RPM with a known SHA-256 digest.
+    ///
+    /// The run waits for the task of the device until the deadline of the
+    /// call, or 10 minutes without a deadline. A run that stops before the
+    /// task ends is in doubt, and a later `outcome` reads the same task.
     ///
     /// # Errors
     /// A removal action cannot take a staged digest.

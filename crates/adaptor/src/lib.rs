@@ -80,6 +80,7 @@ pub mod preview;
 #[doc(hidden)]
 pub mod projection;
 pub mod stats;
+mod task;
 pub mod tls;
 
 /// The native message ID of a refusal because an object exists.
