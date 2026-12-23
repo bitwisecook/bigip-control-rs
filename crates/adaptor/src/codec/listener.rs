@@ -52,7 +52,15 @@ pub(crate) fn kinds(catalogue: &Schema) -> Vec<KindSchema> {
     .filter_map(|(kind, fields)| {
         let known = catalogue.get(&Kind::new(kind))?;
         let new = fields.into_iter().filter(|f| known.get(&f.name).is_none());
-        Some(new.fold(known.clone(), KindSchema::field))
+        let mut known = new.fold(known.clone(), KindSchema::field);
+        // The public reference gives these a fixed default, but the device takes
+        // it from the destination and the type when it makes the object.
+        for field in &mut known.fields {
+            if has_no_fixed_default(kind, &field.name) {
+                field.omitted = None;
+            }
+        }
+        Some(known)
     })
     // The catalogue also has a field `null` here, which is no property.
     .chain([KindSchema::new("ltm/virtual/profiles")
@@ -154,8 +162,16 @@ pub(crate) fn acme_challenge(input: &mut Input) {
     words.insert("acmev2-challenge".into(), "enabled".into());
 }
 
-/// Reads the translation of a virtual server from the block of tmsh.
+/// Reads the translation of a virtual server from the block of tmsh, and a size
+/// of an SSL profile without its unit.
 pub(crate) fn from_tmsh(input: &mut Input, folder: &str) {
+    // tmsh adds the unit, and REST does not. Both take the number alone.
+    if input.kind.path() == "ltm/profile/client-ssl"
+        && let Some(size) = input.words.get_mut("renegotiate-size")
+        && let Some(number) = size.strip_suffix("mb").map(Into::into)
+    {
+        *size = number;
+    }
     if !is_virtual(&input.kind) {
         return;
     }

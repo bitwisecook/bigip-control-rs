@@ -1127,10 +1127,14 @@ fn planned(
     let mut plan = plan_with(baselines, &edits, Some(crate::schema()));
     crate::codec::listener::leave_out(&mut plan);
     refuse_fixed(&mut plan);
+    refuse_device_set(&mut plan);
     crate::copy::successor::settle(&mut plan, baselines);
     crate::full_names::refuse_short(&mut plan);
     refuse_script_text(&mut plan);
     declare_one_way(&mut plan);
+    plan.blockers
+        .extend(crate::codec::node::refuse_made(&edits, baselines));
+    crate::codec::ssl::check(&edits, baselines, &mut plan);
     let warnings = crate::codec::listener::excluded_vlans(&plan.operations, baselines);
     (plan, warnings)
 }
@@ -1153,6 +1157,35 @@ fn refuse_fixed(plan: &mut bigip_planner::Plan) {
         })
     });
     plan.blockers.extend(fixed);
+}
+
+/// Refuses a write of a field that only the device sets, in a change and in a
+/// create.
+fn refuse_device_set(plan: &mut bigip_planner::Plan) {
+    let mut refused = Vec::new();
+    for op in &plan.operations {
+        let Some(known) = crate::schema().get(&op.target.kind) else {
+            continue;
+        };
+        let created = match &op.change {
+            bigip_planner::Change::Create(fields) => Some(fields.keys().map(AsRef::as_ref)),
+            _ => None,
+        };
+        let names = op.field.as_deref().into_iter();
+        for name in names.chain(created.into_iter().flatten()) {
+            if known.get(name).is_some_and(|field| field.device) {
+                refused.push(
+                    Problem::new(
+                        Class::Unsupported,
+                        "bigip.units.field",
+                        format!("{} {name} is read only: the device sets it", op.target),
+                    )
+                    .target(op.target.to_string()),
+                );
+            }
+        }
+    }
+    plan.blockers.extend(refused);
 }
 
 /// Refuses the text of an iRule that no BIG-IP takes.

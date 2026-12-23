@@ -87,6 +87,34 @@ public final class NodeEdit extends Edit {
     }
 
     /**
+     * Sets: Connection rate limit. Default: <code>disabled</code>.
+     *
+     * @param value the value. Null is refused: call <code>clearRateLimit</code>
+     */
+    public void setRateLimit(String value) {
+        change("rate-limit", value, "clearRateLimit");
+    }
+
+    /** Clears <code>rate-limit</code>: the field takes its default. */
+    public void clearRateLimit() {
+        clearField("rate-limit");
+    }
+
+    /**
+     * Sets: Dynamic ratio. Default: <code>1</code>.
+     *
+     * @param value the value
+     */
+    public void setDynamicRatio(long value) {
+        change("dynamic-ratio", Value.of(value));
+    }
+
+    /** Clears <code>dynamic-ratio</code>: the field takes its default. */
+    public void clearDynamicRatio() {
+        clearField("dynamic-ratio");
+    }
+
+    /**
      * Sets: Health monitors. Default: <code>default</code>.
      *
      * @param value the value. Null is refused: call <code>clearMonitor</code>
@@ -98,6 +126,20 @@ public final class NodeEdit extends Edit {
     /** Clears <code>monitor</code>: the field takes its default. */
     public void clearMonitor() {
         clearField("monitor");
+    }
+
+    /**
+     * Sets: Delay timeout. Default: <code>0</code>.
+     *
+     * @param value the value
+     */
+    public void setDelayTimeout(long value) {
+        change("delay-timeout", Value.of(value));
+    }
+
+    /** Clears <code>delay-timeout</code>: the field takes its default. */
+    public void clearDelayTimeout() {
+        clearField("delay-timeout");
     }
 
     /**
@@ -115,6 +157,34 @@ public final class NodeEdit extends Edit {
     }
 
     /**
+     * Sets: Log of monitor actions. Default: <code>disabled</code>.
+     *
+     * @param value the value. Null is refused: call <code>clearLogging</code>
+     */
+    public void setLogging(String value) {
+        change("logging", value, "clearLogging");
+    }
+
+    /** Clears <code>logging</code>: the field takes its default. */
+    public void clearLogging() {
+        clearField("logging");
+    }
+
+    /**
+     * Sets: Session. Default: <code>user-enabled</code>.
+     *
+     * @param value the value. Null is refused: call <code>clearSession</code>
+     */
+    public void setSession(String value) {
+        change("session", value, "clearSession");
+    }
+
+    /** Clears <code>session</code>: the field takes its default. */
+    public void clearSession() {
+        clearField("session");
+    }
+
+    /**
      * Sets: app-service.
      *
      * @param value the value. Null is refused: call <code>clearAppService</code>
@@ -129,34 +199,6 @@ public final class NodeEdit extends Edit {
     }
 
     /**
-     * Sets: dynamic-ratio. Default: <code>1</code>.
-     *
-     * @param value the value
-     */
-    public void setDynamicRatio(long value) {
-        change("dynamic-ratio", Value.of(value));
-    }
-
-    /** Clears <code>dynamic-ratio</code>: the field takes its default. */
-    public void clearDynamicRatio() {
-        clearField("dynamic-ratio");
-    }
-
-    /**
-     * Sets: logging. Default: <code>disabled</code>.
-     *
-     * @param value the value. Null is refused: call <code>clearLogging</code>
-     */
-    public void setLogging(String value) {
-        change("logging", value, "clearLogging");
-    }
-
-    /** Clears <code>logging</code>: the field takes its default. */
-    public void clearLogging() {
-        clearField("logging");
-    }
-
-    /**
      * Sets: tm-partition.
      *
      * @param value the value. Null is refused: call <code>clearTmPartition</code>
@@ -168,47 +210,5 @@ public final class NodeEdit extends Edit {
     /** Clears <code>tm-partition</code>: the field takes its default. */
     public void clearTmPartition() {
         clearField("tm-partition");
-    }
-
-    /**
-     * Sets: rate-limit. Default: <code>0</code>.
-     *
-     * @param value the value. Null is refused: call <code>clearRateLimit</code>
-     */
-    public void setRateLimit(String value) {
-        change("rate-limit", value, "clearRateLimit");
-    }
-
-    /** Clears <code>rate-limit</code>: the field takes its default. */
-    public void clearRateLimit() {
-        clearField("rate-limit");
-    }
-
-    /**
-     * Sets: session. Default: <code>user-enabled</code>.
-     *
-     * @param value the value. Null is refused: call <code>clearSession</code>
-     */
-    public void setSession(String value) {
-        change("session", value, "clearSession");
-    }
-
-    /** Clears <code>session</code>: the field takes its default. */
-    public void clearSession() {
-        clearField("session");
-    }
-
-    /**
-     * Sets: state.
-     *
-     * @param value the value. Null is refused: call <code>clearState</code>
-     */
-    public void setState(String value) {
-        change("state", value, "clearState");
-    }
-
-    /** Clears <code>state</code>: the field takes its default. */
-    public void clearState() {
-        clearField("state");
     }
 }

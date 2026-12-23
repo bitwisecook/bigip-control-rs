@@ -125,6 +125,20 @@ public final class ProfileClientSslEdit extends Edit {
     }
 
     /**
+     * Sets: Dynamic record sizing.
+     *
+     * @param value the value. Null is refused: call <code>clearAllowDynamicRecordSizing</code>
+     */
+    public void setAllowDynamicRecordSizing(String value) {
+        change("allow-dynamic-record-sizing", value, "clearAllowDynamicRecordSizing");
+    }
+
+    /** Clears <code>allow-dynamic-record-sizing</code>: the field takes its default. */
+    public void clearAllowDynamicRecordSizing() {
+        clearField("allow-dynamic-record-sizing");
+    }
+
+    /**
      * Sets: Options.
      *
      * @param value the value. Null is refused: call <code>clearOptions</code>
@@ -136,6 +150,768 @@ public final class ProfileClientSslEdit extends Edit {
     /** Clears <code>options</code>: the field takes its default. */
     public void clearOptions() {
         clearField("options");
+    }
+
+    /**
+     * Sets: Expired CRL allowed.
+     *
+     * @param value the value. Null is refused: call <code>clearAllowExpiredCrl</code>
+     */
+    public void setAllowExpiredCrl(String value) {
+        change("allow-expired-crl", value, "clearAllowExpiredCrl");
+    }
+
+    /** Clears <code>allow-expired-crl</code>: the field takes its default. */
+    public void clearAllowExpiredCrl() {
+        clearField("allow-expired-crl");
+    }
+
+    /**
+     * Sets: Non-SSL connections.
+     *
+     * @param value the value. Null is refused: call <code>clearAllowNonSsl</code>
+     */
+    public void setAllowNonSsl(String value) {
+        change("allow-non-ssl", value, "clearAllowNonSsl");
+    }
+
+    /** Clears <code>allow-non-ssl</code>: the field takes its default. */
+    public void clearAllowNonSsl() {
+        clearField("allow-non-ssl");
+    }
+
+    /**
+     * Sets: Frequency of client authentication.
+     *
+     * @param value the value. Null is refused: call <code>clearAuthenticate</code>
+     */
+    public void setAuthenticate(String value) {
+        change("authenticate", value, "clearAuthenticate");
+    }
+
+    /** Clears <code>authenticate</code>: the field takes its default. */
+    public void clearAuthenticate() {
+        clearField("authenticate");
+    }
+
+    /**
+     * Sets: Certificate chain depth.
+     *
+     * @param value the value
+     */
+    public void setAuthenticateDepth(long value) {
+        change("authenticate-depth", Value.of(value));
+    }
+
+    /** Clears <code>authenticate-depth</code>: the field takes its default. */
+    public void clearAuthenticateDepth() {
+        clearField("authenticate-depth");
+    }
+
+    /**
+     * Sets: Bypass on a client certificate failure. Default: <code>disabled</code>.
+     *
+     * @param value the value. Null is refused: call <code>clearBypassOnClientCertFail</code>
+     */
+    public void setBypassOnClientCertFail(String value) {
+        change("bypass-on-client-cert-fail", value, "clearBypassOnClientCertFail");
+    }
+
+    /** Clears <code>bypass-on-client-cert-fail</code>: the field takes its default. */
+    public void clearBypassOnClientCertFail() {
+        clearField("bypass-on-client-cert-fail");
+    }
+
+    /**
+     * Sets: Bypass on a handshake alert. Default: <code>disabled</code>.
+     *
+     * @param value the value. Null is refused: call <code>clearBypassOnHandshakeAlert</code>
+     */
+    public void setBypassOnHandshakeAlert(String value) {
+        change("bypass-on-handshake-alert", value, "clearBypassOnHandshakeAlert");
+    }
+
+    /** Clears <code>bypass-on-handshake-alert</code>: the field takes its default. */
+    public void clearBypassOnHandshakeAlert() {
+        clearField("bypass-on-handshake-alert");
+    }
+
+    /**
+     * Sets: Unknown OCSP status of a delegated certificate.
+     *
+     * @param value the value. Null is refused: call <code>clearC3dDropUnknownOcspStatus</code>
+     */
+    public void setC3dDropUnknownOcspStatus(String value) {
+        change("c3d-drop-unknown-ocsp-status", value, "clearC3dDropUnknownOcspStatus");
+    }
+
+    /** Clears <code>c3d-drop-unknown-ocsp-status</code>: the field takes its default. */
+    public void clearC3dDropUnknownOcspStatus() {
+        clearField("c3d-drop-unknown-ocsp-status");
+    }
+
+    /**
+     * Sets: Trusted certificate authorities.
+     *
+     * @param value the value. Null is refused: call <code>clearCaFile</code>
+     */
+    public void setCaFile(String value) {
+        change("ca-file", value, "clearCaFile");
+    }
+
+    /** Clears <code>ca-file</code>: the field takes its default. */
+    public void clearCaFile() {
+        clearField("ca-file");
+    }
+
+    /**
+     * Sets: Session cache size.
+     *
+     * @param value the value
+     */
+    public void setCacheSize(long value) {
+        change("cache-size", Value.of(value));
+    }
+
+    /** Clears <code>cache-size</code>: the field takes its default. */
+    public void clearCacheSize() {
+        clearField("cache-size");
+    }
+
+    /**
+     * Sets: Session cache timeout.
+     *
+     * @param value the value
+     */
+    public void setCacheTimeout(long value) {
+        change("cache-timeout", Value.of(value));
+    }
+
+    /** Clears <code>cache-timeout</code>: the field takes its default. */
+    public void clearCacheTimeout() {
+        clearField("cache-timeout");
+    }
+
+    /**
+     * Sets: Lifespan of a made certificate. Default: <code>30</code>.
+     *
+     * @param value the value
+     */
+    public void setCertLifespan(long value) {
+        change("cert-lifespan", Value.of(value));
+    }
+
+    /** Clears <code>cert-lifespan</code>: the field takes its default. */
+    public void clearCertLifespan() {
+        clearField("cert-lifespan");
+    }
+
+    /**
+     * Sets: Certificate lookup by address and port. Default: <code>disabled</code>.
+     *
+     * @param value the value. Null is refused: call <code>clearCertLookupByIpaddrPort</code>
+     */
+    public void setCertLookupByIpaddrPort(String value) {
+        change("cert-lookup-by-ipaddr-port", value, "clearCertLookupByIpaddrPort");
+    }
+
+    /** Clears <code>cert-lookup-by-ipaddr-port</code>: the field takes its default. */
+    public void clearCertLookupByIpaddrPort() {
+        clearField("cert-lookup-by-ipaddr-port");
+    }
+
+    /**
+     * Sets: Advertised certificate authorities.
+     *
+     * @param value the value. Null is refused: call <code>clearClientCertCa</code>
+     */
+    public void setClientCertCa(String value) {
+        change("client-cert-ca", value, "clearClientCertCa");
+    }
+
+    /** Clears <code>client-cert-ca</code>: the field takes its default. */
+    public void clearClientCertCa() {
+        clearField("client-cert-ca");
+    }
+
+    /**
+     * Sets: TLS 1.3 early data.
+     *
+     * @param value the value. Null is refused: call <code>clearData0rtt</code>
+     */
+    public void setData0rtt(String value) {
+        change("data-0rtt", value, "clearData0rtt");
+    }
+
+    /** Clears <code>data-0rtt</code>: the field takes its default. */
+    public void clearData0rtt() {
+        clearField("data-0rtt");
+    }
+
+    /**
+     * Sets: Default action of the forward proxy bypass. Default: <code>intercept</code>.
+     *
+     * @param value the value. Null is refused: call <code>clearForwardProxyBypassDefaultAction
+     *     </code>
+     */
+    public void setForwardProxyBypassDefaultAction(String value) {
+        change(
+                "forward-proxy-bypass-default-action",
+                value,
+                "clearForwardProxyBypassDefaultAction");
+    }
+
+    /** Clears <code>forward-proxy-bypass-default-action</code>: the field takes its default. */
+    public void clearForwardProxyBypassDefaultAction() {
+        clearField("forward-proxy-bypass-default-action");
+    }
+
+    /**
+     * Sets: Generic alert. Default: <code>enabled</code>.
+     *
+     * @param value the value. Null is refused: call <code>clearGenericAlert</code>
+     */
+    public void setGenericAlert(String value) {
+        change("generic-alert", value, "clearGenericAlert");
+    }
+
+    /** Clears <code>generic-alert</code>: the field takes its default. */
+    public void clearGenericAlert() {
+        clearField("generic-alert");
+    }
+
+    /**
+     * Sets: Handshake timeout.
+     *
+     * @param value the value. Null is refused: call <code>clearHandshakeTimeout</code>
+     */
+    public void setHandshakeTimeout(String value) {
+        change("handshake-timeout", value, "clearHandshakeTimeout");
+    }
+
+    /** Clears <code>handshake-timeout</code>: the field takes its default. */
+    public void clearHandshakeTimeout() {
+        clearField("handshake-timeout");
+    }
+
+    /**
+     * Sets: Log publisher.
+     *
+     * @param value the value. Null is refused: call <code>clearLogPublisher</code>
+     */
+    public void setLogPublisher(String value) {
+        change("log-publisher", value, "clearLogPublisher");
+    }
+
+    /** Clears <code>log-publisher</code>: the field takes its default. */
+    public void clearLogPublisher() {
+        clearField("log-publisher");
+    }
+
+    /**
+     * Sets: Log level of delegation events.
+     *
+     * @param value the value. Null is refused: call <code>clearLogSslC3dEvents</code>
+     */
+    public void setLogSslC3dEvents(String value) {
+        change("log-ssl-c3d-events", value, "clearLogSslC3dEvents");
+    }
+
+    /** Clears <code>log-ssl-c3d-events</code>: the field takes its default. */
+    public void clearLogSslC3dEvents() {
+        clearField("log-ssl-c3d-events");
+    }
+
+    /**
+     * Sets: Log level of client authentication events.
+     *
+     * @param value the value. Null is refused: call <code>clearLogSslClientAuthenticationEvents
+     *     </code>
+     */
+    public void setLogSslClientAuthenticationEvents(String value) {
+        change(
+                "log-ssl-client-authentication-events",
+                value,
+                "clearLogSslClientAuthenticationEvents");
+    }
+
+    /** Clears <code>log-ssl-client-authentication-events</code>: the field takes its default. */
+    public void clearLogSslClientAuthenticationEvents() {
+        clearField("log-ssl-client-authentication-events");
+    }
+
+    /**
+     * Sets: Log level of forward proxy events.
+     *
+     * @param value the value. Null is refused: call <code>clearLogSslForwardProxyEvents</code>
+     */
+    public void setLogSslForwardProxyEvents(String value) {
+        change("log-ssl-forward-proxy-events", value, "clearLogSslForwardProxyEvents");
+    }
+
+    /** Clears <code>log-ssl-forward-proxy-events</code>: the field takes its default. */
+    public void clearLogSslForwardProxyEvents() {
+        clearField("log-ssl-forward-proxy-events");
+    }
+
+    /**
+     * Sets: Log level of handshake events.
+     *
+     * @param value the value. Null is refused: call <code>clearLogSslHandshakeEvents</code>
+     */
+    public void setLogSslHandshakeEvents(String value) {
+        change("log-ssl-handshake-events", value, "clearLogSslHandshakeEvents");
+    }
+
+    /** Clears <code>log-ssl-handshake-events</code>: the field takes its default. */
+    public void clearLogSslHandshakeEvents() {
+        clearField("log-ssl-handshake-events");
+    }
+
+    /**
+     * Sets: Maximum active handshakes. Default: <code>0</code>.
+     *
+     * @param value the value. Null is refused: call <code>clearMaxActiveHandshakes</code>
+     */
+    public void setMaxActiveHandshakes(String value) {
+        change("max-active-handshakes", value, "clearMaxActiveHandshakes");
+    }
+
+    /** Clears <code>max-active-handshakes</code>: the field takes its default. */
+    public void clearMaxActiveHandshakes() {
+        clearField("max-active-handshakes");
+    }
+
+    /**
+     * Sets: Maximum renegotiations of the profile each minute. Default: <code>0</code>.
+     *
+     * @param value the value. Null is refused: call <code>clearMaxAggregateRenegotiationPerMinute
+     *     </code>
+     */
+    public void setMaxAggregateRenegotiationPerMinute(String value) {
+        change(
+                "max-aggregate-renegotiation-per-minute",
+                value,
+                "clearMaxAggregateRenegotiationPerMinute");
+    }
+
+    /** Clears <code>max-aggregate-renegotiation-per-minute</code>: the field takes its default. */
+    public void clearMaxAggregateRenegotiationPerMinute() {
+        clearField("max-aggregate-renegotiation-per-minute");
+    }
+
+    /**
+     * Sets: Maximum renegotiations of a connection each minute. Default: <code>5</code>.
+     *
+     * @param value the value
+     */
+    public void setMaxRenegotiationsPerMinute(long value) {
+        change("max-renegotiations-per-minute", Value.of(value));
+    }
+
+    /** Clears <code>max-renegotiations-per-minute</code>: the field takes its default. */
+    public void clearMaxRenegotiationsPerMinute() {
+        clearField("max-renegotiations-per-minute");
+    }
+
+    /**
+     * Sets: Maximum record size.
+     *
+     * @param value the value
+     */
+    public void setMaximumRecordSize(long value) {
+        change("maximum-record-size", Value.of(value));
+    }
+
+    /** Clears <code>maximum-record-size</code>: the field takes its default. */
+    public void clearMaximumRecordSize() {
+        clearField("maximum-record-size");
+    }
+
+    /**
+     * Sets: ModSSL methods.
+     *
+     * @param value the value. Null is refused: call <code>clearModSslMethods</code>
+     */
+    public void setModSslMethods(String value) {
+        change("mod-ssl-methods", value, "clearModSslMethods");
+    }
+
+    /** Clears <code>mod-ssl-methods</code>: the field takes its default. */
+    public void clearModSslMethods() {
+        clearField("mod-ssl-methods");
+    }
+
+    /**
+     * Sets: State. Default: <code>disabled</code>.
+     *
+     * @param value the value. Null is refused: call <code>clearMode</code>
+     */
+    public void setMode(String value) {
+        change("mode", value, "clearMode");
+    }
+
+    /** Clears <code>mode</code>: the field takes its default. */
+    public void clearMode() {
+        clearField("mode");
+    }
+
+    /**
+     * Sets: Certificate status goes to the virtual server. Default: <code>disabled</code>.
+     *
+     * @param value the value. Null is refused: call <code>clearNotifyCertStatusToVirtualServer
+     *     </code>
+     */
+    public void setNotifyCertStatusToVirtualServer(String value) {
+        change(
+                "notify-cert-status-to-virtual-server",
+                value,
+                "clearNotifyCertStatusToVirtualServer");
+    }
+
+    /** Clears <code>notify-cert-status-to-virtual-server</code>: the field takes its default. */
+    public void clearNotifyCertStatusToVirtualServer() {
+        clearField("notify-cert-status-to-virtual-server");
+    }
+
+    /**
+     * Sets: OCSP stapling. Default: <code>disabled</code>.
+     *
+     * @param value the value. Null is refused: call <code>clearOcspStapling</code>
+     */
+    public void setOcspStapling(String value) {
+        change("ocsp-stapling", value, "clearOcspStapling");
+    }
+
+    /** Clears <code>ocsp-stapling</code>: the field takes its default. */
+    public void clearOcspStapling() {
+        clearField("ocsp-stapling");
+    }
+
+    /**
+     * Sets: Client certificate. Default: <code>ignore</code>.
+     *
+     * @param value the value. Null is refused: call <code>clearPeerCertMode</code>
+     */
+    public void setPeerCertMode(String value) {
+        change("peer-cert-mode", value, "clearPeerCertMode");
+    }
+
+    /** Clears <code>peer-cert-mode</code>: the field takes its default. */
+    public void clearPeerCertMode() {
+        clearField("peer-cert-mode");
+    }
+
+    /**
+     * Sets: Timeout when the peer does not renegotiate. Default: <code>10</code>.
+     *
+     * @param value the value. Null is refused: call <code>clearPeerNoRenegotiateTimeout</code>
+     */
+    public void setPeerNoRenegotiateTimeout(String value) {
+        change("peer-no-renegotiate-timeout", value, "clearPeerNoRenegotiateTimeout");
+    }
+
+    /** Clears <code>peer-no-renegotiate-timeout</code>: the field takes its default. */
+    public void clearPeerNoRenegotiateTimeout() {
+        clearField("peer-no-renegotiate-timeout");
+    }
+
+    /**
+     * Sets: Proxy SSL. Default: <code>disabled</code>.
+     *
+     * @param value the value. Null is refused: call <code>clearProxySsl</code>
+     */
+    public void setProxySsl(String value) {
+        change("proxy-ssl", value, "clearProxySsl");
+    }
+
+    /** Clears <code>proxy-ssl</code>: the field takes its default. */
+    public void clearProxySsl() {
+        clearField("proxy-ssl");
+    }
+
+    /**
+     * Sets: Proxy SSL passthrough. Default: <code>disabled</code>.
+     *
+     * @param value the value. Null is refused: call <code>clearProxySslPassthrough</code>
+     */
+    public void setProxySslPassthrough(String value) {
+        change("proxy-ssl-passthrough", value, "clearProxySslPassthrough");
+    }
+
+    /** Clears <code>proxy-ssl-passthrough</code>: the field takes its default. */
+    public void clearProxySslPassthrough() {
+        clearField("proxy-ssl-passthrough");
+    }
+
+    /**
+     * Sets: Maximum record delay of a renegotiation.
+     *
+     * @param value the value. Null is refused: call <code>clearRenegotiateMaxRecordDelay</code>
+     */
+    public void setRenegotiateMaxRecordDelay(String value) {
+        change("renegotiate-max-record-delay", value, "clearRenegotiateMaxRecordDelay");
+    }
+
+    /** Clears <code>renegotiate-max-record-delay</code>: the field takes its default. */
+    public void clearRenegotiateMaxRecordDelay() {
+        clearField("renegotiate-max-record-delay");
+    }
+
+    /**
+     * Sets: Renegotiation period.
+     *
+     * @param value the value. Null is refused: call <code>clearRenegotiatePeriod</code>
+     */
+    public void setRenegotiatePeriod(String value) {
+        change("renegotiate-period", value, "clearRenegotiatePeriod");
+    }
+
+    /** Clears <code>renegotiate-period</code>: the field takes its default. */
+    public void clearRenegotiatePeriod() {
+        clearField("renegotiate-period");
+    }
+
+    /**
+     * Sets: Renegotiation size in megabytes.
+     *
+     * @param value the value. Null is refused: call <code>clearRenegotiateSize</code>
+     */
+    public void setRenegotiateSize(String value) {
+        change("renegotiate-size", value, "clearRenegotiateSize");
+    }
+
+    /** Clears <code>renegotiate-size</code>: the field takes its default. */
+    public void clearRenegotiateSize() {
+        clearField("renegotiate-size");
+    }
+
+    /**
+     * Sets: Renegotiation.
+     *
+     * @param value the value. Null is refused: call <code>clearRenegotiation</code>
+     */
+    public void setRenegotiation(String value) {
+        change("renegotiation", value, "clearRenegotiation");
+    }
+
+    /** Clears <code>renegotiation</code>: the field takes its default. */
+    public void clearRenegotiation() {
+        clearField("renegotiation");
+    }
+
+    /**
+     * Sets: Client certificate stays in the session. Default: <code>true</code>.
+     *
+     * @param value the value. Null is refused: call <code>clearRetainCertificate</code>
+     */
+    public void setRetainCertificate(String value) {
+        change("retain-certificate", value, "clearRetainCertificate");
+    }
+
+    /** Clears <code>retain-certificate</code>: the field takes its default. */
+    public void clearRetainCertificate() {
+        clearField("retain-certificate");
+    }
+
+    /**
+     * Sets: Secure renegotiation. Default: <code>request</code>.
+     *
+     * @param value the value. Null is refused: call <code>clearSecureRenegotiation</code>
+     */
+    public void setSecureRenegotiation(String value) {
+        change("secure-renegotiation", value, "clearSecureRenegotiation");
+    }
+
+    /** Clears <code>secure-renegotiation</code>: the field takes its default. */
+    public void clearSecureRenegotiation() {
+        clearField("secure-renegotiation");
+    }
+
+    /**
+     * Sets: Server name.
+     *
+     * @param value the value. Null is refused: call <code>clearServerName</code>
+     */
+    public void setServerName(String value) {
+        change("server-name", value, "clearServerName");
+    }
+
+    /** Clears <code>server-name</code>: the field takes its default. */
+    public void clearServerName() {
+        clearField("server-name");
+    }
+
+    /**
+     * Sets: Session mirroring. Default: <code>disabled</code>.
+     *
+     * @param value the value. Null is refused: call <code>clearSessionMirroring</code>
+     */
+    public void setSessionMirroring(String value) {
+        change("session-mirroring", value, "clearSessionMirroring");
+    }
+
+    /** Clears <code>session-mirroring</code>: the field takes its default. */
+    public void clearSessionMirroring() {
+        clearField("session-mirroring");
+    }
+
+    /**
+     * Sets: Session ticket.
+     *
+     * @param value the value. Null is refused: call <code>clearSessionTicket</code>
+     */
+    public void setSessionTicket(String value) {
+        change("session-ticket", value, "clearSessionTicket");
+    }
+
+    /** Clears <code>session-ticket</code>: the field takes its default. */
+    public void clearSessionTicket() {
+        clearField("session-ticket");
+    }
+
+    /**
+     * Sets: Session ticket timeout. Default: <code>0</code>.
+     *
+     * @param value the value
+     */
+    public void setSessionTicketTimeout(long value) {
+        change("session-ticket-timeout", Value.of(value));
+    }
+
+    /** Clears <code>session-ticket-timeout</code>: the field takes its default. */
+    public void clearSessionTicketTimeout() {
+        clearField("session-ticket-timeout");
+    }
+
+    /**
+     * Sets: Default profile for SNI. Default: <code>false</code>.
+     *
+     * @param value the value. Null is refused: call <code>clearSniDefault</code>
+     */
+    public void setSniDefault(String value) {
+        change("sni-default", value, "clearSniDefault");
+    }
+
+    /** Clears <code>sni-default</code>: the field takes its default. */
+    public void clearSniDefault() {
+        clearField("sni-default");
+    }
+
+    /**
+     * Sets: SNI is required. Default: <code>false</code>.
+     *
+     * @param value the value. Null is refused: call <code>clearSniRequire</code>
+     */
+    public void setSniRequire(String value) {
+        change("sni-require", value, "clearSniRequire");
+    }
+
+    /** Clears <code>sni-require</code>: the field takes its default. */
+    public void clearSniRequire() {
+        clearField("sni-require");
+    }
+
+    /**
+     * Sets: Client certificate constrained delegation.
+     *
+     * @param value the value. Null is refused: call <code>clearSslC3d</code>
+     */
+    public void setSslC3d(String value) {
+        change("ssl-c3d", value, "clearSslC3d");
+    }
+
+    /** Clears <code>ssl-c3d</code>: the field takes its default. */
+    public void clearSslC3d() {
+        clearField("ssl-c3d");
+    }
+
+    /**
+     * Sets: Forward proxy. Default: <code>disabled</code>.
+     *
+     * @param value the value. Null is refused: call <code>clearSslForwardProxy</code>
+     */
+    public void setSslForwardProxy(String value) {
+        change("ssl-forward-proxy", value, "clearSslForwardProxy");
+    }
+
+    /** Clears <code>ssl-forward-proxy</code>: the field takes its default. */
+    public void clearSslForwardProxy() {
+        clearField("ssl-forward-proxy");
+    }
+
+    /**
+     * Sets: Forward proxy bypass. Default: <code>disabled</code>.
+     *
+     * @param value the value. Null is refused: call <code>clearSslForwardProxyBypass</code>
+     */
+    public void setSslForwardProxyBypass(String value) {
+        change("ssl-forward-proxy-bypass", value, "clearSslForwardProxyBypass");
+    }
+
+    /** Clears <code>ssl-forward-proxy-bypass</code>: the field takes its default. */
+    public void clearSslForwardProxyBypass() {
+        clearField("ssl-forward-proxy-bypass");
+    }
+
+    /**
+     * Sets: Verified handshake of the forward proxy.
+     *
+     * @param value the value. Null is refused: call <code>clearSslForwardProxyVerifiedHandshake
+     *     </code>
+     */
+    public void setSslForwardProxyVerifiedHandshake(String value) {
+        change(
+                "ssl-forward-proxy-verified-handshake",
+                value,
+                "clearSslForwardProxyVerifiedHandshake");
+    }
+
+    /** Clears <code>ssl-forward-proxy-verified-handshake</code>: the field takes its default. */
+    public void clearSslForwardProxyVerifiedHandshake() {
+        clearField("ssl-forward-proxy-verified-handshake");
+    }
+
+    /**
+     * Sets: Signature hash. Default: <code>any</code>.
+     *
+     * @param value the value. Null is refused: call <code>clearSslSignHash</code>
+     */
+    public void setSslSignHash(String value) {
+        change("ssl-sign-hash", value, "clearSslSignHash");
+    }
+
+    /** Clears <code>ssl-sign-hash</code>: the field takes its default. */
+    public void clearSslSignHash() {
+        clearField("ssl-sign-hash");
+    }
+
+    /**
+     * Sets: Strict resume.
+     *
+     * @param value the value. Null is refused: call <code>clearStrictResume</code>
+     */
+    public void setStrictResume(String value) {
+        change("strict-resume", value, "clearStrictResume");
+    }
+
+    /** Clears <code>strict-resume</code>: the field takes its default. */
+    public void clearStrictResume() {
+        clearField("strict-resume");
+    }
+
+    /**
+     * Sets: Unclean shutdown.
+     *
+     * @param value the value. Null is refused: call <code>clearUncleanShutdown</code>
+     */
+    public void setUncleanShutdown(String value) {
+        change("unclean-shutdown", value, "clearUncleanShutdown");
+    }
+
+    /** Clears <code>unclean-shutdown</code>: the field takes its default. */
+    public void clearUncleanShutdown() {
+        clearField("unclean-shutdown");
     }
 
     /**
@@ -153,48 +929,6 @@ public final class ProfileClientSslEdit extends Edit {
     }
 
     /**
-     * Sets: allow-dynamic-record-sizing.
-     *
-     * @param value the value. Null is refused: call <code>clearAllowDynamicRecordSizing</code>
-     */
-    public void setAllowDynamicRecordSizing(String value) {
-        change("allow-dynamic-record-sizing", value, "clearAllowDynamicRecordSizing");
-    }
-
-    /** Clears <code>allow-dynamic-record-sizing</code>: the field takes its default. */
-    public void clearAllowDynamicRecordSizing() {
-        clearField("allow-dynamic-record-sizing");
-    }
-
-    /**
-     * Sets: allow-expired-crl.
-     *
-     * @param value the value. Null is refused: call <code>clearAllowExpiredCrl</code>
-     */
-    public void setAllowExpiredCrl(String value) {
-        change("allow-expired-crl", value, "clearAllowExpiredCrl");
-    }
-
-    /** Clears <code>allow-expired-crl</code>: the field takes its default. */
-    public void clearAllowExpiredCrl() {
-        clearField("allow-expired-crl");
-    }
-
-    /**
-     * Sets: allow-non-ssl.
-     *
-     * @param value the value. Null is refused: call <code>clearAllowNonSsl</code>
-     */
-    public void setAllowNonSsl(String value) {
-        change("allow-non-ssl", value, "clearAllowNonSsl");
-    }
-
-    /** Clears <code>allow-non-ssl</code>: the field takes its default. */
-    public void clearAllowNonSsl() {
-        clearField("allow-non-ssl");
-    }
-
-    /**
      * Sets: app-service.
      *
      * @param value the value. Null is refused: call <code>clearAppService</code>
@@ -209,104 +943,6 @@ public final class ProfileClientSslEdit extends Edit {
     }
 
     /**
-     * Sets: authenticate.
-     *
-     * @param value the value. Null is refused: call <code>clearAuthenticate</code>
-     */
-    public void setAuthenticate(String value) {
-        change("authenticate", value, "clearAuthenticate");
-    }
-
-    /** Clears <code>authenticate</code>: the field takes its default. */
-    public void clearAuthenticate() {
-        clearField("authenticate");
-    }
-
-    /**
-     * Sets: authenticate-depth.
-     *
-     * @param value the value
-     */
-    public void setAuthenticateDepth(long value) {
-        change("authenticate-depth", Value.of(value));
-    }
-
-    /** Clears <code>authenticate-depth</code>: the field takes its default. */
-    public void clearAuthenticateDepth() {
-        clearField("authenticate-depth");
-    }
-
-    /**
-     * Sets: bypass-on-client-cert-fail. Default: <code>disabled</code>.
-     *
-     * @param value the value. Null is refused: call <code>clearBypassOnClientCertFail</code>
-     */
-    public void setBypassOnClientCertFail(String value) {
-        change("bypass-on-client-cert-fail", value, "clearBypassOnClientCertFail");
-    }
-
-    /** Clears <code>bypass-on-client-cert-fail</code>: the field takes its default. */
-    public void clearBypassOnClientCertFail() {
-        clearField("bypass-on-client-cert-fail");
-    }
-
-    /**
-     * Sets: bypass-on-handshake-alert. Default: <code>disabled</code>.
-     *
-     * @param value the value. Null is refused: call <code>clearBypassOnHandshakeAlert</code>
-     */
-    public void setBypassOnHandshakeAlert(String value) {
-        change("bypass-on-handshake-alert", value, "clearBypassOnHandshakeAlert");
-    }
-
-    /** Clears <code>bypass-on-handshake-alert</code>: the field takes its default. */
-    public void clearBypassOnHandshakeAlert() {
-        clearField("bypass-on-handshake-alert");
-    }
-
-    /**
-     * Sets: ca-file.
-     *
-     * @param value the value. Null is refused: call <code>clearCaFile</code>
-     */
-    public void setCaFile(String value) {
-        change("ca-file", value, "clearCaFile");
-    }
-
-    /** Clears <code>ca-file</code>: the field takes its default. */
-    public void clearCaFile() {
-        clearField("ca-file");
-    }
-
-    /**
-     * Sets: cache-size.
-     *
-     * @param value the value
-     */
-    public void setCacheSize(long value) {
-        change("cache-size", Value.of(value));
-    }
-
-    /** Clears <code>cache-size</code>: the field takes its default. */
-    public void clearCacheSize() {
-        clearField("cache-size");
-    }
-
-    /**
-     * Sets: cache-timeout.
-     *
-     * @param value the value
-     */
-    public void setCacheTimeout(long value) {
-        change("cache-timeout", Value.of(value));
-    }
-
-    /** Clears <code>cache-timeout</code>: the field takes its default. */
-    public void clearCacheTimeout() {
-        clearField("cache-timeout");
-    }
-
-    /**
      * Sets: cert-extension-includes.
      *
      * @param value the value. Null is refused: call <code>clearCertExtensionIncludes</code>
@@ -318,48 +954,6 @@ public final class ProfileClientSslEdit extends Edit {
     /** Clears <code>cert-extension-includes</code>: the field takes its default. */
     public void clearCertExtensionIncludes() {
         clearField("cert-extension-includes");
-    }
-
-    /**
-     * Sets: cert-lifespan. Default: <code>30</code>.
-     *
-     * @param value the value
-     */
-    public void setCertLifespan(long value) {
-        change("cert-lifespan", Value.of(value));
-    }
-
-    /** Clears <code>cert-lifespan</code>: the field takes its default. */
-    public void clearCertLifespan() {
-        clearField("cert-lifespan");
-    }
-
-    /**
-     * Sets: cert-lookup-by-ipaddr-port. Default: <code>disabled</code>.
-     *
-     * @param value the value. Null is refused: call <code>clearCertLookupByIpaddrPort</code>
-     */
-    public void setCertLookupByIpaddrPort(String value) {
-        change("cert-lookup-by-ipaddr-port", value, "clearCertLookupByIpaddrPort");
-    }
-
-    /** Clears <code>cert-lookup-by-ipaddr-port</code>: the field takes its default. */
-    public void clearCertLookupByIpaddrPort() {
-        clearField("cert-lookup-by-ipaddr-port");
-    }
-
-    /**
-     * Sets: client-cert-ca.
-     *
-     * @param value the value. Null is refused: call <code>clearClientCertCa</code>
-     */
-    public void setClientCertCa(String value) {
-        change("client-cert-ca", value, "clearClientCertCa");
-    }
-
-    /** Clears <code>client-cert-ca</code>: the field takes its default. */
-    public void clearClientCertCa() {
-        clearField("client-cert-ca");
     }
 
     /**
@@ -419,52 +1013,6 @@ public final class ProfileClientSslEdit extends Edit {
     }
 
     /**
-     * Sets: forward-proxy-bypass-default-action. Default: <code>intercept</code>.
-     *
-     * @param value the value. Null is refused: call <code>clearForwardProxyBypassDefaultAction
-     *     </code>
-     */
-    public void setForwardProxyBypassDefaultAction(String value) {
-        change(
-                "forward-proxy-bypass-default-action",
-                value,
-                "clearForwardProxyBypassDefaultAction");
-    }
-
-    /** Clears <code>forward-proxy-bypass-default-action</code>: the field takes its default. */
-    public void clearForwardProxyBypassDefaultAction() {
-        clearField("forward-proxy-bypass-default-action");
-    }
-
-    /**
-     * Sets: generic-alert. Default: <code>enabled</code>.
-     *
-     * @param value the value. Null is refused: call <code>clearGenericAlert</code>
-     */
-    public void setGenericAlert(String value) {
-        change("generic-alert", value, "clearGenericAlert");
-    }
-
-    /** Clears <code>generic-alert</code>: the field takes its default. */
-    public void clearGenericAlert() {
-        clearField("generic-alert");
-    }
-
-    /**
-     * Sets: handshake-timeout.
-     *
-     * @param value the value. Null is refused: call <code>clearHandshakeTimeout</code>
-     */
-    public void setHandshakeTimeout(String value) {
-        change("handshake-timeout", value, "clearHandshakeTimeout");
-    }
-
-    /** Clears <code>handshake-timeout</code>: the field takes its default. */
-    public void clearHandshakeTimeout() {
-        clearField("handshake-timeout");
-    }
-
-    /**
      * Sets: hostname-blacklist.
      *
      * @param value the value. Null is refused: call <code>clearHostnameBlacklist</code>
@@ -493,140 +1041,6 @@ public final class ProfileClientSslEdit extends Edit {
     }
 
     /**
-     * Sets: inherit-certkeychain. Default: <code>false</code>.
-     *
-     * @param value the value. Null is refused: call <code>clearInheritCertkeychain</code>
-     */
-    public void setInheritCertkeychain(String value) {
-        change("inherit-certkeychain", value, "clearInheritCertkeychain");
-    }
-
-    /** Clears <code>inherit-certkeychain</code>: the field takes its default. */
-    public void clearInheritCertkeychain() {
-        clearField("inherit-certkeychain");
-    }
-
-    /**
-     * Sets: max-active-handshakes. Default: <code>0</code>.
-     *
-     * @param value the value. Null is refused: call <code>clearMaxActiveHandshakes</code>
-     */
-    public void setMaxActiveHandshakes(String value) {
-        change("max-active-handshakes", value, "clearMaxActiveHandshakes");
-    }
-
-    /** Clears <code>max-active-handshakes</code>: the field takes its default. */
-    public void clearMaxActiveHandshakes() {
-        clearField("max-active-handshakes");
-    }
-
-    /**
-     * Sets: max-aggregate-renegotiation-per-minute. Default: <code>0</code>.
-     *
-     * @param value the value. Null is refused: call <code>clearMaxAggregateRenegotiationPerMinute
-     *     </code>
-     */
-    public void setMaxAggregateRenegotiationPerMinute(String value) {
-        change(
-                "max-aggregate-renegotiation-per-minute",
-                value,
-                "clearMaxAggregateRenegotiationPerMinute");
-    }
-
-    /** Clears <code>max-aggregate-renegotiation-per-minute</code>: the field takes its default. */
-    public void clearMaxAggregateRenegotiationPerMinute() {
-        clearField("max-aggregate-renegotiation-per-minute");
-    }
-
-    /**
-     * Sets: max-renegotiations-per-minute. Default: <code>5</code>.
-     *
-     * @param value the value
-     */
-    public void setMaxRenegotiationsPerMinute(long value) {
-        change("max-renegotiations-per-minute", Value.of(value));
-    }
-
-    /** Clears <code>max-renegotiations-per-minute</code>: the field takes its default. */
-    public void clearMaxRenegotiationsPerMinute() {
-        clearField("max-renegotiations-per-minute");
-    }
-
-    /**
-     * Sets: maximum-record-size.
-     *
-     * @param value the value
-     */
-    public void setMaximumRecordSize(long value) {
-        change("maximum-record-size", Value.of(value));
-    }
-
-    /** Clears <code>maximum-record-size</code>: the field takes its default. */
-    public void clearMaximumRecordSize() {
-        clearField("maximum-record-size");
-    }
-
-    /**
-     * Sets: mod-ssl-methods.
-     *
-     * @param value the value. Null is refused: call <code>clearModSslMethods</code>
-     */
-    public void setModSslMethods(String value) {
-        change("mod-ssl-methods", value, "clearModSslMethods");
-    }
-
-    /** Clears <code>mod-ssl-methods</code>: the field takes its default. */
-    public void clearModSslMethods() {
-        clearField("mod-ssl-methods");
-    }
-
-    /**
-     * Sets: mode. Default: <code>disabled</code>.
-     *
-     * @param value the value. Null is refused: call <code>clearMode</code>
-     */
-    public void setMode(String value) {
-        change("mode", value, "clearMode");
-    }
-
-    /** Clears <code>mode</code>: the field takes its default. */
-    public void clearMode() {
-        clearField("mode");
-    }
-
-    /**
-     * Sets: notify-cert-status-to-virtual-server. Default: <code>disabled</code>.
-     *
-     * @param value the value. Null is refused: call <code>clearNotifyCertStatusToVirtualServer
-     *     </code>
-     */
-    public void setNotifyCertStatusToVirtualServer(String value) {
-        change(
-                "notify-cert-status-to-virtual-server",
-                value,
-                "clearNotifyCertStatusToVirtualServer");
-    }
-
-    /** Clears <code>notify-cert-status-to-virtual-server</code>: the field takes its default. */
-    public void clearNotifyCertStatusToVirtualServer() {
-        clearField("notify-cert-status-to-virtual-server");
-    }
-
-    /**
-     * Sets: ocsp-stapling. Default: <code>disabled</code>.
-     *
-     * @param value the value. Null is refused: call <code>clearOcspStapling</code>
-     */
-    public void setOcspStapling(String value) {
-        change("ocsp-stapling", value, "clearOcspStapling");
-    }
-
-    /** Clears <code>ocsp-stapling</code>: the field takes its default. */
-    public void clearOcspStapling() {
-        clearField("ocsp-stapling");
-    }
-
-    /**
      * Sets: tm-partition.
      *
      * @param value the value. Null is refused: call <code>clearTmPartition</code>
@@ -652,34 +1066,6 @@ public final class ProfileClientSslEdit extends Edit {
     /** Clears <code>passphrase</code>: the field takes its default. */
     public void clearPassphrase() {
         clearField("passphrase");
-    }
-
-    /**
-     * Sets: peer-cert-mode. Default: <code>ignore</code>.
-     *
-     * @param value the value. Null is refused: call <code>clearPeerCertMode</code>
-     */
-    public void setPeerCertMode(String value) {
-        change("peer-cert-mode", value, "clearPeerCertMode");
-    }
-
-    /** Clears <code>peer-cert-mode</code>: the field takes its default. */
-    public void clearPeerCertMode() {
-        clearField("peer-cert-mode");
-    }
-
-    /**
-     * Sets: peer-no-renegotiate-timeout. Default: <code>10</code>.
-     *
-     * @param value the value. Null is refused: call <code>clearPeerNoRenegotiateTimeout</code>
-     */
-    public void setPeerNoRenegotiateTimeout(String value) {
-        change("peer-no-renegotiate-timeout", value, "clearPeerNoRenegotiateTimeout");
-    }
-
-    /** Clears <code>peer-no-renegotiate-timeout</code>: the field takes its default. */
-    public void clearPeerNoRenegotiateTimeout() {
-        clearField("peer-no-renegotiate-timeout");
     }
 
     /**
@@ -725,202 +1111,6 @@ public final class ProfileClientSslEdit extends Edit {
     }
 
     /**
-     * Sets: proxy-ssl. Default: <code>disabled</code>.
-     *
-     * @param value the value. Null is refused: call <code>clearProxySsl</code>
-     */
-    public void setProxySsl(String value) {
-        change("proxy-ssl", value, "clearProxySsl");
-    }
-
-    /** Clears <code>proxy-ssl</code>: the field takes its default. */
-    public void clearProxySsl() {
-        clearField("proxy-ssl");
-    }
-
-    /**
-     * Sets: proxy-ssl-passthrough. Default: <code>disabled</code>.
-     *
-     * @param value the value. Null is refused: call <code>clearProxySslPassthrough</code>
-     */
-    public void setProxySslPassthrough(String value) {
-        change("proxy-ssl-passthrough", value, "clearProxySslPassthrough");
-    }
-
-    /** Clears <code>proxy-ssl-passthrough</code>: the field takes its default. */
-    public void clearProxySslPassthrough() {
-        clearField("proxy-ssl-passthrough");
-    }
-
-    /**
-     * Sets: renegotiate-max-record-delay.
-     *
-     * @param value the value. Null is refused: call <code>clearRenegotiateMaxRecordDelay</code>
-     */
-    public void setRenegotiateMaxRecordDelay(String value) {
-        change("renegotiate-max-record-delay", value, "clearRenegotiateMaxRecordDelay");
-    }
-
-    /** Clears <code>renegotiate-max-record-delay</code>: the field takes its default. */
-    public void clearRenegotiateMaxRecordDelay() {
-        clearField("renegotiate-max-record-delay");
-    }
-
-    /**
-     * Sets: renegotiate-period.
-     *
-     * @param value the value. Null is refused: call <code>clearRenegotiatePeriod</code>
-     */
-    public void setRenegotiatePeriod(String value) {
-        change("renegotiate-period", value, "clearRenegotiatePeriod");
-    }
-
-    /** Clears <code>renegotiate-period</code>: the field takes its default. */
-    public void clearRenegotiatePeriod() {
-        clearField("renegotiate-period");
-    }
-
-    /**
-     * Sets: renegotiate-size.
-     *
-     * @param value the value. Null is refused: call <code>clearRenegotiateSize</code>
-     */
-    public void setRenegotiateSize(String value) {
-        change("renegotiate-size", value, "clearRenegotiateSize");
-    }
-
-    /** Clears <code>renegotiate-size</code>: the field takes its default. */
-    public void clearRenegotiateSize() {
-        clearField("renegotiate-size");
-    }
-
-    /**
-     * Sets: renegotiation.
-     *
-     * @param value the value. Null is refused: call <code>clearRenegotiation</code>
-     */
-    public void setRenegotiation(String value) {
-        change("renegotiation", value, "clearRenegotiation");
-    }
-
-    /** Clears <code>renegotiation</code>: the field takes its default. */
-    public void clearRenegotiation() {
-        clearField("renegotiation");
-    }
-
-    /**
-     * Sets: retain-certificate. Default: <code>true</code>.
-     *
-     * @param value the value. Null is refused: call <code>clearRetainCertificate</code>
-     */
-    public void setRetainCertificate(String value) {
-        change("retain-certificate", value, "clearRetainCertificate");
-    }
-
-    /** Clears <code>retain-certificate</code>: the field takes its default. */
-    public void clearRetainCertificate() {
-        clearField("retain-certificate");
-    }
-
-    /**
-     * Sets: secure-renegotiation. Default: <code>request</code>.
-     *
-     * @param value the value. Null is refused: call <code>clearSecureRenegotiation</code>
-     */
-    public void setSecureRenegotiation(String value) {
-        change("secure-renegotiation", value, "clearSecureRenegotiation");
-    }
-
-    /** Clears <code>secure-renegotiation</code>: the field takes its default. */
-    public void clearSecureRenegotiation() {
-        clearField("secure-renegotiation");
-    }
-
-    /**
-     * Sets: server-name.
-     *
-     * @param value the value. Null is refused: call <code>clearServerName</code>
-     */
-    public void setServerName(String value) {
-        change("server-name", value, "clearServerName");
-    }
-
-    /** Clears <code>server-name</code>: the field takes its default. */
-    public void clearServerName() {
-        clearField("server-name");
-    }
-
-    /**
-     * Sets: session-mirroring. Default: <code>disabled</code>.
-     *
-     * @param value the value. Null is refused: call <code>clearSessionMirroring</code>
-     */
-    public void setSessionMirroring(String value) {
-        change("session-mirroring", value, "clearSessionMirroring");
-    }
-
-    /** Clears <code>session-mirroring</code>: the field takes its default. */
-    public void clearSessionMirroring() {
-        clearField("session-mirroring");
-    }
-
-    /**
-     * Sets: session-ticket.
-     *
-     * @param value the value. Null is refused: call <code>clearSessionTicket</code>
-     */
-    public void setSessionTicket(String value) {
-        change("session-ticket", value, "clearSessionTicket");
-    }
-
-    /** Clears <code>session-ticket</code>: the field takes its default. */
-    public void clearSessionTicket() {
-        clearField("session-ticket");
-    }
-
-    /**
-     * Sets: session-ticket-timeout. Default: <code>0</code>.
-     *
-     * @param value the value
-     */
-    public void setSessionTicketTimeout(long value) {
-        change("session-ticket-timeout", Value.of(value));
-    }
-
-    /** Clears <code>session-ticket-timeout</code>: the field takes its default. */
-    public void clearSessionTicketTimeout() {
-        clearField("session-ticket-timeout");
-    }
-
-    /**
-     * Sets: sni-default. Default: <code>false</code>.
-     *
-     * @param value the value. Null is refused: call <code>clearSniDefault</code>
-     */
-    public void setSniDefault(String value) {
-        change("sni-default", value, "clearSniDefault");
-    }
-
-    /** Clears <code>sni-default</code>: the field takes its default. */
-    public void clearSniDefault() {
-        clearField("sni-default");
-    }
-
-    /**
-     * Sets: sni-require. Default: <code>false</code>.
-     *
-     * @param value the value. Null is refused: call <code>clearSniRequire</code>
-     */
-    public void setSniRequire(String value) {
-        change("sni-require", value, "clearSniRequire");
-    }
-
-    /** Clears <code>sni-require</code>: the field takes its default. */
-    public void clearSniRequire() {
-        clearField("sni-require");
-    }
-
-    /**
      * Sets: source-ip-blacklist.
      *
      * @param value the value. Null is refused: call <code>clearSourceIpBlacklist</code>
@@ -946,75 +1136,5 @@ public final class ProfileClientSslEdit extends Edit {
     /** Clears <code>source-ip-whitelist</code>: the field takes its default. */
     public void clearSourceIpWhitelist() {
         clearField("source-ip-whitelist");
-    }
-
-    /**
-     * Sets: ssl-forward-proxy. Default: <code>disabled</code>.
-     *
-     * @param value the value. Null is refused: call <code>clearSslForwardProxy</code>
-     */
-    public void setSslForwardProxy(String value) {
-        change("ssl-forward-proxy", value, "clearSslForwardProxy");
-    }
-
-    /** Clears <code>ssl-forward-proxy</code>: the field takes its default. */
-    public void clearSslForwardProxy() {
-        clearField("ssl-forward-proxy");
-    }
-
-    /**
-     * Sets: ssl-forward-proxy-bypass. Default: <code>disabled</code>.
-     *
-     * @param value the value. Null is refused: call <code>clearSslForwardProxyBypass</code>
-     */
-    public void setSslForwardProxyBypass(String value) {
-        change("ssl-forward-proxy-bypass", value, "clearSslForwardProxyBypass");
-    }
-
-    /** Clears <code>ssl-forward-proxy-bypass</code>: the field takes its default. */
-    public void clearSslForwardProxyBypass() {
-        clearField("ssl-forward-proxy-bypass");
-    }
-
-    /**
-     * Sets: ssl-sign-hash. Default: <code>any</code>.
-     *
-     * @param value the value. Null is refused: call <code>clearSslSignHash</code>
-     */
-    public void setSslSignHash(String value) {
-        change("ssl-sign-hash", value, "clearSslSignHash");
-    }
-
-    /** Clears <code>ssl-sign-hash</code>: the field takes its default. */
-    public void clearSslSignHash() {
-        clearField("ssl-sign-hash");
-    }
-
-    /**
-     * Sets: strict-resume.
-     *
-     * @param value the value. Null is refused: call <code>clearStrictResume</code>
-     */
-    public void setStrictResume(String value) {
-        change("strict-resume", value, "clearStrictResume");
-    }
-
-    /** Clears <code>strict-resume</code>: the field takes its default. */
-    public void clearStrictResume() {
-        clearField("strict-resume");
-    }
-
-    /**
-     * Sets: unclean-shutdown.
-     *
-     * @param value the value. Null is refused: call <code>clearUncleanShutdown</code>
-     */
-    public void setUncleanShutdown(String value) {
-        change("unclean-shutdown", value, "clearUncleanShutdown");
-    }
-
-    /** Clears <code>unclean-shutdown</code>: the field takes its default. */
-    public void clearUncleanShutdown() {
-        clearField("unclean-shutdown");
     }
 }

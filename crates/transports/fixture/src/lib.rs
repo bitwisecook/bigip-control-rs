@@ -23,6 +23,7 @@ use serde_json::{Value, json};
 pub mod access;
 pub mod firewall;
 pub mod gtm;
+mod plain;
 mod traffic;
 pub mod waf;
 
@@ -2326,6 +2327,27 @@ fn tmsh_monitor_line(state: &mut State, line: &str, verb: &str, name: &str) -> R
     Ok(())
 }
 
+fn tmsh_plain_line(state: &mut State, line: &str, words: &[&str]) -> Result<(), String> {
+    state.generation += 1;
+    let generation = state.generation;
+    plain::line(&mut state.gtm, generation, words)
+        .unwrap_or_else(|| Err(format!("Syntax Error: the fixture does not model {line}")))
+}
+
+/// The reply to a `list`, with the text of the objects or of the refusal.
+fn tmsh_listing(listed: Result<String, String>) -> TmshReply {
+    let exit = Some(i32::from(listed.is_err()));
+    let (stdout, stderr) = listed.map_or_else(
+        |refusal| (String::new(), refusal),
+        |text| (text, String::new()),
+    );
+    TmshReply {
+        stdout,
+        stderr,
+        exit,
+    }
+}
+
 impl Device {
     /// Runs the lines of a `cli transaction` that the fixture models. As on
     /// the device, a line with a syntax error is not in the transaction, and
@@ -2338,6 +2360,7 @@ impl Device {
             state.pools.clone(),
             state.monitors.clone(),
             state.firewall.clone(),
+            state.gtm.clone(),
             state.generation,
             state.virtuals.clone(),
             state.listeners.clone(),
@@ -2389,7 +2412,7 @@ impl Device {
                     .then_some(())
                     .ok_or_else(|| format!("01020036:3: The requested rule was not found: {line}")),
                 [] => Ok(()),
-                _ if inside => Err(format!("Syntax Error: the fixture does not model {line}")),
+                words if inside => tmsh_plain_line(&mut state, line, words),
                 _ => Ok(()),
             };
             match result {
@@ -2412,6 +2435,7 @@ impl Device {
                 state.pools,
                 state.monitors,
                 state.firewall,
+                state.gtm,
                 state.generation,
                 state.virtuals,
                 state.listeners,
@@ -2488,41 +2512,17 @@ impl TmshCarrier for Device {
 }
 
 impl Device {
-    /// A merge of one iRule, which is its own load.
+    /// A merge of one iRule or one tmsh script, which is its own load.
     fn tmsh_merge(&self, text: &str) -> TmshReply {
-        let rule = text
-            .strip_prefix("ltm rule ")
-            .and_then(|text| text.split_once(" {\n"))
-            .and_then(|(name, body)| Some((name, body.trim_end().strip_suffix('}')?)));
-        let stderr = if let Some((name, code)) = rule {
-            let mut state = self.state();
-            state.generation += 1;
-            state.commits += 1;
-            let fields = json!({"apiAnonymous": code.trim_end()});
-            let rule = gtm::object("ltm/rule", name, state.generation, &fields);
-            let rules = state.gtm.entry("ltm/rule".into()).or_default();
-            rules.insert(name.to_owned(), rule);
-            String::new()
-        } else {
-            "Syntax Error: the fixture merges only an iRule".to_owned()
-        };
+        let mut state = self.state();
+        state.generation += 1;
+        let generation = state.generation;
+        let merged = plain::merge(&mut state.gtm, generation, text);
+        state.commits += u32::from(merged.is_some());
+        let refusal = "Syntax Error: the fixture merges only an iRule or a tmsh script";
         TmshReply {
             stdout: String::new(),
-            stderr,
-            exit: Some(0),
-        }
-    }
-
-    /// The tmsh text of an iRule, or no text without it.
-    fn tmsh_rule(&self, name: &str) -> TmshReply {
-        let state = self.state();
-        let rule = state.gtm.get("ltm/rule").and_then(|all| all.get(name));
-        let code = rule.and_then(|rule| rule["apiAnonymous"].as_str());
-        TmshReply {
-            stdout: code.map_or_else(String::new, |code| {
-                format!("ltm rule {} {{\n{code}\n}}\n", name.trim_start_matches('/'))
-            }),
-            stderr: String::new(),
+            stderr: merged.map_or(refusal, |()| "").into(),
             exit: Some(0),
         }
     }
@@ -2601,25 +2601,18 @@ impl Device {
         if let Some(rest) = command.split("list ltm monitor http ").nth(1) {
             return self.tmsh_monitor(rest);
         }
-        if let Some((_, name)) = command.split_once("list ltm rule ") {
-            return self.tmsh_rule(name.split(' ').next().unwrap_or_default());
+        if let Some(listed) = plain::list(&self.state().gtm, &command) {
+            return tmsh_listing(listed);
         }
         if let Some((_, rest)) = command.split_once("list ltm virtual ") {
             return self.tmsh_virtual(rest.split(' ').next().unwrap_or_default());
         }
         if command.contains("list ltm pool") {
-            return match self.tmsh_pool(&name) {
-                Some(text) => TmshReply {
-                    stdout: text,
-                    stderr: String::new(),
-                    exit: Some(0),
-                },
-                None => TmshReply {
-                    stdout: String::new(),
-                    stderr: format!("01020036:3: The requested pool ({name}) was not found."),
-                    exit: Some(1),
-                },
-            };
+            return tmsh_listing(
+                self.tmsh_pool(&name).ok_or_else(|| {
+                    format!("01020036:3: The requested pool ({name}) was not found.")
+                }),
+            );
         }
         TmshReply {
             stdout: String::new(),

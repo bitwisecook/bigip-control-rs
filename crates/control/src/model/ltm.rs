@@ -1364,6 +1364,22 @@ impl<'v> CipherGroup<'v> {
         self.0.names("allow")
     }
 
+    /// Description.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// Order of the ciphers. Default: `default`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn ordering(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("ordering")
+    }
+
     /// Require.
     ///
     /// # Errors
@@ -1386,22 +1402,6 @@ impl<'v> CipherGroup<'v> {
     /// `bigip.view.not-loaded` when the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
-    }
-
-    /// description.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("description")
-    }
-
-    /// ordering. Default: `default`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn ordering(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("ordering")
     }
 
     /// tm-partition.
@@ -1431,6 +1431,34 @@ impl CipherGroupEdit<'_> {
     /// Clears `allow`.
     pub fn clear_allow(&mut self) -> &mut Self {
         self.0.clear("allow");
+        self
+    }
+
+    /// Sets `description`.
+    ///
+    /// Description.
+    pub fn set_description(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("description", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `description`.
+    pub fn clear_description(&mut self) -> &mut Self {
+        self.0.clear("description");
+        self
+    }
+
+    /// Sets `ordering`.
+    ///
+    /// Order of the ciphers. Default: `default`.
+    pub fn set_ordering(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("ordering", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `ordering`.
+    pub fn clear_ordering(&mut self) -> &mut Self {
+        self.0.clear("ordering");
         self
     }
 
@@ -1476,34 +1504,6 @@ impl CipherGroupEdit<'_> {
         self
     }
 
-    /// Sets `description`.
-    ///
-    /// description.
-    pub fn set_description(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("description", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `description`.
-    pub fn clear_description(&mut self) -> &mut Self {
-        self.0.clear("description");
-        self
-    }
-
-    /// Sets `ordering`.
-    ///
-    /// ordering. Default: `default`.
-    pub fn set_ordering(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("ordering", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `ordering`.
-    pub fn clear_ordering(&mut self) -> &mut Self {
-        self.0.clear("ordering");
-        self
-    }
-
     /// Sets `tm-partition`.
     ///
     /// tm-partition.
@@ -1535,6 +1535,14 @@ impl<'v> CipherRule<'v> {
         self.0.text("cipher")
     }
 
+    /// Description.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
     /// Key exchange groups. Default: `DEFAULT`.
     ///
     /// # Errors
@@ -1549,14 +1557,6 @@ impl<'v> CipherRule<'v> {
     /// `bigip.view.not-loaded` when the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
-    }
-
-    /// description.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("description")
     }
 
     /// tm-partition.
@@ -1589,6 +1589,20 @@ impl CipherRuleEdit<'_> {
         self
     }
 
+    /// Sets `description`.
+    ///
+    /// Description.
+    pub fn set_description(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("description", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `description`.
+    pub fn clear_description(&mut self) -> &mut Self {
+        self.0.clear("description");
+        self
+    }
+
     /// Sets `dh-groups`.
     ///
     /// Key exchange groups. Default: `DEFAULT`.
@@ -1614,20 +1628,6 @@ impl CipherRuleEdit<'_> {
     /// Clears `app-service`.
     pub fn clear_app_service(&mut self) -> &mut Self {
         self.0.clear("app-service");
-        self
-    }
-
-    /// Sets `description`.
-    ///
-    /// description.
-    pub fn set_description(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("description", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `description`.
-    pub fn clear_description(&mut self) -> &mut Self {
-        self.0.clear("description");
         self
     }
 
@@ -10611,12 +10611,36 @@ impl<'v> Node<'v> {
         self.0.text("description")
     }
 
+    /// Connection rate limit. Default: `disabled`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn rate_limit(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("rate-limit")
+    }
+
+    /// Dynamic ratio. Default: `1`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn dynamic_ratio(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("dynamic-ratio")
+    }
+
     /// Health monitors. Default: `default`.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
     pub fn monitor(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("monitor")
+    }
+
+    /// Delay timeout. Default: `0`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn delay_timeout(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("delay-timeout")
     }
 
     /// Ratio. Default: `1`.
@@ -10627,6 +10651,38 @@ impl<'v> Node<'v> {
         self.0.integer("ratio")
     }
 
+    /// Log of monitor actions. Default: `disabled`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn logging(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("logging")
+    }
+
+    /// Session. Default: `user-enabled`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn session(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("session")
+    }
+
+    /// State. The device sets it.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn state(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("state")
+    }
+
+    /// Made from a domain name. Default: `false`. The device sets it.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn ephemeral(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("ephemeral")
+    }
+
     /// app-service.
     ///
     /// # Errors
@@ -10635,60 +10691,12 @@ impl<'v> Node<'v> {
         self.0.text("app-service")
     }
 
-    /// dynamic-ratio. Default: `1`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn dynamic_ratio(&self) -> Result<Option<i64>, Error> {
-        self.0.integer("dynamic-ratio")
-    }
-
-    /// ephemeral. Default: `false`. The device sets it.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn ephemeral(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("ephemeral")
-    }
-
-    /// logging. Default: `disabled`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn logging(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("logging")
-    }
-
     /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
     pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
-    }
-
-    /// rate-limit. Default: `0`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn rate_limit(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("rate-limit")
-    }
-
-    /// session. Default: `user-enabled`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn session(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("session")
-    }
-
-    /// state.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn state(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("state")
     }
 }
 
@@ -10741,6 +10749,34 @@ impl NodeEdit<'_> {
         self
     }
 
+    /// Sets `rate-limit`.
+    ///
+    /// Connection rate limit. Default: `disabled`.
+    pub fn set_rate_limit(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("rate-limit", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `rate-limit`.
+    pub fn clear_rate_limit(&mut self) -> &mut Self {
+        self.0.clear("rate-limit");
+        self
+    }
+
+    /// Sets `dynamic-ratio`.
+    ///
+    /// Dynamic ratio. Default: `1`.
+    pub fn set_dynamic_ratio(&mut self, value: i64) -> &mut Self {
+        self.0.set("dynamic-ratio", Value::Integer(value));
+        self
+    }
+
+    /// Clears `dynamic-ratio`.
+    pub fn clear_dynamic_ratio(&mut self) -> &mut Self {
+        self.0.clear("dynamic-ratio");
+        self
+    }
+
     /// Sets `monitor`.
     ///
     /// Health monitors. Default: `default`.
@@ -10752,6 +10788,20 @@ impl NodeEdit<'_> {
     /// Clears `monitor`.
     pub fn clear_monitor(&mut self) -> &mut Self {
         self.0.clear("monitor");
+        self
+    }
+
+    /// Sets `delay-timeout`.
+    ///
+    /// Delay timeout. Default: `0`.
+    pub fn set_delay_timeout(&mut self, value: i64) -> &mut Self {
+        self.0.set("delay-timeout", Value::Integer(value));
+        self
+    }
+
+    /// Clears `delay-timeout`.
+    pub fn clear_delay_timeout(&mut self) -> &mut Self {
+        self.0.clear("delay-timeout");
         self
     }
 
@@ -10769,6 +10819,34 @@ impl NodeEdit<'_> {
         self
     }
 
+    /// Sets `logging`.
+    ///
+    /// Log of monitor actions. Default: `disabled`.
+    pub fn set_logging(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("logging", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `logging`.
+    pub fn clear_logging(&mut self) -> &mut Self {
+        self.0.clear("logging");
+        self
+    }
+
+    /// Sets `session`.
+    ///
+    /// Session. Default: `user-enabled`.
+    pub fn set_session(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("session", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `session`.
+    pub fn clear_session(&mut self) -> &mut Self {
+        self.0.clear("session");
+        self
+    }
+
     /// Sets `app-service`.
     ///
     /// app-service.
@@ -10783,34 +10861,6 @@ impl NodeEdit<'_> {
         self
     }
 
-    /// Sets `dynamic-ratio`.
-    ///
-    /// dynamic-ratio. Default: `1`.
-    pub fn set_dynamic_ratio(&mut self, value: i64) -> &mut Self {
-        self.0.set("dynamic-ratio", Value::Integer(value));
-        self
-    }
-
-    /// Clears `dynamic-ratio`.
-    pub fn clear_dynamic_ratio(&mut self) -> &mut Self {
-        self.0.clear("dynamic-ratio");
-        self
-    }
-
-    /// Sets `logging`.
-    ///
-    /// logging. Default: `disabled`.
-    pub fn set_logging(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("logging", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `logging`.
-    pub fn clear_logging(&mut self) -> &mut Self {
-        self.0.clear("logging");
-        self
-    }
-
     /// Sets `tm-partition`.
     ///
     /// tm-partition.
@@ -10822,48 +10872,6 @@ impl NodeEdit<'_> {
     /// Clears `tm-partition`.
     pub fn clear_tm_partition(&mut self) -> &mut Self {
         self.0.clear("tm-partition");
-        self
-    }
-
-    /// Sets `rate-limit`.
-    ///
-    /// rate-limit. Default: `0`.
-    pub fn set_rate_limit(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("rate-limit", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `rate-limit`.
-    pub fn clear_rate_limit(&mut self) -> &mut Self {
-        self.0.clear("rate-limit");
-        self
-    }
-
-    /// Sets `session`.
-    ///
-    /// session. Default: `user-enabled`.
-    pub fn set_session(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("session", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `session`.
-    pub fn clear_session(&mut self) -> &mut Self {
-        self.0.clear("session");
-        self
-    }
-
-    /// Sets `state`.
-    ///
-    /// state.
-    pub fn set_state(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("state", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `state`.
-    pub fn clear_state(&mut self) -> &mut Self {
-        self.0.clear("state");
         self
     }
 }
@@ -16228,12 +16236,460 @@ impl<'v> ProfileClientSsl<'v> {
         self.0.text("ciphers")
     }
 
+    /// Dynamic record sizing.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn allow_dynamic_record_sizing(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("allow-dynamic-record-sizing")
+    }
+
     /// Options.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
     pub fn options(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("options")
+    }
+
+    /// Expired CRL allowed.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn allow_expired_crl(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("allow-expired-crl")
+    }
+
+    /// Non-SSL connections.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn allow_non_ssl(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("allow-non-ssl")
+    }
+
+    /// Frequency of client authentication.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn authenticate(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("authenticate")
+    }
+
+    /// Certificate chain depth.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn authenticate_depth(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("authenticate-depth")
+    }
+
+    /// Bypass on a client certificate failure. Default: `disabled`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn bypass_on_client_cert_fail(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("bypass-on-client-cert-fail")
+    }
+
+    /// Bypass on a handshake alert. Default: `disabled`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn bypass_on_handshake_alert(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("bypass-on-handshake-alert")
+    }
+
+    /// Unknown OCSP status of a delegated certificate.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn c3d_drop_unknown_ocsp_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("c3d-drop-unknown-ocsp-status")
+    }
+
+    /// Trusted certificate authorities.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn ca_file(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("ca-file")
+    }
+
+    /// Session cache size.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn cache_size(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("cache-size")
+    }
+
+    /// Session cache timeout.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn cache_timeout(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("cache-timeout")
+    }
+
+    /// Lifespan of a made certificate. Default: `30`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn cert_lifespan(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("cert-lifespan")
+    }
+
+    /// Certificate lookup by address and port. Default: `disabled`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn cert_lookup_by_ipaddr_port(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("cert-lookup-by-ipaddr-port")
+    }
+
+    /// Advertised certificate authorities.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn client_cert_ca(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("client-cert-ca")
+    }
+
+    /// TLS 1.3 early data.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn data_0rtt(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("data-0rtt")
+    }
+
+    /// Default action of the forward proxy bypass. Default: `intercept`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn forward_proxy_bypass_default_action(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("forward-proxy-bypass-default-action")
+    }
+
+    /// Generic alert. Default: `enabled`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn generic_alert(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("generic-alert")
+    }
+
+    /// Handshake timeout.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn handshake_timeout(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("handshake-timeout")
+    }
+
+    /// CA key chain comes from the parent. The device sets it.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn inherit_ca_certkeychain(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("inherit-ca-certkeychain")
+    }
+
+    /// Key chain comes from the parent. Default: `false`. The device sets it.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn inherit_certkeychain(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("inherit-certkeychain")
+    }
+
+    /// Log publisher.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn log_publisher(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("log-publisher")
+    }
+
+    /// Log level of delegation events.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn log_ssl_c3d_events(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("log-ssl-c3d-events")
+    }
+
+    /// Log level of client authentication events.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn log_ssl_client_authentication_events(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("log-ssl-client-authentication-events")
+    }
+
+    /// Log level of forward proxy events.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn log_ssl_forward_proxy_events(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("log-ssl-forward-proxy-events")
+    }
+
+    /// Log level of handshake events.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn log_ssl_handshake_events(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("log-ssl-handshake-events")
+    }
+
+    /// Maximum active handshakes. Default: `0`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn max_active_handshakes(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("max-active-handshakes")
+    }
+
+    /// Maximum renegotiations of the profile each minute. Default: `0`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn max_aggregate_renegotiation_per_minute(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("max-aggregate-renegotiation-per-minute")
+    }
+
+    /// Maximum renegotiations of a connection each minute. Default: `5`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn max_renegotiations_per_minute(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("max-renegotiations-per-minute")
+    }
+
+    /// Maximum record size.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn maximum_record_size(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("maximum-record-size")
+    }
+
+    /// ModSSL methods.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn mod_ssl_methods(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("mod-ssl-methods")
+    }
+
+    /// State. Default: `disabled`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn mode(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("mode")
+    }
+
+    /// Certificate status goes to the virtual server. Default: `disabled`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn notify_cert_status_to_virtual_server(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("notify-cert-status-to-virtual-server")
+    }
+
+    /// OCSP stapling. Default: `disabled`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn ocsp_stapling(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("ocsp-stapling")
+    }
+
+    /// Client certificate. Default: `ignore`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn peer_cert_mode(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("peer-cert-mode")
+    }
+
+    /// Timeout when the peer does not renegotiate. Default: `10`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn peer_no_renegotiate_timeout(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("peer-no-renegotiate-timeout")
+    }
+
+    /// Proxy SSL. Default: `disabled`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn proxy_ssl(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("proxy-ssl")
+    }
+
+    /// Proxy SSL passthrough. Default: `disabled`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn proxy_ssl_passthrough(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("proxy-ssl-passthrough")
+    }
+
+    /// Maximum record delay of a renegotiation.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn renegotiate_max_record_delay(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("renegotiate-max-record-delay")
+    }
+
+    /// Renegotiation period.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn renegotiate_period(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("renegotiate-period")
+    }
+
+    /// Renegotiation size in megabytes.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn renegotiate_size(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("renegotiate-size")
+    }
+
+    /// Renegotiation.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn renegotiation(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("renegotiation")
+    }
+
+    /// Client certificate stays in the session. Default: `true`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn retain_certificate(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("retain-certificate")
+    }
+
+    /// Secure renegotiation. Default: `request`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn secure_renegotiation(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("secure-renegotiation")
+    }
+
+    /// Server name.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn server_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("server-name")
+    }
+
+    /// Session mirroring. Default: `disabled`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn session_mirroring(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("session-mirroring")
+    }
+
+    /// Session ticket.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn session_ticket(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("session-ticket")
+    }
+
+    /// Session ticket timeout. Default: `0`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn session_ticket_timeout(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("session-ticket-timeout")
+    }
+
+    /// Default profile for SNI. Default: `false`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn sni_default(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("sni-default")
+    }
+
+    /// SNI is required. Default: `false`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn sni_require(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("sni-require")
+    }
+
+    /// Client certificate constrained delegation.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn ssl_c3d(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("ssl-c3d")
+    }
+
+    /// Forward proxy. Default: `disabled`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn ssl_forward_proxy(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("ssl-forward-proxy")
+    }
+
+    /// Forward proxy bypass. Default: `disabled`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn ssl_forward_proxy_bypass(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("ssl-forward-proxy-bypass")
+    }
+
+    /// Verified handshake of the forward proxy.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn ssl_forward_proxy_verified_handshake(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("ssl-forward-proxy-verified-handshake")
+    }
+
+    /// Signature hash. Default: `any`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn ssl_sign_hash(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("ssl-sign-hash")
+    }
+
+    /// Strict resume.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn strict_resume(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("strict-resume")
+    }
+
+    /// Unclean shutdown.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn unclean_shutdown(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("unclean-shutdown")
     }
 
     /// alert-timeout.
@@ -16244,30 +16700,6 @@ impl<'v> ProfileClientSsl<'v> {
         self.0.text("alert-timeout")
     }
 
-    /// allow-dynamic-record-sizing.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn allow_dynamic_record_sizing(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("allow-dynamic-record-sizing")
-    }
-
-    /// allow-expired-crl.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn allow_expired_crl(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("allow-expired-crl")
-    }
-
-    /// allow-non-ssl.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn allow_non_ssl(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("allow-non-ssl")
-    }
-
     /// app-service.
     ///
     /// # Errors
@@ -16276,92 +16708,12 @@ impl<'v> ProfileClientSsl<'v> {
         self.0.text("app-service")
     }
 
-    /// authenticate.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn authenticate(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("authenticate")
-    }
-
-    /// authenticate-depth.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn authenticate_depth(&self) -> Result<Option<i64>, Error> {
-        self.0.integer("authenticate-depth")
-    }
-
-    /// bypass-on-client-cert-fail. Default: `disabled`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn bypass_on_client_cert_fail(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("bypass-on-client-cert-fail")
-    }
-
-    /// bypass-on-handshake-alert. Default: `disabled`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn bypass_on_handshake_alert(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("bypass-on-handshake-alert")
-    }
-
-    /// ca-file.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn ca_file(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("ca-file")
-    }
-
-    /// cache-size.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn cache_size(&self) -> Result<Option<i64>, Error> {
-        self.0.integer("cache-size")
-    }
-
-    /// cache-timeout.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn cache_timeout(&self) -> Result<Option<i64>, Error> {
-        self.0.integer("cache-timeout")
-    }
-
     /// cert-extension-includes.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
     pub fn cert_extension_includes(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("cert-extension-includes")
-    }
-
-    /// cert-lifespan. Default: `30`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn cert_lifespan(&self) -> Result<Option<i64>, Error> {
-        self.0.integer("cert-lifespan")
-    }
-
-    /// cert-lookup-by-ipaddr-port. Default: `disabled`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn cert_lookup_by_ipaddr_port(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("cert-lookup-by-ipaddr-port")
-    }
-
-    /// client-cert-ca.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn client_cert_ca(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("client-cert-ca")
     }
 
     /// crl-file.
@@ -16396,30 +16748,6 @@ impl<'v> ProfileClientSsl<'v> {
         self.0.text("destination-ip-whitelist")
     }
 
-    /// forward-proxy-bypass-default-action. Default: `intercept`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn forward_proxy_bypass_default_action(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("forward-proxy-bypass-default-action")
-    }
-
-    /// generic-alert. Default: `enabled`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn generic_alert(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("generic-alert")
-    }
-
-    /// handshake-timeout.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn handshake_timeout(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("handshake-timeout")
-    }
-
     /// hostname-blacklist.
     ///
     /// # Errors
@@ -16436,78 +16764,6 @@ impl<'v> ProfileClientSsl<'v> {
         self.0.text("hostname-whitelist")
     }
 
-    /// inherit-certkeychain. Default: `false`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn inherit_certkeychain(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("inherit-certkeychain")
-    }
-
-    /// max-active-handshakes. Default: `0`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn max_active_handshakes(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("max-active-handshakes")
-    }
-
-    /// max-aggregate-renegotiation-per-minute. Default: `0`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn max_aggregate_renegotiation_per_minute(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("max-aggregate-renegotiation-per-minute")
-    }
-
-    /// max-renegotiations-per-minute. Default: `5`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn max_renegotiations_per_minute(&self) -> Result<Option<i64>, Error> {
-        self.0.integer("max-renegotiations-per-minute")
-    }
-
-    /// maximum-record-size.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn maximum_record_size(&self) -> Result<Option<i64>, Error> {
-        self.0.integer("maximum-record-size")
-    }
-
-    /// mod-ssl-methods.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn mod_ssl_methods(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("mod-ssl-methods")
-    }
-
-    /// mode. Default: `disabled`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn mode(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("mode")
-    }
-
-    /// notify-cert-status-to-virtual-server. Default: `disabled`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn notify_cert_status_to_virtual_server(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("notify-cert-status-to-virtual-server")
-    }
-
-    /// ocsp-stapling. Default: `disabled`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn ocsp_stapling(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("ocsp-stapling")
-    }
-
     /// tm-partition.
     ///
     /// # Errors
@@ -16522,22 +16778,6 @@ impl<'v> ProfileClientSsl<'v> {
     /// `bigip.view.not-loaded` when the load did not read it.
     pub fn passphrase(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("passphrase")
-    }
-
-    /// peer-cert-mode. Default: `ignore`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn peer_cert_mode(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("peer-cert-mode")
-    }
-
-    /// peer-no-renegotiate-timeout. Default: `10`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn peer_no_renegotiate_timeout(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("peer-no-renegotiate-timeout")
     }
 
     /// proxy-ca-cert.
@@ -16564,118 +16804,6 @@ impl<'v> ProfileClientSsl<'v> {
         self.0.text("proxy-ca-passphrase")
     }
 
-    /// proxy-ssl. Default: `disabled`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn proxy_ssl(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("proxy-ssl")
-    }
-
-    /// proxy-ssl-passthrough. Default: `disabled`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn proxy_ssl_passthrough(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("proxy-ssl-passthrough")
-    }
-
-    /// renegotiate-max-record-delay.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn renegotiate_max_record_delay(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("renegotiate-max-record-delay")
-    }
-
-    /// renegotiate-period.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn renegotiate_period(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("renegotiate-period")
-    }
-
-    /// renegotiate-size.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn renegotiate_size(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("renegotiate-size")
-    }
-
-    /// renegotiation.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn renegotiation(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("renegotiation")
-    }
-
-    /// retain-certificate. Default: `true`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn retain_certificate(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("retain-certificate")
-    }
-
-    /// secure-renegotiation. Default: `request`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn secure_renegotiation(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("secure-renegotiation")
-    }
-
-    /// server-name.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn server_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("server-name")
-    }
-
-    /// session-mirroring. Default: `disabled`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn session_mirroring(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("session-mirroring")
-    }
-
-    /// session-ticket.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn session_ticket(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("session-ticket")
-    }
-
-    /// session-ticket-timeout. Default: `0`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn session_ticket_timeout(&self) -> Result<Option<i64>, Error> {
-        self.0.integer("session-ticket-timeout")
-    }
-
-    /// sni-default. Default: `false`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn sni_default(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("sni-default")
-    }
-
-    /// sni-require. Default: `false`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn sni_require(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("sni-require")
-    }
-
     /// source-ip-blacklist.
     ///
     /// # Errors
@@ -16690,46 +16818,6 @@ impl<'v> ProfileClientSsl<'v> {
     /// `bigip.view.not-loaded` when the load did not read it.
     pub fn source_ip_whitelist(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("source-ip-whitelist")
-    }
-
-    /// ssl-forward-proxy. Default: `disabled`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn ssl_forward_proxy(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("ssl-forward-proxy")
-    }
-
-    /// ssl-forward-proxy-bypass. Default: `disabled`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn ssl_forward_proxy_bypass(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("ssl-forward-proxy-bypass")
-    }
-
-    /// ssl-sign-hash. Default: `any`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn ssl_sign_hash(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("ssl-sign-hash")
-    }
-
-    /// strict-resume.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn strict_resume(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("strict-resume")
-    }
-
-    /// unclean-shutdown.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn unclean_shutdown(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("unclean-shutdown")
     }
 }
 
@@ -16824,6 +16912,21 @@ impl ProfileClientSslEdit<'_> {
         self
     }
 
+    /// Sets `allow-dynamic-record-sizing`.
+    ///
+    /// Dynamic record sizing.
+    pub fn set_allow_dynamic_record_sizing(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("allow-dynamic-record-sizing", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `allow-dynamic-record-sizing`.
+    pub fn clear_allow_dynamic_record_sizing(&mut self) -> &mut Self {
+        self.0.clear("allow-dynamic-record-sizing");
+        self
+    }
+
     /// Sets `options`.
     ///
     /// Options.
@@ -16835,6 +16938,791 @@ impl ProfileClientSslEdit<'_> {
     /// Clears `options`.
     pub fn clear_options(&mut self) -> &mut Self {
         self.0.clear("options");
+        self
+    }
+
+    /// Sets `allow-expired-crl`.
+    ///
+    /// Expired CRL allowed.
+    pub fn set_allow_expired_crl(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("allow-expired-crl", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `allow-expired-crl`.
+    pub fn clear_allow_expired_crl(&mut self) -> &mut Self {
+        self.0.clear("allow-expired-crl");
+        self
+    }
+
+    /// Sets `allow-non-ssl`.
+    ///
+    /// Non-SSL connections.
+    pub fn set_allow_non_ssl(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("allow-non-ssl", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `allow-non-ssl`.
+    pub fn clear_allow_non_ssl(&mut self) -> &mut Self {
+        self.0.clear("allow-non-ssl");
+        self
+    }
+
+    /// Sets `authenticate`.
+    ///
+    /// Frequency of client authentication.
+    pub fn set_authenticate(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("authenticate", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `authenticate`.
+    pub fn clear_authenticate(&mut self) -> &mut Self {
+        self.0.clear("authenticate");
+        self
+    }
+
+    /// Sets `authenticate-depth`.
+    ///
+    /// Certificate chain depth.
+    pub fn set_authenticate_depth(&mut self, value: i64) -> &mut Self {
+        self.0.set("authenticate-depth", Value::Integer(value));
+        self
+    }
+
+    /// Clears `authenticate-depth`.
+    pub fn clear_authenticate_depth(&mut self) -> &mut Self {
+        self.0.clear("authenticate-depth");
+        self
+    }
+
+    /// Sets `bypass-on-client-cert-fail`.
+    ///
+    /// Bypass on a client certificate failure. Default: `disabled`.
+    pub fn set_bypass_on_client_cert_fail(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("bypass-on-client-cert-fail", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `bypass-on-client-cert-fail`.
+    pub fn clear_bypass_on_client_cert_fail(&mut self) -> &mut Self {
+        self.0.clear("bypass-on-client-cert-fail");
+        self
+    }
+
+    /// Sets `bypass-on-handshake-alert`.
+    ///
+    /// Bypass on a handshake alert. Default: `disabled`.
+    pub fn set_bypass_on_handshake_alert(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("bypass-on-handshake-alert", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `bypass-on-handshake-alert`.
+    pub fn clear_bypass_on_handshake_alert(&mut self) -> &mut Self {
+        self.0.clear("bypass-on-handshake-alert");
+        self
+    }
+
+    /// Sets `c3d-drop-unknown-ocsp-status`.
+    ///
+    /// Unknown OCSP status of a delegated certificate.
+    pub fn set_c3d_drop_unknown_ocsp_status(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("c3d-drop-unknown-ocsp-status", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `c3d-drop-unknown-ocsp-status`.
+    pub fn clear_c3d_drop_unknown_ocsp_status(&mut self) -> &mut Self {
+        self.0.clear("c3d-drop-unknown-ocsp-status");
+        self
+    }
+
+    /// Sets `ca-file`.
+    ///
+    /// Trusted certificate authorities.
+    pub fn set_ca_file(&mut self, path: &str) -> &mut Self {
+        self.0.set("ca-file", link(path));
+        self
+    }
+
+    /// Clears `ca-file`.
+    pub fn clear_ca_file(&mut self) -> &mut Self {
+        self.0.clear("ca-file");
+        self
+    }
+
+    /// Sets `cache-size`.
+    ///
+    /// Session cache size.
+    pub fn set_cache_size(&mut self, value: i64) -> &mut Self {
+        self.0.set("cache-size", Value::Integer(value));
+        self
+    }
+
+    /// Clears `cache-size`.
+    pub fn clear_cache_size(&mut self) -> &mut Self {
+        self.0.clear("cache-size");
+        self
+    }
+
+    /// Sets `cache-timeout`.
+    ///
+    /// Session cache timeout.
+    pub fn set_cache_timeout(&mut self, value: i64) -> &mut Self {
+        self.0.set("cache-timeout", Value::Integer(value));
+        self
+    }
+
+    /// Clears `cache-timeout`.
+    pub fn clear_cache_timeout(&mut self) -> &mut Self {
+        self.0.clear("cache-timeout");
+        self
+    }
+
+    /// Sets `cert-lifespan`.
+    ///
+    /// Lifespan of a made certificate. Default: `30`.
+    pub fn set_cert_lifespan(&mut self, value: i64) -> &mut Self {
+        self.0.set("cert-lifespan", Value::Integer(value));
+        self
+    }
+
+    /// Clears `cert-lifespan`.
+    pub fn clear_cert_lifespan(&mut self) -> &mut Self {
+        self.0.clear("cert-lifespan");
+        self
+    }
+
+    /// Sets `cert-lookup-by-ipaddr-port`.
+    ///
+    /// Certificate lookup by address and port. Default: `disabled`.
+    pub fn set_cert_lookup_by_ipaddr_port(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("cert-lookup-by-ipaddr-port", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `cert-lookup-by-ipaddr-port`.
+    pub fn clear_cert_lookup_by_ipaddr_port(&mut self) -> &mut Self {
+        self.0.clear("cert-lookup-by-ipaddr-port");
+        self
+    }
+
+    /// Sets `client-cert-ca`.
+    ///
+    /// Advertised certificate authorities.
+    pub fn set_client_cert_ca(&mut self, path: &str) -> &mut Self {
+        self.0.set("client-cert-ca", link(path));
+        self
+    }
+
+    /// Clears `client-cert-ca`.
+    pub fn clear_client_cert_ca(&mut self) -> &mut Self {
+        self.0.clear("client-cert-ca");
+        self
+    }
+
+    /// Sets `data-0rtt`.
+    ///
+    /// TLS 1.3 early data.
+    pub fn set_data_0rtt(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("data-0rtt", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `data-0rtt`.
+    pub fn clear_data_0rtt(&mut self) -> &mut Self {
+        self.0.clear("data-0rtt");
+        self
+    }
+
+    /// Sets `forward-proxy-bypass-default-action`.
+    ///
+    /// Default action of the forward proxy bypass. Default: `intercept`.
+    pub fn set_forward_proxy_bypass_default_action(
+        &mut self,
+        value: impl Into<Box<str>>,
+    ) -> &mut Self {
+        self.0.set(
+            "forward-proxy-bypass-default-action",
+            Value::Text(value.into()),
+        );
+        self
+    }
+
+    /// Clears `forward-proxy-bypass-default-action`.
+    pub fn clear_forward_proxy_bypass_default_action(&mut self) -> &mut Self {
+        self.0.clear("forward-proxy-bypass-default-action");
+        self
+    }
+
+    /// Sets `generic-alert`.
+    ///
+    /// Generic alert. Default: `enabled`.
+    pub fn set_generic_alert(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("generic-alert", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `generic-alert`.
+    pub fn clear_generic_alert(&mut self) -> &mut Self {
+        self.0.clear("generic-alert");
+        self
+    }
+
+    /// Sets `handshake-timeout`.
+    ///
+    /// Handshake timeout.
+    pub fn set_handshake_timeout(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("handshake-timeout", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `handshake-timeout`.
+    pub fn clear_handshake_timeout(&mut self) -> &mut Self {
+        self.0.clear("handshake-timeout");
+        self
+    }
+
+    /// Sets `log-publisher`.
+    ///
+    /// Log publisher.
+    pub fn set_log_publisher(&mut self, path: &str) -> &mut Self {
+        self.0.set("log-publisher", link(path));
+        self
+    }
+
+    /// Clears `log-publisher`.
+    pub fn clear_log_publisher(&mut self) -> &mut Self {
+        self.0.clear("log-publisher");
+        self
+    }
+
+    /// Sets `log-ssl-c3d-events`.
+    ///
+    /// Log level of delegation events.
+    pub fn set_log_ssl_c3d_events(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("log-ssl-c3d-events", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `log-ssl-c3d-events`.
+    pub fn clear_log_ssl_c3d_events(&mut self) -> &mut Self {
+        self.0.clear("log-ssl-c3d-events");
+        self
+    }
+
+    /// Sets `log-ssl-client-authentication-events`.
+    ///
+    /// Log level of client authentication events.
+    pub fn set_log_ssl_client_authentication_events(
+        &mut self,
+        value: impl Into<Box<str>>,
+    ) -> &mut Self {
+        self.0.set(
+            "log-ssl-client-authentication-events",
+            Value::Text(value.into()),
+        );
+        self
+    }
+
+    /// Clears `log-ssl-client-authentication-events`.
+    pub fn clear_log_ssl_client_authentication_events(&mut self) -> &mut Self {
+        self.0.clear("log-ssl-client-authentication-events");
+        self
+    }
+
+    /// Sets `log-ssl-forward-proxy-events`.
+    ///
+    /// Log level of forward proxy events.
+    pub fn set_log_ssl_forward_proxy_events(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("log-ssl-forward-proxy-events", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `log-ssl-forward-proxy-events`.
+    pub fn clear_log_ssl_forward_proxy_events(&mut self) -> &mut Self {
+        self.0.clear("log-ssl-forward-proxy-events");
+        self
+    }
+
+    /// Sets `log-ssl-handshake-events`.
+    ///
+    /// Log level of handshake events.
+    pub fn set_log_ssl_handshake_events(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("log-ssl-handshake-events", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `log-ssl-handshake-events`.
+    pub fn clear_log_ssl_handshake_events(&mut self) -> &mut Self {
+        self.0.clear("log-ssl-handshake-events");
+        self
+    }
+
+    /// Sets `max-active-handshakes`.
+    ///
+    /// Maximum active handshakes. Default: `0`.
+    pub fn set_max_active_handshakes(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("max-active-handshakes", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `max-active-handshakes`.
+    pub fn clear_max_active_handshakes(&mut self) -> &mut Self {
+        self.0.clear("max-active-handshakes");
+        self
+    }
+
+    /// Sets `max-aggregate-renegotiation-per-minute`.
+    ///
+    /// Maximum renegotiations of the profile each minute. Default: `0`.
+    pub fn set_max_aggregate_renegotiation_per_minute(
+        &mut self,
+        value: impl Into<Box<str>>,
+    ) -> &mut Self {
+        self.0.set(
+            "max-aggregate-renegotiation-per-minute",
+            Value::Text(value.into()),
+        );
+        self
+    }
+
+    /// Clears `max-aggregate-renegotiation-per-minute`.
+    pub fn clear_max_aggregate_renegotiation_per_minute(&mut self) -> &mut Self {
+        self.0.clear("max-aggregate-renegotiation-per-minute");
+        self
+    }
+
+    /// Sets `max-renegotiations-per-minute`.
+    ///
+    /// Maximum renegotiations of a connection each minute. Default: `5`.
+    pub fn set_max_renegotiations_per_minute(&mut self, value: i64) -> &mut Self {
+        self.0
+            .set("max-renegotiations-per-minute", Value::Integer(value));
+        self
+    }
+
+    /// Clears `max-renegotiations-per-minute`.
+    pub fn clear_max_renegotiations_per_minute(&mut self) -> &mut Self {
+        self.0.clear("max-renegotiations-per-minute");
+        self
+    }
+
+    /// Sets `maximum-record-size`.
+    ///
+    /// Maximum record size.
+    pub fn set_maximum_record_size(&mut self, value: i64) -> &mut Self {
+        self.0.set("maximum-record-size", Value::Integer(value));
+        self
+    }
+
+    /// Clears `maximum-record-size`.
+    pub fn clear_maximum_record_size(&mut self) -> &mut Self {
+        self.0.clear("maximum-record-size");
+        self
+    }
+
+    /// Sets `mod-ssl-methods`.
+    ///
+    /// ModSSL methods.
+    pub fn set_mod_ssl_methods(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("mod-ssl-methods", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `mod-ssl-methods`.
+    pub fn clear_mod_ssl_methods(&mut self) -> &mut Self {
+        self.0.clear("mod-ssl-methods");
+        self
+    }
+
+    /// Sets `mode`.
+    ///
+    /// State. Default: `disabled`.
+    pub fn set_mode(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("mode", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `mode`.
+    pub fn clear_mode(&mut self) -> &mut Self {
+        self.0.clear("mode");
+        self
+    }
+
+    /// Sets `notify-cert-status-to-virtual-server`.
+    ///
+    /// Certificate status goes to the virtual server. Default: `disabled`.
+    pub fn set_notify_cert_status_to_virtual_server(
+        &mut self,
+        value: impl Into<Box<str>>,
+    ) -> &mut Self {
+        self.0.set(
+            "notify-cert-status-to-virtual-server",
+            Value::Text(value.into()),
+        );
+        self
+    }
+
+    /// Clears `notify-cert-status-to-virtual-server`.
+    pub fn clear_notify_cert_status_to_virtual_server(&mut self) -> &mut Self {
+        self.0.clear("notify-cert-status-to-virtual-server");
+        self
+    }
+
+    /// Sets `ocsp-stapling`.
+    ///
+    /// OCSP stapling. Default: `disabled`.
+    pub fn set_ocsp_stapling(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("ocsp-stapling", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `ocsp-stapling`.
+    pub fn clear_ocsp_stapling(&mut self) -> &mut Self {
+        self.0.clear("ocsp-stapling");
+        self
+    }
+
+    /// Sets `peer-cert-mode`.
+    ///
+    /// Client certificate. Default: `ignore`.
+    pub fn set_peer_cert_mode(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("peer-cert-mode", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `peer-cert-mode`.
+    pub fn clear_peer_cert_mode(&mut self) -> &mut Self {
+        self.0.clear("peer-cert-mode");
+        self
+    }
+
+    /// Sets `peer-no-renegotiate-timeout`.
+    ///
+    /// Timeout when the peer does not renegotiate. Default: `10`.
+    pub fn set_peer_no_renegotiate_timeout(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("peer-no-renegotiate-timeout", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `peer-no-renegotiate-timeout`.
+    pub fn clear_peer_no_renegotiate_timeout(&mut self) -> &mut Self {
+        self.0.clear("peer-no-renegotiate-timeout");
+        self
+    }
+
+    /// Sets `proxy-ssl`.
+    ///
+    /// Proxy SSL. Default: `disabled`.
+    pub fn set_proxy_ssl(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("proxy-ssl", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `proxy-ssl`.
+    pub fn clear_proxy_ssl(&mut self) -> &mut Self {
+        self.0.clear("proxy-ssl");
+        self
+    }
+
+    /// Sets `proxy-ssl-passthrough`.
+    ///
+    /// Proxy SSL passthrough. Default: `disabled`.
+    pub fn set_proxy_ssl_passthrough(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("proxy-ssl-passthrough", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `proxy-ssl-passthrough`.
+    pub fn clear_proxy_ssl_passthrough(&mut self) -> &mut Self {
+        self.0.clear("proxy-ssl-passthrough");
+        self
+    }
+
+    /// Sets `renegotiate-max-record-delay`.
+    ///
+    /// Maximum record delay of a renegotiation.
+    pub fn set_renegotiate_max_record_delay(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("renegotiate-max-record-delay", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `renegotiate-max-record-delay`.
+    pub fn clear_renegotiate_max_record_delay(&mut self) -> &mut Self {
+        self.0.clear("renegotiate-max-record-delay");
+        self
+    }
+
+    /// Sets `renegotiate-period`.
+    ///
+    /// Renegotiation period.
+    pub fn set_renegotiate_period(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("renegotiate-period", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `renegotiate-period`.
+    pub fn clear_renegotiate_period(&mut self) -> &mut Self {
+        self.0.clear("renegotiate-period");
+        self
+    }
+
+    /// Sets `renegotiate-size`.
+    ///
+    /// Renegotiation size in megabytes.
+    pub fn set_renegotiate_size(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("renegotiate-size", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `renegotiate-size`.
+    pub fn clear_renegotiate_size(&mut self) -> &mut Self {
+        self.0.clear("renegotiate-size");
+        self
+    }
+
+    /// Sets `renegotiation`.
+    ///
+    /// Renegotiation.
+    pub fn set_renegotiation(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("renegotiation", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `renegotiation`.
+    pub fn clear_renegotiation(&mut self) -> &mut Self {
+        self.0.clear("renegotiation");
+        self
+    }
+
+    /// Sets `retain-certificate`.
+    ///
+    /// Client certificate stays in the session. Default: `true`.
+    pub fn set_retain_certificate(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("retain-certificate", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `retain-certificate`.
+    pub fn clear_retain_certificate(&mut self) -> &mut Self {
+        self.0.clear("retain-certificate");
+        self
+    }
+
+    /// Sets `secure-renegotiation`.
+    ///
+    /// Secure renegotiation. Default: `request`.
+    pub fn set_secure_renegotiation(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("secure-renegotiation", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `secure-renegotiation`.
+    pub fn clear_secure_renegotiation(&mut self) -> &mut Self {
+        self.0.clear("secure-renegotiation");
+        self
+    }
+
+    /// Sets `server-name`.
+    ///
+    /// Server name.
+    pub fn set_server_name(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("server-name", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `server-name`.
+    pub fn clear_server_name(&mut self) -> &mut Self {
+        self.0.clear("server-name");
+        self
+    }
+
+    /// Sets `session-mirroring`.
+    ///
+    /// Session mirroring. Default: `disabled`.
+    pub fn set_session_mirroring(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("session-mirroring", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `session-mirroring`.
+    pub fn clear_session_mirroring(&mut self) -> &mut Self {
+        self.0.clear("session-mirroring");
+        self
+    }
+
+    /// Sets `session-ticket`.
+    ///
+    /// Session ticket.
+    pub fn set_session_ticket(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("session-ticket", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `session-ticket`.
+    pub fn clear_session_ticket(&mut self) -> &mut Self {
+        self.0.clear("session-ticket");
+        self
+    }
+
+    /// Sets `session-ticket-timeout`.
+    ///
+    /// Session ticket timeout. Default: `0`.
+    pub fn set_session_ticket_timeout(&mut self, value: i64) -> &mut Self {
+        self.0.set("session-ticket-timeout", Value::Integer(value));
+        self
+    }
+
+    /// Clears `session-ticket-timeout`.
+    pub fn clear_session_ticket_timeout(&mut self) -> &mut Self {
+        self.0.clear("session-ticket-timeout");
+        self
+    }
+
+    /// Sets `sni-default`.
+    ///
+    /// Default profile for SNI. Default: `false`.
+    pub fn set_sni_default(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("sni-default", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `sni-default`.
+    pub fn clear_sni_default(&mut self) -> &mut Self {
+        self.0.clear("sni-default");
+        self
+    }
+
+    /// Sets `sni-require`.
+    ///
+    /// SNI is required. Default: `false`.
+    pub fn set_sni_require(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("sni-require", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `sni-require`.
+    pub fn clear_sni_require(&mut self) -> &mut Self {
+        self.0.clear("sni-require");
+        self
+    }
+
+    /// Sets `ssl-c3d`.
+    ///
+    /// Client certificate constrained delegation.
+    pub fn set_ssl_c3d(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("ssl-c3d", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `ssl-c3d`.
+    pub fn clear_ssl_c3d(&mut self) -> &mut Self {
+        self.0.clear("ssl-c3d");
+        self
+    }
+
+    /// Sets `ssl-forward-proxy`.
+    ///
+    /// Forward proxy. Default: `disabled`.
+    pub fn set_ssl_forward_proxy(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("ssl-forward-proxy", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `ssl-forward-proxy`.
+    pub fn clear_ssl_forward_proxy(&mut self) -> &mut Self {
+        self.0.clear("ssl-forward-proxy");
+        self
+    }
+
+    /// Sets `ssl-forward-proxy-bypass`.
+    ///
+    /// Forward proxy bypass. Default: `disabled`.
+    pub fn set_ssl_forward_proxy_bypass(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("ssl-forward-proxy-bypass", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `ssl-forward-proxy-bypass`.
+    pub fn clear_ssl_forward_proxy_bypass(&mut self) -> &mut Self {
+        self.0.clear("ssl-forward-proxy-bypass");
+        self
+    }
+
+    /// Sets `ssl-forward-proxy-verified-handshake`.
+    ///
+    /// Verified handshake of the forward proxy.
+    pub fn set_ssl_forward_proxy_verified_handshake(
+        &mut self,
+        value: impl Into<Box<str>>,
+    ) -> &mut Self {
+        self.0.set(
+            "ssl-forward-proxy-verified-handshake",
+            Value::Text(value.into()),
+        );
+        self
+    }
+
+    /// Clears `ssl-forward-proxy-verified-handshake`.
+    pub fn clear_ssl_forward_proxy_verified_handshake(&mut self) -> &mut Self {
+        self.0.clear("ssl-forward-proxy-verified-handshake");
+        self
+    }
+
+    /// Sets `ssl-sign-hash`.
+    ///
+    /// Signature hash. Default: `any`.
+    pub fn set_ssl_sign_hash(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("ssl-sign-hash", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `ssl-sign-hash`.
+    pub fn clear_ssl_sign_hash(&mut self) -> &mut Self {
+        self.0.clear("ssl-sign-hash");
+        self
+    }
+
+    /// Sets `strict-resume`.
+    ///
+    /// Strict resume.
+    pub fn set_strict_resume(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("strict-resume", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `strict-resume`.
+    pub fn clear_strict_resume(&mut self) -> &mut Self {
+        self.0.clear("strict-resume");
+        self
+    }
+
+    /// Sets `unclean-shutdown`.
+    ///
+    /// Unclean shutdown.
+    pub fn set_unclean_shutdown(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("unclean-shutdown", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `unclean-shutdown`.
+    pub fn clear_unclean_shutdown(&mut self) -> &mut Self {
+        self.0.clear("unclean-shutdown");
         self
     }
 
@@ -16852,49 +17740,6 @@ impl ProfileClientSslEdit<'_> {
         self
     }
 
-    /// Sets `allow-dynamic-record-sizing`.
-    ///
-    /// allow-dynamic-record-sizing.
-    pub fn set_allow_dynamic_record_sizing(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0
-            .set("allow-dynamic-record-sizing", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `allow-dynamic-record-sizing`.
-    pub fn clear_allow_dynamic_record_sizing(&mut self) -> &mut Self {
-        self.0.clear("allow-dynamic-record-sizing");
-        self
-    }
-
-    /// Sets `allow-expired-crl`.
-    ///
-    /// allow-expired-crl.
-    pub fn set_allow_expired_crl(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("allow-expired-crl", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `allow-expired-crl`.
-    pub fn clear_allow_expired_crl(&mut self) -> &mut Self {
-        self.0.clear("allow-expired-crl");
-        self
-    }
-
-    /// Sets `allow-non-ssl`.
-    ///
-    /// allow-non-ssl.
-    pub fn set_allow_non_ssl(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("allow-non-ssl", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `allow-non-ssl`.
-    pub fn clear_allow_non_ssl(&mut self) -> &mut Self {
-        self.0.clear("allow-non-ssl");
-        self
-    }
-
     /// Sets `app-service`.
     ///
     /// app-service.
@@ -16906,106 +17751,6 @@ impl ProfileClientSslEdit<'_> {
     /// Clears `app-service`.
     pub fn clear_app_service(&mut self) -> &mut Self {
         self.0.clear("app-service");
-        self
-    }
-
-    /// Sets `authenticate`.
-    ///
-    /// authenticate.
-    pub fn set_authenticate(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("authenticate", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `authenticate`.
-    pub fn clear_authenticate(&mut self) -> &mut Self {
-        self.0.clear("authenticate");
-        self
-    }
-
-    /// Sets `authenticate-depth`.
-    ///
-    /// authenticate-depth.
-    pub fn set_authenticate_depth(&mut self, value: i64) -> &mut Self {
-        self.0.set("authenticate-depth", Value::Integer(value));
-        self
-    }
-
-    /// Clears `authenticate-depth`.
-    pub fn clear_authenticate_depth(&mut self) -> &mut Self {
-        self.0.clear("authenticate-depth");
-        self
-    }
-
-    /// Sets `bypass-on-client-cert-fail`.
-    ///
-    /// bypass-on-client-cert-fail. Default: `disabled`.
-    pub fn set_bypass_on_client_cert_fail(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0
-            .set("bypass-on-client-cert-fail", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `bypass-on-client-cert-fail`.
-    pub fn clear_bypass_on_client_cert_fail(&mut self) -> &mut Self {
-        self.0.clear("bypass-on-client-cert-fail");
-        self
-    }
-
-    /// Sets `bypass-on-handshake-alert`.
-    ///
-    /// bypass-on-handshake-alert. Default: `disabled`.
-    pub fn set_bypass_on_handshake_alert(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0
-            .set("bypass-on-handshake-alert", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `bypass-on-handshake-alert`.
-    pub fn clear_bypass_on_handshake_alert(&mut self) -> &mut Self {
-        self.0.clear("bypass-on-handshake-alert");
-        self
-    }
-
-    /// Sets `ca-file`.
-    ///
-    /// ca-file.
-    pub fn set_ca_file(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("ca-file", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `ca-file`.
-    pub fn clear_ca_file(&mut self) -> &mut Self {
-        self.0.clear("ca-file");
-        self
-    }
-
-    /// Sets `cache-size`.
-    ///
-    /// cache-size.
-    pub fn set_cache_size(&mut self, value: i64) -> &mut Self {
-        self.0.set("cache-size", Value::Integer(value));
-        self
-    }
-
-    /// Clears `cache-size`.
-    pub fn clear_cache_size(&mut self) -> &mut Self {
-        self.0.clear("cache-size");
-        self
-    }
-
-    /// Sets `cache-timeout`.
-    ///
-    /// cache-timeout.
-    pub fn set_cache_timeout(&mut self, value: i64) -> &mut Self {
-        self.0.set("cache-timeout", Value::Integer(value));
-        self
-    }
-
-    /// Clears `cache-timeout`.
-    pub fn clear_cache_timeout(&mut self) -> &mut Self {
-        self.0.clear("cache-timeout");
         self
     }
 
@@ -17021,49 +17766,6 @@ impl ProfileClientSslEdit<'_> {
     /// Clears `cert-extension-includes`.
     pub fn clear_cert_extension_includes(&mut self) -> &mut Self {
         self.0.clear("cert-extension-includes");
-        self
-    }
-
-    /// Sets `cert-lifespan`.
-    ///
-    /// cert-lifespan. Default: `30`.
-    pub fn set_cert_lifespan(&mut self, value: i64) -> &mut Self {
-        self.0.set("cert-lifespan", Value::Integer(value));
-        self
-    }
-
-    /// Clears `cert-lifespan`.
-    pub fn clear_cert_lifespan(&mut self) -> &mut Self {
-        self.0.clear("cert-lifespan");
-        self
-    }
-
-    /// Sets `cert-lookup-by-ipaddr-port`.
-    ///
-    /// cert-lookup-by-ipaddr-port. Default: `disabled`.
-    pub fn set_cert_lookup_by_ipaddr_port(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0
-            .set("cert-lookup-by-ipaddr-port", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `cert-lookup-by-ipaddr-port`.
-    pub fn clear_cert_lookup_by_ipaddr_port(&mut self) -> &mut Self {
-        self.0.clear("cert-lookup-by-ipaddr-port");
-        self
-    }
-
-    /// Sets `client-cert-ca`.
-    ///
-    /// client-cert-ca.
-    pub fn set_client_cert_ca(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("client-cert-ca", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `client-cert-ca`.
-    pub fn clear_client_cert_ca(&mut self) -> &mut Self {
-        self.0.clear("client-cert-ca");
         self
     }
 
@@ -17125,54 +17827,6 @@ impl ProfileClientSslEdit<'_> {
         self
     }
 
-    /// Sets `forward-proxy-bypass-default-action`.
-    ///
-    /// forward-proxy-bypass-default-action. Default: `intercept`.
-    pub fn set_forward_proxy_bypass_default_action(
-        &mut self,
-        value: impl Into<Box<str>>,
-    ) -> &mut Self {
-        self.0.set(
-            "forward-proxy-bypass-default-action",
-            Value::Text(value.into()),
-        );
-        self
-    }
-
-    /// Clears `forward-proxy-bypass-default-action`.
-    pub fn clear_forward_proxy_bypass_default_action(&mut self) -> &mut Self {
-        self.0.clear("forward-proxy-bypass-default-action");
-        self
-    }
-
-    /// Sets `generic-alert`.
-    ///
-    /// generic-alert. Default: `enabled`.
-    pub fn set_generic_alert(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("generic-alert", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `generic-alert`.
-    pub fn clear_generic_alert(&mut self) -> &mut Self {
-        self.0.clear("generic-alert");
-        self
-    }
-
-    /// Sets `handshake-timeout`.
-    ///
-    /// handshake-timeout.
-    pub fn set_handshake_timeout(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("handshake-timeout", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `handshake-timeout`.
-    pub fn clear_handshake_timeout(&mut self) -> &mut Self {
-        self.0.clear("handshake-timeout");
-        self
-    }
-
     /// Sets `hostname-blacklist`.
     ///
     /// hostname-blacklist.
@@ -17201,147 +17855,6 @@ impl ProfileClientSslEdit<'_> {
         self
     }
 
-    /// Sets `inherit-certkeychain`.
-    ///
-    /// inherit-certkeychain. Default: `false`.
-    pub fn set_inherit_certkeychain(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0
-            .set("inherit-certkeychain", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `inherit-certkeychain`.
-    pub fn clear_inherit_certkeychain(&mut self) -> &mut Self {
-        self.0.clear("inherit-certkeychain");
-        self
-    }
-
-    /// Sets `max-active-handshakes`.
-    ///
-    /// max-active-handshakes. Default: `0`.
-    pub fn set_max_active_handshakes(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0
-            .set("max-active-handshakes", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `max-active-handshakes`.
-    pub fn clear_max_active_handshakes(&mut self) -> &mut Self {
-        self.0.clear("max-active-handshakes");
-        self
-    }
-
-    /// Sets `max-aggregate-renegotiation-per-minute`.
-    ///
-    /// max-aggregate-renegotiation-per-minute. Default: `0`.
-    pub fn set_max_aggregate_renegotiation_per_minute(
-        &mut self,
-        value: impl Into<Box<str>>,
-    ) -> &mut Self {
-        self.0.set(
-            "max-aggregate-renegotiation-per-minute",
-            Value::Text(value.into()),
-        );
-        self
-    }
-
-    /// Clears `max-aggregate-renegotiation-per-minute`.
-    pub fn clear_max_aggregate_renegotiation_per_minute(&mut self) -> &mut Self {
-        self.0.clear("max-aggregate-renegotiation-per-minute");
-        self
-    }
-
-    /// Sets `max-renegotiations-per-minute`.
-    ///
-    /// max-renegotiations-per-minute. Default: `5`.
-    pub fn set_max_renegotiations_per_minute(&mut self, value: i64) -> &mut Self {
-        self.0
-            .set("max-renegotiations-per-minute", Value::Integer(value));
-        self
-    }
-
-    /// Clears `max-renegotiations-per-minute`.
-    pub fn clear_max_renegotiations_per_minute(&mut self) -> &mut Self {
-        self.0.clear("max-renegotiations-per-minute");
-        self
-    }
-
-    /// Sets `maximum-record-size`.
-    ///
-    /// maximum-record-size.
-    pub fn set_maximum_record_size(&mut self, value: i64) -> &mut Self {
-        self.0.set("maximum-record-size", Value::Integer(value));
-        self
-    }
-
-    /// Clears `maximum-record-size`.
-    pub fn clear_maximum_record_size(&mut self) -> &mut Self {
-        self.0.clear("maximum-record-size");
-        self
-    }
-
-    /// Sets `mod-ssl-methods`.
-    ///
-    /// mod-ssl-methods.
-    pub fn set_mod_ssl_methods(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("mod-ssl-methods", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `mod-ssl-methods`.
-    pub fn clear_mod_ssl_methods(&mut self) -> &mut Self {
-        self.0.clear("mod-ssl-methods");
-        self
-    }
-
-    /// Sets `mode`.
-    ///
-    /// mode. Default: `disabled`.
-    pub fn set_mode(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("mode", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `mode`.
-    pub fn clear_mode(&mut self) -> &mut Self {
-        self.0.clear("mode");
-        self
-    }
-
-    /// Sets `notify-cert-status-to-virtual-server`.
-    ///
-    /// notify-cert-status-to-virtual-server. Default: `disabled`.
-    pub fn set_notify_cert_status_to_virtual_server(
-        &mut self,
-        value: impl Into<Box<str>>,
-    ) -> &mut Self {
-        self.0.set(
-            "notify-cert-status-to-virtual-server",
-            Value::Text(value.into()),
-        );
-        self
-    }
-
-    /// Clears `notify-cert-status-to-virtual-server`.
-    pub fn clear_notify_cert_status_to_virtual_server(&mut self) -> &mut Self {
-        self.0.clear("notify-cert-status-to-virtual-server");
-        self
-    }
-
-    /// Sets `ocsp-stapling`.
-    ///
-    /// ocsp-stapling. Default: `disabled`.
-    pub fn set_ocsp_stapling(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("ocsp-stapling", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `ocsp-stapling`.
-    pub fn clear_ocsp_stapling(&mut self) -> &mut Self {
-        self.0.clear("ocsp-stapling");
-        self
-    }
-
     /// Sets `tm-partition`.
     ///
     /// tm-partition.
@@ -17367,35 +17880,6 @@ impl ProfileClientSslEdit<'_> {
     /// Clears `passphrase`.
     pub fn clear_passphrase(&mut self) -> &mut Self {
         self.0.clear("passphrase");
-        self
-    }
-
-    /// Sets `peer-cert-mode`.
-    ///
-    /// peer-cert-mode. Default: `ignore`.
-    pub fn set_peer_cert_mode(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("peer-cert-mode", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `peer-cert-mode`.
-    pub fn clear_peer_cert_mode(&mut self) -> &mut Self {
-        self.0.clear("peer-cert-mode");
-        self
-    }
-
-    /// Sets `peer-no-renegotiate-timeout`.
-    ///
-    /// peer-no-renegotiate-timeout. Default: `10`.
-    pub fn set_peer_no_renegotiate_timeout(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0
-            .set("peer-no-renegotiate-timeout", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `peer-no-renegotiate-timeout`.
-    pub fn clear_peer_no_renegotiate_timeout(&mut self) -> &mut Self {
-        self.0.clear("peer-no-renegotiate-timeout");
         self
     }
 
@@ -17441,205 +17925,6 @@ impl ProfileClientSslEdit<'_> {
         self
     }
 
-    /// Sets `proxy-ssl`.
-    ///
-    /// proxy-ssl. Default: `disabled`.
-    pub fn set_proxy_ssl(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("proxy-ssl", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `proxy-ssl`.
-    pub fn clear_proxy_ssl(&mut self) -> &mut Self {
-        self.0.clear("proxy-ssl");
-        self
-    }
-
-    /// Sets `proxy-ssl-passthrough`.
-    ///
-    /// proxy-ssl-passthrough. Default: `disabled`.
-    pub fn set_proxy_ssl_passthrough(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0
-            .set("proxy-ssl-passthrough", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `proxy-ssl-passthrough`.
-    pub fn clear_proxy_ssl_passthrough(&mut self) -> &mut Self {
-        self.0.clear("proxy-ssl-passthrough");
-        self
-    }
-
-    /// Sets `renegotiate-max-record-delay`.
-    ///
-    /// renegotiate-max-record-delay.
-    pub fn set_renegotiate_max_record_delay(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0
-            .set("renegotiate-max-record-delay", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `renegotiate-max-record-delay`.
-    pub fn clear_renegotiate_max_record_delay(&mut self) -> &mut Self {
-        self.0.clear("renegotiate-max-record-delay");
-        self
-    }
-
-    /// Sets `renegotiate-period`.
-    ///
-    /// renegotiate-period.
-    pub fn set_renegotiate_period(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("renegotiate-period", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `renegotiate-period`.
-    pub fn clear_renegotiate_period(&mut self) -> &mut Self {
-        self.0.clear("renegotiate-period");
-        self
-    }
-
-    /// Sets `renegotiate-size`.
-    ///
-    /// renegotiate-size.
-    pub fn set_renegotiate_size(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("renegotiate-size", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `renegotiate-size`.
-    pub fn clear_renegotiate_size(&mut self) -> &mut Self {
-        self.0.clear("renegotiate-size");
-        self
-    }
-
-    /// Sets `renegotiation`.
-    ///
-    /// renegotiation.
-    pub fn set_renegotiation(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("renegotiation", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `renegotiation`.
-    pub fn clear_renegotiation(&mut self) -> &mut Self {
-        self.0.clear("renegotiation");
-        self
-    }
-
-    /// Sets `retain-certificate`.
-    ///
-    /// retain-certificate. Default: `true`.
-    pub fn set_retain_certificate(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("retain-certificate", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `retain-certificate`.
-    pub fn clear_retain_certificate(&mut self) -> &mut Self {
-        self.0.clear("retain-certificate");
-        self
-    }
-
-    /// Sets `secure-renegotiation`.
-    ///
-    /// secure-renegotiation. Default: `request`.
-    pub fn set_secure_renegotiation(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0
-            .set("secure-renegotiation", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `secure-renegotiation`.
-    pub fn clear_secure_renegotiation(&mut self) -> &mut Self {
-        self.0.clear("secure-renegotiation");
-        self
-    }
-
-    /// Sets `server-name`.
-    ///
-    /// server-name.
-    pub fn set_server_name(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("server-name", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `server-name`.
-    pub fn clear_server_name(&mut self) -> &mut Self {
-        self.0.clear("server-name");
-        self
-    }
-
-    /// Sets `session-mirroring`.
-    ///
-    /// session-mirroring. Default: `disabled`.
-    pub fn set_session_mirroring(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("session-mirroring", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `session-mirroring`.
-    pub fn clear_session_mirroring(&mut self) -> &mut Self {
-        self.0.clear("session-mirroring");
-        self
-    }
-
-    /// Sets `session-ticket`.
-    ///
-    /// session-ticket.
-    pub fn set_session_ticket(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("session-ticket", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `session-ticket`.
-    pub fn clear_session_ticket(&mut self) -> &mut Self {
-        self.0.clear("session-ticket");
-        self
-    }
-
-    /// Sets `session-ticket-timeout`.
-    ///
-    /// session-ticket-timeout. Default: `0`.
-    pub fn set_session_ticket_timeout(&mut self, value: i64) -> &mut Self {
-        self.0.set("session-ticket-timeout", Value::Integer(value));
-        self
-    }
-
-    /// Clears `session-ticket-timeout`.
-    pub fn clear_session_ticket_timeout(&mut self) -> &mut Self {
-        self.0.clear("session-ticket-timeout");
-        self
-    }
-
-    /// Sets `sni-default`.
-    ///
-    /// sni-default. Default: `false`.
-    pub fn set_sni_default(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("sni-default", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `sni-default`.
-    pub fn clear_sni_default(&mut self) -> &mut Self {
-        self.0.clear("sni-default");
-        self
-    }
-
-    /// Sets `sni-require`.
-    ///
-    /// sni-require. Default: `false`.
-    pub fn set_sni_require(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("sni-require", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `sni-require`.
-    pub fn clear_sni_require(&mut self) -> &mut Self {
-        self.0.clear("sni-require");
-        self
-    }
-
     /// Sets `source-ip-blacklist`.
     ///
     /// source-ip-blacklist.
@@ -17665,77 +17950,6 @@ impl ProfileClientSslEdit<'_> {
     /// Clears `source-ip-whitelist`.
     pub fn clear_source_ip_whitelist(&mut self) -> &mut Self {
         self.0.clear("source-ip-whitelist");
-        self
-    }
-
-    /// Sets `ssl-forward-proxy`.
-    ///
-    /// ssl-forward-proxy. Default: `disabled`.
-    pub fn set_ssl_forward_proxy(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("ssl-forward-proxy", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `ssl-forward-proxy`.
-    pub fn clear_ssl_forward_proxy(&mut self) -> &mut Self {
-        self.0.clear("ssl-forward-proxy");
-        self
-    }
-
-    /// Sets `ssl-forward-proxy-bypass`.
-    ///
-    /// ssl-forward-proxy-bypass. Default: `disabled`.
-    pub fn set_ssl_forward_proxy_bypass(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0
-            .set("ssl-forward-proxy-bypass", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `ssl-forward-proxy-bypass`.
-    pub fn clear_ssl_forward_proxy_bypass(&mut self) -> &mut Self {
-        self.0.clear("ssl-forward-proxy-bypass");
-        self
-    }
-
-    /// Sets `ssl-sign-hash`.
-    ///
-    /// ssl-sign-hash. Default: `any`.
-    pub fn set_ssl_sign_hash(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("ssl-sign-hash", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `ssl-sign-hash`.
-    pub fn clear_ssl_sign_hash(&mut self) -> &mut Self {
-        self.0.clear("ssl-sign-hash");
-        self
-    }
-
-    /// Sets `strict-resume`.
-    ///
-    /// strict-resume.
-    pub fn set_strict_resume(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("strict-resume", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `strict-resume`.
-    pub fn clear_strict_resume(&mut self) -> &mut Self {
-        self.0.clear("strict-resume");
-        self
-    }
-
-    /// Sets `unclean-shutdown`.
-    ///
-    /// unclean-shutdown.
-    pub fn set_unclean_shutdown(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("unclean-shutdown", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `unclean-shutdown`.
-    pub fn clear_unclean_shutdown(&mut self) -> &mut Self {
-        self.0.clear("unclean-shutdown");
         self
     }
 }
@@ -25654,6 +25868,14 @@ impl<'v> Rule<'v> {
         self.0.text("code")
     }
 
+    /// Signature is not checked. Default: `false`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn ignore_verification(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("ignore-verification")
+    }
+
     /// action. Default: `none`.
     ///
     /// # Errors
@@ -25692,14 +25914,6 @@ impl<'v> Rule<'v> {
     /// `bigip.view.not-loaded` when the load did not read it.
     pub fn hidden(&self) -> Result<Option<bool>, Error> {
         self.0.flag("hidden")
-    }
-
-    /// ignore-verification.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn ignore_verification(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("ignore-verification")
     }
 
     /// nodelete.
@@ -25772,6 +25986,20 @@ impl RuleEdit<'_> {
         self
     }
 
+    /// Sets `ignore-verification`.
+    ///
+    /// Signature is not checked. Default: `false`.
+    pub fn set_ignore_verification(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("ignore-verification", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `ignore-verification`.
+    pub fn clear_ignore_verification(&mut self) -> &mut Self {
+        self.0.clear("ignore-verification");
+        self
+    }
+
     /// Sets `action`.
     ///
     /// action. Default: `none`.
@@ -25840,20 +26068,6 @@ impl RuleEdit<'_> {
     /// Clears `hidden`.
     pub fn clear_hidden(&mut self) -> &mut Self {
         self.0.clear("hidden");
-        self
-    }
-
-    /// Sets `ignore-verification`.
-    ///
-    /// ignore-verification.
-    pub fn set_ignore_verification(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("ignore-verification", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `ignore-verification`.
-    pub fn clear_ignore_verification(&mut self) -> &mut Self {
-        self.0.clear("ignore-verification");
         self
     }
 

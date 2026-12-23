@@ -21,7 +21,8 @@ use bigip_transport::{
 /// takes it. It holds no password: at each login it asks the credentials
 /// provider of its slot, which the adaptor fills from
 /// [`Providers::credentials`](crate::blocking::Providers::credentials) when it
-/// opens. A clone is the same connection.
+/// opens. A clone is the same connection. The drop of the last clone gives the
+/// token of an iControl REST login back to the device.
 ///
 /// It is each carrier that its kind supports, and refuses the others with
 /// `unsupported`, code `bigip.connection.carrier`, before a send.
@@ -37,6 +38,8 @@ struct Inner {
     credentials: CredentialSlot,
     /// The exchange of the REST driver, with its login.
     http: Option<Arc<dyn HttpExchange>>,
+    #[cfg(not(target_family = "wasm"))]
+    session: Option<Arc<bigip_driver_rest::Session<Arc<bigip_transport_https::Https>>>>,
     /// The exchange without the REST login, for the tmui driver.
     plain: Option<Arc<dyn HttpExchange>>,
     tmsh: Option<Arc<dyn TmshCarrier>>,
@@ -72,6 +75,8 @@ impl Inner {
             account: None,
             credentials: CredentialSlot::default(),
             http: None,
+            #[cfg(not(target_family = "wasm"))]
+            session: None,
             plain: None,
             tmsh: None,
             #[cfg(all(not(target_family = "wasm"), feature = "ssh"))]
@@ -100,10 +105,12 @@ impl Inner {
                     authority: authority.clone(),
                     slot: self.credentials.clone(),
                 };
-                self.http = Some(Arc::new(bigip_driver_rest::Session::new(
+                let session = Arc::new(bigip_driver_rest::Session::new(
                     Arc::clone(https),
                     credentials,
-                )));
+                ));
+                self.http = Some(session.clone());
+                self.session = Some(session);
                 self.plain = Some(Arc::clone(https) as Arc<dyn HttpExchange>);
             }
             #[cfg(all(not(target_family = "wasm"), feature = "ssh"))]
@@ -410,6 +417,18 @@ impl Connection {
     pub(crate) fn fill(&self, provider: Option<&Arc<dyn CredentialProvider>>) {
         if let Some(provider) = provider {
             self.0.credentials.fill(provider);
+        }
+    }
+
+    /// Gives back the token of the iControl REST login. The connection logs in
+    /// again when something uses it.
+    pub(crate) fn log_out(&self) {
+        #[cfg(not(target_family = "wasm"))]
+        if let Some(session) = &self.0.session {
+            session.close();
+        }
+        if let Some(https) = &self.0.shell_rest_origin {
+            https.log_out();
         }
     }
 

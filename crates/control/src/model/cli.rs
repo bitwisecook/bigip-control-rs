@@ -364,15 +364,7 @@ impl<'v> Script<'v> {
         self.0.text("code")
     }
 
-    /// app-service.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("app-service")
-    }
-
-    /// description.
+    /// Description.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -380,12 +372,36 @@ impl<'v> Script<'v> {
         self.0.text("description")
     }
 
-    /// ignore-verification. Default: `false`.
+    /// Signature is not checked. Default: `false`.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
     pub fn ignore_verification(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("ignore-verification")
+    }
+
+    /// Signing status. Default: `init`. The device sets it.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn total_signing_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("total-signing-status")
+    }
+
+    /// Result of the signature check. Default: `none`. The device sets it.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn verification_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("verification-status")
+    }
+
+    /// app-service.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
     }
 
     /// tm-partition.
@@ -443,22 +459,6 @@ impl<'v> Script<'v> {
     pub fn signing_key(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("signing-key")
     }
-
-    /// total-signing-status. Default: `init`. The device sets it.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn total_signing_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("total-signing-status")
-    }
-
-    /// verification-status. Default: `none`. The device sets it.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn verification_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("verification-status")
-    }
 }
 
 edit_kind! {
@@ -482,23 +482,9 @@ impl ScriptEdit<'_> {
         self
     }
 
-    /// Sets `app-service`.
-    ///
-    /// app-service.
-    pub fn set_app_service(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("app-service", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `app-service`.
-    pub fn clear_app_service(&mut self) -> &mut Self {
-        self.0.clear("app-service");
-        self
-    }
-
     /// Sets `description`.
     ///
-    /// description.
+    /// Description.
     pub fn set_description(&mut self, value: impl Into<Box<str>>) -> &mut Self {
         self.0.set("description", Value::Text(value.into()));
         self
@@ -512,7 +498,7 @@ impl ScriptEdit<'_> {
 
     /// Sets `ignore-verification`.
     ///
-    /// ignore-verification. Default: `false`.
+    /// Signature is not checked. Default: `false`.
     pub fn set_ignore_verification(&mut self, value: impl Into<Box<str>>) -> &mut Self {
         self.0.set("ignore-verification", Value::Text(value.into()));
         self
@@ -521,6 +507,20 @@ impl ScriptEdit<'_> {
     /// Clears `ignore-verification`.
     pub fn clear_ignore_verification(&mut self) -> &mut Self {
         self.0.clear("ignore-verification");
+        self
+    }
+
+    /// Sets `app-service`.
+    ///
+    /// app-service.
+    pub fn set_app_service(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("app-service", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `app-service`.
+    pub fn clear_app_service(&mut self) -> &mut Self {
+        self.0.clear("app-service");
         self
     }
 

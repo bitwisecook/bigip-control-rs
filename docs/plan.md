@@ -87,6 +87,7 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
 ### Drivers and checked execution
 
 - [ ] **8. Writes.** Semantic planning, capability checks, stored previews, secret versions and durable execution work through the layered codecs. Finish qualification across the remaining operation families.
+  - [ ] Mark the values that a program gave in an offline draft, and keep them in its create. Now `order::plan` leaves out a value that equals the default of the catalogue, which matters for a profile whose parent is not the root profile.
 - [ ] **11. Statistics**
   - [x] Join REST, tmsh and saved tmstat samples to canonical views. Verify that saved tmstat merges reordered columns by name and refuses conflicting segment rules.
   - [x] Compare exact pool-member rows from tmctl and the offline driver against the same frozen TMM segments on both lab guests.

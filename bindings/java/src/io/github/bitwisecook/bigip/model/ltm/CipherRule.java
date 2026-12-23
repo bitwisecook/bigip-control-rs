@@ -56,6 +56,16 @@ public final class CipherRule extends TypedObject {
     }
 
     /**
+     * Description.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> description() {
+        return readText("description");
+    }
+
+    /**
      * Key exchange groups. Default: <code>DEFAULT</code>.
      *
      * @return the value, or empty when it is not set or is null
@@ -73,16 +83,6 @@ public final class CipherRule extends TypedObject {
      */
     public Optional<String> appService() {
         return readText("app-service");
-    }
-
-    /**
-     * description.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public Optional<String> description() {
-        return readText("description");
     }
 
     /**

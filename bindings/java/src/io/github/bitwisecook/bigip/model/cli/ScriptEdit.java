@@ -54,21 +54,7 @@ public final class ScriptEdit extends Edit {
     }
 
     /**
-     * Sets: app-service.
-     *
-     * @param value the value. Null is refused: call <code>clearAppService</code>
-     */
-    public void setAppService(String value) {
-        change("app-service", value, "clearAppService");
-    }
-
-    /** Clears <code>app-service</code>: the field takes its default. */
-    public void clearAppService() {
-        clearField("app-service");
-    }
-
-    /**
-     * Sets: description.
+     * Sets: Description.
      *
      * @param value the value. Null is refused: call <code>clearDescription</code>
      */
@@ -82,7 +68,7 @@ public final class ScriptEdit extends Edit {
     }
 
     /**
-     * Sets: ignore-verification. Default: <code>false</code>.
+     * Sets: Signature is not checked. Default: <code>false</code>.
      *
      * @param value the value. Null is refused: call <code>clearIgnoreVerification</code>
      */
@@ -93,6 +79,20 @@ public final class ScriptEdit extends Edit {
     /** Clears <code>ignore-verification</code>: the field takes its default. */
     public void clearIgnoreVerification() {
         clearField("ignore-verification");
+    }
+
+    /**
+     * Sets: app-service.
+     *
+     * @param value the value. Null is refused: call <code>clearAppService</code>
+     */
+    public void setAppService(String value) {
+        change("app-service", value, "clearAppService");
+    }
+
+    /** Clears <code>app-service</code>: the field takes its default. */
+    public void clearAppService() {
+        clearField("app-service");
     }
 
     /**

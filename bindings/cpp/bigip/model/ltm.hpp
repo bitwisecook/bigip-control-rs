@@ -830,16 +830,16 @@ class CipherGroup : public ::bigip::model::Object {
     explicit CipherGroup(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "CipherGroup") {}
     /** Allow. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::vector<::std::string>> allow() const { return links_("allow"); }
+    /** Description. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** Order of the ciphers. Default: `default`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> ordering() const { return text_("ordering"); }
     /** Require. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::vector<::std::string>> require() const { return links_("require"); }
     /** Exclude. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::vector<::std::string>> exclude() const { return links_("exclude"); }
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> description() const { return text_("description"); }
-    /** ordering. Default: `default`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> ordering() const { return text_("ordering"); }
     /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
 };
@@ -864,6 +864,14 @@ class CipherGroupEdit : public ::bigip::model::Edit {
     }
     /** Gives `allow` back its default. */
     void clear_allow() { unset_("allow"); }
+    /** Sets `description`. */
+    void description(::std::string_view value) { assign_("description", ::bigip::Value(value)); }
+    /** Gives `description` back its default. */
+    void clear_description() { unset_("description"); }
+    /** Sets `ordering`. */
+    void ordering(::std::string_view value) { assign_("ordering", ::bigip::Value(value)); }
+    /** Gives `ordering` back its default. */
+    void clear_ordering() { unset_("ordering"); }
     /** Sets `require`. */
     void require(const ::std::vector<::std::string_view> &names) {
         assign_("require", ::bigip::model::detail::names_value(names));
@@ -880,14 +888,6 @@ class CipherGroupEdit : public ::bigip::model::Edit {
     void app_service(::std::string_view value) { assign_("app-service", ::bigip::Value(value)); }
     /** Gives `app-service` back its default. */
     void clear_app_service() { unset_("app-service"); }
-    /** Sets `description`. */
-    void description(::std::string_view value) { assign_("description", ::bigip::Value(value)); }
-    /** Gives `description` back its default. */
-    void clear_description() { unset_("description"); }
-    /** Sets `ordering`. */
-    void ordering(::std::string_view value) { assign_("ordering", ::bigip::Value(value)); }
-    /** Gives `ordering` back its default. */
-    void clear_ordering() { unset_("ordering"); }
     /** Sets `tm-partition`. */
     void tm_partition(::std::string_view value) { assign_("tm-partition", ::bigip::Value(value)); }
     /** Gives `tm-partition` back its default. */
@@ -909,12 +909,12 @@ class CipherRule : public ::bigip::model::Object {
     explicit CipherRule(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "CipherRule") {}
     /** Cipher suites. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> cipher() const { return text_("cipher"); }
+    /** Description. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
     /** Key exchange groups. Default: `DEFAULT`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> dh_groups() const { return text_("dh-groups"); }
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> description() const { return text_("description"); }
     /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
 };
@@ -937,6 +937,10 @@ class CipherRuleEdit : public ::bigip::model::Edit {
     void cipher(::std::string_view value) { assign_("cipher", ::bigip::Value(value)); }
     /** Gives `cipher` back its default. */
     void clear_cipher() { unset_("cipher"); }
+    /** Sets `description`. */
+    void description(::std::string_view value) { assign_("description", ::bigip::Value(value)); }
+    /** Gives `description` back its default. */
+    void clear_description() { unset_("description"); }
     /** Sets `dh-groups`. */
     void dh_groups(::std::string_view value) { assign_("dh-groups", ::bigip::Value(value)); }
     /** Gives `dh-groups` back its default. */
@@ -945,10 +949,6 @@ class CipherRuleEdit : public ::bigip::model::Edit {
     void app_service(::std::string_view value) { assign_("app-service", ::bigip::Value(value)); }
     /** Gives `app-service` back its default. */
     void clear_app_service() { unset_("app-service"); }
-    /** Sets `description`. */
-    void description(::std::string_view value) { assign_("description", ::bigip::Value(value)); }
-    /** Gives `description` back its default. */
-    void clear_description() { unset_("description"); }
     /** Sets `tm-partition`. */
     void tm_partition(::std::string_view value) { assign_("tm-partition", ::bigip::Value(value)); }
     /** Gives `tm-partition` back its default. */
@@ -5142,26 +5142,29 @@ class Node : public ::bigip::model::Object {
     ::std::optional<::std::int64_t> connection_limit() const { return integer_("connection-limit"); }
     /** Description. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> description() const { return text_("description"); }
+    /** Connection rate limit. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> rate_limit() const { return text_("rate-limit"); }
+    /** Dynamic ratio. Default: `1`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> dynamic_ratio() const { return integer_("dynamic-ratio"); }
     /** Health monitors. Default: `default`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> monitor() const { return text_("monitor"); }
+    /** Delay timeout. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> delay_timeout() const { return integer_("delay-timeout"); }
     /** Ratio. Default: `1`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> ratio() const { return integer_("ratio"); }
+    /** Log of monitor actions. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> logging() const { return text_("logging"); }
+    /** Session. Default: `user-enabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> session() const { return text_("session"); }
+    /** State. The device sets it. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> state() const { return text_("state"); }
+    /** Made from a domain name. Default: `false`. The device sets it. @throws bigip::not_loaded_error If the load did
+     * not read it. */
+    ::std::optional<::std::string> ephemeral() const { return text_("ephemeral"); }
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** dynamic-ratio. Default: `1`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::int64_t> dynamic_ratio() const { return integer_("dynamic-ratio"); }
-    /** ephemeral. Default: `false`. The device sets it. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> ephemeral() const { return text_("ephemeral"); }
-    /** logging. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> logging() const { return text_("logging"); }
     /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** rate-limit. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> rate_limit() const { return text_("rate-limit"); }
-    /** session. Default: `user-enabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> session() const { return text_("session"); }
-    /** state. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> state() const { return text_("state"); }
 };
 
 /**
@@ -5190,42 +5193,42 @@ class NodeEdit : public ::bigip::model::Edit {
     void description(::std::string_view value) { assign_("description", ::bigip::Value(value)); }
     /** Gives `description` back its default. */
     void clear_description() { unset_("description"); }
-    /** Sets `monitor`. */
-    void monitor(::std::string_view value) { assign_("monitor", ::bigip::Value(value)); }
-    /** Gives `monitor` back its default. */
-    void clear_monitor() { unset_("monitor"); }
-    /** Sets `ratio`. */
-    void ratio(::std::int64_t value) { assign_("ratio", ::bigip::Value(value)); }
-    /** Gives `ratio` back its default. */
-    void clear_ratio() { unset_("ratio"); }
-    /** Sets `app-service`. */
-    void app_service(::std::string_view value) { assign_("app-service", ::bigip::Value(value)); }
-    /** Gives `app-service` back its default. */
-    void clear_app_service() { unset_("app-service"); }
-    /** Sets `dynamic-ratio`. */
-    void dynamic_ratio(::std::int64_t value) { assign_("dynamic-ratio", ::bigip::Value(value)); }
-    /** Gives `dynamic-ratio` back its default. */
-    void clear_dynamic_ratio() { unset_("dynamic-ratio"); }
-    /** Sets `logging`. */
-    void logging(::std::string_view value) { assign_("logging", ::bigip::Value(value)); }
-    /** Gives `logging` back its default. */
-    void clear_logging() { unset_("logging"); }
-    /** Sets `tm-partition`. */
-    void tm_partition(::std::string_view value) { assign_("tm-partition", ::bigip::Value(value)); }
-    /** Gives `tm-partition` back its default. */
-    void clear_tm_partition() { unset_("tm-partition"); }
     /** Sets `rate-limit`. */
     void rate_limit(::std::string_view value) { assign_("rate-limit", ::bigip::Value(value)); }
     /** Gives `rate-limit` back its default. */
     void clear_rate_limit() { unset_("rate-limit"); }
+    /** Sets `dynamic-ratio`. */
+    void dynamic_ratio(::std::int64_t value) { assign_("dynamic-ratio", ::bigip::Value(value)); }
+    /** Gives `dynamic-ratio` back its default. */
+    void clear_dynamic_ratio() { unset_("dynamic-ratio"); }
+    /** Sets `monitor`. */
+    void monitor(::std::string_view value) { assign_("monitor", ::bigip::Value(value)); }
+    /** Gives `monitor` back its default. */
+    void clear_monitor() { unset_("monitor"); }
+    /** Sets `delay-timeout`. */
+    void delay_timeout(::std::int64_t value) { assign_("delay-timeout", ::bigip::Value(value)); }
+    /** Gives `delay-timeout` back its default. */
+    void clear_delay_timeout() { unset_("delay-timeout"); }
+    /** Sets `ratio`. */
+    void ratio(::std::int64_t value) { assign_("ratio", ::bigip::Value(value)); }
+    /** Gives `ratio` back its default. */
+    void clear_ratio() { unset_("ratio"); }
+    /** Sets `logging`. */
+    void logging(::std::string_view value) { assign_("logging", ::bigip::Value(value)); }
+    /** Gives `logging` back its default. */
+    void clear_logging() { unset_("logging"); }
     /** Sets `session`. */
     void session(::std::string_view value) { assign_("session", ::bigip::Value(value)); }
     /** Gives `session` back its default. */
     void clear_session() { unset_("session"); }
-    /** Sets `state`. */
-    void state(::std::string_view value) { assign_("state", ::bigip::Value(value)); }
-    /** Gives `state` back its default. */
-    void clear_state() { unset_("state"); }
+    /** Sets `app-service`. */
+    void app_service(::std::string_view value) { assign_("app-service", ::bigip::Value(value)); }
+    /** Gives `app-service` back its default. */
+    void clear_app_service() { unset_("app-service"); }
+    /** Sets `tm-partition`. */
+    void tm_partition(::std::string_view value) { assign_("tm-partition", ::bigip::Value(value)); }
+    /** Gives `tm-partition` back its default. */
+    void clear_tm_partition() { unset_("tm-partition"); }
 };
 
 /**
@@ -7031,40 +7034,155 @@ class ProfileClientSsl : public ::bigip::model::Object {
     ::std::optional<::std::string> chain() const { return text_("chain"); }
     /** Ciphers. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> ciphers() const { return text_("ciphers"); }
+    /** Dynamic record sizing. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> allow_dynamic_record_sizing() const { return text_("allow-dynamic-record-sizing"); }
     /** Options. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> options() const { return text_("options"); }
+    /** Expired CRL allowed. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> allow_expired_crl() const { return text_("allow-expired-crl"); }
+    /** Non-SSL connections. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> allow_non_ssl() const { return text_("allow-non-ssl"); }
+    /** Frequency of client authentication. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> authenticate() const { return text_("authenticate"); }
+    /** Certificate chain depth. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> authenticate_depth() const { return integer_("authenticate-depth"); }
+    /** Bypass on a client certificate failure. Default: `disabled`. @throws bigip::not_loaded_error If the load did not
+     * read it. */
+    ::std::optional<::std::string> bypass_on_client_cert_fail() const { return text_("bypass-on-client-cert-fail"); }
+    /** Bypass on a handshake alert. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it.
+     */
+    ::std::optional<::std::string> bypass_on_handshake_alert() const { return text_("bypass-on-handshake-alert"); }
+    /** Unknown OCSP status of a delegated certificate. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> c3d_drop_unknown_ocsp_status() const {
+        return text_("c3d-drop-unknown-ocsp-status");
+    }
+    /** Trusted certificate authorities. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> ca_file() const { return text_("ca-file"); }
+    /** Session cache size. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> cache_size() const { return integer_("cache-size"); }
+    /** Session cache timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> cache_timeout() const { return integer_("cache-timeout"); }
+    /** Lifespan of a made certificate. Default: `30`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> cert_lifespan() const { return integer_("cert-lifespan"); }
+    /** Certificate lookup by address and port. Default: `disabled`. @throws bigip::not_loaded_error If the load did not
+     * read it. */
+    ::std::optional<::std::string> cert_lookup_by_ipaddr_port() const { return text_("cert-lookup-by-ipaddr-port"); }
+    /** Advertised certificate authorities. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> client_cert_ca() const { return text_("client-cert-ca"); }
+    /** TLS 1.3 early data. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> data_0rtt() const { return text_("data-0rtt"); }
+    /** Default action of the forward proxy bypass. Default: `intercept`. @throws bigip::not_loaded_error If the load
+     * did not read it. */
+    ::std::optional<::std::string> forward_proxy_bypass_default_action() const {
+        return text_("forward-proxy-bypass-default-action");
+    }
+    /** Generic alert. Default: `enabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> generic_alert() const { return text_("generic-alert"); }
+    /** Handshake timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> handshake_timeout() const { return text_("handshake-timeout"); }
+    /** CA key chain comes from the parent. The device sets it. @throws bigip::not_loaded_error If the load did not read
+     * it. */
+    ::std::optional<::std::string> inherit_ca_certkeychain() const { return text_("inherit-ca-certkeychain"); }
+    /** Key chain comes from the parent. Default: `false`. The device sets it. @throws bigip::not_loaded_error If the
+     * load did not read it. */
+    ::std::optional<::std::string> inherit_certkeychain() const { return text_("inherit-certkeychain"); }
+    /** Log publisher. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> log_publisher() const { return text_("log-publisher"); }
+    /** Log level of delegation events. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> log_ssl_c3d_events() const { return text_("log-ssl-c3d-events"); }
+    /** Log level of client authentication events. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> log_ssl_client_authentication_events() const {
+        return text_("log-ssl-client-authentication-events");
+    }
+    /** Log level of forward proxy events. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> log_ssl_forward_proxy_events() const {
+        return text_("log-ssl-forward-proxy-events");
+    }
+    /** Log level of handshake events. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> log_ssl_handshake_events() const { return text_("log-ssl-handshake-events"); }
+    /** Maximum active handshakes. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> max_active_handshakes() const { return text_("max-active-handshakes"); }
+    /** Maximum renegotiations of the profile each minute. Default: `0`. @throws bigip::not_loaded_error If the load did
+     * not read it. */
+    ::std::optional<::std::string> max_aggregate_renegotiation_per_minute() const {
+        return text_("max-aggregate-renegotiation-per-minute");
+    }
+    /** Maximum renegotiations of a connection each minute. Default: `5`. @throws bigip::not_loaded_error If the load
+     * did not read it. */
+    ::std::optional<::std::int64_t> max_renegotiations_per_minute() const {
+        return integer_("max-renegotiations-per-minute");
+    }
+    /** Maximum record size. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> maximum_record_size() const { return integer_("maximum-record-size"); }
+    /** ModSSL methods. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> mod_ssl_methods() const { return text_("mod-ssl-methods"); }
+    /** State. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> mode() const { return text_("mode"); }
+    /** Certificate status goes to the virtual server. Default: `disabled`. @throws bigip::not_loaded_error If the load
+     * did not read it. */
+    ::std::optional<::std::string> notify_cert_status_to_virtual_server() const {
+        return text_("notify-cert-status-to-virtual-server");
+    }
+    /** OCSP stapling. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> ocsp_stapling() const { return text_("ocsp-stapling"); }
+    /** Client certificate. Default: `ignore`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> peer_cert_mode() const { return text_("peer-cert-mode"); }
+    /** Timeout when the peer does not renegotiate. Default: `10`. @throws bigip::not_loaded_error If the load did not
+     * read it. */
+    ::std::optional<::std::string> peer_no_renegotiate_timeout() const { return text_("peer-no-renegotiate-timeout"); }
+    /** Proxy SSL. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> proxy_ssl() const { return text_("proxy-ssl"); }
+    /** Proxy SSL passthrough. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> proxy_ssl_passthrough() const { return text_("proxy-ssl-passthrough"); }
+    /** Maximum record delay of a renegotiation. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> renegotiate_max_record_delay() const {
+        return text_("renegotiate-max-record-delay");
+    }
+    /** Renegotiation period. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> renegotiate_period() const { return text_("renegotiate-period"); }
+    /** Renegotiation size in megabytes. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> renegotiate_size() const { return text_("renegotiate-size"); }
+    /** Renegotiation. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> renegotiation() const { return text_("renegotiation"); }
+    /** Client certificate stays in the session. Default: `true`. @throws bigip::not_loaded_error If the load did not
+     * read it. */
+    ::std::optional<::std::string> retain_certificate() const { return text_("retain-certificate"); }
+    /** Secure renegotiation. Default: `request`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> secure_renegotiation() const { return text_("secure-renegotiation"); }
+    /** Server name. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> server_name() const { return text_("server-name"); }
+    /** Session mirroring. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> session_mirroring() const { return text_("session-mirroring"); }
+    /** Session ticket. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> session_ticket() const { return text_("session-ticket"); }
+    /** Session ticket timeout. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> session_ticket_timeout() const { return integer_("session-ticket-timeout"); }
+    /** Default profile for SNI. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> sni_default() const { return text_("sni-default"); }
+    /** SNI is required. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> sni_require() const { return text_("sni-require"); }
+    /** Client certificate constrained delegation. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> ssl_c3d() const { return text_("ssl-c3d"); }
+    /** Forward proxy. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> ssl_forward_proxy() const { return text_("ssl-forward-proxy"); }
+    /** Forward proxy bypass. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> ssl_forward_proxy_bypass() const { return text_("ssl-forward-proxy-bypass"); }
+    /** Verified handshake of the forward proxy. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> ssl_forward_proxy_verified_handshake() const {
+        return text_("ssl-forward-proxy-verified-handshake");
+    }
+    /** Signature hash. Default: `any`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> ssl_sign_hash() const { return text_("ssl-sign-hash"); }
+    /** Strict resume. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> strict_resume() const { return text_("strict-resume"); }
+    /** Unclean shutdown. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> unclean_shutdown() const { return text_("unclean-shutdown"); }
     /** alert-timeout. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> alert_timeout() const { return text_("alert-timeout"); }
-    /** allow-dynamic-record-sizing. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> allow_dynamic_record_sizing() const { return text_("allow-dynamic-record-sizing"); }
-    /** allow-expired-crl. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> allow_expired_crl() const { return text_("allow-expired-crl"); }
-    /** allow-non-ssl. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> allow_non_ssl() const { return text_("allow-non-ssl"); }
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** authenticate. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> authenticate() const { return text_("authenticate"); }
-    /** authenticate-depth. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::int64_t> authenticate_depth() const { return integer_("authenticate-depth"); }
-    /** bypass-on-client-cert-fail. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> bypass_on_client_cert_fail() const { return text_("bypass-on-client-cert-fail"); }
-    /** bypass-on-handshake-alert. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> bypass_on_handshake_alert() const { return text_("bypass-on-handshake-alert"); }
-    /** ca-file. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> ca_file() const { return text_("ca-file"); }
-    /** cache-size. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::int64_t> cache_size() const { return integer_("cache-size"); }
-    /** cache-timeout. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::int64_t> cache_timeout() const { return integer_("cache-timeout"); }
     /** cert-extension-includes. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> cert_extension_includes() const { return text_("cert-extension-includes"); }
-    /** cert-lifespan. Default: `30`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::int64_t> cert_lifespan() const { return integer_("cert-lifespan"); }
-    /** cert-lookup-by-ipaddr-port. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> cert_lookup_by_ipaddr_port() const { return text_("cert-lookup-by-ipaddr-port"); }
-    /** client-cert-ca. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> client_cert_ca() const { return text_("client-cert-ca"); }
     /** crl-file. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> crl_file() const { return text_("crl-file"); }
     /** description. @throws bigip::not_loaded_error If the load did not read it. */
@@ -7073,103 +7191,24 @@ class ProfileClientSsl : public ::bigip::model::Object {
     ::std::optional<::std::string> destination_ip_blacklist() const { return text_("destination-ip-blacklist"); }
     /** destination-ip-whitelist. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> destination_ip_whitelist() const { return text_("destination-ip-whitelist"); }
-    /** forward-proxy-bypass-default-action. Default: `intercept`. @throws bigip::not_loaded_error If the load did not
-     * read it. */
-    ::std::optional<::std::string> forward_proxy_bypass_default_action() const {
-        return text_("forward-proxy-bypass-default-action");
-    }
-    /** generic-alert. Default: `enabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> generic_alert() const { return text_("generic-alert"); }
-    /** handshake-timeout. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> handshake_timeout() const { return text_("handshake-timeout"); }
     /** hostname-blacklist. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> hostname_blacklist() const { return text_("hostname-blacklist"); }
     /** hostname-whitelist. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> hostname_whitelist() const { return text_("hostname-whitelist"); }
-    /** inherit-certkeychain. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> inherit_certkeychain() const { return text_("inherit-certkeychain"); }
-    /** max-active-handshakes. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> max_active_handshakes() const { return text_("max-active-handshakes"); }
-    /** max-aggregate-renegotiation-per-minute. Default: `0`. @throws bigip::not_loaded_error If the load did not read
-     * it. */
-    ::std::optional<::std::string> max_aggregate_renegotiation_per_minute() const {
-        return text_("max-aggregate-renegotiation-per-minute");
-    }
-    /** max-renegotiations-per-minute. Default: `5`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::int64_t> max_renegotiations_per_minute() const {
-        return integer_("max-renegotiations-per-minute");
-    }
-    /** maximum-record-size. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::int64_t> maximum_record_size() const { return integer_("maximum-record-size"); }
-    /** mod-ssl-methods. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> mod_ssl_methods() const { return text_("mod-ssl-methods"); }
-    /** mode. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> mode() const { return text_("mode"); }
-    /** notify-cert-status-to-virtual-server. Default: `disabled`. @throws bigip::not_loaded_error If the load did not
-     * read it. */
-    ::std::optional<::std::string> notify_cert_status_to_virtual_server() const {
-        return text_("notify-cert-status-to-virtual-server");
-    }
-    /** ocsp-stapling. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> ocsp_stapling() const { return text_("ocsp-stapling"); }
     /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** passphrase. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> passphrase() const { return text_("passphrase"); }
-    /** peer-cert-mode. Default: `ignore`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> peer_cert_mode() const { return text_("peer-cert-mode"); }
-    /** peer-no-renegotiate-timeout. Default: `10`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> peer_no_renegotiate_timeout() const { return text_("peer-no-renegotiate-timeout"); }
     /** proxy-ca-cert. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> proxy_ca_cert() const { return text_("proxy-ca-cert"); }
     /** proxy-ca-key. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> proxy_ca_key() const { return text_("proxy-ca-key"); }
     /** proxy-ca-passphrase. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> proxy_ca_passphrase() const { return text_("proxy-ca-passphrase"); }
-    /** proxy-ssl. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> proxy_ssl() const { return text_("proxy-ssl"); }
-    /** proxy-ssl-passthrough. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> proxy_ssl_passthrough() const { return text_("proxy-ssl-passthrough"); }
-    /** renegotiate-max-record-delay. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> renegotiate_max_record_delay() const {
-        return text_("renegotiate-max-record-delay");
-    }
-    /** renegotiate-period. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> renegotiate_period() const { return text_("renegotiate-period"); }
-    /** renegotiate-size. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> renegotiate_size() const { return text_("renegotiate-size"); }
-    /** renegotiation. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> renegotiation() const { return text_("renegotiation"); }
-    /** retain-certificate. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> retain_certificate() const { return text_("retain-certificate"); }
-    /** secure-renegotiation. Default: `request`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> secure_renegotiation() const { return text_("secure-renegotiation"); }
-    /** server-name. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> server_name() const { return text_("server-name"); }
-    /** session-mirroring. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> session_mirroring() const { return text_("session-mirroring"); }
-    /** session-ticket. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> session_ticket() const { return text_("session-ticket"); }
-    /** session-ticket-timeout. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::int64_t> session_ticket_timeout() const { return integer_("session-ticket-timeout"); }
-    /** sni-default. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> sni_default() const { return text_("sni-default"); }
-    /** sni-require. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> sni_require() const { return text_("sni-require"); }
     /** source-ip-blacklist. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> source_ip_blacklist() const { return text_("source-ip-blacklist"); }
     /** source-ip-whitelist. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> source_ip_whitelist() const { return text_("source-ip-whitelist"); }
-    /** ssl-forward-proxy. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> ssl_forward_proxy() const { return text_("ssl-forward-proxy"); }
-    /** ssl-forward-proxy-bypass. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> ssl_forward_proxy_bypass() const { return text_("ssl-forward-proxy-bypass"); }
-    /** ssl-sign-hash. Default: `any`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> ssl_sign_hash() const { return text_("ssl-sign-hash"); }
-    /** strict-resume. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> strict_resume() const { return text_("strict-resume"); }
-    /** unclean-shutdown. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> unclean_shutdown() const { return text_("unclean-shutdown"); }
 };
 
 /**
@@ -7211,20 +7250,16 @@ class ProfileClientSslEdit : public ::bigip::model::Edit {
     void ciphers(::std::string_view value) { assign_("ciphers", ::bigip::Value(value)); }
     /** Gives `ciphers` back its default. */
     void clear_ciphers() { unset_("ciphers"); }
-    /** Sets `options`. */
-    void options(::std::string_view value) { assign_("options", ::bigip::Value(value)); }
-    /** Gives `options` back its default. */
-    void clear_options() { unset_("options"); }
-    /** Sets `alert-timeout`. */
-    void alert_timeout(::std::string_view value) { assign_("alert-timeout", ::bigip::Value(value)); }
-    /** Gives `alert-timeout` back its default. */
-    void clear_alert_timeout() { unset_("alert-timeout"); }
     /** Sets `allow-dynamic-record-sizing`. */
     void allow_dynamic_record_sizing(::std::string_view value) {
         assign_("allow-dynamic-record-sizing", ::bigip::Value(value));
     }
     /** Gives `allow-dynamic-record-sizing` back its default. */
     void clear_allow_dynamic_record_sizing() { unset_("allow-dynamic-record-sizing"); }
+    /** Sets `options`. */
+    void options(::std::string_view value) { assign_("options", ::bigip::Value(value)); }
+    /** Gives `options` back its default. */
+    void clear_options() { unset_("options"); }
     /** Sets `allow-expired-crl`. */
     void allow_expired_crl(::std::string_view value) { assign_("allow-expired-crl", ::bigip::Value(value)); }
     /** Gives `allow-expired-crl` back its default. */
@@ -7233,10 +7268,6 @@ class ProfileClientSslEdit : public ::bigip::model::Edit {
     void allow_non_ssl(::std::string_view value) { assign_("allow-non-ssl", ::bigip::Value(value)); }
     /** Gives `allow-non-ssl` back its default. */
     void clear_allow_non_ssl() { unset_("allow-non-ssl"); }
-    /** Sets `app-service`. */
-    void app_service(::std::string_view value) { assign_("app-service", ::bigip::Value(value)); }
-    /** Gives `app-service` back its default. */
-    void clear_app_service() { unset_("app-service"); }
     /** Sets `authenticate`. */
     void authenticate(::std::string_view value) { assign_("authenticate", ::bigip::Value(value)); }
     /** Gives `authenticate` back its default. */
@@ -7257,6 +7288,12 @@ class ProfileClientSslEdit : public ::bigip::model::Edit {
     }
     /** Gives `bypass-on-handshake-alert` back its default. */
     void clear_bypass_on_handshake_alert() { unset_("bypass-on-handshake-alert"); }
+    /** Sets `c3d-drop-unknown-ocsp-status`. */
+    void c3d_drop_unknown_ocsp_status(::std::string_view value) {
+        assign_("c3d-drop-unknown-ocsp-status", ::bigip::Value(value));
+    }
+    /** Gives `c3d-drop-unknown-ocsp-status` back its default. */
+    void clear_c3d_drop_unknown_ocsp_status() { unset_("c3d-drop-unknown-ocsp-status"); }
     /** Sets `ca-file`. */
     void ca_file(::std::string_view value) { assign_("ca-file", ::bigip::Value(value)); }
     /** Gives `ca-file` back its default. */
@@ -7269,12 +7306,6 @@ class ProfileClientSslEdit : public ::bigip::model::Edit {
     void cache_timeout(::std::int64_t value) { assign_("cache-timeout", ::bigip::Value(value)); }
     /** Gives `cache-timeout` back its default. */
     void clear_cache_timeout() { unset_("cache-timeout"); }
-    /** Sets `cert-extension-includes`. */
-    void cert_extension_includes(::std::string_view value) {
-        assign_("cert-extension-includes", ::bigip::Value(value));
-    }
-    /** Gives `cert-extension-includes` back its default. */
-    void clear_cert_extension_includes() { unset_("cert-extension-includes"); }
     /** Sets `cert-lifespan`. */
     void cert_lifespan(::std::int64_t value) { assign_("cert-lifespan", ::bigip::Value(value)); }
     /** Gives `cert-lifespan` back its default. */
@@ -7289,26 +7320,10 @@ class ProfileClientSslEdit : public ::bigip::model::Edit {
     void client_cert_ca(::std::string_view value) { assign_("client-cert-ca", ::bigip::Value(value)); }
     /** Gives `client-cert-ca` back its default. */
     void clear_client_cert_ca() { unset_("client-cert-ca"); }
-    /** Sets `crl-file`. */
-    void crl_file(::std::string_view value) { assign_("crl-file", ::bigip::Value(value)); }
-    /** Gives `crl-file` back its default. */
-    void clear_crl_file() { unset_("crl-file"); }
-    /** Sets `description`. */
-    void description(::std::string_view value) { assign_("description", ::bigip::Value(value)); }
-    /** Gives `description` back its default. */
-    void clear_description() { unset_("description"); }
-    /** Sets `destination-ip-blacklist`. */
-    void destination_ip_blacklist(::std::string_view value) {
-        assign_("destination-ip-blacklist", ::bigip::Value(value));
-    }
-    /** Gives `destination-ip-blacklist` back its default. */
-    void clear_destination_ip_blacklist() { unset_("destination-ip-blacklist"); }
-    /** Sets `destination-ip-whitelist`. */
-    void destination_ip_whitelist(::std::string_view value) {
-        assign_("destination-ip-whitelist", ::bigip::Value(value));
-    }
-    /** Gives `destination-ip-whitelist` back its default. */
-    void clear_destination_ip_whitelist() { unset_("destination-ip-whitelist"); }
+    /** Sets `data-0rtt`. */
+    void data_0rtt(::std::string_view value) { assign_("data-0rtt", ::bigip::Value(value)); }
+    /** Gives `data-0rtt` back its default. */
+    void clear_data_0rtt() { unset_("data-0rtt"); }
     /** Sets `forward-proxy-bypass-default-action`. */
     void forward_proxy_bypass_default_action(::std::string_view value) {
         assign_("forward-proxy-bypass-default-action", ::bigip::Value(value));
@@ -7323,18 +7338,32 @@ class ProfileClientSslEdit : public ::bigip::model::Edit {
     void handshake_timeout(::std::string_view value) { assign_("handshake-timeout", ::bigip::Value(value)); }
     /** Gives `handshake-timeout` back its default. */
     void clear_handshake_timeout() { unset_("handshake-timeout"); }
-    /** Sets `hostname-blacklist`. */
-    void hostname_blacklist(::std::string_view value) { assign_("hostname-blacklist", ::bigip::Value(value)); }
-    /** Gives `hostname-blacklist` back its default. */
-    void clear_hostname_blacklist() { unset_("hostname-blacklist"); }
-    /** Sets `hostname-whitelist`. */
-    void hostname_whitelist(::std::string_view value) { assign_("hostname-whitelist", ::bigip::Value(value)); }
-    /** Gives `hostname-whitelist` back its default. */
-    void clear_hostname_whitelist() { unset_("hostname-whitelist"); }
-    /** Sets `inherit-certkeychain`. */
-    void inherit_certkeychain(::std::string_view value) { assign_("inherit-certkeychain", ::bigip::Value(value)); }
-    /** Gives `inherit-certkeychain` back its default. */
-    void clear_inherit_certkeychain() { unset_("inherit-certkeychain"); }
+    /** Sets `log-publisher`. */
+    void log_publisher(::std::string_view value) { assign_("log-publisher", ::bigip::Value(value)); }
+    /** Gives `log-publisher` back its default. */
+    void clear_log_publisher() { unset_("log-publisher"); }
+    /** Sets `log-ssl-c3d-events`. */
+    void log_ssl_c3d_events(::std::string_view value) { assign_("log-ssl-c3d-events", ::bigip::Value(value)); }
+    /** Gives `log-ssl-c3d-events` back its default. */
+    void clear_log_ssl_c3d_events() { unset_("log-ssl-c3d-events"); }
+    /** Sets `log-ssl-client-authentication-events`. */
+    void log_ssl_client_authentication_events(::std::string_view value) {
+        assign_("log-ssl-client-authentication-events", ::bigip::Value(value));
+    }
+    /** Gives `log-ssl-client-authentication-events` back its default. */
+    void clear_log_ssl_client_authentication_events() { unset_("log-ssl-client-authentication-events"); }
+    /** Sets `log-ssl-forward-proxy-events`. */
+    void log_ssl_forward_proxy_events(::std::string_view value) {
+        assign_("log-ssl-forward-proxy-events", ::bigip::Value(value));
+    }
+    /** Gives `log-ssl-forward-proxy-events` back its default. */
+    void clear_log_ssl_forward_proxy_events() { unset_("log-ssl-forward-proxy-events"); }
+    /** Sets `log-ssl-handshake-events`. */
+    void log_ssl_handshake_events(::std::string_view value) {
+        assign_("log-ssl-handshake-events", ::bigip::Value(value));
+    }
+    /** Gives `log-ssl-handshake-events` back its default. */
+    void clear_log_ssl_handshake_events() { unset_("log-ssl-handshake-events"); }
     /** Sets `max-active-handshakes`. */
     void max_active_handshakes(::std::string_view value) { assign_("max-active-handshakes", ::bigip::Value(value)); }
     /** Gives `max-active-handshakes` back its default. */
@@ -7373,14 +7402,6 @@ class ProfileClientSslEdit : public ::bigip::model::Edit {
     void ocsp_stapling(::std::string_view value) { assign_("ocsp-stapling", ::bigip::Value(value)); }
     /** Gives `ocsp-stapling` back its default. */
     void clear_ocsp_stapling() { unset_("ocsp-stapling"); }
-    /** Sets `tm-partition`. */
-    void tm_partition(::std::string_view value) { assign_("tm-partition", ::bigip::Value(value)); }
-    /** Gives `tm-partition` back its default. */
-    void clear_tm_partition() { unset_("tm-partition"); }
-    /** Sets `passphrase`. */
-    void passphrase(::std::string_view value) { assign_("passphrase", ::bigip::Value(value)); }
-    /** Gives `passphrase` back its default. */
-    void clear_passphrase() { unset_("passphrase"); }
     /** Sets `peer-cert-mode`. */
     void peer_cert_mode(::std::string_view value) { assign_("peer-cert-mode", ::bigip::Value(value)); }
     /** Gives `peer-cert-mode` back its default. */
@@ -7391,18 +7412,6 @@ class ProfileClientSslEdit : public ::bigip::model::Edit {
     }
     /** Gives `peer-no-renegotiate-timeout` back its default. */
     void clear_peer_no_renegotiate_timeout() { unset_("peer-no-renegotiate-timeout"); }
-    /** Sets `proxy-ca-cert`. */
-    void proxy_ca_cert(::std::string_view value) { assign_("proxy-ca-cert", ::bigip::Value(value)); }
-    /** Gives `proxy-ca-cert` back its default. */
-    void clear_proxy_ca_cert() { unset_("proxy-ca-cert"); }
-    /** Sets `proxy-ca-key`. */
-    void proxy_ca_key(::std::string_view value) { assign_("proxy-ca-key", ::bigip::Value(value)); }
-    /** Gives `proxy-ca-key` back its default. */
-    void clear_proxy_ca_key() { unset_("proxy-ca-key"); }
-    /** Sets `proxy-ca-passphrase`. */
-    void proxy_ca_passphrase(::std::string_view value) { assign_("proxy-ca-passphrase", ::bigip::Value(value)); }
-    /** Gives `proxy-ca-passphrase` back its default. */
-    void clear_proxy_ca_passphrase() { unset_("proxy-ca-passphrase"); }
     /** Sets `proxy-ssl`. */
     void proxy_ssl(::std::string_view value) { assign_("proxy-ssl", ::bigip::Value(value)); }
     /** Gives `proxy-ssl` back its default. */
@@ -7461,14 +7470,10 @@ class ProfileClientSslEdit : public ::bigip::model::Edit {
     void sni_require(::std::string_view value) { assign_("sni-require", ::bigip::Value(value)); }
     /** Gives `sni-require` back its default. */
     void clear_sni_require() { unset_("sni-require"); }
-    /** Sets `source-ip-blacklist`. */
-    void source_ip_blacklist(::std::string_view value) { assign_("source-ip-blacklist", ::bigip::Value(value)); }
-    /** Gives `source-ip-blacklist` back its default. */
-    void clear_source_ip_blacklist() { unset_("source-ip-blacklist"); }
-    /** Sets `source-ip-whitelist`. */
-    void source_ip_whitelist(::std::string_view value) { assign_("source-ip-whitelist", ::bigip::Value(value)); }
-    /** Gives `source-ip-whitelist` back its default. */
-    void clear_source_ip_whitelist() { unset_("source-ip-whitelist"); }
+    /** Sets `ssl-c3d`. */
+    void ssl_c3d(::std::string_view value) { assign_("ssl-c3d", ::bigip::Value(value)); }
+    /** Gives `ssl-c3d` back its default. */
+    void clear_ssl_c3d() { unset_("ssl-c3d"); }
     /** Sets `ssl-forward-proxy`. */
     void ssl_forward_proxy(::std::string_view value) { assign_("ssl-forward-proxy", ::bigip::Value(value)); }
     /** Gives `ssl-forward-proxy` back its default. */
@@ -7479,6 +7484,12 @@ class ProfileClientSslEdit : public ::bigip::model::Edit {
     }
     /** Gives `ssl-forward-proxy-bypass` back its default. */
     void clear_ssl_forward_proxy_bypass() { unset_("ssl-forward-proxy-bypass"); }
+    /** Sets `ssl-forward-proxy-verified-handshake`. */
+    void ssl_forward_proxy_verified_handshake(::std::string_view value) {
+        assign_("ssl-forward-proxy-verified-handshake", ::bigip::Value(value));
+    }
+    /** Gives `ssl-forward-proxy-verified-handshake` back its default. */
+    void clear_ssl_forward_proxy_verified_handshake() { unset_("ssl-forward-proxy-verified-handshake"); }
     /** Sets `ssl-sign-hash`. */
     void ssl_sign_hash(::std::string_view value) { assign_("ssl-sign-hash", ::bigip::Value(value)); }
     /** Gives `ssl-sign-hash` back its default. */
@@ -7491,6 +7502,76 @@ class ProfileClientSslEdit : public ::bigip::model::Edit {
     void unclean_shutdown(::std::string_view value) { assign_("unclean-shutdown", ::bigip::Value(value)); }
     /** Gives `unclean-shutdown` back its default. */
     void clear_unclean_shutdown() { unset_("unclean-shutdown"); }
+    /** Sets `alert-timeout`. */
+    void alert_timeout(::std::string_view value) { assign_("alert-timeout", ::bigip::Value(value)); }
+    /** Gives `alert-timeout` back its default. */
+    void clear_alert_timeout() { unset_("alert-timeout"); }
+    /** Sets `app-service`. */
+    void app_service(::std::string_view value) { assign_("app-service", ::bigip::Value(value)); }
+    /** Gives `app-service` back its default. */
+    void clear_app_service() { unset_("app-service"); }
+    /** Sets `cert-extension-includes`. */
+    void cert_extension_includes(::std::string_view value) {
+        assign_("cert-extension-includes", ::bigip::Value(value));
+    }
+    /** Gives `cert-extension-includes` back its default. */
+    void clear_cert_extension_includes() { unset_("cert-extension-includes"); }
+    /** Sets `crl-file`. */
+    void crl_file(::std::string_view value) { assign_("crl-file", ::bigip::Value(value)); }
+    /** Gives `crl-file` back its default. */
+    void clear_crl_file() { unset_("crl-file"); }
+    /** Sets `description`. */
+    void description(::std::string_view value) { assign_("description", ::bigip::Value(value)); }
+    /** Gives `description` back its default. */
+    void clear_description() { unset_("description"); }
+    /** Sets `destination-ip-blacklist`. */
+    void destination_ip_blacklist(::std::string_view value) {
+        assign_("destination-ip-blacklist", ::bigip::Value(value));
+    }
+    /** Gives `destination-ip-blacklist` back its default. */
+    void clear_destination_ip_blacklist() { unset_("destination-ip-blacklist"); }
+    /** Sets `destination-ip-whitelist`. */
+    void destination_ip_whitelist(::std::string_view value) {
+        assign_("destination-ip-whitelist", ::bigip::Value(value));
+    }
+    /** Gives `destination-ip-whitelist` back its default. */
+    void clear_destination_ip_whitelist() { unset_("destination-ip-whitelist"); }
+    /** Sets `hostname-blacklist`. */
+    void hostname_blacklist(::std::string_view value) { assign_("hostname-blacklist", ::bigip::Value(value)); }
+    /** Gives `hostname-blacklist` back its default. */
+    void clear_hostname_blacklist() { unset_("hostname-blacklist"); }
+    /** Sets `hostname-whitelist`. */
+    void hostname_whitelist(::std::string_view value) { assign_("hostname-whitelist", ::bigip::Value(value)); }
+    /** Gives `hostname-whitelist` back its default. */
+    void clear_hostname_whitelist() { unset_("hostname-whitelist"); }
+    /** Sets `tm-partition`. */
+    void tm_partition(::std::string_view value) { assign_("tm-partition", ::bigip::Value(value)); }
+    /** Gives `tm-partition` back its default. */
+    void clear_tm_partition() { unset_("tm-partition"); }
+    /** Sets `passphrase`. */
+    void passphrase(::std::string_view value) { assign_("passphrase", ::bigip::Value(value)); }
+    /** Gives `passphrase` back its default. */
+    void clear_passphrase() { unset_("passphrase"); }
+    /** Sets `proxy-ca-cert`. */
+    void proxy_ca_cert(::std::string_view value) { assign_("proxy-ca-cert", ::bigip::Value(value)); }
+    /** Gives `proxy-ca-cert` back its default. */
+    void clear_proxy_ca_cert() { unset_("proxy-ca-cert"); }
+    /** Sets `proxy-ca-key`. */
+    void proxy_ca_key(::std::string_view value) { assign_("proxy-ca-key", ::bigip::Value(value)); }
+    /** Gives `proxy-ca-key` back its default. */
+    void clear_proxy_ca_key() { unset_("proxy-ca-key"); }
+    /** Sets `proxy-ca-passphrase`. */
+    void proxy_ca_passphrase(::std::string_view value) { assign_("proxy-ca-passphrase", ::bigip::Value(value)); }
+    /** Gives `proxy-ca-passphrase` back its default. */
+    void clear_proxy_ca_passphrase() { unset_("proxy-ca-passphrase"); }
+    /** Sets `source-ip-blacklist`. */
+    void source_ip_blacklist(::std::string_view value) { assign_("source-ip-blacklist", ::bigip::Value(value)); }
+    /** Gives `source-ip-blacklist` back its default. */
+    void clear_source_ip_blacklist() { unset_("source-ip-blacklist"); }
+    /** Sets `source-ip-whitelist`. */
+    void source_ip_whitelist(::std::string_view value) { assign_("source-ip-whitelist", ::bigip::Value(value)); }
+    /** Gives `source-ip-whitelist` back its default. */
+    void clear_source_ip_whitelist() { unset_("source-ip-whitelist"); }
 };
 
 /**
@@ -10629,6 +10710,8 @@ class Rule : public ::bigip::model::Object {
     explicit Rule(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "Rule") {}
     /** Definition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> definition() const { return text_("code"); }
+    /** Signature is not checked. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> ignore_verification() const { return text_("ignore-verification"); }
     /** action. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> action() const { return text_("action"); }
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
@@ -10639,8 +10722,6 @@ class Rule : public ::bigip::model::Object {
     ::std::optional<::std::string> definition_signature() const { return text_("definition-signature"); }
     /** hidden. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<bool> hidden() const { return flag_("hidden"); }
-    /** ignore-verification. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> ignore_verification() const { return text_("ignore-verification"); }
     /** nodelete. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<bool> nodelete() const { return flag_("nodelete"); }
     /** nowrite. @throws bigip::not_loaded_error If the load did not read it. */
@@ -10673,6 +10754,10 @@ class RuleEdit : public ::bigip::model::Edit {
     void definition(::std::string_view value) { assign_("code", ::bigip::Value(value)); }
     /** Gives `definition` back its default. */
     void clear_definition() { unset_("code"); }
+    /** Sets `ignore-verification`. */
+    void ignore_verification(::std::string_view value) { assign_("ignore-verification", ::bigip::Value(value)); }
+    /** Gives `ignore-verification` back its default. */
+    void clear_ignore_verification() { unset_("ignore-verification"); }
     /** Sets `action`. */
     void action(::std::string_view value) { assign_("action", ::bigip::Value(value)); }
     /** Gives `action` back its default. */
@@ -10694,10 +10779,6 @@ class RuleEdit : public ::bigip::model::Edit {
     void hidden(const char *) = delete;
     /** Gives `hidden` back its default. */
     void clear_hidden() { unset_("hidden"); }
-    /** Sets `ignore-verification`. */
-    void ignore_verification(::std::string_view value) { assign_("ignore-verification", ::bigip::Value(value)); }
-    /** Gives `ignore-verification` back its default. */
-    void clear_ignore_verification() { unset_("ignore-verification"); }
     /** Sets `nodelete`. */
     void nodelete(bool value) { assign_("nodelete", ::bigip::Value(value)); }
     void nodelete(const char *) = delete;

@@ -85,6 +85,8 @@ bigip-archive-input.workspace = true
 bigip-conf-tree.workspace = true
 bigip-transport-fixture.workspace = true
 flate2 = "1"
+rcgen = { version = "0.14", default-features = false, features = ["aws_lc_rs", "pem"] }
+rustls = { version = "0.23", default-features = false, features = ["std"] }
 serde.workspace = true
 serde_json.workspace = true
 tar = "0.4"

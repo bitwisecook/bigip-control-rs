@@ -312,6 +312,8 @@ dependencies = [
  "csv",
  "flate2",
  "http",
+ "rcgen",
+ "rustls",
  "serde",
  "serde_json",
  "tar",

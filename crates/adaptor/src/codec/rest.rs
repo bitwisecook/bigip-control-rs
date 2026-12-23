@@ -41,7 +41,7 @@ pub(crate) fn object_path(key: &ObjectRef) -> String {
     }
 }
 
-use super::{extensions, iapps, iapps_lx, onboarding};
+use super::{extensions, iapps, iapps_lx, onboarding, script};
 use crate::baseline::first_contact::{self, Probe};
 use crate::codec::zonerunner::{is_zonerunner, unreached};
 use crate::port::{
@@ -308,7 +308,8 @@ pub fn native(kind: &bigip_object::Kind, reply: &Json) -> Result<Native, Problem
     let unfit =
         |error: ReplyError| Problem::new(Class::Invalid, "bigip.rest.reply", error.to_string());
     let flat = crate::codec::firewall::flat(kind, reply)
-        .or_else(|| crate::codec::listener::flat(kind, reply));
+        .or_else(|| crate::codec::listener::flat(kind, reply))
+        .or_else(|| crate::codec::node::flat(kind, reply));
     let reply = flat.as_ref().unwrap_or(reply);
     let mut input = read_object(kind, reply, crate::schema()).map_err(unfit)?;
     // The rules of an LTM policy, and the actions of each rule, are parts
@@ -342,6 +343,7 @@ pub fn native(kind: &bigip_object::Kind, reply: &Json) -> Result<Native, Problem
         // in a subcollection.
         let items = match word {
             "pools" | "records" => &reply[word],
+            crate::codec::ssl::ENTRIES => &reply[crate::codec::ssl::PROPERTY],
             "profiles" => &reply["profilesReference"]["items"],
             "virtual-servers" => &reply["virtualServersReference"]["items"],
             "devices" => &reply["devicesReference"]["items"],
@@ -364,6 +366,7 @@ pub fn native(kind: &bigip_object::Kind, reply: &Json) -> Result<Native, Problem
         }
     }
     crate::codec::dns::drop_copies(&mut input);
+    crate::codec::ssl::settle(&mut input, "/");
     let parts = reply.as_object().into_iter().flatten();
     let parts = parts.filter(|(key, _)| key.ends_with("Reference"));
     let parts = parts
@@ -1012,6 +1015,9 @@ pub(crate) fn rest_field(
     if let Some(property) = crate::codec::listener::rest_property(kind, key, name, change) {
         return property;
     }
+    if let Some(property) = crate::codec::node::rest_property(kind, key, name, change) {
+        return property;
+    }
     Ok((
         rest_name_of(kind, name),
         rest_change(kind, key, name, change)?,
@@ -1054,6 +1060,40 @@ fn rest_name_of(kind: &Kind, name: &str) -> String {
         return code.to_owned();
     }
     field(kind, name).map_or_else(|| name.to_owned(), |f| f.rest.to_string())
+}
+
+/// The code that a PATCH of these fields must repeat: BIG-IP erases the code of
+/// an object when the PATCH does not have it, and answers 200 (WB-076).
+fn code_to_keep<'o>(
+    object: &'o Observation,
+    mut fields: impl Iterator<Item = &'o str>,
+) -> Option<(&'static str, Option<&'o Value>)> {
+    let word = crate::schema().get(&object.key.kind)?.code.as_deref()?;
+    let kept = !fields.any(|field| field == crate::CODE);
+    kept.then(|| (word, object.fields.get(crate::CODE).and_then(|s| s.value())))
+}
+
+/// Adds the code of the baseline to the PATCH of another field.
+fn keep_code(
+    object: &Observation,
+    fields: &[&&Operation],
+    body: &mut serde_json::Map<String, Json>,
+) -> Result<(), Problem> {
+    let names = fields.iter().filter_map(|op| op.field.as_deref());
+    let Some((word, code)) = code_to_keep(object, names) else {
+        return Ok(());
+    };
+    let Some(Value::Text(code)) = code else {
+        let key = &object.key;
+        return Err(Problem::new(
+            Class::Invalid,
+            "bigip.units.baseline",
+            format!("the code of {key} was not read, and BIG-IP erases it when a change does not send it again"),
+        )
+        .target(key.to_string()));
+    };
+    body.insert(word.to_owned(), json!(code));
+    Ok(())
 }
 
 /// The native steps of the operations on one object.
@@ -1101,12 +1141,12 @@ fn steps(object: &Observation, ops: &[&Operation]) -> Result<(Vec<Step>, Vec<Nee
         let mut body = rest_identity(key)?;
         for (name, value) in created {
             let (word, value) = rest_field(kind, key, name, &Change::Set(value.clone()))?;
-            body.insert(word, value);
+            crate::codec::node::insert(&mut body, word, value);
         }
         for op in &fields {
             let name = op.field.as_deref().unwrap_or_default();
             let (word, value) = rest_field(kind, key, name, &op.change)?;
-            body.insert(word, value);
+            crate::codec::node::insert(&mut body, word, value);
         }
         parts::into_create(key, &entries, &mut body)?;
         for op in &entries {
@@ -1117,15 +1157,21 @@ fn steps(object: &Observation, ops: &[&Operation]) -> Result<(Vec<Step>, Vec<Nee
             path: format!("/mgmt/tm/{}", kind.path()),
             body: Json::Object(body),
         });
+    } else if !fields.is_empty() && script::is_script(kind) {
+        for op in &fields {
+            need(op, script::REPLACE_ROUTE);
+        }
+        out.extend(script::steps(object, &fields, rest_identity(key)?, &path)?);
     } else if !fields.is_empty() {
         let mut body = serde_json::Map::new();
         for op in &fields {
             need(op, OBJECT_ROUTE);
             let name = op.field.as_deref().unwrap_or_default();
             let (word, value) = rest_field(kind, key, name, &op.change)?;
-            body.insert(word, value);
+            crate::codec::node::insert(&mut body, word, value);
         }
         crate::codec::listener::drop_pool(&mut body);
+        keep_code(object, &fields, &mut body)?;
         out.push(Step::Rest {
             method: "PATCH".into(),
             path: path.clone(),
@@ -1161,8 +1207,8 @@ fn state_text(state: &bigip_object::FieldState) -> String {
 }
 
 /// The digest of the projection that the steps write: the presence and
-/// revision of the object, each field that an operation writes, and for a
-/// change of an entry each entry with its order, its ratio, its session and
+/// revision of the object, each field that an operation writes, the code that
+/// the write repeats, and for a change of an entry each entry with its order, its ratio, its session and
 /// the fields that change. Two sources that read the same object give the
 /// same digest.
 pub(crate) fn projection_digest(object: &Observation, ops: &[&Operation]) -> String {
@@ -1174,6 +1220,22 @@ pub(crate) fn projection_digest(object: &Observation, ops: &[&Operation]) -> Str
     for op in ops.iter().filter(|op| op.target.parent.is_none()) {
         if let Some(field) = &op.field {
             hash.update(format!("{field}{}", state_text(&object.field(field))));
+        }
+    }
+    let mut own = ops
+        .iter()
+        .filter(|op| op.target.parent.is_none())
+        .filter_map(|op| op.field.as_deref())
+        .peekable();
+    if own.peek().is_some()
+        && let Some((word, _)) = code_to_keep(object, own)
+    {
+        hash.update(format!("{word}{}", state_text(&object.field(crate::CODE))));
+    }
+    // A change of a script writes each of its fields again.
+    if script::is_script(&object.key.kind) && ops.iter().any(|op| op.field.is_some()) {
+        for (name, state) in &object.fields {
+            hash.update(format!("{name}{}", state_text(state)));
         }
     }
     if ops.iter().any(|op| op.target.parent.is_some()) {
@@ -1650,6 +1712,7 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
         }
         let routes = [
             OBJECT_ROUTE,
+            script::REPLACE_ROUTE,
             ROUTE,
             MEMBER_ROUTE,
             PART_ROUTE,
@@ -2075,6 +2138,46 @@ mod typed_writes {
             &json!({"apiAnonymous": "when HTTP_REQUEST {\n  log local0. hit\n}"})
         );
         assert_eq!(unit.needs[0].operation, "set-field");
+    }
+
+    #[test]
+    fn a_change_of_another_field_sends_the_code_again() {
+        for (kind, name) in [("ltm/rule", "/P/redirect"), ("gtm/rule", "/P/dns")] {
+            let key = ObjectRef::new(kind, name);
+            let flag = |on: bool| Change::Set(Value::Text(on.to_string().into()));
+            let change = |object: &Observation, after: bool| ChangeSet {
+                operations: vec![Operation {
+                    target: key.clone(),
+                    field: Some("ignore-verification".into()),
+                    change: flag(after),
+                    inverse: flag(!after),
+                }],
+                baselines: vec![object.clone()],
+            };
+            let object = present(&key, crate::CODE, "the code".into());
+            for after in [true, false] {
+                let made = units(&change(&object, after)).unwrap();
+                let Step::Rest { method, body, .. } = &made[0].steps[0] else {
+                    unreachable!("a REST unit has REST steps")
+                };
+                assert_eq!(method, "PATCH");
+                assert_eq!(body["apiAnonymous"], "the code", "{kind}");
+            }
+
+            // Other code on the device is another baseline.
+            let digest = |object| {
+                units(&change(object, true)).unwrap()[0]
+                    .baseline_digest
+                    .clone()
+            };
+            let other = present(&key, crate::CODE, "other code".into());
+            assert_ne!(digest(&object), digest(&other));
+
+            let unread = present(&key, "note", "text".into());
+            let refused = units(&change(&unread, true)).unwrap_err();
+            assert_eq!(refused.code, "bigip.units.baseline");
+            assert!(refused.message.contains("was not read"), "{refused:?}");
+        }
     }
 
     #[test]

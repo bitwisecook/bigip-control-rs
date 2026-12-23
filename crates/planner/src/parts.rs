@@ -333,7 +333,8 @@ pub(crate) fn check_servers(plan: &mut Plan) {
 /// owner marker with no owner (LAB-86), the session of a member that is enabled
 /// and has a monitor, or another form of the translation of a virtual server. A
 /// create gives each again.
-pub(crate) fn is_reported(kind: &Kind, name: &str, state: &FieldState) -> bool {
+#[must_use]
+pub fn is_reported(kind: &Kind, name: &str, state: &FieldState) -> bool {
     let text = match state {
         FieldState::Opaque(text)
         | FieldState::Known {

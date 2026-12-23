@@ -14,6 +14,7 @@ import (
 	"strings"
 
 	"example.org/bigip-layers/connect"
+	"github.com/bitwisecook/bigip-control-rs/bindings/go/adaptor/native"
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/driver/rest"
 )
 
@@ -38,9 +39,10 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+	defer native.LogOut()
 	response, err := driver.Inspect(context.Background(), connect.Providers(), inspection)
 	if err != nil {
-		log.Fatal(err)
+		connect.Fatal(err)
 	}
 	fmt.Println("HTTP", response.StatusCode)
 	for name, values := range response.Header {
@@ -50,6 +52,6 @@ func main() {
 	}
 	fmt.Println()
 	if _, err := os.Stdout.Write(response.Body); err != nil {
-		log.Fatal(err)
+		connect.Fatal(err)
 	}
 }

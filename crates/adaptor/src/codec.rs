@@ -12,8 +12,11 @@ pub mod firewall;
 pub(crate) mod iapps;
 pub(crate) mod iapps_lx;
 pub(crate) mod listener;
+pub(crate) mod node;
 pub(crate) mod onboarding;
 pub mod rest;
+pub(crate) mod script;
+pub(crate) mod ssl;
 pub mod tmsh;
 pub mod tmui;
 pub mod zonerunner;
@@ -220,6 +223,7 @@ pub(crate) fn text_entries(kind: &Kind) -> impl Iterator<Item = (&'static str, K
     let fields: &[&str] = match path.split('/').collect::<Vec<_>>()[..] {
         ["ltm", "data-group", "internal"] => &["records"],
         ["ltm", "virtual"] => &["profiles"],
+        ["ltm", "profile", "client-ssl"] => &[ssl::ENTRIES],
         ["gtm", "server"] => &["devices", "virtual-servers"],
         ["gtm", "pool", _] => &["members"],
         ["gtm", "wideip", _] => &["pools"],

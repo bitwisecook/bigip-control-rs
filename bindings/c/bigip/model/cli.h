@@ -382,20 +382,30 @@ static inline bigip_got bigip_cli_script_get_definition(bigip_cli_script object,
                                                         const char **value) {
     return bigip_model_text(object.observation, "code", value);
 }
-/** app-service. */
-static inline bigip_got bigip_cli_script_get_app_service(bigip_cli_script object,
-                                                         const char **value) {
-    return bigip_model_text(object.observation, "app-service", value);
-}
-/** description. */
+/** Description. */
 static inline bigip_got bigip_cli_script_get_description(bigip_cli_script object,
                                                          const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
-/** ignore-verification. Default: `false`. */
+/** Signature is not checked. Default: `false`. */
 static inline bigip_got bigip_cli_script_get_ignore_verification(bigip_cli_script object,
                                                                  const char **value) {
     return bigip_model_text(object.observation, "ignore-verification", value);
+}
+/** Signing status. Default: `init`. The device sets it. */
+static inline bigip_got bigip_cli_script_get_total_signing_status(bigip_cli_script object,
+                                                                  const char **value) {
+    return bigip_model_text(object.observation, "total-signing-status", value);
+}
+/** Result of the signature check. Default: `none`. The device sets it. */
+static inline bigip_got bigip_cli_script_get_verification_status(bigip_cli_script object,
+                                                                 const char **value) {
+    return bigip_model_text(object.observation, "verification-status", value);
+}
+/** app-service. */
+static inline bigip_got bigip_cli_script_get_app_service(bigip_cli_script object,
+                                                         const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
 }
 /** tm-partition. */
 static inline bigip_got bigip_cli_script_get_tm_partition(bigip_cli_script object,
@@ -431,16 +441,6 @@ static inline bigip_got bigip_cli_script_get_signing_key(bigip_cli_script object
                                                          const char **value) {
     return bigip_model_text(object.observation, "signing-key", value);
 }
-/** total-signing-status. Default: `init`. The device sets it. */
-static inline bigip_got bigip_cli_script_get_total_signing_status(bigip_cli_script object,
-                                                                  const char **value) {
-    return bigip_model_text(object.observation, "total-signing-status", value);
-}
-/** verification-status. Default: `none`. The device sets it. */
-static inline bigip_got bigip_cli_script_get_verification_status(bigip_cli_script object,
-                                                                 const char **value) {
-    return bigip_model_text(object.observation, "verification-status", value);
-}
 
 /** True, and the edit, if the key has the kind `cli/script`. The edit borrows the transaction and
  * the key. */
@@ -457,17 +457,6 @@ static inline bigip_result bigip_cli_script_set_definition(bigip_cli_script_edit
 static inline bigip_result bigip_cli_script_clear_definition(bigip_cli_script_edit edit,
                                                              bigip_error **error) {
     return bigip_model_clear(&edit.edit, "code", error);
-}
-/** Sets `app-service`. */
-static inline bigip_result bigip_cli_script_set_app_service(bigip_cli_script_edit edit,
-                                                            const char *value,
-                                                            bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "app-service", value, error);
-}
-/** Gives `app-service` back its default. */
-static inline bigip_result bigip_cli_script_clear_app_service(bigip_cli_script_edit edit,
-                                                              bigip_error **error) {
-    return bigip_model_clear(&edit.edit, "app-service", error);
 }
 /** Sets `description`. */
 static inline bigip_result bigip_cli_script_set_description(bigip_cli_script_edit edit,
@@ -490,6 +479,17 @@ static inline bigip_result bigip_cli_script_set_ignore_verification(bigip_cli_sc
 static inline bigip_result bigip_cli_script_clear_ignore_verification(bigip_cli_script_edit edit,
                                                                       bigip_error **error) {
     return bigip_model_clear(&edit.edit, "ignore-verification", error);
+}
+/** Sets `app-service`. */
+static inline bigip_result bigip_cli_script_set_app_service(bigip_cli_script_edit edit,
+                                                            const char *value,
+                                                            bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "app-service", value, error);
+}
+/** Gives `app-service` back its default. */
+static inline bigip_result bigip_cli_script_clear_app_service(bigip_cli_script_edit edit,
+                                                              bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "app-service", error);
 }
 /** Sets `tm-partition`. */
 static inline bigip_result bigip_cli_script_set_tm_partition(bigip_cli_script_edit edit,

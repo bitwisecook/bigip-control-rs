@@ -454,16 +454,16 @@ export class CipherGroup extends $kinds.KindObject {
   static readonly ACCESS: "manage";
   /** Allow. */
   get allow(): $kinds.Links | null;
+  /** Description. */
+  get description(): string | null;
+  /** Order of the ciphers. Default: `default`. */
+  get ordering(): string | null;
   /** Require. */
   get require(): $kinds.Links | null;
   /** Exclude. */
   get exclude(): $kinds.Links | null;
   /** app-service. */
   get appService(): string | null;
-  /** description. */
-  get description(): string | null;
-  /** ordering. Default: `default`. */
-  get ordering(): string | null;
   /** tm-partition. */
   get tmPartition(): string | null;
 }
@@ -479,6 +479,16 @@ export class CipherGroupEdit extends $kinds.KindEdit {
   set allow(value: readonly $kinds.LinkInput[]);
   /** Clears `allow`. */
   clearAllow(): void;
+  /** Description. */
+  get description(): never;
+  set description(value: string);
+  /** Clears `description`. */
+  clearDescription(): void;
+  /** Order of the ciphers. Default: `default`. */
+  get ordering(): never;
+  set ordering(value: string);
+  /** Clears `ordering`. */
+  clearOrdering(): void;
   /** Require. */
   get require(): never;
   set require(value: readonly $kinds.LinkInput[]);
@@ -494,16 +504,6 @@ export class CipherGroupEdit extends $kinds.KindEdit {
   set appService(value: string);
   /** Clears `app-service`. */
   clearAppService(): void;
-  /** description. */
-  get description(): never;
-  set description(value: string);
-  /** Clears `description`. */
-  clearDescription(): void;
-  /** ordering. Default: `default`. */
-  get ordering(): never;
-  set ordering(value: string);
-  /** Clears `ordering`. */
-  clearOrdering(): void;
   /** tm-partition. */
   get tmPartition(): never;
   set tmPartition(value: string);
@@ -521,12 +521,12 @@ export class CipherRule extends $kinds.KindObject {
   static readonly ACCESS: "manage";
   /** Cipher suites. */
   get cipher(): string | null;
+  /** Description. */
+  get description(): string | null;
   /** Key exchange groups. Default: `DEFAULT`. */
   get dhGroups(): string | null;
   /** app-service. */
   get appService(): string | null;
-  /** description. */
-  get description(): string | null;
   /** tm-partition. */
   get tmPartition(): string | null;
 }
@@ -542,6 +542,11 @@ export class CipherRuleEdit extends $kinds.KindEdit {
   set cipher(value: string);
   /** Clears `cipher`. */
   clearCipher(): void;
+  /** Description. */
+  get description(): never;
+  set description(value: string);
+  /** Clears `description`. */
+  clearDescription(): void;
   /** Key exchange groups. Default: `DEFAULT`. */
   get dhGroups(): never;
   set dhGroups(value: string);
@@ -552,11 +557,6 @@ export class CipherRuleEdit extends $kinds.KindEdit {
   set appService(value: string);
   /** Clears `app-service`. */
   clearAppService(): void;
-  /** description. */
-  get description(): never;
-  set description(value: string);
-  /** Clears `description`. */
-  clearDescription(): void;
   /** tm-partition. */
   get tmPartition(): never;
   set tmPartition(value: string);
@@ -3918,26 +3918,28 @@ export class Node extends $kinds.KindObject {
   get connectionLimit(): bigint | null;
   /** Description. */
   get description(): string | null;
+  /** Connection rate limit. Default: `disabled`. */
+  get rateLimit(): string | null;
+  /** Dynamic ratio. Default: `1`. */
+  get dynamicRatio(): bigint | null;
   /** Health monitors. Default: `default`. */
   get monitor(): string | null;
+  /** Delay timeout. Default: `0`. */
+  get delayTimeout(): bigint | null;
   /** Ratio. Default: `1`. */
   get ratio(): bigint | null;
+  /** Log of monitor actions. Default: `disabled`. */
+  get logging(): string | null;
+  /** Session. Default: `user-enabled`. */
+  get session(): string | null;
+  /** State. The device sets it. */
+  get state(): string | null;
+  /** Made from a domain name. Default: `false`. The device sets it. */
+  get ephemeral(): string | null;
   /** app-service. */
   get appService(): string | null;
-  /** dynamic-ratio. Default: `1`. */
-  get dynamicRatio(): bigint | null;
-  /** ephemeral. Default: `false`. The device sets it. */
-  get ephemeral(): string | null;
-  /** logging. Default: `disabled`. */
-  get logging(): string | null;
   /** tm-partition. */
   get tmPartition(): string | null;
-  /** rate-limit. Default: `0`. */
-  get rateLimit(): string | null;
-  /** session. Default: `user-enabled`. */
-  get session(): string | null;
-  /** state. */
-  get state(): string | null;
 }
 
 /**
@@ -3961,51 +3963,51 @@ export class NodeEdit extends $kinds.KindEdit {
   set description(value: string);
   /** Clears `description`. */
   clearDescription(): void;
+  /** Connection rate limit. Default: `disabled`. */
+  get rateLimit(): never;
+  set rateLimit(value: string);
+  /** Clears `rate-limit`. */
+  clearRateLimit(): void;
+  /** Dynamic ratio. Default: `1`. */
+  get dynamicRatio(): never;
+  set dynamicRatio(value: bigint | number);
+  /** Clears `dynamic-ratio`. */
+  clearDynamicRatio(): void;
   /** Health monitors. Default: `default`. */
   get monitor(): never;
   set monitor(value: string);
   /** Clears `monitor`. */
   clearMonitor(): void;
+  /** Delay timeout. Default: `0`. */
+  get delayTimeout(): never;
+  set delayTimeout(value: bigint | number);
+  /** Clears `delay-timeout`. */
+  clearDelayTimeout(): void;
   /** Ratio. Default: `1`. */
   get ratio(): never;
   set ratio(value: bigint | number);
   /** Clears `ratio`. */
   clearRatio(): void;
+  /** Log of monitor actions. Default: `disabled`. */
+  get logging(): never;
+  set logging(value: string);
+  /** Clears `logging`. */
+  clearLogging(): void;
+  /** Session. Default: `user-enabled`. */
+  get session(): never;
+  set session(value: string);
+  /** Clears `session`. */
+  clearSession(): void;
   /** app-service. */
   get appService(): never;
   set appService(value: string);
   /** Clears `app-service`. */
   clearAppService(): void;
-  /** dynamic-ratio. Default: `1`. */
-  get dynamicRatio(): never;
-  set dynamicRatio(value: bigint | number);
-  /** Clears `dynamic-ratio`. */
-  clearDynamicRatio(): void;
-  /** logging. Default: `disabled`. */
-  get logging(): never;
-  set logging(value: string);
-  /** Clears `logging`. */
-  clearLogging(): void;
   /** tm-partition. */
   get tmPartition(): never;
   set tmPartition(value: string);
   /** Clears `tm-partition`. */
   clearTmPartition(): void;
-  /** rate-limit. Default: `0`. */
-  get rateLimit(): never;
-  set rateLimit(value: string);
-  /** Clears `rate-limit`. */
-  clearRateLimit(): void;
-  /** session. Default: `user-enabled`. */
-  get session(): never;
-  set session(value: string);
-  /** Clears `session`. */
-  clearSession(): void;
-  /** state. */
-  get state(): never;
-  set state(value: string);
-  /** Clears `state`. */
-  clearState(): void;
 }
 
 /**
@@ -5640,40 +5642,126 @@ export class ProfileClientSsl extends $kinds.KindObject {
   get chain(): string | null;
   /** Ciphers. */
   get ciphers(): string | null;
+  /** Dynamic record sizing. */
+  get allowDynamicRecordSizing(): string | null;
   /** Options. */
   get options(): string | null;
+  /** Expired CRL allowed. */
+  get allowExpiredCrl(): string | null;
+  /** Non-SSL connections. */
+  get allowNonSsl(): string | null;
+  /** Frequency of client authentication. */
+  get authenticate(): string | null;
+  /** Certificate chain depth. */
+  get authenticateDepth(): bigint | null;
+  /** Bypass on a client certificate failure. Default: `disabled`. */
+  get bypassOnClientCertFail(): string | null;
+  /** Bypass on a handshake alert. Default: `disabled`. */
+  get bypassOnHandshakeAlert(): string | null;
+  /** Unknown OCSP status of a delegated certificate. */
+  get c3dDropUnknownOcspStatus(): string | null;
+  /** Trusted certificate authorities. */
+  get caFile(): string | null;
+  /** Session cache size. */
+  get cacheSize(): bigint | null;
+  /** Session cache timeout. */
+  get cacheTimeout(): bigint | null;
+  /** Lifespan of a made certificate. Default: `30`. */
+  get certLifespan(): bigint | null;
+  /** Certificate lookup by address and port. Default: `disabled`. */
+  get certLookupByIpaddrPort(): string | null;
+  /** Advertised certificate authorities. */
+  get clientCertCa(): string | null;
+  /** TLS 1.3 early data. */
+  get data0rtt(): string | null;
+  /** Default action of the forward proxy bypass. Default: `intercept`. */
+  get forwardProxyBypassDefaultAction(): string | null;
+  /** Generic alert. Default: `enabled`. */
+  get genericAlert(): string | null;
+  /** Handshake timeout. */
+  get handshakeTimeout(): string | null;
+  /** CA key chain comes from the parent. The device sets it. */
+  get inheritCaCertkeychain(): string | null;
+  /** Key chain comes from the parent. Default: `false`. The device sets it. */
+  get inheritCertkeychain(): string | null;
+  /** Log publisher. */
+  get logPublisher(): string | null;
+  /** Log level of delegation events. */
+  get logSslC3dEvents(): string | null;
+  /** Log level of client authentication events. */
+  get logSslClientAuthenticationEvents(): string | null;
+  /** Log level of forward proxy events. */
+  get logSslForwardProxyEvents(): string | null;
+  /** Log level of handshake events. */
+  get logSslHandshakeEvents(): string | null;
+  /** Maximum active handshakes. Default: `0`. */
+  get maxActiveHandshakes(): string | null;
+  /** Maximum renegotiations of the profile each minute. Default: `0`. */
+  get maxAggregateRenegotiationPerMinute(): string | null;
+  /** Maximum renegotiations of a connection each minute. Default: `5`. */
+  get maxRenegotiationsPerMinute(): bigint | null;
+  /** Maximum record size. */
+  get maximumRecordSize(): bigint | null;
+  /** ModSSL methods. */
+  get modSslMethods(): string | null;
+  /** State. Default: `disabled`. */
+  get mode(): string | null;
+  /** Certificate status goes to the virtual server. Default: `disabled`. */
+  get notifyCertStatusToVirtualServer(): string | null;
+  /** OCSP stapling. Default: `disabled`. */
+  get ocspStapling(): string | null;
+  /** Client certificate. Default: `ignore`. */
+  get peerCertMode(): string | null;
+  /** Timeout when the peer does not renegotiate. Default: `10`. */
+  get peerNoRenegotiateTimeout(): string | null;
+  /** Proxy SSL. Default: `disabled`. */
+  get proxySsl(): string | null;
+  /** Proxy SSL passthrough. Default: `disabled`. */
+  get proxySslPassthrough(): string | null;
+  /** Maximum record delay of a renegotiation. */
+  get renegotiateMaxRecordDelay(): string | null;
+  /** Renegotiation period. */
+  get renegotiatePeriod(): string | null;
+  /** Renegotiation size in megabytes. */
+  get renegotiateSize(): string | null;
+  /** Renegotiation. */
+  get renegotiation(): string | null;
+  /** Client certificate stays in the session. Default: `true`. */
+  get retainCertificate(): string | null;
+  /** Secure renegotiation. Default: `request`. */
+  get secureRenegotiation(): string | null;
+  /** Server name. */
+  get serverName(): string | null;
+  /** Session mirroring. Default: `disabled`. */
+  get sessionMirroring(): string | null;
+  /** Session ticket. */
+  get sessionTicket(): string | null;
+  /** Session ticket timeout. Default: `0`. */
+  get sessionTicketTimeout(): bigint | null;
+  /** Default profile for SNI. Default: `false`. */
+  get sniDefault(): string | null;
+  /** SNI is required. Default: `false`. */
+  get sniRequire(): string | null;
+  /** Client certificate constrained delegation. */
+  get sslC3d(): string | null;
+  /** Forward proxy. Default: `disabled`. */
+  get sslForwardProxy(): string | null;
+  /** Forward proxy bypass. Default: `disabled`. */
+  get sslForwardProxyBypass(): string | null;
+  /** Verified handshake of the forward proxy. */
+  get sslForwardProxyVerifiedHandshake(): string | null;
+  /** Signature hash. Default: `any`. */
+  get sslSignHash(): string | null;
+  /** Strict resume. */
+  get strictResume(): string | null;
+  /** Unclean shutdown. */
+  get uncleanShutdown(): string | null;
   /** alert-timeout. */
   get alertTimeout(): string | null;
-  /** allow-dynamic-record-sizing. */
-  get allowDynamicRecordSizing(): string | null;
-  /** allow-expired-crl. */
-  get allowExpiredCrl(): string | null;
-  /** allow-non-ssl. */
-  get allowNonSsl(): string | null;
   /** app-service. */
   get appService(): string | null;
-  /** authenticate. */
-  get authenticate(): string | null;
-  /** authenticate-depth. */
-  get authenticateDepth(): bigint | null;
-  /** bypass-on-client-cert-fail. Default: `disabled`. */
-  get bypassOnClientCertFail(): string | null;
-  /** bypass-on-handshake-alert. Default: `disabled`. */
-  get bypassOnHandshakeAlert(): string | null;
-  /** ca-file. */
-  get caFile(): string | null;
-  /** cache-size. */
-  get cacheSize(): bigint | null;
-  /** cache-timeout. */
-  get cacheTimeout(): bigint | null;
   /** cert-extension-includes. */
   get certExtensionIncludes(): string | null;
-  /** cert-lifespan. Default: `30`. */
-  get certLifespan(): bigint | null;
-  /** cert-lookup-by-ipaddr-port. Default: `disabled`. */
-  get certLookupByIpaddrPort(): string | null;
-  /** client-cert-ca. */
-  get clientCertCa(): string | null;
   /** crl-file. */
   get crlFile(): string | null;
   /** description. */
@@ -5682,90 +5770,24 @@ export class ProfileClientSsl extends $kinds.KindObject {
   get destinationIpBlacklist(): string | null;
   /** destination-ip-whitelist. */
   get destinationIpWhitelist(): string | null;
-  /** forward-proxy-bypass-default-action. Default: `intercept`. */
-  get forwardProxyBypassDefaultAction(): string | null;
-  /** generic-alert. Default: `enabled`. */
-  get genericAlert(): string | null;
-  /** handshake-timeout. */
-  get handshakeTimeout(): string | null;
   /** hostname-blacklist. */
   get hostnameBlacklist(): string | null;
   /** hostname-whitelist. */
   get hostnameWhitelist(): string | null;
-  /** inherit-certkeychain. Default: `false`. */
-  get inheritCertkeychain(): string | null;
-  /** max-active-handshakes. Default: `0`. */
-  get maxActiveHandshakes(): string | null;
-  /** max-aggregate-renegotiation-per-minute. Default: `0`. */
-  get maxAggregateRenegotiationPerMinute(): string | null;
-  /** max-renegotiations-per-minute. Default: `5`. */
-  get maxRenegotiationsPerMinute(): bigint | null;
-  /** maximum-record-size. */
-  get maximumRecordSize(): bigint | null;
-  /** mod-ssl-methods. */
-  get modSslMethods(): string | null;
-  /** mode. Default: `disabled`. */
-  get mode(): string | null;
-  /** notify-cert-status-to-virtual-server. Default: `disabled`. */
-  get notifyCertStatusToVirtualServer(): string | null;
-  /** ocsp-stapling. Default: `disabled`. */
-  get ocspStapling(): string | null;
   /** tm-partition. */
   get tmPartition(): string | null;
   /** passphrase. */
   get passphrase(): string | null;
-  /** peer-cert-mode. Default: `ignore`. */
-  get peerCertMode(): string | null;
-  /** peer-no-renegotiate-timeout. Default: `10`. */
-  get peerNoRenegotiateTimeout(): string | null;
   /** proxy-ca-cert. */
   get proxyCaCert(): string | null;
   /** proxy-ca-key. */
   get proxyCaKey(): string | null;
   /** proxy-ca-passphrase. */
   get proxyCaPassphrase(): string | null;
-  /** proxy-ssl. Default: `disabled`. */
-  get proxySsl(): string | null;
-  /** proxy-ssl-passthrough. Default: `disabled`. */
-  get proxySslPassthrough(): string | null;
-  /** renegotiate-max-record-delay. */
-  get renegotiateMaxRecordDelay(): string | null;
-  /** renegotiate-period. */
-  get renegotiatePeriod(): string | null;
-  /** renegotiate-size. */
-  get renegotiateSize(): string | null;
-  /** renegotiation. */
-  get renegotiation(): string | null;
-  /** retain-certificate. Default: `true`. */
-  get retainCertificate(): string | null;
-  /** secure-renegotiation. Default: `request`. */
-  get secureRenegotiation(): string | null;
-  /** server-name. */
-  get serverName(): string | null;
-  /** session-mirroring. Default: `disabled`. */
-  get sessionMirroring(): string | null;
-  /** session-ticket. */
-  get sessionTicket(): string | null;
-  /** session-ticket-timeout. Default: `0`. */
-  get sessionTicketTimeout(): bigint | null;
-  /** sni-default. Default: `false`. */
-  get sniDefault(): string | null;
-  /** sni-require. Default: `false`. */
-  get sniRequire(): string | null;
   /** source-ip-blacklist. */
   get sourceIpBlacklist(): string | null;
   /** source-ip-whitelist. */
   get sourceIpWhitelist(): string | null;
-  /** ssl-forward-proxy. Default: `disabled`. */
-  get sslForwardProxy(): string | null;
-  /** ssl-forward-proxy-bypass. Default: `disabled`. */
-  get sslForwardProxyBypass(): string | null;
-  /** ssl-sign-hash. Default: `any`. */
-  get sslSignHash(): string | null;
-  /** strict-resume. */
-  get strictResume(): string | null;
-  /** unclean-shutdown. */
-  get uncleanShutdown(): string | null;
 }
 
 /**
@@ -5804,91 +5826,296 @@ export class ProfileClientSslEdit extends $kinds.KindEdit {
   set ciphers(value: string);
   /** Clears `ciphers`. */
   clearCiphers(): void;
+  /** Dynamic record sizing. */
+  get allowDynamicRecordSizing(): never;
+  set allowDynamicRecordSizing(value: string);
+  /** Clears `allow-dynamic-record-sizing`. */
+  clearAllowDynamicRecordSizing(): void;
   /** Options. */
   get options(): never;
   set options(value: string);
   /** Clears `options`. */
   clearOptions(): void;
+  /** Expired CRL allowed. */
+  get allowExpiredCrl(): never;
+  set allowExpiredCrl(value: string);
+  /** Clears `allow-expired-crl`. */
+  clearAllowExpiredCrl(): void;
+  /** Non-SSL connections. */
+  get allowNonSsl(): never;
+  set allowNonSsl(value: string);
+  /** Clears `allow-non-ssl`. */
+  clearAllowNonSsl(): void;
+  /** Frequency of client authentication. */
+  get authenticate(): never;
+  set authenticate(value: string);
+  /** Clears `authenticate`. */
+  clearAuthenticate(): void;
+  /** Certificate chain depth. */
+  get authenticateDepth(): never;
+  set authenticateDepth(value: bigint | number);
+  /** Clears `authenticate-depth`. */
+  clearAuthenticateDepth(): void;
+  /** Bypass on a client certificate failure. Default: `disabled`. */
+  get bypassOnClientCertFail(): never;
+  set bypassOnClientCertFail(value: string);
+  /** Clears `bypass-on-client-cert-fail`. */
+  clearBypassOnClientCertFail(): void;
+  /** Bypass on a handshake alert. Default: `disabled`. */
+  get bypassOnHandshakeAlert(): never;
+  set bypassOnHandshakeAlert(value: string);
+  /** Clears `bypass-on-handshake-alert`. */
+  clearBypassOnHandshakeAlert(): void;
+  /** Unknown OCSP status of a delegated certificate. */
+  get c3dDropUnknownOcspStatus(): never;
+  set c3dDropUnknownOcspStatus(value: string);
+  /** Clears `c3d-drop-unknown-ocsp-status`. */
+  clearC3dDropUnknownOcspStatus(): void;
+  /** Trusted certificate authorities. */
+  get caFile(): never;
+  set caFile(value: $kinds.LinkInput);
+  /** Clears `ca-file`. */
+  clearCaFile(): void;
+  /** Session cache size. */
+  get cacheSize(): never;
+  set cacheSize(value: bigint | number);
+  /** Clears `cache-size`. */
+  clearCacheSize(): void;
+  /** Session cache timeout. */
+  get cacheTimeout(): never;
+  set cacheTimeout(value: bigint | number);
+  /** Clears `cache-timeout`. */
+  clearCacheTimeout(): void;
+  /** Lifespan of a made certificate. Default: `30`. */
+  get certLifespan(): never;
+  set certLifespan(value: bigint | number);
+  /** Clears `cert-lifespan`. */
+  clearCertLifespan(): void;
+  /** Certificate lookup by address and port. Default: `disabled`. */
+  get certLookupByIpaddrPort(): never;
+  set certLookupByIpaddrPort(value: string);
+  /** Clears `cert-lookup-by-ipaddr-port`. */
+  clearCertLookupByIpaddrPort(): void;
+  /** Advertised certificate authorities. */
+  get clientCertCa(): never;
+  set clientCertCa(value: $kinds.LinkInput);
+  /** Clears `client-cert-ca`. */
+  clearClientCertCa(): void;
+  /** TLS 1.3 early data. */
+  get data0rtt(): never;
+  set data0rtt(value: string);
+  /** Clears `data-0rtt`. */
+  clearData0rtt(): void;
+  /** Default action of the forward proxy bypass. Default: `intercept`. */
+  get forwardProxyBypassDefaultAction(): never;
+  set forwardProxyBypassDefaultAction(value: string);
+  /** Clears `forward-proxy-bypass-default-action`. */
+  clearForwardProxyBypassDefaultAction(): void;
+  /** Generic alert. Default: `enabled`. */
+  get genericAlert(): never;
+  set genericAlert(value: string);
+  /** Clears `generic-alert`. */
+  clearGenericAlert(): void;
+  /** Handshake timeout. */
+  get handshakeTimeout(): never;
+  set handshakeTimeout(value: string);
+  /** Clears `handshake-timeout`. */
+  clearHandshakeTimeout(): void;
+  /** Log publisher. */
+  get logPublisher(): never;
+  set logPublisher(value: $kinds.LinkInput);
+  /** Clears `log-publisher`. */
+  clearLogPublisher(): void;
+  /** Log level of delegation events. */
+  get logSslC3dEvents(): never;
+  set logSslC3dEvents(value: string);
+  /** Clears `log-ssl-c3d-events`. */
+  clearLogSslC3dEvents(): void;
+  /** Log level of client authentication events. */
+  get logSslClientAuthenticationEvents(): never;
+  set logSslClientAuthenticationEvents(value: string);
+  /** Clears `log-ssl-client-authentication-events`. */
+  clearLogSslClientAuthenticationEvents(): void;
+  /** Log level of forward proxy events. */
+  get logSslForwardProxyEvents(): never;
+  set logSslForwardProxyEvents(value: string);
+  /** Clears `log-ssl-forward-proxy-events`. */
+  clearLogSslForwardProxyEvents(): void;
+  /** Log level of handshake events. */
+  get logSslHandshakeEvents(): never;
+  set logSslHandshakeEvents(value: string);
+  /** Clears `log-ssl-handshake-events`. */
+  clearLogSslHandshakeEvents(): void;
+  /** Maximum active handshakes. Default: `0`. */
+  get maxActiveHandshakes(): never;
+  set maxActiveHandshakes(value: string);
+  /** Clears `max-active-handshakes`. */
+  clearMaxActiveHandshakes(): void;
+  /** Maximum renegotiations of the profile each minute. Default: `0`. */
+  get maxAggregateRenegotiationPerMinute(): never;
+  set maxAggregateRenegotiationPerMinute(value: string);
+  /** Clears `max-aggregate-renegotiation-per-minute`. */
+  clearMaxAggregateRenegotiationPerMinute(): void;
+  /** Maximum renegotiations of a connection each minute. Default: `5`. */
+  get maxRenegotiationsPerMinute(): never;
+  set maxRenegotiationsPerMinute(value: bigint | number);
+  /** Clears `max-renegotiations-per-minute`. */
+  clearMaxRenegotiationsPerMinute(): void;
+  /** Maximum record size. */
+  get maximumRecordSize(): never;
+  set maximumRecordSize(value: bigint | number);
+  /** Clears `maximum-record-size`. */
+  clearMaximumRecordSize(): void;
+  /** ModSSL methods. */
+  get modSslMethods(): never;
+  set modSslMethods(value: string);
+  /** Clears `mod-ssl-methods`. */
+  clearModSslMethods(): void;
+  /** State. Default: `disabled`. */
+  get mode(): never;
+  set mode(value: string);
+  /** Clears `mode`. */
+  clearMode(): void;
+  /** Certificate status goes to the virtual server. Default: `disabled`. */
+  get notifyCertStatusToVirtualServer(): never;
+  set notifyCertStatusToVirtualServer(value: string);
+  /** Clears `notify-cert-status-to-virtual-server`. */
+  clearNotifyCertStatusToVirtualServer(): void;
+  /** OCSP stapling. Default: `disabled`. */
+  get ocspStapling(): never;
+  set ocspStapling(value: string);
+  /** Clears `ocsp-stapling`. */
+  clearOcspStapling(): void;
+  /** Client certificate. Default: `ignore`. */
+  get peerCertMode(): never;
+  set peerCertMode(value: string);
+  /** Clears `peer-cert-mode`. */
+  clearPeerCertMode(): void;
+  /** Timeout when the peer does not renegotiate. Default: `10`. */
+  get peerNoRenegotiateTimeout(): never;
+  set peerNoRenegotiateTimeout(value: string);
+  /** Clears `peer-no-renegotiate-timeout`. */
+  clearPeerNoRenegotiateTimeout(): void;
+  /** Proxy SSL. Default: `disabled`. */
+  get proxySsl(): never;
+  set proxySsl(value: string);
+  /** Clears `proxy-ssl`. */
+  clearProxySsl(): void;
+  /** Proxy SSL passthrough. Default: `disabled`. */
+  get proxySslPassthrough(): never;
+  set proxySslPassthrough(value: string);
+  /** Clears `proxy-ssl-passthrough`. */
+  clearProxySslPassthrough(): void;
+  /** Maximum record delay of a renegotiation. */
+  get renegotiateMaxRecordDelay(): never;
+  set renegotiateMaxRecordDelay(value: string);
+  /** Clears `renegotiate-max-record-delay`. */
+  clearRenegotiateMaxRecordDelay(): void;
+  /** Renegotiation period. */
+  get renegotiatePeriod(): never;
+  set renegotiatePeriod(value: string);
+  /** Clears `renegotiate-period`. */
+  clearRenegotiatePeriod(): void;
+  /** Renegotiation size in megabytes. */
+  get renegotiateSize(): never;
+  set renegotiateSize(value: string);
+  /** Clears `renegotiate-size`. */
+  clearRenegotiateSize(): void;
+  /** Renegotiation. */
+  get renegotiation(): never;
+  set renegotiation(value: string);
+  /** Clears `renegotiation`. */
+  clearRenegotiation(): void;
+  /** Client certificate stays in the session. Default: `true`. */
+  get retainCertificate(): never;
+  set retainCertificate(value: string);
+  /** Clears `retain-certificate`. */
+  clearRetainCertificate(): void;
+  /** Secure renegotiation. Default: `request`. */
+  get secureRenegotiation(): never;
+  set secureRenegotiation(value: string);
+  /** Clears `secure-renegotiation`. */
+  clearSecureRenegotiation(): void;
+  /** Server name. */
+  get serverName(): never;
+  set serverName(value: string);
+  /** Clears `server-name`. */
+  clearServerName(): void;
+  /** Session mirroring. Default: `disabled`. */
+  get sessionMirroring(): never;
+  set sessionMirroring(value: string);
+  /** Clears `session-mirroring`. */
+  clearSessionMirroring(): void;
+  /** Session ticket. */
+  get sessionTicket(): never;
+  set sessionTicket(value: string);
+  /** Clears `session-ticket`. */
+  clearSessionTicket(): void;
+  /** Session ticket timeout. Default: `0`. */
+  get sessionTicketTimeout(): never;
+  set sessionTicketTimeout(value: bigint | number);
+  /** Clears `session-ticket-timeout`. */
+  clearSessionTicketTimeout(): void;
+  /** Default profile for SNI. Default: `false`. */
+  get sniDefault(): never;
+  set sniDefault(value: string);
+  /** Clears `sni-default`. */
+  clearSniDefault(): void;
+  /** SNI is required. Default: `false`. */
+  get sniRequire(): never;
+  set sniRequire(value: string);
+  /** Clears `sni-require`. */
+  clearSniRequire(): void;
+  /** Client certificate constrained delegation. */
+  get sslC3d(): never;
+  set sslC3d(value: string);
+  /** Clears `ssl-c3d`. */
+  clearSslC3d(): void;
+  /** Forward proxy. Default: `disabled`. */
+  get sslForwardProxy(): never;
+  set sslForwardProxy(value: string);
+  /** Clears `ssl-forward-proxy`. */
+  clearSslForwardProxy(): void;
+  /** Forward proxy bypass. Default: `disabled`. */
+  get sslForwardProxyBypass(): never;
+  set sslForwardProxyBypass(value: string);
+  /** Clears `ssl-forward-proxy-bypass`. */
+  clearSslForwardProxyBypass(): void;
+  /** Verified handshake of the forward proxy. */
+  get sslForwardProxyVerifiedHandshake(): never;
+  set sslForwardProxyVerifiedHandshake(value: string);
+  /** Clears `ssl-forward-proxy-verified-handshake`. */
+  clearSslForwardProxyVerifiedHandshake(): void;
+  /** Signature hash. Default: `any`. */
+  get sslSignHash(): never;
+  set sslSignHash(value: string);
+  /** Clears `ssl-sign-hash`. */
+  clearSslSignHash(): void;
+  /** Strict resume. */
+  get strictResume(): never;
+  set strictResume(value: string);
+  /** Clears `strict-resume`. */
+  clearStrictResume(): void;
+  /** Unclean shutdown. */
+  get uncleanShutdown(): never;
+  set uncleanShutdown(value: string);
+  /** Clears `unclean-shutdown`. */
+  clearUncleanShutdown(): void;
   /** alert-timeout. */
   get alertTimeout(): never;
   set alertTimeout(value: string);
   /** Clears `alert-timeout`. */
   clearAlertTimeout(): void;
-  /** allow-dynamic-record-sizing. */
-  get allowDynamicRecordSizing(): never;
-  set allowDynamicRecordSizing(value: string);
-  /** Clears `allow-dynamic-record-sizing`. */
-  clearAllowDynamicRecordSizing(): void;
-  /** allow-expired-crl. */
-  get allowExpiredCrl(): never;
-  set allowExpiredCrl(value: string);
-  /** Clears `allow-expired-crl`. */
-  clearAllowExpiredCrl(): void;
-  /** allow-non-ssl. */
-  get allowNonSsl(): never;
-  set allowNonSsl(value: string);
-  /** Clears `allow-non-ssl`. */
-  clearAllowNonSsl(): void;
   /** app-service. */
   get appService(): never;
   set appService(value: string);
   /** Clears `app-service`. */
   clearAppService(): void;
-  /** authenticate. */
-  get authenticate(): never;
-  set authenticate(value: string);
-  /** Clears `authenticate`. */
-  clearAuthenticate(): void;
-  /** authenticate-depth. */
-  get authenticateDepth(): never;
-  set authenticateDepth(value: bigint | number);
-  /** Clears `authenticate-depth`. */
-  clearAuthenticateDepth(): void;
-  /** bypass-on-client-cert-fail. Default: `disabled`. */
-  get bypassOnClientCertFail(): never;
-  set bypassOnClientCertFail(value: string);
-  /** Clears `bypass-on-client-cert-fail`. */
-  clearBypassOnClientCertFail(): void;
-  /** bypass-on-handshake-alert. Default: `disabled`. */
-  get bypassOnHandshakeAlert(): never;
-  set bypassOnHandshakeAlert(value: string);
-  /** Clears `bypass-on-handshake-alert`. */
-  clearBypassOnHandshakeAlert(): void;
-  /** ca-file. */
-  get caFile(): never;
-  set caFile(value: string);
-  /** Clears `ca-file`. */
-  clearCaFile(): void;
-  /** cache-size. */
-  get cacheSize(): never;
-  set cacheSize(value: bigint | number);
-  /** Clears `cache-size`. */
-  clearCacheSize(): void;
-  /** cache-timeout. */
-  get cacheTimeout(): never;
-  set cacheTimeout(value: bigint | number);
-  /** Clears `cache-timeout`. */
-  clearCacheTimeout(): void;
   /** cert-extension-includes. */
   get certExtensionIncludes(): never;
   set certExtensionIncludes(value: string);
   /** Clears `cert-extension-includes`. */
   clearCertExtensionIncludes(): void;
-  /** cert-lifespan. Default: `30`. */
-  get certLifespan(): never;
-  set certLifespan(value: bigint | number);
-  /** Clears `cert-lifespan`. */
-  clearCertLifespan(): void;
-  /** cert-lookup-by-ipaddr-port. Default: `disabled`. */
-  get certLookupByIpaddrPort(): never;
-  set certLookupByIpaddrPort(value: string);
-  /** Clears `cert-lookup-by-ipaddr-port`. */
-  clearCertLookupByIpaddrPort(): void;
-  /** client-cert-ca. */
-  get clientCertCa(): never;
-  set clientCertCa(value: string);
-  /** Clears `client-cert-ca`. */
-  clearClientCertCa(): void;
   /** crl-file. */
   get crlFile(): never;
   set crlFile(value: string);
@@ -5909,21 +6136,6 @@ export class ProfileClientSslEdit extends $kinds.KindEdit {
   set destinationIpWhitelist(value: string);
   /** Clears `destination-ip-whitelist`. */
   clearDestinationIpWhitelist(): void;
-  /** forward-proxy-bypass-default-action. Default: `intercept`. */
-  get forwardProxyBypassDefaultAction(): never;
-  set forwardProxyBypassDefaultAction(value: string);
-  /** Clears `forward-proxy-bypass-default-action`. */
-  clearForwardProxyBypassDefaultAction(): void;
-  /** generic-alert. Default: `enabled`. */
-  get genericAlert(): never;
-  set genericAlert(value: string);
-  /** Clears `generic-alert`. */
-  clearGenericAlert(): void;
-  /** handshake-timeout. */
-  get handshakeTimeout(): never;
-  set handshakeTimeout(value: string);
-  /** Clears `handshake-timeout`. */
-  clearHandshakeTimeout(): void;
   /** hostname-blacklist. */
   get hostnameBlacklist(): never;
   set hostnameBlacklist(value: string);
@@ -5934,51 +6146,6 @@ export class ProfileClientSslEdit extends $kinds.KindEdit {
   set hostnameWhitelist(value: string);
   /** Clears `hostname-whitelist`. */
   clearHostnameWhitelist(): void;
-  /** inherit-certkeychain. Default: `false`. */
-  get inheritCertkeychain(): never;
-  set inheritCertkeychain(value: string);
-  /** Clears `inherit-certkeychain`. */
-  clearInheritCertkeychain(): void;
-  /** max-active-handshakes. Default: `0`. */
-  get maxActiveHandshakes(): never;
-  set maxActiveHandshakes(value: string);
-  /** Clears `max-active-handshakes`. */
-  clearMaxActiveHandshakes(): void;
-  /** max-aggregate-renegotiation-per-minute. Default: `0`. */
-  get maxAggregateRenegotiationPerMinute(): never;
-  set maxAggregateRenegotiationPerMinute(value: string);
-  /** Clears `max-aggregate-renegotiation-per-minute`. */
-  clearMaxAggregateRenegotiationPerMinute(): void;
-  /** max-renegotiations-per-minute. Default: `5`. */
-  get maxRenegotiationsPerMinute(): never;
-  set maxRenegotiationsPerMinute(value: bigint | number);
-  /** Clears `max-renegotiations-per-minute`. */
-  clearMaxRenegotiationsPerMinute(): void;
-  /** maximum-record-size. */
-  get maximumRecordSize(): never;
-  set maximumRecordSize(value: bigint | number);
-  /** Clears `maximum-record-size`. */
-  clearMaximumRecordSize(): void;
-  /** mod-ssl-methods. */
-  get modSslMethods(): never;
-  set modSslMethods(value: string);
-  /** Clears `mod-ssl-methods`. */
-  clearModSslMethods(): void;
-  /** mode. Default: `disabled`. */
-  get mode(): never;
-  set mode(value: string);
-  /** Clears `mode`. */
-  clearMode(): void;
-  /** notify-cert-status-to-virtual-server. Default: `disabled`. */
-  get notifyCertStatusToVirtualServer(): never;
-  set notifyCertStatusToVirtualServer(value: string);
-  /** Clears `notify-cert-status-to-virtual-server`. */
-  clearNotifyCertStatusToVirtualServer(): void;
-  /** ocsp-stapling. Default: `disabled`. */
-  get ocspStapling(): never;
-  set ocspStapling(value: string);
-  /** Clears `ocsp-stapling`. */
-  clearOcspStapling(): void;
   /** tm-partition. */
   get tmPartition(): never;
   set tmPartition(value: string);
@@ -5989,16 +6156,6 @@ export class ProfileClientSslEdit extends $kinds.KindEdit {
   set passphrase(value: string);
   /** Clears `passphrase`. */
   clearPassphrase(): void;
-  /** peer-cert-mode. Default: `ignore`. */
-  get peerCertMode(): never;
-  set peerCertMode(value: string);
-  /** Clears `peer-cert-mode`. */
-  clearPeerCertMode(): void;
-  /** peer-no-renegotiate-timeout. Default: `10`. */
-  get peerNoRenegotiateTimeout(): never;
-  set peerNoRenegotiateTimeout(value: string);
-  /** Clears `peer-no-renegotiate-timeout`. */
-  clearPeerNoRenegotiateTimeout(): void;
   /** proxy-ca-cert. */
   get proxyCaCert(): never;
   set proxyCaCert(value: string);
@@ -6014,76 +6171,6 @@ export class ProfileClientSslEdit extends $kinds.KindEdit {
   set proxyCaPassphrase(value: string);
   /** Clears `proxy-ca-passphrase`. */
   clearProxyCaPassphrase(): void;
-  /** proxy-ssl. Default: `disabled`. */
-  get proxySsl(): never;
-  set proxySsl(value: string);
-  /** Clears `proxy-ssl`. */
-  clearProxySsl(): void;
-  /** proxy-ssl-passthrough. Default: `disabled`. */
-  get proxySslPassthrough(): never;
-  set proxySslPassthrough(value: string);
-  /** Clears `proxy-ssl-passthrough`. */
-  clearProxySslPassthrough(): void;
-  /** renegotiate-max-record-delay. */
-  get renegotiateMaxRecordDelay(): never;
-  set renegotiateMaxRecordDelay(value: string);
-  /** Clears `renegotiate-max-record-delay`. */
-  clearRenegotiateMaxRecordDelay(): void;
-  /** renegotiate-period. */
-  get renegotiatePeriod(): never;
-  set renegotiatePeriod(value: string);
-  /** Clears `renegotiate-period`. */
-  clearRenegotiatePeriod(): void;
-  /** renegotiate-size. */
-  get renegotiateSize(): never;
-  set renegotiateSize(value: string);
-  /** Clears `renegotiate-size`. */
-  clearRenegotiateSize(): void;
-  /** renegotiation. */
-  get renegotiation(): never;
-  set renegotiation(value: string);
-  /** Clears `renegotiation`. */
-  clearRenegotiation(): void;
-  /** retain-certificate. Default: `true`. */
-  get retainCertificate(): never;
-  set retainCertificate(value: string);
-  /** Clears `retain-certificate`. */
-  clearRetainCertificate(): void;
-  /** secure-renegotiation. Default: `request`. */
-  get secureRenegotiation(): never;
-  set secureRenegotiation(value: string);
-  /** Clears `secure-renegotiation`. */
-  clearSecureRenegotiation(): void;
-  /** server-name. */
-  get serverName(): never;
-  set serverName(value: string);
-  /** Clears `server-name`. */
-  clearServerName(): void;
-  /** session-mirroring. Default: `disabled`. */
-  get sessionMirroring(): never;
-  set sessionMirroring(value: string);
-  /** Clears `session-mirroring`. */
-  clearSessionMirroring(): void;
-  /** session-ticket. */
-  get sessionTicket(): never;
-  set sessionTicket(value: string);
-  /** Clears `session-ticket`. */
-  clearSessionTicket(): void;
-  /** session-ticket-timeout. Default: `0`. */
-  get sessionTicketTimeout(): never;
-  set sessionTicketTimeout(value: bigint | number);
-  /** Clears `session-ticket-timeout`. */
-  clearSessionTicketTimeout(): void;
-  /** sni-default. Default: `false`. */
-  get sniDefault(): never;
-  set sniDefault(value: string);
-  /** Clears `sni-default`. */
-  clearSniDefault(): void;
-  /** sni-require. Default: `false`. */
-  get sniRequire(): never;
-  set sniRequire(value: string);
-  /** Clears `sni-require`. */
-  clearSniRequire(): void;
   /** source-ip-blacklist. */
   get sourceIpBlacklist(): never;
   set sourceIpBlacklist(value: string);
@@ -6094,31 +6181,6 @@ export class ProfileClientSslEdit extends $kinds.KindEdit {
   set sourceIpWhitelist(value: string);
   /** Clears `source-ip-whitelist`. */
   clearSourceIpWhitelist(): void;
-  /** ssl-forward-proxy. Default: `disabled`. */
-  get sslForwardProxy(): never;
-  set sslForwardProxy(value: string);
-  /** Clears `ssl-forward-proxy`. */
-  clearSslForwardProxy(): void;
-  /** ssl-forward-proxy-bypass. Default: `disabled`. */
-  get sslForwardProxyBypass(): never;
-  set sslForwardProxyBypass(value: string);
-  /** Clears `ssl-forward-proxy-bypass`. */
-  clearSslForwardProxyBypass(): void;
-  /** ssl-sign-hash. Default: `any`. */
-  get sslSignHash(): never;
-  set sslSignHash(value: string);
-  /** Clears `ssl-sign-hash`. */
-  clearSslSignHash(): void;
-  /** strict-resume. */
-  get strictResume(): never;
-  set strictResume(value: string);
-  /** Clears `strict-resume`. */
-  clearStrictResume(): void;
-  /** unclean-shutdown. */
-  get uncleanShutdown(): never;
-  set uncleanShutdown(value: string);
-  /** Clears `unclean-shutdown`. */
-  clearUncleanShutdown(): void;
 }
 
 /**
@@ -8797,6 +8859,8 @@ export class Rule extends $kinds.KindObject {
   static readonly ACCESS: "manage";
   /** Definition. */
   get definition(): string | null;
+  /** Signature is not checked. Default: `false`. */
+  get ignoreVerification(): string | null;
   /** action. Default: `none`. */
   get action(): string | null;
   /** app-service. */
@@ -8807,8 +8871,6 @@ export class Rule extends $kinds.KindObject {
   get definitionSignature(): string | null;
   /** hidden. */
   get hidden(): boolean | null;
-  /** ignore-verification. */
-  get ignoreVerification(): string | null;
   /** nodelete. */
   get nodelete(): boolean | null;
   /** nowrite. */
@@ -8834,6 +8896,11 @@ export class RuleEdit extends $kinds.KindEdit {
   set definition(value: string);
   /** Clears `definition`. */
   clearDefinition(): void;
+  /** Signature is not checked. Default: `false`. */
+  get ignoreVerification(): never;
+  set ignoreVerification(value: string);
+  /** Clears `ignore-verification`. */
+  clearIgnoreVerification(): void;
   /** action. Default: `none`. */
   get action(): never;
   set action(value: string);
@@ -8859,11 +8926,6 @@ export class RuleEdit extends $kinds.KindEdit {
   set hidden(value: boolean);
   /** Clears `hidden`. */
   clearHidden(): void;
-  /** ignore-verification. */
-  get ignoreVerification(): never;
-  set ignoreVerification(value: string);
-  /** Clears `ignore-verification`. */
-  clearIgnoreVerification(): void;
   /** nodelete. */
   get nodelete(): never;
   set nodelete(value: boolean);

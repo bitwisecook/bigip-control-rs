@@ -10,8 +10,10 @@ use std::collections::BTreeMap;
 
 use serde_json::{Value, json};
 
+use crate::plain;
+
 /// The kinds that the fixture keeps, by their REST path.
-pub const KINDS: [&str; 9] = [
+pub const KINDS: [&str; 12] = [
     "gtm/wideip/a",
     "gtm/pool/a",
     "gtm/server",
@@ -21,6 +23,9 @@ pub const KINDS: [&str; 9] = [
     "ltm/monitor/tcp",
     "ltm/profile/http",
     "ltm/profile/client-ssl",
+    "ltm/cipher/rule",
+    "ltm/cipher/group",
+    "cli/script",
 ];
 
 /// The objects of each kind, by full path, in the REST form.
@@ -331,14 +336,25 @@ fn write(
                     created.remove(*word);
                 }
             }
+            plain::defaults(kind, &mut created);
             of_kind.insert(full_path, created.clone());
             Ok(created)
         }
+        ("PATCH" | "PUT", Some(_)) if plain::refuses_code(kind, body) => Err((
+            400,
+            "\"proc\" may not be specified in the context of the \"modify\" command".into(),
+        )),
         ("PATCH" | "PUT", Some(name)) => match of_kind.get_mut(&name) {
             Some(current) => {
                 if let (Some(current), Some(fields)) = (current.as_object_mut(), body.as_object()) {
+                    // BIG-IP erases code that the request leaves out.
+                    if matches!(kind, "ltm/rule" | "cli/script")
+                        && !fields.contains_key("apiAnonymous")
+                    {
+                        current.remove("apiAnonymous");
+                    }
                     for (field, value) in fields {
-                        current.insert(field.clone(), value.clone());
+                        plain::update(current, field, value);
                     }
                     // The device shows one of the pair, with the value true.
                     for (field, other) in [("enabled", "disabled"), ("disabled", "enabled")] {
@@ -353,6 +369,7 @@ fn write(
                     }
                     current.insert("generation".into(), json!(generation));
                 }
+                plain::defaults(kind, current);
                 Ok(current.clone())
             }
             None => Err((404, format!("{name} was not found"))),
