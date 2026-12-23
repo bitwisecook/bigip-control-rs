@@ -5,7 +5,7 @@
 
 [source]
 name = "ltm-adaptor"
-origin = "Lab reads of 21.1.0.4: a saved configuration leaves out the session of a member that is user-enabled; the public tmsh reference gives the files of an SSL profile and of an external data group as names of file objects, and the defaults of connection-limit, rate-limit, allow-nat, min-active-members and address-status; the other options of ltm/pool and ltm/virtual have the names of the tmsh help of 21.1.0.1, and their defaults are in its replies for 17 pools and 20 virtual servers (bigip-catalog, lab-2026-12-15); LAB-105 confirms auto-lasthop and translate-address on 21.1.0.4; LAB-94: tmsh and mcpd refuse another file for an external data group that exists, and REST answers 200 and keeps the old file"
+origin = "Lab reads of 21.1.0.4: a saved configuration leaves out the session of a member that is user-enabled; the public tmsh reference gives the files of an SSL profile and of an external data group as names of file objects, and the defaults of connection-limit, rate-limit, allow-nat, min-active-members and address-status; the other options of ltm/pool and ltm/virtual have the names of the tmsh help of 21.1.0.1, and the lab read their defaults on 21.1.0.4 (WB-075), where mask, source, translate-address and translate-port follow the destination of a new virtual server; LAB-94: tmsh and mcpd refuse another file for an external data group that exists, and REST answers 200 and keeps the old file"
 scope = "public"
 layer = "reviewed"
 
@@ -273,7 +273,7 @@ display = "Last hop pool"
 [[kind.field]]
 name = "mask"
 form = "text"
-keywords = ["any"]
+keywords = ["any", "any6"]
 display = "Mask"
 
 [[kind.field]]
@@ -369,7 +369,6 @@ display = "Source port"
 name = "translate-address"
 form = "text"
 keywords = ["enabled", "disabled"]
-default = "enabled"
 rest = "translateAddress"
 display = "Translate address"
 
@@ -377,7 +376,6 @@ display = "Translate address"
 name = "translate-port"
 form = "text"
 keywords = ["enabled", "disabled"]
-default = "enabled"
 rest = "translatePort"
 display = "Translate port"
 
@@ -388,7 +386,8 @@ to = ["net/vlan", "net/vlan-group", "net/tunnels/tunnel"]
 rest = "transparentNexthop"
 display = "Transparent next hop"
 
-# The type of a virtual server: each is a word without a value, only at creation.
+# The type of a virtual server: each is a word without a value. A change has no way
+# back to a standard virtual server, so only a create sets it.
 [[kind.field]]
 name = "dhcp-relay"
 form = "flag"

@@ -20,6 +20,8 @@ use bigip_planner::{Change, Desired, Edit, FieldPath, Operation, Plan};
 use serde_json::{Value as Json, json};
 
 const VIRTUAL: &str = "ltm/virtual";
+const ADDRESS: &str = "ltm/virtual-address";
+const HOST6: &str = "ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff";
 pub(crate) const SNAT: &str = "snat";
 /// The old name for a translation with a SNAT pool. A read gives it beside
 /// `snat`, and a plan writes it as `snat`.
@@ -40,6 +42,7 @@ pub(crate) fn kinds(catalogue: &Schema) -> Vec<KindSchema> {
     ];
     [
         (VIRTUAL, vec![snat, snatpool]),
+        (ADDRESS, vec![]),
         ("ltm/profile/client-ssl", ssl.clone()),
         ("ltm/profile/server-ssl", ssl),
     ]
@@ -48,10 +51,12 @@ pub(crate) fn kinds(catalogue: &Schema) -> Vec<KindSchema> {
         let known = catalogue.get(&Kind::new(kind))?;
         let new = fields.into_iter().filter(|f| known.get(&f.name).is_none());
         let mut known = new.fold(known.clone(), KindSchema::field);
-        // The public reference gives a mask for IPv6 as the default, and the
-        // device gives one that fits the destination.
-        for mask in known.fields.iter_mut().filter(|f| *f.name == *"mask") {
-            mask.omitted = None;
+        // The public reference gives these a fixed default, but the device takes
+        // it from the destination and the type when it makes the object.
+        for field in &mut known.fields {
+            if has_no_fixed_default(kind, &field.name) {
+                field.omitted = None;
+            }
         }
         Some(known)
     })
@@ -59,6 +64,41 @@ pub(crate) fn kinds(catalogue: &Schema) -> Vec<KindSchema> {
     .chain([KindSchema::new("ltm/virtual/profiles")
         .field(Field::new("context", Form::Text).omitted("all"))])
     .collect()
+}
+
+/// Whether the device takes the default of the field from the other fields of a new
+/// object. The public reference names one fixed value for it.
+#[must_use]
+pub fn has_no_fixed_default(kind: &str, field: &str) -> bool {
+    match kind {
+        VIRTUAL => matches!(
+            field,
+            "mask" | "source" | "translate-address" | "translate-port"
+        ),
+        ADDRESS => field == "mask",
+        _ => false,
+    }
+}
+
+/// Gives the values for IPv6 that a saved configuration leaves out. It always has
+/// those for IPv4.
+pub(crate) fn fill_saved(input: &mut Input) {
+    let (address, left_out): (_, &[_]) = match input.kind.path().as_str() {
+        VIRTUAL => ("destination", &[("mask", HOST6), ("source", "::/0")]),
+        ADDRESS => ("address", &[("mask", HOST6)]),
+        _ => return,
+    };
+    let given = input.words.get(address).map(AsRef::as_ref);
+    let address: &str = given.or(input.name.as_deref()).unwrap_or_default();
+    if address.matches(':').count() < 2 && !address.contains("any6") {
+        return;
+    }
+    for (name, value) in left_out {
+        let words = &mut input.words;
+        words
+            .entry((*name).into())
+            .or_insert_with(|| (*value).into());
+    }
 }
 
 fn is_virtual(kind: &Kind) -> bool {
@@ -201,17 +241,17 @@ pub(crate) fn one_translation<'e>(
     Cow::Owned(out)
 }
 
-/// Leaves out of a create what a new virtual server has anyway: a reference with
-/// the word `none`, and a type that is not set, which has no word for that.
+/// Leaves out of a create what a new virtual server or pool has anyway: an option
+/// with the word `none`, and a type that is not set, which has no word for that.
 pub(crate) fn leave_out(plan: &mut Plan) {
     for op in &mut plan.operations {
         let kind = &op.target.kind;
-        let (true, Change::Create(fields)) = (is_virtual(kind), &mut op.change) else {
+        let Change::Create(fields) = &mut op.change else {
             continue;
         };
         let known = crate::schema().get(kind);
         fields.retain(|name, value| match value {
-            Value::Flag(false) => !known
+            Value::Flag(false) if is_virtual(kind) => !known
                 .and_then(|known| known.get(name))
                 .is_some_and(|field| field.fixed),
             Value::Text(word) => &**word != "none" || !takes_none(kind, name),

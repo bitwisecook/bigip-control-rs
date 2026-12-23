@@ -12051,9 +12051,7 @@ val Virtual.ipProtocol: String?
 val Virtual.connectionLimit: Long?
     get() = connectionLimit().orNull()
 
-/**
- * Source address. Source address or network allowed to match this virtual. Default: `0.0.0.0/0`.
- */
+/** Source address. Source address or network allowed to match this virtual. */
 val Virtual.source: String?
     get() = source().orElse(null)
 
@@ -12122,10 +12120,7 @@ val Virtual.acmev2Challenge: String?
 val Virtual.lastHopPool: String?
     get() = lastHopPool().orElse(null)
 
-/**
- * Mask. Address mask for matching a network virtual destination. Default:
- * `ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff`.
- */
+/** Mask. Address mask for matching a network virtual destination. */
 val Virtual.mask: String?
     get() = mask().orElse(null)
 
@@ -12192,13 +12187,11 @@ val Virtual.servicePolicy: String?
 val Virtual.sourcePort: String?
     get() = sourcePort().orElse(null)
 
-/**
- * Translate address. Controls destination address translation to a pool member. Default: `enabled`.
- */
+/** Translate address. Controls destination address translation to a pool member. */
 val Virtual.translateAddress: String?
     get() = translateAddress().orElse(null)
 
-/** Translate port. Controls destination port translation to a pool member. Default: `enabled`. */
+/** Translate port. Controls destination port translation to a pool member. */
 val Virtual.translatePort: String?
     get() = translatePort().orElse(null)
 
@@ -12409,9 +12402,7 @@ var VirtualEdit.connectionLimit: Long
     get() = writeOnly("connection-limit")
     set(value) = setConnectionLimit(value)
 
-/**
- * Source address. Source address or network allowed to match this virtual. Default: `0.0.0.0/0`.
- */
+/** Source address. Source address or network allowed to match this virtual. */
 var VirtualEdit.source: String
     get() = writeOnly("source")
     set(value) = setSource(value)
@@ -12495,10 +12486,7 @@ var VirtualEdit.lastHopPool: String
     get() = writeOnly("last-hop-pool")
     set(value) = setLastHopPool(value)
 
-/**
- * Mask. Address mask for matching a network virtual destination. Default:
- * `ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff`.
- */
+/** Mask. Address mask for matching a network virtual destination. */
 var VirtualEdit.mask: String
     get() = writeOnly("mask")
     set(value) = setMask(value)
@@ -12578,14 +12566,12 @@ var VirtualEdit.sourcePort: String
     get() = writeOnly("source-port")
     set(value) = setSourcePort(value)
 
-/**
- * Translate address. Controls destination address translation to a pool member. Default: `enabled`.
- */
+/** Translate address. Controls destination address translation to a pool member. */
 var VirtualEdit.translateAddress: String
     get() = writeOnly("translate-address")
     set(value) = setTranslateAddress(value)
 
-/** Translate port. Controls destination port translation to a pool member. Default: `enabled`. */
+/** Translate port. Controls destination port translation to a pool member. */
 var VirtualEdit.translatePort: String
     get() = writeOnly("translate-port")
     set(value) = setTranslatePort(value)
@@ -12809,7 +12795,7 @@ val VirtualAddress.icmpEcho: String?
 val VirtualAddress.inheritedTrafficGroup: String?
     get() = inheritedTrafficGroup().orElse(null)
 
-/** mask. Default: `ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff`. */
+/** mask. */
 val VirtualAddress.mask: String?
     get() = mask().orElse(null)
 

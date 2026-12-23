@@ -9224,7 +9224,7 @@ export class Virtual extends $kinds.KindObject {
   get ipProtocol(): string | null;
   /** Connection limit. Maximum concurrent connections handled by this listener. Default: `0`. */
   get connectionLimit(): bigint | null;
-  /** Source address. Source address or network allowed to match this virtual. Default: `0.0.0.0/0`. */
+  /** Source address. Source address or network allowed to match this virtual. */
   get source(): string | null;
   /** State. Allows this listener to accept new connections. Default: `true`. */
   get enabled(): boolean | null;
@@ -9254,7 +9254,7 @@ export class Virtual extends $kinds.KindObject {
   get acmev2Challenge(): string | null;
   /** Last hop pool. Pool of last-hop routers used for reply traffic. */
   get lastHopPool(): string | null;
-  /** Mask. Address mask for matching a network virtual destination. Default: `ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff`. */
+  /** Mask. Address mask for matching a network virtual destination. */
   get mask(): string | null;
   /** Connection mirroring. Controls connection state mirroring to the standby member. Default: `disabled`. */
   get mirror(): string | null;
@@ -9280,9 +9280,9 @@ export class Virtual extends $kinds.KindObject {
   get servicePolicy(): string | null;
   /** Source port. Controls whether source ports are preserved or translated. Default: `preserve`. */
   get sourcePort(): string | null;
-  /** Translate address. Controls destination address translation to a pool member. Default: `enabled`. */
+  /** Translate address. Controls destination address translation to a pool member. */
   get translateAddress(): string | null;
-  /** Translate port. Controls destination port translation to a pool member. Default: `enabled`. */
+  /** Translate port. Controls destination port translation to a pool member. */
   get translatePort(): string | null;
   /** Transparent next hop. Egress interface for the traffic. It preserves the Layer 2 address, and thus disables Layer 3 address translation. */
   get transparentNexthop(): string | null;
@@ -9391,7 +9391,7 @@ export class VirtualEdit extends $kinds.KindEdit {
   set connectionLimit(value: bigint | number);
   /** Clears `connection-limit`. */
   clearConnectionLimit(): void;
-  /** Source address. Source address or network allowed to match this virtual. Default: `0.0.0.0/0`. */
+  /** Source address. Source address or network allowed to match this virtual. */
   get source(): never;
   set source(value: string);
   /** Clears `source`. */
@@ -9466,7 +9466,7 @@ export class VirtualEdit extends $kinds.KindEdit {
   set lastHopPool(value: $kinds.LinkInput);
   /** Clears `last-hop-pool`. */
   clearLastHopPool(): void;
-  /** Mask. Address mask for matching a network virtual destination. Default: `ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff`. */
+  /** Mask. Address mask for matching a network virtual destination. */
   get mask(): never;
   set mask(value: string);
   /** Clears `mask`. */
@@ -9531,12 +9531,12 @@ export class VirtualEdit extends $kinds.KindEdit {
   set sourcePort(value: string);
   /** Clears `source-port`. */
   clearSourcePort(): void;
-  /** Translate address. Controls destination address translation to a pool member. Default: `enabled`. */
+  /** Translate address. Controls destination address translation to a pool member. */
   get translateAddress(): never;
   set translateAddress(value: string);
   /** Clears `translate-address`. */
   clearTranslateAddress(): void;
-  /** Translate port. Controls destination port translation to a pool member. Default: `enabled`. */
+  /** Translate port. Controls destination port translation to a pool member. */
   get translatePort(): never;
   set translatePort(value: string);
   /** Clears `translate-port`. */
@@ -9721,7 +9721,7 @@ export class VirtualAddress extends $kinds.KindObject {
   get icmpEcho(): string | null;
   /** inherited-traffic-group. */
   get inheritedTrafficGroup(): string | null;
-  /** mask. Default: `ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff`. */
+  /** mask. */
   get mask(): string | null;
   /** tm-partition. Default: `Common`. */
   get tmPartition(): string | null;

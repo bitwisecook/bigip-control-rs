@@ -22788,8 +22788,7 @@ static inline bigip_got bigip_ltm_virtual_get_connection_limit(bigip_ltm_virtual
                                                                int64_t *value) {
     return bigip_model_integer(object.observation, "connection-limit", value);
 }
-/** Source address. Source address or network allowed to match this virtual. Default: `0.0.0.0/0`.
- */
+/** Source address. Source address or network allowed to match this virtual. */
 static inline bigip_got bigip_ltm_virtual_get_source(bigip_ltm_virtual object, const char **value) {
     return bigip_model_text(object.observation, "source", value);
 }
@@ -22861,8 +22860,7 @@ static inline bigip_got bigip_ltm_virtual_get_last_hop_pool(bigip_ltm_virtual ob
                                                             const char **value) {
     return bigip_model_text(object.observation, "last-hop-pool", value);
 }
-/** Mask. Address mask for matching a network virtual destination. Default:
- * `ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff`. */
+/** Mask. Address mask for matching a network virtual destination. */
 static inline bigip_got bigip_ltm_virtual_get_mask(bigip_ltm_virtual object, const char **value) {
     return bigip_model_text(object.observation, "mask", value);
 }
@@ -22929,13 +22927,12 @@ static inline bigip_got bigip_ltm_virtual_get_source_port(bigip_ltm_virtual obje
                                                           const char **value) {
     return bigip_model_text(object.observation, "source-port", value);
 }
-/** Translate address. Controls destination address translation to a pool member. Default:
- * `enabled`. */
+/** Translate address. Controls destination address translation to a pool member. */
 static inline bigip_got bigip_ltm_virtual_get_translate_address(bigip_ltm_virtual object,
                                                                 const char **value) {
     return bigip_model_text(object.observation, "translate-address", value);
 }
-/** Translate port. Controls destination port translation to a pool member. Default: `enabled`. */
+/** Translate port. Controls destination port translation to a pool member. */
 static inline bigip_got bigip_ltm_virtual_get_translate_port(bigip_ltm_virtual object,
                                                              const char **value) {
     return bigip_model_text(object.observation, "translate-port", value);
@@ -23894,7 +23891,7 @@ bigip_ltm_virtual_address_get_inherited_traffic_group(bigip_ltm_virtual_address 
                                                       const char **value) {
     return bigip_model_text(object.observation, "inherited-traffic-group", value);
 }
-/** mask. Default: `ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff`. */
+/** mask. */
 static inline bigip_got bigip_ltm_virtual_address_get_mask(bigip_ltm_virtual_address object,
                                                            const char **value) {
     return bigip_model_text(object.observation, "mask", value);

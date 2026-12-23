@@ -21423,7 +21423,7 @@ extension Ltm {
             }
         }
 
-        /// Source address. Source address or network allowed to match this virtual. Default: `0.0.0.0/0`.
+        /// Source address. Source address or network allowed to match this virtual.
         public var source: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "source") }
         }
@@ -21508,7 +21508,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "last-hop-pool") }
         }
 
-        /// Mask. Address mask for matching a network virtual destination. Default: `ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff`.
+        /// Mask. Address mask for matching a network virtual destination.
         public var mask: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "mask") }
         }
@@ -21583,14 +21583,14 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "source-port") }
         }
 
-        /// Translate address. Controls destination address translation to a pool member. Default: `enabled`.
+        /// Translate address. Controls destination address translation to a pool member.
         public var translateAddress: Swift.String? {
             get throws(BigipErrors.BigipError) {
                 try BigipModel._Read.text(observation, Self.kind, "translate-address")
             }
         }
 
-        /// Translate port. Controls destination port translation to a pool member. Default: `enabled`.
+        /// Translate port. Controls destination port translation to a pool member.
         public var translatePort: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "translate-port") }
         }
@@ -22359,7 +22359,7 @@ extension Ltm {
             }
         }
 
-        /// mask. Default: `ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff`.
+        /// mask.
         public var mask: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "mask") }
         }

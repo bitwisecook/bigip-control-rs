@@ -45,7 +45,7 @@ pub use runtime::{Access, EditBase, EditKind, PartsEdit, ReadKind, all, get};
 
 /// The digest of the compiled catalogue that the types come from.
 pub const CATALOGUE: &str =
-    "sha256:2f958dbe211ac18b94d54e09094ff67ffea7c9e256be52885a70cbb1dc662ec6";
+    "sha256:db3c74a1fb132c452c60ec6db1a401a6dfb11abf93da530f8f8ba8bec9f4315e";
 
 /// The modules of the catalogue, each with the feature `model-<module>`.
 pub const MODULES: &[&str] = &[

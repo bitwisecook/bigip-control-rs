@@ -11348,7 +11348,7 @@ module BigIP
         # Connection limit. Maximum concurrent connections handled by this listener. Default: <tt>0</tt>.
         def connection_limit: () -> Integer?
 
-        # Source address. Source address or network allowed to match this virtual. Default: <tt>0.0.0.0/0</tt>.
+        # Source address. Source address or network allowed to match this virtual.
         def source: () -> String?
 
         # State. Allows this listener to accept new connections. Default: <tt>true</tt>.
@@ -11393,7 +11393,7 @@ module BigIP
         # Last hop pool. Pool of last-hop routers used for reply traffic.
         def last_hop_pool: () -> String?
 
-        # Mask. Address mask for matching a network virtual destination. Default: <tt>ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff</tt>.
+        # Mask. Address mask for matching a network virtual destination.
         def mask: () -> String?
 
         # Connection mirroring. Controls connection state mirroring to the standby member. Default: <tt>disabled</tt>.
@@ -11432,10 +11432,10 @@ module BigIP
         # Source port. Controls whether source ports are preserved or translated. Default: <tt>preserve</tt>.
         def source_port: () -> String?
 
-        # Translate address. Controls destination address translation to a pool member. Default: <tt>enabled</tt>.
+        # Translate address. Controls destination address translation to a pool member.
         def translate_address: () -> String?
 
-        # Translate port. Controls destination port translation to a pool member. Default: <tt>enabled</tt>.
+        # Translate port. Controls destination port translation to a pool member.
         def translate_port: () -> String?
 
         # Transparent next hop. Egress interface for the traffic. It preserves the Layer 2 address, and thus disables Layer 3 address translation.
@@ -11575,7 +11575,7 @@ module BigIP
         # Clears <tt>connection-limit</tt>.
         def clear_connection_limit: () -> self
 
-        # Source address. Source address or network allowed to match this virtual. Default: <tt>0.0.0.0/0</tt>.
+        # Source address. Source address or network allowed to match this virtual.
         def source=: (String value) -> String
         # Clears <tt>source</tt>.
         def clear_source: () -> self
@@ -11650,7 +11650,7 @@ module BigIP
         # Clears <tt>last-hop-pool</tt>.
         def clear_last_hop_pool: () -> self
 
-        # Mask. Address mask for matching a network virtual destination. Default: <tt>ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff</tt>.
+        # Mask. Address mask for matching a network virtual destination.
         def mask=: (String value) -> String
         # Clears <tt>mask</tt>.
         def clear_mask: () -> self
@@ -11715,12 +11715,12 @@ module BigIP
         # Clears <tt>source-port</tt>.
         def clear_source_port: () -> self
 
-        # Translate address. Controls destination address translation to a pool member. Default: <tt>enabled</tt>.
+        # Translate address. Controls destination address translation to a pool member.
         def translate_address=: (String value) -> String
         # Clears <tt>translate-address</tt>.
         def clear_translate_address: () -> self
 
-        # Translate port. Controls destination port translation to a pool member. Default: <tt>enabled</tt>.
+        # Translate port. Controls destination port translation to a pool member.
         def translate_port=: (String value) -> String
         # Clears <tt>translate-port</tt>.
         def clear_translate_port: () -> self
@@ -11913,7 +11913,7 @@ module BigIP
         # inherited-traffic-group.
         def inherited_traffic_group: () -> String?
 
-        # mask. Default: <tt>ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff</tt>.
+        # mask.
         def mask: () -> String?
 
         # tm-partition. Default: <tt>Common</tt>.

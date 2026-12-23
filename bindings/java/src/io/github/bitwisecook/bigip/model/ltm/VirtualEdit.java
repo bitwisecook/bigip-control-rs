@@ -151,8 +151,7 @@ public final class VirtualEdit extends Edit {
     }
 
     /**
-     * Sets: Source address. Source address or network allowed to match this virtual. Default:
-     * <code>0.0.0.0/0</code>.
+     * Sets: Source address. Source address or network allowed to match this virtual.
      *
      * @param value the value. Null is refused: call <code>clearSource</code>
      */
@@ -367,8 +366,7 @@ public final class VirtualEdit extends Edit {
     }
 
     /**
-     * Sets: Mask. Address mask for matching a network virtual destination. Default: <code>
-     * ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff</code>.
+     * Sets: Mask. Address mask for matching a network virtual destination.
      *
      * @param value the value. Null is refused: call <code>clearMask</code>
      */
@@ -558,8 +556,7 @@ public final class VirtualEdit extends Edit {
     }
 
     /**
-     * Sets: Translate address. Controls destination address translation to a pool member. Default:
-     * <code>enabled</code>.
+     * Sets: Translate address. Controls destination address translation to a pool member.
      *
      * @param value the value. Null is refused: call <code>clearTranslateAddress</code>
      */
@@ -573,8 +570,7 @@ public final class VirtualEdit extends Edit {
     }
 
     /**
-     * Sets: Translate port. Controls destination port translation to a pool member. Default: <code>
-     * enabled</code>.
+     * Sets: Translate port. Controls destination port translation to a pool member.
      *
      * @param value the value. Null is refused: call <code>clearTranslatePort</code>
      */

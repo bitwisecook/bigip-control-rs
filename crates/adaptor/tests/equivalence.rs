@@ -309,3 +309,26 @@ fn a_number_that_rest_gives_as_text_does_not_fit() {
     assert_eq!(ratio("/P/b:80"), FieldState::Opaque("\"2\"".into()));
     assert_eq!(ratio("/P/c:80"), FieldState::Opaque("x".into()));
 }
+
+/// A saved configuration leaves out the mask and the source of a virtual server
+/// for one IPv6 host, and gives those for IPv4.
+#[test]
+fn a_saved_ipv6_virtual_server_has_the_ipv6_mask_and_source() {
+    let read = |destination: &str| {
+        let view = archive(&format!(
+            "#TMSH-VERSION: 21.1.0\n\nltm virtual /P/vs {{\n    destination {destination}\n}}\n"
+        ));
+        ["mask", "source"].map(|name| {
+            let state = field(&view, &keys()[0], &[name]);
+            state.value().map(ToString::to_string)
+        })
+    };
+    assert_eq!(
+        read("/P/2001:db8::10.80"),
+        [
+            Some("ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff".into()),
+            Some("::/0".into())
+        ]
+    );
+    assert_eq!(read("/P/192.0.2.10:80"), [None, None]);
+}

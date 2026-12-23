@@ -6,7 +6,7 @@
 //! (LAB-36), so an exact comparison can stay different after each write.
 
 use std::collections::BTreeSet;
-use std::net::{IpAddr, Ipv4Addr};
+use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
 
 use bigip_object::{Address, Endpoint, FieldState, Kind, Value};
 
@@ -59,9 +59,16 @@ pub fn same(kind: &Kind, field: &str, one: &Value, other: &Value) -> bool {
         {
             let mask = |text: &str| match text {
                 "any" => Some(Ipv4Addr::UNSPECIFIED.into()),
+                "any6" => Some(Ipv6Addr::UNSPECIFIED.into()),
                 text => text.parse::<IpAddr>().ok(),
             };
             one == other || mask(one).is_some_and(|it| Some(it) == mask(other))
+        }
+        (Value::Text(one), Value::Text(other))
+            if field == "rate-limit" && kind.path() == "ltm/virtual" =>
+        {
+            let limit = |text: &str| if text == "0" { "disabled" } else { text }.to_owned();
+            limit(one) == limit(other)
         }
         (Value::Text(text), typed) | (typed, Value::Text(text)) => reads_as(text, typed),
         _ => one == other,
@@ -83,12 +90,13 @@ pub fn shows(kind: &Kind, field: &str, state: &FieldState, want: &Value) -> bool
     }
 }
 
-/// Whether a reference of a virtual server takes the word `none`, as the help of
-/// tmsh says.
+/// Whether an option of a virtual server or a pool takes the word `none`, and the
+/// device then leaves it out.
 #[must_use]
 pub fn takes_none(kind: &Kind, field: &str) -> bool {
-    kind.path() == "ltm/virtual"
-        && matches!(
+    match kind.path().as_str() {
+        "ltm/pool" => matches!(field, "autoscale-group-id" | "gateway-failsafe-device"),
+        "ltm/virtual" => matches!(
             field,
             "default-pool"
                 | "fallback-persistence"
@@ -97,8 +105,12 @@ pub fn takes_none(kind: &Kind, field: &str) -> bool {
                 | "fw-staged-policy"
                 | "last-hop-pool"
                 | "per-flow-request-access-policy"
+                | "rate-class"
                 | "service-policy"
-        )
+                | "transparent-nexthop"
+        ),
+        _ => false,
+    }
 }
 
 /// Whether the order of a list has no meaning. The device sorts these names.

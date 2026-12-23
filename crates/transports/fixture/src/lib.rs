@@ -1419,7 +1419,7 @@ impl State {
         if text("ipProtocol") == "tcp" && !profiles.iter().any(|name| name.contains("tcp")) {
             profiles.push("/Common/tcp".into());
         }
-        let mut fields = serde_json::Map::new();
+        let mut fields = traffic::from_destination(body);
         traffic::keep(&mut fields, body);
         fields
             .entry("sourceAddressTranslation")

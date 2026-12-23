@@ -37,6 +37,42 @@ pub(crate) fn virtual_defaults() -> Value {
     })
 }
 
+/// The options that a device takes from the destination of a new virtual server.
+/// A later change of the destination leaves them.
+pub(crate) fn from_destination(body: &Value) -> Map<String, Value> {
+    let destination = body["destination"].as_str().unwrap_or_default();
+    let last = destination.rsplit('/').next().unwrap_or_default();
+    let v6 = last.matches(':').count() > 1;
+    let (address, port) = last
+        .rsplit_once(if v6 { '.' } else { ':' })
+        .unwrap_or((last, ""));
+    let every = matches!(address, "0.0.0.0" | "::");
+    let host = if v6 {
+        "ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff"
+    } else {
+        "255.255.255.255"
+    };
+    let mask = match body["mask"].as_str() {
+        _ if every => {
+            if v6 {
+                "any6"
+            } else {
+                "any"
+            }
+        }
+        Some(mask) => mask,
+        None => host,
+    };
+    let word = |on: bool| if on { "enabled" } else { "disabled" };
+    let routes = body["ipForward"] == true;
+    fields(json!({
+        "mask": mask,
+        "source": if v6 { "::/0" } else { "0.0.0.0/0" },
+        "translateAddress": word(mask == host && !routes),
+        "translatePort": word(!matches!(port, "0" | "any") && !routes),
+    }))
+}
+
 pub(crate) fn fields(object: Value) -> Map<String, Value> {
     match object {
         Value::Object(fields) => fields,

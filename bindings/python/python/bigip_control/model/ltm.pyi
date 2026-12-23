@@ -12037,7 +12037,7 @@ class Virtual(Object):
         """Connection limit. Maximum concurrent connections handled by this listener. Default: ``0``."""
     @property
     def source(self) -> str | None:
-        """Source address. Source address or network allowed to match this virtual. Default: ``0.0.0.0/0``."""
+        """Source address. Source address or network allowed to match this virtual."""
     @property
     def enabled(self) -> bool | None:
         """State. Allows this listener to accept new connections. Default: ``true``."""
@@ -12082,7 +12082,7 @@ class Virtual(Object):
         """Last hop pool. Pool of last-hop routers used for reply traffic."""
     @property
     def mask(self) -> str | None:
-        """Mask. Address mask for matching a network virtual destination. Default: ``ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff``."""
+        """Mask. Address mask for matching a network virtual destination."""
     @property
     def mirror(self) -> str | None:
         """Connection mirroring. Controls connection state mirroring to the standby member. Default: ``disabled``."""
@@ -12121,10 +12121,10 @@ class Virtual(Object):
         """Source port. Controls whether source ports are preserved or translated. Default: ``preserve``."""
     @property
     def translate_address(self) -> str | None:
-        """Translate address. Controls destination address translation to a pool member. Default: ``enabled``."""
+        """Translate address. Controls destination address translation to a pool member."""
     @property
     def translate_port(self) -> str | None:
-        """Translate port. Controls destination port translation to a pool member. Default: ``enabled``."""
+        """Translate port. Controls destination port translation to a pool member."""
     @property
     def transparent_nexthop(self) -> str | None:
         """Transparent next hop. Egress interface for the traffic. It preserves the Layer 2 address, and thus disables Layer 3 address translation."""
@@ -12281,7 +12281,7 @@ class VirtualEdit(Edit):
     def source(self) -> str | None: ...
     @source.setter
     def source(self, value: str) -> None:
-        """Source address. Source address or network allowed to match this virtual. Default: ``0.0.0.0/0``."""
+        """Source address. Source address or network allowed to match this virtual."""
     def clear_source(self) -> None:
         """Clears ``source``."""
     @property
@@ -12386,7 +12386,7 @@ class VirtualEdit(Edit):
     def mask(self) -> str | None: ...
     @mask.setter
     def mask(self, value: str) -> None:
-        """Mask. Address mask for matching a network virtual destination. Default: ``ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff``."""
+        """Mask. Address mask for matching a network virtual destination."""
     def clear_mask(self) -> None:
         """Clears ``mask``."""
     @property
@@ -12477,14 +12477,14 @@ class VirtualEdit(Edit):
     def translate_address(self) -> str | None: ...
     @translate_address.setter
     def translate_address(self, value: str) -> None:
-        """Translate address. Controls destination address translation to a pool member. Default: ``enabled``."""
+        """Translate address. Controls destination address translation to a pool member."""
     def clear_translate_address(self) -> None:
         """Clears ``translate-address``."""
     @property
     def translate_port(self) -> str | None: ...
     @translate_port.setter
     def translate_port(self, value: str) -> None:
-        """Translate port. Controls destination port translation to a pool member. Default: ``enabled``."""
+        """Translate port. Controls destination port translation to a pool member."""
     def clear_translate_port(self) -> None:
         """Clears ``translate-port``."""
     @property
@@ -12738,7 +12738,7 @@ class VirtualAddress(Object):
         """inherited-traffic-group."""
     @property
     def mask(self) -> str | None:
-        """mask. Default: ``ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff``."""
+        """mask."""
     @property
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
