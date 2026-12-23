@@ -12,7 +12,7 @@ use bigip_driver_rest::rest_name;
 use bigip_object::{FieldState, Kind, ObjectRef, Observation, Presence, Value};
 use bigip_planner::{
     Change, Operation,
-    parts::{is_reported, order_field},
+    parts::{by_place, is_reported, order_field},
 };
 use serde_json::{Map, Value as Json, json};
 
@@ -149,7 +149,10 @@ pub(super) fn steps(object: &Observation, parts: &[&Operation]) -> Result<Vec<St
     let (mut deletes, mut adds) = (Vec::new(), Vec::new());
     let mut changes: Vec<(String, Map<String, Json>)> = Vec::new();
     let mut inline: Vec<(&Kind, &str)> = Vec::new();
-    for op in parts.iter().filter(|op| !is_with_create(parts, op)) {
+    for op in by_place(parts)
+        .iter()
+        .filter(|op| !is_with_create(parts, op))
+    {
         let kind = &op.target.kind;
         let word = match place(owner, kind)? {
             Place::Subcollection(word, _) => word,
