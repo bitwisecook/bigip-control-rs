@@ -23,10 +23,10 @@ The states are:
 | 1. Contracts | Fixtures complete | Each binding checks the version of the native ABI. |
 | 2. Vertical slice | Fixtures complete | The slice does not run in each installed package. |
 | 3. Operation breadth | Open | The install of a certificate has fixtures only (G5). Resets of counters, and a direct edit under a declaration have no live record (G6, G7). |
-| 4. Mixed-driver policy release | Open | The firewall-rule edit has fixtures only (G8, LAB-89). The staged release passes live in LAB-23, without a check of the serving population. |
+| 4. Mixed-driver policy release | Open | The firewall-rule edit has fixtures only (G8, LAB-89). The staged release passes live in LAB-23, and LAB-79 checks the traffic on one guest. The pair is left for LAB-28. |
 | 5. Customer estate extension | Fixture | Each case has a fixture in Rust and in Python. The drain of an address has no lab check. |
 | 6. Installed languages | Open | Each package runs its own tests against its installed files. Swift and Kotlin have no package (G11), and the cases in the table below are open (G10). |
-| 7. Estate boundaries | Open | The exclusion of DNS is an input (G9). LAB-92 and the other pair checks are open. |
+| 7. Estate boundaries | Open | The exclusion of DNS is an input (G9). LAB-03 fails on `b19f4bef`, and LAB-92 repeats it. LAB-04 to LAB-06 have not run. |
 
 ## Milestone 1, contracts
 
@@ -64,13 +64,13 @@ The rows are the families of the [breadth matrix](api/conformance.md#breadth-of-
 | Case | Evidence | State |
 | --- | --- | --- |
 | Read, list and compare | [load.rs](../../crates/adaptor/tests/load.rs) `a_device_that_changes_is_read_again`, `a_whole_archive_proves_what_is_missing` | Fixture |
-| Create, adopt, transfer and retire | [adopt.rs](../../crates/control/tests/adopt.rs), [creates.rs](../../crates/adaptor/tests/creates.rs), [estate main.rs](../../crates/orchestrator/tests/estate/main.rs) `retirement_rechecks_ownership_and_incoming_references_before_sweeping` | Partial. A claim can be given up and taken by another owner. A transfer in one step has no code |
-| Patch fields, keyed collections and ordered lists | [entries.rs](../../crates/execution/tests/entries.rs), [adaptor rest.rs](../../crates/adaptor/src/codec/rest.rs) `the_irules_of_a_virtual_server_are_replaced_and_cleared_in_order` | Fixture for pools and DNS. Live qualification is LAB-64 to LAB-69. An ordered firewall rule: [firewall.rs](../../crates/execution/tests/firewall.rs) |
+| Create, adopt, transfer and retire | [adopt.rs](../../crates/control/tests/adopt.rs) with the limit of a list of fields and the revert of a create under it, [creates.rs](../../crates/adaptor/tests/creates.rs), [estate main.rs](../../crates/orchestrator/tests/estate/main.rs) `retirement_rechecks_ownership_and_incoming_references_before_sweeping` | Partial. A claim can be given up and taken by another owner. A transfer in one step has no code |
+| Patch fields, keyed collections and ordered lists | [entries.rs](../../crates/execution/tests/entries.rs), [adaptor rest.rs](../../crates/adaptor/src/codec/rest.rs) `the_irules_of_a_virtual_server_are_replaced_and_cleared_in_order` | Fixture for pools and DNS. The raw forms pass live in LAB-64 to LAB-69, and pool members over REST in LAB-86. A new DNS server has fixtures, and LAB-81 repeats it. An ordered firewall rule: [firewall.rs](../../crates/execution/tests/firewall.rs) |
 | Replace, move scope, rename, share a dependency | [draft_order](../../crates/control/tests/draft_order/main.rs) `a_rename_copies_or_moves`, `two_objects_cannot_share_an_address_even_briefly` | Partial. The tests cover the order of the plan. No test commits a rename through a driver |
 | Publish, apply or import a policy or source | [cycle_paths.rs](../../crates/execution/tests/cycle_paths.rs), [copies.rs](../../crates/execution/tests/copies.rs), [cycle_revert.rs](../../crates/control/tests/cycle_revert.rs) | Fixture. Live in LAB-22 and LAB-23 |
 | Install a certificate, a key or a data group file | [file_objects.rs](../../crates/control/tests/file_objects.rs) `a_new_file_goes_beside_the_old_one_and_a_reference_switches_to_it`, `a_certificate_and_its_key_switch_in_one_command`, [device_files.rs](../../crates/control/tests/device_files.rs) for an upload | Fixture. **Gap G5**: no live record. An install needs an administrator with a shell. A `cert-key-chain` of an SSL profile has no edit |
 | Live traffic and controls | [slice.rs](../../crates/execution/tests/slice.rs) `an_operator_disable_after_admission_is_kept_by_a_new_attempt`, [estate main.rs](../../crates/orchestrator/tests/estate/main.rs) `estate_withdraws_publication_and_waits_for_drain_before_restoring_sites` | Fixture |
-| Save, sync, fail over or restore | [config_sync.rs](../../crates/execution/tests/config_sync.rs), [traffic.rs](../../crates/control/tests/traffic.rs), [device_ha.rs](../../crates/control/tests/device_ha.rs) | Partial. A restore as a boundary for old baselines has no test. Saves of a partition are open in LAB-18, failover in LAB-70 |
+| Save, sync, fail over or restore | [config_sync.rs](../../crates/execution/tests/config_sync.rs), [traffic.rs](../../crates/control/tests/traffic.rs), [device_ha.rs](../../crates/control/tests/device_ha.rs) | Partial. A restore as a boundary for old baselines has no test. Saves of a partition are open in LAB-18, failover passes in LAB-70 on `7d65b683` |
 | Run a task, make a snapshot, reset counters | [device_files.rs](../../crates/control/tests/device_files.rs) `encrypted_ucs_over_rest_requires_approval_and_proves_the_file_after_one_save`, [extensions.rs](../../crates/control/tests/extensions.rs) | Partial. A reset of counters: [device_counters.rs](../../crates/control/tests/device_counters.rs). **Gap G6** for a live record |
 | Deploy a declaration | [declared_workload.rs](../../crates/control/tests/declared_workload.rs) | Fixture. Live in LAB-50 and LAB-51 |
 | A direct edit that overlaps a declaration | [iapps.rs](../../crates/control/tests/iapps.rs) `ordinary_native_edits_respect_the_engine_ownership_marker` covers an iApp and an object that exists | **Gap G7** for the Declarative API, and for a new object in the folder of an application |
@@ -84,7 +84,7 @@ The rows are the families of the [breadth matrix](api/conformance.md#breadth-of-
 | An LTM draft, a WAF copy and an Access copy in one prepare, switch and finish | [copies.rs](../../crates/execution/tests/copies.rs), [switch.rs](../../crates/execution/tests/switch.rs), [cycle_revert.rs](../../crates/control/tests/cycle_revert.rs) | Fixture. Live in LAB-23 |
 | Foreign edit, a lost start of a task, an incomplete readback | [cycle_runs.rs](../../crates/execution/tests/cycle_runs.rs) `a_change_of_another_writer_that_waits_for_an_apply_refuses_the_plan`, [waf_runs.rs](../../crates/execution/tests/waf_runs.rs) | Fixture. Live in LAB-23, and in LAB-20 for the tasks |
 | Qualified revert | [cycle_revert.rs](../../crates/control/tests/cycle_revert.rs) | Fixture. Live for the WAF inverse in LAB-22 |
-| The population that serves | HTTP reached the changed workload after a ConfigSync, in `estate-traffic-live-2026-12-21.txt` | Partial. LAB-23 did not send traffic through the changed policies. This goes to LAB-28 |
+| The population that serves | HTTP reached the changed workload after a ConfigSync, in `estate-traffic-live-2026-12-21.txt`. In LAB-79 a client sent traffic through an Access profile and a WAF policy during a switch and a revert | Partial. LAB-79 used one standalone guest on `7d65b683`. The switch ended each open Access session (LAB-93). The pair and the release revision go to [LAB-28](#lab-28) |
 | The source of a firewall rule, from Rust, a binding and an estate stage, in automatic and on-demand mode | [firewall.rs](../../crates/execution/tests/firewall.rs) covers Rust in both modes | Fixture. No binding, estate stage or live record. **Gap G8** |
 
 ## Milestone 5, customer estate extension
@@ -125,9 +125,9 @@ when they land.
 | --- | --- | --- |
 | A new coordinator before and after the decision | [control slice.rs](../../crates/control/tests/slice.rs) `a_coordinator_that_stops_before_the_decision_leaves_a_run_that_recovery_aborts` and the case after it | Fixture. Live in `estate-restart-before-live-2026-12-21.txt` |
 | A group that needs evidence of sync | [traffic.rs](../../crates/control/tests/traffic.rs), with the [recovery matrix](estate-recovery-matrix.md) | Fixture, with the overlay below. Live in `estate-group-revert-live-2026-12-21.txt` |
-| A compensation that keeps unresolved dependencies | [traffic.rs](../../crates/control/tests/traffic.rs) `grouped_revert_reopens_multiple_independent_inverses_in_reverse_order` | Fixture, with the overlay. Live is LAB-05 |
-| Independent peers | [control slice.rs](../../crates/control/tests/slice.rs) `a_refusal_after_the_decision_switches_back_the_participants_that_switched` | Fixture. Live is LAB-03 and LAB-04 |
-| A delegated DNS and the cohort that serves | [traffic.rs](../../crates/control/tests/traffic.rs) `the_switch_of_the_wide_ip_moves_the_traffic_after_every_device` | Fixture. Live is LAB-06 |
+| A compensation that keeps unresolved dependencies | [traffic.rs](../../crates/control/tests/traffic.rs) `grouped_revert_reopens_multiple_independent_inverses_in_reverse_order` | Fixture, with the overlay. LAB-05 has not run |
+| Independent peers | [control slice.rs](../../crates/control/tests/slice.rs) `a_refusal_after_the_decision_switches_back_the_participants_that_switched` | Fixture. LAB-03 fails: a group revert can overwrite an outside change that comes about one second before the inverse. LAB-92 repeats it. LAB-04 has not run |
+| A delegated DNS and the cohort that serves | [traffic.rs](../../crates/control/tests/traffic.rs) `the_switch_of_the_wide_ip_moves_the_traffic_after_every_device` | Fixture. LAB-06 has not run |
 | A release strategy of the customer, and an operation provider | [application.rs](../../crates/orchestrator/tests/estate/application.rs) `a_strategy_of_the_user_moves_and_restores_traffic_as_a_built_in_one`, `a_stage_of_a_strategy_is_checked_before_it_can_run`, and [release.rs](../../crates/control/tests/release.rs) `a_stage_needs_each_peer_and_only_the_declared_objects` | Fixture, also from Python in [test_traffic.py](../../bindings/python/tests/estate/test_traffic.py) |
 | One service through three estates | [release.rs](../../crates/control/tests/release.rs) runs the [same-service scenario](planning.md#prove-both-boundaries-with-one-service): `each_strategy_and_dispatch_moves_the_same_service`, `the_estate_and_a_direct_call_plan_the_same_change`, `a_delegated_folder_limits_the_control_and_a_wider_one_exposes_nothing`, `a_dns_that_cannot_tell_the_revisions_apart_is_not_a_control`, `a_new_process_resolves_the_stage_and_continues_from_its_record`, `the_service_borrows_the_policy_of_another_team_and_an_egress_path` | Fixture, also from Python in [test_traffic.py](../../bindings/python/tests/estate/test_traffic.py). The run from an installed wheel is open |
 | Bounded dispatch of work | [parallel.rs](../../crates/control/tests/parallel.rs) `a_stage_works_on_no_more_devices_than_its_limit` for the devices of a stage, and [gate.rs](../../crates/execution/src/gate.rs) `units_with_separate_keys_run_together_and_the_same_key_waits` for the writes on one device | Fixture |
@@ -190,10 +190,14 @@ These checks ran on `b19f4bef`, on Linux x86-64 with Rust 1.100.1.
 | Hosted [Rust workflow](https://github.com/bitwisecook/bigip-control-rs/actions/runs/51226510412) | Passed |
 | Hosted [Management bindings](https://github.com/bitwisecook/bigip-control-rs/actions/runs/51226510285) | Failed at "Check native Rust archive projections", so no later step ran |
 
-Four Rust examples fail the shared harnesses, because `dd0d1739` removed the
-expected text that they print: `archive_topology`, `pool_members`,
-`monitor_timing` and `virtual_configuration`. The other 14 checks of the Rust
-steps pass on this machine.
+Four Rust examples then failed the shared harnesses, because `dd0d1739` removed
+the text that they print. The hosted Management bindings workflow passed on
+`0d3f99b6` and on `7d65b683`, so that fault is gone.
+
+On `78c208be`, on the same machine, all 1,115 workspace tests pass, and Clippy,
+the format check, `check-layers`, `check-errors` and `check-links` pass. On its
+parent `81e56dd9`, the source-tree tests of C, C++, Go, Java, JavaScript, Python,
+Ruby and Tcl 8.6 pass. Kotlin, Swift and Tcl 9 did not run there.
 
 ## Release candidate verification
 
@@ -205,9 +209,41 @@ steps pass on this machine.
 | Live | Use the [lab inventory and reservations](../../WHITEBOARD.md#reservations) to align each run with its approved guest, objects and starting state. Capture exact build, role, carrier, operations, receipt and observations, including native effects, refusal, recovery and verified cleanup. Link preserved evidence and report pending journals and other retained resources to the steward. |
 | Publication | Record the resulting remote revision of every accepted repository and rerun affected gates on those published revisions. Release remains open while any milestone or required acceptance check lacks evidence. The separate f5q-rs migration and then TypeScript work follow the rearchitecture gates. |
 
+## LAB-28
+
+This is the last lab run. It uses the published release revisions, not a local
+build. Before it starts, the lab items of milestones 3, 4 and 7 must have a
+result, and the hosted workflows must pass on the release candidate.
+
+It needs the pair with ASM and APM, a test client and a test server. Record the
+revision, build, role, carrier, receipt and cleanup of each step.
+
+1. Release one LTM policy, one WAF policy and one Access profile in one estate
+   transaction on the pair. Send traffic during the release. Record which member
+   served each request, and which policy it met.
+2. Fail over after the commit. Expect that the other member serves the new
+   policies.
+3. Refuse the second participant after the first one switched. Expect that the
+   compensation restores the first one, and that the traffic meets the old
+   policies.
+4. Stop the coordinator before the decision and after it. Recover each run in a
+   new process, with no second commit.
+5. Delete an object, make it again under an adoption with a list of fields, then
+   revert. Expect that the object goes away and that the adoption stays.
+6. Remove all test objects. Expect no open run, no fence and the first sync
+   state.
+
+Then run the installed package of each language one time against one guest: a
+read, one pool change, and its revert.
+
 ## Hosted results
 
-The table records the 2026-12-21 13:36 UTC check of each published revision.
+| Control revision | Rust | Management bindings | Binding packages and manuals |
+| --- | --- | --- | --- |
+| `0d3f99b6` | [Passed](https://github.com/bitwisecook/bigip-control-rs/actions/runs/51245741557) | [Passed](https://github.com/bitwisecook/bigip-control-rs/actions/runs/51245741391) | [Manuals passed](https://github.com/bitwisecook/bigip-control-rs/actions/runs/51245741545). The package jobs were skipped |
+| `7d65b683` | [Passed](https://github.com/bitwisecook/bigip-control-rs/actions/runs/51250991172) | [Passed](https://github.com/bitwisecook/bigip-control-rs/actions/runs/51250991100) | [Manuals failed](https://github.com/bitwisecook/bigip-control-rs/actions/runs/51250991142): the API coverage table has no `allocation` and `status`. The package jobs were skipped |
+
+The next table records the 2026-12-21 13:36 UTC check of each published revision.
 
 | Control revision | Rust | Management bindings | Binding packages and manuals |
 | --- | --- | --- | --- |
