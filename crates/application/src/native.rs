@@ -121,6 +121,9 @@ enum Management {
 enum References {
     One(String),
     Many(Vec<String>),
+    /// Another form, such as a rule of at least N monitors. It is kept so that
+    /// the compiler can name the slot that has it.
+    Other(serde::de::IgnoredAny),
 }
 
 impl References {
@@ -128,6 +131,7 @@ impl References {
         match self {
             Self::One(name) => std::slice::from_ref(name),
             Self::Many(names) => names,
+            Self::Other(_) => &[],
         }
     }
 }

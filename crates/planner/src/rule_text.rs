@@ -1,14 +1,18 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-//! The text of an iRule. A device does not keep the whitespace at its ends
+//! Text that has the same meaning in more than one form: an iRule and the
+//! monitors of a pool. A device does not keep the whitespace at its ends
 //! (LAB-36), so an exact comparison can stay different after each write.
+
+use std::collections::BTreeSet;
 
 use bigip_object::{Kind, Value};
 
 /// True when both values are the same text of an iRule, apart from the
 /// whitespace before the first word and after the last one. The text between
-/// them compares exactly, with its line ends. For another field, true when
+/// them compares exactly, with its line ends. Also true for two monitor rules
+/// that need the same monitors. For another field, true when
 /// the values are equal.
 #[must_use]
 pub fn same(kind: &Kind, field: &str, one: &Value, other: &Value) -> bool {
@@ -18,13 +22,36 @@ pub fn same(kind: &Kind, field: &str, one: &Value, other: &Value) -> bool {
         {
             one.trim_ascii() == other.trim_ascii()
         }
+        (Value::Text(one), Value::Text(other)) if field == "monitor" => {
+            one == other || all_of(one).is_some_and(|names| Some(names) == all_of(other))
+        }
         _ => one == other,
     }
+}
+
+/// The monitors of a rule that needs all of them. Their order has no meaning.
+fn all_of(text: &str) -> Option<BTreeSet<&str>> {
+    let names: Vec<_> = text.split(" and ").map(str::trim).collect();
+    names
+        .iter()
+        .all(|name| name.starts_with('/') && !name.contains(char::is_whitespace))
+        .then(|| names.into_iter().collect())
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_order_of_required_monitors_has_no_meaning() {
+        let pool = Kind::new("ltm/pool");
+        let now = Value::from("/P/a and /P/b");
+        let eq = |text: &str| same(&pool, "monitor", &now, &text.into());
+        assert!(eq("/P/b and /P/a"));
+        for other in ["/P/a", "min 1 of { /P/a /P/b }", "/P/a and /P/b and /P/c"] {
+            assert!(!eq(other), "{other}");
+        }
+    }
 
     #[test]
     fn only_the_ends_of_a_rule_can_differ() {
