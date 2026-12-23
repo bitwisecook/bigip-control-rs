@@ -294,7 +294,8 @@ The same shape serves a rule list, the inline rules of the management port and a
 - The preview refuses the edit when another change waits for the compiler.
 - A `run` whose reply was lost never goes again. When the rules are in effect later, the outcome is `Satisfied`, because another writer can start the same phase. When the device already waits for the deploy, a new attempt starts the deploy.
 - A compile that fails gives `Refused`, and the change stays stored.
-- No route adds, removes or moves a rule yet. No capability record exists, so `qualify` refuses each edit until the lab proves it. The names in the replies come from the manual pages and need the same proof.
+- No route adds, removes or moves a rule yet. No capability record exists, so `qualify` refuses each edit until the lab proves it. The names in the replies are those of 21.1.0.4 (LAB-84).
+- BIG-IP refuses a `run` when nothing waits for it. If another writer started the phase first, the apply waits for that run and the outcome is `Satisfied`.
 
 **What the lab proved.** The lab tested the automatic and the on-demand compile and deploy on the LTM contexts that it used, and the effect of a change to a shared list. These stay unproven: the global and route domain contexts, the effects of a NAT policy, principals with fewer rights, recovery from a failed compile, and synchronisation. The capability records say so until a lab test proves each one.
 

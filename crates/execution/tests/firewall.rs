@@ -180,6 +180,20 @@ fn a_lost_run_is_never_sent_again() {
 }
 
 #[test]
+fn a_run_with_nothing_to_do_waits_for_the_run_of_another_writer() {
+    for tmsh in [false, true] {
+        for on_demand in [[true, false], [false, true]] {
+            let bench = Bench::new(tmsh, on_demand);
+            bench.device.state().firewall.taken = true;
+            let record = bench.drive();
+            assert_eq!(record.state, RunState::Satisfied, "{record:#?}");
+            assert_eq!(bench.enforced(), [NEW, OLD]);
+            assert_eq!(bench.runs(), 0);
+        }
+    }
+}
+
+#[test]
 fn a_failed_compile_is_an_error_of_the_run() {
     let bench = Bench::new(false, [false; 2]);
     bench.device.state().firewall.fails = true;

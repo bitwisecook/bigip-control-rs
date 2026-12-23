@@ -1562,20 +1562,13 @@ impl<E: HttpExchange> crate::codec::firewall::Compiler for RestCodec<E> {
     }
 
     fn state(&self, call: &Call) -> Result<crate::codec::firewall::State, Problem> {
-        fn texts<'j>(value: &'j Json, out: &mut Vec<&'j str>) {
-            match value {
-                Json::String(text) => out.push(text),
-                Json::Array(items) => items.iter().for_each(|item| texts(item, out)),
-                Json::Object(fields) => fields.values().for_each(|field| texts(field, out)),
-                _ => {}
-            }
-        }
         let path = "/mgmt/tm/security/firewall/current-state/stats";
         let reply = self.driver.get(call, path)?;
-        let mut words = Vec::new();
-        texts(&reply["entries"], &mut words);
-        crate::codec::firewall::State::find(words)
-            .ok_or_else(|| crate::codec::firewall::unreadable("the state"))
+        let entries = reply["entries"].as_object();
+        let word = entries.into_iter().flatten().find_map(|(_, entry)| {
+            entry["nestedStats"]["entries"]["pccdStatus"]["description"].as_str()
+        });
+        crate::codec::firewall::State::read(word)
     }
 
     fn on_demand(
@@ -1583,7 +1576,7 @@ impl<E: HttpExchange> crate::codec::firewall::Compiler for RestCodec<E> {
         call: &Call,
         phase: crate::codec::firewall::Phase,
     ) -> Result<bool, Problem> {
-        let path = format!("/mgmt/tm/{}", phase.component().replace(' ', "/"));
+        let path = format!("/mgmt/tm/security/firewall/{}", phase.name());
         let reply = self.driver.get(call, &path)?;
         crate::codec::firewall::mode(reply["mode"].as_str())
     }
