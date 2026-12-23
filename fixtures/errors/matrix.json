@@ -212,6 +212,26 @@
       "state": "in-doubt"
     },
     {
+      "applied": true,
+      "case": "access-apply/status-502-after-apply",
+      "recovered": {
+        "result": {
+          "kind": "committed"
+        },
+        "state": "committed"
+      },
+      "result": {
+        "class": "unavailable",
+        "code": "bigip.rest.502",
+        "delivery": "maybe-delivered",
+        "kind": "in-doubt",
+        "retry": "inspect-attempt",
+        "retry_class": null,
+        "retryable": false
+      },
+      "state": "in-doubt"
+    },
+    {
       "applied": false,
       "case": "access-apply/status-503",
       "recovered": {
@@ -650,6 +670,26 @@
       "state": "in-doubt"
     },
     {
+      "applied": true,
+      "case": "rest-transaction/status-502-after-apply",
+      "recovered": {
+        "result": {
+          "kind": "committed"
+        },
+        "state": "committed"
+      },
+      "result": {
+        "class": "unavailable",
+        "code": "bigip.rest.502",
+        "delivery": "maybe-delivered",
+        "kind": "in-doubt",
+        "retry": "inspect-attempt",
+        "retry_class": null,
+        "retryable": false
+      },
+      "state": "in-doubt"
+    },
+    {
       "applied": false,
       "case": "rest-transaction/status-503",
       "recovered": {
@@ -825,6 +865,14 @@
     {
       "applied": true,
       "case": "tmsh-transaction/status-500-after-apply",
+      "result": {
+        "kind": "committed"
+      },
+      "state": "committed"
+    },
+    {
+      "applied": true,
+      "case": "tmsh-transaction/status-502-after-apply",
       "result": {
         "kind": "committed"
       },
@@ -1032,6 +1080,26 @@
       "result": {
         "class": "unavailable",
         "code": "bigip.rest.500",
+        "delivery": "maybe-delivered",
+        "kind": "in-doubt",
+        "retry": "inspect-attempt",
+        "retry_class": null,
+        "retryable": false
+      },
+      "state": "in-doubt"
+    },
+    {
+      "applied": true,
+      "case": "waf-bulk-under-tmsh/status-502-after-apply",
+      "recovered": {
+        "result": {
+          "kind": "committed"
+        },
+        "state": "committed"
+      },
+      "result": {
+        "class": "unavailable",
+        "code": "bigip.rest.502",
         "delivery": "maybe-delivered",
         "kind": "in-doubt",
         "retry": "inspect-attempt",
@@ -1268,6 +1336,26 @@
       "result": {
         "class": "unavailable",
         "code": "bigip.rest.500",
+        "delivery": "maybe-delivered",
+        "kind": "in-doubt",
+        "retry": "inspect-attempt",
+        "retry_class": null,
+        "retryable": false
+      },
+      "state": "in-doubt"
+    },
+    {
+      "applied": true,
+      "case": "waf-bulk/status-502-after-apply",
+      "recovered": {
+        "result": {
+          "kind": "committed"
+        },
+        "state": "committed"
+      },
+      "result": {
+        "class": "unavailable",
+        "code": "bigip.rest.502",
         "delivery": "maybe-delivered",
         "kind": "in-doubt",
         "retry": "inspect-attempt",

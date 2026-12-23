@@ -220,6 +220,12 @@ impl CurlExchange {
         self.fault_after(method, path, 0, drop);
     }
 
+    /// Forgets each fault that did not fire, so that it does not break the
+    /// next case.
+    pub fn clear_faults(&self) {
+        self.faults.lock().unwrap().clear();
+    }
+
     /// Breaks the exchange that matches after `skip` others matched.
     pub fn fault_after(&self, method: &str, path: &str, skip: usize, drop: Drop) {
         self.faults.lock().unwrap().push(Fault {
