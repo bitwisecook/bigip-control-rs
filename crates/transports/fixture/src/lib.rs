@@ -23,6 +23,7 @@ use serde_json::{Value, json};
 pub mod access;
 pub mod firewall;
 pub mod gtm;
+mod members;
 mod plain;
 mod traffic;
 pub mod waf;
@@ -255,6 +256,8 @@ pub struct State {
     pub generation: u64,
     /// Pools by full name.
     pub pools: BTreeMap<String, Pool>,
+    /// The addresses that DNS gives for a domain name.
+    pub dns: BTreeMap<String, Vec<String>>,
     /// Internal data groups: name to records.
     pub data_groups: BTreeMap<String, (BTreeMap<String, String>, u64)>,
     /// HTTP monitors by full name.
@@ -730,11 +733,14 @@ impl Device {
         let mut text = format!("ltm pool {pool} {{\n    members {{\n");
         for (name, m) in &p.members {
             let (target, port) = name.rsplit_once(':').unwrap_or((name, ""));
-            let address = target.rsplit_once('/').map_or(target, |(_, n)| n);
+            let of_name = target.rsplit_once('/').map_or(target, |(_, n)| n);
+            let address = m.other.get("address").and_then(Value::as_str);
+            let address = address.unwrap_or(of_name);
             let _ = write!(
                 text,
-                "        {target}:{} {{\n            address {address}\n            ratio {}\n            session {}\n        }}\n",
+                "        {target}:{} {{\n            address {address}\n{}            ratio {}\n            session {}\n        }}\n",
                 service(port),
+                members::text(m),
                 m.ratio,
                 p.shown_session(m)
             );
@@ -1598,6 +1604,7 @@ impl State {
                 pool.replace_members(&name, body, generation)?;
             }
             self.pools.insert(name, pool);
+            members::make(self, generation);
             self.generation = generation;
             return Ok(json!({"generation": generation}));
         }
@@ -1620,6 +1627,9 @@ impl State {
                 404,
                 format!("01020036:3: The requested pool ({pool_name}) was not found."),
             ))?;
+            if let Some(refused) = members::refusal(pool, &pool_name, method, member.as_deref()) {
+                return Err(refused);
+            }
             let items = body["members"].as_array().into_iter().flatten();
             if items
                 .chain([body])
@@ -1662,6 +1672,7 @@ impl State {
                 _ => return Err((400, format!("unsupported {method} {route}"))),
             }
             pool.generation = generation;
+            members::make(self, generation);
             self.generation = generation;
             return Ok(json!({"generation": generation}));
         }
@@ -2220,56 +2231,6 @@ fn tmsh_group_line(
     }
 }
 
-/// One `modify ltm pool <name> members modify { <member> { ratio <n> } … }`
-/// line of a `cli transaction`.
-fn tmsh_pool_line(
-    state: &mut State,
-    folder: &str,
-    line: &str,
-    name: &str,
-    rest: &[&str],
-) -> Result<(), String> {
-    let full = if name.starts_with('/') {
-        name.to_owned()
-    } else {
-        format!("{folder}/{name}")
-    };
-    let ["members", "modify", "{", .., "}"] = rest else {
-        return Err(format!("Syntax Error: the fixture does not model {rest:?}"));
-    };
-    let members = tmsh::stanzas(line).0;
-    let members = members
-        .first()
-        .map_or_else(Vec::new, |stanza| tmsh::settings(&stanza.body));
-    state.generation += 1;
-    let generation = state.generation;
-    let pool = state
-        .pools
-        .get_mut(&full)
-        .ok_or_else(|| format!("01020036:3: The requested Pool ({full}) was not found."))?;
-    for member in members {
-        let ratio = tmsh::settings(inner(&member.value));
-        let [ratio] = ratio.as_slice() else {
-            return Err(format!("Syntax Error: the fixture does not model {line}"));
-        };
-        if ratio.key != "ratio" {
-            return Err(format!("Syntax Error: the fixture does not model {line}"));
-        }
-        let member = tmsh::unquote(&member.key);
-        let entry = pool
-            .members
-            .get_mut(member)
-            .ok_or_else(|| format!("01070726:3: Pool member {member} was not found."))?;
-        entry.ratio = ratio
-            .value
-            .parse()
-            .map_err(|_| format!("bad ratio {}", ratio.value))?;
-        entry.generation = generation;
-    }
-    pool.generation = generation;
-    Ok(())
-}
-
 /// The password that the monitored service gets: BIG-IP 21.1.0.4 puts a
 /// backslash before each double quote and backslash, for a write through REST
 /// and through tmsh.
@@ -2398,8 +2359,8 @@ impl Device {
                 {
                     traffic::line(&mut state, line, verb, words[2], name)
                 }
-                ["modify", "ltm", "pool", name, rest @ ..] if inside => {
-                    tmsh_pool_line(&mut state, &folder, line, name, rest)
+                ["modify", "ltm", "pool", name, "members", rest @ ..] if inside => {
+                    members::line(&mut state, &folder, name, rest)
                 }
                 [
                     verb @ ("create" | "modify" | "delete"),

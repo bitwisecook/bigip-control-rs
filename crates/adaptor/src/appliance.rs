@@ -1124,6 +1124,7 @@ fn planned(
 ) -> (bigip_planner::Plan, Vec<Problem>) {
     let edits = crate::full_names::complete(edits);
     let edits = crate::codec::listener::one_translation(&edits, baselines);
+    let edits = crate::codec::node::without_made(&edits, baselines);
     let mut plan = plan_with(baselines, &edits, Some(crate::schema()));
     crate::codec::listener::leave_out(&mut plan);
     refuse_fixed(&mut plan);

@@ -11,7 +11,7 @@ use std::time::{Duration, SystemTime};
 
 use bigip_call::{Call, Class, DeviceIdentity, Problem};
 use bigip_object::{FieldState, Kind, ObjectRef, Observation, Origin, Presence, Value};
-use bigip_planner::{Change, Operation};
+use bigip_planner::{Change, Operation, parts::is_made};
 use serde_json::{Map, Value as Json, json};
 use sha2::{Digest, Sha256};
 
@@ -861,7 +861,8 @@ fn feed(hash: &mut Sha256, object: &Observation) {
         hash.update(name.as_bytes());
         hash.update(format!("{state:?}"));
     }
-    for part in object.parts.values() {
+    // The next answer of DNS can change the entries that the device made.
+    for part in object.parts.values().filter(|part| !is_made(part)) {
         feed(hash, part);
     }
 }
