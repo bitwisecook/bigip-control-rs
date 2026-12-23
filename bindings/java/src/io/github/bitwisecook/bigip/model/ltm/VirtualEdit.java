@@ -72,6 +72,21 @@ public final class VirtualEdit extends Edit {
     }
 
     /**
+     * Sets: Auto last hop. Controls automatic last-hop selection for return traffic. Default:
+     * <code>default</code>.
+     *
+     * @param value the value. Null is refused: call <code>clearAutoLasthop</code>
+     */
+    public void setAutoLasthop(String value) {
+        change("auto-lasthop", value, "clearAutoLasthop");
+    }
+
+    /** Clears <code>auto-lasthop</code>: the field takes its default. */
+    public void clearAutoLasthop() {
+        clearField("auto-lasthop");
+    }
+
+    /**
      * Sets: Destination. Listener address and service port. A BIG-IP address can include a
      * route-domain suffix.
      *
@@ -91,6 +106,21 @@ public final class VirtualEdit extends Edit {
     }
 
     /**
+     * Sets: CMP enabled. Controls Clustered Multiprocessing acceleration on supported platforms.
+     * Default: <code>yes</code>.
+     *
+     * @param value the value. Null is refused: call <code>clearCmpEnabled</code>
+     */
+    public void setCmpEnabled(String value) {
+        change("cmp-enabled", value, "clearCmpEnabled");
+    }
+
+    /** Clears <code>cmp-enabled</code>: the field takes its default. */
+    public void clearCmpEnabled() {
+        clearField("cmp-enabled");
+    }
+
+    /**
      * Sets: Protocol. IP protocol matched by the listener, such as TCP or UDP. Default: <code>any
      * </code>.
      *
@@ -103,6 +133,21 @@ public final class VirtualEdit extends Edit {
     /** Clears <code>ip-protocol</code>: the field takes its default. */
     public void clearIpProtocol() {
         clearField("ip-protocol");
+    }
+
+    /**
+     * Sets: Connection limit. Maximum concurrent connections handled by this listener. Default:
+     * <code>0</code>.
+     *
+     * @param value the value
+     */
+    public void setConnectionLimit(long value) {
+        change("connection-limit", Value.of(value));
+    }
+
+    /** Clears <code>connection-limit</code>: the field takes its default. */
+    public void clearConnectionLimit() {
+        clearField("connection-limit");
     }
 
     /**
@@ -135,6 +180,20 @@ public final class VirtualEdit extends Edit {
     }
 
     /**
+     * Sets: Eviction protected. Default: <code>disabled</code>.
+     *
+     * @param value the value. Null is refused: call <code>clearEvictionProtected</code>
+     */
+    public void setEvictionProtected(String value) {
+        change("eviction-protected", value, "clearEvictionProtected");
+    }
+
+    /** Clears <code>eviction-protected</code>: the field takes its default. */
+    public void clearEvictionProtected() {
+        clearField("eviction-protected");
+    }
+
+    /**
      * Sets: Default pool. Default LTM pool that receives traffic unless policy or an iRule directs
      * it elsewhere.
      *
@@ -147,6 +206,36 @@ public final class VirtualEdit extends Edit {
     /** Clears <code>default-pool</code>: the field takes its default. */
     public void clearDefaultPool() {
         clearField("default-pool");
+    }
+
+    /**
+     * Sets: Fallback persistence profile. Persistence profile used when the default persistence
+     * profile is unavailable.
+     *
+     * @param value the value. Null is refused: call <code>clearFallbackPersistence</code>
+     */
+    public void setFallbackPersistence(String value) {
+        change("fallback-persistence", value, "clearFallbackPersistence");
+    }
+
+    /** Clears <code>fallback-persistence</code>: the field takes its default. */
+    public void clearFallbackPersistence() {
+        clearField("fallback-persistence");
+    }
+
+    /**
+     * Sets: Flow eviction policy. Policy for evicting flows as connection usage approaches its
+     * limit.
+     *
+     * @param value the value. Null is refused: call <code>clearFlowEvictionPolicy</code>
+     */
+    public void setFlowEvictionPolicy(String value) {
+        change("flow-eviction-policy", value, "clearFlowEvictionPolicy");
+    }
+
+    /** Clears <code>flow-eviction-policy</code>: the field takes its default. */
+    public void clearFlowEvictionPolicy() {
+        clearField("flow-eviction-policy");
     }
 
     /**
@@ -164,6 +253,20 @@ public final class VirtualEdit extends Edit {
     }
 
     /**
+     * Sets: Enforced firewall policy. Firewall policy actively applied to traffic.
+     *
+     * @param value the value. Null is refused: call <code>clearFwEnforcedPolicy</code>
+     */
+    public void setFwEnforcedPolicy(String value) {
+        change("fw-enforced-policy", value, "clearFwEnforcedPolicy");
+    }
+
+    /** Clears <code>fw-enforced-policy</code>: the field takes its default. */
+    public void clearFwEnforcedPolicy() {
+        clearField("fw-enforced-policy");
+    }
+
+    /**
      * Sets: VLANs and tunnels.
      *
      * @param value the value. Null is refused: call <code>clearVlans</code>
@@ -175,6 +278,20 @@ public final class VirtualEdit extends Edit {
     /** Clears <code>vlans</code>: the field takes its default. */
     public void clearVlans() {
         clearField("vlans");
+    }
+
+    /**
+     * Sets: Staged firewall policy. Firewall policy evaluated in staged mode.
+     *
+     * @param value the value. Null is refused: call <code>clearFwStagedPolicy</code>
+     */
+    public void setFwStagedPolicy(String value) {
+        change("fw-staged-policy", value, "clearFwStagedPolicy");
+    }
+
+    /** Clears <code>fw-staged-policy</code>: the field takes its default. */
+    public void clearFwStagedPolicy() {
+        clearField("fw-staged-policy");
     }
 
     /**
@@ -190,6 +307,21 @@ public final class VirtualEdit extends Edit {
     /** Clears <code>vlans-enabled</code>: the field takes its default. */
     public void clearVlansEnabled() {
         clearField("vlans-enabled");
+    }
+
+    /**
+     * Sets: GTM score. Score available to BIG-IP DNS load-balancing decisions. Default: <code>0
+     * </code>.
+     *
+     * @param value the value
+     */
+    public void setGtmScore(long value) {
+        change("gtm-score", Value.of(value));
+    }
+
+    /** Clears <code>gtm-score</code>: the field takes its default. */
+    public void clearGtmScore() {
+        clearField("gtm-score");
     }
 
     /**
@@ -221,6 +353,331 @@ public final class VirtualEdit extends Edit {
     }
 
     /**
+     * Sets: Last hop pool. Pool of last-hop routers used for reply traffic.
+     *
+     * @param value the value. Null is refused: call <code>clearLastHopPool</code>
+     */
+    public void setLastHopPool(String value) {
+        change("last-hop-pool", value, "clearLastHopPool");
+    }
+
+    /** Clears <code>last-hop-pool</code>: the field takes its default. */
+    public void clearLastHopPool() {
+        clearField("last-hop-pool");
+    }
+
+    /**
+     * Sets: Mask. Address mask for matching a network virtual destination. Default: <code>
+     * ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff</code>.
+     *
+     * @param value the value. Null is refused: call <code>clearMask</code>
+     */
+    public void setMask(String value) {
+        change("mask", value, "clearMask");
+    }
+
+    /** Clears <code>mask</code>: the field takes its default. */
+    public void clearMask() {
+        clearField("mask");
+    }
+
+    /**
+     * Sets: Connection mirroring. Controls connection state mirroring to the standby member.
+     * Default: <code>disabled</code>.
+     *
+     * @param value the value. Null is refused: call <code>clearMirror</code>
+     */
+    public void setMirror(String value) {
+        change("mirror", value, "clearMirror");
+    }
+
+    /** Clears <code>mirror</code>: the field takes its default. */
+    public void clearMirror() {
+        clearField("mirror");
+    }
+
+    /**
+     * Sets: NAT64. Controls translation between IPv6 and IPv4 on the virtual. Default: <code>
+     * disabled</code>.
+     *
+     * @param value the value. Null is refused: call <code>clearNat64</code>
+     */
+    public void setNat64(String value) {
+        change("nat64", value, "clearNat64");
+    }
+
+    /** Clears <code>nat64</code>: the field takes its default. */
+    public void clearNat64() {
+        clearField("nat64");
+    }
+
+    /**
+     * Sets: Per flow request access policy. Per-flow request access policy reference.
+     *
+     * @param value the value. Null is refused: call <code>clearPerFlowRequestAccessPolicy</code>
+     */
+    public void setPerFlowRequestAccessPolicy(String value) {
+        change("per-flow-request-access-policy", value, "clearPerFlowRequestAccessPolicy");
+    }
+
+    /** Clears <code>per-flow-request-access-policy</code>: the field takes its default. */
+    public void clearPerFlowRequestAccessPolicy() {
+        clearField("per-flow-request-access-policy");
+    }
+
+    /**
+     * Sets: Rate class. Name of the configured traffic rate class.
+     *
+     * @param value the value. Null is refused: call <code>clearRateClass</code>
+     */
+    public void setRateClass(String value) {
+        change("rate-class", value, "clearRateClass");
+    }
+
+    /** Clears <code>rate-class</code>: the field takes its default. */
+    public void clearRateClass() {
+        clearField("rate-class");
+    }
+
+    /**
+     * Sets: Connection rate limit. Maximum accepted connection rate per second. Default: <code>
+     * disabled</code>.
+     *
+     * @param value the value. Null is refused: call <code>clearRateLimit</code>
+     */
+    public void setRateLimit(String value) {
+        change("rate-limit", value, "clearRateLimit");
+    }
+
+    /** Clears <code>rate-limit</code>: the field takes its default. */
+    public void clearRateLimit() {
+        clearField("rate-limit");
+    }
+
+    /**
+     * Sets: Rate limit destination mask. Destination prefix length used for address-based
+     * rate-limit buckets. The value 0 means the full address. Default: <code>0</code>.
+     *
+     * @param value the value
+     */
+    public void setRateLimitDstMask(long value) {
+        change("rate-limit-dst-mask", Value.of(value));
+    }
+
+    /** Clears <code>rate-limit-dst-mask</code>: the field takes its default. */
+    public void clearRateLimitDstMask() {
+        clearField("rate-limit-dst-mask");
+    }
+
+    /**
+     * Sets: Rate limit mode. Selects whether rate limits are grouped by virtual, source address,
+     * destination address, or a combination. Default: <code>object</code>.
+     *
+     * @param value the value. Null is refused: call <code>clearRateLimitMode</code>
+     */
+    public void setRateLimitMode(String value) {
+        change("rate-limit-mode", value, "clearRateLimitMode");
+    }
+
+    /** Clears <code>rate-limit-mode</code>: the field takes its default. */
+    public void clearRateLimitMode() {
+        clearField("rate-limit-mode");
+    }
+
+    /**
+     * Sets: Rate limit source mask. Source prefix length used for address-based rate-limit buckets.
+     * The value 0 means the full address. Default: <code>0</code>.
+     *
+     * @param value the value
+     */
+    public void setRateLimitSrcMask(long value) {
+        change("rate-limit-src-mask", Value.of(value));
+    }
+
+    /** Clears <code>rate-limit-src-mask</code>: the field takes its default. */
+    public void clearRateLimitSrcMask() {
+        clearField("rate-limit-src-mask");
+    }
+
+    /**
+     * Sets: Server SSL uses SNI. Default: <code>disabled</code>.
+     *
+     * @param value the value. Null is refused: call <code>clearServersslUseSni</code>
+     */
+    public void setServersslUseSni(String value) {
+        change("serverssl-use-sni", value, "clearServersslUseSni");
+    }
+
+    /** Clears <code>serverssl-use-sni</code>: the field takes its default. */
+    public void clearServersslUseSni() {
+        clearField("serverssl-use-sni");
+    }
+
+    /**
+     * Sets: Service down immediate action. Action on a new client SYN while the virtual is
+     * unavailable. Default: <code>none</code>.
+     *
+     * @param value the value. Null is refused: call <code>clearServiceDownImmediateAction</code>
+     */
+    public void setServiceDownImmediateAction(String value) {
+        change("service-down-immediate-action", value, "clearServiceDownImmediateAction");
+    }
+
+    /** Clears <code>service-down-immediate-action</code>: the field takes its default. */
+    public void clearServiceDownImmediateAction() {
+        clearField("service-down-immediate-action");
+    }
+
+    /**
+     * Sets: Service policy. Attached service policy name.
+     *
+     * @param value the value. Null is refused: call <code>clearServicePolicy</code>
+     */
+    public void setServicePolicy(String value) {
+        change("service-policy", value, "clearServicePolicy");
+    }
+
+    /** Clears <code>service-policy</code>: the field takes its default. */
+    public void clearServicePolicy() {
+        clearField("service-policy");
+    }
+
+    /**
+     * Sets: Source port. Controls whether source ports are preserved or translated. Default: <code>
+     * preserve</code>.
+     *
+     * @param value the value. Null is refused: call <code>clearSourcePort</code>
+     */
+    public void setSourcePort(String value) {
+        change("source-port", value, "clearSourcePort");
+    }
+
+    /** Clears <code>source-port</code>: the field takes its default. */
+    public void clearSourcePort() {
+        clearField("source-port");
+    }
+
+    /**
+     * Sets: Translate address. Controls destination address translation to a pool member. Default:
+     * <code>enabled</code>.
+     *
+     * @param value the value. Null is refused: call <code>clearTranslateAddress</code>
+     */
+    public void setTranslateAddress(String value) {
+        change("translate-address", value, "clearTranslateAddress");
+    }
+
+    /** Clears <code>translate-address</code>: the field takes its default. */
+    public void clearTranslateAddress() {
+        clearField("translate-address");
+    }
+
+    /**
+     * Sets: Translate port. Controls destination port translation to a pool member. Default: <code>
+     * enabled</code>.
+     *
+     * @param value the value. Null is refused: call <code>clearTranslatePort</code>
+     */
+    public void setTranslatePort(String value) {
+        change("translate-port", value, "clearTranslatePort");
+    }
+
+    /** Clears <code>translate-port</code>: the field takes its default. */
+    public void clearTranslatePort() {
+        clearField("translate-port");
+    }
+
+    /**
+     * Sets: Transparent next hop. Egress interface for the traffic. It preserves the Layer 2
+     * address, and thus disables Layer 3 address translation.
+     *
+     * @param value the value. Null is refused: call <code>clearTransparentNexthop</code>
+     */
+    public void setTransparentNexthop(String value) {
+        change("transparent-nexthop", value, "clearTransparentNexthop");
+    }
+
+    /** Clears <code>transparent-nexthop</code>: the field takes its default. */
+    public void clearTransparentNexthop() {
+        clearField("transparent-nexthop");
+    }
+
+    /**
+     * Sets: DHCP relay. Relays DHCP requests to members of the selected pool. Default: <code>false
+     * </code>. Only a replacement of the object changes it.
+     *
+     * @param value the value
+     */
+    public void setDhcpRelay(boolean value) {
+        change("dhcp-relay", Value.of(value));
+    }
+
+    /** Clears <code>dhcp-relay</code>: the field takes its default. */
+    public void clearDhcpRelay() {
+        clearField("dhcp-relay");
+    }
+
+    /**
+     * Sets: Internal. Identifies a virtual used internally by another virtual, such as for content
+     * adaptation. Default: <code>false</code>. Only a replacement of the object changes it.
+     *
+     * @param value the value
+     */
+    public void setInternal(boolean value) {
+        change("internal", Value.of(value));
+    }
+
+    /** Clears <code>internal</code>: the field takes its default. */
+    public void clearInternal() {
+        clearField("internal");
+    }
+
+    /**
+     * Sets: IP forwarding. Forwards packets to the original destination without selecting a pool
+     * member. Default: <code>false</code>. Only a replacement of the object changes it.
+     *
+     * @param value the value
+     */
+    public void setIpForward(boolean value) {
+        change("ip-forward", Value.of(value));
+    }
+
+    /** Clears <code>ip-forward</code>: the field takes its default. */
+    public void clearIpForward() {
+        clearField("ip-forward");
+    }
+
+    /**
+     * Sets: Layer 2 forwarding. Enables Layer 2 forwarding for the applicable VLAN. Default: <code>
+     * false</code>. Only a replacement of the object changes it.
+     *
+     * @param value the value
+     */
+    public void setL2Forward(boolean value) {
+        change("l2-forward", Value.of(value));
+    }
+
+    /** Clears <code>l2-forward</code>: the field takes its default. */
+    public void clearL2Forward() {
+        clearField("l2-forward");
+    }
+
+    /**
+     * Sets: Reject. Rejects traffic addressed to this virtual. Default: <code>false</code>. Only a
+     * replacement of the object changes it.
+     *
+     * @param value the value
+     */
+    public void setReject(boolean value) {
+        change("reject", Value.of(value));
+    }
+
+    /** Clears <code>reject</code>: the field takes its default. */
+    public void clearReject() {
+        clearField("reject");
+    }
+
+    /**
      * Sets: app-service. Application service that owns the object.
      *
      * @param value the value. Null is refused: call <code>clearAppService</code>
@@ -235,21 +692,6 @@ public final class VirtualEdit extends Edit {
     }
 
     /**
-     * Sets: auto-lasthop. Controls automatic last-hop selection for return traffic. Default: <code>
-     * default</code>.
-     *
-     * @param value the value. Null is refused: call <code>clearAutoLasthop</code>
-     */
-    public void setAutoLasthop(String value) {
-        change("auto-lasthop", value, "clearAutoLasthop");
-    }
-
-    /** Clears <code>auto-lasthop</code>: the field takes its default. */
-    public void clearAutoLasthop() {
-        clearField("auto-lasthop");
-    }
-
-    /**
      * Sets: bwc-policy. Bandwidth controller policy for inbound traffic.
      *
      * @param value the value. Null is refused: call <code>clearBwcPolicy</code>
@@ -261,50 +703,6 @@ public final class VirtualEdit extends Edit {
     /** Clears <code>bwc-policy</code>: the field takes its default. */
     public void clearBwcPolicy() {
         clearField("bwc-policy");
-    }
-
-    /**
-     * Sets: cmp-enabled. Controls Clustered Multiprocessing acceleration on supported platforms.
-     * Default: <code>yes</code>.
-     *
-     * @param value the value. Null is refused: call <code>clearCmpEnabled</code>
-     */
-    public void setCmpEnabled(String value) {
-        change("cmp-enabled", value, "clearCmpEnabled");
-    }
-
-    /** Clears <code>cmp-enabled</code>: the field takes its default. */
-    public void clearCmpEnabled() {
-        clearField("cmp-enabled");
-    }
-
-    /**
-     * Sets: connection-limit. Maximum concurrent connections handled by this listener.
-     *
-     * @param value the value
-     */
-    public void setConnectionLimit(long value) {
-        change("connection-limit", Value.of(value));
-    }
-
-    /** Clears <code>connection-limit</code>: the field takes its default. */
-    public void clearConnectionLimit() {
-        clearField("connection-limit");
-    }
-
-    /**
-     * Sets: dhcp-relay. Relays DHCP requests to members of the selected pool. Default: <code>
-     * pool-based</code>.
-     *
-     * @param value the value
-     */
-    public void setDhcpRelay(boolean value) {
-        change("dhcp-relay", Value.of(value));
-    }
-
-    /** Clears <code>dhcp-relay</code>: the field takes its default. */
-    public void clearDhcpRelay() {
-        clearField("dhcp-relay");
     }
 
     /**
@@ -323,108 +721,6 @@ public final class VirtualEdit extends Edit {
     }
 
     /**
-     * Sets: fallback-persistence. Persistence profile used when the default persistence profile is
-     * unavailable.
-     *
-     * @param value the value. Null is refused: call <code>clearFallbackPersistence</code>
-     */
-    public void setFallbackPersistence(String value) {
-        change("fallback-persistence", value, "clearFallbackPersistence");
-    }
-
-    /** Clears <code>fallback-persistence</code>: the field takes its default. */
-    public void clearFallbackPersistence() {
-        clearField("fallback-persistence");
-    }
-
-    /**
-     * Sets: flow-eviction-policy. Policy for evicting flows as connection usage approaches its
-     * limit.
-     *
-     * @param value the value. Null is refused: call <code>clearFlowEvictionPolicy</code>
-     */
-    public void setFlowEvictionPolicy(String value) {
-        change("flow-eviction-policy", value, "clearFlowEvictionPolicy");
-    }
-
-    /** Clears <code>flow-eviction-policy</code>: the field takes its default. */
-    public void clearFlowEvictionPolicy() {
-        clearField("flow-eviction-policy");
-    }
-
-    /**
-     * Sets: fw-enforced-policy. Firewall policy actively applied to traffic.
-     *
-     * @param value the value. Null is refused: call <code>clearFwEnforcedPolicy</code>
-     */
-    public void setFwEnforcedPolicy(String value) {
-        change("fw-enforced-policy", value, "clearFwEnforcedPolicy");
-    }
-
-    /** Clears <code>fw-enforced-policy</code>: the field takes its default. */
-    public void clearFwEnforcedPolicy() {
-        clearField("fw-enforced-policy");
-    }
-
-    /**
-     * Sets: fw-staged-policy. Firewall policy evaluated in staged mode.
-     *
-     * @param value the value. Null is refused: call <code>clearFwStagedPolicy</code>
-     */
-    public void setFwStagedPolicy(String value) {
-        change("fw-staged-policy", value, "clearFwStagedPolicy");
-    }
-
-    /** Clears <code>fw-staged-policy</code>: the field takes its default. */
-    public void clearFwStagedPolicy() {
-        clearField("fw-staged-policy");
-    }
-
-    /**
-     * Sets: gtm-score. Score available to BIG-IP DNS load-balancing decisions.
-     *
-     * @param value the value
-     */
-    public void setGtmScore(long value) {
-        change("gtm-score", Value.of(value));
-    }
-
-    /** Clears <code>gtm-score</code>: the field takes its default. */
-    public void clearGtmScore() {
-        clearField("gtm-score");
-    }
-
-    /**
-     * Sets: internal. Identifies a virtual used internally by another virtual, such as for content
-     * adaptation. Default: <code>pool-based</code>.
-     *
-     * @param value the value
-     */
-    public void setInternal(boolean value) {
-        change("internal", Value.of(value));
-    }
-
-    /** Clears <code>internal</code>: the field takes its default. */
-    public void clearInternal() {
-        clearField("internal");
-    }
-
-    /**
-     * Sets: ip-forward. Forwards packets to the original destination without selecting a pool
-     * member. Default: <code>pool-based</code>.
-     *
-     * @param value the value
-     */
-    public void setIpForward(boolean value) {
-        change("ip-forward", Value.of(value));
-    }
-
-    /** Clears <code>ip-forward</code>: the field takes its default. */
-    public void clearIpForward() {
-        clearField("ip-forward");
-    }
-
-    /**
      * Sets: ip-intelligence-policy. Attached IP Intelligence policy.
      *
      * @param value the value. Null is refused: call <code>clearIpIntelligencePolicy</code>
@@ -436,64 +732,6 @@ public final class VirtualEdit extends Edit {
     /** Clears <code>ip-intelligence-policy</code>: the field takes its default. */
     public void clearIpIntelligencePolicy() {
         clearField("ip-intelligence-policy");
-    }
-
-    /**
-     * Sets: l2-forward. Enables Layer 2 forwarding for the applicable VLAN. Default: <code>
-     * pool-based</code>.
-     *
-     * @param value the value
-     */
-    public void setL2Forward(boolean value) {
-        change("l2-forward", Value.of(value));
-    }
-
-    /** Clears <code>l2-forward</code>: the field takes its default. */
-    public void clearL2Forward() {
-        clearField("l2-forward");
-    }
-
-    /**
-     * Sets: last-hop-pool. Pool of last-hop routers used for reply traffic.
-     *
-     * @param value the value. Null is refused: call <code>clearLastHopPool</code>
-     */
-    public void setLastHopPool(String value) {
-        change("last-hop-pool", value, "clearLastHopPool");
-    }
-
-    /** Clears <code>last-hop-pool</code>: the field takes its default. */
-    public void clearLastHopPool() {
-        clearField("last-hop-pool");
-    }
-
-    /**
-     * Sets: mask. Address mask for matching a network virtual destination. Default: <code>
-     * ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff</code>.
-     *
-     * @param value the value. Null is refused: call <code>clearMask</code>
-     */
-    public void setMask(String value) {
-        change("mask", value, "clearMask");
-    }
-
-    /** Clears <code>mask</code>: the field takes its default. */
-    public void clearMask() {
-        clearField("mask");
-    }
-
-    /**
-     * Sets: mirror. Controls connection state mirroring to the standby member.
-     *
-     * @param value the value. Null is refused: call <code>clearMirror</code>
-     */
-    public void setMirror(String value) {
-        change("mirror", value, "clearMirror");
-    }
-
-    /** Clears <code>mirror</code>: the field takes its default. */
-    public void clearMirror() {
-        clearField("mirror");
     }
 
     /**
@@ -511,21 +749,6 @@ public final class VirtualEdit extends Edit {
     }
 
     /**
-     * Sets: nat64. Controls translation between IPv6 and IPv4 on the virtual. Default: <code>
-     * disabled</code>.
-     *
-     * @param value the value. Null is refused: call <code>clearNat64</code>
-     */
-    public void setNat64(String value) {
-        change("nat64", value, "clearNat64");
-    }
-
-    /** Clears <code>nat64</code>: the field takes its default. */
-    public void clearNat64() {
-        clearField("nat64");
-    }
-
-    /**
      * Sets: tm-partition. Administrative partition indicated by this property. Default: <code>
      * Common</code>.
      *
@@ -538,136 +761,6 @@ public final class VirtualEdit extends Edit {
     /** Clears <code>tm-partition</code>: the field takes its default. */
     public void clearTmPartition() {
         clearField("tm-partition");
-    }
-
-    /**
-     * Sets: per-flow-request-access-policy. Per-flow request access policy reference.
-     *
-     * @param value the value. Null is refused: call <code>clearPerFlowRequestAccessPolicy</code>
-     */
-    public void setPerFlowRequestAccessPolicy(String value) {
-        change("per-flow-request-access-policy", value, "clearPerFlowRequestAccessPolicy");
-    }
-
-    /** Clears <code>per-flow-request-access-policy</code>: the field takes its default. */
-    public void clearPerFlowRequestAccessPolicy() {
-        clearField("per-flow-request-access-policy");
-    }
-
-    /**
-     * Sets: rate-class. Name of the configured traffic rate class.
-     *
-     * @param value the value. Null is refused: call <code>clearRateClass</code>
-     */
-    public void setRateClass(String value) {
-        change("rate-class", value, "clearRateClass");
-    }
-
-    /** Clears <code>rate-class</code>: the field takes its default. */
-    public void clearRateClass() {
-        clearField("rate-class");
-    }
-
-    /**
-     * Sets: rate-limit. Maximum accepted connection rate per second. Default: <code>0</code>.
-     *
-     * @param value the value. Null is refused: call <code>clearRateLimit</code>
-     */
-    public void setRateLimit(String value) {
-        change("rate-limit", value, "clearRateLimit");
-    }
-
-    /** Clears <code>rate-limit</code>: the field takes its default. */
-    public void clearRateLimit() {
-        clearField("rate-limit");
-    }
-
-    /**
-     * Sets: rate-limit-dst-mask. Destination prefix length used for address-based rate-limit
-     * buckets. The value 0 means the full address. Default: <code>0</code>.
-     *
-     * @param value the value
-     */
-    public void setRateLimitDstMask(long value) {
-        change("rate-limit-dst-mask", Value.of(value));
-    }
-
-    /** Clears <code>rate-limit-dst-mask</code>: the field takes its default. */
-    public void clearRateLimitDstMask() {
-        clearField("rate-limit-dst-mask");
-    }
-
-    /**
-     * Sets: rate-limit-mode. Selects whether rate limits are grouped by virtual, source address,
-     * destination address, or a combination. Default: <code>object</code>.
-     *
-     * @param value the value. Null is refused: call <code>clearRateLimitMode</code>
-     */
-    public void setRateLimitMode(String value) {
-        change("rate-limit-mode", value, "clearRateLimitMode");
-    }
-
-    /** Clears <code>rate-limit-mode</code>: the field takes its default. */
-    public void clearRateLimitMode() {
-        clearField("rate-limit-mode");
-    }
-
-    /**
-     * Sets: rate-limit-src-mask. Source prefix length used for address-based rate-limit buckets.
-     * The value 0 means the full address. Default: <code>0</code>.
-     *
-     * @param value the value
-     */
-    public void setRateLimitSrcMask(long value) {
-        change("rate-limit-src-mask", Value.of(value));
-    }
-
-    /** Clears <code>rate-limit-src-mask</code>: the field takes its default. */
-    public void clearRateLimitSrcMask() {
-        clearField("rate-limit-src-mask");
-    }
-
-    /**
-     * Sets: reject. Rejects traffic addressed to this virtual. Default: <code>pool-based</code>.
-     *
-     * @param value the value
-     */
-    public void setReject(boolean value) {
-        change("reject", Value.of(value));
-    }
-
-    /** Clears <code>reject</code>: the field takes its default. */
-    public void clearReject() {
-        clearField("reject");
-    }
-
-    /**
-     * Sets: service-down-immediate-action. Action on a new client SYN while the virtual is
-     * unavailable. Default: <code>none</code>.
-     *
-     * @param value the value. Null is refused: call <code>clearServiceDownImmediateAction</code>
-     */
-    public void setServiceDownImmediateAction(String value) {
-        change("service-down-immediate-action", value, "clearServiceDownImmediateAction");
-    }
-
-    /** Clears <code>service-down-immediate-action</code>: the field takes its default. */
-    public void clearServiceDownImmediateAction() {
-        clearField("service-down-immediate-action");
-    }
-
-    /**
-     * Sets: service-policy. Attached service policy name.
-     *
-     * @param value the value. Null is refused: call <code>clearServicePolicy</code>
-     */
-    public void setServicePolicy(String value) {
-        change("service-policy", value, "clearServicePolicy");
-    }
-
-    /** Clears <code>service-policy</code>: the field takes its default. */
-    public void clearServicePolicy() {
-        clearField("service-policy");
     }
 
     /**
@@ -697,21 +790,6 @@ public final class VirtualEdit extends Edit {
     /** Clears <code>snatpool</code>: the field takes its default. */
     public void clearSnatpool() {
         clearField("snatpool");
-    }
-
-    /**
-     * Sets: source-port. Controls whether source ports are preserved or translated. Default: <code>
-     * preserve</code>.
-     *
-     * @param value the value. Null is refused: call <code>clearSourcePort</code>
-     */
-    public void setSourcePort(String value) {
-        change("source-port", value, "clearSourcePort");
-    }
-
-    /** Clears <code>source-port</code>: the field takes its default. */
-    public void clearSourcePort() {
-        clearField("source-port");
     }
 
     /**
@@ -770,51 +848,6 @@ public final class VirtualEdit extends Edit {
     /** Clears <code>traffic-acceleration-status</code>: the field takes its default. */
     public void clearTrafficAccelerationStatus() {
         clearField("traffic-acceleration-status");
-    }
-
-    /**
-     * Sets: translate-address. Controls destination address translation to a pool member. Default:
-     * <code>enabled</code>.
-     *
-     * @param value the value. Null is refused: call <code>clearTranslateAddress</code>
-     */
-    public void setTranslateAddress(String value) {
-        change("translate-address", value, "clearTranslateAddress");
-    }
-
-    /** Clears <code>translate-address</code>: the field takes its default. */
-    public void clearTranslateAddress() {
-        clearField("translate-address");
-    }
-
-    /**
-     * Sets: translate-port. Controls destination port translation to a pool member. Default: <code>
-     * enabled</code>.
-     *
-     * @param value the value. Null is refused: call <code>clearTranslatePort</code>
-     */
-    public void setTranslatePort(String value) {
-        change("translate-port", value, "clearTranslatePort");
-    }
-
-    /** Clears <code>translate-port</code>: the field takes its default. */
-    public void clearTranslatePort() {
-        clearField("translate-port");
-    }
-
-    /**
-     * Sets: transparent-nexthop. Egress interface for the traffic. It preserves the Layer 2
-     * address, and thus disables Layer 3 address translation.
-     *
-     * @param value the value. Null is refused: call <code>clearTransparentNexthop</code>
-     */
-    public void setTransparentNexthop(String value) {
-        change("transparent-nexthop", value, "clearTransparentNexthop");
-    }
-
-    /** Clears <code>transparent-nexthop</code>: the field takes its default. */
-    public void clearTransparentNexthop() {
-        clearField("transparent-nexthop");
     }
 
     /**

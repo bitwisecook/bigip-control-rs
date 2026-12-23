@@ -222,7 +222,8 @@ fn set_all(tx: &mut blocking::Transaction, key: &ObjectRef, at: usize) {
     }
 }
 
-/// Gives each field that has a default its default. False if there is none.
+/// Gives each field that has a default its default. False if there is none. A
+/// field that shows its default already needs no write.
 fn clear_all(adaptor: &blocking::Adaptor, key: &ObjectRef) -> bool {
     let mut fields = writable(&key.kind)
         .filter(|f| f.omitted.is_some())
@@ -230,8 +231,10 @@ fn clear_all(adaptor: &blocking::Adaptor, key: &ObjectRef) -> bool {
     if fields.peek().is_none() {
         return false;
     }
-    let clear = |tx: &mut blocking::Transaction| fields.for_each(|f| tx.clear(key, &[&f.name]));
-    change(adaptor, clear).unwrap();
+    let mut tx = adaptor.device("east-a").unwrap().transaction(None);
+    fields.for_each(|f| tx.clear(key, &[&f.name]));
+    tx.accept_irreversible();
+    tx.commit(&Call::new()).unwrap();
     true
 }
 

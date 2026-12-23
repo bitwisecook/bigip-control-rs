@@ -6776,89 +6776,89 @@ val Pool.loadBalancingMode: String?
 val Pool.minActiveMembers: Long?
     get() = minActiveMembers().orNull()
 
+/** Allow SNAT. Default: `yes`. */
+val Pool.allowSnat: String?
+    get() = allowSnat().orElse(null)
+
 /** Health monitors. */
 val Pool.monitor: String?
     get() = monitor().orElse(null)
+
+/** Autoscale group ID. */
+val Pool.autoscaleGroupId: String?
+    get() = autoscaleGroupId().orElse(null)
 
 /** Members. */
 val Pool.members: Map<String, PoolMembers>
     get() = members()
 
-/** allow-snat. Default: `yes`. */
-val Pool.allowSnat: String?
-    get() = allowSnat().orElse(null)
+/** Gateway failsafe device. */
+val Pool.gatewayFailsafeDevice: String?
+    get() = gatewayFailsafeDevice().orElse(null)
+
+/** Ignore persisted weight. Default: `disabled`. */
+val Pool.ignorePersistedWeight: String?
+    get() = ignorePersistedWeight().orElse(null)
+
+/** IP ToS to client. Default: `pass-through`. */
+val Pool.ipTosToClient: String?
+    get() = ipTosToClient().orElse(null)
+
+/** IP ToS to server. Default: `pass-through`. */
+val Pool.ipTosToServer: String?
+    get() = ipTosToServer().orElse(null)
+
+/** Link QoS to client. Default: `pass-through`. */
+val Pool.linkQosToClient: String?
+    get() = linkQosToClient().orElse(null)
+
+/** Link QoS to server. Default: `pass-through`. */
+val Pool.linkQosToServer: String?
+    get() = linkQosToServer().orElse(null)
+
+/** Minimum up members. Default: `0`. */
+val Pool.minUpMembers: Long?
+    get() = minUpMembers().orNull()
+
+/** Minimum up members action. Default: `failover`. */
+val Pool.minUpMembersAction: String?
+    get() = minUpMembersAction().orElse(null)
+
+/** Minimum up members checking. Default: `disabled`. */
+val Pool.minUpMembersChecking: String?
+    get() = minUpMembersChecking().orElse(null)
+
+/** Queue depth limit. Default: `0`. */
+val Pool.queueDepthLimit: Long?
+    get() = queueDepthLimit().orNull()
+
+/** Queue on connection limit. Default: `disabled`. */
+val Pool.queueOnConnectionLimit: String?
+    get() = queueOnConnectionLimit().orElse(null)
+
+/** Queue time limit. Default: `0`. */
+val Pool.queueTimeLimit: Long?
+    get() = queueTimeLimit().orNull()
+
+/** Reselect tries. Default: `0`. */
+val Pool.reselectTries: Long?
+    get() = reselectTries().orNull()
+
+/** Service down action. Default: `none`. */
+val Pool.serviceDownAction: String?
+    get() = serviceDownAction().orElse(null)
+
+/** Slow ramp time. Default: `10`. */
+val Pool.slowRampTime: Long?
+    get() = slowRampTime().orNull()
 
 /** app-service. */
 val Pool.appService: String?
     get() = appService().orElse(null)
 
-/** autoscale-group-id. */
-val Pool.autoscaleGroupId: String?
-    get() = autoscaleGroupId().orElse(null)
-
-/** gateway-failsafe-device. */
-val Pool.gatewayFailsafeDevice: String?
-    get() = gatewayFailsafeDevice().orElse(null)
-
-/** ignore-persisted-weight. Default: `disabled`. */
-val Pool.ignorePersistedWeight: String?
-    get() = ignorePersistedWeight().orElse(null)
-
-/** ip-tos-to-client. Default: `65535`. */
-val Pool.ipTosToClient: String?
-    get() = ipTosToClient().orElse(null)
-
-/** ip-tos-to-server. Default: `65535`. */
-val Pool.ipTosToServer: String?
-    get() = ipTosToServer().orElse(null)
-
-/** link-qos-to-client. Default: `65535`. */
-val Pool.linkQosToClient: String?
-    get() = linkQosToClient().orElse(null)
-
-/** link-qos-to-server. Default: `65535`. */
-val Pool.linkQosToServer: String?
-    get() = linkQosToServer().orElse(null)
-
-/** min-up-members. Default: `0`. */
-val Pool.minUpMembers: Long?
-    get() = minUpMembers().orNull()
-
-/** min-up-members-action. Default: `failover`. */
-val Pool.minUpMembersAction: String?
-    get() = minUpMembersAction().orElse(null)
-
-/** min-up-members-checking. Default: `disabled`. */
-val Pool.minUpMembersChecking: String?
-    get() = minUpMembersChecking().orElse(null)
-
 /** tm-partition. Default: `Common`. */
 val Pool.tmPartition: String?
     get() = tmPartition().orElse(null)
-
-/** queue-depth-limit. Default: `0`. */
-val Pool.queueDepthLimit: Long?
-    get() = queueDepthLimit().orNull()
-
-/** queue-on-connection-limit. Default: `disabled`. */
-val Pool.queueOnConnectionLimit: String?
-    get() = queueOnConnectionLimit().orElse(null)
-
-/** queue-time-limit. Default: `0`. */
-val Pool.queueTimeLimit: Long?
-    get() = queueTimeLimit().orNull()
-
-/** reselect-tries. Default: `0`. */
-val Pool.reselectTries: Long?
-    get() = reselectTries().orNull()
-
-/** service-down-action. Default: `none`. */
-val Pool.serviceDownAction: String?
-    get() = serviceDownAction().orElse(null)
-
-/** slow-ramp-time. Default: `10`. */
-val Pool.slowRampTime: Long?
-    get() = slowRampTime().orNull()
 
 /** traffic-acceleration-status. Default: `none`. */
 val Pool.trafficAccelerationStatus: String?
@@ -6891,109 +6891,109 @@ var PoolEdit.minActiveMembers: Long
     get() = writeOnly("min-active-members")
     set(value) = setMinActiveMembers(value)
 
+/** Allow SNAT. Default: `yes`. */
+var PoolEdit.allowSnat: String
+    get() = writeOnly("allow-snat")
+    set(value) = setAllowSnat(value)
+
 /** Health monitors. */
 var PoolEdit.monitor: String
     get() = writeOnly("monitor")
     set(value) = setMonitor(value)
 
+/** Autoscale group ID. */
+var PoolEdit.autoscaleGroupId: String
+    get() = writeOnly("autoscale-group-id")
+    set(value) = setAutoscaleGroupId(value)
+
 /** Members. */
 val PoolEdit.members: PartsEdit<PoolMembersEdit>
     get() = members()
 
-/** allow-snat. Default: `yes`. */
-var PoolEdit.allowSnat: String
-    get() = writeOnly("allow-snat")
-    set(value) = setAllowSnat(value)
+/** Gateway failsafe device. */
+var PoolEdit.gatewayFailsafeDevice: String
+    get() = writeOnly("gateway-failsafe-device")
+    set(value) = setGatewayFailsafeDevice(value)
+
+/** Ignore persisted weight. Default: `disabled`. */
+var PoolEdit.ignorePersistedWeight: String
+    get() = writeOnly("ignore-persisted-weight")
+    set(value) = setIgnorePersistedWeight(value)
+
+/** IP ToS to client. Default: `pass-through`. */
+var PoolEdit.ipTosToClient: String
+    get() = writeOnly("ip-tos-to-client")
+    set(value) = setIpTosToClient(value)
+
+/** IP ToS to server. Default: `pass-through`. */
+var PoolEdit.ipTosToServer: String
+    get() = writeOnly("ip-tos-to-server")
+    set(value) = setIpTosToServer(value)
+
+/** Link QoS to client. Default: `pass-through`. */
+var PoolEdit.linkQosToClient: String
+    get() = writeOnly("link-qos-to-client")
+    set(value) = setLinkQosToClient(value)
+
+/** Link QoS to server. Default: `pass-through`. */
+var PoolEdit.linkQosToServer: String
+    get() = writeOnly("link-qos-to-server")
+    set(value) = setLinkQosToServer(value)
+
+/** Minimum up members. Default: `0`. */
+var PoolEdit.minUpMembers: Long
+    get() = writeOnly("min-up-members")
+    set(value) = setMinUpMembers(value)
+
+/** Minimum up members action. Default: `failover`. */
+var PoolEdit.minUpMembersAction: String
+    get() = writeOnly("min-up-members-action")
+    set(value) = setMinUpMembersAction(value)
+
+/** Minimum up members checking. Default: `disabled`. */
+var PoolEdit.minUpMembersChecking: String
+    get() = writeOnly("min-up-members-checking")
+    set(value) = setMinUpMembersChecking(value)
+
+/** Queue depth limit. Default: `0`. */
+var PoolEdit.queueDepthLimit: Long
+    get() = writeOnly("queue-depth-limit")
+    set(value) = setQueueDepthLimit(value)
+
+/** Queue on connection limit. Default: `disabled`. */
+var PoolEdit.queueOnConnectionLimit: String
+    get() = writeOnly("queue-on-connection-limit")
+    set(value) = setQueueOnConnectionLimit(value)
+
+/** Queue time limit. Default: `0`. */
+var PoolEdit.queueTimeLimit: Long
+    get() = writeOnly("queue-time-limit")
+    set(value) = setQueueTimeLimit(value)
+
+/** Reselect tries. Default: `0`. */
+var PoolEdit.reselectTries: Long
+    get() = writeOnly("reselect-tries")
+    set(value) = setReselectTries(value)
+
+/** Service down action. Default: `none`. */
+var PoolEdit.serviceDownAction: String
+    get() = writeOnly("service-down-action")
+    set(value) = setServiceDownAction(value)
+
+/** Slow ramp time. Default: `10`. */
+var PoolEdit.slowRampTime: Long
+    get() = writeOnly("slow-ramp-time")
+    set(value) = setSlowRampTime(value)
 
 /** app-service. */
 var PoolEdit.appService: String
     get() = writeOnly("app-service")
     set(value) = setAppService(value)
 
-/** autoscale-group-id. */
-var PoolEdit.autoscaleGroupId: String
-    get() = writeOnly("autoscale-group-id")
-    set(value) = setAutoscaleGroupId(value)
-
-/** gateway-failsafe-device. */
-var PoolEdit.gatewayFailsafeDevice: String
-    get() = writeOnly("gateway-failsafe-device")
-    set(value) = setGatewayFailsafeDevice(value)
-
-/** ignore-persisted-weight. Default: `disabled`. */
-var PoolEdit.ignorePersistedWeight: String
-    get() = writeOnly("ignore-persisted-weight")
-    set(value) = setIgnorePersistedWeight(value)
-
-/** ip-tos-to-client. Default: `65535`. */
-var PoolEdit.ipTosToClient: String
-    get() = writeOnly("ip-tos-to-client")
-    set(value) = setIpTosToClient(value)
-
-/** ip-tos-to-server. Default: `65535`. */
-var PoolEdit.ipTosToServer: String
-    get() = writeOnly("ip-tos-to-server")
-    set(value) = setIpTosToServer(value)
-
-/** link-qos-to-client. Default: `65535`. */
-var PoolEdit.linkQosToClient: String
-    get() = writeOnly("link-qos-to-client")
-    set(value) = setLinkQosToClient(value)
-
-/** link-qos-to-server. Default: `65535`. */
-var PoolEdit.linkQosToServer: String
-    get() = writeOnly("link-qos-to-server")
-    set(value) = setLinkQosToServer(value)
-
-/** min-up-members. Default: `0`. */
-var PoolEdit.minUpMembers: Long
-    get() = writeOnly("min-up-members")
-    set(value) = setMinUpMembers(value)
-
-/** min-up-members-action. Default: `failover`. */
-var PoolEdit.minUpMembersAction: String
-    get() = writeOnly("min-up-members-action")
-    set(value) = setMinUpMembersAction(value)
-
-/** min-up-members-checking. Default: `disabled`. */
-var PoolEdit.minUpMembersChecking: String
-    get() = writeOnly("min-up-members-checking")
-    set(value) = setMinUpMembersChecking(value)
-
 /** tm-partition. Default: `Common`. */
 var PoolEdit.tmPartition: String
     get() = writeOnly("tm-partition")
     set(value) = setTmPartition(value)
-
-/** queue-depth-limit. Default: `0`. */
-var PoolEdit.queueDepthLimit: Long
-    get() = writeOnly("queue-depth-limit")
-    set(value) = setQueueDepthLimit(value)
-
-/** queue-on-connection-limit. Default: `disabled`. */
-var PoolEdit.queueOnConnectionLimit: String
-    get() = writeOnly("queue-on-connection-limit")
-    set(value) = setQueueOnConnectionLimit(value)
-
-/** queue-time-limit. Default: `0`. */
-var PoolEdit.queueTimeLimit: Long
-    get() = writeOnly("queue-time-limit")
-    set(value) = setQueueTimeLimit(value)
-
-/** reselect-tries. Default: `0`. */
-var PoolEdit.reselectTries: Long
-    get() = writeOnly("reselect-tries")
-    set(value) = setReselectTries(value)
-
-/** service-down-action. Default: `none`. */
-var PoolEdit.serviceDownAction: String
-    get() = writeOnly("service-down-action")
-    set(value) = setServiceDownAction(value)
-
-/** slow-ramp-time. Default: `10`. */
-var PoolEdit.slowRampTime: Long
-    get() = writeOnly("slow-ramp-time")
-    set(value) = setSlowRampTime(value)
 
 /** traffic-acceleration-status. Default: `none`. */
 var PoolEdit.trafficAccelerationStatus: String
@@ -12025,6 +12025,10 @@ val Virtual.addressStatus: String?
 val Virtual.description: String?
     get() = description().orElse(null)
 
+/** Auto last hop. Controls automatic last-hop selection for return traffic. Default: `default`. */
+val Virtual.autoLasthop: String?
+    get() = autoLasthop().orElse(null)
+
 /**
  * Destination. Listener address and service port. A BIG-IP address can include a route-domain
  * suffix.
@@ -12032,9 +12036,20 @@ val Virtual.description: String?
 val Virtual.destination: Endpoint?
     get() = destination().orElse(null)
 
+/**
+ * CMP enabled. Controls Clustered Multiprocessing acceleration on supported platforms. Default:
+ * `yes`.
+ */
+val Virtual.cmpEnabled: String?
+    get() = cmpEnabled().orElse(null)
+
 /** Protocol. IP protocol matched by the listener, such as TCP or UDP. Default: `any`. */
 val Virtual.ipProtocol: String?
     get() = ipProtocol().orElse(null)
+
+/** Connection limit. Maximum concurrent connections handled by this listener. Default: `0`. */
+val Virtual.connectionLimit: Long?
+    get() = connectionLimit().orNull()
 
 /**
  * Source address. Source address or network allowed to match this virtual. Default: `0.0.0.0/0`.
@@ -12046,6 +12061,10 @@ val Virtual.source: String?
 val Virtual.enabled: Boolean?
     get() = enabled().orElse(null)
 
+/** Eviction protected. Default: `disabled`. */
+val Virtual.evictionProtected: String?
+    get() = evictionProtected().orElse(null)
+
 /**
  * Default pool. Default LTM pool that receives traffic unless policy or an iRule directs it
  * elsewhere.
@@ -12053,13 +12072,32 @@ val Virtual.enabled: Boolean?
 val Virtual.defaultPool: String?
     get() = defaultPool().orElse(null)
 
+/**
+ * Fallback persistence profile. Persistence profile used when the default persistence profile is
+ * unavailable.
+ */
+val Virtual.fallbackPersistence: String?
+    get() = fallbackPersistence().orElse(null)
+
+/** Flow eviction policy. Policy for evicting flows as connection usage approaches its limit. */
+val Virtual.flowEvictionPolicy: String?
+    get() = flowEvictionPolicy().orElse(null)
+
 /** iRules. */
 val Virtual.rules: List<String>?
     get() = rules().orElse(null)
 
+/** Enforced firewall policy. Firewall policy actively applied to traffic. */
+val Virtual.fwEnforcedPolicy: String?
+    get() = fwEnforcedPolicy().orElse(null)
+
 /** VLANs and tunnels. */
 val Virtual.vlans: List<String>?
     get() = vlans().orElse(null)
+
+/** Staged firewall policy. Firewall policy evaluated in staged mode. */
+val Virtual.fwStagedPolicy: String?
+    get() = fwStagedPolicy().orElse(null)
 
 /**
  * VLAN list is an allow list. Interprets the selected VLAN list as an allow list for this virtual.
@@ -12067,6 +12105,10 @@ val Virtual.vlans: List<String>?
  */
 val Virtual.vlansEnabled: Boolean?
     get() = vlansEnabled().orElse(null)
+
+/** GTM score. Score available to BIG-IP DNS load-balancing decisions. Default: `0`. */
+val Virtual.gtmScore: Long?
+    get() = gtmScore().orNull()
 
 /** Traffic matching criteria. */
 val Virtual.trafficMatchingCriteria: String?
@@ -12076,32 +12118,139 @@ val Virtual.trafficMatchingCriteria: String?
 val Virtual.acmev2Challenge: String?
     get() = acmev2Challenge().orElse(null)
 
+/** Last hop pool. Pool of last-hop routers used for reply traffic. */
+val Virtual.lastHopPool: String?
+    get() = lastHopPool().orElse(null)
+
+/**
+ * Mask. Address mask for matching a network virtual destination. Default:
+ * `ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff`.
+ */
+val Virtual.mask: String?
+    get() = mask().orElse(null)
+
+/**
+ * Connection mirroring. Controls connection state mirroring to the standby member. Default:
+ * `disabled`.
+ */
+val Virtual.mirror: String?
+    get() = mirror().orElse(null)
+
+/** NAT64. Controls translation between IPv6 and IPv4 on the virtual. Default: `disabled`. */
+val Virtual.nat64: String?
+    get() = nat64().orElse(null)
+
+/** Per flow request access policy. Per-flow request access policy reference. */
+val Virtual.perFlowRequestAccessPolicy: String?
+    get() = perFlowRequestAccessPolicy().orElse(null)
+
+/** Rate class. Name of the configured traffic rate class. */
+val Virtual.rateClass: String?
+    get() = rateClass().orElse(null)
+
+/** Connection rate limit. Maximum accepted connection rate per second. Default: `disabled`. */
+val Virtual.rateLimit: String?
+    get() = rateLimit().orElse(null)
+
+/**
+ * Rate limit destination mask. Destination prefix length used for address-based rate-limit buckets.
+ * The value 0 means the full address. Default: `0`.
+ */
+val Virtual.rateLimitDstMask: Long?
+    get() = rateLimitDstMask().orNull()
+
+/**
+ * Rate limit mode. Selects whether rate limits are grouped by virtual, source address, destination
+ * address, or a combination. Default: `object`.
+ */
+val Virtual.rateLimitMode: String?
+    get() = rateLimitMode().orElse(null)
+
+/**
+ * Rate limit source mask. Source prefix length used for address-based rate-limit buckets. The value
+ * 0 means the full address. Default: `0`.
+ */
+val Virtual.rateLimitSrcMask: Long?
+    get() = rateLimitSrcMask().orNull()
+
+/** Server SSL uses SNI. Default: `disabled`. */
+val Virtual.serversslUseSni: String?
+    get() = serversslUseSni().orElse(null)
+
+/**
+ * Service down immediate action. Action on a new client SYN while the virtual is unavailable.
+ * Default: `none`.
+ */
+val Virtual.serviceDownImmediateAction: String?
+    get() = serviceDownImmediateAction().orElse(null)
+
+/** Service policy. Attached service policy name. */
+val Virtual.servicePolicy: String?
+    get() = servicePolicy().orElse(null)
+
+/** Source port. Controls whether source ports are preserved or translated. Default: `preserve`. */
+val Virtual.sourcePort: String?
+    get() = sourcePort().orElse(null)
+
+/**
+ * Translate address. Controls destination address translation to a pool member. Default: `enabled`.
+ */
+val Virtual.translateAddress: String?
+    get() = translateAddress().orElse(null)
+
+/** Translate port. Controls destination port translation to a pool member. Default: `enabled`. */
+val Virtual.translatePort: String?
+    get() = translatePort().orElse(null)
+
+/**
+ * Transparent next hop. Egress interface for the traffic. It preserves the Layer 2 address, and
+ * thus disables Layer 3 address translation.
+ */
+val Virtual.transparentNexthop: String?
+    get() = transparentNexthop().orElse(null)
+
+/**
+ * DHCP relay. Relays DHCP requests to members of the selected pool. Default: `false`. Only a
+ * replacement of the object changes it.
+ */
+val Virtual.dhcpRelay: Boolean?
+    get() = dhcpRelay().orElse(null)
+
+/**
+ * Internal. Identifies a virtual used internally by another virtual, such as for content
+ * adaptation. Default: `false`. Only a replacement of the object changes it.
+ */
+val Virtual.internal: Boolean?
+    get() = internal().orElse(null)
+
+/**
+ * IP forwarding. Forwards packets to the original destination without selecting a pool member.
+ * Default: `false`. Only a replacement of the object changes it.
+ */
+val Virtual.ipForward: Boolean?
+    get() = ipForward().orElse(null)
+
+/**
+ * Layer 2 forwarding. Enables Layer 2 forwarding for the applicable VLAN. Default: `false`. Only a
+ * replacement of the object changes it.
+ */
+val Virtual.l2Forward: Boolean?
+    get() = l2Forward().orElse(null)
+
+/**
+ * Reject. Rejects traffic addressed to this virtual. Default: `false`. Only a replacement of the
+ * object changes it.
+ */
+val Virtual.reject: Boolean?
+    get() = reject().orElse(null)
+
 /** app-service. Application service that owns the object. */
 val Virtual.appService: String?
     get() = appService().orElse(null)
 
-/** auto-lasthop. Controls automatic last-hop selection for return traffic. Default: `default`. */
-val Virtual.autoLasthop: String?
-    get() = autoLasthop().orElse(null)
-
 /** bwc-policy. Bandwidth controller policy for inbound traffic. */
 val Virtual.bwcPolicy: String?
     get() = bwcPolicy().orElse(null)
-
-/**
- * cmp-enabled. Controls Clustered Multiprocessing acceleration on supported platforms. Default:
- * `yes`.
- */
-val Virtual.cmpEnabled: String?
-    get() = cmpEnabled().orElse(null)
-
-/** connection-limit. Maximum concurrent connections handled by this listener. */
-val Virtual.connectionLimit: Long?
-    get() = connectionLimit().orNull()
-
-/** dhcp-relay. Relays DHCP requests to members of the selected pool. Default: `pool-based`. */
-val Virtual.dhcpRelay: Boolean?
-    get() = dhcpRelay().orElse(null)
 
 /**
  * disabled. Stops accepting new connections while allowing existing connections to finish. Default:
@@ -12111,131 +12260,23 @@ val Virtual.disabled: Boolean?
     get() = disabled().orElse(null)
 
 /**
- * fallback-persistence. Persistence profile used when the default persistence profile is
- * unavailable.
- */
-val Virtual.fallbackPersistence: String?
-    get() = fallbackPersistence().orElse(null)
-
-/**
  * null. The vendor table lists this label without defining a corresponding selector or behaviour.
  * The device sets it.
  */
 val Virtual.null_: String?
     get() = null_().orElse(null)
 
-/** flow-eviction-policy. Policy for evicting flows as connection usage approaches its limit. */
-val Virtual.flowEvictionPolicy: String?
-    get() = flowEvictionPolicy().orElse(null)
-
-/** fw-enforced-policy. Firewall policy actively applied to traffic. */
-val Virtual.fwEnforcedPolicy: String?
-    get() = fwEnforcedPolicy().orElse(null)
-
-/** fw-staged-policy. Firewall policy evaluated in staged mode. */
-val Virtual.fwStagedPolicy: String?
-    get() = fwStagedPolicy().orElse(null)
-
-/** gtm-score. Score available to BIG-IP DNS load-balancing decisions. */
-val Virtual.gtmScore: Long?
-    get() = gtmScore().orNull()
-
-/**
- * internal. Identifies a virtual used internally by another virtual, such as for content
- * adaptation. Default: `pool-based`.
- */
-val Virtual.internal: Boolean?
-    get() = internal().orElse(null)
-
-/**
- * ip-forward. Forwards packets to the original destination without selecting a pool member.
- * Default: `pool-based`.
- */
-val Virtual.ipForward: Boolean?
-    get() = ipForward().orElse(null)
-
 /** ip-intelligence-policy. Attached IP Intelligence policy. */
 val Virtual.ipIntelligencePolicy: String?
     get() = ipIntelligencePolicy().orElse(null)
-
-/** l2-forward. Enables Layer 2 forwarding for the applicable VLAN. Default: `pool-based`. */
-val Virtual.l2Forward: Boolean?
-    get() = l2Forward().orElse(null)
-
-/** last-hop-pool. Pool of last-hop routers used for reply traffic. */
-val Virtual.lastHopPool: String?
-    get() = lastHopPool().orElse(null)
-
-/**
- * mask. Address mask for matching a network virtual destination. Default:
- * `ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff`.
- */
-val Virtual.mask: String?
-    get() = mask().orElse(null)
-
-/** mirror. Controls connection state mirroring to the standby member. */
-val Virtual.mirror: String?
-    get() = mirror().orElse(null)
 
 /** mobile-app-tunnel. Deprecated since version 13.1. Default: `disabled`. */
 val Virtual.mobileAppTunnel: String?
     get() = mobileAppTunnel().orElse(null)
 
-/** nat64. Controls translation between IPv6 and IPv4 on the virtual. Default: `disabled`. */
-val Virtual.nat64: String?
-    get() = nat64().orElse(null)
-
 /** tm-partition. Administrative partition indicated by this property. Default: `Common`. */
 val Virtual.tmPartition: String?
     get() = tmPartition().orElse(null)
-
-/** per-flow-request-access-policy. Per-flow request access policy reference. */
-val Virtual.perFlowRequestAccessPolicy: String?
-    get() = perFlowRequestAccessPolicy().orElse(null)
-
-/** rate-class. Name of the configured traffic rate class. */
-val Virtual.rateClass: String?
-    get() = rateClass().orElse(null)
-
-/** rate-limit. Maximum accepted connection rate per second. Default: `0`. */
-val Virtual.rateLimit: String?
-    get() = rateLimit().orElse(null)
-
-/**
- * rate-limit-dst-mask. Destination prefix length used for address-based rate-limit buckets. The
- * value 0 means the full address. Default: `0`.
- */
-val Virtual.rateLimitDstMask: Long?
-    get() = rateLimitDstMask().orNull()
-
-/**
- * rate-limit-mode. Selects whether rate limits are grouped by virtual, source address, destination
- * address, or a combination. Default: `object`.
- */
-val Virtual.rateLimitMode: String?
-    get() = rateLimitMode().orElse(null)
-
-/**
- * rate-limit-src-mask. Source prefix length used for address-based rate-limit buckets. The value 0
- * means the full address. Default: `0`.
- */
-val Virtual.rateLimitSrcMask: Long?
-    get() = rateLimitSrcMask().orNull()
-
-/** reject. Rejects traffic addressed to this virtual. Default: `pool-based`. */
-val Virtual.reject: Boolean?
-    get() = reject().orElse(null)
-
-/**
- * service-down-immediate-action. Action on a new client SYN while the virtual is unavailable.
- * Default: `none`.
- */
-val Virtual.serviceDownImmediateAction: String?
-    get() = serviceDownImmediateAction().orElse(null)
-
-/** service-policy. Attached service policy name. */
-val Virtual.servicePolicy: String?
-    get() = servicePolicy().orElse(null)
 
 /**
  * snat. Legacy SNAT automap setting. Use the source address translation group on supported builds.
@@ -12246,10 +12287,6 @@ val Virtual.snat: String?
 /** snatpool. Legacy SNAT pool name. See the source address translation group. */
 val Virtual.snatpool: String?
     get() = snatpool().orElse(null)
-
-/** source-port. Controls whether source ports are preserved or translated. Default: `preserve`. */
-val Virtual.sourcePort: String?
-    get() = sourcePort().orElse(null)
 
 /** stateless. Distributes packets without retaining connection state. Default: `pool-based`. */
 val Virtual.stateless: Boolean?
@@ -12269,23 +12306,6 @@ val Virtual.throughputCapacity: Long?
  */
 val Virtual.trafficAccelerationStatus: String?
     get() = trafficAccelerationStatus().orElse(null)
-
-/**
- * translate-address. Controls destination address translation to a pool member. Default: `enabled`.
- */
-val Virtual.translateAddress: String?
-    get() = translateAddress().orElse(null)
-
-/** translate-port. Controls destination port translation to a pool member. Default: `enabled`. */
-val Virtual.translatePort: String?
-    get() = translatePort().orElse(null)
-
-/**
- * transparent-nexthop. Egress interface for the traffic. It preserves the Layer 2 address, and thus
- * disables Layer 3 address translation.
- */
-val Virtual.transparentNexthop: String?
-    get() = transparentNexthop().orElse(null)
 
 /** urldb-feed-policy. Legacy attached URL database feed policy. */
 val Virtual.urldbFeedPolicy: String?
@@ -12358,6 +12378,11 @@ var VirtualEdit.description: String
     get() = writeOnly("description")
     set(value) = setDescription(value)
 
+/** Auto last hop. Controls automatic last-hop selection for return traffic. Default: `default`. */
+var VirtualEdit.autoLasthop: String
+    get() = writeOnly("auto-lasthop")
+    set(value) = setAutoLasthop(value)
+
 /**
  * Destination. Listener address and service port. A BIG-IP address can include a route-domain
  * suffix.
@@ -12366,10 +12391,23 @@ var VirtualEdit.destination: String
     get() = writeOnly("destination")
     set(value) = setDestination(value)
 
+/**
+ * CMP enabled. Controls Clustered Multiprocessing acceleration on supported platforms. Default:
+ * `yes`.
+ */
+var VirtualEdit.cmpEnabled: String
+    get() = writeOnly("cmp-enabled")
+    set(value) = setCmpEnabled(value)
+
 /** Protocol. IP protocol matched by the listener, such as TCP or UDP. Default: `any`. */
 var VirtualEdit.ipProtocol: String
     get() = writeOnly("ip-protocol")
     set(value) = setIpProtocol(value)
+
+/** Connection limit. Maximum concurrent connections handled by this listener. Default: `0`. */
+var VirtualEdit.connectionLimit: Long
+    get() = writeOnly("connection-limit")
+    set(value) = setConnectionLimit(value)
 
 /**
  * Source address. Source address or network allowed to match this virtual. Default: `0.0.0.0/0`.
@@ -12383,6 +12421,11 @@ var VirtualEdit.enabled: Boolean
     get() = writeOnly("enabled")
     set(value) = setEnabled(value)
 
+/** Eviction protected. Default: `disabled`. */
+var VirtualEdit.evictionProtected: String
+    get() = writeOnly("eviction-protected")
+    set(value) = setEvictionProtected(value)
+
 /**
  * Default pool. Default LTM pool that receives traffic unless policy or an iRule directs it
  * elsewhere.
@@ -12391,15 +12434,38 @@ var VirtualEdit.defaultPool: String
     get() = writeOnly("default-pool")
     set(value) = setDefaultPool(value)
 
+/**
+ * Fallback persistence profile. Persistence profile used when the default persistence profile is
+ * unavailable.
+ */
+var VirtualEdit.fallbackPersistence: String
+    get() = writeOnly("fallback-persistence")
+    set(value) = setFallbackPersistence(value)
+
+/** Flow eviction policy. Policy for evicting flows as connection usage approaches its limit. */
+var VirtualEdit.flowEvictionPolicy: String
+    get() = writeOnly("flow-eviction-policy")
+    set(value) = setFlowEvictionPolicy(value)
+
 /** iRules. */
 var VirtualEdit.rules: List<String>
     get() = writeOnly("rules")
     set(value) = setRules(value)
 
+/** Enforced firewall policy. Firewall policy actively applied to traffic. */
+var VirtualEdit.fwEnforcedPolicy: String
+    get() = writeOnly("fw-enforced-policy")
+    set(value) = setFwEnforcedPolicy(value)
+
 /** VLANs and tunnels. */
 var VirtualEdit.vlans: List<String>
     get() = writeOnly("vlans")
     set(value) = setVlans(value)
+
+/** Staged firewall policy. Firewall policy evaluated in staged mode. */
+var VirtualEdit.fwStagedPolicy: String
+    get() = writeOnly("fw-staged-policy")
+    set(value) = setFwStagedPolicy(value)
 
 /**
  * VLAN list is an allow list. Interprets the selected VLAN list as an allow list for this virtual.
@@ -12408,6 +12474,11 @@ var VirtualEdit.vlans: List<String>
 var VirtualEdit.vlansEnabled: Boolean
     get() = writeOnly("vlans-enabled")
     set(value) = setVlansEnabled(value)
+
+/** GTM score. Score available to BIG-IP DNS load-balancing decisions. Default: `0`. */
+var VirtualEdit.gtmScore: Long
+    get() = writeOnly("gtm-score")
+    set(value) = setGtmScore(value)
 
 /** Traffic matching criteria. */
 var VirtualEdit.trafficMatchingCriteria: String
@@ -12419,38 +12490,163 @@ var VirtualEdit.acmev2Challenge: String
     get() = writeOnly("acmev2-challenge")
     set(value) = setAcmev2Challenge(value)
 
+/** Last hop pool. Pool of last-hop routers used for reply traffic. */
+var VirtualEdit.lastHopPool: String
+    get() = writeOnly("last-hop-pool")
+    set(value) = setLastHopPool(value)
+
+/**
+ * Mask. Address mask for matching a network virtual destination. Default:
+ * `ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff`.
+ */
+var VirtualEdit.mask: String
+    get() = writeOnly("mask")
+    set(value) = setMask(value)
+
+/**
+ * Connection mirroring. Controls connection state mirroring to the standby member. Default:
+ * `disabled`.
+ */
+var VirtualEdit.mirror: String
+    get() = writeOnly("mirror")
+    set(value) = setMirror(value)
+
+/** NAT64. Controls translation between IPv6 and IPv4 on the virtual. Default: `disabled`. */
+var VirtualEdit.nat64: String
+    get() = writeOnly("nat64")
+    set(value) = setNat64(value)
+
+/** Per flow request access policy. Per-flow request access policy reference. */
+var VirtualEdit.perFlowRequestAccessPolicy: String
+    get() = writeOnly("per-flow-request-access-policy")
+    set(value) = setPerFlowRequestAccessPolicy(value)
+
+/** Rate class. Name of the configured traffic rate class. */
+var VirtualEdit.rateClass: String
+    get() = writeOnly("rate-class")
+    set(value) = setRateClass(value)
+
+/** Connection rate limit. Maximum accepted connection rate per second. Default: `disabled`. */
+var VirtualEdit.rateLimit: String
+    get() = writeOnly("rate-limit")
+    set(value) = setRateLimit(value)
+
+/**
+ * Rate limit destination mask. Destination prefix length used for address-based rate-limit buckets.
+ * The value 0 means the full address. Default: `0`.
+ */
+var VirtualEdit.rateLimitDstMask: Long
+    get() = writeOnly("rate-limit-dst-mask")
+    set(value) = setRateLimitDstMask(value)
+
+/**
+ * Rate limit mode. Selects whether rate limits are grouped by virtual, source address, destination
+ * address, or a combination. Default: `object`.
+ */
+var VirtualEdit.rateLimitMode: String
+    get() = writeOnly("rate-limit-mode")
+    set(value) = setRateLimitMode(value)
+
+/**
+ * Rate limit source mask. Source prefix length used for address-based rate-limit buckets. The value
+ * 0 means the full address. Default: `0`.
+ */
+var VirtualEdit.rateLimitSrcMask: Long
+    get() = writeOnly("rate-limit-src-mask")
+    set(value) = setRateLimitSrcMask(value)
+
+/** Server SSL uses SNI. Default: `disabled`. */
+var VirtualEdit.serversslUseSni: String
+    get() = writeOnly("serverssl-use-sni")
+    set(value) = setServersslUseSni(value)
+
+/**
+ * Service down immediate action. Action on a new client SYN while the virtual is unavailable.
+ * Default: `none`.
+ */
+var VirtualEdit.serviceDownImmediateAction: String
+    get() = writeOnly("service-down-immediate-action")
+    set(value) = setServiceDownImmediateAction(value)
+
+/** Service policy. Attached service policy name. */
+var VirtualEdit.servicePolicy: String
+    get() = writeOnly("service-policy")
+    set(value) = setServicePolicy(value)
+
+/** Source port. Controls whether source ports are preserved or translated. Default: `preserve`. */
+var VirtualEdit.sourcePort: String
+    get() = writeOnly("source-port")
+    set(value) = setSourcePort(value)
+
+/**
+ * Translate address. Controls destination address translation to a pool member. Default: `enabled`.
+ */
+var VirtualEdit.translateAddress: String
+    get() = writeOnly("translate-address")
+    set(value) = setTranslateAddress(value)
+
+/** Translate port. Controls destination port translation to a pool member. Default: `enabled`. */
+var VirtualEdit.translatePort: String
+    get() = writeOnly("translate-port")
+    set(value) = setTranslatePort(value)
+
+/**
+ * Transparent next hop. Egress interface for the traffic. It preserves the Layer 2 address, and
+ * thus disables Layer 3 address translation.
+ */
+var VirtualEdit.transparentNexthop: String
+    get() = writeOnly("transparent-nexthop")
+    set(value) = setTransparentNexthop(value)
+
+/**
+ * DHCP relay. Relays DHCP requests to members of the selected pool. Default: `false`. Only a
+ * replacement of the object changes it.
+ */
+var VirtualEdit.dhcpRelay: Boolean
+    get() = writeOnly("dhcp-relay")
+    set(value) = setDhcpRelay(value)
+
+/**
+ * Internal. Identifies a virtual used internally by another virtual, such as for content
+ * adaptation. Default: `false`. Only a replacement of the object changes it.
+ */
+var VirtualEdit.internal: Boolean
+    get() = writeOnly("internal")
+    set(value) = setInternal(value)
+
+/**
+ * IP forwarding. Forwards packets to the original destination without selecting a pool member.
+ * Default: `false`. Only a replacement of the object changes it.
+ */
+var VirtualEdit.ipForward: Boolean
+    get() = writeOnly("ip-forward")
+    set(value) = setIpForward(value)
+
+/**
+ * Layer 2 forwarding. Enables Layer 2 forwarding for the applicable VLAN. Default: `false`. Only a
+ * replacement of the object changes it.
+ */
+var VirtualEdit.l2Forward: Boolean
+    get() = writeOnly("l2-forward")
+    set(value) = setL2Forward(value)
+
+/**
+ * Reject. Rejects traffic addressed to this virtual. Default: `false`. Only a replacement of the
+ * object changes it.
+ */
+var VirtualEdit.reject: Boolean
+    get() = writeOnly("reject")
+    set(value) = setReject(value)
+
 /** app-service. Application service that owns the object. */
 var VirtualEdit.appService: String
     get() = writeOnly("app-service")
     set(value) = setAppService(value)
 
-/** auto-lasthop. Controls automatic last-hop selection for return traffic. Default: `default`. */
-var VirtualEdit.autoLasthop: String
-    get() = writeOnly("auto-lasthop")
-    set(value) = setAutoLasthop(value)
-
 /** bwc-policy. Bandwidth controller policy for inbound traffic. */
 var VirtualEdit.bwcPolicy: String
     get() = writeOnly("bwc-policy")
     set(value) = setBwcPolicy(value)
-
-/**
- * cmp-enabled. Controls Clustered Multiprocessing acceleration on supported platforms. Default:
- * `yes`.
- */
-var VirtualEdit.cmpEnabled: String
-    get() = writeOnly("cmp-enabled")
-    set(value) = setCmpEnabled(value)
-
-/** connection-limit. Maximum concurrent connections handled by this listener. */
-var VirtualEdit.connectionLimit: Long
-    get() = writeOnly("connection-limit")
-    set(value) = setConnectionLimit(value)
-
-/** dhcp-relay. Relays DHCP requests to members of the selected pool. Default: `pool-based`. */
-var VirtualEdit.dhcpRelay: Boolean
-    get() = writeOnly("dhcp-relay")
-    set(value) = setDhcpRelay(value)
 
 /**
  * disabled. Stops accepting new connections while allowing existing connections to finish. Default:
@@ -12460,149 +12656,20 @@ var VirtualEdit.disabled: Boolean
     get() = writeOnly("disabled")
     set(value) = setDisabled(value)
 
-/**
- * fallback-persistence. Persistence profile used when the default persistence profile is
- * unavailable.
- */
-var VirtualEdit.fallbackPersistence: String
-    get() = writeOnly("fallback-persistence")
-    set(value) = setFallbackPersistence(value)
-
-/** flow-eviction-policy. Policy for evicting flows as connection usage approaches its limit. */
-var VirtualEdit.flowEvictionPolicy: String
-    get() = writeOnly("flow-eviction-policy")
-    set(value) = setFlowEvictionPolicy(value)
-
-/** fw-enforced-policy. Firewall policy actively applied to traffic. */
-var VirtualEdit.fwEnforcedPolicy: String
-    get() = writeOnly("fw-enforced-policy")
-    set(value) = setFwEnforcedPolicy(value)
-
-/** fw-staged-policy. Firewall policy evaluated in staged mode. */
-var VirtualEdit.fwStagedPolicy: String
-    get() = writeOnly("fw-staged-policy")
-    set(value) = setFwStagedPolicy(value)
-
-/** gtm-score. Score available to BIG-IP DNS load-balancing decisions. */
-var VirtualEdit.gtmScore: Long
-    get() = writeOnly("gtm-score")
-    set(value) = setGtmScore(value)
-
-/**
- * internal. Identifies a virtual used internally by another virtual, such as for content
- * adaptation. Default: `pool-based`.
- */
-var VirtualEdit.internal: Boolean
-    get() = writeOnly("internal")
-    set(value) = setInternal(value)
-
-/**
- * ip-forward. Forwards packets to the original destination without selecting a pool member.
- * Default: `pool-based`.
- */
-var VirtualEdit.ipForward: Boolean
-    get() = writeOnly("ip-forward")
-    set(value) = setIpForward(value)
-
 /** ip-intelligence-policy. Attached IP Intelligence policy. */
 var VirtualEdit.ipIntelligencePolicy: String
     get() = writeOnly("ip-intelligence-policy")
     set(value) = setIpIntelligencePolicy(value)
-
-/** l2-forward. Enables Layer 2 forwarding for the applicable VLAN. Default: `pool-based`. */
-var VirtualEdit.l2Forward: Boolean
-    get() = writeOnly("l2-forward")
-    set(value) = setL2Forward(value)
-
-/** last-hop-pool. Pool of last-hop routers used for reply traffic. */
-var VirtualEdit.lastHopPool: String
-    get() = writeOnly("last-hop-pool")
-    set(value) = setLastHopPool(value)
-
-/**
- * mask. Address mask for matching a network virtual destination. Default:
- * `ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff`.
- */
-var VirtualEdit.mask: String
-    get() = writeOnly("mask")
-    set(value) = setMask(value)
-
-/** mirror. Controls connection state mirroring to the standby member. */
-var VirtualEdit.mirror: String
-    get() = writeOnly("mirror")
-    set(value) = setMirror(value)
 
 /** mobile-app-tunnel. Deprecated since version 13.1. Default: `disabled`. */
 var VirtualEdit.mobileAppTunnel: String
     get() = writeOnly("mobile-app-tunnel")
     set(value) = setMobileAppTunnel(value)
 
-/** nat64. Controls translation between IPv6 and IPv4 on the virtual. Default: `disabled`. */
-var VirtualEdit.nat64: String
-    get() = writeOnly("nat64")
-    set(value) = setNat64(value)
-
 /** tm-partition. Administrative partition indicated by this property. Default: `Common`. */
 var VirtualEdit.tmPartition: String
     get() = writeOnly("tm-partition")
     set(value) = setTmPartition(value)
-
-/** per-flow-request-access-policy. Per-flow request access policy reference. */
-var VirtualEdit.perFlowRequestAccessPolicy: String
-    get() = writeOnly("per-flow-request-access-policy")
-    set(value) = setPerFlowRequestAccessPolicy(value)
-
-/** rate-class. Name of the configured traffic rate class. */
-var VirtualEdit.rateClass: String
-    get() = writeOnly("rate-class")
-    set(value) = setRateClass(value)
-
-/** rate-limit. Maximum accepted connection rate per second. Default: `0`. */
-var VirtualEdit.rateLimit: String
-    get() = writeOnly("rate-limit")
-    set(value) = setRateLimit(value)
-
-/**
- * rate-limit-dst-mask. Destination prefix length used for address-based rate-limit buckets. The
- * value 0 means the full address. Default: `0`.
- */
-var VirtualEdit.rateLimitDstMask: Long
-    get() = writeOnly("rate-limit-dst-mask")
-    set(value) = setRateLimitDstMask(value)
-
-/**
- * rate-limit-mode. Selects whether rate limits are grouped by virtual, source address, destination
- * address, or a combination. Default: `object`.
- */
-var VirtualEdit.rateLimitMode: String
-    get() = writeOnly("rate-limit-mode")
-    set(value) = setRateLimitMode(value)
-
-/**
- * rate-limit-src-mask. Source prefix length used for address-based rate-limit buckets. The value 0
- * means the full address. Default: `0`.
- */
-var VirtualEdit.rateLimitSrcMask: Long
-    get() = writeOnly("rate-limit-src-mask")
-    set(value) = setRateLimitSrcMask(value)
-
-/** reject. Rejects traffic addressed to this virtual. Default: `pool-based`. */
-var VirtualEdit.reject: Boolean
-    get() = writeOnly("reject")
-    set(value) = setReject(value)
-
-/**
- * service-down-immediate-action. Action on a new client SYN while the virtual is unavailable.
- * Default: `none`.
- */
-var VirtualEdit.serviceDownImmediateAction: String
-    get() = writeOnly("service-down-immediate-action")
-    set(value) = setServiceDownImmediateAction(value)
-
-/** service-policy. Attached service policy name. */
-var VirtualEdit.servicePolicy: String
-    get() = writeOnly("service-policy")
-    set(value) = setServicePolicy(value)
 
 /**
  * snat. Legacy SNAT automap setting. Use the source address translation group on supported builds.
@@ -12615,11 +12682,6 @@ var VirtualEdit.snat: String
 var VirtualEdit.snatpool: String
     get() = writeOnly("snatpool")
     set(value) = setSnatpool(value)
-
-/** source-port. Controls whether source ports are preserved or translated. Default: `preserve`. */
-var VirtualEdit.sourcePort: String
-    get() = writeOnly("source-port")
-    set(value) = setSourcePort(value)
 
 /** stateless. Distributes packets without retaining connection state. Default: `pool-based`. */
 var VirtualEdit.stateless: Boolean
@@ -12643,26 +12705,6 @@ var VirtualEdit.throughputCapacity: Long
 var VirtualEdit.trafficAccelerationStatus: String
     get() = writeOnly("traffic-acceleration-status")
     set(value) = setTrafficAccelerationStatus(value)
-
-/**
- * translate-address. Controls destination address translation to a pool member. Default: `enabled`.
- */
-var VirtualEdit.translateAddress: String
-    get() = writeOnly("translate-address")
-    set(value) = setTranslateAddress(value)
-
-/** translate-port. Controls destination port translation to a pool member. Default: `enabled`. */
-var VirtualEdit.translatePort: String
-    get() = writeOnly("translate-port")
-    set(value) = setTranslatePort(value)
-
-/**
- * transparent-nexthop. Egress interface for the traffic. It preserves the Layer 2 address, and thus
- * disables Layer 3 address translation.
- */
-var VirtualEdit.transparentNexthop: String
-    get() = writeOnly("transparent-nexthop")
-    set(value) = setTransparentNexthop(value)
 
 /** urldb-feed-policy. Legacy attached URL database feed policy. */
 var VirtualEdit.urldbFeedPolicy: String

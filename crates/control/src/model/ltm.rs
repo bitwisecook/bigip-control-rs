@@ -14684,6 +14684,14 @@ impl<'v> Pool<'v> {
         self.0.integer("min-active-members")
     }
 
+    /// Allow SNAT. Default: `yes`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn allow_snat(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("allow-snat")
+    }
+
     /// Health monitors.
     ///
     /// # Errors
@@ -14692,18 +14700,138 @@ impl<'v> Pool<'v> {
         self.0.text("monitor")
     }
 
+    /// Autoscale group ID.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn autoscale_group_id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("autoscale-group-id")
+    }
+
     /// Members.
     #[must_use]
     pub fn members(&self) -> BTreeMap<&'v str, PoolMembers<'v>> {
         self.0.parts()
     }
 
-    /// allow-snat. Default: `yes`.
+    /// Gateway failsafe device.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn allow_snat(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("allow-snat")
+    pub fn gateway_failsafe_device(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("gateway-failsafe-device")
+    }
+
+    /// Ignore persisted weight. Default: `disabled`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn ignore_persisted_weight(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("ignore-persisted-weight")
+    }
+
+    /// IP ToS to client. Default: `pass-through`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn ip_tos_to_client(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("ip-tos-to-client")
+    }
+
+    /// IP ToS to server. Default: `pass-through`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn ip_tos_to_server(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("ip-tos-to-server")
+    }
+
+    /// Link QoS to client. Default: `pass-through`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn link_qos_to_client(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("link-qos-to-client")
+    }
+
+    /// Link QoS to server. Default: `pass-through`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn link_qos_to_server(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("link-qos-to-server")
+    }
+
+    /// Minimum up members. Default: `0`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn min_up_members(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("min-up-members")
+    }
+
+    /// Minimum up members action. Default: `failover`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn min_up_members_action(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("min-up-members-action")
+    }
+
+    /// Minimum up members checking. Default: `disabled`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn min_up_members_checking(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("min-up-members-checking")
+    }
+
+    /// Queue depth limit. Default: `0`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn queue_depth_limit(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("queue-depth-limit")
+    }
+
+    /// Queue on connection limit. Default: `disabled`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn queue_on_connection_limit(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("queue-on-connection-limit")
+    }
+
+    /// Queue time limit. Default: `0`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn queue_time_limit(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("queue-time-limit")
+    }
+
+    /// Reselect tries. Default: `0`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn reselect_tries(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("reselect-tries")
+    }
+
+    /// Service down action. Default: `none`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn service_down_action(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("service-down-action")
+    }
+
+    /// Slow ramp time. Default: `10`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn slow_ramp_time(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("slow-ramp-time")
     }
 
     /// app-service.
@@ -14714,140 +14842,12 @@ impl<'v> Pool<'v> {
         self.0.text("app-service")
     }
 
-    /// autoscale-group-id.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn autoscale_group_id(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("autoscale-group-id")
-    }
-
-    /// gateway-failsafe-device.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn gateway_failsafe_device(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("gateway-failsafe-device")
-    }
-
-    /// ignore-persisted-weight. Default: `disabled`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn ignore_persisted_weight(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("ignore-persisted-weight")
-    }
-
-    /// ip-tos-to-client. Default: `65535`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn ip_tos_to_client(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("ip-tos-to-client")
-    }
-
-    /// ip-tos-to-server. Default: `65535`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn ip_tos_to_server(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("ip-tos-to-server")
-    }
-
-    /// link-qos-to-client. Default: `65535`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn link_qos_to_client(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("link-qos-to-client")
-    }
-
-    /// link-qos-to-server. Default: `65535`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn link_qos_to_server(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("link-qos-to-server")
-    }
-
-    /// min-up-members. Default: `0`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn min_up_members(&self) -> Result<Option<i64>, Error> {
-        self.0.integer("min-up-members")
-    }
-
-    /// min-up-members-action. Default: `failover`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn min_up_members_action(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("min-up-members-action")
-    }
-
-    /// min-up-members-checking. Default: `disabled`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn min_up_members_checking(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("min-up-members-checking")
-    }
-
     /// tm-partition. Default: `Common`.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
     pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
-    }
-
-    /// queue-depth-limit. Default: `0`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn queue_depth_limit(&self) -> Result<Option<i64>, Error> {
-        self.0.integer("queue-depth-limit")
-    }
-
-    /// queue-on-connection-limit. Default: `disabled`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn queue_on_connection_limit(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("queue-on-connection-limit")
-    }
-
-    /// queue-time-limit. Default: `0`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn queue_time_limit(&self) -> Result<Option<i64>, Error> {
-        self.0.integer("queue-time-limit")
-    }
-
-    /// reselect-tries. Default: `0`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn reselect_tries(&self) -> Result<Option<i64>, Error> {
-        self.0.integer("reselect-tries")
-    }
-
-    /// service-down-action. Default: `none`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn service_down_action(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("service-down-action")
-    }
-
-    /// slow-ramp-time. Default: `10`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn slow_ramp_time(&self) -> Result<Option<i64>, Error> {
-        self.0.integer("slow-ramp-time")
     }
 
     /// traffic-acceleration-status. Default: `none`.
@@ -14930,6 +14930,20 @@ impl PoolEdit<'_> {
         self
     }
 
+    /// Sets `allow-snat`.
+    ///
+    /// Allow SNAT. Default: `yes`.
+    pub fn set_allow_snat(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("allow-snat", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `allow-snat`.
+    pub fn clear_allow_snat(&mut self) -> &mut Self {
+        self.0.clear("allow-snat");
+        self
+    }
+
     /// Sets `monitor`.
     ///
     /// Health monitors.
@@ -14944,22 +14958,236 @@ impl PoolEdit<'_> {
         self
     }
 
+    /// Sets `autoscale-group-id`.
+    ///
+    /// Autoscale group ID.
+    pub fn set_autoscale_group_id(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("autoscale-group-id", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `autoscale-group-id`.
+    pub fn clear_autoscale_group_id(&mut self) -> &mut Self {
+        self.0.clear("autoscale-group-id");
+        self
+    }
+
     /// Members.
     pub fn members(&mut self) -> PartsEdit<'_, PoolMembersEdit<'_>> {
         self.0.parts("members")
     }
 
-    /// Sets `allow-snat`.
+    /// Sets `gateway-failsafe-device`.
     ///
-    /// allow-snat. Default: `yes`.
-    pub fn set_allow_snat(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("allow-snat", Value::Text(value.into()));
+    /// Gateway failsafe device.
+    pub fn set_gateway_failsafe_device(&mut self, path: &str) -> &mut Self {
+        self.0.set("gateway-failsafe-device", link(path));
         self
     }
 
-    /// Clears `allow-snat`.
-    pub fn clear_allow_snat(&mut self) -> &mut Self {
-        self.0.clear("allow-snat");
+    /// Clears `gateway-failsafe-device`.
+    pub fn clear_gateway_failsafe_device(&mut self) -> &mut Self {
+        self.0.clear("gateway-failsafe-device");
+        self
+    }
+
+    /// Sets `ignore-persisted-weight`.
+    ///
+    /// Ignore persisted weight. Default: `disabled`.
+    pub fn set_ignore_persisted_weight(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("ignore-persisted-weight", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `ignore-persisted-weight`.
+    pub fn clear_ignore_persisted_weight(&mut self) -> &mut Self {
+        self.0.clear("ignore-persisted-weight");
+        self
+    }
+
+    /// Sets `ip-tos-to-client`.
+    ///
+    /// IP ToS to client. Default: `pass-through`.
+    pub fn set_ip_tos_to_client(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("ip-tos-to-client", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `ip-tos-to-client`.
+    pub fn clear_ip_tos_to_client(&mut self) -> &mut Self {
+        self.0.clear("ip-tos-to-client");
+        self
+    }
+
+    /// Sets `ip-tos-to-server`.
+    ///
+    /// IP ToS to server. Default: `pass-through`.
+    pub fn set_ip_tos_to_server(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("ip-tos-to-server", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `ip-tos-to-server`.
+    pub fn clear_ip_tos_to_server(&mut self) -> &mut Self {
+        self.0.clear("ip-tos-to-server");
+        self
+    }
+
+    /// Sets `link-qos-to-client`.
+    ///
+    /// Link QoS to client. Default: `pass-through`.
+    pub fn set_link_qos_to_client(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("link-qos-to-client", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `link-qos-to-client`.
+    pub fn clear_link_qos_to_client(&mut self) -> &mut Self {
+        self.0.clear("link-qos-to-client");
+        self
+    }
+
+    /// Sets `link-qos-to-server`.
+    ///
+    /// Link QoS to server. Default: `pass-through`.
+    pub fn set_link_qos_to_server(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("link-qos-to-server", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `link-qos-to-server`.
+    pub fn clear_link_qos_to_server(&mut self) -> &mut Self {
+        self.0.clear("link-qos-to-server");
+        self
+    }
+
+    /// Sets `min-up-members`.
+    ///
+    /// Minimum up members. Default: `0`.
+    pub fn set_min_up_members(&mut self, value: i64) -> &mut Self {
+        self.0.set("min-up-members", Value::Integer(value));
+        self
+    }
+
+    /// Clears `min-up-members`.
+    pub fn clear_min_up_members(&mut self) -> &mut Self {
+        self.0.clear("min-up-members");
+        self
+    }
+
+    /// Sets `min-up-members-action`.
+    ///
+    /// Minimum up members action. Default: `failover`.
+    pub fn set_min_up_members_action(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("min-up-members-action", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `min-up-members-action`.
+    pub fn clear_min_up_members_action(&mut self) -> &mut Self {
+        self.0.clear("min-up-members-action");
+        self
+    }
+
+    /// Sets `min-up-members-checking`.
+    ///
+    /// Minimum up members checking. Default: `disabled`.
+    pub fn set_min_up_members_checking(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("min-up-members-checking", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `min-up-members-checking`.
+    pub fn clear_min_up_members_checking(&mut self) -> &mut Self {
+        self.0.clear("min-up-members-checking");
+        self
+    }
+
+    /// Sets `queue-depth-limit`.
+    ///
+    /// Queue depth limit. Default: `0`.
+    pub fn set_queue_depth_limit(&mut self, value: i64) -> &mut Self {
+        self.0.set("queue-depth-limit", Value::Integer(value));
+        self
+    }
+
+    /// Clears `queue-depth-limit`.
+    pub fn clear_queue_depth_limit(&mut self) -> &mut Self {
+        self.0.clear("queue-depth-limit");
+        self
+    }
+
+    /// Sets `queue-on-connection-limit`.
+    ///
+    /// Queue on connection limit. Default: `disabled`.
+    pub fn set_queue_on_connection_limit(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("queue-on-connection-limit", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `queue-on-connection-limit`.
+    pub fn clear_queue_on_connection_limit(&mut self) -> &mut Self {
+        self.0.clear("queue-on-connection-limit");
+        self
+    }
+
+    /// Sets `queue-time-limit`.
+    ///
+    /// Queue time limit. Default: `0`.
+    pub fn set_queue_time_limit(&mut self, value: i64) -> &mut Self {
+        self.0.set("queue-time-limit", Value::Integer(value));
+        self
+    }
+
+    /// Clears `queue-time-limit`.
+    pub fn clear_queue_time_limit(&mut self) -> &mut Self {
+        self.0.clear("queue-time-limit");
+        self
+    }
+
+    /// Sets `reselect-tries`.
+    ///
+    /// Reselect tries. Default: `0`.
+    pub fn set_reselect_tries(&mut self, value: i64) -> &mut Self {
+        self.0.set("reselect-tries", Value::Integer(value));
+        self
+    }
+
+    /// Clears `reselect-tries`.
+    pub fn clear_reselect_tries(&mut self) -> &mut Self {
+        self.0.clear("reselect-tries");
+        self
+    }
+
+    /// Sets `service-down-action`.
+    ///
+    /// Service down action. Default: `none`.
+    pub fn set_service_down_action(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("service-down-action", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `service-down-action`.
+    pub fn clear_service_down_action(&mut self) -> &mut Self {
+        self.0.clear("service-down-action");
+        self
+    }
+
+    /// Sets `slow-ramp-time`.
+    ///
+    /// Slow ramp time. Default: `10`.
+    pub fn set_slow_ramp_time(&mut self, value: i64) -> &mut Self {
+        self.0.set("slow-ramp-time", Value::Integer(value));
+        self
+    }
+
+    /// Clears `slow-ramp-time`.
+    pub fn clear_slow_ramp_time(&mut self) -> &mut Self {
+        self.0.clear("slow-ramp-time");
         self
     }
 
@@ -14977,150 +15205,6 @@ impl PoolEdit<'_> {
         self
     }
 
-    /// Sets `autoscale-group-id`.
-    ///
-    /// autoscale-group-id.
-    pub fn set_autoscale_group_id(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("autoscale-group-id", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `autoscale-group-id`.
-    pub fn clear_autoscale_group_id(&mut self) -> &mut Self {
-        self.0.clear("autoscale-group-id");
-        self
-    }
-
-    /// Sets `gateway-failsafe-device`.
-    ///
-    /// gateway-failsafe-device.
-    pub fn set_gateway_failsafe_device(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0
-            .set("gateway-failsafe-device", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `gateway-failsafe-device`.
-    pub fn clear_gateway_failsafe_device(&mut self) -> &mut Self {
-        self.0.clear("gateway-failsafe-device");
-        self
-    }
-
-    /// Sets `ignore-persisted-weight`.
-    ///
-    /// ignore-persisted-weight. Default: `disabled`.
-    pub fn set_ignore_persisted_weight(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0
-            .set("ignore-persisted-weight", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `ignore-persisted-weight`.
-    pub fn clear_ignore_persisted_weight(&mut self) -> &mut Self {
-        self.0.clear("ignore-persisted-weight");
-        self
-    }
-
-    /// Sets `ip-tos-to-client`.
-    ///
-    /// ip-tos-to-client. Default: `65535`.
-    pub fn set_ip_tos_to_client(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("ip-tos-to-client", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `ip-tos-to-client`.
-    pub fn clear_ip_tos_to_client(&mut self) -> &mut Self {
-        self.0.clear("ip-tos-to-client");
-        self
-    }
-
-    /// Sets `ip-tos-to-server`.
-    ///
-    /// ip-tos-to-server. Default: `65535`.
-    pub fn set_ip_tos_to_server(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("ip-tos-to-server", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `ip-tos-to-server`.
-    pub fn clear_ip_tos_to_server(&mut self) -> &mut Self {
-        self.0.clear("ip-tos-to-server");
-        self
-    }
-
-    /// Sets `link-qos-to-client`.
-    ///
-    /// link-qos-to-client. Default: `65535`.
-    pub fn set_link_qos_to_client(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("link-qos-to-client", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `link-qos-to-client`.
-    pub fn clear_link_qos_to_client(&mut self) -> &mut Self {
-        self.0.clear("link-qos-to-client");
-        self
-    }
-
-    /// Sets `link-qos-to-server`.
-    ///
-    /// link-qos-to-server. Default: `65535`.
-    pub fn set_link_qos_to_server(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("link-qos-to-server", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `link-qos-to-server`.
-    pub fn clear_link_qos_to_server(&mut self) -> &mut Self {
-        self.0.clear("link-qos-to-server");
-        self
-    }
-
-    /// Sets `min-up-members`.
-    ///
-    /// min-up-members. Default: `0`.
-    pub fn set_min_up_members(&mut self, value: i64) -> &mut Self {
-        self.0.set("min-up-members", Value::Integer(value));
-        self
-    }
-
-    /// Clears `min-up-members`.
-    pub fn clear_min_up_members(&mut self) -> &mut Self {
-        self.0.clear("min-up-members");
-        self
-    }
-
-    /// Sets `min-up-members-action`.
-    ///
-    /// min-up-members-action. Default: `failover`.
-    pub fn set_min_up_members_action(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0
-            .set("min-up-members-action", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `min-up-members-action`.
-    pub fn clear_min_up_members_action(&mut self) -> &mut Self {
-        self.0.clear("min-up-members-action");
-        self
-    }
-
-    /// Sets `min-up-members-checking`.
-    ///
-    /// min-up-members-checking. Default: `disabled`.
-    pub fn set_min_up_members_checking(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0
-            .set("min-up-members-checking", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `min-up-members-checking`.
-    pub fn clear_min_up_members_checking(&mut self) -> &mut Self {
-        self.0.clear("min-up-members-checking");
-        self
-    }
-
     /// Sets `tm-partition`.
     ///
     /// tm-partition. Default: `Common`.
@@ -15132,91 +15216,6 @@ impl PoolEdit<'_> {
     /// Clears `tm-partition`.
     pub fn clear_tm_partition(&mut self) -> &mut Self {
         self.0.clear("tm-partition");
-        self
-    }
-
-    /// Sets `queue-depth-limit`.
-    ///
-    /// queue-depth-limit. Default: `0`.
-    pub fn set_queue_depth_limit(&mut self, value: i64) -> &mut Self {
-        self.0.set("queue-depth-limit", Value::Integer(value));
-        self
-    }
-
-    /// Clears `queue-depth-limit`.
-    pub fn clear_queue_depth_limit(&mut self) -> &mut Self {
-        self.0.clear("queue-depth-limit");
-        self
-    }
-
-    /// Sets `queue-on-connection-limit`.
-    ///
-    /// queue-on-connection-limit. Default: `disabled`.
-    pub fn set_queue_on_connection_limit(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0
-            .set("queue-on-connection-limit", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `queue-on-connection-limit`.
-    pub fn clear_queue_on_connection_limit(&mut self) -> &mut Self {
-        self.0.clear("queue-on-connection-limit");
-        self
-    }
-
-    /// Sets `queue-time-limit`.
-    ///
-    /// queue-time-limit. Default: `0`.
-    pub fn set_queue_time_limit(&mut self, value: i64) -> &mut Self {
-        self.0.set("queue-time-limit", Value::Integer(value));
-        self
-    }
-
-    /// Clears `queue-time-limit`.
-    pub fn clear_queue_time_limit(&mut self) -> &mut Self {
-        self.0.clear("queue-time-limit");
-        self
-    }
-
-    /// Sets `reselect-tries`.
-    ///
-    /// reselect-tries. Default: `0`.
-    pub fn set_reselect_tries(&mut self, value: i64) -> &mut Self {
-        self.0.set("reselect-tries", Value::Integer(value));
-        self
-    }
-
-    /// Clears `reselect-tries`.
-    pub fn clear_reselect_tries(&mut self) -> &mut Self {
-        self.0.clear("reselect-tries");
-        self
-    }
-
-    /// Sets `service-down-action`.
-    ///
-    /// service-down-action. Default: `none`.
-    pub fn set_service_down_action(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("service-down-action", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `service-down-action`.
-    pub fn clear_service_down_action(&mut self) -> &mut Self {
-        self.0.clear("service-down-action");
-        self
-    }
-
-    /// Sets `slow-ramp-time`.
-    ///
-    /// slow-ramp-time. Default: `10`.
-    pub fn set_slow_ramp_time(&mut self, value: i64) -> &mut Self {
-        self.0.set("slow-ramp-time", Value::Integer(value));
-        self
-    }
-
-    /// Clears `slow-ramp-time`.
-    pub fn clear_slow_ramp_time(&mut self) -> &mut Self {
-        self.0.clear("slow-ramp-time");
         self
     }
 
@@ -26780,6 +26779,14 @@ impl<'v> Virtual<'v> {
         self.0.text("description")
     }
 
+    /// Auto last hop. Controls automatic last-hop selection for return traffic. Default: `default`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn auto_lasthop(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("auto-lasthop")
+    }
+
     /// Destination. Listener address and service port. A BIG-IP address can include a route-domain suffix.
     ///
     /// # Errors
@@ -26788,12 +26795,28 @@ impl<'v> Virtual<'v> {
         self.0.endpoint("destination")
     }
 
+    /// CMP enabled. Controls Clustered Multiprocessing acceleration on supported platforms. Default: `yes`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn cmp_enabled(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("cmp-enabled")
+    }
+
     /// Protocol. IP protocol matched by the listener, such as TCP or UDP. Default: `any`.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
     pub fn ip_protocol(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("ip-protocol")
+    }
+
+    /// Connection limit. Maximum concurrent connections handled by this listener. Default: `0`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn connection_limit(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("connection-limit")
     }
 
     /// Source address. Source address or network allowed to match this virtual. Default: `0.0.0.0/0`.
@@ -26812,12 +26835,36 @@ impl<'v> Virtual<'v> {
         self.0.flag("enabled")
     }
 
+    /// Eviction protected. Default: `disabled`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn eviction_protected(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("eviction-protected")
+    }
+
     /// Default pool. Default LTM pool that receives traffic unless policy or an iRule directs it elsewhere.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
     pub fn default_pool(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("default-pool")
+    }
+
+    /// Fallback persistence profile. Persistence profile used when the default persistence profile is unavailable.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn fallback_persistence(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("fallback-persistence")
+    }
+
+    /// Flow eviction policy. Policy for evicting flows as connection usage approaches its limit.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn flow_eviction_policy(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("flow-eviction-policy")
     }
 
     /// iRules.
@@ -26828,6 +26875,14 @@ impl<'v> Virtual<'v> {
         self.0.names("rules")
     }
 
+    /// Enforced firewall policy. Firewall policy actively applied to traffic.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn fw_enforced_policy(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("fw-enforced-policy")
+    }
+
     /// VLANs and tunnels.
     ///
     /// # Errors
@@ -26836,12 +26891,28 @@ impl<'v> Virtual<'v> {
         self.0.names("vlans")
     }
 
+    /// Staged firewall policy. Firewall policy evaluated in staged mode.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn fw_staged_policy(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("fw-staged-policy")
+    }
+
     /// VLAN list is an allow list. Interprets the selected VLAN list as an allow list for this virtual. Default: `false`.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
     pub fn vlans_enabled(&self) -> Result<Option<bool>, Error> {
         self.0.flag("vlans-enabled")
+    }
+
+    /// GTM score. Score available to BIG-IP DNS load-balancing decisions. Default: `0`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn gtm_score(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("gtm-score")
     }
 
     /// Traffic matching criteria.
@@ -26860,20 +26931,188 @@ impl<'v> Virtual<'v> {
         self.0.text("acmev2-challenge")
     }
 
+    /// Last hop pool. Pool of last-hop routers used for reply traffic.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn last_hop_pool(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("last-hop-pool")
+    }
+
+    /// Mask. Address mask for matching a network virtual destination. Default: `ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn mask(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("mask")
+    }
+
+    /// Connection mirroring. Controls connection state mirroring to the standby member. Default: `disabled`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn mirror(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("mirror")
+    }
+
+    /// NAT64. Controls translation between IPv6 and IPv4 on the virtual. Default: `disabled`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn nat64(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("nat64")
+    }
+
+    /// Per flow request access policy. Per-flow request access policy reference.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn per_flow_request_access_policy(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("per-flow-request-access-policy")
+    }
+
+    /// Rate class. Name of the configured traffic rate class.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn rate_class(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("rate-class")
+    }
+
+    /// Connection rate limit. Maximum accepted connection rate per second. Default: `disabled`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn rate_limit(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("rate-limit")
+    }
+
+    /// Rate limit destination mask. Destination prefix length used for address-based rate-limit buckets. The value 0 means the full address. Default: `0`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn rate_limit_dst_mask(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("rate-limit-dst-mask")
+    }
+
+    /// Rate limit mode. Selects whether rate limits are grouped by virtual, source address, destination address, or a combination. Default: `object`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn rate_limit_mode(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("rate-limit-mode")
+    }
+
+    /// Rate limit source mask. Source prefix length used for address-based rate-limit buckets. The value 0 means the full address. Default: `0`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn rate_limit_src_mask(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("rate-limit-src-mask")
+    }
+
+    /// Server SSL uses SNI. Default: `disabled`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn serverssl_use_sni(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("serverssl-use-sni")
+    }
+
+    /// Service down immediate action. Action on a new client SYN while the virtual is unavailable. Default: `none`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn service_down_immediate_action(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("service-down-immediate-action")
+    }
+
+    /// Service policy. Attached service policy name.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn service_policy(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("service-policy")
+    }
+
+    /// Source port. Controls whether source ports are preserved or translated. Default: `preserve`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn source_port(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("source-port")
+    }
+
+    /// Translate address. Controls destination address translation to a pool member. Default: `enabled`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn translate_address(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("translate-address")
+    }
+
+    /// Translate port. Controls destination port translation to a pool member. Default: `enabled`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn translate_port(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("translate-port")
+    }
+
+    /// Transparent next hop. Egress interface for the traffic. It preserves the Layer 2 address, and thus disables Layer 3 address translation.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn transparent_nexthop(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("transparent-nexthop")
+    }
+
+    /// DHCP relay. Relays DHCP requests to members of the selected pool. Default: `false`. Only a replacement of the object changes it.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn dhcp_relay(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("dhcp-relay")
+    }
+
+    /// Internal. Identifies a virtual used internally by another virtual, such as for content adaptation. Default: `false`. Only a replacement of the object changes it.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn internal(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("internal")
+    }
+
+    /// IP forwarding. Forwards packets to the original destination without selecting a pool member. Default: `false`. Only a replacement of the object changes it.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn ip_forward(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("ip-forward")
+    }
+
+    /// Layer 2 forwarding. Enables Layer 2 forwarding for the applicable VLAN. Default: `false`. Only a replacement of the object changes it.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn l2_forward(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("l2-forward")
+    }
+
+    /// Reject. Rejects traffic addressed to this virtual. Default: `false`. Only a replacement of the object changes it.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn reject(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("reject")
+    }
+
     /// app-service. Application service that owns the object.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
-    }
-
-    /// auto-lasthop. Controls automatic last-hop selection for return traffic. Default: `default`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn auto_lasthop(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("auto-lasthop")
     }
 
     /// bwc-policy. Bandwidth controller policy for inbound traffic.
@@ -26884,44 +27123,12 @@ impl<'v> Virtual<'v> {
         self.0.text("bwc-policy")
     }
 
-    /// cmp-enabled. Controls Clustered Multiprocessing acceleration on supported platforms. Default: `yes`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn cmp_enabled(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("cmp-enabled")
-    }
-
-    /// connection-limit. Maximum concurrent connections handled by this listener.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn connection_limit(&self) -> Result<Option<i64>, Error> {
-        self.0.integer("connection-limit")
-    }
-
-    /// dhcp-relay. Relays DHCP requests to members of the selected pool. Default: `pool-based`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn dhcp_relay(&self) -> Result<Option<bool>, Error> {
-        self.0.flag("dhcp-relay")
-    }
-
     /// disabled. Stops accepting new connections while allowing existing connections to finish. Default: `true`.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
     pub fn disabled(&self) -> Result<Option<bool>, Error> {
         self.0.flag("disabled")
-    }
-
-    /// fallback-persistence. Persistence profile used when the default persistence profile is unavailable.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn fallback_persistence(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("fallback-persistence")
     }
 
     /// null. The vendor table lists this label without defining a corresponding selector or behaviour. The device sets it.
@@ -26932,92 +27139,12 @@ impl<'v> Virtual<'v> {
         self.0.text("null")
     }
 
-    /// flow-eviction-policy. Policy for evicting flows as connection usage approaches its limit.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn flow_eviction_policy(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("flow-eviction-policy")
-    }
-
-    /// fw-enforced-policy. Firewall policy actively applied to traffic.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn fw_enforced_policy(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("fw-enforced-policy")
-    }
-
-    /// fw-staged-policy. Firewall policy evaluated in staged mode.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn fw_staged_policy(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("fw-staged-policy")
-    }
-
-    /// gtm-score. Score available to BIG-IP DNS load-balancing decisions.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn gtm_score(&self) -> Result<Option<i64>, Error> {
-        self.0.integer("gtm-score")
-    }
-
-    /// internal. Identifies a virtual used internally by another virtual, such as for content adaptation. Default: `pool-based`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn internal(&self) -> Result<Option<bool>, Error> {
-        self.0.flag("internal")
-    }
-
-    /// ip-forward. Forwards packets to the original destination without selecting a pool member. Default: `pool-based`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn ip_forward(&self) -> Result<Option<bool>, Error> {
-        self.0.flag("ip-forward")
-    }
-
     /// ip-intelligence-policy. Attached IP Intelligence policy.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
     pub fn ip_intelligence_policy(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("ip-intelligence-policy")
-    }
-
-    /// l2-forward. Enables Layer 2 forwarding for the applicable VLAN. Default: `pool-based`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn l2_forward(&self) -> Result<Option<bool>, Error> {
-        self.0.flag("l2-forward")
-    }
-
-    /// last-hop-pool. Pool of last-hop routers used for reply traffic.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn last_hop_pool(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-hop-pool")
-    }
-
-    /// mask. Address mask for matching a network virtual destination. Default: `ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn mask(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("mask")
-    }
-
-    /// mirror. Controls connection state mirroring to the standby member.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn mirror(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("mirror")
     }
 
     /// mobile-app-tunnel. Deprecated since version 13.1. Default: `disabled`.
@@ -27028,92 +27155,12 @@ impl<'v> Virtual<'v> {
         self.0.text("mobile-app-tunnel")
     }
 
-    /// nat64. Controls translation between IPv6 and IPv4 on the virtual. Default: `disabled`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn nat64(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("nat64")
-    }
-
     /// tm-partition. Administrative partition indicated by this property. Default: `Common`.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
     pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
-    }
-
-    /// per-flow-request-access-policy. Per-flow request access policy reference.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn per_flow_request_access_policy(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("per-flow-request-access-policy")
-    }
-
-    /// rate-class. Name of the configured traffic rate class.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn rate_class(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("rate-class")
-    }
-
-    /// rate-limit. Maximum accepted connection rate per second. Default: `0`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn rate_limit(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("rate-limit")
-    }
-
-    /// rate-limit-dst-mask. Destination prefix length used for address-based rate-limit buckets. The value 0 means the full address. Default: `0`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn rate_limit_dst_mask(&self) -> Result<Option<i64>, Error> {
-        self.0.integer("rate-limit-dst-mask")
-    }
-
-    /// rate-limit-mode. Selects whether rate limits are grouped by virtual, source address, destination address, or a combination. Default: `object`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn rate_limit_mode(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("rate-limit-mode")
-    }
-
-    /// rate-limit-src-mask. Source prefix length used for address-based rate-limit buckets. The value 0 means the full address. Default: `0`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn rate_limit_src_mask(&self) -> Result<Option<i64>, Error> {
-        self.0.integer("rate-limit-src-mask")
-    }
-
-    /// reject. Rejects traffic addressed to this virtual. Default: `pool-based`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn reject(&self) -> Result<Option<bool>, Error> {
-        self.0.flag("reject")
-    }
-
-    /// service-down-immediate-action. Action on a new client SYN while the virtual is unavailable. Default: `none`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn service_down_immediate_action(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("service-down-immediate-action")
-    }
-
-    /// service-policy. Attached service policy name.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn service_policy(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("service-policy")
     }
 
     /// snat. Legacy SNAT automap setting. Use the source address translation group on supported builds.
@@ -27130,14 +27177,6 @@ impl<'v> Virtual<'v> {
     /// `bigip.view.not-loaded` when the load did not read it.
     pub fn snatpool(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("snatpool")
-    }
-
-    /// source-port. Controls whether source ports are preserved or translated. Default: `preserve`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn source_port(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("source-port")
     }
 
     /// stateless. Distributes packets without retaining connection state. Default: `pool-based`.
@@ -27170,30 +27209,6 @@ impl<'v> Virtual<'v> {
     /// `bigip.view.not-loaded` when the load did not read it.
     pub fn traffic_acceleration_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("traffic-acceleration-status")
-    }
-
-    /// translate-address. Controls destination address translation to a pool member. Default: `enabled`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn translate_address(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("translate-address")
-    }
-
-    /// translate-port. Controls destination port translation to a pool member. Default: `enabled`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn translate_port(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("translate-port")
-    }
-
-    /// transparent-nexthop. Egress interface for the traffic. It preserves the Layer 2 address, and thus disables Layer 3 address translation.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn transparent_nexthop(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("transparent-nexthop")
     }
 
     /// urldb-feed-policy. Legacy attached URL database feed policy.
@@ -27336,6 +27351,20 @@ impl VirtualEdit<'_> {
         self
     }
 
+    /// Sets `auto-lasthop`.
+    ///
+    /// Auto last hop. Controls automatic last-hop selection for return traffic. Default: `default`.
+    pub fn set_auto_lasthop(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("auto-lasthop", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `auto-lasthop`.
+    pub fn clear_auto_lasthop(&mut self) -> &mut Self {
+        self.0.clear("auto-lasthop");
+        self
+    }
+
     /// Sets `destination`.
     ///
     /// Destination. Listener address and service port. A BIG-IP address can include a route-domain suffix.
@@ -27350,6 +27379,20 @@ impl VirtualEdit<'_> {
         self
     }
 
+    /// Sets `cmp-enabled`.
+    ///
+    /// CMP enabled. Controls Clustered Multiprocessing acceleration on supported platforms. Default: `yes`.
+    pub fn set_cmp_enabled(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("cmp-enabled", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `cmp-enabled`.
+    pub fn clear_cmp_enabled(&mut self) -> &mut Self {
+        self.0.clear("cmp-enabled");
+        self
+    }
+
     /// Sets `ip-protocol`.
     ///
     /// Protocol. IP protocol matched by the listener, such as TCP or UDP. Default: `any`.
@@ -27361,6 +27404,20 @@ impl VirtualEdit<'_> {
     /// Clears `ip-protocol`.
     pub fn clear_ip_protocol(&mut self) -> &mut Self {
         self.0.clear("ip-protocol");
+        self
+    }
+
+    /// Sets `connection-limit`.
+    ///
+    /// Connection limit. Maximum concurrent connections handled by this listener. Default: `0`.
+    pub fn set_connection_limit(&mut self, value: i64) -> &mut Self {
+        self.0.set("connection-limit", Value::Integer(value));
+        self
+    }
+
+    /// Clears `connection-limit`.
+    pub fn clear_connection_limit(&mut self) -> &mut Self {
+        self.0.clear("connection-limit");
         self
     }
 
@@ -27392,6 +27449,20 @@ impl VirtualEdit<'_> {
         self
     }
 
+    /// Sets `eviction-protected`.
+    ///
+    /// Eviction protected. Default: `disabled`.
+    pub fn set_eviction_protected(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("eviction-protected", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `eviction-protected`.
+    pub fn clear_eviction_protected(&mut self) -> &mut Self {
+        self.0.clear("eviction-protected");
+        self
+    }
+
     /// Sets `default-pool`.
     ///
     /// Default pool. Default LTM pool that receives traffic unless policy or an iRule directs it elsewhere.
@@ -27403,6 +27474,34 @@ impl VirtualEdit<'_> {
     /// Clears `default-pool`.
     pub fn clear_default_pool(&mut self) -> &mut Self {
         self.0.clear("default-pool");
+        self
+    }
+
+    /// Sets `fallback-persistence`.
+    ///
+    /// Fallback persistence profile. Persistence profile used when the default persistence profile is unavailable.
+    pub fn set_fallback_persistence(&mut self, path: &str) -> &mut Self {
+        self.0.set("fallback-persistence", link(path));
+        self
+    }
+
+    /// Clears `fallback-persistence`.
+    pub fn clear_fallback_persistence(&mut self) -> &mut Self {
+        self.0.clear("fallback-persistence");
+        self
+    }
+
+    /// Sets `flow-eviction-policy`.
+    ///
+    /// Flow eviction policy. Policy for evicting flows as connection usage approaches its limit.
+    pub fn set_flow_eviction_policy(&mut self, path: &str) -> &mut Self {
+        self.0.set("flow-eviction-policy", link(path));
+        self
+    }
+
+    /// Clears `flow-eviction-policy`.
+    pub fn clear_flow_eviction_policy(&mut self) -> &mut Self {
+        self.0.clear("flow-eviction-policy");
         self
     }
 
@@ -27420,6 +27519,20 @@ impl VirtualEdit<'_> {
         self
     }
 
+    /// Sets `fw-enforced-policy`.
+    ///
+    /// Enforced firewall policy. Firewall policy actively applied to traffic.
+    pub fn set_fw_enforced_policy(&mut self, path: &str) -> &mut Self {
+        self.0.set("fw-enforced-policy", link(path));
+        self
+    }
+
+    /// Clears `fw-enforced-policy`.
+    pub fn clear_fw_enforced_policy(&mut self) -> &mut Self {
+        self.0.clear("fw-enforced-policy");
+        self
+    }
+
     /// Sets `vlans`.
     ///
     /// VLANs and tunnels.
@@ -27434,6 +27547,20 @@ impl VirtualEdit<'_> {
         self
     }
 
+    /// Sets `fw-staged-policy`.
+    ///
+    /// Staged firewall policy. Firewall policy evaluated in staged mode.
+    pub fn set_fw_staged_policy(&mut self, path: &str) -> &mut Self {
+        self.0.set("fw-staged-policy", link(path));
+        self
+    }
+
+    /// Clears `fw-staged-policy`.
+    pub fn clear_fw_staged_policy(&mut self) -> &mut Self {
+        self.0.clear("fw-staged-policy");
+        self
+    }
+
     /// Sets `vlans-enabled`.
     ///
     /// VLAN list is an allow list. Interprets the selected VLAN list as an allow list for this virtual. Default: `false`.
@@ -27445,6 +27572,20 @@ impl VirtualEdit<'_> {
     /// Clears `vlans-enabled`.
     pub fn clear_vlans_enabled(&mut self) -> &mut Self {
         self.0.clear("vlans-enabled");
+        self
+    }
+
+    /// Sets `gtm-score`.
+    ///
+    /// GTM score. Score available to BIG-IP DNS load-balancing decisions. Default: `0`.
+    pub fn set_gtm_score(&mut self, value: i64) -> &mut Self {
+        self.0.set("gtm-score", Value::Integer(value));
+        self
+    }
+
+    /// Clears `gtm-score`.
+    pub fn clear_gtm_score(&mut self) -> &mut Self {
+        self.0.clear("gtm-score");
         self
     }
 
@@ -27476,6 +27617,315 @@ impl VirtualEdit<'_> {
         self
     }
 
+    /// Sets `last-hop-pool`.
+    ///
+    /// Last hop pool. Pool of last-hop routers used for reply traffic.
+    pub fn set_last_hop_pool(&mut self, path: &str) -> &mut Self {
+        self.0.set("last-hop-pool", link(path));
+        self
+    }
+
+    /// Clears `last-hop-pool`.
+    pub fn clear_last_hop_pool(&mut self) -> &mut Self {
+        self.0.clear("last-hop-pool");
+        self
+    }
+
+    /// Sets `mask`.
+    ///
+    /// Mask. Address mask for matching a network virtual destination. Default: `ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff`.
+    pub fn set_mask(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("mask", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `mask`.
+    pub fn clear_mask(&mut self) -> &mut Self {
+        self.0.clear("mask");
+        self
+    }
+
+    /// Sets `mirror`.
+    ///
+    /// Connection mirroring. Controls connection state mirroring to the standby member. Default: `disabled`.
+    pub fn set_mirror(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("mirror", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `mirror`.
+    pub fn clear_mirror(&mut self) -> &mut Self {
+        self.0.clear("mirror");
+        self
+    }
+
+    /// Sets `nat64`.
+    ///
+    /// NAT64. Controls translation between IPv6 and IPv4 on the virtual. Default: `disabled`.
+    pub fn set_nat64(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("nat64", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `nat64`.
+    pub fn clear_nat64(&mut self) -> &mut Self {
+        self.0.clear("nat64");
+        self
+    }
+
+    /// Sets `per-flow-request-access-policy`.
+    ///
+    /// Per flow request access policy. Per-flow request access policy reference.
+    pub fn set_per_flow_request_access_policy(&mut self, path: &str) -> &mut Self {
+        self.0.set("per-flow-request-access-policy", link(path));
+        self
+    }
+
+    /// Clears `per-flow-request-access-policy`.
+    pub fn clear_per_flow_request_access_policy(&mut self) -> &mut Self {
+        self.0.clear("per-flow-request-access-policy");
+        self
+    }
+
+    /// Sets `rate-class`.
+    ///
+    /// Rate class. Name of the configured traffic rate class.
+    pub fn set_rate_class(&mut self, path: &str) -> &mut Self {
+        self.0.set("rate-class", link(path));
+        self
+    }
+
+    /// Clears `rate-class`.
+    pub fn clear_rate_class(&mut self) -> &mut Self {
+        self.0.clear("rate-class");
+        self
+    }
+
+    /// Sets `rate-limit`.
+    ///
+    /// Connection rate limit. Maximum accepted connection rate per second. Default: `disabled`.
+    pub fn set_rate_limit(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("rate-limit", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `rate-limit`.
+    pub fn clear_rate_limit(&mut self) -> &mut Self {
+        self.0.clear("rate-limit");
+        self
+    }
+
+    /// Sets `rate-limit-dst-mask`.
+    ///
+    /// Rate limit destination mask. Destination prefix length used for address-based rate-limit buckets. The value 0 means the full address. Default: `0`.
+    pub fn set_rate_limit_dst_mask(&mut self, value: i64) -> &mut Self {
+        self.0.set("rate-limit-dst-mask", Value::Integer(value));
+        self
+    }
+
+    /// Clears `rate-limit-dst-mask`.
+    pub fn clear_rate_limit_dst_mask(&mut self) -> &mut Self {
+        self.0.clear("rate-limit-dst-mask");
+        self
+    }
+
+    /// Sets `rate-limit-mode`.
+    ///
+    /// Rate limit mode. Selects whether rate limits are grouped by virtual, source address, destination address, or a combination. Default: `object`.
+    pub fn set_rate_limit_mode(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("rate-limit-mode", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `rate-limit-mode`.
+    pub fn clear_rate_limit_mode(&mut self) -> &mut Self {
+        self.0.clear("rate-limit-mode");
+        self
+    }
+
+    /// Sets `rate-limit-src-mask`.
+    ///
+    /// Rate limit source mask. Source prefix length used for address-based rate-limit buckets. The value 0 means the full address. Default: `0`.
+    pub fn set_rate_limit_src_mask(&mut self, value: i64) -> &mut Self {
+        self.0.set("rate-limit-src-mask", Value::Integer(value));
+        self
+    }
+
+    /// Clears `rate-limit-src-mask`.
+    pub fn clear_rate_limit_src_mask(&mut self) -> &mut Self {
+        self.0.clear("rate-limit-src-mask");
+        self
+    }
+
+    /// Sets `serverssl-use-sni`.
+    ///
+    /// Server SSL uses SNI. Default: `disabled`.
+    pub fn set_serverssl_use_sni(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("serverssl-use-sni", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `serverssl-use-sni`.
+    pub fn clear_serverssl_use_sni(&mut self) -> &mut Self {
+        self.0.clear("serverssl-use-sni");
+        self
+    }
+
+    /// Sets `service-down-immediate-action`.
+    ///
+    /// Service down immediate action. Action on a new client SYN while the virtual is unavailable. Default: `none`.
+    pub fn set_service_down_immediate_action(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("service-down-immediate-action", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `service-down-immediate-action`.
+    pub fn clear_service_down_immediate_action(&mut self) -> &mut Self {
+        self.0.clear("service-down-immediate-action");
+        self
+    }
+
+    /// Sets `service-policy`.
+    ///
+    /// Service policy. Attached service policy name.
+    pub fn set_service_policy(&mut self, path: &str) -> &mut Self {
+        self.0.set("service-policy", link(path));
+        self
+    }
+
+    /// Clears `service-policy`.
+    pub fn clear_service_policy(&mut self) -> &mut Self {
+        self.0.clear("service-policy");
+        self
+    }
+
+    /// Sets `source-port`.
+    ///
+    /// Source port. Controls whether source ports are preserved or translated. Default: `preserve`.
+    pub fn set_source_port(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("source-port", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `source-port`.
+    pub fn clear_source_port(&mut self) -> &mut Self {
+        self.0.clear("source-port");
+        self
+    }
+
+    /// Sets `translate-address`.
+    ///
+    /// Translate address. Controls destination address translation to a pool member. Default: `enabled`.
+    pub fn set_translate_address(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("translate-address", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `translate-address`.
+    pub fn clear_translate_address(&mut self) -> &mut Self {
+        self.0.clear("translate-address");
+        self
+    }
+
+    /// Sets `translate-port`.
+    ///
+    /// Translate port. Controls destination port translation to a pool member. Default: `enabled`.
+    pub fn set_translate_port(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("translate-port", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `translate-port`.
+    pub fn clear_translate_port(&mut self) -> &mut Self {
+        self.0.clear("translate-port");
+        self
+    }
+
+    /// Sets `transparent-nexthop`.
+    ///
+    /// Transparent next hop. Egress interface for the traffic. It preserves the Layer 2 address, and thus disables Layer 3 address translation.
+    pub fn set_transparent_nexthop(&mut self, path: &str) -> &mut Self {
+        self.0.set("transparent-nexthop", link(path));
+        self
+    }
+
+    /// Clears `transparent-nexthop`.
+    pub fn clear_transparent_nexthop(&mut self) -> &mut Self {
+        self.0.clear("transparent-nexthop");
+        self
+    }
+
+    /// Sets `dhcp-relay`.
+    ///
+    /// DHCP relay. Relays DHCP requests to members of the selected pool. Default: `false`. Only a replacement of the object changes it.
+    pub fn set_dhcp_relay(&mut self, value: bool) -> &mut Self {
+        self.0.set("dhcp-relay", Value::Flag(value));
+        self
+    }
+
+    /// Clears `dhcp-relay`.
+    pub fn clear_dhcp_relay(&mut self) -> &mut Self {
+        self.0.clear("dhcp-relay");
+        self
+    }
+
+    /// Sets `internal`.
+    ///
+    /// Internal. Identifies a virtual used internally by another virtual, such as for content adaptation. Default: `false`. Only a replacement of the object changes it.
+    pub fn set_internal(&mut self, value: bool) -> &mut Self {
+        self.0.set("internal", Value::Flag(value));
+        self
+    }
+
+    /// Clears `internal`.
+    pub fn clear_internal(&mut self) -> &mut Self {
+        self.0.clear("internal");
+        self
+    }
+
+    /// Sets `ip-forward`.
+    ///
+    /// IP forwarding. Forwards packets to the original destination without selecting a pool member. Default: `false`. Only a replacement of the object changes it.
+    pub fn set_ip_forward(&mut self, value: bool) -> &mut Self {
+        self.0.set("ip-forward", Value::Flag(value));
+        self
+    }
+
+    /// Clears `ip-forward`.
+    pub fn clear_ip_forward(&mut self) -> &mut Self {
+        self.0.clear("ip-forward");
+        self
+    }
+
+    /// Sets `l2-forward`.
+    ///
+    /// Layer 2 forwarding. Enables Layer 2 forwarding for the applicable VLAN. Default: `false`. Only a replacement of the object changes it.
+    pub fn set_l2_forward(&mut self, value: bool) -> &mut Self {
+        self.0.set("l2-forward", Value::Flag(value));
+        self
+    }
+
+    /// Clears `l2-forward`.
+    pub fn clear_l2_forward(&mut self) -> &mut Self {
+        self.0.clear("l2-forward");
+        self
+    }
+
+    /// Sets `reject`.
+    ///
+    /// Reject. Rejects traffic addressed to this virtual. Default: `false`. Only a replacement of the object changes it.
+    pub fn set_reject(&mut self, value: bool) -> &mut Self {
+        self.0.set("reject", Value::Flag(value));
+        self
+    }
+
+    /// Clears `reject`.
+    pub fn clear_reject(&mut self) -> &mut Self {
+        self.0.clear("reject");
+        self
+    }
+
     /// Sets `app-service`.
     ///
     /// app-service. Application service that owns the object.
@@ -27487,20 +27937,6 @@ impl VirtualEdit<'_> {
     /// Clears `app-service`.
     pub fn clear_app_service(&mut self) -> &mut Self {
         self.0.clear("app-service");
-        self
-    }
-
-    /// Sets `auto-lasthop`.
-    ///
-    /// auto-lasthop. Controls automatic last-hop selection for return traffic. Default: `default`.
-    pub fn set_auto_lasthop(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("auto-lasthop", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `auto-lasthop`.
-    pub fn clear_auto_lasthop(&mut self) -> &mut Self {
-        self.0.clear("auto-lasthop");
         self
     }
 
@@ -27518,48 +27954,6 @@ impl VirtualEdit<'_> {
         self
     }
 
-    /// Sets `cmp-enabled`.
-    ///
-    /// cmp-enabled. Controls Clustered Multiprocessing acceleration on supported platforms. Default: `yes`.
-    pub fn set_cmp_enabled(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("cmp-enabled", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `cmp-enabled`.
-    pub fn clear_cmp_enabled(&mut self) -> &mut Self {
-        self.0.clear("cmp-enabled");
-        self
-    }
-
-    /// Sets `connection-limit`.
-    ///
-    /// connection-limit. Maximum concurrent connections handled by this listener.
-    pub fn set_connection_limit(&mut self, value: i64) -> &mut Self {
-        self.0.set("connection-limit", Value::Integer(value));
-        self
-    }
-
-    /// Clears `connection-limit`.
-    pub fn clear_connection_limit(&mut self) -> &mut Self {
-        self.0.clear("connection-limit");
-        self
-    }
-
-    /// Sets `dhcp-relay`.
-    ///
-    /// dhcp-relay. Relays DHCP requests to members of the selected pool. Default: `pool-based`.
-    pub fn set_dhcp_relay(&mut self, value: bool) -> &mut Self {
-        self.0.set("dhcp-relay", Value::Flag(value));
-        self
-    }
-
-    /// Clears `dhcp-relay`.
-    pub fn clear_dhcp_relay(&mut self) -> &mut Self {
-        self.0.clear("dhcp-relay");
-        self
-    }
-
     /// Sets `disabled`.
     ///
     /// disabled. Stops accepting new connections while allowing existing connections to finish. Default: `true`.
@@ -27571,106 +27965,6 @@ impl VirtualEdit<'_> {
     /// Clears `disabled`.
     pub fn clear_disabled(&mut self) -> &mut Self {
         self.0.clear("disabled");
-        self
-    }
-
-    /// Sets `fallback-persistence`.
-    ///
-    /// fallback-persistence. Persistence profile used when the default persistence profile is unavailable.
-    pub fn set_fallback_persistence(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0
-            .set("fallback-persistence", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `fallback-persistence`.
-    pub fn clear_fallback_persistence(&mut self) -> &mut Self {
-        self.0.clear("fallback-persistence");
-        self
-    }
-
-    /// Sets `flow-eviction-policy`.
-    ///
-    /// flow-eviction-policy. Policy for evicting flows as connection usage approaches its limit.
-    pub fn set_flow_eviction_policy(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0
-            .set("flow-eviction-policy", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `flow-eviction-policy`.
-    pub fn clear_flow_eviction_policy(&mut self) -> &mut Self {
-        self.0.clear("flow-eviction-policy");
-        self
-    }
-
-    /// Sets `fw-enforced-policy`.
-    ///
-    /// fw-enforced-policy. Firewall policy actively applied to traffic.
-    pub fn set_fw_enforced_policy(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("fw-enforced-policy", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `fw-enforced-policy`.
-    pub fn clear_fw_enforced_policy(&mut self) -> &mut Self {
-        self.0.clear("fw-enforced-policy");
-        self
-    }
-
-    /// Sets `fw-staged-policy`.
-    ///
-    /// fw-staged-policy. Firewall policy evaluated in staged mode.
-    pub fn set_fw_staged_policy(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("fw-staged-policy", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `fw-staged-policy`.
-    pub fn clear_fw_staged_policy(&mut self) -> &mut Self {
-        self.0.clear("fw-staged-policy");
-        self
-    }
-
-    /// Sets `gtm-score`.
-    ///
-    /// gtm-score. Score available to BIG-IP DNS load-balancing decisions.
-    pub fn set_gtm_score(&mut self, value: i64) -> &mut Self {
-        self.0.set("gtm-score", Value::Integer(value));
-        self
-    }
-
-    /// Clears `gtm-score`.
-    pub fn clear_gtm_score(&mut self) -> &mut Self {
-        self.0.clear("gtm-score");
-        self
-    }
-
-    /// Sets `internal`.
-    ///
-    /// internal. Identifies a virtual used internally by another virtual, such as for content adaptation. Default: `pool-based`.
-    pub fn set_internal(&mut self, value: bool) -> &mut Self {
-        self.0.set("internal", Value::Flag(value));
-        self
-    }
-
-    /// Clears `internal`.
-    pub fn clear_internal(&mut self) -> &mut Self {
-        self.0.clear("internal");
-        self
-    }
-
-    /// Sets `ip-forward`.
-    ///
-    /// ip-forward. Forwards packets to the original destination without selecting a pool member. Default: `pool-based`.
-    pub fn set_ip_forward(&mut self, value: bool) -> &mut Self {
-        self.0.set("ip-forward", Value::Flag(value));
-        self
-    }
-
-    /// Clears `ip-forward`.
-    pub fn clear_ip_forward(&mut self) -> &mut Self {
-        self.0.clear("ip-forward");
         self
     }
 
@@ -27689,62 +27983,6 @@ impl VirtualEdit<'_> {
         self
     }
 
-    /// Sets `l2-forward`.
-    ///
-    /// l2-forward. Enables Layer 2 forwarding for the applicable VLAN. Default: `pool-based`.
-    pub fn set_l2_forward(&mut self, value: bool) -> &mut Self {
-        self.0.set("l2-forward", Value::Flag(value));
-        self
-    }
-
-    /// Clears `l2-forward`.
-    pub fn clear_l2_forward(&mut self) -> &mut Self {
-        self.0.clear("l2-forward");
-        self
-    }
-
-    /// Sets `last-hop-pool`.
-    ///
-    /// last-hop-pool. Pool of last-hop routers used for reply traffic.
-    pub fn set_last_hop_pool(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("last-hop-pool", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `last-hop-pool`.
-    pub fn clear_last_hop_pool(&mut self) -> &mut Self {
-        self.0.clear("last-hop-pool");
-        self
-    }
-
-    /// Sets `mask`.
-    ///
-    /// mask. Address mask for matching a network virtual destination. Default: `ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff`.
-    pub fn set_mask(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("mask", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `mask`.
-    pub fn clear_mask(&mut self) -> &mut Self {
-        self.0.clear("mask");
-        self
-    }
-
-    /// Sets `mirror`.
-    ///
-    /// mirror. Controls connection state mirroring to the standby member.
-    pub fn set_mirror(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("mirror", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `mirror`.
-    pub fn clear_mirror(&mut self) -> &mut Self {
-        self.0.clear("mirror");
-        self
-    }
-
     /// Sets `mobile-app-tunnel`.
     ///
     /// mobile-app-tunnel. Deprecated since version 13.1. Default: `disabled`.
@@ -27759,20 +27997,6 @@ impl VirtualEdit<'_> {
         self
     }
 
-    /// Sets `nat64`.
-    ///
-    /// nat64. Controls translation between IPv6 and IPv4 on the virtual. Default: `disabled`.
-    pub fn set_nat64(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("nat64", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `nat64`.
-    pub fn clear_nat64(&mut self) -> &mut Self {
-        self.0.clear("nat64");
-        self
-    }
-
     /// Sets `tm-partition`.
     ///
     /// tm-partition. Administrative partition indicated by this property. Default: `Common`.
@@ -27784,134 +28008,6 @@ impl VirtualEdit<'_> {
     /// Clears `tm-partition`.
     pub fn clear_tm_partition(&mut self) -> &mut Self {
         self.0.clear("tm-partition");
-        self
-    }
-
-    /// Sets `per-flow-request-access-policy`.
-    ///
-    /// per-flow-request-access-policy. Per-flow request access policy reference.
-    pub fn set_per_flow_request_access_policy(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0
-            .set("per-flow-request-access-policy", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `per-flow-request-access-policy`.
-    pub fn clear_per_flow_request_access_policy(&mut self) -> &mut Self {
-        self.0.clear("per-flow-request-access-policy");
-        self
-    }
-
-    /// Sets `rate-class`.
-    ///
-    /// rate-class. Name of the configured traffic rate class.
-    pub fn set_rate_class(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("rate-class", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `rate-class`.
-    pub fn clear_rate_class(&mut self) -> &mut Self {
-        self.0.clear("rate-class");
-        self
-    }
-
-    /// Sets `rate-limit`.
-    ///
-    /// rate-limit. Maximum accepted connection rate per second. Default: `0`.
-    pub fn set_rate_limit(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("rate-limit", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `rate-limit`.
-    pub fn clear_rate_limit(&mut self) -> &mut Self {
-        self.0.clear("rate-limit");
-        self
-    }
-
-    /// Sets `rate-limit-dst-mask`.
-    ///
-    /// rate-limit-dst-mask. Destination prefix length used for address-based rate-limit buckets. The value 0 means the full address. Default: `0`.
-    pub fn set_rate_limit_dst_mask(&mut self, value: i64) -> &mut Self {
-        self.0.set("rate-limit-dst-mask", Value::Integer(value));
-        self
-    }
-
-    /// Clears `rate-limit-dst-mask`.
-    pub fn clear_rate_limit_dst_mask(&mut self) -> &mut Self {
-        self.0.clear("rate-limit-dst-mask");
-        self
-    }
-
-    /// Sets `rate-limit-mode`.
-    ///
-    /// rate-limit-mode. Selects whether rate limits are grouped by virtual, source address, destination address, or a combination. Default: `object`.
-    pub fn set_rate_limit_mode(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("rate-limit-mode", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `rate-limit-mode`.
-    pub fn clear_rate_limit_mode(&mut self) -> &mut Self {
-        self.0.clear("rate-limit-mode");
-        self
-    }
-
-    /// Sets `rate-limit-src-mask`.
-    ///
-    /// rate-limit-src-mask. Source prefix length used for address-based rate-limit buckets. The value 0 means the full address. Default: `0`.
-    pub fn set_rate_limit_src_mask(&mut self, value: i64) -> &mut Self {
-        self.0.set("rate-limit-src-mask", Value::Integer(value));
-        self
-    }
-
-    /// Clears `rate-limit-src-mask`.
-    pub fn clear_rate_limit_src_mask(&mut self) -> &mut Self {
-        self.0.clear("rate-limit-src-mask");
-        self
-    }
-
-    /// Sets `reject`.
-    ///
-    /// reject. Rejects traffic addressed to this virtual. Default: `pool-based`.
-    pub fn set_reject(&mut self, value: bool) -> &mut Self {
-        self.0.set("reject", Value::Flag(value));
-        self
-    }
-
-    /// Clears `reject`.
-    pub fn clear_reject(&mut self) -> &mut Self {
-        self.0.clear("reject");
-        self
-    }
-
-    /// Sets `service-down-immediate-action`.
-    ///
-    /// service-down-immediate-action. Action on a new client SYN while the virtual is unavailable. Default: `none`.
-    pub fn set_service_down_immediate_action(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0
-            .set("service-down-immediate-action", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `service-down-immediate-action`.
-    pub fn clear_service_down_immediate_action(&mut self) -> &mut Self {
-        self.0.clear("service-down-immediate-action");
-        self
-    }
-
-    /// Sets `service-policy`.
-    ///
-    /// service-policy. Attached service policy name.
-    pub fn set_service_policy(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("service-policy", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `service-policy`.
-    pub fn clear_service_policy(&mut self) -> &mut Self {
-        self.0.clear("service-policy");
         self
     }
 
@@ -27940,20 +28036,6 @@ impl VirtualEdit<'_> {
     /// Clears `snatpool`.
     pub fn clear_snatpool(&mut self) -> &mut Self {
         self.0.clear("snatpool");
-        self
-    }
-
-    /// Sets `source-port`.
-    ///
-    /// source-port. Controls whether source ports are preserved or translated. Default: `preserve`.
-    pub fn set_source_port(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("source-port", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `source-port`.
-    pub fn clear_source_port(&mut self) -> &mut Self {
-        self.0.clear("source-port");
         self
     }
 
@@ -28011,48 +28093,6 @@ impl VirtualEdit<'_> {
     /// Clears `traffic-acceleration-status`.
     pub fn clear_traffic_acceleration_status(&mut self) -> &mut Self {
         self.0.clear("traffic-acceleration-status");
-        self
-    }
-
-    /// Sets `translate-address`.
-    ///
-    /// translate-address. Controls destination address translation to a pool member. Default: `enabled`.
-    pub fn set_translate_address(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("translate-address", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `translate-address`.
-    pub fn clear_translate_address(&mut self) -> &mut Self {
-        self.0.clear("translate-address");
-        self
-    }
-
-    /// Sets `translate-port`.
-    ///
-    /// translate-port. Controls destination port translation to a pool member. Default: `enabled`.
-    pub fn set_translate_port(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("translate-port", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `translate-port`.
-    pub fn clear_translate_port(&mut self) -> &mut Self {
-        self.0.clear("translate-port");
-        self
-    }
-
-    /// Sets `transparent-nexthop`.
-    ///
-    /// transparent-nexthop. Egress interface for the traffic. It preserves the Layer 2 address, and thus disables Layer 3 address translation.
-    pub fn set_transparent_nexthop(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("transparent-nexthop", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `transparent-nexthop`.
-    pub fn clear_transparent_nexthop(&mut self) -> &mut Self {
-        self.0.clear("transparent-nexthop");
         self
     }
 

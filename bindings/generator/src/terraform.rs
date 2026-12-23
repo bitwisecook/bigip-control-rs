@@ -708,7 +708,7 @@ mod tests {
         // flag value.
         assert!(schema.unfit.contains(&(
             "ltm/virtual".into(),
-            "internal".into(),
+            "stateless".into(),
             "pool-based".into()
         )));
         assert!(

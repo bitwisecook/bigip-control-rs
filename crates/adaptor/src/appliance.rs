@@ -1123,7 +1123,9 @@ fn planned(
     edits: &[Edit],
 ) -> (bigip_planner::Plan, Vec<Problem>) {
     let edits = crate::full_names::complete(edits);
+    let edits = crate::codec::listener::one_translation(&edits, baselines);
     let mut plan = plan_with(baselines, &edits, Some(crate::schema()));
+    crate::codec::listener::leave_out(&mut plan);
     refuse_fixed(&mut plan);
     crate::copy::successor::settle(&mut plan, baselines);
     crate::full_names::refuse_short(&mut plan);

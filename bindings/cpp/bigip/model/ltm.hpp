@@ -6441,48 +6441,49 @@ class Pool : public ::bigip::model::Object {
     ::std::optional<::std::string> load_balancing_mode() const { return text_("load-balancing-mode"); }
     /** Priority group activation. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> min_active_members() const { return integer_("min-active-members"); }
+    /** Allow SNAT. Default: `yes`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> allow_snat() const { return text_("allow-snat"); }
     /** Health monitors. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> monitor() const { return text_("monitor"); }
+    /** Autoscale group ID. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> autoscale_group_id() const { return text_("autoscale-group-id"); }
     /** Members. Each part, by name. */
     ::std::map<::std::string, PoolMembers> members() const;
-    /** allow-snat. Default: `yes`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> allow_snat() const { return text_("allow-snat"); }
+    /** Gateway failsafe device. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> gateway_failsafe_device() const { return text_("gateway-failsafe-device"); }
+    /** Ignore persisted weight. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> ignore_persisted_weight() const { return text_("ignore-persisted-weight"); }
+    /** IP ToS to client. Default: `pass-through`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> ip_tos_to_client() const { return text_("ip-tos-to-client"); }
+    /** IP ToS to server. Default: `pass-through`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> ip_tos_to_server() const { return text_("ip-tos-to-server"); }
+    /** Link QoS to client. Default: `pass-through`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> link_qos_to_client() const { return text_("link-qos-to-client"); }
+    /** Link QoS to server. Default: `pass-through`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> link_qos_to_server() const { return text_("link-qos-to-server"); }
+    /** Minimum up members. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> min_up_members() const { return integer_("min-up-members"); }
+    /** Minimum up members action. Default: `failover`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> min_up_members_action() const { return text_("min-up-members-action"); }
+    /** Minimum up members checking. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it.
+     */
+    ::std::optional<::std::string> min_up_members_checking() const { return text_("min-up-members-checking"); }
+    /** Queue depth limit. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> queue_depth_limit() const { return integer_("queue-depth-limit"); }
+    /** Queue on connection limit. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> queue_on_connection_limit() const { return text_("queue-on-connection-limit"); }
+    /** Queue time limit. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> queue_time_limit() const { return integer_("queue-time-limit"); }
+    /** Reselect tries. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> reselect_tries() const { return integer_("reselect-tries"); }
+    /** Service down action. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> service_down_action() const { return text_("service-down-action"); }
+    /** Slow ramp time. Default: `10`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> slow_ramp_time() const { return integer_("slow-ramp-time"); }
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** autoscale-group-id. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> autoscale_group_id() const { return text_("autoscale-group-id"); }
-    /** gateway-failsafe-device. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> gateway_failsafe_device() const { return text_("gateway-failsafe-device"); }
-    /** ignore-persisted-weight. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> ignore_persisted_weight() const { return text_("ignore-persisted-weight"); }
-    /** ip-tos-to-client. Default: `65535`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> ip_tos_to_client() const { return text_("ip-tos-to-client"); }
-    /** ip-tos-to-server. Default: `65535`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> ip_tos_to_server() const { return text_("ip-tos-to-server"); }
-    /** link-qos-to-client. Default: `65535`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> link_qos_to_client() const { return text_("link-qos-to-client"); }
-    /** link-qos-to-server. Default: `65535`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> link_qos_to_server() const { return text_("link-qos-to-server"); }
-    /** min-up-members. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::int64_t> min_up_members() const { return integer_("min-up-members"); }
-    /** min-up-members-action. Default: `failover`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> min_up_members_action() const { return text_("min-up-members-action"); }
-    /** min-up-members-checking. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> min_up_members_checking() const { return text_("min-up-members-checking"); }
     /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** queue-depth-limit. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::int64_t> queue_depth_limit() const { return integer_("queue-depth-limit"); }
-    /** queue-on-connection-limit. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> queue_on_connection_limit() const { return text_("queue-on-connection-limit"); }
-    /** queue-time-limit. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::int64_t> queue_time_limit() const { return integer_("queue-time-limit"); }
-    /** reselect-tries. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::int64_t> reselect_tries() const { return integer_("reselect-tries"); }
-    /** service-down-action. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> service_down_action() const { return text_("service-down-action"); }
-    /** slow-ramp-time. Default: `10`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::int64_t> slow_ramp_time() const { return integer_("slow-ramp-time"); }
     /** traffic-acceleration-status. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> traffic_acceleration_status() const { return text_("traffic-acceleration-status"); }
     /** profiles. @throws bigip::not_loaded_error If the load did not read it. */
@@ -6519,24 +6520,20 @@ class PoolEdit : public ::bigip::model::Edit {
     void min_active_members(::std::int64_t value) { assign_("min-active-members", ::bigip::Value(value)); }
     /** Gives `min-active-members` back its default. */
     void clear_min_active_members() { unset_("min-active-members"); }
-    /** Sets `monitor`. */
-    void monitor(::std::string_view value) { assign_("monitor", ::bigip::Value(value)); }
-    /** Gives `monitor` back its default. */
-    void clear_monitor() { unset_("monitor"); }
-    /** The edits of the parts of `members`, by name. */
-    ::bigip::model::PartsEdit<PoolMembersEdit> members() const { return parts_<PoolMembersEdit>("members"); }
     /** Sets `allow-snat`. */
     void allow_snat(::std::string_view value) { assign_("allow-snat", ::bigip::Value(value)); }
     /** Gives `allow-snat` back its default. */
     void clear_allow_snat() { unset_("allow-snat"); }
-    /** Sets `app-service`. */
-    void app_service(::std::string_view value) { assign_("app-service", ::bigip::Value(value)); }
-    /** Gives `app-service` back its default. */
-    void clear_app_service() { unset_("app-service"); }
+    /** Sets `monitor`. */
+    void monitor(::std::string_view value) { assign_("monitor", ::bigip::Value(value)); }
+    /** Gives `monitor` back its default. */
+    void clear_monitor() { unset_("monitor"); }
     /** Sets `autoscale-group-id`. */
     void autoscale_group_id(::std::string_view value) { assign_("autoscale-group-id", ::bigip::Value(value)); }
     /** Gives `autoscale-group-id` back its default. */
     void clear_autoscale_group_id() { unset_("autoscale-group-id"); }
+    /** The edits of the parts of `members`, by name. */
+    ::bigip::model::PartsEdit<PoolMembersEdit> members() const { return parts_<PoolMembersEdit>("members"); }
     /** Sets `gateway-failsafe-device`. */
     void gateway_failsafe_device(::std::string_view value) {
         assign_("gateway-failsafe-device", ::bigip::Value(value));
@@ -6579,10 +6576,6 @@ class PoolEdit : public ::bigip::model::Edit {
     }
     /** Gives `min-up-members-checking` back its default. */
     void clear_min_up_members_checking() { unset_("min-up-members-checking"); }
-    /** Sets `tm-partition`. */
-    void tm_partition(::std::string_view value) { assign_("tm-partition", ::bigip::Value(value)); }
-    /** Gives `tm-partition` back its default. */
-    void clear_tm_partition() { unset_("tm-partition"); }
     /** Sets `queue-depth-limit`. */
     void queue_depth_limit(::std::int64_t value) { assign_("queue-depth-limit", ::bigip::Value(value)); }
     /** Gives `queue-depth-limit` back its default. */
@@ -6609,6 +6602,14 @@ class PoolEdit : public ::bigip::model::Edit {
     void slow_ramp_time(::std::int64_t value) { assign_("slow-ramp-time", ::bigip::Value(value)); }
     /** Gives `slow-ramp-time` back its default. */
     void clear_slow_ramp_time() { unset_("slow-ramp-time"); }
+    /** Sets `app-service`. */
+    void app_service(::std::string_view value) { assign_("app-service", ::bigip::Value(value)); }
+    /** Gives `app-service` back its default. */
+    void clear_app_service() { unset_("app-service"); }
+    /** Sets `tm-partition`. */
+    void tm_partition(::std::string_view value) { assign_("tm-partition", ::bigip::Value(value)); }
+    /** Gives `tm-partition` back its default. */
+    void clear_tm_partition() { unset_("tm-partition"); }
     /** Sets `traffic-acceleration-status`. */
     void traffic_acceleration_status(::std::string_view value) {
         assign_("traffic-acceleration-status", ::bigip::Value(value));
@@ -11123,140 +11124,154 @@ class Virtual : public ::bigip::model::Object {
     ::std::optional<::std::string> address_status() const { return text_("address-status"); }
     /** Description. Operator-supplied description. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> description() const { return text_("description"); }
+    /** Auto last hop. Controls automatic last-hop selection for return traffic. Default: `default`. @throws
+     * bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> auto_lasthop() const { return text_("auto-lasthop"); }
     /** Destination. Listener address and service port. A BIG-IP address can include a route-domain suffix. @throws
      * bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::bigip::EndpointText> destination() const { return endpoint_("destination"); }
+    /** CMP enabled. Controls Clustered Multiprocessing acceleration on supported platforms. Default: `yes`. @throws
+     * bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> cmp_enabled() const { return text_("cmp-enabled"); }
     /** Protocol. IP protocol matched by the listener, such as TCP or UDP. Default: `any`. @throws
      * bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> ip_protocol() const { return text_("ip-protocol"); }
+    /** Connection limit. Maximum concurrent connections handled by this listener. Default: `0`. @throws
+     * bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> connection_limit() const { return integer_("connection-limit"); }
     /** Source address. Source address or network allowed to match this virtual. Default: `0.0.0.0/0`. @throws
      * bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> source() const { return text_("source"); }
     /** State. Allows this listener to accept new connections. Default: `true`. @throws bigip::not_loaded_error If the
      * load did not read it. */
     ::std::optional<bool> enabled() const { return flag_("enabled"); }
+    /** Eviction protected. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> eviction_protected() const { return text_("eviction-protected"); }
     /** Default pool. Default LTM pool that receives traffic unless policy or an iRule directs it elsewhere. @throws
      * bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> default_pool() const { return text_("default-pool"); }
+    /** Fallback persistence profile. Persistence profile used when the default persistence profile is unavailable.
+     * @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> fallback_persistence() const { return text_("fallback-persistence"); }
+    /** Flow eviction policy. Policy for evicting flows as connection usage approaches its limit. @throws
+     * bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> flow_eviction_policy() const { return text_("flow-eviction-policy"); }
     /** iRules. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::vector<::std::string>> rules() const { return links_("rules"); }
+    /** Enforced firewall policy. Firewall policy actively applied to traffic. @throws bigip::not_loaded_error If the
+     * load did not read it. */
+    ::std::optional<::std::string> fw_enforced_policy() const { return text_("fw-enforced-policy"); }
     /** VLANs and tunnels. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::vector<::std::string>> vlans() const { return links_("vlans"); }
+    /** Staged firewall policy. Firewall policy evaluated in staged mode. @throws bigip::not_loaded_error If the load
+     * did not read it. */
+    ::std::optional<::std::string> fw_staged_policy() const { return text_("fw-staged-policy"); }
     /** VLAN list is an allow list. Interprets the selected VLAN list as an allow list for this virtual. Default:
      * `false`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<bool> vlans_enabled() const { return flag_("vlans-enabled"); }
+    /** GTM score. Score available to BIG-IP DNS load-balancing decisions. Default: `0`. @throws bigip::not_loaded_error
+     * If the load did not read it. */
+    ::std::optional<::std::int64_t> gtm_score() const { return integer_("gtm-score"); }
     /** Traffic matching criteria. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> traffic_matching_criteria() const { return text_("traffic-matching-criteria"); }
     /** ACME HTTP-01 challenge. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> acmev2_challenge() const { return text_("acmev2-challenge"); }
-    /** app-service. Application service that owns the object. @throws bigip::not_loaded_error If the load did not read
-     * it. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** auto-lasthop. Controls automatic last-hop selection for return traffic. Default: `default`. @throws
-     * bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> auto_lasthop() const { return text_("auto-lasthop"); }
-    /** bwc-policy. Bandwidth controller policy for inbound traffic. @throws bigip::not_loaded_error If the load did not
-     * read it. */
-    ::std::optional<::std::string> bwc_policy() const { return text_("bwc-policy"); }
-    /** cmp-enabled. Controls Clustered Multiprocessing acceleration on supported platforms. Default: `yes`. @throws
-     * bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> cmp_enabled() const { return text_("cmp-enabled"); }
-    /** connection-limit. Maximum concurrent connections handled by this listener. @throws bigip::not_loaded_error If
-     * the load did not read it. */
-    ::std::optional<::std::int64_t> connection_limit() const { return integer_("connection-limit"); }
-    /** dhcp-relay. Relays DHCP requests to members of the selected pool. Default: `pool-based`. @throws
-     * bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> dhcp_relay() const { return flag_("dhcp-relay"); }
-    /** disabled. Stops accepting new connections while allowing existing connections to finish. Default: `true`.
-     * @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> disabled() const { return flag_("disabled"); }
-    /** fallback-persistence. Persistence profile used when the default persistence profile is unavailable. @throws
-     * bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> fallback_persistence() const { return text_("fallback-persistence"); }
-    /** null. The vendor table lists this label without defining a corresponding selector or behaviour. The device sets
-     * it. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> null() const { return text_("null"); }
-    /** flow-eviction-policy. Policy for evicting flows as connection usage approaches its limit. @throws
-     * bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> flow_eviction_policy() const { return text_("flow-eviction-policy"); }
-    /** fw-enforced-policy. Firewall policy actively applied to traffic. @throws bigip::not_loaded_error If the load did
-     * not read it. */
-    ::std::optional<::std::string> fw_enforced_policy() const { return text_("fw-enforced-policy"); }
-    /** fw-staged-policy. Firewall policy evaluated in staged mode. @throws bigip::not_loaded_error If the load did not
-     * read it. */
-    ::std::optional<::std::string> fw_staged_policy() const { return text_("fw-staged-policy"); }
-    /** gtm-score. Score available to BIG-IP DNS load-balancing decisions. @throws bigip::not_loaded_error If the load
-     * did not read it. */
-    ::std::optional<::std::int64_t> gtm_score() const { return integer_("gtm-score"); }
-    /** internal. Identifies a virtual used internally by another virtual, such as for content adaptation. Default:
-     * `pool-based`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> internal() const { return flag_("internal"); }
-    /** ip-forward. Forwards packets to the original destination without selecting a pool member. Default: `pool-based`.
-     * @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> ip_forward() const { return flag_("ip-forward"); }
-    /** ip-intelligence-policy. Attached IP Intelligence policy. @throws bigip::not_loaded_error If the load did not
-     * read it. */
-    ::std::optional<::std::string> ip_intelligence_policy() const { return text_("ip-intelligence-policy"); }
-    /** l2-forward. Enables Layer 2 forwarding for the applicable VLAN. Default: `pool-based`. @throws
-     * bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> l2_forward() const { return flag_("l2-forward"); }
-    /** last-hop-pool. Pool of last-hop routers used for reply traffic. @throws bigip::not_loaded_error If the load did
+    /** Last hop pool. Pool of last-hop routers used for reply traffic. @throws bigip::not_loaded_error If the load did
      * not read it. */
     ::std::optional<::std::string> last_hop_pool() const { return text_("last-hop-pool"); }
-    /** mask. Address mask for matching a network virtual destination. Default:
+    /** Mask. Address mask for matching a network virtual destination. Default:
      * `ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> mask() const { return text_("mask"); }
-    /** mirror. Controls connection state mirroring to the standby member. @throws bigip::not_loaded_error If the load
-     * did not read it. */
+    /** Connection mirroring. Controls connection state mirroring to the standby member. Default: `disabled`. @throws
+     * bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> mirror() const { return text_("mirror"); }
-    /** mobile-app-tunnel. Deprecated since version 13.1. Default: `disabled`. @throws bigip::not_loaded_error If the
-     * load did not read it. */
-    ::std::optional<::std::string> mobile_app_tunnel() const { return text_("mobile-app-tunnel"); }
-    /** nat64. Controls translation between IPv6 and IPv4 on the virtual. Default: `disabled`. @throws
+    /** NAT64. Controls translation between IPv6 and IPv4 on the virtual. Default: `disabled`. @throws
      * bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> nat64() const { return text_("nat64"); }
-    /** tm-partition. Administrative partition indicated by this property. Default: `Common`. @throws
-     * bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** per-flow-request-access-policy. Per-flow request access policy reference. @throws bigip::not_loaded_error If the
+    /** Per flow request access policy. Per-flow request access policy reference. @throws bigip::not_loaded_error If the
      * load did not read it. */
     ::std::optional<::std::string> per_flow_request_access_policy() const {
         return text_("per-flow-request-access-policy");
     }
-    /** rate-class. Name of the configured traffic rate class. @throws bigip::not_loaded_error If the load did not read
+    /** Rate class. Name of the configured traffic rate class. @throws bigip::not_loaded_error If the load did not read
      * it. */
     ::std::optional<::std::string> rate_class() const { return text_("rate-class"); }
-    /** rate-limit. Maximum accepted connection rate per second. Default: `0`. @throws bigip::not_loaded_error If the
-     * load did not read it. */
+    /** Connection rate limit. Maximum accepted connection rate per second. Default: `disabled`. @throws
+     * bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> rate_limit() const { return text_("rate-limit"); }
-    /** rate-limit-dst-mask. Destination prefix length used for address-based rate-limit buckets. The value 0 means the
-     * full address. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Rate limit destination mask. Destination prefix length used for address-based rate-limit buckets. The value 0
+     * means the full address. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> rate_limit_dst_mask() const { return integer_("rate-limit-dst-mask"); }
-    /** rate-limit-mode. Selects whether rate limits are grouped by virtual, source address, destination address, or a
+    /** Rate limit mode. Selects whether rate limits are grouped by virtual, source address, destination address, or a
      * combination. Default: `object`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> rate_limit_mode() const { return text_("rate-limit-mode"); }
-    /** rate-limit-src-mask. Source prefix length used for address-based rate-limit buckets. The value 0 means the full
-     * address. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Rate limit source mask. Source prefix length used for address-based rate-limit buckets. The value 0 means the
+     * full address. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> rate_limit_src_mask() const { return integer_("rate-limit-src-mask"); }
-    /** reject. Rejects traffic addressed to this virtual. Default: `pool-based`. @throws bigip::not_loaded_error If the
-     * load did not read it. */
-    ::std::optional<bool> reject() const { return flag_("reject"); }
-    /** service-down-immediate-action. Action on a new client SYN while the virtual is unavailable. Default: `none`.
+    /** Server SSL uses SNI. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> serverssl_use_sni() const { return text_("serverssl-use-sni"); }
+    /** Service down immediate action. Action on a new client SYN while the virtual is unavailable. Default: `none`.
      * @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> service_down_immediate_action() const {
         return text_("service-down-immediate-action");
     }
-    /** service-policy. Attached service policy name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Service policy. Attached service policy name. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> service_policy() const { return text_("service-policy"); }
+    /** Source port. Controls whether source ports are preserved or translated. Default: `preserve`. @throws
+     * bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> source_port() const { return text_("source-port"); }
+    /** Translate address. Controls destination address translation to a pool member. Default: `enabled`. @throws
+     * bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> translate_address() const { return text_("translate-address"); }
+    /** Translate port. Controls destination port translation to a pool member. Default: `enabled`. @throws
+     * bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> translate_port() const { return text_("translate-port"); }
+    /** Transparent next hop. Egress interface for the traffic. It preserves the Layer 2 address, and thus disables
+     * Layer 3 address translation. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> transparent_nexthop() const { return text_("transparent-nexthop"); }
+    /** DHCP relay. Relays DHCP requests to members of the selected pool. Default: `false`. Only a replacement of the
+     * object changes it. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<bool> dhcp_relay() const { return flag_("dhcp-relay"); }
+    /** Internal. Identifies a virtual used internally by another virtual, such as for content adaptation. Default:
+     * `false`. Only a replacement of the object changes it. @throws bigip::not_loaded_error If the load did not read
+     * it. */
+    ::std::optional<bool> internal() const { return flag_("internal"); }
+    /** IP forwarding. Forwards packets to the original destination without selecting a pool member. Default: `false`.
+     * Only a replacement of the object changes it. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<bool> ip_forward() const { return flag_("ip-forward"); }
+    /** Layer 2 forwarding. Enables Layer 2 forwarding for the applicable VLAN. Default: `false`. Only a replacement of
+     * the object changes it. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<bool> l2_forward() const { return flag_("l2-forward"); }
+    /** Reject. Rejects traffic addressed to this virtual. Default: `false`. Only a replacement of the object changes
+     * it. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<bool> reject() const { return flag_("reject"); }
+    /** app-service. Application service that owns the object. @throws bigip::not_loaded_error If the load did not read
+     * it. */
+    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    /** bwc-policy. Bandwidth controller policy for inbound traffic. @throws bigip::not_loaded_error If the load did not
+     * read it. */
+    ::std::optional<::std::string> bwc_policy() const { return text_("bwc-policy"); }
+    /** disabled. Stops accepting new connections while allowing existing connections to finish. Default: `true`.
+     * @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<bool> disabled() const { return flag_("disabled"); }
+    /** null. The vendor table lists this label without defining a corresponding selector or behaviour. The device sets
+     * it. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> null() const { return text_("null"); }
+    /** ip-intelligence-policy. Attached IP Intelligence policy. @throws bigip::not_loaded_error If the load did not
+     * read it. */
+    ::std::optional<::std::string> ip_intelligence_policy() const { return text_("ip-intelligence-policy"); }
+    /** mobile-app-tunnel. Deprecated since version 13.1. Default: `disabled`. @throws bigip::not_loaded_error If the
+     * load did not read it. */
+    ::std::optional<::std::string> mobile_app_tunnel() const { return text_("mobile-app-tunnel"); }
+    /** tm-partition. Administrative partition indicated by this property. Default: `Common`. @throws
+     * bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** snat. Legacy SNAT automap setting. Use the source address translation group on supported builds. @throws
      * bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> snat() const { return text_("snat"); }
     /** snatpool. Legacy SNAT pool name. See the source address translation group. @throws bigip::not_loaded_error If
      * the load did not read it. */
     ::std::optional<::std::string> snatpool() const { return text_("snatpool"); }
-    /** source-port. Controls whether source ports are preserved or translated. Default: `preserve`. @throws
-     * bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> source_port() const { return text_("source-port"); }
     /** stateless. Distributes packets without retaining connection state. Default: `pool-based`. @throws
      * bigip::not_loaded_error If the load did not read it. */
     ::std::optional<bool> stateless() const { return flag_("stateless"); }
@@ -11269,15 +11284,6 @@ class Virtual : public ::bigip::model::Object {
     /** traffic-acceleration-status. Shows whether the virtual uses a traffic acceleration profile. The system sets this
      * value. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> traffic_acceleration_status() const { return text_("traffic-acceleration-status"); }
-    /** translate-address. Controls destination address translation to a pool member. Default: `enabled`. @throws
-     * bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> translate_address() const { return text_("translate-address"); }
-    /** translate-port. Controls destination port translation to a pool member. Default: `enabled`. @throws
-     * bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> translate_port() const { return text_("translate-port"); }
-    /** transparent-nexthop. Egress interface for the traffic. It preserves the Layer 2 address, and thus disables Layer
-     * 3 address translation. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> transparent_nexthop() const { return text_("transparent-nexthop"); }
     /** urldb-feed-policy. Legacy attached URL database feed policy. @throws bigip::not_loaded_error If the load did not
      * read it. */
     ::std::optional<::std::string> urldb_feed_policy() const { return text_("urldb-feed-policy"); }
@@ -11334,14 +11340,26 @@ class VirtualEdit : public ::bigip::model::Edit {
     void description(::std::string_view value) { assign_("description", ::bigip::Value(value)); }
     /** Gives `description` back its default. */
     void clear_description() { unset_("description"); }
+    /** Sets `auto-lasthop`. */
+    void auto_lasthop(::std::string_view value) { assign_("auto-lasthop", ::bigip::Value(value)); }
+    /** Gives `auto-lasthop` back its default. */
+    void clear_auto_lasthop() { unset_("auto-lasthop"); }
     /** Sets `destination`. */
     void destination(::std::string_view value) { assign_("destination", ::bigip::Value(value)); }
     /** Gives `destination` back its default. */
     void clear_destination() { unset_("destination"); }
+    /** Sets `cmp-enabled`. */
+    void cmp_enabled(::std::string_view value) { assign_("cmp-enabled", ::bigip::Value(value)); }
+    /** Gives `cmp-enabled` back its default. */
+    void clear_cmp_enabled() { unset_("cmp-enabled"); }
     /** Sets `ip-protocol`. */
     void ip_protocol(::std::string_view value) { assign_("ip-protocol", ::bigip::Value(value)); }
     /** Gives `ip-protocol` back its default. */
     void clear_ip_protocol() { unset_("ip-protocol"); }
+    /** Sets `connection-limit`. */
+    void connection_limit(::std::int64_t value) { assign_("connection-limit", ::bigip::Value(value)); }
+    /** Gives `connection-limit` back its default. */
+    void clear_connection_limit() { unset_("connection-limit"); }
     /** Sets `source`. */
     void source(::std::string_view value) { assign_("source", ::bigip::Value(value)); }
     /** Gives `source` back its default. */
@@ -11351,27 +11369,51 @@ class VirtualEdit : public ::bigip::model::Edit {
     void enabled(const char *) = delete;
     /** Gives `enabled` back its default. */
     void clear_enabled() { unset_("enabled"); }
+    /** Sets `eviction-protected`. */
+    void eviction_protected(::std::string_view value) { assign_("eviction-protected", ::bigip::Value(value)); }
+    /** Gives `eviction-protected` back its default. */
+    void clear_eviction_protected() { unset_("eviction-protected"); }
     /** Sets `default-pool`. */
     void default_pool(::std::string_view value) { assign_("default-pool", ::bigip::Value(value)); }
     /** Gives `default-pool` back its default. */
     void clear_default_pool() { unset_("default-pool"); }
+    /** Sets `fallback-persistence`. */
+    void fallback_persistence(::std::string_view value) { assign_("fallback-persistence", ::bigip::Value(value)); }
+    /** Gives `fallback-persistence` back its default. */
+    void clear_fallback_persistence() { unset_("fallback-persistence"); }
+    /** Sets `flow-eviction-policy`. */
+    void flow_eviction_policy(::std::string_view value) { assign_("flow-eviction-policy", ::bigip::Value(value)); }
+    /** Gives `flow-eviction-policy` back its default. */
+    void clear_flow_eviction_policy() { unset_("flow-eviction-policy"); }
     /** Sets `rules`. */
     void rules(const ::std::vector<::std::string_view> &names) {
         assign_("rules", ::bigip::model::detail::names_value(names));
     }
     /** Gives `rules` back its default. */
     void clear_rules() { unset_("rules"); }
+    /** Sets `fw-enforced-policy`. */
+    void fw_enforced_policy(::std::string_view value) { assign_("fw-enforced-policy", ::bigip::Value(value)); }
+    /** Gives `fw-enforced-policy` back its default. */
+    void clear_fw_enforced_policy() { unset_("fw-enforced-policy"); }
     /** Sets `vlans`. */
     void vlans(const ::std::vector<::std::string_view> &names) {
         assign_("vlans", ::bigip::model::detail::names_value(names));
     }
     /** Gives `vlans` back its default. */
     void clear_vlans() { unset_("vlans"); }
+    /** Sets `fw-staged-policy`. */
+    void fw_staged_policy(::std::string_view value) { assign_("fw-staged-policy", ::bigip::Value(value)); }
+    /** Gives `fw-staged-policy` back its default. */
+    void clear_fw_staged_policy() { unset_("fw-staged-policy"); }
     /** Sets `vlans-enabled`. */
     void vlans_enabled(bool value) { assign_("vlans-enabled", ::bigip::Value(value)); }
     void vlans_enabled(const char *) = delete;
     /** Gives `vlans-enabled` back its default. */
     void clear_vlans_enabled() { unset_("vlans-enabled"); }
+    /** Sets `gtm-score`. */
+    void gtm_score(::std::int64_t value) { assign_("gtm-score", ::bigip::Value(value)); }
+    /** Gives `gtm-score` back its default. */
+    void clear_gtm_score() { unset_("gtm-score"); }
     /** Sets `traffic-matching-criteria`. */
     void traffic_matching_criteria(::std::string_view value) {
         assign_("traffic-matching-criteria", ::bigip::Value(value));
@@ -11382,75 +11424,6 @@ class VirtualEdit : public ::bigip::model::Edit {
     void acmev2_challenge(::std::string_view value) { assign_("acmev2-challenge", ::bigip::Value(value)); }
     /** Gives `acmev2-challenge` back its default. */
     void clear_acmev2_challenge() { unset_("acmev2-challenge"); }
-    /** Sets `app-service`. */
-    void app_service(::std::string_view value) { assign_("app-service", ::bigip::Value(value)); }
-    /** Gives `app-service` back its default. */
-    void clear_app_service() { unset_("app-service"); }
-    /** Sets `auto-lasthop`. */
-    void auto_lasthop(::std::string_view value) { assign_("auto-lasthop", ::bigip::Value(value)); }
-    /** Gives `auto-lasthop` back its default. */
-    void clear_auto_lasthop() { unset_("auto-lasthop"); }
-    /** Sets `bwc-policy`. */
-    void bwc_policy(::std::string_view value) { assign_("bwc-policy", ::bigip::Value(value)); }
-    /** Gives `bwc-policy` back its default. */
-    void clear_bwc_policy() { unset_("bwc-policy"); }
-    /** Sets `cmp-enabled`. */
-    void cmp_enabled(::std::string_view value) { assign_("cmp-enabled", ::bigip::Value(value)); }
-    /** Gives `cmp-enabled` back its default. */
-    void clear_cmp_enabled() { unset_("cmp-enabled"); }
-    /** Sets `connection-limit`. */
-    void connection_limit(::std::int64_t value) { assign_("connection-limit", ::bigip::Value(value)); }
-    /** Gives `connection-limit` back its default. */
-    void clear_connection_limit() { unset_("connection-limit"); }
-    /** Sets `dhcp-relay`. */
-    void dhcp_relay(bool value) { assign_("dhcp-relay", ::bigip::Value(value)); }
-    void dhcp_relay(const char *) = delete;
-    /** Gives `dhcp-relay` back its default. */
-    void clear_dhcp_relay() { unset_("dhcp-relay"); }
-    /** Sets `disabled`. */
-    void disabled(bool value) { assign_("disabled", ::bigip::Value(value)); }
-    void disabled(const char *) = delete;
-    /** Gives `disabled` back its default. */
-    void clear_disabled() { unset_("disabled"); }
-    /** Sets `fallback-persistence`. */
-    void fallback_persistence(::std::string_view value) { assign_("fallback-persistence", ::bigip::Value(value)); }
-    /** Gives `fallback-persistence` back its default. */
-    void clear_fallback_persistence() { unset_("fallback-persistence"); }
-    /** Sets `flow-eviction-policy`. */
-    void flow_eviction_policy(::std::string_view value) { assign_("flow-eviction-policy", ::bigip::Value(value)); }
-    /** Gives `flow-eviction-policy` back its default. */
-    void clear_flow_eviction_policy() { unset_("flow-eviction-policy"); }
-    /** Sets `fw-enforced-policy`. */
-    void fw_enforced_policy(::std::string_view value) { assign_("fw-enforced-policy", ::bigip::Value(value)); }
-    /** Gives `fw-enforced-policy` back its default. */
-    void clear_fw_enforced_policy() { unset_("fw-enforced-policy"); }
-    /** Sets `fw-staged-policy`. */
-    void fw_staged_policy(::std::string_view value) { assign_("fw-staged-policy", ::bigip::Value(value)); }
-    /** Gives `fw-staged-policy` back its default. */
-    void clear_fw_staged_policy() { unset_("fw-staged-policy"); }
-    /** Sets `gtm-score`. */
-    void gtm_score(::std::int64_t value) { assign_("gtm-score", ::bigip::Value(value)); }
-    /** Gives `gtm-score` back its default. */
-    void clear_gtm_score() { unset_("gtm-score"); }
-    /** Sets `internal`. */
-    void internal(bool value) { assign_("internal", ::bigip::Value(value)); }
-    void internal(const char *) = delete;
-    /** Gives `internal` back its default. */
-    void clear_internal() { unset_("internal"); }
-    /** Sets `ip-forward`. */
-    void ip_forward(bool value) { assign_("ip-forward", ::bigip::Value(value)); }
-    void ip_forward(const char *) = delete;
-    /** Gives `ip-forward` back its default. */
-    void clear_ip_forward() { unset_("ip-forward"); }
-    /** Sets `ip-intelligence-policy`. */
-    void ip_intelligence_policy(::std::string_view value) { assign_("ip-intelligence-policy", ::bigip::Value(value)); }
-    /** Gives `ip-intelligence-policy` back its default. */
-    void clear_ip_intelligence_policy() { unset_("ip-intelligence-policy"); }
-    /** Sets `l2-forward`. */
-    void l2_forward(bool value) { assign_("l2-forward", ::bigip::Value(value)); }
-    void l2_forward(const char *) = delete;
-    /** Gives `l2-forward` back its default. */
-    void clear_l2_forward() { unset_("l2-forward"); }
     /** Sets `last-hop-pool`. */
     void last_hop_pool(::std::string_view value) { assign_("last-hop-pool", ::bigip::Value(value)); }
     /** Gives `last-hop-pool` back its default. */
@@ -11463,18 +11436,10 @@ class VirtualEdit : public ::bigip::model::Edit {
     void mirror(::std::string_view value) { assign_("mirror", ::bigip::Value(value)); }
     /** Gives `mirror` back its default. */
     void clear_mirror() { unset_("mirror"); }
-    /** Sets `mobile-app-tunnel`. */
-    void mobile_app_tunnel(::std::string_view value) { assign_("mobile-app-tunnel", ::bigip::Value(value)); }
-    /** Gives `mobile-app-tunnel` back its default. */
-    void clear_mobile_app_tunnel() { unset_("mobile-app-tunnel"); }
     /** Sets `nat64`. */
     void nat64(::std::string_view value) { assign_("nat64", ::bigip::Value(value)); }
     /** Gives `nat64` back its default. */
     void clear_nat64() { unset_("nat64"); }
-    /** Sets `tm-partition`. */
-    void tm_partition(::std::string_view value) { assign_("tm-partition", ::bigip::Value(value)); }
-    /** Gives `tm-partition` back its default. */
-    void clear_tm_partition() { unset_("tm-partition"); }
     /** Sets `per-flow-request-access-policy`. */
     void per_flow_request_access_policy(::std::string_view value) {
         assign_("per-flow-request-access-policy", ::bigip::Value(value));
@@ -11501,11 +11466,10 @@ class VirtualEdit : public ::bigip::model::Edit {
     void rate_limit_src_mask(::std::int64_t value) { assign_("rate-limit-src-mask", ::bigip::Value(value)); }
     /** Gives `rate-limit-src-mask` back its default. */
     void clear_rate_limit_src_mask() { unset_("rate-limit-src-mask"); }
-    /** Sets `reject`. */
-    void reject(bool value) { assign_("reject", ::bigip::Value(value)); }
-    void reject(const char *) = delete;
-    /** Gives `reject` back its default. */
-    void clear_reject() { unset_("reject"); }
+    /** Sets `serverssl-use-sni`. */
+    void serverssl_use_sni(::std::string_view value) { assign_("serverssl-use-sni", ::bigip::Value(value)); }
+    /** Gives `serverssl-use-sni` back its default. */
+    void clear_serverssl_use_sni() { unset_("serverssl-use-sni"); }
     /** Sets `service-down-immediate-action`. */
     void service_down_immediate_action(::std::string_view value) {
         assign_("service-down-immediate-action", ::bigip::Value(value));
@@ -11516,6 +11480,72 @@ class VirtualEdit : public ::bigip::model::Edit {
     void service_policy(::std::string_view value) { assign_("service-policy", ::bigip::Value(value)); }
     /** Gives `service-policy` back its default. */
     void clear_service_policy() { unset_("service-policy"); }
+    /** Sets `source-port`. */
+    void source_port(::std::string_view value) { assign_("source-port", ::bigip::Value(value)); }
+    /** Gives `source-port` back its default. */
+    void clear_source_port() { unset_("source-port"); }
+    /** Sets `translate-address`. */
+    void translate_address(::std::string_view value) { assign_("translate-address", ::bigip::Value(value)); }
+    /** Gives `translate-address` back its default. */
+    void clear_translate_address() { unset_("translate-address"); }
+    /** Sets `translate-port`. */
+    void translate_port(::std::string_view value) { assign_("translate-port", ::bigip::Value(value)); }
+    /** Gives `translate-port` back its default. */
+    void clear_translate_port() { unset_("translate-port"); }
+    /** Sets `transparent-nexthop`. */
+    void transparent_nexthop(::std::string_view value) { assign_("transparent-nexthop", ::bigip::Value(value)); }
+    /** Gives `transparent-nexthop` back its default. */
+    void clear_transparent_nexthop() { unset_("transparent-nexthop"); }
+    /** Sets `dhcp-relay`. */
+    void dhcp_relay(bool value) { assign_("dhcp-relay", ::bigip::Value(value)); }
+    void dhcp_relay(const char *) = delete;
+    /** Gives `dhcp-relay` back its default. */
+    void clear_dhcp_relay() { unset_("dhcp-relay"); }
+    /** Sets `internal`. */
+    void internal(bool value) { assign_("internal", ::bigip::Value(value)); }
+    void internal(const char *) = delete;
+    /** Gives `internal` back its default. */
+    void clear_internal() { unset_("internal"); }
+    /** Sets `ip-forward`. */
+    void ip_forward(bool value) { assign_("ip-forward", ::bigip::Value(value)); }
+    void ip_forward(const char *) = delete;
+    /** Gives `ip-forward` back its default. */
+    void clear_ip_forward() { unset_("ip-forward"); }
+    /** Sets `l2-forward`. */
+    void l2_forward(bool value) { assign_("l2-forward", ::bigip::Value(value)); }
+    void l2_forward(const char *) = delete;
+    /** Gives `l2-forward` back its default. */
+    void clear_l2_forward() { unset_("l2-forward"); }
+    /** Sets `reject`. */
+    void reject(bool value) { assign_("reject", ::bigip::Value(value)); }
+    void reject(const char *) = delete;
+    /** Gives `reject` back its default. */
+    void clear_reject() { unset_("reject"); }
+    /** Sets `app-service`. */
+    void app_service(::std::string_view value) { assign_("app-service", ::bigip::Value(value)); }
+    /** Gives `app-service` back its default. */
+    void clear_app_service() { unset_("app-service"); }
+    /** Sets `bwc-policy`. */
+    void bwc_policy(::std::string_view value) { assign_("bwc-policy", ::bigip::Value(value)); }
+    /** Gives `bwc-policy` back its default. */
+    void clear_bwc_policy() { unset_("bwc-policy"); }
+    /** Sets `disabled`. */
+    void disabled(bool value) { assign_("disabled", ::bigip::Value(value)); }
+    void disabled(const char *) = delete;
+    /** Gives `disabled` back its default. */
+    void clear_disabled() { unset_("disabled"); }
+    /** Sets `ip-intelligence-policy`. */
+    void ip_intelligence_policy(::std::string_view value) { assign_("ip-intelligence-policy", ::bigip::Value(value)); }
+    /** Gives `ip-intelligence-policy` back its default. */
+    void clear_ip_intelligence_policy() { unset_("ip-intelligence-policy"); }
+    /** Sets `mobile-app-tunnel`. */
+    void mobile_app_tunnel(::std::string_view value) { assign_("mobile-app-tunnel", ::bigip::Value(value)); }
+    /** Gives `mobile-app-tunnel` back its default. */
+    void clear_mobile_app_tunnel() { unset_("mobile-app-tunnel"); }
+    /** Sets `tm-partition`. */
+    void tm_partition(::std::string_view value) { assign_("tm-partition", ::bigip::Value(value)); }
+    /** Gives `tm-partition` back its default. */
+    void clear_tm_partition() { unset_("tm-partition"); }
     /** Sets `snat`. */
     void snat(::std::string_view value) { assign_("snat", ::bigip::Value(value)); }
     /** Gives `snat` back its default. */
@@ -11524,10 +11554,6 @@ class VirtualEdit : public ::bigip::model::Edit {
     void snatpool(::std::string_view value) { assign_("snatpool", ::bigip::Value(value)); }
     /** Gives `snatpool` back its default. */
     void clear_snatpool() { unset_("snatpool"); }
-    /** Sets `source-port`. */
-    void source_port(::std::string_view value) { assign_("source-port", ::bigip::Value(value)); }
-    /** Gives `source-port` back its default. */
-    void clear_source_port() { unset_("source-port"); }
     /** Sets `stateless`. */
     void stateless(bool value) { assign_("stateless", ::bigip::Value(value)); }
     void stateless(const char *) = delete;
@@ -11547,18 +11573,6 @@ class VirtualEdit : public ::bigip::model::Edit {
     }
     /** Gives `traffic-acceleration-status` back its default. */
     void clear_traffic_acceleration_status() { unset_("traffic-acceleration-status"); }
-    /** Sets `translate-address`. */
-    void translate_address(::std::string_view value) { assign_("translate-address", ::bigip::Value(value)); }
-    /** Gives `translate-address` back its default. */
-    void clear_translate_address() { unset_("translate-address"); }
-    /** Sets `translate-port`. */
-    void translate_port(::std::string_view value) { assign_("translate-port", ::bigip::Value(value)); }
-    /** Gives `translate-port` back its default. */
-    void clear_translate_port() { unset_("translate-port"); }
-    /** Sets `transparent-nexthop`. */
-    void transparent_nexthop(::std::string_view value) { assign_("transparent-nexthop", ::bigip::Value(value)); }
-    /** Gives `transparent-nexthop` back its default. */
-    void clear_transparent_nexthop() { unset_("transparent-nexthop"); }
     /** Sets `urldb-feed-policy`. */
     void urldb_feed_policy(::std::string_view value) { assign_("urldb-feed-policy", ::bigip::Value(value)); }
     /** Gives `urldb-feed-policy` back its default. */

@@ -330,8 +330,9 @@ pub(crate) fn check_servers(plan: &mut Plan) {
 }
 
 /// Whether a field says what the device reports, and a create cannot set it: an
-/// owner marker with no owner (LAB-86), or the session of a member that is
-/// enabled and has a monitor. A create gives both again.
+/// owner marker with no owner (LAB-86), the session of a member that is enabled
+/// and has a monitor, or another form of the translation of a virtual server. A
+/// create gives each again.
 pub(crate) fn is_reported(kind: &Kind, name: &str, state: &FieldState) -> bool {
     let text = match state {
         FieldState::Opaque(text)
@@ -344,6 +345,10 @@ pub(crate) fn is_reported(kind: &Kind, name: &str, state: &FieldState) -> bool {
     match name {
         crate::iapps::OWNER => text == "none",
         "session" => kind.path() == "ltm/pool/members" && text == "monitor-enabled",
+        // The field `snat` has the whole translation.
+        "snatpool" | "source-address-translation" | "sourceAddressTranslation" => {
+            kind.path() == "ltm/virtual"
+        }
         _ => false,
     }
 }

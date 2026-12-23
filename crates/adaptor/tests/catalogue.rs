@@ -352,7 +352,7 @@ fn the_codecs_of_the_five_kinds_take_their_names_from_the_maps() {
         Some("apiAnonymous")
     );
     // A reviewed kind has only its reviewed fields.
-    assert!(server.get("connection-limit").is_none());
+    assert!(server.get("throughput-capacity").is_none());
 }
 
 /// A device that answers GET from a table of replies.
