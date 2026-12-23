@@ -532,7 +532,9 @@ impl<E: HttpExchange> RestCodec<E> {
             }
             bigip_planner::baseline::network_objects::KIND
             | bigip_planner::baseline::license::KIND
-            | bigip_planner::baseline::trust::KIND => {
+            | bigip_planner::baseline::trust::KIND
+            | bigip_planner::baseline::device_groups::KIND
+            | bigip_planner::baseline::failover::KIND => {
                 return Err(Problem::new(
                     Class::Unsupported,
                     "bigip.connection.carrier",

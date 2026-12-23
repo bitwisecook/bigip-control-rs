@@ -964,7 +964,7 @@ impl Device {
     /// The problem of the driver, or an incomplete device list.
     pub fn trust_domain(&self, call: &Call) -> Result<crate::baseline::trust::Observed, Error> {
         use bigip_planner::baseline::trust;
-        self.step_state::<trust::AddPeer>(call, &trust::key())
+        self.step_state::<trust::TrustStep>(call, &trust::key())
     }
 
     /// Drafts the addition of one peer to the trust domain. The step changes
@@ -977,7 +977,73 @@ impl Device {
         peer: &crate::baseline::trust::AddPeer,
         request_id: Option<&str>,
     ) -> Result<Transaction, Error> {
-        self.draft_step(peer, request_id)
+        let step = crate::baseline::trust::TrustStep::Add(peer.clone());
+        self.draft_step(&step, request_id)
+    }
+
+    /// Drafts the removal of one peer from the trust domain. The peer must
+    /// be in no device group. The preview names each device that the step
+    /// affects.
+    ///
+    /// # Errors
+    /// A name or an address outside the reviewed form.
+    pub fn remove_trusted_peer(
+        &self,
+        peer: &crate::baseline::trust::RemovePeer,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        let step = crate::baseline::trust::TrustStep::Remove(peer.clone());
+        self.draft_step(&step, request_id)
+    }
+
+    /// Reads the device groups and the members of the trust domain.
+    ///
+    /// # Errors
+    /// The problem of the driver, or an incomplete list.
+    pub fn device_groups(
+        &self,
+        call: &Call,
+    ) -> Result<crate::baseline::device_groups::Observed, Error> {
+        use bigip_planner::baseline::device_groups;
+        self.step_state::<device_groups::GroupStep>(call, &device_groups::key())
+    }
+
+    /// Drafts the creation, change or removal of one device group. The step
+    /// does not sync the group or save the configuration.
+    ///
+    /// # Errors
+    /// A name or a setting outside the reviewed form.
+    pub fn change_device_group(
+        &self,
+        step: &crate::baseline::device_groups::GroupStep,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        self.draft_step(step, request_id)
+    }
+
+    /// Reads the failover mode and the state of each traffic group.
+    ///
+    /// # Errors
+    /// The problem of the driver, or an incomplete report.
+    pub fn failover_state(
+        &self,
+        call: &Call,
+    ) -> Result<crate::baseline::failover::Observed, Error> {
+        use bigip_planner::baseline::failover;
+        self.step_state::<failover::FailoverStep>(call, &failover::key())
+    }
+
+    /// Drafts one failover command. It can move traffic between devices, and
+    /// it is never sent again after an unknown result.
+    ///
+    /// # Errors
+    /// A name outside the reviewed form.
+    pub fn change_failover(
+        &self,
+        step: &crate::baseline::failover::FailoverStep,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        self.draft_step(step, request_id)
     }
 
     /// Reads the staged software images and boot volume status through tmsh.

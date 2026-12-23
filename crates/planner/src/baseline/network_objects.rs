@@ -140,7 +140,7 @@ fn invalid(message: &str) -> Problem {
 }
 
 /// Whether a path has a partition and only characters that need no quoting.
-fn full_path(path: &str) -> bool {
+pub(super) fn full_path(path: &str) -> bool {
     path.strip_prefix('/').is_some_and(|path| {
         path.contains('/')
             && path.split('/').all(|part| {
@@ -335,7 +335,7 @@ impl NetworkObject {
     }
 }
 
-fn differ<T: PartialEq>(
+pub(super) fn differ<T: PartialEq>(
     out: &mut Vec<&'static str>,
     field: &'static str,
     wanted: Option<&T>,

@@ -10,7 +10,9 @@ use bigip_object::{FieldState, ObjectRef, Observation, Origin, Presence, Value};
 
 use crate::{Change, Edit, FieldPath, Operation, Plan, Planner, blocker};
 
+pub mod device_groups;
 pub mod extensions;
+pub mod failover;
 pub mod first_contact;
 pub mod license;
 pub mod network;
