@@ -253,8 +253,12 @@ fn rename_step(step: &mut Step, renames: &Renames) {
                 .join("/");
             rename_json(body, renames);
         }
-        Step::Tmsh { command } | Step::TmshSecret { command, .. } => {
+        Step::Tmsh { command } => *command = rename_words(command, renames),
+        Step::TmshSecret {
+            command, settings, ..
+        } => {
             *command = rename_words(command, renames);
+            *settings = rename_words(settings, renames);
         }
         Step::TmshMerge { .. } | Step::Shell { .. } | Step::Form { .. } => {}
     }
