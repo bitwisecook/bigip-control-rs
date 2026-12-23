@@ -60,7 +60,7 @@ id = "admin#*"
 operations = "*"
 
 # Resource Administrator. Its changes are only those with a lab result
-# (LAB-31), so a change of another kind stays refused.
+# (LAB-09, LAB-31 and LAB-70), so a change of another kind stays refused.
 
 [[record]]
 part = "roles"
@@ -82,6 +82,30 @@ display = "Resource Administrator"
 part = "roles"
 record = "grant"
 id = "resource-admin#sys/network-object"
+
+[record.facts]
+operations = "set-field"
+
+[[record]]
+part = "roles"
+record = "grant"
+id = "resource-admin#sys/management-network"
+
+[record.facts]
+operations = "set-field"
+
+[[record]]
+part = "roles"
+record = "grant"
+id = "resource-admin#cm/device-group/step"
+
+[record.facts]
+operations = "set-field"
+
+[[record]]
+part = "roles"
+record = "grant"
+id = "resource-admin#sys/failover/step"
 
 [record.facts]
 operations = "set-field"
