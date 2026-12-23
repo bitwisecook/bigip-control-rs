@@ -149,8 +149,6 @@ export class Estate {
   );
   /** Compare the manifest with the devices. `diagnostics` contains the reads that failed. */
   preview(options?: WaitOptions): Promise<{ steps: EstatePreviewStep[]; diagnostics: ReadDiagnostic[] }>;
-  /** Report the reasons that prevent a deployment. Because an estate does not write to a device, there is always one. */
-  check(options?: WaitOptions): Promise<DeploymentCheck>;
 }
 
 /** Manifest with observations that you supply. It applies and compensates in memory, and opens no connection. */

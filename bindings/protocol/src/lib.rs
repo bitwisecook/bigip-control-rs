@@ -42,7 +42,7 @@ pub mod secret;
 pub mod statistics;
 
 #[cfg(not(target_family = "wasm"))]
-use adaptor::{native, source};
+use adaptor::{native, operations};
 use driver::{declared, rest};
 
 pub const MAX_REQUEST_BYTES: usize = 16 * 1024 * 1024;
@@ -298,7 +298,7 @@ fn refused_input(error: impl std::error::Error) -> Failure {
     Failure::invalid(Report::new(&error).to_string())
 }
 
-/// Runs one JSON request. The response is JSON, and always contains the
+/// Runs one JSON request that needs no device. The response is JSON, and always contains the
 /// protocol version. A failed operation is an `error` in the response.
 ///
 /// # Errors
@@ -313,21 +313,6 @@ pub fn invoke(request: &str) -> serde_json::Result<String> {
 /// Returns an error only if the response cannot be encoded.
 pub fn invoke_bytes(request: &[u8]) -> serde_json::Result<String> {
     reply(request, invoke_value)
-}
-
-/// Runs one JSON request over a transport of the caller, as [`invoke_value_over`]
-/// does.
-///
-/// # Errors
-/// Returns an error only if the response cannot be encoded.
-#[cfg(not(target_family = "wasm"))]
-pub fn invoke_bytes_over(
-    request: &[u8],
-    transport: impl HttpExchange + 'static,
-) -> serde_json::Result<String> {
-    reply(request, |operation, input| {
-        invoke_value_over(operation, input, transport)
-    })
 }
 
 /// A driver already constructed by a language binding.
@@ -353,8 +338,6 @@ pub fn invoke_with_drivers(
 ) -> serde_json::Result<String> {
     reply(request.as_bytes(), |operation, input| match operation {
         "estate_preview_drivers" => native::preview_with_drivers(input, drivers, providers),
-        "estate_check_deployment" => native::check_with_drivers(input, drivers, providers),
-        "estate_deploy" => native::deploy_with_drivers(input, drivers, providers),
         _ => Err(Failure::invalid("expected a connected estate operation")),
     })
 }
@@ -377,7 +360,7 @@ pub fn invoke_over_driver(
     let transport = match Wire::of(driver, providers, gate) {
         Err(failure) => return reply(request, |_, _| Err(failure)),
         Ok(Wire::Ssh(ssh, gate)) => {
-            return invoke_tmsh_over_ssh(request, &driver::tmsh::SshWriter::provided(ssh, gate));
+            return invoke_tmsh_over_ssh(request, &driver::tmsh::SshWriter::new(ssh, gate));
         }
         Ok(Wire::Rest(transport) | Wire::ShellOverRest(transport)) => transport,
     };
@@ -444,72 +427,25 @@ fn dispatch(
     run(&request.operation, request.input)
 }
 
-/// Runs one operation on one device over a transport of the caller. The input has
-/// no `driver`.
+/// Runs one raw operation on one device over a transport of the caller.
 ///
 /// # Errors
-/// Returns a failure if the operation needs a driver of the library, its input is not
-/// valid, or it fails.
+/// Returns a failure if the operation is not raw, its input is not valid, or it fails.
 #[cfg(not(target_family = "wasm"))]
 pub fn invoke_value_over(
     operation: &str,
     input: Value,
     transport: impl HttpExchange + 'static,
 ) -> Result<Value, Failure> {
-    source::invoke(operation, input, source::Caller(transport))
+    operations::invoke(operation, input, transport)
 }
 
-/// Load typed archive objects through the adaptor's protected providers.
-///
-/// # Errors
-/// The archive or its configuration could not be read.
-#[cfg(not(target_family = "wasm"))]
-#[doc(hidden)]
-pub fn view_archive(
-    driver: &bigip_control::blocking::Driver,
-    providers: &bigip_control::blocking::Providers,
-    authority: &str,
-    read: &bigip_control::Read,
-) -> Result<bigip_object::View, Failure> {
-    let codec = driver.archive_codec(providers)?;
-    let bound = bigip_adaptor::Bound::Codec(std::sync::Arc::new(codec));
-    Ok(bigip_adaptor::load(
-        &bigip_control::Call::new(),
-        authority,
-        &bound,
-        read,
-    )?)
-}
-
-/// Loads a read into a view over a transport of the caller, through the REST
-/// codec of the adaptor.
-///
-/// # Errors
-/// Returns a failure if the read is not valid, the driver fails, or the device
-/// changes its identity during the read.
-#[cfg(not(target_family = "wasm"))]
-pub fn view_over(
-    transport: impl HttpExchange + 'static,
-    authority: &str,
-    read: &bigip_control::Read,
-) -> Result<bigip_control::View, Failure> {
-    use adaptor::source::Source as _;
-    source::Caller(transport).load(authority, read)
-}
-
-/// Runs one operation in this process, without the JSON envelope.
+/// Runs one operation that needs no device, without the JSON envelope.
 ///
 /// # Errors
 /// Returns a failure if the operation is not known, its input is not valid, or
 /// it fails.
-pub fn invoke_value(
-    operation: &str,
-    #[cfg_attr(
-        target_family = "wasm",
-        expect(unused_mut, reason = "a browser has no driver")
-    )]
-    mut input: Value,
-) -> Result<Value, Failure> {
+pub fn invoke_value(operation: &str, input: Value) -> Result<Value, Failure> {
     match operation {
         "endpoint_parse" => endpoint_projection(input),
         "application_plan" => {
@@ -526,34 +462,7 @@ pub fn invoke_value(
             })?;
             Ok(serde_json::to_value(steps)?)
         }
-        #[cfg(not(target_family = "wasm"))]
-        "managed_observe"
-        | "rest_inspect"
-        | "profile_timing_sample"
-        | "connection_sample"
-        | "declared_applications"
-        | "declared_application"
-        | "declared_check"
-        | "object_view"
-        | "tmsh_read" => {
-            let driver = source::take_driver(&mut input)?;
-            source::invoke(operation, input, driver)
-        }
-        #[cfg(not(target_family = "wasm"))]
-        "tmsh_change" => {
-            // An error from serde can repeat a field, so this error has no cause.
-            let driver = source::take_driver(&mut input).map_err(|_| {
-                Failure::invalid(format!("the driver of {operation} is not correct"))
-            })?;
-            source::invoke(operation, input, driver)
-        }
         "rest_bind" => rest::bind(input),
-        #[cfg(not(target_family = "wasm"))]
-        "estate_preview_drivers" => native::preview(input),
-        #[cfg(not(target_family = "wasm"))]
-        "estate_deploy" => native::deploy(input),
-        #[cfg(not(target_family = "wasm"))]
-        "estate_check_deployment" => native::check_deployment(input),
         "estate_deploy_fixture" | "estate_rehearse" => {
             let input: Rehearsal = serde_json::from_value(input)?;
             Ok(serde_json::to_value(input.run().map_err(refused_input)?)?)

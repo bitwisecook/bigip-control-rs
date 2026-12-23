@@ -1198,9 +1198,9 @@ static void a_driver_runs_raw_operations_without_an_adaptor(void) {
     assert(strstr(reply, "/Common/tcp") != NULL);
     bigip_text_free(reply);
 
-    // A connected estate has one driver for each authority, and never changes a device.
+    // A connected estate has one driver for each authority, and only reads.
     static const char estate[] =
-        "{\"version\":1,\"operation\":\"estate_deploy\",\"input\":{\"drivers\":{},\"manifest\":{"
+        "{\"version\":1,\"operation\":\"estate_preview_drivers\",\"input\":{\"manifest\":{"
         "\"application\":\"shop\",\"revision\":\"1\",\"authorities\":{"
         "\"east\":{\"kind\":\"ltm\",\"writer\":\"east\",\"members\":[\"east\"]},"
         "\"dns\":{\"kind\":\"dns\",\"writer\":\"dns\",\"members\":[\"dns\"]}},"
@@ -1217,7 +1217,7 @@ static void a_driver_runs_raw_operations_without_an_adaptor(void) {
     assert(bigip_drivers_add(drivers, "east", archive, NULL) == BIGIP_SUCCEEDED);
     assert(bigip_drivers_add(drivers, "dns", archive, NULL) == BIGIP_SUCCEEDED);
     assert(bigip_drivers_invoke(drivers, NULL, estate, NULL, &reply, &error) == BIGIP_SUCCEEDED);
-    assert(strstr(reply, "bigip.deploy.blocked") != NULL);
+    assert(strstr(reply, "\"diagnostics\":") != NULL);
     bigip_text_free(reply);
     assert(bigip_drivers_add(drivers, "east", rest, NULL) == BIGIP_SUCCEEDED);
     assert(bigip_drivers_invoke(drivers, NULL, estate, NULL, &reply, &error) == BIGIP_FAILED && reply == NULL);

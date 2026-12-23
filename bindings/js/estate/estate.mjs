@@ -98,26 +98,15 @@ export class Estate {
    * @param {object} [options] Settings.
    * @param {AbortSignal} [options.signal] Stops the wait.
    */
-  async preview(options) {
-    const { steps, diagnostics } = await this.#read("estate_preview_drivers", options);
+  async preview({ signal } = {}) {
+    const { steps, diagnostics } = await overDrivers(this.#drivers, "estate_preview_drivers",
+      { manifest: manifestInput(this.#manifest) }, { signal, providers: this.#providers });
     return {
       steps: steps.map(estateStep),
       diagnostics: diagnostics.map(({ id, code, message, class: classification, delivery }) => ({
         id: new EstateObjectId(id), code, message, classification, delivery,
       })),
     };
-  }
-
-  /**
-   * Report the reasons that prevent a deployment. Because an estate does not write to a device, there is always one.
-   * @param {object} [options] Settings.
-   * @param {AbortSignal} [options.signal] Stops the wait.
-   */
-  async check(options) { return deploymentCheck(await this.#read("estate_check_deployment", options)); }
-
-  #read(operation, { signal } = {}) {
-    return overDrivers(this.#drivers, operation, { manifest: manifestInput(this.#manifest), drivers: {} },
-      { signal, providers: this.#providers });
   }
 }
 

@@ -6,24 +6,20 @@ use bigip_control::{
     Call, Class, Report,
     application::declared::{ApplicationPath, ApplyError, Blocker, Check, Fault, Plan, Rehearsal},
 };
+use bigip_transport::HttpExchange;
 use serde::Deserialize;
 use serde_json::{Value, json};
 
 use super::{DeclarationInput, PlanInput, declaration};
-use crate::{
-    Code, Failure,
-    adaptor::source::{Source, rest_read_failure},
-};
-
-const DECLARED: &str = "the Declarative API";
+use crate::{Code, Failure, adaptor::operations::rest_read_failure};
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct ListInput {}
 
-pub(crate) fn applications(input: Value, source: impl Source) -> Result<Value, Failure> {
+pub(crate) fn applications(input: Value, transport: impl HttpExchange) -> Result<Value, Failure> {
     let ListInput {} = serde_json::from_value(input)?;
-    let codec = DeclaredCodec::new(source.rest_exchange(DECLARED, None)?);
+    let codec = DeclaredCodec::new(transport);
     let (device, applications) = codec
         .applications(&Call::new())
         .map_err(rest_read_failure)?;
@@ -36,9 +32,9 @@ struct ReadInput {
     application: ApplicationPath,
 }
 
-pub(crate) fn application(input: Value, source: impl Source) -> Result<Value, Failure> {
+pub(crate) fn application(input: Value, transport: impl HttpExchange) -> Result<Value, Failure> {
     let input: ReadInput = serde_json::from_value(input)?;
-    let codec = DeclaredCodec::new(source.rest_exchange(DECLARED, None)?);
+    let codec = DeclaredCodec::new(transport);
     let (device, application) = codec
         .application(&Call::new(), &input.application)
         .map_err(rest_read_failure)?;
@@ -59,9 +55,9 @@ impl ChangeInput {
     }
 }
 
-pub(crate) fn check(input: Value, source: impl Source) -> Result<Value, Failure> {
+pub(crate) fn check(input: Value, transport: impl HttpExchange) -> Result<Value, Failure> {
     let plan = ChangeInput::parse(input)?;
-    let codec = DeclaredCodec::new(source.rest_exchange(DECLARED, None)?);
+    let codec = DeclaredCodec::new(transport);
     let check = codec
         .check(&Call::new(), &plan)
         .map_err(rest_read_failure)?;

@@ -12,7 +12,7 @@ import tomllib
 from binding_catalogue import ROOT, TMSH_READS, rest_routes, route_methods, tmsh_topics
 
 EVIDENCE = ROOT / "bindings/coverage.toml"
-PROTOCOL = ROOT / "bindings/protocol/src/lib.rs"
+PROTOCOL = tuple(ROOT / "bindings/protocol/src" / name for name in ("lib.rs", "adaptor/operations.rs"))
 SAFE_INSPECTION = {"GET", "HEAD", "OPTIONS"}
 
 
@@ -148,11 +148,11 @@ def public_api(data, read=lambda _name: None):
 
 
 def operations():
-    source = PROTOCOL.read_text(encoding="utf-8")
-    public_dispatch = source.split("pub fn invoke_value(", 1)[1]
-    dispatch = public_dispatch.split("match operation {", 1)[1].split('\n        _ =>', 1)[0]
+    source = "".join(path.read_text(encoding="utf-8") for path in PROTOCOL)
+    dispatches = re.findall(r"match operation \{\n(.*?)\n        _ =>", source, re.S)
     return {
         method
+        for dispatch in dispatches
         for line in re.findall(r'^        ("\w+"(?:\s+\| "\w+")*) =>', dispatch, re.M)
         for method in re.findall(r'"(\w+)"', line)
     }

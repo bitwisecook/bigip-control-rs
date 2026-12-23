@@ -27,13 +27,13 @@ if two rows have the same event and priority.
 
 ## Sample connected timing
 
-Send `profile_timing_sample` with a native iControl REST `driver` and the full path
-of the iRule in `rule`. The result contains `device` (member, version and build) and
+Send `profile_timing_sample` on a REST driver, with the full path of the iRule in
+`rule`. The result contains `device` (member, version and build) and
 `timing`. The timing has the same event rows, and a warning if the appliance gives
 one.
 
 The driver reads the identity of the appliance before and after the statistics. If
-the identity changed, the operation returns `wrong_device` and no sample. If the
+the identity changed, the operation returns `bigip.device.identity-changed` and no sample. If the
 role of the account does not let it read the statistics, the error has the class of
 that failure. This operation only reads, and operates only on a native host.
 

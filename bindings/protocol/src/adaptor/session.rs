@@ -1,28 +1,28 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-//! Connection state for the binding entry points that still return projections.
+//! The connection of the raw reads, and of the preview of an estate.
 
 use crate::ReadError;
-use bigip_adaptor::codec::{
-    archive::{ArchiveCodec, ManagedArchive},
-    rest::ManagedReads,
-    tmsh::managed_read,
-};
+use bigip_adaptor::codec::{archive::ManagedArchive, rest::ManagedReads, tmsh::managed_read};
 use bigip_control::{
     Call, ObjectId, Problem,
+    blocking::Providers,
     driver::{
         rest::RestDriver,
         tmsh::query::{Output, Query},
     },
     estate::{ObservationSource, lifecycle::Observation},
-    transport::{HttpExchange, shell_over_rest::ShellOverRest},
+    transport::{Connection, HttpExchange, shell_over_rest::ShellOverRest},
 };
 use serde_json::Value;
 
-use crate::driver::{pinned_rest::RestBinding, tmsh::describe_read_failure};
+use crate::{
+    ConnectedDriver,
+    driver::{pinned_rest::RestBinding, tmsh::describe_read_failure},
+};
 
-/// A connection retained by a C or Python read handle.
+/// The connection of one driver, pinned to its appliance.
 #[doc(hidden)]
 pub struct Session(Reader);
 
@@ -43,29 +43,33 @@ enum Reader {
 }
 
 impl Session {
-    /// Open an archive through the adaptor's protected codec.
+    /// Opens the reads of the driver of one authority of an estate.
     ///
     /// # Errors
-    /// The archive or its configuration could not be read.
-    pub fn open_archive_codec(codec: &ArchiveCodec) -> Result<Self, Problem> {
-        ManagedArchive::open(&Call::new(), codec)
-            .map(Box::new)
-            .map(|archive| Self(Reader::Archive(archive)))
+    /// The archive could not be read, the connection has no suitable carrier, or the identity
+    /// of the appliance failed.
+    pub(crate) fn open(driver: &ConnectedDriver, providers: &Providers) -> Result<Self, Problem> {
+        match driver {
+            ConnectedDriver::Archive(driver) => {
+                let codec = driver.archive_codec(providers)?;
+                let archive = ManagedArchive::open(&Call::new(), &codec).map_err(|problem| {
+                    Problem::new(problem.class, "bigip.read.failed", problem.message)
+                        .delivered(problem.delivery)
+                })?;
+                Ok(Self(Reader::Archive(Box::new(archive))))
+            }
+            ConnectedDriver::Rest(connection) => {
+                providers.configure_connection(connection);
+                Ok(Self::over(connection.clone())?)
+            }
+            ConnectedDriver::Tmsh(connection) => Self::open_tmsh(connection, providers),
+        }
     }
 
-    /// Opens a managed read session over a canonical tmsh connection.
-    ///
-    /// # Errors
-    /// The connection has no suitable carrier, or the REST appliance identity failed.
-    pub fn open_tmsh(
-        connection: &bigip_control::transport::Connection,
-        providers: Option<&bigip_control::blocking::Providers>,
-    ) -> Result<Self, ReadError> {
+    fn open_tmsh(connection: &Connection, providers: &Providers) -> Result<Self, Problem> {
         #[cfg(feature = "ssh")]
         if let Some(ssh) = connection.ssh_carrier() {
-            if let Some(providers) = providers {
-                providers.configure_connection(connection);
-            }
+            providers.configure_connection(connection);
             return Ok(Self(Reader::ProvidedSsh(ssh.clone(), Call::new())));
         }
         let origin = connection
@@ -78,13 +82,8 @@ impl Session {
                 operation: "tmsh",
                 driver: "an SSH or shell-over-REST connection",
             })?;
-        if let Some(providers) = providers {
-            providers.configure_connection(origin);
-        }
-        Ok(Self(Reader::Rest {
-            binding: RestBinding::connect(origin.clone())?,
-            shell: true,
-        }))
+        providers.configure_connection(origin);
+        Ok(Self::over_shell(origin.clone())?)
     }
 
     /// Opens a read session on a caller's HTTP exchange.
@@ -128,58 +127,6 @@ impl Session {
         }
     }
 
-    pub(crate) fn writer(&self) -> Option<&str> {
-        match &self.0 {
-            Reader::Rest { binding, .. } => Some(&binding.identity().member),
-            Reader::Archive(_) => None,
-            #[cfg(feature = "ssh")]
-            Reader::ProvidedSsh(connection, _) => Some(connection.host()),
-        }
-    }
-
-    /// Projects the requested fields using the session's original driver.
-    /// # Errors
-    /// A transport, identity or projection error.
-    pub fn observe(
-        &self,
-        writer: Option<&str>,
-        id: &ObjectId,
-        projection: &Value,
-    ) -> Result<Observation, ReadError> {
-        let projected = match &self.0 {
-            Reader::Archive(reader) => reader.observe(id, projection)?,
-            Reader::Rest { binding, shell } => {
-                if writer.is_some_and(|expected| expected != binding.identity().member) {
-                    return Err(ReadError::WrongWriter);
-                }
-                binding.read(id.name(), |wire, identity, call| {
-                    if *shell {
-                        let carrier = ShellOverRest::new(RestDriver::new(wire));
-                        carrier
-                            .driver()
-                            .verify_appliance(call, identity, id.name())?;
-                        let projected = managed_read(call, &carrier, id, projection)?;
-                        carrier
-                            .driver()
-                            .verify_appliance(call, identity, id.name())?;
-                        Ok(projected)
-                    } else {
-                        ManagedReads::pinned(wire, identity.clone())
-                            .observe(call, writer, id, projection)
-                    }
-                })?
-            }
-            #[cfg(feature = "ssh")]
-            Reader::ProvidedSsh(connection, call) => {
-                if writer.is_some_and(|expected| expected != connection.host()) {
-                    return Err(ReadError::WrongWriter);
-                }
-                managed_read(call, connection.as_ref(), id, projection)?
-            }
-        };
-        Ok(projected.into())
-    }
-
     /// Runs a typed read over the retained tmsh carrier.
     /// # Errors
     /// The transport, identity or response validation failed.
@@ -215,6 +162,119 @@ impl ObservationSource for Session {
         id: &ObjectId,
         projection: &Value,
     ) -> Result<Observation, Problem> {
-        Ok(self.observe(Some(writer), id, projection)?)
+        let projected = match &self.0 {
+            Reader::Archive(reader) => reader.observe(id, projection)?,
+            Reader::Rest { binding, shell } => {
+                if writer != binding.identity().member {
+                    return Err(ReadError::WrongWriter.into());
+                }
+                binding.read(id.name(), |wire, identity, call| {
+                    if *shell {
+                        let carrier = ShellOverRest::new(RestDriver::new(wire));
+                        carrier
+                            .driver()
+                            .verify_appliance(call, identity, id.name())?;
+                        let projected = managed_read(call, &carrier, id, projection)?;
+                        carrier
+                            .driver()
+                            .verify_appliance(call, identity, id.name())?;
+                        Ok(projected)
+                    } else {
+                        ManagedReads::pinned(wire, identity.clone()).observe(
+                            call,
+                            Some(writer),
+                            id,
+                            projection,
+                        )
+                    }
+                })?
+            }
+            #[cfg(feature = "ssh")]
+            Reader::ProvidedSsh(connection, call) => {
+                if writer != connection.host() {
+                    return Err(ReadError::WrongWriter.into());
+                }
+                managed_read(call, connection.as_ref(), id, projection)?
+            }
+        };
+        Ok(projected.into())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
+    use bigip_control::http::Uri;
+    use bigip_transport::{HttpReply, HttpRequest};
+    use serde_json::json;
+
+    use super::*;
+    use bigip_control::Class;
+
+    struct Device {
+        member_reads: AtomicUsize,
+        moves: bool,
+    }
+
+    impl HttpExchange for Device {
+        fn exchange(
+            &self,
+            _: &bigip_control::Call,
+            request: &HttpRequest,
+        ) -> Result<HttpReply, bigip_control::Problem> {
+            let uri: Uri = request.path.parse().unwrap();
+            assert_eq!(request.method, "GET");
+            let body = match uri.path() {
+                "/mgmt/tm/sys/version" => {
+                    json!({"entries": {"version": {"nestedStats": {"entries": {
+                        "Version": {"description": "21.1.0.4"}, "Build": {"description": "0.0.3"}
+                    }}}}})
+                }
+                "/mgmt/tm/cm/device" => {
+                    let visits = self.member_reads.fetch_add(1, Ordering::Relaxed);
+                    let member = if self.moves && visits >= 2 {
+                        "west"
+                    } else {
+                        "east"
+                    };
+                    json!({"items": [{"selfDevice": true, "machineId": member}]})
+                }
+                "/mgmt/tm/ltm/virtual/~Common~frontend" => {
+                    assert_eq!(uri.query(), Some("expandSubcollections=true"));
+                    json!({"kind": "tm:ltm:virtual:virtualstate", "fullPath": "/Common/frontend",
+                           "generation": 9, "rules": ["/Common/first", "/Common/second"]})
+                }
+                path => panic!("unexpected path {path}"),
+            };
+            Ok(HttpReply {
+                status: 200,
+                headers: vec![],
+                body: body.to_string().into_bytes(),
+            })
+        }
+    }
+
+    #[test]
+    fn an_observation_keeps_the_spelling_of_fields_and_the_exact_build() {
+        let id = ObjectId::new("site", "ltm/virtual", "/Common/frontend");
+        let observe = |writer: &str, moves| {
+            let session = Session::over(Device {
+                member_reads: AtomicUsize::new(0),
+                moves,
+            })
+            .unwrap();
+            session.observe(writer, &id, &json!({"rule_paths": null}))
+        };
+        let observed = json!(observe("machineId:east", false).unwrap());
+        assert_eq!(observed["revision"], "machineId:east:21.1.0.4:0.0.3:9");
+        assert_eq!(
+            observed["value"],
+            json!({"rule_paths": ["/Common/first", "/Common/second"]})
+        );
+        let moved = observe("machineId:east", true).unwrap_err();
+        assert_eq!(moved.code, "bigip.device.identity-changed");
+        let other = observe("machineId:west", false).unwrap_err();
+        assert_eq!(other.class, Class::Integrity);
     }
 }

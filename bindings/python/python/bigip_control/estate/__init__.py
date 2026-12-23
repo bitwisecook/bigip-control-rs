@@ -387,7 +387,7 @@ def preview_with_drivers(
     request = json.dumps({
         "version": 1,
         "operation": "estate_preview_drivers",
-        "input": {"manifest": _manifest_input(manifest), "drivers": {}},
+        "input": {"manifest": _manifest_input(manifest)},
     }, default=_encode)
     return cast(ConnectedPreview, _result(json.loads(invoke_drivers(request, dict(connections), providers))))
 

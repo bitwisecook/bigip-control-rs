@@ -124,13 +124,9 @@ have an address that is not resolved.
 | `application_plan` | `Application plan` | `application.PlanApplication` | `application.plan` |
 | `estate_preview` | `Estate preview` | `estate.PreviewEstate` | `estate.preview` |
 | `estate_preview_drivers` | `Estate preview_with_drivers` | `native.Drivers.PreviewEstate` | `estate.preview_with_drivers` |
-| `estate_check_deployment` | Not available | Not available | Not available |
-| `estate_deploy` | Not available | Not available | Not available |
 | `estate_check_fixture` | `Estate check_deployment` with a `FixtureBackend` | `estate.CheckDeployment` with a `FixtureBackend` | `estate.check_deployment` with a `FixtureBackend` |
 | `estate_deploy_fixture` | `Estate deploy` with a `FixtureBackend` | `estate.Deploy` with a `FixtureBackend` | `estate.deploy` with a `FixtureBackend` |
 | `estate_rehearse` | `Estate rehearse` | `estate.RehearseEstate` | `estate.rehearse` |
-| `managed_observe` | Not available. Use `Device load` | Not available. Use `native.Device.Load` | Not available. Use `Device.load` |
-| `object_view` | Not available. Use `Device load` | Not available. Use `native.View.Model` | Not available. Use `objects.View.from_observations` |
 | `object_draft` | Not available | `View.Draft` and the changes on `Draft` | `View.draft` and the changes on `Draft` |
 | `monitor_policy` | `MonitorPolicy parse` | `model.ParseMonitorPolicy` | `model.parse_monitor_policy` |
 | `profile_replay` | `Profiler replay` | `profile.ReplayProfile` | `profile.replay` |

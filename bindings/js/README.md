@@ -243,7 +243,7 @@ node bindings/js/examples/estate/estate.mjs fixtures/estate/checkout-rehearsal.j
 To deploy the fixture without a publication failure, pass `deploy`. An
 `EstateFixture` opens no connection. An `Estate` has a connected driver for each
 authority, and only reads: `await estate.preview()` compares the manifest with the
-devices, and `await estate.check()` gives the reasons that prevent a deployment.
+devices.
 
 <!-- example: source bindings/js/examples/estate/estate.mjs -->
 

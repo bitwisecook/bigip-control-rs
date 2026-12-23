@@ -3,7 +3,7 @@
 
 //! Messages about tmsh: a read of any component, and a change of the device.
 
-use std::{collections::BTreeMap, fmt, sync::Arc};
+use std::{collections::BTreeMap, fmt, sync::Arc, time::Duration};
 
 use bigip_control::{
     Call, Class, Delivery, DeviceIdentity, Problem, Report, RetryClass,
@@ -21,14 +21,23 @@ use bigip_control::{
 use serde::Deserialize;
 use serde_json::{Value, json};
 
-use crate::{
-    Code, Failure,
-    adaptor::{
-        settings::{ConnectionSettings, RestSettings, timeout_from_seconds},
-        source::{Source, https, rest_read_failure},
-    },
-    refused_input,
-};
+use crate::{Code, Failure, adaptor::operations::rest_read_failure, refused_input};
+
+/// The time is not more than zero, or it is too long.
+#[derive(Clone, Copy, Debug, Eq, PartialEq, thiserror::Error)]
+#[error("a timeout must be more than zero seconds and finite")]
+pub struct TimeoutError;
+
+/// Returns the time for a number of seconds from a host language.
+///
+/// # Errors
+/// Returns an error if the number is not more than zero, or is too large.
+pub fn timeout_from_seconds(seconds: f64) -> Result<Duration, TimeoutError> {
+    Duration::try_from_secs_f64(seconds)
+        .ok()
+        .filter(|timeout| !timeout.is_zero())
+        .ok_or(TimeoutError)
+}
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -36,9 +45,24 @@ struct ReadInput {
     query: Query,
 }
 
-pub(crate) fn read_message(input: Value, source: impl Source) -> Result<Value, Failure> {
+pub(crate) fn read_message(input: Value, transport: impl HttpExchange) -> Result<Value, Failure> {
     let ReadInput { query } = serde_json::from_value(input)?;
-    Ok(output(&source.read_tmsh(&query)?))
+    Ok(output(&query_shell(transport, &query)?))
+}
+
+fn query_shell(wire: impl HttpExchange, query: &Query) -> Result<Output, Failure> {
+    let call = Call::new();
+    let driver = RestDriver::new(wire);
+    let identity = driver
+        .appliance_identity(&call)
+        .map_err(rest_read_failure)?;
+    let carrier = ShellOverRest::new(driver);
+    let output = query.run(&call, &carrier).map_err(read_failure)?;
+    carrier
+        .driver()
+        .verify_appliance(&call, &identity, "tmsh query")
+        .map_err(rest_read_failure)?;
+    Ok(output)
 }
 
 pub(crate) fn describe_read_failure(mut problem: Problem) -> Problem {
@@ -190,19 +214,22 @@ fn resolver(
     }
 }
 
-/// Changes a device over a connection of its own, because a read session cannot
-/// write.
-pub(crate) fn change_message(input: Value, source: impl Source) -> Result<Value, Failure> {
+/// Changes a device through the shell of a REST transport.
+pub(crate) fn change_message(
+    input: Value,
+    transport: impl HttpExchange + 'static,
+) -> Result<Value, Failure> {
     // An error from serde can repeat a value, so this error has no cause.
     let input: ChangeInput = serde_json::from_value(input)
         .map_err(|_| Failure::invalid("the input of tmsh_change is not correct"))?;
-    source.change(input.into_request()?)
+    let request = input.into_request()?;
+    request.send(RestWriter::over(transport)?)
 }
 
 /// A change that has the correct form, and is not for a device yet.
-pub(crate) struct Request {
+struct Request {
     change: Checked,
-    limit: Option<std::time::Duration>,
+    limit: Option<Duration>,
     secrets: Vec<ResolvedSecret>,
 }
 
@@ -262,21 +289,6 @@ impl Request {
             Err(error) => Err(change_failure(&error)),
         }
     }
-
-    pub(crate) fn over(self, transport: impl HttpExchange + 'static) -> Result<Value, Failure> {
-        self.send(RestWriter::over(transport)?)
-    }
-
-    pub(crate) fn through(self, connection: ConnectionSettings) -> Result<Value, Failure> {
-        match connection {
-            ConnectionSettings::Rest(connection) => {
-                self.send(RestWriter::connect_https(&connection)?)
-            }
-            ConnectionSettings::Archive(_) => Err(Failure::invalid("an archive cannot be changed")),
-            #[cfg(feature = "ssh")]
-            ConnectionSettings::Ssh(connection) => self.send(SshWriter::new(connection)),
-        }
-    }
 }
 
 #[cfg(feature = "ssh")]
@@ -319,22 +331,7 @@ impl RestWriter {
     /// # Errors
     /// The caller's exchange or the appliance identity failed.
     pub fn over(transport: impl HttpExchange + 'static) -> Result<Self, Problem> {
-        Self::connect(transport)
-    }
-
-    /// Opens a writer on an HTTPS connection.
-    ///
-    /// # Errors
-    /// The HTTPS connection or the appliance identity failed.
-    pub fn connect_https(connection: &RestSettings) -> Result<Self, Problem> {
-        let wire = https(connection, Some(256 * 1024 * 1024)).map_err(|error| {
-            Problem::new(Class::Invalid, "bigip.transport.request", error.to_string())
-        })?;
-        Self::connect(wire)
-    }
-
-    fn connect(wire: impl HttpExchange + 'static) -> Result<Self, Problem> {
-        let wire: Arc<dyn HttpExchange> = Arc::new(wire);
+        let wire: Arc<dyn HttpExchange> = Arc::new(transport);
         let driver = RestDriver::new(wire);
         let identity = driver.appliance_identity(&Call::new())?;
         Ok(Self {
@@ -446,7 +443,7 @@ mod tests {
     use bigip_control::transport::{HttpReply, HttpRequest};
 
     use super::*;
-    use crate::{adaptor::session::Session, invoke_value, invoke_value_over};
+    use crate::{adaptor::session::Session, invoke_value_over};
 
     /// A device that keeps each tmsh command, and gives one answer to all.
     #[derive(Clone)]
@@ -683,19 +680,10 @@ mod tests {
     }
 
     #[test]
-    fn an_archive_has_no_tmsh() {
-        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../fixtures/checkout.scf");
-        let driver = json!({"kind": "archive", "path": path, "format": "scf"});
-        let query = json!({"action": "list", "component": "ltm pool"});
-        let read = invoke_value("tmsh_read", json!({"driver": driver, "query": query}));
-        assert!(
-            read.unwrap_err()
-                .message
-                .contains("a connection to a device")
-        );
-        let mut change = run(&json!({"verb": "save", "component": "sys config"}));
-        change["driver"] = driver;
-        let change = invoke_value("tmsh_change", change).unwrap_err();
-        assert!(change.message.contains("cannot be changed"));
+    fn a_limit_is_more_than_zero_and_finite() {
+        assert_eq!(timeout_from_seconds(0.5), Ok(Duration::from_millis(500)));
+        for seconds in [0.0, -1.0, f64::NAN, f64::INFINITY, f64::MAX] {
+            assert_eq!(timeout_from_seconds(seconds), Err(TimeoutError));
+        }
     }
 }

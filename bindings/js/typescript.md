@@ -132,7 +132,7 @@ npx tsx bindings/js/examples/estate/estate.mts fixtures/estate/checkout-rehearsa
 To deploy the fixture without a publication failure, pass `deploy`. An
 `EstateFixture` opens no connection. An `Estate` has a connected driver for each
 authority, and only reads: `await estate.preview()` compares the manifest with the
-devices, and `await estate.check()` gives the reasons that prevent a deployment.
+devices.
 
 <!-- example: source bindings/js/examples/estate/estate.mts -->
 
@@ -402,7 +402,6 @@ The example uses `fetch`. It reads a pool and writes a password to a monitor. Se
   it, the constructor throws an error. [Build the
   module](../../docs/build-bindings.md#native-modules-for-your-own-driver) for other
   platforms. There is no such driver in a browser.
-- The legacy `Estate` needs a driver of the library.
 
 ## Read a pool's configured members
 

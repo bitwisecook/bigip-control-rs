@@ -121,8 +121,7 @@ func (drivers Drivers) PreviewEstate(ctx context.Context, providers Providers, m
 	defer C.bigip_drivers_free(table)
 	input := struct {
 		Manifest estate.Manifest `json:"manifest"`
-		Drivers  struct{}        `json:"drivers"`
-	}{Manifest: manifest}
+	}{manifest}
 	_, err = request(ctx, providers, "estate_preview_drivers", input, &preview,
 		func(held *C.bigip_providers, text *C.char, call *C.bigip_call, out **C.char, problem **C.bigip_error) C.bigip_result {
 			return C.bigip_drivers_invoke(table, held, text, call, out, problem)

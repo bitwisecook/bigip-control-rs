@@ -196,7 +196,7 @@ impl RawChanges {
             Wire::ShellOverRest(transport) => {
                 Ok(Self::Rest(Box::new(RestWriter::over(transport)?)))
             }
-            Wire::Ssh(ssh, gate) => Ok(Self::Ssh(SshWriter::provided(ssh, gate))),
+            Wire::Ssh(ssh, gate) => Ok(Self::Ssh(SshWriter::new(ssh, gate))),
         }
     }
 }

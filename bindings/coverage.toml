@@ -1916,14 +1916,6 @@ example = "bindings/ruby/examples/driver/tmsh.rb"
 test = "bindings/tests/test_tmsh_fixture.py"
 
 [[proof]]
-language = "ruby"
-items = ["operation:managed_observe"]
-symbol = "BigIP::Device#load"
-manual = "ruby-api/BigIP/Device.html#method-i-load"
-example = "bindings/ruby/examples/driver/tmsh.rb"
-test = "bindings/tests/test_tmsh_fixture.py"
-
-[[proof]]
 language = "c"
 items = ["tmsh:modules/ltm/ltm_virtual.html"]
 symbol = "bigip_device_load"

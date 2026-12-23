@@ -72,8 +72,8 @@ and the [release fixture](../fixtures/estate/checkout-two-site-release.json).
 Disassembly accepts the same document as `f5-query profile disassemble`.
 Counters are decimal strings, because JSON numbers cannot hold large counts.
 
-You can decode saved data offline. Connected reads use the native managed API.
-The bridge gets the connection options in each request.
+The bridge runs only the operations that need no device. A connected operation runs
+in the native library, on a driver of the program.
 
 ## Rust dependency source
 

@@ -8,15 +8,15 @@ differently.
 | Operation | Input | Result |
 | --- | --- | --- |
 | `declared_plan` | `previous` and `desired` | The changes between two declarations |
-| `declared_applications` | `driver` | The paths of the applications on a device |
-| `declared_application` | `driver` and `application` | One application as it is now, or `null` |
-| `declared_check` | `driver`, `previous` and `desired` | What prevents the plan on a device |
+| `declared_applications` | None | The paths of the applications on a device |
+| `declared_application` | `application` | One application as it is now, or `null` |
+| `declared_check` | `previous` and `desired` | What prevents the plan on a device |
 | `declared_compare` | `declaration` and `response` | The differences between a declaration and a saved response |
 | `declared_rehearse` | `previous`, `desired`, and optionally `current` and `fault` | The result of the change on a device in memory |
 
 `declared_plan` and `declared_compare` open no connection, so they are also
 available in a browser. `declared_rehearse` opens no connection, but needs a native
-library. The other operations use the native REST driver.
+library. The other operations run on the REST driver that the program gives to the call.
 
 The driver uses `/mgmt/shared/declarative/app-service`. Early builds had the same
 service at a different address, and the driver does not support them.

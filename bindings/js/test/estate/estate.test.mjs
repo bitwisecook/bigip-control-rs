@@ -66,12 +66,11 @@ test("a connected estate reads each device, and never writes", async () => {
   const archive = new ArchiveDriver(Connection.file(fileURLToPath(new URL("fixtures/checkout.scf", root))));
   const drivers = Object.fromEntries(Object.keys(topology.authorities).map(authority => [authority, archive]));
   const estate = new Estate(topology, drivers);
-  const result = await estate.check();
-  assert.equal(result.ready, false);
-  assert.ok(result.blockers.some(({ id }) => id?.path?.name === "checkout.example.net"));
+  const { steps } = await estate.preview();
+  assert.ok(steps.some(({ id, action }) => id.path?.name === "checkout.example.net" && action === "blocked"));
   assert.equal(estate.deploy, undefined);
   const reason = new Error("the program does not wait");
-  await assert.rejects(estate.check({ signal: AbortSignal.abort(reason) }), error => error === reason);
+  await assert.rejects(estate.preview({ signal: AbortSignal.abort(reason) }), error => error === reason);
 });
 
 test("a connected preview has the diagnostic of each failed read", async () => {

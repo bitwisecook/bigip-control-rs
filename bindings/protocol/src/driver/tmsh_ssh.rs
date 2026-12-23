@@ -9,7 +9,7 @@ use bigip_control::{
         change::{Change, ChangeError, ChangeTransport},
         query::{Output, Query},
     },
-    transport::ssh::{Ssh, SshConnection, TmshForms},
+    transport::ssh::{Ssh, TmshForms},
 };
 
 use crate::adaptor::raw::Gate;
@@ -17,45 +17,25 @@ use crate::adaptor::raw::Gate;
 /// The SSH carrier for raw tmsh commands from a binding.
 #[derive(Debug)]
 pub struct SshWriter {
-    carrier: Carrier,
+    connection: Arc<Ssh>,
     gate: Gate,
 }
 
-#[derive(Debug)]
-enum Carrier {
-    Legacy(SshConnection),
-    Provided(Arc<Ssh>),
-}
-
 impl SshWriter {
-    #[must_use]
-    pub fn new(connection: SshConnection) -> Self {
-        Self {
-            carrier: Carrier::Legacy(connection),
-            gate: Gate::default(),
-        }
-    }
-
     /// Opens a writer on an SSH carrier that asks a credential provider at login. It sends
     /// nothing more after the call of the gate ends.
     #[must_use]
-    pub fn provided(connection: Arc<Ssh>, gate: Gate) -> Self {
-        Self {
-            carrier: Carrier::Provided(connection),
-            gate,
-        }
+    pub fn new(connection: Arc<Ssh>, gate: Gate) -> Self {
+        Self { connection, gate }
     }
 
     /// Runs a query through the same SSH carrier.
     /// # Errors
     /// The transport or device refused the read or returned an incomplete reply.
     pub fn read(&self, query: &Query) -> Result<Output, Problem> {
-        let call = self.gate.call();
-        match &self.carrier {
-            Carrier::Legacy(connection) => query.run(call, connection),
-            Carrier::Provided(connection) => query.run(call, connection.as_ref()),
-        }
-        .map_err(super::describe_read_failure)
+        query
+            .run(self.gate.call(), self.connection.as_ref())
+            .map_err(super::describe_read_failure)
     }
 }
 
@@ -72,12 +52,9 @@ impl ChangeTransport for SshWriter {
             .call()
             .check()
             .map_err(|ended| change.not_sent(ended))?;
-        let reply = match &self.carrier {
-            Carrier::Legacy(connection) => connection.run_prepared_tmsh(&call, forms),
-            Carrier::Provided(connection) => {
-                connection.run_prepared_tmsh(&call, forms, &|| self.gate.admit())
-            }
-        };
+        let reply = self
+            .connection
+            .run_prepared_tmsh(&call, forms, &|| self.gate.admit());
         let (tmsh_login, reply) = reply.map_err(|problem| match problem.delivery {
             Delivery::NotSent => change.not_sent(problem),
             _ => change.uncertain(problem),

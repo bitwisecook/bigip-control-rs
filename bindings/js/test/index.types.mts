@@ -105,8 +105,8 @@ export async function connected(manifest: DesiredManifest): Promise<boolean> {
   const estate = new Estate(manifest, { east: rest, west: new ArchiveDriver(Connection.file("west.scf")) }, { providers });
   // @ts-expect-error: a connected estate only reads.
   void (() => estate.deploy());
-  const { diagnostics } = await estate.preview();
-  return diagnostics.length === 0 && (await estate.check()).ready;
+  const { steps, diagnostics } = await estate.preview();
+  return diagnostics.length === 0 && steps.every(step => step.action === "already_satisfied");
 }
 
 export function rehearse(manifest: DesiredManifest): boolean {
