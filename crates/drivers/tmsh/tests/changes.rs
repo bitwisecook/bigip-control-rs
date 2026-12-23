@@ -195,6 +195,30 @@ fn a_line_that_tmsh_does_not_take_stops_the_transaction_before_the_submit() {
     }
 }
 
+#[test]
+fn a_monitor_gets_its_text_with_the_backslashes_as_given() {
+    let recorder = Recorder::default();
+    let writer = Writer::new(&recorder);
+    let monitor = |text: &str| {
+        Command::new(Verb::Modify, "ltm monitor http".parse().unwrap())
+            .named("/Tenant/m")
+            .argument("send")
+            .argument(text)
+    };
+    writer
+        .run(&monitor(r#"GET / HTTP/1.1\r\nHost: \"a\"\r\n"#))
+        .unwrap();
+    let sent = recorder.0.take();
+    assert_eq!(
+        sent[0].2.as_deref(),
+        Some(
+            "modify ltm monitor http /Tenant/m send \"GET / HTTP/1.1\\r\\nHost: \\\"a\\\"\\r\\n\"\n"
+        )
+    );
+    let error = writer.run(&monitor("a\"b")).unwrap_err();
+    assert_eq!(error.delivery(), Delivery::NotSent);
+}
+
 /// Refuses each change, as the device refuses a unit.
 struct Refuses;
 

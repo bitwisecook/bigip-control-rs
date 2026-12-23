@@ -171,6 +171,7 @@ An empty list does not prove that the object is not in use. `used_by` also tells
 - **Read two times.** The loader compares the generation numbers of the two readings. If a number changed, it reads again. If the configuration continues to change, the load fails.
 - **Add the defaults.** REST always gives the load balancing mode of a pool and the ratio of a member. Text gives them only if they are not the default. The catalogue must hold each default, because the two sources do not agree without it.
 - **Remove the escapes from REST text.** REST returns a quotation mark, a question mark or a backslash with a backslash before it, as tmsh prints it. Add the escapes when you write. BIG-IP accepts a description with plain quotation marks, and then removes the marks without a message.
+- **Keep the backslashes of a monitor.** The text that a monitor sends and expects (`send`, `recv`, `recv-disable`) is stored as it was sent, so `\r` and `\\r` are different values. Give a quotation mark in it as `\"`. The value in the SDK is the stored text, and no carrier changes it.
 
 ## Changes to objects
 
