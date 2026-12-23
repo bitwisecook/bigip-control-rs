@@ -57,6 +57,19 @@ tmsh topic list is the captured layer of the tmsh part there. A reviewed
 fact wins over a captured one. Two captured facts that do not agree stop the
 build.
 
+A plan can read and change only the fields in the compiled catalogue. To list
+them for a generator, run
+
+```
+cargo run -p bigip-adaptor --example managed_fields > fields.json
+```
+
+For each kind, the list gives its fields with the form, the default and the
+native names. `write` is `change` for a field that a caller can set at any
+time, `create` for one that only a new object takes, and `none` for one that
+the device sets. A field with `secret` takes a token. `reviewed` is false for a
+kind whose fields come only from the vendor tables.
+
 Two files in [`bindings`](../bindings/README.md) use these sources:
 
 - `coverage.toml` maps inventory IDs to native member pages, runnable examples
