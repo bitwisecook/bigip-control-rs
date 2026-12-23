@@ -463,7 +463,7 @@ static void a_driver_of_the_program_carries_a_secret(void) {
 
 static void a_limit_ends_the_wait_and_not_the_run(void) {
     bigip_fixture_device *lab = fixture();
-    driver_state state = {.device = lab, .pause_ms = 150, .by_reply = true};
+    driver_state state = {.device = lab, .pause_ms = 700, .by_reply = true};
     const bigip_exchange *driver = bigip_exchange_new(send_request, &state, NULL, NULL);
     bigip_adaptor *adaptor = open_driver(driver, NULL);
     bigip_device *device = device_of(adaptor);
@@ -471,10 +471,12 @@ static void a_limit_ends_the_wait_and_not_the_run(void) {
     bigip_transaction *tx = NULL;
     assert(bigip_device_transaction(device, "late", &tx, NULL) == BIGIP_SUCCEEDED);
     set_ratio(tx, pool, WEB1, 6);
+    // The load comes first, so that only the held write uses the limit.
+    assert(bigip_transaction_load(tx, NULL, NULL) == BIGIP_SUCCEEDED);
 
     bigip_outcome *outcome = NULL;
     bigip_error *error = NULL;
-    bigip_call *call = bigip_call_new(50);
+    bigip_call *call = bigip_call_new(300);
     assert(bigip_transaction_commit(tx, call, &outcome, &error) == BIGIP_FAILED && outcome == NULL);
     bigip_call_free(call);
     assert(strcmp(bigip_error_class(error), "cancelled") == 0);
@@ -501,7 +503,7 @@ static void a_limit_ends_the_wait_and_not_the_run(void) {
 }
 
 static void *cancel_later(void *call) {
-    struct timespec pause = {0, 50 * 1000000L};
+    struct timespec pause = {0, 300 * 1000000L};
     nanosleep(&pause, NULL);
     bigip_call_cancel(call);
     return NULL;
@@ -509,7 +511,7 @@ static void *cancel_later(void *call) {
 
 static void a_cancel_from_another_thread_ends_the_wait_and_not_the_run(void) {
     bigip_fixture_device *lab = fixture();
-    driver_state state = {.device = lab, .pause_ms = 200, .by_reply = true};
+    driver_state state = {.device = lab, .pause_ms = 700, .by_reply = true};
     const bigip_exchange *driver = bigip_exchange_new(send_request, &state, NULL, NULL);
     bigip_adaptor *adaptor = open_driver(driver, NULL);
     bigip_device *device = device_of(adaptor);
@@ -534,6 +536,7 @@ static void a_cancel_from_another_thread_ends_the_wait_and_not_the_run(void) {
     bigip_transaction *tx = NULL;
     assert(bigip_device_transaction(device, "cancelled", &tx, NULL) == BIGIP_SUCCEEDED);
     set_ratio(tx, pool, WEB1, 8);
+    assert(bigip_transaction_load(tx, NULL, NULL) == BIGIP_SUCCEEDED);
     bigip_call *call = bigip_call_new(0);
     pthread_t canceller;
     assert(pthread_create(&canceller, NULL, cancel_later, call) == 0);

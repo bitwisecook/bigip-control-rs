@@ -8,13 +8,15 @@ require_relative "adaptor_case"
 class WaitTest < AdaptorCase
   def test_a_limit_ends_the_wait_and_not_the_run
     lab = fixture
-    exchange = Forward.new(lab, pause: 0.15)
+    exchange = Forward.new(lab, pause: 0.7)
     device = device_of(rest_over(exchange))
     pool = device.key("ltm/pool", POOL)
     tx = device.transaction(request_id: "late")
     tx.set(pool, ratio_path, 6)
+    # The load comes first, so that only the held write uses the limit.
+    tx.load
 
-    limit = assert_raises(BigIP::WaitTimeoutError) { tx.commit(timeout: 0.05) }
+    limit = assert_raises(BigIP::WaitTimeoutError) { tx.commit(timeout: 0.3) }
     assert_kind_of Timeout::Error, limit
     assert_kind_of BigIP::Error, limit
     refute_kind_of BigIP::DeadlineError, limit
@@ -97,9 +99,10 @@ class WaitTest < AdaptorCase
     device = device_of(rest_over(held_exchange(lab, started, gate)))
     tx = device.transaction(request_id: "timed-out")
     tx.set(device.key("ltm/pool", POOL), ratio_path, 9)
+    tx.load
 
     before = Process.clock_gettime(Process::CLOCK_MONOTONIC)
-    ended = assert_raises(Timeout::Error) { Timeout.timeout(0.1) { tx.commit } }
+    ended = assert_raises(Timeout::Error) { Timeout.timeout(0.3) { tx.commit } }
     refute_kind_of BigIP::Error, ended
     assert_operator Process.clock_gettime(Process::CLOCK_MONOTONIC) - before, :<, 5
     refute started.empty?
@@ -119,8 +122,9 @@ class WaitTest < AdaptorCase
     device = device_of(rest_over(held_exchange(lab, started, gate)))
     tx = device.transaction(request_id: "held")
     tx.set(device.key("ltm/pool", POOL), ratio_path, 3)
+    tx.load
 
-    limit = assert_raises(BigIP::WaitTimeoutError) { tx.commit(timeout: 0.1) }
+    limit = assert_raises(BigIP::WaitTimeoutError) { tx.commit(timeout: 0.3) }
     assert_equal ["cancelled", "bigip.wait.timeout"], [limit.error_class, limit.code]
     refute started.empty?
     run = run_of(tx)

@@ -324,14 +324,16 @@ static void a_limit_ends_the_wait_and_not_the_run() {
     const auto lab = fixture();
     bigip::Drivers drivers;
     drivers.add("east-a", bigip::Driver::rest(bigip::transport::Connection::driver(
-                              std::make_shared<ForwardDriver>(lab, 150ms, false))));
+                              std::make_shared<ForwardDriver>(lab, 700ms, false))));
     const auto adaptor = bigip::Adaptor::open(drivers);
     const auto device = device_of(adaptor);
     const auto pool = device.key("ltm/pool", POOL);
     auto tx = device.transaction("late");
     set_ratio(tx, pool, WEB1, 6);
+    // The load comes first, so that only the held write uses the limit.
+    tx.load();
 
-    const auto error = expect<bigip::timeout_error>([&] { tx.commit(bigip::Call(50ms)); }, "bigip.wait.timeout");
+    const auto error = expect<bigip::timeout_error>([&] { tx.commit(bigip::Call(300ms)); }, "bigip.wait.timeout");
     assert(error.code() == std::errc::timed_out && error.class_name() == "cancelled");
     assert(error.error_code() == bigip::error_class::cancelled);
     try {
@@ -355,7 +357,7 @@ static void a_cancel_from_another_thread_ends_the_wait_and_not_the_run() {
     const auto lab = fixture();
     bigip::Drivers drivers;
     drivers.add("east-a", bigip::Driver::rest(bigip::transport::Connection::driver(
-                              std::make_shared<ForwardDriver>(lab, 200ms, false))));
+                              std::make_shared<ForwardDriver>(lab, 700ms, false))));
     const auto adaptor = bigip::Adaptor::open(drivers);
     const auto device = device_of(adaptor);
     const auto pool = device.key("ltm/pool", POOL);
@@ -374,11 +376,12 @@ static void a_cancel_from_another_thread_ends_the_wait_and_not_the_run() {
     // A cancel from another thread ends a wait in progress. The run continues.
     auto tx = device.transaction("cancelled");
     set_ratio(tx, pool, WEB1, 8);
+    tx.load();
     std::optional<bigip::cancelled_error> error;
     {
         const bigip::Call call;
         std::thread canceller([&call] {
-            std::this_thread::sleep_for(50ms);
+            std::this_thread::sleep_for(300ms);
             call.cancel();
         });
         try {
