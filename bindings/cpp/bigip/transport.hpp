@@ -48,7 +48,7 @@ struct RestAnswer {
 
 /**
  * iControl REST driver that you write with your own HTTP client. Make a subclass, and give it to
- * transport::Connection::driver(). The library makes each request, and decodes and checks each answer. If more
+ * transport::Connection::exchange(). The library makes each request, and decodes and checks each answer. If more
  * than one thread uses the driver, it must permit this. See @ref cpp_driver_example.
  */
 class Exchange {

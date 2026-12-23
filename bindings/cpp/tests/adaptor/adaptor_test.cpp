@@ -259,7 +259,7 @@ static void a_driver_of_the_program_carries_a_secret() {
         return std::string("dummy-one");
     });
     bigip::Drivers drivers;
-    drivers.add("east-a", bigip::Driver::rest(bigip::transport::Connection::driver(driver)));
+    drivers.add("east-a", bigip::Driver::rest(bigip::transport::Connection::exchange(driver)));
     const auto adaptor = bigip::Adaptor::open(drivers, providers);
     const auto device = device_of(adaptor);
     const auto probe = device.key("ltm/monitor/http", "/P/probe");
@@ -298,7 +298,7 @@ static void a_driver_of_the_program_carries_a_secret() {
 static void a_driver_function_that_throws_gives_no_answer() {
     const auto lab = fixture();
     bigip::Drivers drivers;
-    drivers.add("east-a", bigip::Driver::rest(bigip::transport::Connection::driver(
+    drivers.add("east-a", bigip::Driver::rest(bigip::transport::Connection::exchange(
                               [](const bigip::RestMessage &) -> bigip::RestAnswer {
                                   throw std::runtime_error("the client has no route");
                               })));
@@ -323,7 +323,7 @@ static void a_driver_function_that_throws_gives_no_answer() {
 static void a_limit_ends_the_wait_and_not_the_run() {
     const auto lab = fixture();
     bigip::Drivers drivers;
-    drivers.add("east-a", bigip::Driver::rest(bigip::transport::Connection::driver(
+    drivers.add("east-a", bigip::Driver::rest(bigip::transport::Connection::exchange(
                               std::make_shared<ForwardDriver>(lab, 150ms, false))));
     const auto adaptor = bigip::Adaptor::open(drivers);
     const auto device = device_of(adaptor);
@@ -356,7 +356,7 @@ static void a_limit_ends_the_wait_and_not_the_run() {
 static void a_cancel_from_another_thread_ends_the_wait_and_not_the_run() {
     const auto lab = fixture();
     bigip::Drivers drivers;
-    drivers.add("east-a", bigip::Driver::rest(bigip::transport::Connection::driver(
+    drivers.add("east-a", bigip::Driver::rest(bigip::transport::Connection::exchange(
                               std::make_shared<ForwardDriver>(lab, 200ms, false))));
     const auto adaptor = bigip::Adaptor::open(drivers);
     const auto device = device_of(adaptor);
@@ -479,7 +479,7 @@ static void an_ordered_list_reads_and_writes_through_its_first_driver() {
     const auto lab = fixture();
     const auto rest = std::make_shared<ForwardDriver>(lab, 0ms, false);
     const std::vector<bigip::Driver> ordered{bigip::Driver::tmsh(Connection::fixture(lab)),
-                                            bigip::Driver::rest(Connection::driver(rest))};
+                                            bigip::Driver::rest(Connection::exchange(rest))};
     bigip::Drivers drivers;
     drivers.add("east-a", ordered).add("east-b", bigip::Driver::rest(Connection::fixture(lab)));
     const auto adaptor = bigip::Adaptor::open(drivers);
@@ -530,7 +530,7 @@ static void an_ordered_list_reads_and_writes_through_its_first_driver() {
 static void statistics_use_the_retained_view_and_the_configured_tmctl_driver() {
     using bigip::transport::Connection;
     int shell_calls = 0;
-    const auto rest = Connection::driver([&](const bigip::RestMessage &request) -> bigip::RestAnswer {
+    const auto rest = Connection::exchange([&](const bigip::RestMessage &request) -> bigip::RestAnswer {
         if (request.target == "/mgmt/tm/ltm/virtual/~P~service?expandSubcollections=true") {
             assert(request.method == "GET");
             return {200, {}, R"({"fullPath":"/P/service","generation":9})"};

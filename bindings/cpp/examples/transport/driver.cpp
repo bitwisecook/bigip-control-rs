@@ -18,7 +18,7 @@ int main(int argc, char **argv) {
 
         // The connection asks for no password: the driver adds it.
         const auto device = open_device(bigip::Driver::rest(
-            bigip::transport::Connection::driver(driver).with_account(required_env("BIGIP_USERNAME"))));
+            bigip::transport::Connection::exchange(driver).with_account(required_env("BIGIP_USERNAME"))));
         const auto key = device.key(bigip::model::ltm::Pool::kind, pool);
         const auto view = device.load(key);
         std::cout << pool << " has " << bigip::model::ltm::Pool(view.at(key)).members().size() << " members\n";

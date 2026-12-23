@@ -66,7 +66,7 @@ int main() {
     static_assert(std::is_abstract_v<bigip::Exchange>);
     const auto device = std::make_shared<Device>();
     {
-        const auto driver = bigip::Driver::rest(Connection::driver(device));
+        const auto driver = bigip::Driver::rest(Connection::exchange(device));
         assert(device.use_count() == 2 && cookies(driver) == "a=1;b=\xe9;");
         const auto read = [&] { cookies(driver); };
         device->before_answer = [] { throw std::out_of_range(secret); };
@@ -101,7 +101,7 @@ int main() {
     assert(device.use_count() == 1); // the library released the driver
     bool refused = false;
     try {
-        Connection::driver(std::shared_ptr<bigip::Exchange>());
+        Connection::exchange(std::shared_ptr<bigip::Exchange>());
     } catch (const std::invalid_argument &) {
         refused = true;
     }
