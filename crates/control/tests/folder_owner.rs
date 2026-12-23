@@ -14,7 +14,8 @@ use bigip_control::{Call, Class, Edit, ObjectRef, Problem, pool};
 use bigip_transport::{HttpExchange, HttpReply, HttpRequest, TmshCarrier, TmshReply, TmshRequest};
 use serde_json::{Value as Json, json};
 
-const OWNER: &str = "/P/shop/shop";
+/// The device marks the folder and each object with the path of the application.
+const OWNER: &str = "/P/shop";
 
 /// A partition with a declared application in `/P/shop`, an object of a user in
 /// it, and the folder `/P/plain` with no owner. It answers only reads.
