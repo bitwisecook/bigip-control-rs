@@ -818,9 +818,11 @@ impl Device {
     /// `irreversible` of the preview names each VLAN, self IP, route and module
     /// that DO can change in this way, and no other class, such as a trunk or a
     /// tunnel. To keep an object, name it in the document. A change of these
-    /// objects after the preview makes the submission stale. The lab did not
-    /// confirm this list yet (WB-051), so do not deploy to a device that
-    /// matters.
+    /// objects after the preview makes the submission stale.
+    ///
+    /// **The list misses modules** (WB-051). If the document has a `Provision`
+    /// class, DO sets each module that the class leaves out to `none`, and the
+    /// preview does not name it. So name each module that must stay.
     ///
     /// The submission refuses a database variable that the device does not
     /// have, before it sends the document. DO tries such a document again for
