@@ -1050,6 +1050,7 @@ pub fn preview(
     } else {
         let mut plan = plan_with(baselines, edits, Some(crate::schema()));
         refuse_fixed(&mut plan);
+        crate::copy::successor::settle(&mut plan, baselines);
         let activations = activations(edits, &mut plan);
         let change = change(baselines, &plan);
         let units = if change
@@ -1098,6 +1099,7 @@ fn preview_with(
 ) -> Preview {
     let mut plan = plan_with(baselines, edits, Some(crate::schema()));
     refuse_fixed(&mut plan);
+    crate::copy::successor::settle(&mut plan, baselines);
     let activations = activations(edits, &mut plan);
     let units = codec.arrange(baselines, &change(baselines, &plan), &activations);
     let units: Vec<Unit> = match units {
@@ -1210,40 +1212,7 @@ fn in_place(
             preview.add_in_place(owner);
         }
     }
-    superseded(&mut preview, baselines, activations);
     preview
-}
-
-/// Warns of a change to an owner whose place in traffic a copy has. A
-/// program that asks for a switch to a copy expects an effect on traffic, so
-/// there it is a blocker.
-fn superseded(
-    preview: &mut Preview,
-    baselines: &BTreeMap<ObjectRef, Observation>,
-    activations: &BTreeMap<ObjectRef, bigip_planner::Activation>,
-) {
-    for owner in baselines.keys() {
-        // The apply of an owner has its key, also after a change of a member.
-        let mut units = preview.raw.iter().flat_map(Unit::each);
-        let changed = units.any(|unit| unit.key == *owner);
-        if !changed || crate::copy::user_kinds(&owner.kind).is_empty() {
-            continue;
-        }
-        let Some(copy) = crate::copy::successor(baselines, owner) else {
-            continue;
-        };
-        let problem = Problem::new(
-            Class::Invalid,
-            "bigip.copy.superseded",
-            format!("traffic uses {copy}, a copy of {owner}, so this change has no effect on traffic: change the copy"),
-        )
-        .target(owner.to_string());
-        if activations.get(owner) == Some(&bigip_planner::Activation::Copy) {
-            preview.blockers.push(problem);
-        } else {
-            preview.warnings.push(problem);
-        }
-    }
 }
 
 fn change(baselines: &BTreeMap<ObjectRef, Observation>, plan: &bigip_planner::Plan) -> ChangeSet {

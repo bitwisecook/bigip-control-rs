@@ -26,6 +26,7 @@ use crate::lock::GroupChange;
 use crate::port::{Evidence, Guarantee, Need, Outcome, Proof, Step, Unit, next_check};
 
 pub mod access;
+pub mod successor;
 
 /// The route of a unit that stages a copy of a WAF policy.
 pub const WAF_COPY_ROUTE: &str = "route:waf-copy:1";
@@ -264,28 +265,6 @@ fn waf_actions(
             } => Some((key, &rule.key, &action.key, text)),
             _ => None,
         })
-}
-
-/// The other generation of `owner` that traffic uses, when it does not use
-/// `owner`: a switch put it in the place of `owner`.
-#[must_use]
-pub fn successor(
-    baselines: &BTreeMap<ObjectRef, Observation>,
-    owner: &ObjectRef,
-) -> Option<ObjectRef> {
-    let name = owner.name.as_deref()?;
-    let used: Vec<String> = if crate::codec::asm::is_waf(&owner.kind) {
-        let named = waf_actions(baselines).map(|(.., named)| named.into());
-        named.collect()
-    } else {
-        access::named(baselines).map(|(_, named)| named).collect()
-    };
-    if used.iter().any(|one| one == name) {
-        return None;
-    }
-    used.iter()
-        .find(|one| logical_name(one) == logical_name(name))
-        .map(|one| ObjectRef::new(owner.kind.clone(), one))
 }
 
 /// The WAF policy that a step of [`retarget_step`] attaches, if it is one.

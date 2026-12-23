@@ -215,6 +215,23 @@ fn a_change_of_an_attached_waf_policy_switches_the_ltm_policy_to_a_copy() -> Res
     // stage applies the copy again, so it holds no stored change.
     assert!(!state.waf.by_id[&id].modified, "the copy is settled");
     drop(state);
+    // The same change of the original: the copy already has it.
+    for (mode, blocked) in [("transparent", false), ("blocking", true)] {
+        let mut tx = adaptor
+            .device("east-a")?
+            .transaction(Some("waf-copy-again"));
+        tx.set(&policy, &["enforcement-mode"], Value::Text(mode.into()));
+        tx.load(&call)?;
+        let preview = tx.preview();
+        let codes: Vec<_> = preview.blockers.iter().map(|b| &*b.code).collect();
+        let expected: &[&str] = if blocked {
+            &["bigip.copy.superseded"]
+        } else {
+            &[]
+        };
+        assert_eq!(codes, expected);
+        assert_eq!(preview.units.len(), 0, "{:?}", preview.units);
+    }
     // The next change goes from the copy to a copy of its own.
     let mut tx = adaptor.device("east-a")?.transaction(Some("waf-copy-2"));
     tx.set(
@@ -284,29 +301,33 @@ fn a_change_of_an_attached_access_profile_switches_the_virtual_server_to_a_copy(
     assert_eq!(records["current"], copy);
     assert_eq!(records["previous"], PROFILE);
     drop(state);
-    // The same change again names the original, which no traffic uses now.
-    let profile = ObjectRef::new("apm/profile/access", PROFILE);
-    let code = "bigip.copy.superseded";
-    let mut tx = adaptor.device("east-a")?.transaction(Some("access-copy-2"));
-    tx.set(&item, &["caption"], Value::Text("Begin".into()));
-    tx.load(&call)?;
-    let preview = tx.preview();
-    assert!(preview.is_ready(), "{:?}", preview.blockers);
-    assert_eq!(preview.warnings.len(), 1);
-    assert_eq!(preview.warnings[0].code, code);
-    assert!(preview.warnings[0].message.contains(&copy));
-    tx.activation(&profile, bigip_control::Activation::Copy);
-    tx.load(&call)?;
-    let blockers = tx.preview().blockers;
-    assert_eq!(blockers.len(), 1);
-    assert_eq!(blockers[0].code, code);
-    drop(tx);
-    // A change of the copy has no warning.
+    // The same change again names the original, and the copy already has it.
+    for mode in [None, Some(bigip_control::Activation::Copy)] {
+        let mut tx = adaptor.device("east-a")?.transaction(Some("access-copy-2"));
+        tx.set(&item, &["caption"], Value::Text("Begin".into()));
+        if let Some(mode) = mode {
+            tx.activation(&ObjectRef::new("apm/profile/access", PROFILE), mode);
+        }
+        tx.load(&call)?;
+        let preview = tx.preview();
+        assert!(preview.is_ready(), "{:?}", preview.blockers);
+        assert_eq!(preview.units.len(), 0, "{:?}", preview.units);
+        // Another change of the original would not reach the users.
+        tx.set(&item, &["caption"], Value::Text("Next".into()));
+        tx.load(&call)?;
+        let blockers = tx.preview().blockers;
+        assert_eq!(blockers.len(), 1);
+        assert_eq!(blockers[0].code, "bigip.copy.superseded");
+        assert!(blockers[0].message.contains(&copy));
+    }
+    // The next change names the copy.
     let mut tx = adaptor.device("east-a")?.transaction(Some("access-copy-3"));
     let item = ObjectRef::new("apm/policy/policy-item", &format!("{ENTRY}{suffix}"));
     tx.set(&item, &["caption"], Value::Text("Next".into()));
     tx.load(&call)?;
-    assert_eq!(tx.preview().warnings.len(), 0);
+    let preview = tx.preview();
+    assert!(preview.is_ready(), "{:?}", preview.blockers);
+    assert_ne!(preview.units.len(), 0);
     Ok(())
 }
 

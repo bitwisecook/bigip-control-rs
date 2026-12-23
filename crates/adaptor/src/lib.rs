@@ -1030,7 +1030,17 @@ impl std::fmt::Debug for Bound {
 /// kinds from a source of the customer, which observes keys only.
 pub fn load(call: &Call, authority: &str, bound: &Bound, read: &Read) -> Result<View, Problem> {
     match bound {
-        Bound::Codec(source) => read_codec(call, authority, source.as_ref(), read),
+        Bound::Codec(source) => {
+            let view = read_codec(call, authority, source.as_ref(), read)?;
+            // The copies that traffic uses in the place of a named object.
+            let copies = copy::successor::to_read(view.observations(), &read.names);
+            if copies.is_empty() {
+                return Ok(view);
+            }
+            let mut read = read.clone();
+            read.names.extend(copies);
+            read_codec(call, authority, source.as_ref(), &read)
+        }
         Bound::Observations(source) => {
             if !kinds(read)?.is_empty() {
                 return Err(Problem::new(
