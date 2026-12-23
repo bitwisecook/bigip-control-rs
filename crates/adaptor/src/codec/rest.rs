@@ -43,11 +43,13 @@ pub(crate) fn object_path(key: &ObjectRef) -> String {
 
 use super::{extensions, iapps, iapps_lx, onboarding};
 use crate::baseline::first_contact::{self, Probe};
+use crate::codec::zonerunner::{is_zonerunner, unreached};
 use crate::port::{
     ChangeSet, Fence, Guarantee, Need, Outcome, Proof, QueueReceipt, Receipt, Recorder, Step,
     Transactions, Unit, commit_error, expect, fence_name, next_check, operation_name,
 };
 use crate::{Batch, DeviceIdentity, Native, POOL, ReadPlan, Source};
+use bigip_driver_rest::{is_no_kind, proves_absence};
 use bigip_planner::baseline::first_contact as bootstrap;
 use bigip_planner::baseline::onboarding as onboarding_plan;
 
@@ -568,12 +570,19 @@ impl<E: HttpExchange> Source for RestCodec<E> {
         if let Some(tmui) = &self.tmui {
             tmui.read_into(call, plan, &mut batch)
                 .map_err(|problem| problem.operation("adaptor.load"))?;
+        } else {
+            crate::codec::tmui::leave_unread(plan, &mut batch.joined.unread);
         }
         for key in plan
             .names
             .iter()
             .filter(|key| !crate::codec::tmui::is_tmui(&key.kind))
         {
+            if is_zonerunner(&key.kind) {
+                let unread = &mut batch.joined.unread.names;
+                unread.insert(key.clone(), unreached(&key.kind));
+                continue;
+            }
             self.read_key(call, key, &mut batch)
                 .map_err(|problem| problem.operation("adaptor.load"))?;
         }
@@ -582,6 +591,11 @@ impl<E: HttpExchange> Source for RestCodec<E> {
             .iter()
             .filter(|kind| !crate::codec::tmui::is_tmui(kind))
         {
+            if is_zonerunner(kind) {
+                let unread = &mut batch.joined.unread.kinds;
+                unread.insert(kind.clone(), unreached(kind));
+                continue;
+            }
             self.read_kind(call, kind, &plan.names, &mut batch)
                 .map_err(|problem| problem.operation("adaptor.load"))?;
         }
@@ -592,6 +606,26 @@ impl<E: HttpExchange> Source for RestCodec<E> {
 
 /// The size of a page of a collection.
 const PAGE: usize = 500;
+
+fn collection_path(kind: &Kind) -> String {
+    format!("/mgmt/tm/{}", kind.path())
+}
+
+/// The problem of a kind that the device does not have over REST, with the
+/// native facts of its reply.
+fn no_kind(kind: &Kind, reply: Problem) -> Problem {
+    let text = format!(
+        "iControl REST on this device does not have {}, because of its version or its modules",
+        kind.path()
+    );
+    Problem {
+        class: Class::Unsupported,
+        code: "bigip.rest.no-kind".into(),
+        message: text,
+        retry: bigip_call::Advice::Never,
+        ..reply
+    }
+}
 
 fn unreadable(what: String) -> Problem {
     Problem::new(Class::Invalid, "bigip.rest.reply", what).operation("adaptor.load")
@@ -661,7 +695,13 @@ impl<E: HttpExchange> RestCodec<E> {
                     native(&key.kind, &reply)?
                 });
             }
-            Err(problem) if problem.class == Class::NotFound => batch.absent.push(key.clone()),
+            Err(problem) if proves_absence(&problem, &collection_path(&key.kind)) => {
+                batch.absent.push(key.clone());
+            }
+            Err(problem) if is_no_kind(&problem) || problem.class == Class::NotFound => {
+                let unread = &mut batch.joined.unread.names;
+                unread.insert(key.clone(), no_kind(&key.kind, problem));
+            }
             Err(problem) => return Err(problem),
         }
         Ok(())
@@ -711,8 +751,17 @@ impl<E: HttpExchange> RestCodec<E> {
             Some(family) => self.family(call, family)?,
             None => vec![kind.clone()],
         };
-        for kind in kinds {
-            let items = match self.contents(call, &kind)? {
+        for one in kinds {
+            let contents = match self.contents(call, &one) {
+                Err(problem) if one == *kind && is_no_kind(&problem) => {
+                    let unread = &mut batch.joined.unread.kinds;
+                    unread.insert(one, no_kind(kind, problem));
+                    continue;
+                }
+                contents => contents?,
+            };
+            let kind = one;
+            let items = match contents {
                 Contents::Items(items) => items,
                 Contents::Single(reply) => {
                     // A key of the same read gave it.

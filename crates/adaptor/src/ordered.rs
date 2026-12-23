@@ -7,7 +7,8 @@
 //! The program gives the drivers of a device in order. For a read, the first driver that
 //! answers gives the batch; the adaptor uses the next driver only after a
 //! failure with `NotSent`. A field that the driver does not give comes from
-//! the next driver that gives it.
+//! the next driver that gives it, and so does an object of a kind that the
+//! driver cannot reach, such as `zonerunner/view` over REST.
 //!
 //! For a write, the first codec in the order that can carry a group of
 //! objects writes the group: its routes send the units, and the capability
@@ -22,7 +23,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
 use bigip_call::{Call, Class, Delivery, Problem};
-use bigip_object::{ObjectRef, Observation};
+use bigip_object::{Kind, ObjectRef, Observation};
 use bigip_planner::Activation;
 
 use crate::appliance::{Capability, capabilities};
@@ -471,7 +472,74 @@ impl Source for Ordered {
             join(&mut batch, &other);
             batch.joined.others.push(other);
         }
+        for driver in &self.drivers[next..] {
+            for more in unread_plans(&batch, plan.last) {
+                match driver.source.read(call, &more) {
+                    Ok(other) => answer(&mut batch, &more, other),
+                    Err(problem)
+                        if not_sent(&problem)
+                            || matches!(problem.class, Class::Refused | Class::Denied) =>
+                    {
+                        note(&mut batch, &more, &problem);
+                    }
+                    Err(problem) => return Err(problem),
+                }
+            }
+        }
         Ok(batch)
+    }
+}
+
+/// A plan for each module of what the batch left unread, so that a module that
+/// the next driver refuses does not hide another.
+fn unread_plans(batch: &Batch, last: bool) -> Vec<ReadPlan> {
+    let unread = &batch.joined.unread;
+    let module = |kind: &Kind| kind.as_str().split(' ').next().map(str::to_owned);
+    let mut plans: BTreeMap<Option<String>, ReadPlan> = BTreeMap::new();
+    for key in unread.names.keys() {
+        let plan = plans.entry(module(&key.kind)).or_default();
+        plan.names.push(key.clone());
+    }
+    for kind in unread.kinds.keys() {
+        let plan = plans.entry(module(kind)).or_default();
+        plan.kinds.insert(kind.clone());
+    }
+    plans
+        .into_values()
+        .map(|plan| ReadPlan { last, ..plan })
+        .collect()
+}
+
+/// Takes the answer of the next driver for what the batch left unread.
+fn answer(batch: &mut Batch, asked: &ReadPlan, other: Batch) {
+    let left = other.joined.unread;
+    let unread = &mut batch.joined.unread;
+    unread
+        .names
+        .retain(|key, _| !asked.names.contains(key) || left.names.contains_key(key));
+    unread
+        .kinds
+        .retain(|kind, _| !asked.kinds.contains(kind) || left.kinds.contains_key(kind));
+    let given = other.inputs.iter().filter_map(crate::key_of);
+    for key in given.chain(other.absent.iter().cloned()) {
+        batch.joined.objects.insert(key, other.source.clone());
+    }
+    batch.inputs.extend(other.inputs);
+    batch.absent.extend(other.absent);
+    batch.epochs.extend(other.epochs);
+    batch.activations.extend(other.activations);
+    batch.complete &= other.complete;
+    batch.supplied &= other.supplied;
+}
+
+/// Gives what stays unread the problem of the driver that was asked last.
+fn note(batch: &mut Batch, asked: &ReadPlan, problem: &Problem) {
+    let unread = &mut batch.joined.unread;
+    for key in &asked.names {
+        unread.names.insert(key.clone(), problem.clone());
+    }
+    for kind in &asked.kinds {
+        unread.kinds.insert(kind.clone(), problem.clone());
     }
 }
 

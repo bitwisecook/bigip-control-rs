@@ -688,6 +688,9 @@ ltm virtual /P/shop {
     // An empty list with the flag on: the virtual server listens nowhere.
     assert_eq!(warnings(ENABLED, &[list(&[])]), 1);
     assert_eq!(warnings(ENABLED, &[list(&[]), flag(false)]), 0);
+    // Only the flag changes.
+    assert_eq!(warnings(LISTENER, &[flag(true)]), 1);
+    assert_eq!(warnings(ENABLED, &[flag(false)]), 1);
     // The order of the names has no meaning.
     assert_eq!(warnings(ENABLED, &[list(&["/P/b", "/P/a"])]), 0);
     let same = [list(&["/P/b", "/P/a"])];
@@ -697,6 +700,8 @@ ltm virtual /P/shop {
     assert_eq!(warnings("", &new(std::slice::from_ref(&vlans))), 1);
     let both = new(&[vlans, ("vlans-enabled", Value::Flag(true))]);
     assert_eq!(warnings("", &both), 0);
+    let only = new(&[("vlans-enabled", Value::Flag(true))]);
+    assert_eq!(warnings("", &only), 1);
 }
 
 #[test]
@@ -871,4 +876,43 @@ fn a_preview_refuses_an_irule_with_other_text_than_ascii() {
     let blockers = preview(&baselines_of("", &edits), &edits, None).blockers;
     assert_eq!(&*blockers[0].code, "bigip.content.ascii");
     assert!(blockers[0].message.starts_with("line 2 "));
+}
+
+#[test]
+fn a_removed_dns_member_whose_place_goes_to_another_has_no_way_back() {
+    const POOL: &str = "\
+gtm pool a /P/four {
+    members {
+        /P/edge:/P/a {
+            member-order 0
+        }
+        /P/edge:/P/b {
+            member-order 1
+        }
+        /P/edge:/P/c {
+            member-order 2
+        }
+    }
+}
+";
+    let member = |name: &str| {
+        owner("gtm/pool/a", "/P/four").part("gtm/pool/a/members", &format!("/P/edge:/P/{name}"))
+    };
+    let lost = |gone: &[&str], new: Option<&[(&str, Value)]>| {
+        let mut edits: Vec<_> = gone
+            .iter()
+            .map(|name| Edit::Delete { key: member(name) })
+            .collect();
+        edits.extend(new.map(|fields| add(member("new"), fields)));
+        let preview = preview(&baselines_of(POOL, &edits), &edits, None);
+        assert_eq!(preview.blockers, []);
+        preview.irreversible.len()
+    };
+    assert_eq!(lost(&["a"], None), 0);
+    assert_eq!(lost(&["a"], Some(&[])), 1);
+    assert_eq!(lost(&["b"], Some(&[])), 1);
+    assert_eq!(lost(&["a", "b"], Some(&[])), 2);
+    assert_eq!(lost(&["c"], Some(&[])), 0);
+    // The new member takes the free place, so there is no gap to close.
+    assert_eq!(lost(&["a"], Some(&[("member-order", 0.into())])), 0);
 }
