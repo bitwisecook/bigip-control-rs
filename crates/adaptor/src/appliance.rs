@@ -1135,6 +1135,7 @@ fn planned(
     plan.blockers
         .extend(crate::codec::node::refuse_made(&edits, baselines));
     crate::codec::ssl::check(&edits, baselines, &mut plan);
+    crate::new_secrets::refuse_missing(&mut plan, baselines);
     let warnings = crate::codec::listener::excluded_vlans(&plan.operations, baselines);
     (plan, warnings)
 }

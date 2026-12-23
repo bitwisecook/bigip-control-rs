@@ -39,6 +39,35 @@ pub(crate) fn made(edits: &[Edit]) -> BTreeSet<&ObjectRef> {
         .collect()
 }
 
+/// The new object that gets the secret of an edit, if the edits make it.
+pub(crate) fn made_owner<'e>(
+    baselines: &BTreeMap<ObjectRef, Observation>,
+    made: &BTreeSet<&'e ObjectRef>,
+    edit: &Edit,
+) -> Option<&'e ObjectRef> {
+    let Edit::Secret { key, path, .. } = edit else {
+        return None;
+    };
+    let target = match path.0.as_slice() {
+        [_] => made.get(key),
+        [parts, part, _] => made.iter().find(|one| {
+            one.parent.as_deref() == Some(key)
+                && one.name.as_ref() == Some(part)
+                && one.kind.path().rsplit('/').next() == Some(&**parts)
+        }),
+        _ => None,
+    }?;
+    let owner = baselines
+        .get(*target)
+        .or_else(|| baselines.get(root(target)))?;
+    let exists = if owner.key == **target {
+        owner.presence != Presence::Absent
+    } else {
+        owner.presence != Presence::Absent && owner.parts.values().any(|part| part.key == **target)
+    };
+    (!exists).then_some(*target)
+}
+
 /// The entries of `owner` of one kind with their places, after the
 /// operations. The place is `None` when no source shows it.
 fn places(
