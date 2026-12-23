@@ -4,12 +4,17 @@
 //! The tmsh commands that add, change and remove the entries of an object.
 
 use std::collections::BTreeMap;
+use std::sync::Arc;
 
+use bigip_adaptor::appliance::preview;
+use bigip_adaptor::codec::archive::ArchiveCodec;
 use bigip_adaptor::codec::tmsh::{read_text, units};
-use bigip_adaptor::port::{ChangeSet, Step};
+use bigip_adaptor::port::{ChangeSet, Step, overtaken};
 use bigip_adaptor::{Read, ReadPlan, assemble};
+use bigip_call::Call;
 use bigip_object::{Kind, ObjectRef, Observation, Value};
 use bigip_planner::{Desired, Edit, FieldPath, plan, root};
+use bigip_transport_file::Bytes;
 
 const DEVICE: &str = "\
 gtm wideip a /P/www.example.net {
@@ -440,4 +445,382 @@ ltm pool P/web {
             "modify ltm pool /P/web members modify { /P/web1:80 { session user-enabled } }"
         );
     }
+}
+
+/// As tmsh in the folder `/` lists a virtual server.
+const LISTENER: &str = "\
+ltm virtual P/shop {
+    destination P/192.0.2.10:https
+    ip-protocol tcp
+    profiles {
+        Common/http { }
+        P/tls {
+            context clientside
+        }
+    }
+    source-address-translation {
+        pool P/addresses
+        type snat
+    }
+}
+";
+
+fn on_a_profile(name: &str) -> ObjectRef {
+    owner("ltm/virtual", "/P/shop").part("ltm/virtual/profiles", name)
+}
+
+#[test]
+fn the_profiles_and_the_translation_of_a_virtual_server_go_in_its_create() {
+    let listener = owner("ltm/virtual", "/P/new");
+    let tls = listener.clone().part("ltm/virtual/profiles", "/P/tls");
+    let create = |fields: &[(&str, Value)]| {
+        let destination = ("destination", "192.0.2.10:443".into());
+        let fields: Vec<_> = [destination]
+            .into_iter()
+            .chain(fields.iter().cloned())
+            .collect();
+        add(listener.clone(), &fields)
+    };
+    assert_eq!(
+        commands(&[
+            create(&[("snat", "automap".into())]),
+            add(tls, &[("context", "clientside".into())]),
+        ]),
+        ["create ltm virtual /P/new { destination 192.0.2.10:443 \
+          source-address-translation { type automap } \
+          profiles add { /P/tls { context clientside } } }"]
+    );
+    let names = Value::List(vec!["/Common/http".into(), "/P/tls".into()]);
+    assert_eq!(
+        commands(&[create(&[("profiles", names)])]),
+        ["create ltm virtual /P/new { destination 192.0.2.10:443 \
+          profiles add { /Common/http /P/tls } }"]
+    );
+}
+
+#[test]
+fn the_profiles_and_the_translation_of_a_virtual_server_change_on_their_own() {
+    let listener = owner("ltm/virtual", "/P/shop");
+    let set = |key: &ObjectRef, field: &str, value: Value| Edit::Set {
+        key: key.clone(),
+        path: FieldPath::new([field]),
+        value,
+    };
+    let same = [set(&listener, "snat", "/P/addresses".into())];
+    let seen = baselines_of(LISTENER, &same);
+    let parts = &seen[&listener].parts;
+    let names: Vec<_> = parts
+        .values()
+        .map(|part| part.key.name.as_deref())
+        .collect();
+    assert_eq!(names, [Some("/Common/http"), Some("/P/tls")]);
+    assert_eq!(plan(&seen, &same).operations, []);
+
+    for word in ["automap", "none"] {
+        let change = plan(&seen, &[set(&listener, "snat", word.into())]);
+        let change = ChangeSet {
+            baselines: seen.values().cloned().collect(),
+            operations: change.operations,
+        };
+        let command = format!(
+            "modify ltm virtual /P/shop {{ source-address-translation {{ type {word} pool none }} }}"
+        );
+        assert_eq!(units(&change).unwrap()[0].steps, [Step::Tmsh { command }]);
+    }
+
+    let edits = [
+        set(&listener, "snat", "/P/others".into()),
+        Edit::Delete {
+            key: on_a_profile("/Common/http"),
+        },
+        add(on_a_profile("/P/http"), &[]),
+    ];
+    let change = plan(&seen, &edits);
+    assert_eq!((change.blockers, change.irreversible), (vec![], vec![]));
+    let change = ChangeSet {
+        baselines: seen.into_values().collect(),
+        operations: change.operations,
+    };
+    let steps: Vec<_> = units(&change).unwrap().remove(0).steps;
+    let step = |text: &str| Step::Tmsh {
+        command: format!("modify ltm virtual /P/shop {text}"),
+    };
+    assert_eq!(
+        steps,
+        [
+            step("{ source-address-translation { type snat pool /P/others } }"),
+            step("profiles delete { /Common/http }"),
+            step("profiles add { /P/http { } }"),
+        ]
+    );
+}
+
+/// tmsh refuses these lists without a verb.
+#[test]
+fn the_vlans_of_a_virtual_server_and_the_members_of_a_snat_pool_have_a_verb() {
+    let names = |all: &[&str]| Value::List(all.iter().map(|name| (*name).into()).collect());
+    let create = [
+        add(
+            owner("ltm/virtual", "/P/new"),
+            &[("rules", names(&["/P/r"])), ("vlans", names(&["/P/a"]))],
+        ),
+        add(
+            owner("ltm/snatpool", "/P/pool"),
+            &[("members", names(&["/P/192.0.2.1"]))],
+        ),
+    ];
+    assert_eq!(
+        commands(&create),
+        [
+            "create ltm virtual /P/new { rules { /P/r } vlans add { /P/a } }",
+            "create ltm snatpool /P/pool { members add { /P/192.0.2.1 } }",
+        ]
+    );
+    let change = [Edit::Set {
+        key: owner("ltm/virtual", "/P/shop"),
+        path: FieldPath::new(["vlans"]),
+        value: names(&["/P/a", "/P/b"]),
+    }];
+    let seen = baselines_of(LISTENER, &change);
+    let change = ChangeSet {
+        operations: plan(&seen, &change).operations,
+        baselines: seen.into_values().collect(),
+    };
+    let command = "modify ltm virtual /P/shop { vlans replace-all-with { /P/a /P/b } }".into();
+    assert_eq!(units(&change).unwrap()[0].steps, [Step::Tmsh { command }]);
+}
+
+fn names(all: &[&str]) -> Value {
+    Value::List(all.iter().map(|name| (*name).into()).collect())
+}
+
+fn set(kind: &str, name: &str, field: &str, value: Value) -> Edit {
+    Edit::Set {
+        key: owner(kind, name),
+        path: FieldPath::new([field]),
+        value,
+    }
+}
+
+const SNAT_POOL: &str = "\
+ltm snatpool /P/pool {
+    members {
+        /P/192.0.2.1
+        /P/2001:db8::1
+    }
+}
+";
+
+#[test]
+fn a_bare_address_of_a_snat_pool_is_in_the_partition_of_the_pool() {
+    let members = |all: &[&str]| [set("ltm/snatpool", "/P/pool", "members", names(all))];
+    let preview = |edits: &[Edit]| preview(&baselines_of(SNAT_POOL, edits), edits, None);
+
+    // The device sorts the addresses, and writes IPv6 in the short form.
+    let same = preview(&members(&["2001:DB8:0::1", "192.0.2.1"]));
+    assert_eq!((same.units.len(), same.blockers), (0, vec![]));
+
+    let changed = preview(&members(&["192.0.2.9"]));
+    assert_eq!(changed.blockers, []);
+    assert!(changed.units[0].native.contains("/P/192.0.2.9"));
+
+    let new = [add(
+        owner("ltm/snatpool", "/P/new"),
+        &[("members", names(&["192.0.2.9"]))],
+    )];
+    assert!(preview(&new).units[0].native.contains("/P/192.0.2.9"));
+
+    // No source shows the folder of an address of a pool in a folder.
+    let nested = [add(
+        owner("ltm/snatpool", "/P/app/new"),
+        &[("members", names(&["192.0.2.9"]))],
+    )];
+    assert_eq!(&*preview(&nested).blockers[0].code, "bigip.units.name");
+}
+
+#[test]
+fn a_reference_without_its_folder_is_refused() {
+    let refused = [
+        set("ltm/virtual", "/P/shop", "vlans", names(&["external"])),
+        set("ltm/virtual", "/P/shop", "rules", names(&["/P/r", "r"])),
+        set("ltm/virtual", "/P/shop", "default-pool", "web".into()),
+        set("ltm/pool", "/P/web", "monitor", "http".into()),
+        add(on_a_profile("http"), &[]),
+        add(
+            owner("ltm/profile/http", "/P/h"),
+            &[("defaults-from", "http".into())],
+        ),
+    ];
+    for edit in refused {
+        let text = format!("{DEVICE}{LISTENER}");
+        let edits = [edit];
+        let seen = baselines_of(&text, &edits);
+        let blockers = preview(&seen, &edits, None).blockers;
+        let codes: Vec<_> = blockers.iter().map(|b| &*b.code).collect();
+        assert_eq!(codes, ["bigip.units.name"], "{edits:?}: {blockers:?}");
+        assert!(blockers[0].message.contains("such as /Common/"));
+    }
+}
+
+#[test]
+fn a_list_of_vlans_without_its_flag_gives_a_warning() {
+    const ENABLED: &str = "\
+ltm virtual /P/shop {
+    destination /P/192.0.2.10:443
+    vlans {
+        /P/a
+        /P/b
+    }
+    vlans-enabled
+}
+";
+    let warnings = |text: &str, edits: &[Edit]| {
+        let preview = preview(&baselines_of(text, edits), edits, None);
+        assert_eq!(preview.blockers, []);
+        preview.warnings.len()
+    };
+    let list = |all: &[&str]| set("ltm/virtual", "/P/shop", "vlans", names(all));
+    let flag = |on| set("ltm/virtual", "/P/shop", "vlans-enabled", Value::Flag(on));
+    assert_eq!(warnings(LISTENER, &[list(&["/P/a"])]), 1);
+    assert_eq!(warnings(LISTENER, &[list(&["/P/a"]), flag(true)]), 0);
+    assert_eq!(warnings(ENABLED, &[list(&["/P/a"])]), 0);
+    assert_eq!(warnings(ENABLED, &[list(&["/P/a"]), flag(false)]), 1);
+    // The order of the names has no meaning.
+    assert_eq!(warnings(ENABLED, &[list(&["/P/b", "/P/a"])]), 0);
+    let same = [list(&["/P/b", "/P/a"])];
+    assert_eq!(plan(&baselines_of(ENABLED, &same), &same).operations, []);
+    let new = |fields: &[(&str, Value)]| [add(owner("ltm/virtual", "/P/new"), fields)];
+    let vlans = ("vlans", names(&["/P/a"]));
+    assert_eq!(warnings("", &new(std::slice::from_ref(&vlans))), 1);
+    let both = new(&[vlans, ("vlans-enabled", Value::Flag(true))]);
+    assert_eq!(warnings("", &both), 0);
+}
+
+#[test]
+fn a_flag_with_two_keywords_is_one_word_in_tmsh() {
+    let created = [add(
+        owner("ltm/virtual", "/P/new"),
+        &[
+            ("vlans", names(&["/P/a"])),
+            ("vlans-enabled", Value::Flag(true)),
+        ],
+    )];
+    assert_eq!(
+        commands(&created),
+        ["create ltm virtual /P/new { vlans add { /P/a } vlans-enabled }"]
+    );
+    let command = |change: Edit| {
+        let edits = [change];
+        let seen = baselines_of(LISTENER, &edits);
+        let change = ChangeSet {
+            operations: plan(&seen, &edits).operations,
+            baselines: seen.into_values().collect(),
+        };
+        match &units(&change).unwrap()[0].steps[..] {
+            [Step::Tmsh { command }] => command.clone(),
+            other => panic!("{other:?}"),
+        }
+    };
+    let flag = |on| set("ltm/virtual", "/P/shop", "vlans-enabled", Value::Flag(on));
+    assert_eq!(
+        command(flag(true)),
+        "modify ltm virtual /P/shop { vlans-enabled }"
+    );
+}
+
+/// tmsh lists the parent of most profiles and monitors without `/Common`.
+#[test]
+fn the_parent_that_tmsh_lists_has_its_full_name() {
+    let kinds = [
+        "ltm/profile/http",
+        "ltm/profile/tcp",
+        "ltm/profile/client-ssl",
+        "ltm/monitor/http",
+        "ltm/monitor/tcp",
+        "ltm/persistence/cookie",
+    ];
+    for kind in kinds {
+        let key = owner(kind, "/P/own");
+        let title = Kind::new(kind).as_str().to_owned();
+        for (listed, full) in [
+            ("base", "/Common/base"),
+            ("Common/base", "/Common/base"),
+            ("P/base", "/P/base"),
+            ("/P/base", "/P/base"),
+        ] {
+            if kind.ends_with("-ssl") && listed == "base" {
+                continue;
+            }
+            let text = format!("{title} P/own {{\n    defaults-from {listed}\n}}\n");
+            let same = [set(kind, "/P/own", "defaults-from", full.into())];
+            let seen = baselines_of(&text, &same);
+            assert_eq!(
+                seen[&key].field("defaults-from").value(),
+                Some(&full.into()),
+                "{kind} {listed}"
+            );
+            assert_eq!(plan(&seen, &same).operations, []);
+        }
+    }
+}
+
+#[test]
+fn a_list_that_tmsh_shows_as_none_or_leaves_out_is_empty() {
+    for stated in ["", "    vlans none\n    rules none\n"] {
+        let text = format!("ltm virtual P/shop {{\n    destination P/192.0.2.1:80\n{stated}}}\n");
+        for field in ["vlans", "rules"] {
+            let clear = [set("ltm/virtual", "/P/shop", field, names(&[]))];
+            let seen = baselines_of(&text, &clear);
+            assert_eq!(plan(&seen, &clear).operations, [], "{field} {stated:?}");
+            let new = [set("ltm/virtual", "/P/shop", field, names(&["/P/a"]))];
+            assert_eq!(plan(&seen, &new).operations.len(), 1);
+        }
+    }
+}
+
+/// The revert of a commit compares the device with what the commit left.
+#[test]
+fn a_revert_knows_an_empty_list_and_a_short_parent() {
+    let source = |text: &str| {
+        let bytes = Bytes::new("bigip.conf", text.as_bytes().to_vec());
+        ArchiveCodec::new(Arc::new(bytes))
+    };
+    let units = |text: &str, edit: Edit| {
+        let edits = [edit];
+        let seen = baselines_of(text, &edits);
+        let operations = plan(&seen, &edits).operations;
+        assert_eq!(operations.len(), 1);
+        let baselines = seen.into_values().collect();
+        units(&ChangeSet {
+            baselines,
+            operations,
+        })
+        .unwrap()
+    };
+    let changed = |text: &str, units: &[_]| {
+        overtaken(&source(text), &Call::new(), units, units)
+            .unwrap()
+            .len()
+    };
+    let server = |vlans: &str| {
+        format!("ltm virtual /P/shop {{\n    destination /P/192.0.2.1:80\n{vlans}}}\n")
+    };
+    let list = |name: &str| format!("    vlans {{\n        /P/{name}\n    }}\n");
+    let cleared = units(
+        &server(&list("a")),
+        set("ltm/virtual", "/P/shop", "vlans", names(&[])),
+    );
+    assert_eq!(changed(&server("    vlans none\n"), &cleared), 0);
+    assert_eq!(changed(&server(""), &cleared), 0);
+    assert_eq!(changed(&server(&list("b")), &cleared), 1);
+
+    let made = add(
+        owner("ltm/monitor/http", "/P/own"),
+        &[("defaults-from", "/Common/http".into())],
+    );
+    let made = units("", made);
+    let monitor =
+        |parent: &str| format!("ltm monitor http /P/own {{\n    defaults-from {parent}\n}}\n");
+    assert_eq!(changed(&monitor("http"), &made), 0);
+    assert_eq!(changed(&monitor("/P/http"), &made), 1);
 }

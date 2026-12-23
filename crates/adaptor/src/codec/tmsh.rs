@@ -101,6 +101,8 @@ pub fn read_files(files: &[TextFile<'_>], plan: &ReadPlan, source: &str) -> Batc
         };
         for input in &mut read.inputs {
             text_parts(input, file.folder);
+            full_parent(input, file.folder);
+            crate::codec::listener::from_tmsh(input, file.folder);
             crate::codec::firewall::tmsh_rules(input, file.folder);
             crate::codec::bare_names(input, file.folder);
         }
@@ -145,6 +147,22 @@ pub fn read_files(files: &[TextFile<'_>], plan: &ReadPlan, source: &str) -> Batc
     batch
 }
 
+/// Gives the parent of a profile or a monitor its full name. The catalogue has it
+/// as text for most kinds. In the root folder, tmsh leaves `/Common` out.
+fn full_parent(input: &mut Input, folder: &str) {
+    let Some(parent) = input.words.get_mut("defaults-from") else {
+        return;
+    };
+    if parent.starts_with('/') || matches!(&**parent, "" | "none") {
+        return;
+    }
+    let folder = match folder.trim_end_matches('/') {
+        "" if !parent.contains('/') => "/Common",
+        folder => folder,
+    };
+    *parent = format!("{folder}/{parent}").into();
+}
+
 /// Adds a part for each entry that the catalogue has only as text. The text of the field stays.
 /// Text that is not complete, or that the source states twice, has no parts.
 fn text_parts(input: &mut Input, folder: &str) {
@@ -172,14 +190,15 @@ fn read_entries(input: &mut Input, folder: &str, field: &str, kind: &Kind) {
     let known = crate::schema().get(kind);
     let entries = blocks.iter().map(|block| {
         let name = tmsh::unquote(block.header.trim());
-        let mut part = if matches!(field, "members" | "pools") && !name.starts_with('/') {
-            Input::new(
-                kind.clone(),
-                &format!("{}/{name}", folder.trim_end_matches('/')),
-            )
-        } else {
-            Input::new(kind.clone(), name)
-        };
+        let mut part =
+            if matches!(field, "members" | "pools" | "profiles") && !name.starts_with('/') {
+                Input::new(
+                    kind.clone(),
+                    &format!("{}/{name}", folder.trim_end_matches('/')),
+                )
+            } else {
+                Input::new(kind.clone(), name)
+            };
         for tmsh::Setting { key, value } in tmsh::settings(&block.body) {
             let flag = known.and_then(|known| {
                 known.fields.iter().find_map(|field| {
@@ -1118,7 +1137,11 @@ fn tmsh_change(
             match (&known.form, known.omitted.as_deref()) {
                 (Form::Links(_), _) => Ok("none".into()),
                 (_, Some(text)) => Ok(quote_field(kind.as_str(), name, text).into_owned()),
-                _ if known.keywords.iter().any(|k| &**k == "none") => Ok("none".into()),
+                _ if known.keywords.iter().any(|k| &**k == "none")
+                    || crate::codec::clears_with_none(kind, name) =>
+                {
+                    Ok("none".into())
+                }
                 _ => Err(unsupported(
                     key,
                     format!("the catalogue has no default for {name}"),
@@ -1146,6 +1169,48 @@ fn tmsh_change(
             "a create or a delete is not a change of a field",
         )),
     }
+}
+
+/// The word of a flag with two keywords, such as `vlans-enabled` and
+/// `vlans-disabled`. Neither takes a value.
+fn flag_word(
+    kind: &Kind,
+    key: &ObjectRef,
+    name: &str,
+    change: &Change,
+) -> Option<Result<String, Problem>> {
+    let known = field(kind, name)?;
+    let (opposite, _) = known.opposite.as_ref()?;
+    let on = match change {
+        Change::Set(Value::Flag(on)) => *on,
+        Change::Clear => known.omitted.as_deref() != Some("false"),
+        _ => {
+            return Some(Err(unsupported(
+                key,
+                format!("{name} takes only true or false"),
+            )));
+        }
+    };
+    Some(Ok(if on { &known.tmsh } else { opposite }.to_string()))
+}
+
+/// The setting that a change of one field of a new or an old object writes: its
+/// name and its text.
+fn tmsh_setting(
+    kind: &Kind,
+    key: &ObjectRef,
+    name: &str,
+    change: &Change,
+    new: bool,
+) -> Result<String, Problem> {
+    if let Some(setting) = crate::codec::listener::tmsh_setting(kind, key, name, change, new) {
+        return setting;
+    }
+    if let Some(word) = flag_word(kind, key, name, change) {
+        return word;
+    }
+    let value = tmsh_change(kind, key, name, change)?;
+    Ok(format!("{} {value}", tmsh_name(kind, name)))
 }
 
 /// True when a value needs a merge: a script body, or text with a line break.
@@ -1210,6 +1275,18 @@ fn merge_stanza(object: &Observation, ops: &[&Operation]) -> Result<Option<Strin
         quote(key.name.as_deref().unwrap_or_default())
     );
     for (name, value) in fields {
+        let change = Change::Set(value.clone());
+        if let Some(setting) = crate::codec::listener::tmsh_setting(kind, key, name, &change, true)
+        {
+            // A file has a list without the verb of a command.
+            let setting = setting?.replacen(" add {", " {", 1);
+            let _ = writeln!(stanza, "    {setting}");
+            continue;
+        }
+        if let Some(word) = flag_word(kind, key, name, &change) {
+            let _ = writeln!(stanza, "    {}", word?);
+            continue;
+        }
         let text = match value {
             Value::Text(text) => quote_field(kind.as_str(), name, text).into_owned(),
             other => tmsh_value(kind, key, name, other)?,
@@ -1298,23 +1375,19 @@ fn commands(object: &Observation, ops: &[&Operation]) -> Result<Vec<String>, Pro
     }
     let mut settings = Vec::new();
     let mut verb = "modify";
+    let created = own.iter().any(|op| matches!(op.change, Change::Create(_)));
     for op in &own {
         match (&op.change, op.field.as_deref()) {
             (Change::Create(fields), _) => {
                 verb = "create";
                 for (field_name, value) in fields {
-                    settings.push(format!(
-                        "{} {}",
-                        tmsh_name(kind, field_name),
-                        tmsh_value(kind, key, field_name, value)?
-                    ));
+                    let change = Change::Set(value.clone());
+                    settings.push(tmsh_setting(kind, key, field_name, &change, true)?);
                 }
             }
-            (change, Some(field_name)) => settings.push(format!(
-                "{} {}",
-                tmsh_name(kind, field_name),
-                tmsh_change(kind, key, field_name, change)?
-            )),
+            (change, Some(field_name)) => {
+                settings.push(tmsh_setting(kind, key, field_name, change, created)?);
+            }
             (_, None) => {}
         }
     }
@@ -1433,15 +1506,8 @@ fn entry_setting(
     if let Some(setting) = crate::codec::dns::tmsh_setting(kind, key, name, change, new) {
         return setting;
     }
-    if let Some(known) = field(kind, name)
-        && let Some((opposite, _)) = &known.opposite
-    {
-        let on = match change {
-            Change::Set(Value::Flag(on)) => *on,
-            Change::Clear => known.omitted.as_deref() != Some("false"),
-            _ => return Err(unsupported(key, format!("{name} takes only true or false"))),
-        };
-        return Ok(if on { &known.tmsh } else { opposite }.to_string());
+    if let Some(word) = flag_word(kind, key, name, change) {
+        return word;
     }
     let value = tmsh_change(kind, key, name, change)?;
     if let Some(setting) = crate::codec::firewall::tmsh_setting(kind, name, &value) {

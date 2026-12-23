@@ -85,6 +85,15 @@ impl PyPreview {
         py_json(py, json.get("warnings").unwrap_or(&serde_json::json!([])))
     }
 
+    /// The entries next to the listed members, profiles or records, which the
+    /// plan leaves alone: a dict with `kind`, `name` and `parent` for each.
+    #[getter]
+    fn preserved<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
+        // The JSON has no `preserved` for a preview without one.
+        let json = self.0.to_json();
+        py_json(py, json.get("preserved").unwrap_or(&serde_json::json!([])))
+    }
+
     /// The ordered groups, each a dict with `driver` and `keys`: empty when
     /// one driver carries the whole change as one switch. A commit refuses
     /// groups until `accept_ordered()`.

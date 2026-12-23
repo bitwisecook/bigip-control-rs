@@ -28,6 +28,7 @@ pub use claim::{
     Claim, Creation, claim_changed, claim_id, claimed_by_other, claims_against, claims_inside,
     no_claims, owned_object,
 };
+pub use created_claims::unclaimable;
 pub use gate::{Gate, PARALLEL, Pass};
 pub use prepare::{LOCK_SECONDS, LockRecord, LockState, arrange};
 pub use writer::{LastWriter, Unproven, last_writer};
@@ -924,6 +925,9 @@ pub fn edit_json(edit: &Edit) -> Json {
             })).collect::<serde_json::Map<_, _>>(),
             "managed": managed.iter().map(AsRef::as_ref).collect::<Vec<&str>>(),
         }),
+        Edit::SwitchBack { key, copy } => {
+            serde_json::json!({"op": "switch-back", "key": key_json(key), "copy": key_json(copy)})
+        }
         Edit::Activation { key, mode } => {
             serde_json::json!({"op": "activation", "key": key_json(key), "mode": mode.as_str()})
         }
@@ -982,6 +986,10 @@ pub fn json_edit(value: &Json) -> Option<Edit> {
                 Json::Null => None,
                 recorded => Some(serde_json::from_value(recorded.clone()).ok()?),
             },
+        },
+        "switch-back" => Edit::SwitchBack {
+            key,
+            copy: json_key(&value["copy"])?,
         },
         "activation" => Edit::Activation {
             key,

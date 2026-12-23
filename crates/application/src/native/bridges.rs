@@ -136,7 +136,7 @@ fn policy_rule(
         || !declared.member.is_empty()
     {
         return Err(refuse(format!(
-            "a {POLICY_RULE} can only be borrowed: no codec writes the rule, or the policies and the profiles of a virtual server"
+            "a {POLICY_RULE} can only be borrowed: no codec writes the rule, or the policies of a virtual server"
         )));
     }
     let mut targets = inputs

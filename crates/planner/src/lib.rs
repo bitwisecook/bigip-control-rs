@@ -151,6 +151,14 @@ pub enum Edit {
         /// The activation.
         mode: Activation,
     },
+    /// Give traffic back to an object that a switch replaced with a copy. It
+    /// changes no field.
+    SwitchBack {
+        /// The object that traffic used before the switch.
+        key: ObjectRef,
+        /// The copy that traffic must use now.
+        copy: ObjectRef,
+    },
 }
 
 /// How the change of the owner of an apply cycle goes into effect.
@@ -197,6 +205,7 @@ impl Edit {
             | Self::Secret { key, .. }
             | Self::Converge { key, .. }
             | Self::Activation { key, .. }
+            | Self::SwitchBack { key, .. }
             | Self::Ensure { key, .. }
             | Self::RequireLink { key, .. }
             | Self::RequirePresent { key } => key,
@@ -607,7 +616,8 @@ impl Planner<'_> {
                 desired, managed, ..
             } => self.converge(baseline, desired, managed),
             Edit::Ensure { fields, .. } => self.ensure(baseline, fields),
-            Edit::RequirePresent { .. } => {
+            // The adaptor plans the switch back.
+            Edit::RequirePresent { .. } | Edit::SwitchBack { .. } => {
                 self.present(baseline);
             }
             Edit::RequireLink { field, name, .. } => self.link(baseline, field, name),
@@ -671,9 +681,7 @@ impl Planner<'_> {
         let key = &baseline.key;
         for (field, value) in fields {
             let before = baseline.field(field);
-            let same = before
-                .value()
-                .is_some_and(|now| rule_text::same(&key.kind, field, now, value));
+            let same = rule_text::shows(&key.kind, field, &before, value);
             if !same {
                 let blocker = if matches!(before, FieldState::Unread(_)) {
                     self.unread(key, &FieldPath::new([field.as_ref()]), key, field)
@@ -903,9 +911,7 @@ impl Planner<'_> {
             _ => {}
         }
         let same = match &change {
-            Change::Set(value) => before
-                .value()
-                .is_some_and(|now| rule_text::same(&object.key.kind, &field, now, value)),
+            Change::Set(value) => rule_text::shows(&object.key.kind, &field, &before, value),
             Change::Null => before == FieldState::ExplicitNull,
             _ => matches!(
                 before,

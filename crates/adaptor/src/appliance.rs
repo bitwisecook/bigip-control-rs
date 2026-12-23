@@ -690,6 +690,8 @@ impl Appliance {
         if self.writes.is_some() {
             let unproven = self.unproven(&preview);
             preview.blockers.extend(unproven);
+            let one_way = self.unproven_reverts(&preview);
+            preview.warnings.extend(one_way);
         }
         preview
     }
@@ -713,6 +715,48 @@ impl Appliance {
                     format!(
                         "no capability record for {} of {} through {}, so a commit would be refused",
                         need.operation, need.kind, need.route
+                    ),
+                )
+                .operation("adaptor.preview")
+            })
+            .collect()
+    }
+
+    /// One warning for each operation that a revert needs and that has no
+    /// record: the commit goes on, and its revert would be refused.
+    fn unproven_reverts(&self, preview: &Preview) -> Vec<Problem> {
+        use bigip_planner::Change;
+        let needs: BTreeSet<_> = preview
+            .units_for_execution()
+            .iter()
+            .flat_map(crate::port::Unit::each)
+            .flat_map(|unit| {
+                let clears = unit
+                    .operations
+                    .iter()
+                    .any(|op| op.target.parent.is_none() && op.inverse == Change::Clear);
+                let mut needs = unit.needs.clone();
+                needs.retain(|need| {
+                    let proven = self.capabilities.iter().any(|record| record.covers(need));
+                    clears && proven && need.operation == "set-field"
+                });
+                needs
+            })
+            .map(|need| crate::port::Need {
+                operation: "clear-field".into(),
+                ..need
+            })
+            .filter(|need| !self.capabilities.iter().any(|record| record.covers(need)))
+            .collect();
+        needs
+            .into_iter()
+            .map(|need| {
+                Problem::new(
+                    Class::Unsupported,
+                    "bigip.qualify.capability",
+                    format!(
+                        "a revert gives a field of {} its default again, and there is no capability record for {} through {}, so the revert would be refused",
+                        need.kind, need.operation, need.route
                     ),
                 )
                 .operation("adaptor.preview")
@@ -1048,10 +1092,7 @@ pub fn preview(
     if let Some(codec) = codec {
         preview_with(baselines, edits, codec)
     } else {
-        let mut plan = plan_with(baselines, edits, Some(crate::schema()));
-        refuse_fixed(&mut plan);
-        crate::copy::successor::settle(&mut plan, baselines);
-        let activations = activations(edits, &mut plan);
+        let (mut plan, warnings, choices) = planned(baselines, edits);
         let change = change(baselines, &plan);
         let units = if change
             .operations
@@ -1063,13 +1104,36 @@ pub fn preview(
             crate::codec::rest::units(&change)
         }
         .unwrap_or_default();
-        let units = crate::cycle::arrange_with(baselines, units, false, &activations)
-            .unwrap_or_else(|problem| {
+        let units = crate::cycle::arrange_with(baselines, units, false, &choices).unwrap_or_else(
+            |problem| {
                 plan.blockers.push(problem);
                 vec![]
-            });
-        in_place(Preview::new(plan, units), baselines, &activations)
+            },
+        );
+        let mut preview = in_place(Preview::new(plan, units), baselines, &choices.activations);
+        preview.warnings.extend(warnings);
+        preview
     }
+}
+
+/// The plan with the rules of BIG-IP on top of those of the planner, its
+/// warnings, and the choices of the program.
+fn planned(
+    baselines: &BTreeMap<ObjectRef, Observation>,
+    edits: &[Edit],
+) -> (bigip_planner::Plan, Vec<Problem>, crate::cycle::Choices) {
+    let edits = crate::full_names::complete(edits);
+    let mut plan = plan_with(baselines, &edits, Some(crate::schema()));
+    refuse_fixed(&mut plan);
+    crate::full_names::refuse_short(&mut plan);
+    let switch_back = crate::copy::successor::settle(&mut plan, baselines, &edits);
+    let choices = crate::cycle::Choices {
+        activations: activations(&edits, &mut plan),
+        switch_back,
+    };
+    declare_one_way(&mut plan);
+    let warnings = crate::codec::listener::excluded_vlans(&plan.operations, baselines);
+    (plan, warnings, choices)
 }
 
 /// Refuses a change of a field that the device takes only at creation. REST
@@ -1092,16 +1156,44 @@ fn refuse_fixed(plan: &mut bigip_planner::Plan) {
     plan.blockers.extend(fixed);
 }
 
+/// Declares each change of a field that has no value now and that has no
+/// default: no write takes the value away again, so a revert would be refused.
+fn declare_one_way(plan: &mut bigip_planner::Plan) {
+    use bigip_planner::Change;
+    let native = |kind: &str| ["ltm/", "gtm/", "net/"].iter().any(|m| kind.starts_with(m));
+    for op in &mut plan.operations {
+        let Some(field) = op.field.as_deref() else {
+            continue;
+        };
+        let kind = &op.target.kind;
+        if op.inverse != Change::Clear
+            || !native(&kind.path())
+            || crate::codec::rest::rest_field(kind, &op.target, field, &op.inverse).is_ok()
+        {
+            continue;
+        }
+        plan.irreversible.push(
+            Problem::new(
+                Class::Unsupported,
+                "bigip.preview.irreversible",
+                format!(
+                    "the change of {} {field} cannot be undone: it has no value now, and the catalogue has no default to give back",
+                    op.target
+                ),
+            )
+            .target(op.target.to_string()),
+        );
+        op.inverse = Change::Irreversible;
+    }
+}
+
 fn preview_with(
     baselines: &BTreeMap<ObjectRef, Observation>,
     edits: &[Edit],
     codec: &dyn Transactions,
 ) -> Preview {
-    let mut plan = plan_with(baselines, edits, Some(crate::schema()));
-    refuse_fixed(&mut plan);
-    crate::copy::successor::settle(&mut plan, baselines);
-    let activations = activations(edits, &mut plan);
-    let units = codec.arrange(baselines, &change(baselines, &plan), &activations);
+    let (mut plan, warnings, choices) = planned(baselines, edits);
+    let units = codec.arrange(baselines, &change(baselines, &plan), &choices);
     let units: Vec<Unit> = match units {
         Ok(units) => units,
         Err(problem) => {
@@ -1110,8 +1202,9 @@ fn preview_with(
         }
     };
     let groups = groups(&units, codec);
-    let mut preview = in_place(Preview::new(plan, units), baselines, &activations);
+    let mut preview = in_place(Preview::new(plan, units), baselines, &choices.activations);
     preview.groups = groups;
+    preview.warnings.extend(warnings);
     preview
 }
 
@@ -1121,15 +1214,15 @@ fn preview_with(
 /// is a group of its own.
 fn groups(units: &[Unit], codec: &dyn Transactions) -> Vec<crate::preview::Group> {
     let mut out: Vec<crate::preview::Group> = Vec::new();
-    let mut last_shell = false;
+    let mut last_alone = false;
     for unit in units.iter().filter(|u| crate::port::in_switch(u)) {
-        let Some(driver) = codec.driver_name(unit) else {
-            return Vec::new();
-        };
-        let shell = unit.family().alone();
+        let driver = codec
+            .driver_name(unit)
+            .unwrap_or_else(|| unit.family().as_str().to_owned());
+        let alone = unit.is_alone();
         let keys = unit.each().map(|one| one.key.clone());
         match out.last_mut() {
-            Some(group) if group.driver == driver && !shell && !last_shell => {
+            Some(group) if group.driver == driver && !alone && !last_alone => {
                 group.keys.extend(keys);
             }
             _ => out.push(crate::preview::Group {
@@ -1137,7 +1230,7 @@ fn groups(units: &[Unit], codec: &dyn Transactions) -> Vec<crate::preview::Group
                 keys: keys.collect(),
             }),
         }
-        last_shell = shell;
+        last_alone = alone;
     }
     if out.len() > 1 { out } else { Vec::new() }
 }

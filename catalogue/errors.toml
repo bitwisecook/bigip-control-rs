@@ -1179,6 +1179,12 @@ facts = { class = "invalid", advice = "never", template = "" }
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.preview.vlans"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.protocol.denied"
 facts = { class = "denied", advice = "never", template = "the role of the account does not permit the request", protocol = "denied" }
 
@@ -1289,6 +1295,12 @@ part = "errors"
 record = "code"
 id = "bigip.rest.pages"
 facts = { class = "integrity", advice = "never", template = "the pages of a collection do not add up" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.revert.copy"
+facts = { class = "stale", advice = "never", template = "traffic no longer uses {copy}, so {key} cannot take its place again" }
 
 [[record]]
 part = "errors"

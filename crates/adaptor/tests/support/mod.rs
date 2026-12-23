@@ -87,6 +87,9 @@ when HTTP_REQUEST {
 }
 }
 ltm virtual /P/vs {
+    profiles {
+        /Common/tcp { }
+    }
     description "the shop"
     destination /P/10.0.0.10:https
     disabled
@@ -148,7 +151,11 @@ pub fn replies(monitor: &str) -> BTreeMap<String, Json> {
                    "disabled": true, "ipProtocol": "tcp", "pool": "/P/web",
                    "rules": ["/P/r"], "source": "0.0.0.0/0",
                    "vlans": ["/Common/internal"], "vlansEnabled": true,
-                   "addressStatus": "yes",
+                   "addressStatus": "yes", "sourceAddressTranslation": {"type": "none"},
+                   "profilesReference": {"link": "https://localhost/mgmt/tm/ltm/virtual/~P~vs/profiles",
+                                         "isSubcollection": true,
+                                         "items": [{"name": "tcp", "partition": "Common",
+                                                    "fullPath": "/Common/tcp", "context": "all"}]},
                    "policiesReference": {"link": "https://localhost/mgmt/tm/ltm/virtual/~P~vs/policies",
                                          "isSubcollection": true}}),
         ),

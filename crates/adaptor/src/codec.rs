@@ -11,6 +11,7 @@ pub(crate) mod extensions;
 pub mod firewall;
 pub(crate) mod iapps;
 pub(crate) mod iapps_lx;
+pub(crate) mod listener;
 pub(crate) mod onboarding;
 pub mod rest;
 pub mod tmsh;
@@ -138,6 +139,18 @@ pub(crate) fn bare_names(input: &mut Input, folder: &str) {
     }
 }
 
+/// Whether the device clears a text field that has no default with the word
+/// `none`. The lab showed it for a description, for the fallback host of an HTTP
+/// profile and for the text that a TCP monitor expects (WB-059).
+pub(crate) fn clears_with_none(kind: &Kind, field: &str) -> bool {
+    match field {
+        "description" => true,
+        "fallback-host" => kind.path() == "ltm/profile/http",
+        "recv" => kind.path() == "ltm/monitor/tcp",
+        _ => false,
+    }
+}
+
 /// The value that a write can give a field. The device reports the session of an
 /// enabled member with a monitor as `monitor-enabled`, and refuses that value in
 /// a write (LAB-86).
@@ -155,6 +168,7 @@ pub(crate) fn text_entries(kind: &Kind) -> impl Iterator<Item = (&'static str, K
     let path = kind.path();
     let fields: &[&str] = match path.split('/').collect::<Vec<_>>()[..] {
         ["ltm", "data-group", "internal"] => &["records"],
+        ["ltm", "virtual"] => &["profiles"],
         ["gtm", "server"] => &["devices", "virtual-servers"],
         ["gtm", "pool", _] => &["members"],
         ["gtm", "wideip", _] => &["pools"],

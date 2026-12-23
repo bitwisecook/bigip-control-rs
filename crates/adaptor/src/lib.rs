@@ -77,6 +77,7 @@ pub mod content;
 pub mod copy;
 pub mod cycle;
 pub mod files;
+mod full_names;
 pub mod lock;
 pub mod ordered;
 pub mod port;
@@ -424,7 +425,8 @@ pub fn schema() -> &'static Schema {
                 ])
                 .chain(steps)
                 .chain(iapps)
-                .chain(codec::dns::kinds(&catalogue)),
+                .chain(codec::dns::kinds(&catalogue))
+                .chain(codec::listener::kinds(&catalogue)),
         );
         schema.supplied = catalogue.supplied;
         schema.digest = catalogue.digest;

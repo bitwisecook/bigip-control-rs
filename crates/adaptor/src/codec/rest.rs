@@ -30,7 +30,7 @@ pub use cycle::{ACCESS_APPLY_ROUTE, WAF_BULK_ROUTE, access_apply_unit, waf_bulk_
 pub use managed::ManagedReads;
 pub use parts::PART_ROUTE;
 pub use reply::{ReplyError, read_object};
-pub(crate) use reply::{unfit, unfit_as_text};
+pub(crate) use reply::{link_name, unfit, unfit_as_text};
 
 /// The REST path of an object.
 pub(crate) fn object_path(key: &ObjectRef) -> String {
@@ -305,7 +305,8 @@ impl<E: HttpExchange> RestCodec<E> {
 pub fn native(kind: &bigip_object::Kind, reply: &Json) -> Result<Native, Problem> {
     let unfit =
         |error: ReplyError| Problem::new(Class::Invalid, "bigip.rest.reply", error.to_string());
-    let flat = crate::codec::firewall::flat(kind, reply);
+    let flat = crate::codec::firewall::flat(kind, reply)
+        .or_else(|| crate::codec::listener::flat(kind, reply));
     let reply = flat.as_ref().unwrap_or(reply);
     let mut input = read_object(kind, reply, crate::schema()).map_err(unfit)?;
     // The rules of an LTM policy, and the actions of each rule, are parts
@@ -339,13 +340,14 @@ pub fn native(kind: &bigip_object::Kind, reply: &Json) -> Result<Native, Problem
         // in a subcollection.
         let items = match word {
             "pools" | "records" => &reply[word],
+            "profiles" => &reply["profilesReference"]["items"],
             "virtual-servers" => &reply["virtualServersReference"]["items"],
             "devices" => &reply["devicesReference"]["items"],
             _ => &reply["membersReference"]["items"],
         };
         let items = items.as_array().map_or(&[][..], Vec::as_slice);
         // A pool without a full path names no object, so the text stays alone.
-        let full = |item: &Json| reply::link_name(item).is_some_and(|name| name.starts_with('/'));
+        let full = |item: &Json| link_name(item).is_some_and(|name| name.starts_with('/'));
         let items = match word {
             "pools" if !items.iter().all(full) => &[],
             _ => items,
@@ -353,7 +355,7 @@ pub fn native(kind: &bigip_object::Kind, reply: &Json) -> Result<Native, Problem
         for item in items {
             let mut entry = read_object(&part, item, crate::schema()).map_err(unfit)?;
             if word == "pools" {
-                entry.name = reply::link_name(item).map(Into::into);
+                entry.name = link_name(item).map(Into::into);
             }
             crate::codec::dns::from_rest(&mut entry, item, reply);
             input.parts.push(entry);
@@ -865,7 +867,12 @@ fn rest_default(kind: &Kind, key: &ObjectRef, name: &str) -> Result<Json, Proble
             .parse::<i64>()
             .map_or_else(|_| json!(text), |n| json!(n))),
         (_, Some(text)) => Ok(json!(text)),
-        (_, None) if known.keywords.iter().any(|k| &**k == "none") => Ok(json!("none")),
+        (_, None)
+            if known.keywords.iter().any(|k| &**k == "none")
+                || crate::codec::clears_with_none(kind, name) =>
+        {
+            Ok(json!("none"))
+        }
         _ => Err(unsupported(
             key,
             format!("the catalogue has no default for {name}"),
@@ -906,7 +913,7 @@ pub(crate) fn rest_change(
 /// The REST name and value of a change of one field of an object. A flag
 /// with two keywords, such as `enabled` and `disabled`, is the keyword of
 /// its value set to true, as the device shows it.
-fn rest_field(
+pub(crate) fn rest_field(
     kind: &Kind,
     key: &ObjectRef,
     name: &str,
@@ -929,6 +936,9 @@ fn rest_field(
     }
     if let Some(value) = crate::codec::dns::rest_value(kind, key, name, change) {
         return Ok((name.to_owned(), value?));
+    }
+    if let Some(property) = crate::codec::listener::rest_property(kind, key, name, change) {
+        return property;
     }
     Ok((
         rest_name_of(kind, name),
@@ -1043,6 +1053,7 @@ fn steps(object: &Observation, ops: &[&Operation]) -> Result<(Vec<Step>, Vec<Nee
             let (word, value) = rest_field(kind, key, name, &op.change)?;
             body.insert(word, value);
         }
+        crate::codec::listener::drop_pool(&mut body);
         out.push(Step::Rest {
             method: "PATCH".into(),
             path: path.clone(),

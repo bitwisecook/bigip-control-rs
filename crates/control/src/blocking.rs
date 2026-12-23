@@ -2466,6 +2466,11 @@ impl Transaction {
                 Ok(baseline) => {
                     let mut preview = appliance.preview(&baseline, &self.edits);
                     preview.blockers.extend(self.claimed.iter().cloned());
+                    if self.creation_claims == Some(bigip_adaptor::CreationClaims::Create) {
+                        let units = preview.units_for_execution();
+                        let unclaimed = bigip_execution::unclaimable(units, &self.edits);
+                        preview.blockers.extend(unclaimed);
+                    }
                     preview
                 }
                 Err(problem) => {
@@ -3075,15 +3080,49 @@ impl CommitOutcome {
         tx.irreversible = self.irreversible;
         tx.ordered = self.ordered;
         tx.owner = record.owner;
-        for unit in committed.iter().rev() {
-            let unit = Unit::from_json(unit)?;
+        let units = committed
+            .iter()
+            .map(Unit::from_json)
+            .collect::<Result<Vec<_>, _>>()?;
+        let stages = units.iter().flat_map(Unit::each);
+        let copies: Vec<_> = stages.filter_map(bigip_adaptor::copy::staged).collect();
+        for unit in units.iter().rev() {
             // A switch of several units: the joined units, the last first.
             let mut each: Vec<&Unit> = unit.each().collect();
             each.reverse();
             for one in each {
                 for op in one.inverse() {
-                    tx.push(edit_of(&one.key, &op)?);
+                    let original = copies.iter().find_map(|(original, copy)| {
+                        bigip_adaptor::copy::successor::on_original(&op, copy, original)
+                    });
+                    match original {
+                        // The copy stays as it is. The original still has the
+                        // earlier values, or gets them again.
+                        Some(op)
+                            if op.field.is_some()
+                                && !matches!(
+                                    op.change,
+                                    Change::Secret(_) | Change::Irreversible
+                                ) =>
+                        {
+                            tx.push(edit_of(op.owner(), &op)?);
+                        }
+                        Some(_) => {}
+                        None => tx.push(edit_of(&one.key, &op)?),
+                    }
                 }
+            }
+        }
+        for (key, copy) in copies {
+            tx.push(Edit::SwitchBack { key, copy });
+        }
+        // The revert of a switch back gives traffic to the copy again.
+        for edit in record.edits.iter().filter_map(bigip_execution::json_edit) {
+            if let Edit::SwitchBack { key, copy } = edit {
+                tx.push(Edit::SwitchBack {
+                    key: copy,
+                    copy: key,
+                });
             }
         }
         tx.creation_claims = match record.creation_claims {

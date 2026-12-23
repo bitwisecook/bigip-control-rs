@@ -440,16 +440,27 @@ impl Unit {
         let mut out: Vec<Vec<Unit>> = Vec::new();
         for unit in units {
             match out.last_mut() {
-                // A unit of the shell or of the GUI is alone: each is one
-                // update, one edit of a file or one form, and none shares a
-                // native transaction.
-                Some(group) if group[0].family() == unit.family() && !unit.family().alone() => {
+                Some(group)
+                    if group[0].family() == unit.family()
+                        && !unit.is_alone()
+                        && !group[0].is_alone() =>
+                {
                     group.push(unit);
                 }
                 _ => out.push(vec![unit]),
             }
         }
         out
+    }
+
+    /// Whether no native transaction carries the unit with another one. A unit
+    /// of the shell or of the GUI is one update, one edit of a file or one
+    /// form. A merge is one load of a file, which tmsh does not take in a
+    /// transaction.
+    #[must_use]
+    pub fn is_alone(&self) -> bool {
+        let mut steps = self.each().flat_map(|one| &one.steps);
+        self.family().alone() || steps.any(|step| matches!(step, Step::TmshMerge { .. }))
     }
 
     /// The driver family of the unit, from the form of its steps.
@@ -1820,11 +1831,7 @@ pub(crate) fn shows(owner: Option<&Observation>, expect: &Expect) -> bool {
     let state = object.field(field);
     match &expect.expected {
         Expected::Value(value) => match (state.value(), value) {
-            (Some(got), want)
-                if bigip_planner::rule_text::same(&expect.target.kind, field, got, want) =>
-            {
-                true
-            }
+            _ if bigip_planner::rule_text::shows(&expect.target.kind, field, &state, value) => true,
             // A script body compares after the change that the device makes.
             (Some(Value::Text(got)), Value::Text(want))
                 if field.as_ref() == crate::CODE
@@ -1925,10 +1932,10 @@ pub trait Transactions: Send + Sync {
         &self,
         baselines: &BTreeMap<ObjectRef, Observation>,
         change: &ChangeSet,
-        activations: &BTreeMap<ObjectRef, bigip_planner::Activation>,
+        choices: &crate::cycle::Choices,
     ) -> Result<Vec<Unit>, Problem> {
         let units = self.units(change)?;
-        crate::cycle::arrange_with(baselines, units, self.tmsh(), activations)
+        crate::cycle::arrange_with(baselines, units, self.tmsh(), choices)
     }
 
     /// True when this codec sends the unit: its route and the form of its

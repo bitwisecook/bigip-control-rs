@@ -319,6 +319,243 @@ driver = "rest"
 route = "route:rest-object:1"
 version = "21.1.0.4"
 
+# A change of one field of these objects, with its revert (WB-059). No record
+# shows that the device clears a field of a client SSL profile.
+[[capability]]
+id = "ltm/monitor/http#set-field@rest-object"
+operation = "set-field"
+kind = "ltm/monitor/http"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/monitor/tcp#set-field@rest-object"
+operation = "set-field"
+kind = "ltm/monitor/tcp"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/node#set-field@rest-object"
+operation = "set-field"
+kind = "ltm/node"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/profile/http#set-field@rest-object"
+operation = "set-field"
+kind = "ltm/profile/http"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/profile/client-ssl#set-field@rest-object"
+operation = "set-field"
+kind = "ltm/profile/client-ssl"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/monitor/http#clear-field@rest-object"
+operation = "clear-field"
+kind = "ltm/monitor/http"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/monitor/tcp#clear-field@rest-object"
+operation = "clear-field"
+kind = "ltm/monitor/tcp"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/node#clear-field@rest-object"
+operation = "clear-field"
+kind = "ltm/node"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/profile/http#clear-field@rest-object"
+operation = "clear-field"
+kind = "ltm/profile/http"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+# A profile of a virtual server that comes, goes or changes its side (WB-059).
+[[capability]]
+id = "ltm/virtual#add-part@rest-part"
+operation = "add-part"
+kind = "ltm/virtual"
+driver = "rest"
+route = "route:rest-part:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/virtual#remove-part@rest-part"
+operation = "remove-part"
+kind = "ltm/virtual"
+driver = "rest"
+route = "route:rest-part:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/virtual#set-member-field@rest-part"
+operation = "set-member-field"
+kind = "ltm/virtual"
+driver = "rest"
+route = "route:rest-part:1"
+version = "21.1.0.4"
+
+# The same objects over tmsh (WB-059). An iRule goes in by a merge, which is no
+# transaction.
+[[capability]]
+id = "ltm/virtual#create@tmsh-transaction"
+operation = "create"
+kind = "ltm/virtual"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/virtual#delete@tmsh-transaction"
+operation = "delete"
+kind = "ltm/virtual"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/monitor/http#create@tmsh-transaction"
+operation = "create"
+kind = "ltm/monitor/http"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/monitor/http#delete@tmsh-transaction"
+operation = "delete"
+kind = "ltm/monitor/http"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/monitor/tcp#create@tmsh-transaction"
+operation = "create"
+kind = "ltm/monitor/tcp"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/monitor/tcp#delete@tmsh-transaction"
+operation = "delete"
+kind = "ltm/monitor/tcp"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/node#create@tmsh-transaction"
+operation = "create"
+kind = "ltm/node"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/node#delete@tmsh-transaction"
+operation = "delete"
+kind = "ltm/node"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/rule#create@tmsh-merge"
+operation = "create"
+kind = "ltm/rule"
+driver = "tmsh"
+route = "route:tmsh-merge:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/rule#delete@tmsh-transaction"
+operation = "delete"
+kind = "ltm/rule"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/profile/http#create@tmsh-transaction"
+operation = "create"
+kind = "ltm/profile/http"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/profile/http#delete@tmsh-transaction"
+operation = "delete"
+kind = "ltm/profile/http"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/profile/client-ssl#create@tmsh-transaction"
+operation = "create"
+kind = "ltm/profile/client-ssl"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/profile/client-ssl#delete@tmsh-transaction"
+operation = "delete"
+kind = "ltm/profile/client-ssl"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/virtual#add-part@tmsh-transaction"
+operation = "add-part"
+kind = "ltm/virtual"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/virtual#remove-part@tmsh-transaction"
+operation = "remove-part"
+kind = "ltm/virtual"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/virtual#set-member-field@tmsh-transaction"
+operation = "set-member-field"
+kind = "ltm/virtual"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+
 [[capability]]
 id = "ltm/virtual#set-field@tmsh-transaction"
 operation = "set-field"

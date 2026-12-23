@@ -204,8 +204,9 @@ pub(crate) fn unfit_as_text(input: &mut Input, schema: &Schema) {
 }
 
 /// The full name in one item of a list of links. REST gives a name, or an
-/// object with the name and the partition, as for the rules of a cipher group.
-pub(super) fn link_name(item: &Value) -> Option<String> {
+/// object with the name, the partition and the folder below it, as for the rules
+/// of a cipher group and the pools of a wide IP (LAB-113).
+pub(crate) fn link_name(item: &Value) -> Option<String> {
     if let Some(name) = item.as_str() {
         return Some(name.to_owned());
     }
@@ -214,7 +215,12 @@ pub(super) fn link_name(item: &Value) -> Option<String> {
     }
     let name = item.get("name").and_then(Value::as_str)?;
     match item.get("partition").and_then(Value::as_str) {
-        Some(partition) if !name.starts_with('/') => Some(format!("/{partition}/{name}")),
+        Some(partition) if !name.starts_with('/') => {
+            let folder = item.get("subPath").and_then(Value::as_str);
+            let folder = folder.filter(|folder| !folder.is_empty());
+            let folder = folder.map(|folder| format!("{folder}/"));
+            Some(format!("/{partition}/{}{name}", folder.unwrap_or_default()))
+        }
         _ => Some(name.to_owned()),
     }
 }
@@ -392,6 +398,62 @@ mod tests {
             }
         }
         assert!(checked > 5000, "{checked}");
+    }
+
+    fn seen(kind: &str, reply: &Value) -> Observation {
+        let kind = Kind::new(kind);
+        let batch = crate::Batch {
+            inputs: vec![super::super::native(&kind, reply).unwrap()],
+            absent: vec![],
+            epochs: std::collections::BTreeMap::new(),
+            source: "rest".into(),
+            complete: true,
+            supplied: true,
+            reach: crate::Reach::Kinds,
+            activations: std::collections::BTreeMap::new(),
+            joined: crate::Joined::default(),
+        };
+        crate::normalise("east-a", &batch).remove(0)
+    }
+
+    #[test]
+    fn a_pool_of_a_wide_ip_keeps_its_folder() {
+        let reply = json!({"fullPath": "/P/www.example.net", "pools": [
+            {"name": "p2", "partition": "P", "subPath": "sub", "order": 0, "ratio": 1},
+            {"name": "p2", "partition": "P", "order": 1, "ratio": 1},
+        ]});
+        let seen = seen("gtm/wideip/a", &reply);
+        let names: Vec<_> = seen.parts.values().map(|p| p.key.name.as_deref()).collect();
+        assert_eq!(names, [Some("/P/p2"), Some("/P/sub/p2")]);
+    }
+
+    #[test]
+    fn the_translation_of_a_virtual_server_is_one_field() {
+        let known = |text: &str| FieldState::explicit(text);
+        for (native, expected) in [
+            (json!({"type": "none"}), known("none")),
+            (json!({"type": "automap"}), known("automap")),
+            (
+                json!({"type": "snat", "pool": "/P/sub/addresses", "poolReference": {"link": "x"}}),
+                known("/P/sub/addresses"),
+            ),
+        ] {
+            let reply = json!({"fullPath": "/P/shop", "sourceAddressTranslation": native});
+            assert_eq!(seen("ltm/virtual", &reply).field("snat"), expected);
+        }
+        let lsn = json!({"type": "lsn", "pool": "/P/lsn"});
+        let reply = json!({"fullPath": "/P/shop", "sourceAddressTranslation": lsn});
+        let state = seen("ltm/virtual", &reply).field("snat");
+        assert!(matches!(state, FieldState::Opaque(_)), "{state:?}");
+    }
+
+    #[test]
+    fn the_alert_timeout_of_an_ssl_profile_is_read() {
+        for native in [json!(17), json!("17")] {
+            let reply = json!({"fullPath": "/P/tls", "alertTimeout": native});
+            let state = seen("ltm/profile/client-ssl", &reply).field("alert-timeout");
+            assert_eq!(state, FieldState::explicit("17"));
+        }
     }
 
     #[test]
