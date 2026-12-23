@@ -7,11 +7,11 @@ require_relative "native"
 module BigIP
   # One change of a Preview.
   class Change
-    attr_reader :kind, :name, :path, :classification, :before, :operation, :value
+    # The +key+ is the Key of the object or the part.
+    attr_reader :key, :path, :classification, :before, :operation, :value
 
-    def initialize(kind, name, path, classification, before, operation, value)
-      @kind = kind
-      @name = name
+    def initialize(key, path, classification, before, operation, value)
+      @key = key
       @path = path
       @classification = classification
       @before = before
@@ -22,12 +22,12 @@ module BigIP
     private_class_method :new
 
     def to_h
-      { kind: kind, name: name, path: path, classification: classification, before: before,
+      { kind: key.kind, name: key.name, path: path, classification: classification, before: before,
         operation: operation, value: value }
     end
 
     def inspect
-      "#<#{self.class} #{name} #{path.join('.')} #{classification}>"
+      "#<#{self.class} #{key.name} #{path.join('.')} #{classification}>"
     end
   end
 

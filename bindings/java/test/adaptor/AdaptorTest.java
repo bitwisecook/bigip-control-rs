@@ -24,6 +24,7 @@ import io.github.bitwisecook.bigip.adaptor.Adoption;
 import io.github.bitwisecook.bigip.adaptor.AsyncAdaptor;
 import io.github.bitwisecook.bigip.adaptor.AsyncOutcome;
 import io.github.bitwisecook.bigip.adaptor.AsyncRun;
+import io.github.bitwisecook.bigip.adaptor.Change;
 import io.github.bitwisecook.bigip.adaptor.Desired;
 import io.github.bitwisecook.bigip.adaptor.Device;
 import io.github.bitwisecook.bigip.adaptor.FieldState;
@@ -66,6 +67,7 @@ public class AdaptorTest {
         assertionsOn();
         aLoadGivesATypedView();
         aTransactionCommitsAndReverts();
+        aNamedEntryIsAddedOrDeleted();
         editsConvergePendingAndAStoredPreview();
         aDriverOfTheProgramCarriesASecret();
         aFailingDriverGivesNoAnswer();
@@ -270,7 +272,7 @@ public class AdaptorTest {
                 assert preview.ready() && preview.changes().size() == 1;
                 var change = preview.changes().get(0);
                 assert change.classification().equals("managed_change");
-                assert change.kind().equals("ltm/pool") && change.name().equals(POOL);
+                assert change.key().equals(new Key("ltm/pool", POOL));
                 assert change.path().equals(ratioPath(WEB1));
                 assert change.before().orElseThrow().equals(new Value.Number(2));
                 assert change.operation().equals("set") && change.value().orElseThrow().equals(new Value.Number(5));
@@ -290,6 +292,31 @@ public class AdaptorTest {
 
                 var reverted = outcome.revert();
                 assert reverted.committed() && ratio(lab, WEB1) == 2;
+            }
+        }
+    }
+
+    static void aNamedEntryIsAddedOrDeleted() {
+        try (var lab = fixture(); var adaptor = Adaptor.open(Map.of("east-a", new RestDriver(Connection.fixture(lab))))) {
+            var device = adaptor.device("east-a");
+            var pool = device.key("ltm/pool", POOL);
+            var web3 = pool.part("ltm/pool/members", "/P/web3:8443");
+            assert web3.parent().equals(Optional.of(pool)) && pool.parent().isEmpty();
+            assert !web3.equals(new Key("ltm/pool", "/P/other").part("ltm/pool/members", web3.name()));
+
+            // The key of a part from a view names the same member.
+            var web1 = device.load(pool).get(pool).orElseThrow().part(WEB1).orElseThrow().key();
+            assert web1.equals(pool.part("ltm/pool/members", WEB1));
+            try (var tx = device.transaction("members-1")) {
+                tx.add(web3, Map.of("ratio", new Value.Number(5)));
+                tx.delete(web1);
+                tx.load();
+                var preview = tx.preview();
+                assert preview.ready();
+                assert preview.changes().stream().map(Change::key).toList().equals(List.of(web3, web1));
+                // No lab run has qualified a change of the entries, so nothing is sent.
+                expectCode("bigip.qualify.capability", tx::commit);
+                assert ratio(lab, WEB1) == 2 && ratio(lab, WEB2) == 1;
             }
         }
     }

@@ -101,6 +101,7 @@ unset part
 set ::adaptor_test::root [file normalize [file join [file dirname [info script]] .. .. .. ..]]
 ::adaptor_test::a_load_gives_a_typed_view
 ::adaptor_test::a_transaction_commits_and_reverts
+::adaptor_test::a_named_entry_is_added_or_deleted
 ::adaptor_test::edits_converge_pending_and_a_stored_preview
 ::adaptor_test::each_edit_and_each_wait
 ::adaptor_test::a_prepared_transaction_switches_on_commit_or_stops

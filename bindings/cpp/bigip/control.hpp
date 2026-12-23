@@ -704,6 +704,8 @@ private:
 // ---------------------------------------------------------------------------------------------
 // Keys and views
 
+class Key;
+
 /** The key of an object, lent by a Key or an Observation: its catalogue kind and its full name. */
 class KeyView {
 public:
@@ -711,8 +713,19 @@ public:
     std::string_view kind() const noexcept { return bigip_key_kind(key_); }
     /** Full name, such as `/Common/checkout`. */
     std::string_view name() const noexcept { return bigip_key_name(key_); }
+    /** The key of the object that has a part, or std::nullopt for a key of no part. */
+    std::optional<KeyView> parent() const noexcept {
+        const auto *parent = bigip_key_parent(key_);
+        return parent ? std::optional<KeyView>(KeyView(parent)) : std::nullopt;
+    }
+    /**
+     * The key of a part, such as a member of a pool: `ltm/pool/members` and `/Common/web1:80`.
+     * Transaction::add() and Transaction::remove() take it. It does not depend on this key. No I/O.
+     */
+    Key part(std::string_view kind, std::string_view name) const;
+    /** Two keys of parts are equal only if the same object has them. */
     friend bool operator==(const KeyView &a, const KeyView &b) noexcept {
-        return a.kind() == b.kind() && a.name() == b.name();
+        return a.kind() == b.kind() && a.name() == b.name() && a.parent() == b.parent();
     }
     friend bool operator!=(const KeyView &a, const KeyView &b) noexcept { return !(a == b); }
 
@@ -734,12 +747,26 @@ public:
     std::string_view kind() const noexcept { return bigip_key_kind(key_.get()); }
     std::string_view name() const noexcept { return bigip_key_name(key_.get()); }
     operator KeyView() const noexcept { return KeyView(key_.get()); }
+    /** As KeyView::parent(). The view is valid while this key lives. */
+    std::optional<KeyView> parent() const noexcept { return KeyView(key_.get()).parent(); }
+    /** As KeyView::part(). */
+    Key part(std::string_view kind, std::string_view name) const { return KeyView(key_.get()).part(kind, name); }
 
-private:
+  private:
+    friend class KeyView;
     friend class Device;
     explicit Key(bigip_key *key) noexcept : key_(key) {}
     detail::Owned<bigip_key, bigip_key_free> key_;
 };
+
+inline Key KeyView::part(std::string_view kind, std::string_view name) const {
+    const auto kind_text = detail::c_text(kind);
+    const auto name_text = detail::c_text(name);
+    bigip_key *part = nullptr;
+    detail::control_call(
+        [&](bigip_error **error) { return bigip_key_part(key_, kind_text.c_str(), name_text.c_str(), &part, error); });
+    return Key(part);
+}
 
 /** State of a field. */
 enum class FieldState : std::uint32_t {
@@ -963,8 +990,7 @@ inline std::map<std::string_view, std::vector<SourceField>> Observation::differe
 
 /** One change of a preview. The views are valid while the Preview lives. */
 struct Change {
-    std::string_view kind; /**< Catalogue kind of the object. */
-    std::string_view name; /**< Full name of the object. */
+    KeyView key;                        /**< The object or the part. */
     std::vector<std::string_view> path; /**< Path of the field. */
     std::string_view classification; /**< Such as `managed_change`, `pending` or `no_change`. */
     Value before; /**< Value before the change, or a null. */
@@ -992,8 +1018,9 @@ public:
         const auto count = bigip_preview_change_count(preview_.get());
         for (std::size_t i = 0; i < count; ++i) {
             const auto &change = *bigip_preview_change_at(preview_.get(), i);
-            Change item{change.kind, change.name, {}, change.classification, detail::value_of(change.before),
-                        change.operation, detail::value_of(change.value)};
+            Change item{KeyView(change.key),   {},
+                        change.classification, detail::value_of(change.before),
+                        change.operation,      detail::value_of(change.value)};
             for (std::size_t p = 0; p < change.path_count; ++p) item.path.emplace_back(change.path[p]);
             changes.push_back(std::move(item));
         }

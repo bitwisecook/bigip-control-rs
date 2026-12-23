@@ -592,6 +592,7 @@ bigip_adaptor_init(void)
     rb_define_private_method(cAdaptor, "native_run", adaptor_run, 1);
     rb_define_private_method(cAdaptor, "native_recover", adaptor_recover, 0);
 
+    define_key_methods();
     define_device_methods();
     define_transaction_methods();
     define_run_methods();

@@ -5,8 +5,9 @@
  */
 
 /*
- * The keys of a device from [[kind, name], ...]. False with a pending exception. True with *keys NULL and the
- * error for a key that the library refused. The caller frees the keys with keys_free().
+ * The keys of a device from a list of the texts of key_arg. False with a pending exception. True
+ * with *keys NULL and the error for a key that the library refused. The caller frees the keys with
+ * keys_free().
  */
 static bool keys_arg(napi_env env, const handle *device, napi_value list, arena *texts, bigip_key ***keys,
                      size_t *count, bigip_error **error) {
@@ -24,10 +25,9 @@ static bool keys_arg(napi_env env, const handle *device, napi_value list, arena 
         return false;
     }
     for (uint32_t i = 0; i < length; ++i) {
-        napi_value entry, kind, name;
-        if (napi_get_element(env, list, i, &entry) != napi_ok || napi_get_element(env, entry, 0, &kind) != napi_ok ||
-            napi_get_element(env, entry, 1, &name) != napi_ok ||
-            !key_arg(env, device, kind, name, texts, &made[i], error)) {
+        napi_value entry;
+        if (napi_get_element(env, list, i, &entry) != napi_ok ||
+            !key_arg(env, device, entry, texts, &made[i], error)) {
             for (uint32_t j = 0; j < i; ++j) bigip_key_free(made[j]);
             return false;
         }
@@ -56,7 +56,7 @@ static napi_value refused(napi_env env, bigip_error *error, bool sync) {
     return promise;
 }
 
-/* deviceAdopt(sync, call, device, keys, owner, managed, actor, approval, view|null): keys are [kind, name]. */
+/* deviceAdopt(sync, call, device, keys, owner, managed, actor, approval, view|null). */
 static napi_value device_adopt(napi_env env, napi_callback_info info) {
     size_t count = 9;
     napi_value args[9];

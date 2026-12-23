@@ -25,8 +25,7 @@ test("a transaction commits and reverts", { skip }, async () => {
   assert.equal(preview.changes.length, 1);
   const [change] = preview.changes;
   assert.equal(change.classification, "managed_change");
-  assert.equal(change.kind, "ltm/pool");
-  assert.equal(change.name, POOL);
+  assert.equal(change.key.equals(pool), true);
   assert.deepEqual(change.path, ["members", WEB1, "ratio"]);
   assert.deepEqual(change.before, { type: "integer", value: 2n });
   assert.equal(change.operation, "set");
@@ -55,6 +54,34 @@ test("a transaction commits and reverts", { skip }, async () => {
   await tx[Symbol.asyncDispose ?? Symbol.for("nodejs.asyncDispose")]();
   await adaptor[Symbol.asyncDispose ?? Symbol.for("nodejs.asyncDispose")]();
   assert.throws(() => adaptor.device("east-a"), { code: "bigip.adaptor.closed" });
+});
+
+test("a named entry is added or deleted", { skip }, async () => {
+  const lab = fixture();
+  const adaptor = await open(lab);
+  const device = adaptor.device("east-a");
+  const pool = device.key("ltm/pool", POOL);
+  const members = "ltm/pool/members";
+  const web3 = pool.part(members, "/P/web3:8443");
+  assert.equal(web3.parent.equals(pool), true);
+  assert.equal(pool.parent, null);
+  assert.equal(web3.equals(device.key("ltm/pool", "/P/other").part(members, web3.name)), false);
+  assert.deepEqual(web3.toJSON(), { kind: members, name: web3.name, parent: { kind: "ltm/pool", name: POOL } });
+
+  // The key of a part from a view names the same member.
+  const web1 = (await device.load({ keys: [pool] })).get(pool).parts.get(WEB1).key;
+  assert.equal(web1.equals(pool.part(members, WEB1)), true);
+  const tx = device.transaction({ requestId: "members-1" });
+  tx.add(web3, { ratio: 5 });
+  tx.delete(web1);
+  await tx.load();
+  const preview = tx.preview();
+  assert.equal(preview.ready, true);
+  assert.deepEqual(preview.changes.map(change => change.key.toJSON()), [web3.toJSON(), web1.toJSON()]);
+  // No lab run has qualified a change of the entries, so nothing is sent.
+  await rejectsWith(tx.commit(), "bigip.qualify.capability");
+  assert.deepEqual([lab.ratio(POOL, WEB1), lab.ratio(POOL, WEB2)], [2n, 1n]);
+  await adaptor.close();
 });
 
 test("converge with a pending value, then a stored preview in a second adaptor", { skip }, async () => {

@@ -48,19 +48,39 @@ func (device *Device) Key(kind, path string) (Key, error) {
 	if args.err != nil {
 		return Key{}, args.err
 	}
-	return Key{Kind: goText(C.bigip_key_kind(key)), Name: goText(C.bigip_key_name(key))}, nil
+	return goKey(key), nil
+}
+
+// goKey copies a key that the library lends.
+func goKey(source *C.bigip_key) Key {
+	key := Key{Kind: goText(C.bigip_key_kind(source)), Name: goText(C.bigip_key_name(source))}
+	if parent := C.bigip_key_parent(source); parent != nil {
+		key.owner = goKey(parent)
+	}
+	return key
 }
 
 // cKey makes the key of the library. The memory frees it. A failure is the
 // error of the memory.
 func cKey(device unsafe.Pointer, args *memory, key Key) *C.bigip_key {
+	var owner *C.bigip_key
+	parent, part := key.Parent()
+	if part {
+		owner = cKey(device, args, parent)
+	}
 	kind, name := args.text(key.Kind, "kind"), args.text(key.Name, "name")
 	if args.err != nil {
 		return nil
 	}
 	var made *C.bigip_key
 	var problem *C.bigip_error
-	if C.bigip_device_key((*C.bigip_device)(device), kind, name, &made, &problem) != C.BIGIP_SUCCEEDED {
+	result := C.bigip_result(C.BIGIP_SUCCEEDED)
+	if part {
+		result = C.bigip_key_part(owner, kind, name, &made, &problem)
+	} else {
+		result = C.bigip_device_key((*C.bigip_device)(device), kind, name, &made, &problem)
+	}
+	if result != C.BIGIP_SUCCEEDED {
 		args.err = failure(problem)
 		return nil
 	}
@@ -107,7 +127,7 @@ func (device *Device) Load(ctx context.Context, options LoadOptions) (*View, err
 	// The library gives one entry for each other driver of a field, in order.
 	for index := range C.bigip_view_difference_count(loaded) {
 		entry := C.bigip_view_difference_at(loaded, index)
-		key := Key{Kind: goText(C.bigip_key_kind(entry.key)), Name: goText(C.bigip_key_name(entry.key))}
+		key := goKey(entry.key)
 		name, source := goText(entry.field), goText(entry.kept_source)
 		other := SourceField{Source: goText(entry.source), Field: field(entry.other)}
 		if last := len(view.differences) - 1; last >= 0 && view.differences[last].Key == key &&

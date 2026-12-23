@@ -10,20 +10,18 @@ import java.util.Optional;
 /**
  * One change of a preview.
  *
- * @param kind catalogue kind of the object
- * @param name full name of the object
+ * @param key the object or the part
  * @param path path of the field
  * @param classification such as {@code managed_change}, {@code pending} or {@code no_change}
  * @param before value before the change, if there is one
  * @param operation the edit: {@code set}, {@code clear}, {@code pending}, {@code secret} and others
  * @param value value of the edit, if there is one. A secret has no value here
  */
-public record Change(String kind, String name, List<String> path, String classification,
+public record Change(Key key, List<String> path, String classification,
                      Optional<Value> before, String operation, Optional<Value> value) {
     /** Keeps an immutable copy of the path. */
     public Change {
-        Objects.requireNonNull(kind, "kind");
-        Objects.requireNonNull(name, "name");
+        Objects.requireNonNull(key, "key");
         path = List.copyOf(path);
         Objects.requireNonNull(classification, "classification");
         Objects.requireNonNull(before, "before");
