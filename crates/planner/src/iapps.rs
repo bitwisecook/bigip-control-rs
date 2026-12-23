@@ -102,6 +102,7 @@ pub(crate) fn plan(
     }
     let mut planner = Planner {
         baselines,
+        schema: None,
         plan: Plan::default(),
     };
     planner.edit(edit);

@@ -938,3 +938,42 @@ fn a_kind_that_refuses_recursive_loads_with_the_names_of_its_objects() {
         assert_eq!(found, names, "{kind}");
     }
 }
+
+#[test]
+fn a_refusal_tells_a_wrong_field_name_from_a_field_that_was_not_read() {
+    use bigip_planner::{Edit, FieldPath};
+
+    let sources = [
+        load(RestCodec::new(Device::new(0)), &["default-pool"], false).unwrap(),
+        load(TmshCodec::new(Shell), &["default-pool"], false).unwrap(),
+    ];
+    for view in &sources {
+        let baselines = view.observations();
+        let key = |kind: &str| baselines.keys().find(|key| key.kind.is(&Kind::new(kind)));
+        let refusal = |kind: &str, field: &str| {
+            let edit = Edit::Set {
+                key: key(kind).unwrap().clone(),
+                path: FieldPath::new([field]),
+                value: "/P/other".into(),
+            };
+            let preview = bigip_adaptor::appliance::preview(baselines, &[edit], None);
+            let blocker = preview.blockers.into_iter().next();
+            blocker.map(|problem| (problem.code, problem.message))
+        };
+        assert_eq!(refusal(VIRTUAL, "default-pool"), None);
+        for (kind, given, right) in [
+            (VIRTUAL, "pool", "default-pool"),
+            (POOL, "loadBalancingMode", "load-balancing-mode"),
+        ] {
+            let (code, message) = refusal(kind, given).unwrap();
+            assert_eq!(code, "bigip.preview.path", "{message}");
+            assert!(message.ends_with(&format!(" {right}")), "{message}");
+        }
+        let (code, message) = refusal(VIRTUAL, "defualt-pool").unwrap();
+        assert_eq!(code, "bigip.preview.incomplete-baseline");
+        assert!(
+            message.contains("the catalogue has no field defualt-pool of ltm/virtual"),
+            "{message}"
+        );
+    }
+}
