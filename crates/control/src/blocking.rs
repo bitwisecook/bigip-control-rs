@@ -1585,6 +1585,41 @@ impl Device {
         Ok(tx)
     }
 
+    /// Reads the state that this device reports for each object and entry that
+    /// the workload writes, in the order of the plan. The report changes no run
+    /// and no outcome. An object is unknown when the device gives no proof.
+    ///
+    /// # Errors
+    /// `invalid` if placement bound the workload to another device, or the
+    /// problem of the driver.
+    pub fn workload_status(
+        &self,
+        call: &Call,
+        workload: &crate::application::native::Workload,
+    ) -> Result<Vec<bigip_adaptor::status::ObjectStatus>, Error> {
+        self.check_bound(workload)?;
+        let mut objects: Vec<ObjectRef> = vec![];
+        for edit in workload.edits().iter().filter(|e| !e.is_requirement()) {
+            if !objects.contains(edit.key()) {
+                objects.push(edit.key().clone());
+            }
+        }
+        let appliance = self.adaptor.appliance(&self.authority)?;
+        Ok(appliance.status(call, &objects)?)
+    }
+
+    fn check_bound(&self, workload: &crate::application::native::Workload) -> Result<(), Error> {
+        if workload.authority() == self.authority {
+            return Ok(());
+        }
+        Err(Problem::new(
+            Class::Invalid,
+            "bigip.preview.path",
+            "the native workload is bound to a different device",
+        )
+        .into())
+    }
+
     /// Makes a checked transaction from a native workload bound to this device.
     /// The document's owner is checked against the claims in the device journal.
     /// Borrowed resources are read as dependencies.
@@ -1596,14 +1631,7 @@ impl Device {
         workload: &crate::application::native::Workload,
         request_id: Option<&str>,
     ) -> Result<Transaction, Error> {
-        if workload.authority() != self.authority {
-            return Err(Problem::new(
-                Class::Invalid,
-                "bigip.preview.path",
-                "the native workload is bound to a different device",
-            )
-            .into());
-        }
+        self.check_bound(workload)?;
         let mut tx = self.transaction(request_id);
         tx.set_owner(workload.owner());
         for edit in workload.edits() {

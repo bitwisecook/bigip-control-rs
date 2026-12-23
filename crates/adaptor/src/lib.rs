@@ -80,6 +80,7 @@ pub mod preview;
 #[doc(hidden)]
 pub mod projection;
 pub mod stats;
+pub mod status;
 mod task;
 pub mod tls;
 

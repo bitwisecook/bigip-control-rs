@@ -197,6 +197,8 @@ pub use bigip_adaptor::files;
 pub use bigip_adaptor::projection;
 /// Statistics facets, typed samples and catalogue identities.
 pub use bigip_adaptor::stats;
+/// The state that a device reports for each object of a workload.
+pub use bigip_adaptor::status;
 pub use bigip_adaptor::tls;
 #[cfg(not(target_family = "wasm"))]
 pub use http;

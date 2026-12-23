@@ -337,6 +337,24 @@ backend:
 - The server of a DNS pool member, and the pool of a wide IP, go first when the document has them.
 - An entry that is in a map and in a managed bridge is refused.
 
+#### Status of a concrete workload
+
+`Device::workload_status` reads what the device reports for each object and entry that the workload writes. It is a report only: it changes no plan, no run and no outcome, and a commit does not wait for it.
+
+| State | When |
+|---|---|
+| `Available`, `Offline` | The device gives that word. |
+| `Absent` | A complete read did not find the object. |
+| `Unknown(Other)` | The device gives another word, such as `unknown` for a member that no monitor tests. |
+| `Unknown(NotReported)` | No single row of the device belongs to the object. |
+| `Unknown(Denied)` | The account cannot read the object or its status. |
+| `Unknown(Unsupported)` | The kind has no status, or no driver of the device reads it. |
+
+- The report gives the words of the device for the availability, the enabled state and the reason. A disabled object can be available.
+- REST and tmsh give the status of `ltm/virtual`, `ltm/pool` and `ltm/pool/members`. The other kinds are unknown.
+- The report leaves out a borrowed object, and an entry in `preserved`.
+- Any other failure of a read, such as a lost connection, is an error.
+
 ### Shapes
 
 A pack describes the contents of a kind with nine shapes. The core uses these shapes to validate, compare and render values, and to trace references. It has no rules for a specific policy language.

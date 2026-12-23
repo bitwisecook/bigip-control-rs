@@ -145,7 +145,7 @@ fn tmsh_text() -> String {
              port {port}\n            serverside.bits-in {bi}\n            serverside.bits-out \
              {bo}\n            serverside.pkts-in {pi}\n            serverside.pkts-out {po}\n            \
              serverside.cur-conns {cc}\n            serverside.max-conns {mc}\n            \
-             serverside.tot-conns {tc}\n        }}\n",
+             serverside.tot-conns {tc}\n            status.availability-state available\n        }}\n",
             name = m.name,
             addr = dotted(m.address),
             port = m.port,
@@ -269,16 +269,11 @@ fn joined(driver: Driver) -> Joined {
     .unwrap()
 }
 
-/// The objects and values of samples, without their source.
+/// The objects and values of samples, without their source and the status.
 fn facts(samples: &[Sample]) -> BTreeMap<ObjectRef, BTreeMap<StatId, Value>> {
     samples
         .iter()
-        .map(|sample| {
-            (
-                sample.object.clone(),
-                sample.values.clone().into_iter().collect(),
-            )
-        })
+        .map(|sample| (sample.object.clone(), numbers(sample)))
         .collect()
 }
 
@@ -293,6 +288,13 @@ impl ShellCarrier for TmctlFixture {
             exit: Some(0),
         })
     }
+}
+
+/// The values without the status, which only REST and tmsh give.
+fn numbers(sample: &Sample) -> BTreeMap<StatId, Value> {
+    let mut values = sample.values.clone();
+    values.retain(|id, _| !id.name().starts_with("status."));
+    values
 }
 
 #[test]
@@ -313,7 +315,7 @@ fn tmctl_and_saved_tmstat_attach_the_same_samples_to_the_view() {
         for facet in [&tmctl, &tmstat] {
             assert_eq!(facet.view().authority(), view.authority());
             assert_eq!(facet.unjoined(), []);
-            assert_eq!(facet.samples(&sample.object)[0].values, sample.values);
+            assert_eq!(facet.samples(&sample.object)[0].values, numbers(&sample));
         }
     }
 }
@@ -361,6 +363,13 @@ fn rest_tmsh_tmctl_and_tmstat_give_the_same_samples_of_the_members() {
     let expected = facts(&all[0].samples);
     for (driver, joined) in drivers.iter().zip(&all).skip(1) {
         assert_eq!(facts(&joined.samples), expected, "{driver:?}");
+    }
+    let availability = StatId::new(MEMBERS, "status.availability");
+    for sample in all[..2].iter().flat_map(|joined| &joined.samples) {
+        assert_eq!(
+            sample.values.get(&availability),
+            Some(&Value::Text("available".into()))
+        );
     }
     // The values are the state, in the units of the catalogue.
     let web1 = all[0]

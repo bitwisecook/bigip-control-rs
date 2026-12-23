@@ -22,6 +22,23 @@ use super::Transaction;
 pub struct Device(pub(super) blocking::Device);
 
 impl Device {
+    /// Reads the state that this device reports for each object and entry that
+    /// the workload writes.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::workload_status`].
+    pub async fn workload_status(
+        &self,
+        call: &Call,
+        workload: &crate::application::native::Workload,
+    ) -> Result<Vec<bigip_adaptor::status::ObjectStatus>, Error> {
+        if self.0.place() == Place::Caller {
+            return self.0.workload_status(call, workload);
+        }
+        let (device, call, workload) = (self.0.clone(), call.clone(), workload.clone());
+        pool::run(move || device.workload_status(&call, &workload)).await
+    }
+
     /// Reads a statistics facet for one kind in this device's loaded view.
     ///
     /// # Errors
