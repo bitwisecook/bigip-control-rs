@@ -318,7 +318,13 @@ impl ObservedApplication {
         {
             return Some(Doubt::Different);
         }
-        (items.len() != entries.len()).then_some(Doubt::Additional)
+        let own = |item: &&Value| property == "profiles" && is_security_profile(item, observed);
+        let made = items
+            .iter()
+            .filter(own)
+            .filter(|item| !entries.iter().any(|entry| self.is_entry(entry, item)))
+            .count();
+        (items.len() - made != entries.len()).then_some(Doubt::Additional)
     }
 
     /// Compares an entry of a list with an object that the device reports. The
@@ -380,6 +386,24 @@ impl ObservedApplication {
             _ => declared == observed,
         }
     }
+}
+
+/// True for the profile `ASM_<policy>`, which the device itself puts on a
+/// virtual server when an LTM policy of it names a WAF policy. A profile of
+/// `ltm/profile` with such a name is from a user.
+fn is_security_profile(item: &Value, server: &Map<String, Value>) -> bool {
+    let named = item["name"]
+        .as_str()
+        .and_then(|name| name.strip_prefix("ASM_"))
+        .is_some_and(|policy| !policy.is_empty());
+    let has_policy = server
+        .get("policiesReference")
+        .and_then(|policies| policies["items"].as_array())
+        .is_some_and(|policies| !policies.is_empty());
+    let from_user = item["nameReference"]["link"]
+        .as_str()
+        .is_some_and(|link| link.contains("/ltm/profile/"));
+    named && has_policy && !from_user
 }
 
 #[cfg(not(target_family = "wasm"))]
