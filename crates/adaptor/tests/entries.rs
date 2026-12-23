@@ -399,3 +399,45 @@ fn a_monitor_that_finishes_leaves_the_units_of_a_pool_as_they_are() {
     assert_eq!(units("up"), units("down"));
     assert_ne!(units("up"), units("user-down"));
 }
+
+#[test]
+fn a_member_with_a_monitor_is_enabled_with_the_word_for_a_write() {
+    const LISTED: &str = "\
+ltm pool P/web {
+    members {
+        P/web1:http {
+            address 192.0.2.1
+            session user-disabled
+        }
+        P/web2:http {
+            address 192.0.2.2
+            session monitor-enabled
+        }
+    }
+}
+";
+    let pool = owner("ltm/pool", "/P/web");
+    let enable = |member: &str, value: &str| Edit::Set {
+        key: pool.clone().part("ltm/pool/members", member),
+        path: FieldPath::new(["session"]),
+        value: value.into(),
+    };
+    // The second value is what an inverse has.
+    for value in ["user-enabled", "monitor-enabled"] {
+        let edits = [enable("/P/web1:80", value), enable("/P/web2:80", value)];
+        let baselines = baselines_of(LISTED, &edits);
+        let plan = plan(&baselines, &edits);
+        assert_eq!(plan.blockers, []);
+        let units = units(&ChangeSet {
+            baselines: baselines.into_values().collect(),
+            operations: plan.operations,
+        });
+        let Step::Tmsh { command } = &units.unwrap()[0].steps[0] else {
+            panic!("a command")
+        };
+        assert_eq!(
+            command,
+            "modify ltm pool /P/web members modify { /P/web1:80 { session user-enabled } }"
+        );
+    }
+}

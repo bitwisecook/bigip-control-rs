@@ -311,7 +311,7 @@ pub struct Need {
 pub struct Unit {
     /// The conflict key: the canonical object that the device stores.
     pub key: ObjectRef,
-    /// The opaque route, such as `route:ltm-pool-replace:1`.
+    /// The opaque route, such as `route:ltm-pool-member:1`.
     pub route: String,
     /// The guarantee.
     pub guarantee: Guarantee,
@@ -2129,18 +2129,6 @@ pub trait Transactions: Send + Sync {
     /// The problem of the driver.
     fn fence_epoch(&self, _call: &Call, _key: &ObjectRef) -> Result<Option<u64>, Problem> {
         Ok(None)
-    }
-
-    /// A narrower unit for a session whose role does not permit each write
-    /// of the unit, such as a whole-pool write for a role that changes only
-    /// the session of a member. `permits` answers for a kind, an operation
-    /// and a field in the partition of the unit. `None` keeps the unit.
-    fn narrow(
-        &self,
-        _unit: &Unit,
-        _permits: &dyn Fn(&str, &str, Option<&str>) -> bool,
-    ) -> Option<Unit> {
-        None
     }
 }
 

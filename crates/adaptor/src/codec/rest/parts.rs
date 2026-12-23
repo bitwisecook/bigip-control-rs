@@ -49,13 +49,6 @@ fn place(owner: &ObjectRef, kind: &Kind) -> Result<Place, Problem> {
     }
 }
 
-/// True when an operation makes or removes an entry, or changes an entry of
-/// an object that the whole-pool write does not carry.
-pub(super) fn needed(owner: &ObjectRef, parts: &[&Operation]) -> bool {
-    !parts.is_empty()
-        && (owner.kind.path() != crate::POOL || parts.iter().any(|op| op.field.is_none()))
-}
-
 fn name(op: &Operation) -> &str {
     op.target.name.as_deref().unwrap_or_default()
 }

@@ -17,7 +17,9 @@ pub mod tmsh;
 pub mod tmui;
 pub mod zonerunner;
 
-use bigip_object::{Field, Form, Input, Kind};
+use std::borrow::Cow;
+
+use bigip_object::{Field, Form, Input, Kind, Value};
 
 /// The kinds whose objects are in no partition. A bare name of one, such as
 /// `1.1`, is its full name. LAB-55 and LAB-59 show each one except the
@@ -118,6 +120,17 @@ pub(crate) fn bare_names(input: &mut Input, folder: &str) {
     for part in &mut input.parts {
         bare_names(part, folder);
     }
+}
+
+/// The value that a write can give a field. The device reports the session of an
+/// enabled member with a monitor as `monitor-enabled`, and refuses that value in
+/// a write (LAB-86).
+pub(crate) fn writable<'a>(kind: &Kind, field: &str, value: &'a Value) -> Cow<'a, Value> {
+    let user = Value::Text("user-enabled".into());
+    if *value != user && bigip_planner::rule_text::same(kind, field, value, &user) {
+        return Cow::Owned(user);
+    }
+    Cow::Borrowed(value)
 }
 
 /// The entries of an object that the catalogue has only as text: the native

@@ -682,14 +682,6 @@ impl Transactions for Ordered {
     fn unstage(&self, call: &Call, unit: &Unit) -> Result<(), Problem> {
         self.owner(unit).transactions.unstage(call, unit)
     }
-
-    fn narrow(
-        &self,
-        unit: &Unit,
-        permits: &dyn Fn(&str, &str, Option<&str>) -> bool,
-    ) -> Option<Unit> {
-        self.owner(unit).transactions.narrow(unit, permits)
-    }
 }
 
 #[cfg(test)]
