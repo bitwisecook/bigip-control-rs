@@ -785,7 +785,7 @@ The cycle part of a pack describes each cycle as data. A new module needs a new 
 - **The atomic unit of a store.** For a WAF policy, one bulk task.
 - **Concurrency and duration.** How many stores and applies of the cycle the device can run at the same time, and for which scope: the device, the module or the owner. Also the expected duration of each step, from the lab. See [long waits](#long-waits-deadlines-and-cancellation).
 - **Activation.** `copy` or `in-place`, as [virtual transactions](#each-kind-in-the-switch) say, and the effects of an attach on the virtual server, such as the profile that the device adds for a WAF policy.
-- **The effect on traffic.** An access apply acts on new sessions only. Sessions that exist keep the snapshot that they started with. A WAF apply acts on the next request.
+- **The effect on traffic.** An access apply acts on new sessions only. Sessions that exist keep the snapshot that they started with. This is true for an apply in place, and not for a switch to a copy. A WAF apply acts on the next request.
 - **Cycles across devices.** Replication of WAF policies and policy sync of access profiles, with their markers. Not tested yet.
 - **An owner that is the device.** One cycle can cover every object of a module on the device, as the AFM compiler does. The cycle then has phases, such as compile and deploy, and a mode setting of the device for each phase says if the device or the plan starts it.
 - **A cycle without an apply.** The format allows the apply `none` with a marker, for a module that puts a change into effect later without a command. The readback then waits for the marker. AFM in its default mode is such a cycle.
@@ -1153,7 +1153,7 @@ The catalogue gives, for each kind, how the adaptor changes it. A kind is in the
 | Access profile and its policy | Staged as a copy by digest, applied as its own step; the switch changes the profile of the virtual server | A profile that was never applied can be attached. An apply in the transaction that creates the profile does not clear the marker. |
 | File, certificate and key | Staged by digest through [file transfer](#files-and-artefacts); the switch changes the reference | |
 
-**Copy or in place.** A WAF policy keeps learning data, and an access profile keeps its sessions. A copy has none of these. Thus the catalogue gives each cycle an activation setting, and an application can override it:
+**Copy or in place.** A WAF policy keeps learning data, and an access profile keeps its sessions. A copy has none of these. A switch to a copy of an access profile, and its revert, end each open session of a profile with the scope `profile`, so the users log in again (LAB-79). The preview shows this effect on the unit of the virtual server. Thus the catalogue gives each cycle an activation setting, and an application can override it:
 
 - `copy`: the default when the owner is attached to traffic. The change is atomic at the switch, and a revert is a switch back.
 - `in-place`: the store and the apply are outside the switch, in an [exclusive footprint](execution-contracts.md#leases-claims-and-fences). The preview shows the weaker guarantee and the step where the change goes into effect. A revert restores the stored values and applies again.

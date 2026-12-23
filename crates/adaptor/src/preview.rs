@@ -114,11 +114,7 @@ impl Preview {
                     .into_iter()
                     .chain(unit.steps.iter().map(crate::port::Step::native))
                     .chain((!unit.device_wide()).then(|| "commit".to_owned()))
-                    .chain(
-                        unit.each()
-                            .flat_map(|one| &one.steps)
-                            .flat_map(crate::copy::switch_effects),
-                    )
+                    .chain(unit.each().flat_map(crate::copy::switch_effects))
                     .collect::<Vec<_>>()
                     .join("; "),
             })

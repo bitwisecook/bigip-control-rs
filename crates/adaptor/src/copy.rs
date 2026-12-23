@@ -281,22 +281,26 @@ pub fn attaches(step: &Step) -> Option<String> {
     }
 }
 
-/// The display of each effect of the switch that a step has: the device
-/// changes an object that the plan does not write.
+/// The display of each effect of the switch that a unit has: the device
+/// changes an object that the plan does not write, or ends sessions.
 #[must_use]
-pub fn switch_effects(step: &Step) -> Vec<String> {
-    let Some(waf) = attaches(step) else {
-        return vec![];
-    };
-    crate::catalogue()
-        .switch_effects()
-        .into_iter()
-        .filter(|effect| &*effect.kind == "asm/policy")
-        .map(|effect| {
-            format!(
-                "effect: {} ({waf})",
-                effect.display.as_deref().unwrap_or(&effect.name)
-            )
+pub fn switch_effects(unit: &Unit) -> Vec<String> {
+    let attached = unit.steps.iter().filter_map(attaches);
+    let attached = attached.map(|waf| ("asm/policy", waf));
+    let replaced = access::replaces(&unit.steps).map(|from| ("apm/profile/access", from));
+    let effects = crate::catalogue().switch_effects();
+    attached
+        .chain(replaced)
+        .flat_map(|(kind, name)| {
+            effects
+                .iter()
+                .filter(move |effect| &*effect.kind == kind)
+                .map(move |effect| {
+                    format!(
+                        "effect: {} ({name})",
+                        effect.display.as_deref().unwrap_or(&effect.name)
+                    )
+                })
         })
         .collect()
 }
