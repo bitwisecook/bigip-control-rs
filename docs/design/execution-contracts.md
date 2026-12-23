@@ -169,6 +169,7 @@ These signatures specify responsibilities and outcomes. They do not depend on an
 | `Deployer` | `predict / submit / inspect / verify / restore` | Change the declared footprint of one [bundle](planning.md#bundles) through an external tool. Return the task ID of the tool as the receipt. |
 | `ActionProvider` | `run / inspect / undo` | Do an external action one time for each attempt ID. Declare if `undo` is supported. |
 | `OwnershipProvider` | `read / claim / relinquish` | Return [ownership evidence](naming.md#ownership), or a claim to commit with the related transition. |
+| [`AllocationProvider`](api/intent.md#allocations-outside-the-journal) | `candidates / reserve / inspect / renew / commit / release` | Do one change for each operation ID and expected epoch. Return the status, the epoch and the expiry. `unknown` holds the dependent work. |
 | `EvidenceProvider` | `sample(query, window, scope) → Evidence` | Report the subject, scope, source, value and units, sample window, freshness, completeness and provenance. Missing mandatory data holds the gate. |
 | [`CredentialProvider`](api/operations.md#secrets-and-sessions) | `resolve(target, purpose, deadline) → ScopedSession or CredentialGrant` | Resolve credentials that are local to the worker, for the admitted target and operation. Limit their life to the authorised exchange or session. |
 

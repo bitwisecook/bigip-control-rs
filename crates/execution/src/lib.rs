@@ -9,6 +9,7 @@
 //! [`Transactions`] of the adaptor, so it
 //! never names a driver.
 
+pub mod allocation;
 mod claim;
 pub mod config_sync;
 mod created_claims;
@@ -307,6 +308,43 @@ pub trait Store: Send + Sync {
         Ok(vec![])
     }
 
+    /// Writes a reservation of an allocator durably. A store without
+    /// reservations refuses.
+    ///
+    /// # Errors
+    /// The problem of the store.
+    fn put_allocation(&self, _record: &allocation::Record) -> Result<(), Problem> {
+        Err(Problem::new(
+            Class::Unsupported,
+            "bigip.journal.allocations",
+            "this journal keeps no reservations",
+        ))
+    }
+
+    /// Takes the lock of one reservation, or of one scope of an allocator.
+    ///
+    /// # Errors
+    /// The problem of the journal or a cancelled or expired wait.
+    fn allocation_lock(&self, _call: &Call, _name: &str) -> Result<Option<Box<dyn Send>>, Problem> {
+        Ok(None)
+    }
+
+    /// Reads a reservation by its operation ID.
+    ///
+    /// # Errors
+    /// The problem of the store.
+    fn get_allocation(&self, _id: &str) -> Result<Option<allocation::Record>, Problem> {
+        Ok(None)
+    }
+
+    /// Every reservation.
+    ///
+    /// # Errors
+    /// The problem of the store.
+    fn allocations(&self) -> Result<Vec<allocation::Record>, Problem> {
+        Ok(vec![])
+    }
+
     /// Writes an ownership claim, only if the claim of its object is now
     /// `replaces`: none for a new claim. Otherwise `conflict`, with the code
     /// `bigip.ownership.changed`. A store without claims refuses.
@@ -428,6 +466,10 @@ impl FileStore {
         self.directory.join("config-sync")
     }
 
+    fn allocation_directory(&self) -> PathBuf {
+        self.directory.join("allocations")
+    }
+
     fn journal_lock(
         &self,
         directory: &Path,
@@ -539,6 +581,24 @@ impl Store for FileStore {
 
     fn config_sync_records(&self) -> Result<Vec<config_sync::Record>, Problem> {
         read_records(&self.config_sync_directory())
+    }
+
+    fn put_allocation(&self, record: &allocation::Record) -> Result<(), Problem> {
+        let directory = self.allocation_directory();
+        fs::create_dir_all(&directory).map_err(store_problem)?;
+        write_record(&directory, &record.id, record)
+    }
+
+    fn allocation_lock(&self, call: &Call, name: &str) -> Result<Option<Box<dyn Send>>, Problem> {
+        self.journal_lock(&self.allocation_directory(), call, name, None)
+    }
+
+    fn get_allocation(&self, id: &str) -> Result<Option<allocation::Record>, Problem> {
+        read_record(&self.allocation_directory(), id)
+    }
+
+    fn allocations(&self) -> Result<Vec<allocation::Record>, Problem> {
+        read_records(&self.allocation_directory())
     }
 
     // A new claim is created atomically, so two owners cannot both adopt one

@@ -369,6 +369,48 @@ facts = { class = "invalid", advice = "never", template = "{authority} has drive
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.allocation.absent"
+facts = { class = "not-found", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.allocation.changed"
+facts = { class = "stale", advice = "refresh", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.allocation.held"
+facts = { class = "conflict", advice = "refresh", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.allocation.lost"
+facts = { class = "conflict", advice = "refresh", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.allocation.provider"
+facts = { class = "unsupported", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.allocation.refused"
+facts = { class = "refused", advice = "refresh", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.allocation.unknown"
+facts = { class = "unavailable", advice = "inspect-attempt", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.archive.decrypt"
 facts = { class = "any", advice = "never", template = "" }
 
@@ -881,6 +923,12 @@ part = "errors"
 record = "code"
 id = "bigip.interface.conflict"
 facts = { class = "internal", advice = "operator-action", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.journal.allocations"
+facts = { class = "unsupported", advice = "never", template = "" }
 
 [[record]]
 part = "errors"

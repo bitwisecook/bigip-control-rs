@@ -190,6 +190,16 @@ Each call that changes an allocation carries a stable operation ID and the expec
 
 An external allocation does not have to share a distributed transaction with the execution store. The run history records the receipt and the expected epoch of each allocation. A partial allocation gets a checked compensation.
 
+**In Rust.** `bigip_execution::allocation` has the trait and `Allocations`, which joins one provider and one durable journal. Now it can reserve, inspect, renew and recover. The commit and the release come later, and no binding has it.
+
+- The caller gives a request ID, and the operation ID comes from it. The journal saves the request before the provider gets it.
+- The provider answers with the status, the epoch, the address, the units and the expiry. An answer that is different from the request has the state `changed` and `bigip.allocation.changed`. The journal keeps its address as reserved.
+- After an error other than `not-sent`, the worker inspects the operation. If the provider cannot prove the outcome, the error is `in-doubt`, and `reserved` still gives the address. The same request sends the operation again only if the provider declares `repeats`.
+- Use `check` before each step that uses the address. It asks the provider, and stops for a reservation that expired, was released or changed.
+- A renewal sends the epoch that it expects. The renewed epoch must be higher, and the expiry must be the one of the request.
+- The record has the name and the version of the provider. A different name, or a version that the provider does not accept, gets `bigip.allocation.provider`. A second allocator for a scope with a reservation gets the same error.
+- `FixtureAllocator` is an allocator in the process, for tests. It can lose a request or a reply. There is no provider for NetBox or Infoblox.
+
 **By purpose.** The application asks for a purpose. Estate policy resolves it to pools by tenant, site, environment, address family and address space. A candidate is excluded with a typed reason: for example, its target cannot receive traffic for the prefix, its quota is full, or it has no verified route to the required firewall. A user rule can add a score, a constraint, an evidence requirement or a candidate. The core still validates scope, placement, authority, claims, order and retirement.
 
 **Four steps of an allocation.**
