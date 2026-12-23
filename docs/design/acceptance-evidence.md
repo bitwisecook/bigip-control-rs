@@ -71,7 +71,7 @@ The rows are the families of the [breadth matrix](api/conformance.md#breadth-of-
 | Install a certificate, a key or a data group file | [device_files.rs](../../crates/control/tests/device_files.rs) covers the upload and the digest | **Gap G5.** No test imports the file and switches a reference to it |
 | Live traffic and controls | [slice.rs](../../crates/execution/tests/slice.rs) `an_operator_disable_after_admission_is_kept_by_a_new_attempt`, [estate main.rs](../../crates/orchestrator/tests/estate/main.rs) `estate_withdraws_publication_and_waits_for_drain_before_restoring_sites` | Fixture |
 | Save, sync, fail over or restore | [config_sync.rs](../../crates/execution/tests/config_sync.rs), [traffic.rs](../../crates/control/tests/traffic.rs), [device_ha.rs](../../crates/control/tests/device_ha.rs) | Partial. A restore as a boundary for old baselines has no test. Saves of a partition are open in LAB-18, failover in LAB-70 |
-| Run a task, make a snapshot, reset counters | [device_files.rs](../../crates/control/tests/device_files.rs) `encrypted_ucs_over_rest_requires_approval_and_proves_the_file_after_one_save`, [extensions.rs](../../crates/control/tests/extensions.rs) | Partial. **Gap G6**: a reset of counters has no operation |
+| Run a task, make a snapshot, reset counters | [device_files.rs](../../crates/control/tests/device_files.rs) `encrypted_ucs_over_rest_requires_approval_and_proves_the_file_after_one_save`, [extensions.rs](../../crates/control/tests/extensions.rs) | Partial. A reset of counters: [device_counters.rs](../../crates/control/tests/device_counters.rs). **Gap G6** for a live record |
 | Deploy a declaration | [declared_workload.rs](../../crates/control/tests/declared_workload.rs) | Fixture. Live in LAB-50 and LAB-51 |
 | A direct edit that overlaps a declaration | [iapps.rs](../../crates/control/tests/iapps.rs) `ordinary_native_edits_respect_the_engine_ownership_marker` covers an iApp and an object that exists | **Gap G7** for the Declarative API, and for a new object in the folder of an application |
 | Reserve or release an external resource | [allocation.rs](../../crates/execution/tests/allocation.rs), [control allocation.rs](../../crates/control/tests/allocation.rs), and from Python in [test_extension.py](../../bindings/python/tests/estate/test_extension.py) | Fixture |
@@ -144,8 +144,8 @@ manuals state.
 | G3 | Closed. A test recovers a run in a new process. | None | Chunks 1 and 2b |
 | G4 | The customer extension is complete in Rust and Python. An allocator in Python is sync, because the estate transaction has no async form. No test runs it from the installed wheel. | The run from the wheel, with chunk 5 | 7b |
 | G5 | No install of a certificate, a key or a data group file with a switch of its reference. | Code or a limit, then a lab check | 3b |
-| G6 | No reset of counters as an operation without an inverse. | Code or a limit | Chunks 1 and 2b |
-| G7 | No test of a direct edit under a declaration, or of a create in the folder of an application. | Fixture, then a lab check of the marker that the device sets | 4b |
+| G6 | The reset of counters has code and fixtures over tmsh, and no live record. REST has no route for it. | LAB-90 | Chunks 1 and 2b |
+| G7 | A direct edit of a declared object and a create in the folder of an application are refused. LAB-80 proves the edit and the marker of the folder. The create waits for a repeat. | LAB-80, the last part | 4b |
 | G8 | The firewall-rule edit has code and fixtures, and no live record. | LAB-89, with AFM provisioned | Chunks 1 and 2b |
 | G9 | The exclusion of DNS is an input that nothing derives from the addresses. No test runs the strategy from the installed wheel. | A decision for the first, and the run from the wheel with chunk 5 | 7b |
 | G10 | The shared runtime cases of milestone 6 have no installed test. | Tests in each package | Chunk 5, then 7b |
@@ -156,7 +156,7 @@ manuals state.
 
 Some tests need a capability that no device has qualified. Cargo shows such a
 test as ignored, with the capability that it needs. Without an overlay this
-applies to 14 tests in [traffic.rs](../../crates/control/tests/traffic.rs), one in [onboarding.rs](../../crates/control/tests/onboarding.rs) and one in
+applies to 15 tests in [traffic.rs](../../crates/control/tests/traffic.rs), one in [onboarding.rs](../../crates/control/tests/onboarding.rs) and one in
 [slice.rs](../../crates/execution/tests/slice.rs). A few tests need an overlay without a capability, thus no single mode
 runs them all.
 
@@ -170,10 +170,10 @@ tools/test-overlay-fixtures.sh sync-only   # one mode
 
 | Mode | Capabilities | Passed | Ignored |
 | --- | --- | --- | --- |
-| None | None | 71 | 16 |
-| `sync-only` | The config sync push | 76 | 11 |
-| `hold` | And the deferred group switch and the deferred group inverse | 81 | 6 |
-| `full` | And the independent inverse and the DO deployment | 83 | 4 |
+| None | None | 74 | 17 |
+| `sync-only` | The config sync push | 79 | 12 |
+| `hold` | And the deferred group switch and the deferred group inverse | 85 | 6 |
+| `full` | And the independent inverse and the DO deployment | 87 | 4 |
 
 Each test is run in one mode or more. The counts are for `slice` of the
 executor, and for `traffic` and `onboarding`.
