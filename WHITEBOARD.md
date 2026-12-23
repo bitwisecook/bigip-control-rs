@@ -35,6 +35,8 @@ Last steward check-in: 2026-12-23 00:23 UTC.
 
 **Lab release, 2026-12-23 00:23 UTC.** James allows the use of all lab systems, any reconfiguration that a test needs, and test clients and servers. The lab BIG-IPs must stay isolated from the internet: no default route, and no other path out. Before a reset, a reconfiguration or an HA split, record the named test, the reason, the rollback point and the expected state after the test. The two receipts in WB-008 stay untouched until James decides on them.
 
+Put all data extracted from a BIG-IP in `~/src/bigip-extract`. Put each answer in the repository that it concerns, on a `lab-results-<date>` branch, and the index of all items in this repository. The steward checks each branch and lands it in its own repository.
+
 | Resource | Owner | Status | Scope |
 | --- | --- | --- | --- |
 | lab1 | Lab worker | Booked for reads and writes, LAB-01 to LAB-57. | Compatible requests may share the guest with explicit read and write boundaries. |
