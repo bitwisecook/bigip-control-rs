@@ -129,7 +129,7 @@ when they land.
 | A delegated DNS and the cohort that serves | [traffic.rs](../../crates/control/tests/traffic.rs) `the_switch_of_the_wide_ip_moves_the_traffic_after_every_device` | Fixture. Live is LAB-06 |
 | A release strategy of the customer, and an operation provider | The [strategy](../../crates/orchestrator/src/application.rs) is a closed list: blue/green and canary | **Gap G9** |
 | One service through three estates | No fixture has the [same-service scenario](planning.md#prove-both-boundaries-with-one-service) | **Gap G9** |
-| Bounded dispatch of work | No test counts the work in progress | **Gap G9** |
+| Bounded dispatch of work | [parallel.rs](../../crates/control/tests/parallel.rs) `a_stage_works_on_no_more_devices_than_its_limit` for the devices of a stage, and [gate.rs](../../crates/execution/src/gate.rs) `units_with_separate_keys_run_together_and_the_same_key_waits` for the writes on one device | Fixture |
 
 ## Gaps
 

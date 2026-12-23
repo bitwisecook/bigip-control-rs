@@ -40,6 +40,14 @@ impl Estate {
         self
     }
 
+    /// The largest number of devices of a stage that prepare at the same time.
+    /// See [`blocking::Estate::parallel`].
+    #[must_use]
+    pub fn parallel(mut self, limit: usize) -> Self {
+        self.inner = self.inner.parallel(limit);
+        self
+    }
+
     /// The serving paths of the estate.
     #[must_use]
     pub fn paths(&self) -> &[ServingPath] {

@@ -11,6 +11,7 @@
 
 use std::{
     collections::BTreeSet,
+    panic::{AssertUnwindSafe, catch_unwind},
     sync::{Arc, Mutex, PoisonError},
 };
 
@@ -82,11 +83,13 @@ impl From<&EstateRecord> for EstateStatus {
     }
 }
 
-/// Prepares participants in parallel when the stage permits worker threads.
+/// Prepares at most `parallel` participants at the same time, or one after the
+/// other if a source runs on the thread of the caller.
 fn prepare_each(
     transactions: &mut [super::Transaction],
     deferred: &[bool],
     require_deferred: bool,
+    parallel: usize,
     call: &Call,
     estate: &str,
     admitted: impl Fn(usize, &RunRef) -> Result<(), Error> + Sync,
@@ -112,26 +115,31 @@ fn prepare_each(
     {
         return transactions.iter_mut().enumerate().map(prepare).collect();
     }
+    let mut results: Vec<_> = transactions.iter().map(|_| None).collect();
+    let work = Mutex::new(transactions.iter_mut().enumerate().zip(&mut results));
+    let next = || work.lock().unwrap_or_else(PoisonError::into_inner).next();
     std::thread::scope(|scope| {
-        let handles: Vec<_> = transactions
-            .iter_mut()
-            .enumerate()
-            .map(|participant| scope.spawn(move || prepare(participant)))
-            .collect();
-        handles
-            .into_iter()
-            .map(|handle| {
-                handle.join().unwrap_or_else(|_| {
-                    Err(Problem::new(
-                        Class::Internal,
-                        "bigip.estate.panic",
-                        "the prepare of a participant panicked",
-                    )
-                    .into())
-                })
+        for _ in 0..parallel.min(deferred.len()) {
+            scope.spawn(|| {
+                while let Some((participant, result)) = next() {
+                    *result = catch_unwind(AssertUnwindSafe(|| prepare(participant))).ok();
+                }
+            });
+        }
+    });
+    results
+        .into_iter()
+        .map(|result| {
+            result.unwrap_or_else(|| {
+                Err(Problem::new(
+                    Class::Internal,
+                    "bigip.estate.panic",
+                    "the prepare of a participant panicked",
+                )
+                .into())
             })
-            .collect()
-    })
+        })
+        .collect()
 }
 
 fn record_retry_intents<'a>(
@@ -409,7 +417,8 @@ impl EstateTransaction {
             .collect()
     }
 
-    /// Prepares each participant in parallel: stage, apply the copies, take
+    /// Prepares the participants in parallel, up to the limit of
+    /// [`Estate::parallel`]: stage, apply the copies, take
     /// the locks and validate the switch. A failure aborts every
     /// participant, with no effect on traffic.
     ///
@@ -487,6 +496,7 @@ impl EstateTransaction {
                 &mut self.transactions,
                 &deferred,
                 grouped_revert,
+                self.estate.parallel,
                 call,
                 &estate_id,
                 |index, run| {

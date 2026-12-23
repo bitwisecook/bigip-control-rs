@@ -40,8 +40,8 @@ use bigip_call::secret::SecretToken;
 use bigip_call::{Call, Class, Conflict, Error, Problem, RunRef};
 use bigip_execution::allocation::{AllocationProvider, Binding};
 use bigip_execution::{
-    AuditPolicy, Claim, Executor, FileStore, Gate, LastWriter, MemoryStore, RunRecord, RunState,
-    Store, problem_of,
+    AuditPolicy, Claim, Executor, FileStore, Gate, LastWriter, MemoryStore, PARALLEL, RunRecord,
+    RunState, Store, problem_of,
 };
 use bigip_object::{ObjectRef, Value};
 use bigip_planner::{Change, Desired, Edit, FieldPath};
@@ -3024,6 +3024,7 @@ pub struct Estate {
     adaptor: Adaptor,
     rules: Vec<(String, Rule)>,
     paths: Vec<ServingPath>,
+    parallel: usize,
 }
 
 impl std::fmt::Debug for Estate {
@@ -3045,7 +3046,16 @@ impl Estate {
             adaptor,
             rules,
             paths: vec![],
+            parallel: PARALLEL,
         }
+    }
+
+    /// The largest number of devices of a stage that prepare at the same time.
+    /// The default is [`PARALLEL`], and a limit of 0 is 1.
+    #[must_use]
+    pub fn parallel(mut self, limit: usize) -> Self {
+        self.parallel = limit.max(1);
+        self
     }
 
     /// The serving paths of the estate definition. Each one makes the
