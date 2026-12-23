@@ -265,12 +265,6 @@ verdict = "setting"
 part = "policy"
 page = "createPolicy"
 controls = [
-  "newPolicy.general.enforcementReadinessPeriod",
-  "newPolicy['behavioral-enforcement'].enableBehavioralEnforcement",
-  "newPolicy['policy-builder'].fullyAutomatic",
-  "newPolicy['policy-builder'].learningMode",
-  "newPolicy['signature-settings'].minimumAccuracyForAutoAddedSignatures",
-  "newPolicy['signature-settings'].signatureStaging",
   "selectedServerTechnologies",
 ]
 
@@ -284,22 +278,10 @@ controls = [
   "allowedGeolocations",
   "antivirusXmlProfiles",
   "disallowedGeolocations",
-  "policy.antivirus.inspectHttpUploads",
   "policy.general.dynamicSessionIdDescription",
   "policy.general.dynamicSessionIdInUrl",
-  "policy.general.enableEventCorrelation",
-  "policy.general.enforcementReadinessPeriod",
-  "policy.general.maskCreditCardNumbersInRequest",
-  "policy.general.pathParameterHandling",
-  "policy.general.triggerAsmIruleEvent",
-  "policy.general.trustXff",
   "policy.general.useDynamicSessionIdInUrl",
   "policy.serverTechnologies",
-  "policy['behavioral-enforcement'].enableBehavioralEnforcement",
-  "policy['cookie-settings'].maximumCookieHeaderLength",
-  "policy['database-protection'].databaseProtectionEnabled",
-  "policy['database-protection'].userSource",
-  "policy['header-settings'].maximumHttpHeaderLength",
   "policy['policy-builder'].autoApply.applyAtAllTimes",
   "policy['policy-builder'].autoApply.applyOnAllDays",
   "policy['policy-builder'].autoApply.applyOnFridays",
@@ -312,8 +294,6 @@ controls = [
   "policy['policy-builder'].autoApply.endTime",
   "policy['policy-builder'].autoApply.frequency",
   "policy['policy-builder'].autoApply.startTime",
-  "policy['policy-builder'].fullyAutomatic",
-  "policy['policy-builder'].learningMode",
 ]
 
 [[gap]]
