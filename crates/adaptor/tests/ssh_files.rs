@@ -31,8 +31,8 @@ use russh_sftp::protocol::{
 const ADMINISTRATOR_FILE: &str = "/var/local/ucs/bigip-a.ucs";
 
 /// The encrypted fixture has this passphrase.
-const PASSPHRASE: &str = "dummy \"pass\" 1";
-const WORD: &str = r#""dummy \"pass\" 1""#;
+const PASSPHRASE: &str = "dummy pass 1";
+const WORD: &str = "\"dummy pass 1\"";
 const ENCRYPTED_UCS: &[u8] = include_bytes!("../../../fixtures/archives/encrypted.ucs");
 
 /// The operation that does not succeed.
@@ -642,7 +642,7 @@ fn a_passphrase_that_tmsh_cannot_take_sends_nothing() {
     let device = Device::default();
     let (connection, _hosts) = device.serve();
     let name = "snapshot".parse().unwrap();
-    for text in ["", "one\nsave sys config"] {
+    for text in ["", "one\nsave sys config", "a'b", "a\"b", "a$b", "a\\b"] {
         let passphrase = SecretValue::from(text.to_owned());
         let refused = fetch(&connection, Collect::Scf, &name, Some(&passphrase), None);
         assert!(matches!(refused, Err(SshError::Passphrase)), "{refused:?}");

@@ -235,7 +235,7 @@ pub fn fetch(
     let passphrase = passphrase
         .map(|value| value.reveal_text().map_err(|_| SshError::Passphrase))
         .transpose()?;
-    if passphrase.is_some_and(|text| !super::is_passphrase(text)) {
+    if passphrase.is_some_and(|text| !super::is_ucs_passphrase(text)) {
         return Err(SshError::Passphrase);
     }
     if passphrase.is_some() && collect != Collect::Ucs {

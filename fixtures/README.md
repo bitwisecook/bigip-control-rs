@@ -10,7 +10,7 @@ The tests of every language use these files.
 | `errors/` | What a program gets for each failure of each route, for the error tests of the bindings. `crates/control/tests/error_matrix.rs` writes it. |
 | `overlays/` | Private catalogues with capabilities that no device has qualified, for `tools/test-overlay-fixtures.sh`. They are no evidence of a device. |
 | `profiler/` | iRule traces, bytecode records and timing replies |
-| `archives/` | A small UCS that `gpg --symmetric` encrypted. The passphrase is `dummy "pass" 1`. |
+| `archives/` | A small UCS that `gpg --symmetric` encrypted. The passphrase is `dummy pass 1`. |
 | `archive-objects.scf`, `checkout.scf` | Saved configurations for the archive readers |
 
 ## BIG-IP 21 output

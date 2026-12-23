@@ -357,9 +357,11 @@ pub enum SshError {
         "the device does not permit the export of a UCS or an SCF without a passphrase; collect a UCS with a passphrase"
     )]
     ExportForbidden,
-    /// The passphrase is empty, or it has a line break or another control
-    /// character. Nothing was sent.
-    #[error("a passphrase is text with no control character, and it is not empty")]
+    /// The passphrase is empty, or it has a control character or a character
+    /// that BIG-IP refuses. Nothing was sent.
+    #[error(
+        "the passphrase of a UCS cannot be empty, and it cannot have a quote, a dollar sign, a backslash or a control character"
+    )]
     Passphrase,
     /// The caller asked for an SCF with a passphrase. Nothing was sent.
     #[error("an SCF is not supported with a passphrase; use the UCS")]
