@@ -564,6 +564,34 @@ fn the_pools_of_a_wide_ip_are_written_in_order() {
 }
 
 #[test]
+fn a_property_that_a_list_write_would_lose_stops_it() {
+    for more in [json!({"appService": "/P/web.app/web"}), json!({"later": 5})] {
+        let device = Device::with_pool("/P/shared", &[]);
+        device.add_wide_ip("/P/www.example.net", &[("/P/one", true), ("/P/two", true)]);
+        let mut state = device.state();
+        let wide_ips = state.gtm.get_mut("gtm/wideip/a").unwrap();
+        let entry = &mut wide_ips.get_mut("/P/www.example.net").unwrap()["pools"][1];
+        entry
+            .as_object_mut()
+            .unwrap()
+            .extend(more.as_object().unwrap().clone());
+        drop(state);
+        let first = ObjectRef::new("gtm/wideip/a", "/P/www.example.net")
+            .part("gtm/wideip/a/pools", "/P/one");
+        let edit = Edit::Set {
+            key: first,
+            path: FieldPath::new(["ratio"]),
+            value: 5.into(),
+        };
+        let planned = preview(&device, &[edit]);
+        assert_eq!(planned.blockers.len(), 1, "{planned:#?}");
+        let said = &planned.blockers[0].message;
+        assert!(said.contains("would be lost"), "{said}");
+        assert_eq!(planned.units, []);
+    }
+}
+
+#[test]
 fn the_entries_of_an_ltm_pool_are_qualified_and_those_of_a_dns_pool_are_not() {
     let device = Device::with_pool(POOL, &[("/P/web1:8443", 2)]);
     let edits = [add(member("/P/web2:8443"), &[])];

@@ -43,6 +43,9 @@ fn braced(value: &str) -> Option<&str> {
     value.strip_prefix('{')?.strip_suffix('}')
 }
 
+/// The interfaces of a VLAN. `None` also for an interface with a tag mode, as
+/// for Q-in-Q: a change writes the whole list, and it would lose the mode. No
+/// lab device has a tag mode, so this is from the reference only.
 fn interfaces(rows: &[Setting]) -> Option<BTreeMap<String, Tagging>> {
     let value = one(rows, "interfaces")?;
     if value == "none" {
@@ -52,6 +55,9 @@ fn interfaces(rows: &[Setting]) -> Option<BTreeMap<String, Tagging>> {
     for row in tmsh::settings(braced(value)?) {
         let body = tmsh::settings(braced(row.value.trim())?);
         let flag = |name| body.iter().any(|row| row.key == name);
+        if one(&body, "tag-mode").is_some_and(|mode| mode != "none") {
+            return None;
+        }
         let tagging = match (flag("tagged"), flag("untagged")) {
             (true, false) => Tagging::Tagged,
             (false, true) => Tagging::Untagged,

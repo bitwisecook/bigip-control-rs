@@ -16,6 +16,7 @@
 //! with one thread.
 
 mod reuse;
+mod shell;
 
 use std::fmt;
 use std::path::{Path, PathBuf};
@@ -39,6 +40,7 @@ use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
 use tokio::net::TcpStream;
 
 pub use russh::Disconnect;
+pub use shell::ShellSession;
 
 /// The limit of one tmsh or shell request when the call has no deadline.
 pub const DEFAULT_TIMEOUT: Duration = Duration::from_secs(30);
@@ -351,8 +353,26 @@ pub enum SshError {
     },
     /// The device does not permit the export of an archive without a
     /// passphrase, so nothing was saved.
-    #[error("the device does not permit the export of a UCS or an SCF without a passphrase")]
+    #[error(
+        "the device does not permit the export of a UCS or an SCF without a passphrase; collect a UCS with a passphrase"
+    )]
     ExportForbidden,
+    /// The passphrase is empty, or it has a control character or a character
+    /// that BIG-IP refuses. Nothing was sent.
+    #[error(
+        "the passphrase of a UCS cannot be empty, and it cannot have a quote, a dollar sign, a backslash or a control character"
+    )]
+    Passphrase,
+    /// The caller asked for an SCF with a passphrase. Nothing was sent.
+    #[error("an SCF is not supported with a passphrase; use the UCS")]
+    ScfPassphrase,
+    /// The appliance has a file that the save would write over, so nothing was
+    /// saved.
+    #[error("{path} exists on the appliance, and the save would write over it; use another name")]
+    Exists { path: String },
+    /// The appliance accepted the command to save a file, and made no file.
+    #[error("{path} was not saved: {output}")]
+    NotSaved { path: String, output: String },
     /// The archive that the device saved cannot be read.
     #[error("cannot read the configuration in the archive")]
     Archive(#[source] Box<dyn std::error::Error + Send + Sync>),
@@ -553,27 +573,6 @@ pub async fn exchange(
 ) -> Result<Finished, SshError> {
     let channel = session.channel_open_session().await?;
     exchange_bytes(channel, name, command, input.map(str::as_bytes)).await
-}
-
-/// Runs a command, and fails on an exit status other than 0.
-///
-/// # Errors
-/// Returns [`SshError::Command`] for a failure of the command, and
-/// [`SshError::Output`] if the connection ended before the command did.
-pub async fn run_command(session: &Session, command: &str) -> Result<(), SshError> {
-    let finished = exchange(session, command, Some(command), None).await?;
-    match finished.status {
-        Some(status) if status != 0 => Err(SshError::Command {
-            command: command.into(),
-            status,
-            output: finished.message(),
-        }),
-        Some(_) => Ok(()),
-        None => Err(SshError::Output {
-            command: command.into(),
-            fault: "the channel closed without an exit status",
-        }),
-    }
 }
 
 /// Returns true if the login shell of the account is tmsh. Then the server
@@ -787,7 +786,11 @@ fn shell_quote(word: &str) -> String {
 fn problem(error: &SshError, sent: bool) -> Problem {
     let class = match error {
         SshError::HostKeyChanged { .. } | SshError::HostCertificate(_) => Class::Integrity,
-        SshError::KnownHosts { .. } | SshError::Authority(_) => Class::Invalid,
+        SshError::KnownHosts { .. } | SshError::Authority(_) | SshError::Passphrase => {
+            Class::Invalid
+        }
+        SshError::ScfPassphrase => Class::Unsupported,
+        SshError::Exists { .. } => Class::Conflict,
         SshError::Password { .. } => Class::Unauthenticated,
         SshError::ExportForbidden => Class::Denied,
         SshError::Timeout(_) => Class::Deadline,
@@ -1071,55 +1074,24 @@ impl Requests<'_> {
         })
     }
 
-    /// Runs a command in the shell of the device. With a tmsh login, it goes
-    /// through `run util bash -c`, which gives exit status 0 for any script,
-    /// so the command adds its status as the last line of the output. tmsh
-    /// changes the quoting of the script, such as a command substitution in
-    /// double quotes, so the script goes encoded, and bash decodes it. The
-    /// input stays on the standard input.
+    /// Runs a command in the shell of the device.
     fn shell(&self, call: &Call, request: &ShellRequest) -> Result<ShellReply, Problem> {
-        const TRAILER: &str = "__bigip_shell_status=";
         let mut wrapped = false;
         let finished = self.exchange(call, false, &|| call.check(), |is_tmsh| {
-            let input = request.input.clone();
-            if is_tmsh {
-                wrapped = true;
-                let script = format!(
-                    "( {}\n); printf '\\n{TRAILER}%s\\n' \"$?\"\n",
-                    request.command
-                );
-                let encoded = base64::engine::Engine::encode(
-                    &base64::engine::general_purpose::STANDARD,
-                    script,
-                );
-                let line = format!("bash <(echo {encoded} | base64 -d)");
-                Ok((
-                    Some(format!("run util bash -c {}", shell_quote(&line))),
-                    input,
-                ))
-            } else {
-                Ok((Some(request.command.clone()), input))
-            }
+            wrapped = is_tmsh;
+            Ok((
+                Some(shell::command(is_tmsh, &request.command)),
+                request.input.clone(),
+            ))
         })?;
-        let mut reply = ShellReply {
-            stdout: finished.stdout,
-            stderr: finished.stderr,
-            exit: exit(finished.status),
-        };
-        if wrapped {
-            let text = String::from_utf8_lossy(&reply.stdout).into_owned();
-            let (output, status) = text.rsplit_once(&format!("\n{TRAILER}")).ok_or_else(|| {
-                Problem::new(
-                    Class::Unavailable,
-                    "bigip.transport.ssh",
-                    "the shell status is missing",
-                )
-                .delivered(Delivery::MaybeDelivered)
-            })?;
-            reply.exit = status.trim().parse().ok();
-            reply.stdout = output.as_bytes().to_vec();
-        }
-        Ok(reply)
+        shell::reply(wrapped, finished).map_err(|_| {
+            Problem::new(
+                Class::Unavailable,
+                "bigip.transport.ssh",
+                "the shell status is missing",
+            )
+            .delivered(Delivery::MaybeDelivered)
+        })
     }
 }
 

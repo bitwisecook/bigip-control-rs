@@ -7,7 +7,7 @@
 #![cfg(all(feature = "ssh", not(target_family = "wasm")))]
 
 use std::{
-    collections::{BTreeMap, HashMap},
+    collections::{BTreeMap, BTreeSet, HashMap},
     future::{Future, ready},
     net::SocketAddr,
     path::PathBuf,
@@ -15,7 +15,8 @@ use std::{
     time::Duration,
 };
 
-use bigip_adaptor::files::ssh_collection::{Collect, SshConnection, SshError, fetch};
+use base64::{Engine as _, engine::general_purpose::STANDARD};
+use bigip_adaptor::files::ssh_collection::{Collect, SecretValue, SshConnection, SshError, fetch};
 use bigip_call::Call;
 use bigip_transport::FileCarrier;
 use russh::{
@@ -29,10 +30,17 @@ use russh_sftp::protocol::{
 
 const ADMINISTRATOR_FILE: &str = "/var/local/ucs/bigip-a.ucs";
 
+/// The encrypted fixture has this passphrase.
+const PASSPHRASE: &str = "dummy pass 1";
+const WORD: &str = "\"dummy pass 1\"";
+const ENCRYPTED_UCS: &[u8] = include_bytes!("../../../fixtures/archives/encrypted.ucs");
+
 /// The operation that does not succeed.
 #[derive(Clone, Copy, Eq, PartialEq)]
 enum Fault {
     Save,
+    /// The save of an SCF fails after its archive.
+    PartialSave,
     Read,
     /// SFTP refuses the read, and the shell gives the file.
     SftpRead,
@@ -40,13 +48,25 @@ enum Fault {
     Delete,
 }
 
+/// The script in the exec command for a tmsh login.
+fn script(exec: &str) -> Option<String> {
+    let encoded = exec
+        .strip_prefix("run util bash -c 'bash <(echo ")?
+        .strip_suffix(" | base64 -d)'")?;
+    Some(String::from_utf8(STANDARD.decode(encoded).unwrap()).unwrap())
+}
+
 /// The parts of an appliance that an exchange can change.
 #[derive(Default)]
 struct State {
     files: BTreeMap<String, Vec<u8>>,
+    /// The exec commands that contain a save, as the server got them.
+    execs: Vec<String>,
+    /// The tmsh commands that save a file.
     commands: Vec<String>,
     fault: Option<Fault>,
     forbids_export: bool,
+    tmsh_login: bool,
 }
 
 #[derive(Clone, Default)]
@@ -62,19 +82,65 @@ impl Device {
     }
 
     /// Returns the exit status and the output.
-    fn run(&self, command: &str) -> (u32, Vec<u8>) {
-        if let ("stat" | "dd", Some(path)) = (
-            command.split(' ').next().unwrap(),
-            command.split('\'').nth(1),
-        ) {
-            return self.read(command, path);
+    fn run(&self, exec: &str, input: &str) -> (u32, Vec<u8>) {
+        if !self.state().tmsh_login {
+            return self.shell(exec, exec, input);
         }
-        if command == "tmsh list sys db security.configexport value" {
+        let Some(script) = script(exec) else {
+            let word = exec.split(' ').next().unwrap();
+            let text = format!("Syntax Error: unexpected argument \"{word}\"\n");
+            return (1, text.into_bytes());
+        };
+        let (command, _) = script[2..].split_once("\n); printf").unwrap();
+        let (status, mut output) = self.shell(exec, command, input);
+        output.extend_from_slice(format!("\n__bigip_shell_status={status}\n").as_bytes());
+        (0, output)
+    }
+
+    fn shell(&self, exec: &str, command: &str, input: &str) -> (u32, Vec<u8>) {
+        let paths: Vec<&str> = command.split('\'').skip(1).step_by(2).collect();
+        match command.split(' ').next().unwrap() {
+            "true" => (0, Vec::new()),
+            "stat" | "dd" => {
+                let (status, bytes) = self.read(command, paths[0]);
+                if command.ends_with("| base64") {
+                    return (status, STANDARD.encode(bytes).into_bytes());
+                }
+                (status, bytes)
+            }
+            "[" => {
+                let state = self.state();
+                let found = paths.iter().filter(|path| state.files.contains_key(**path));
+                let lines: BTreeSet<String> = found.map(|path| format!("{path}\n")).collect();
+                (0, lines.into_iter().collect::<String>().into_bytes())
+            }
+            "rm" => {
+                let mut state = self.state();
+                if state.fault == Some(Fault::Delete) {
+                    return (1, Vec::new());
+                }
+                state
+                    .files
+                    .retain(|path, _| !paths.contains(&path.as_str()));
+                (0, Vec::new())
+            }
+            _ if input.is_empty() => self.tmsh(exec, paths[0]),
+            _ => {
+                // The input form of tmsh has no failure status.
+                let (_, output) = self.tmsh(exec, input.strip_suffix('\n').unwrap());
+                (0, output)
+            }
+        }
+    }
+
+    fn tmsh(&self, exec: &str, command: &str) -> (u32, Vec<u8>) {
+        if command == "list sys db security.configexport value" {
             let value = !self.state().forbids_export;
             let text = format!("sys db security.configexport {{\n    value \"{value}\"\n}}\n");
             return (0, text.into_bytes());
         }
-        (self.save(command), Vec::new())
+        self.state().execs.push(exec.into());
+        (self.save(command), command.as_bytes().to_vec())
     }
 
     fn read(&self, command: &str, path: &str) -> (u32, Vec<u8>) {
@@ -83,11 +149,16 @@ impl Device {
             return (1, Vec::new());
         }
         let file = &state.files[path];
+        let part = if command.ends_with("| base64") {
+            1024 * 1024
+        } else {
+            4 * 1024 * 1024
+        };
         let Some(skip) = command.split("skip=").nth(1) else {
             return (0, format!("{}\n", file.len()).into_bytes());
         };
         let skip: usize = skip.split(' ').next().unwrap().parse().unwrap();
-        (0, file.chunks(4 * 1024 * 1024).nth(skip).unwrap().to_vec())
+        (0, file.chunks(part).nth(skip).unwrap().to_vec())
     }
 
     /// Returns the exit status.
@@ -97,29 +168,25 @@ impl Device {
         if state.fault == Some(Fault::Save) {
             return 1;
         }
+        let encrypted = command.strip_suffix(&format!(" passphrase {WORD}"));
+        let command = encrypted.unwrap_or(command);
         let words: Vec<_> = command.split(' ').collect();
         let files = match words.as_slice() {
-            ["tmsh", "save", "sys", "ucs", name] => vec![format!("ucs/{name}.ucs")],
-            [
-                "tmsh",
-                "save",
-                "sys",
-                "config",
-                "file",
-                name,
-                "no-passphrase",
-            ] => {
-                vec![
-                    format!("scf/{name}.scf"),
-                    format!("scf/{name}.scf.tar"),
-                    format!("scf/{name}.tar"),
-                ]
+            ["save", "sys", "ucs", name] => vec![format!("ucs/{name}.ucs")],
+            // BIG-IP uses the name as it is.
+            ["save", "sys", "config", "file", name, "no-passphrase"] => {
+                vec![format!("scf/{name}.tar"), format!("scf/{name}")]
             }
             _ => return 1,
         };
-        for file in files {
+        let partial = state.fault == Some(Fault::PartialSave);
+        for file in files.into_iter().take(if partial { 1 } else { 2 }) {
             let path = format!("/var/local/{file}");
-            state.files.insert(path, file.into_bytes());
+            let content = encrypted.map_or_else(|| file.into_bytes(), |_| ENCRYPTED_UCS.to_vec());
+            state.files.insert(path, content);
+        }
+        if partial {
+            return 1;
         }
         0
     }
@@ -186,6 +253,7 @@ impl server::Server for Server {
         Connection {
             device: self.0.clone(),
             channels: HashMap::new(),
+            waiting: HashMap::new(),
         }
     }
 }
@@ -193,6 +261,25 @@ impl server::Server for Server {
 struct Connection {
     device: Device,
     channels: HashMap<ChannelId, Channel<Msg>>,
+    /// The commands that read their input, and the input until now.
+    waiting: HashMap<ChannelId, (String, String)>,
+}
+
+impl Connection {
+    fn answer(
+        &self,
+        channel: ChannelId,
+        (command, input): (&str, &str),
+        session: &mut Session,
+    ) -> Result<(), russh::Error> {
+        let (status, output) = self.device.run(command, input);
+        for part in output.chunks(32 * 1024) {
+            session.data(channel, part.to_vec())?;
+        }
+        session.exit_status_request(channel, status)?;
+        session.eof(channel)?;
+        session.close(channel)
+    }
 }
 
 impl server::Handler for Connection {
@@ -223,16 +310,39 @@ impl server::Handler for Connection {
         command: &[u8],
         session: &mut Session,
     ) -> impl Future<Output = Result<(), russh::Error>> + Send {
-        let (status, output) = self.device.run(std::str::from_utf8(command).unwrap());
+        let command = String::from_utf8(command.to_vec()).unwrap();
+        let reads_input = |text: &str| text.contains("tmsh -q") && !text.contains("tmsh -q -c");
         ready((|| {
             session.channel_success(channel)?;
-            for part in output.chunks(32 * 1024) {
-                session.data(channel, part.to_vec())?;
+            if reads_input(script(&command).as_deref().unwrap_or(&command)) {
+                self.waiting.insert(channel, (command, String::new()));
+                return Ok(());
             }
-            session.exit_status_request(channel, status)?;
-            session.eof(channel)?;
-            session.close(channel)
+            self.answer(channel, (&command, ""), session)
         })())
+    }
+
+    fn data(
+        &mut self,
+        channel: ChannelId,
+        data: &[u8],
+        _: &mut Session,
+    ) -> impl Future<Output = Result<(), russh::Error>> + Send {
+        if let Some((_, input)) = self.waiting.get_mut(&channel) {
+            input.push_str(std::str::from_utf8(data).unwrap());
+        }
+        ready(Ok(()))
+    }
+
+    fn channel_eof(
+        &mut self,
+        channel: ChannelId,
+        session: &mut Session,
+    ) -> impl Future<Output = Result<(), russh::Error>> + Send {
+        let waiting = self.waiting.remove(&channel);
+        ready(waiting.map_or(Ok(()), |(command, input)| {
+            self.answer(channel, (&command, &input), session)
+        }))
     }
 
     async fn subsystem_request(
@@ -364,7 +474,7 @@ fn a_fetch_leaves_no_file_on_the_appliance() {
     let device = Device::default();
     let (connection, _hosts) = device.serve();
     let name = "snapshot".parse().unwrap();
-    let copied = fetch(&connection, Collect::Both, &name, None).unwrap();
+    let copied = fetch(&connection, Collect::Both, &name, None, None).unwrap();
     assert_eq!(copied.scf, "scf/snapshot.scf");
     assert_eq!(copied.ucs.as_deref(), Some(&b"ucs/snapshot.ucs"[..]));
     assert_eq!(device.state().commands.len(), 2);
@@ -377,20 +487,20 @@ fn a_copy_that_fails_or_is_too_slow_still_deletes_the_file() {
     let (connection, _hosts) = device.serve();
     let name = "snapshot".parse().unwrap();
     device.state().fault = Some(Fault::Read);
-    let failed = fetch(&connection, Collect::Ucs, &name, None);
+    let failed = fetch(&connection, Collect::Ucs, &name, None, None);
     assert!(matches!(failed, Err(SshError::Transfer(_))), "{failed:?}");
     assert_eq!(device.files(), [""; 0]);
 
     device.state().fault = Some(Fault::SlowRead);
     let limit = Duration::from_secs(1);
-    let slow = fetch(&connection, Collect::Both, &name, Some(limit));
+    let slow = fetch(&connection, Collect::Both, &name, None, Some(limit));
     assert!(matches!(slow, Err(SshError::Timeout(_))), "{slow:?}");
     assert_eq!(device.files(), [""; 0]);
     assert_eq!(
         device.state().commands,
         [
-            "tmsh save sys ucs snapshot",
-            "tmsh save sys config file snapshot no-passphrase",
+            "save sys ucs snapshot",
+            "save sys config file snapshot.scf no-passphrase",
         ]
     );
 }
@@ -401,7 +511,7 @@ fn a_file_that_sftp_refuses_comes_through_the_shell() {
     let (connection, _hosts) = device.serve();
     device.state().fault = Some(Fault::SftpRead);
     let name = "snapshot".parse().unwrap();
-    let copied = fetch(&connection, Collect::Both, &name, None).unwrap();
+    let copied = fetch(&connection, Collect::Both, &name, None, None).unwrap();
     assert_eq!(copied.scf, "scf/snapshot.scf");
     assert_eq!(copied.ucs.as_deref(), Some(&b"ucs/snapshot.ucs"[..]));
 
@@ -423,7 +533,7 @@ fn a_file_that_stays_on_the_appliance_is_in_the_error() {
     let (connection, _hosts) = device.serve();
     let name = "snapshot".parse().unwrap();
     device.state().fault = Some(Fault::Delete);
-    let kept = fetch(&connection, Collect::Ucs, &name, None).unwrap_err();
+    let kept = fetch(&connection, Collect::Ucs, &name, None, None).unwrap_err();
     assert!(
         matches!(&kept, SshError::Kept { path, .. } if path == "/var/local/ucs/snapshot.ucs"),
         "{kept:?}"
@@ -431,15 +541,125 @@ fn a_file_that_stays_on_the_appliance_is_in_the_error() {
 }
 
 #[test]
-fn a_refused_save_deletes_nothing() {
+fn a_file_with_the_same_name_stays() {
     let device = Device::default();
-    device.state().fault = Some(Fault::Save);
     let mine = b"mine".to_vec();
     device.state().files.insert(ADMINISTRATOR_FILE.into(), mine);
     let (connection, _hosts) = device.serve();
-    let refused = fetch(&connection, Collect::Ucs, &"bigip-a".parse().unwrap(), None);
-    assert!(matches!(refused, Err(SshError::Command { .. })));
-    assert_eq!(device.files(), [ADMINISTRATOR_FILE]);
+    let name = "bigip-a".parse().unwrap();
+    for passphrase in [None, Some(&SecretValue::from(PASSPHRASE.to_owned()))] {
+        let refused = fetch(&connection, Collect::Ucs, &name, passphrase, None);
+        assert!(
+            matches!(&refused, Err(SshError::Exists { path }) if path == ADMINISTRATOR_FILE),
+            "{refused:?}"
+        );
+    }
+    assert_eq!(device.state().commands, [""; 0]);
+    assert_eq!(device.state().files[ADMINISTRATOR_FILE], b"mine");
+}
+
+#[test]
+fn a_refused_save_is_an_error_without_the_passphrase() {
+    let device = Device::default();
+    let (connection, _hosts) = device.serve();
+    let name = "snapshot".parse().unwrap();
+    device.state().fault = Some(Fault::Save);
+    let refused = fetch(&connection, Collect::Ucs, &name, None, None).unwrap_err();
+    assert!(
+        matches!(&refused, SshError::Command { status: 1, .. }),
+        "{refused:?}"
+    );
+
+    // The input form repeats the command, and its exit status is 0.
+    let passphrase = SecretValue::from(PASSPHRASE.to_owned());
+    let refused = fetch(&connection, Collect::Ucs, &name, Some(&passphrase), None).unwrap_err();
+    assert!(
+        matches!(&refused, SshError::NotSaved { path, .. } if path == "/var/local/ucs/snapshot.ucs"),
+        "{refused:?}"
+    );
+    assert!(!format!("{refused} {refused:?}").contains("dummy"));
+}
+
+#[test]
+fn a_save_that_fails_leaves_no_file() {
+    let device = Device::default();
+    device.state().fault = Some(Fault::PartialSave);
+    let (connection, _hosts) = device.serve();
+    let name = "snapshot".parse().unwrap();
+    let failed = fetch(&connection, Collect::Scf, &name, None, None);
+    assert!(
+        matches!(failed, Err(SshError::Command { .. })),
+        "{failed:?}"
+    );
+    assert_eq!(device.state().commands.len(), 1);
+    assert_eq!(device.files(), [""; 0]);
+}
+
+#[test]
+fn a_passphrase_goes_only_in_the_input_and_opens_the_ucs() {
+    let passphrase = SecretValue::from(PASSPHRASE.to_owned());
+    let name = "snapshot".parse().unwrap();
+    for tmsh_login in [false, true] {
+        let device = Device::default();
+        device.state().forbids_export = true;
+        device.state().tmsh_login = tmsh_login;
+        let (connection, _hosts) = device.serve();
+        let ucs = fetch(&connection, Collect::Ucs, &name, Some(&passphrase), None).unwrap();
+        assert!(ucs.scf.contains("/Common/from-ucs"), "{}", ucs.scf);
+        assert_eq!(ucs.ucs.as_deref(), Some(ENCRYPTED_UCS));
+
+        let state = device.state();
+        assert_eq!(state.files.len(), 0);
+        let sent = format!("save sys ucs snapshot passphrase {WORD}");
+        assert_eq!(state.commands, [sent]);
+        let [exec] = &state.execs[..] else {
+            panic!("{:?}", state.execs);
+        };
+        let script = script(exec);
+        assert_eq!(script.is_some(), tmsh_login);
+        assert!(!exec.contains("dummy") && !script.unwrap_or_default().contains("dummy"));
+    }
+}
+
+#[test]
+fn an_scf_with_a_passphrase_sends_nothing() {
+    let device = Device::default();
+    let (connection, _hosts) = device.serve();
+    let name = "snapshot".parse().unwrap();
+    let passphrase = SecretValue::from(PASSPHRASE.to_owned());
+    for collect in [Collect::Scf, Collect::Both] {
+        let refused = fetch(&connection, collect, &name, Some(&passphrase), None);
+        assert!(
+            matches!(refused, Err(SshError::ScfPassphrase)),
+            "{refused:?}"
+        );
+    }
+    assert!(!connection.known_hosts.exists());
+}
+
+#[test]
+fn a_passphrase_that_tmsh_cannot_take_sends_nothing() {
+    let device = Device::default();
+    let (connection, _hosts) = device.serve();
+    let name = "snapshot".parse().unwrap();
+    for text in ["", "one\nsave sys config", "a'b", "a\"b", "a$b", "a\\b"] {
+        let passphrase = SecretValue::from(text.to_owned());
+        let refused = fetch(&connection, Collect::Scf, &name, Some(&passphrase), None);
+        assert!(matches!(refused, Err(SshError::Passphrase)), "{refused:?}");
+    }
+    assert!(!connection.known_hosts.exists());
+}
+
+#[test]
+fn a_tmsh_login_copies_through_the_device_shell() {
+    let device = Device::default();
+    device.state().tmsh_login = true;
+    let (connection, _hosts) = device.serve();
+    let name = "snapshot".parse().unwrap();
+    let copied = fetch(&connection, Collect::Both, &name, None, None).unwrap();
+    assert_eq!(copied.scf, "scf/snapshot.scf");
+    assert_eq!(copied.ucs.as_deref(), Some(&b"ucs/snapshot.ucs"[..]));
+    assert_eq!(device.files(), [""; 0]);
 }
 
 #[test]
@@ -447,7 +667,13 @@ fn a_device_that_forbids_the_export_saves_nothing() {
     let device = Device::default();
     device.state().forbids_export = true;
     let (connection, _hosts) = device.serve();
-    let refused = fetch(&connection, Collect::Both, &"a".parse().unwrap(), None);
+    let refused = fetch(
+        &connection,
+        Collect::Both,
+        &"a".parse().unwrap(),
+        None,
+        None,
+    );
     assert!(matches!(refused, Err(SshError::ExportForbidden)));
     assert_eq!(device.state().commands, [""; 0]);
 }
@@ -469,6 +695,7 @@ fn a_changed_host_key_prevents_a_save() {
         &connection,
         Collect::Scf,
         &"snapshot".parse().unwrap(),
+        None,
         None,
     );
 

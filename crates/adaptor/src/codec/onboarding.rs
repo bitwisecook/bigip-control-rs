@@ -406,6 +406,18 @@ impl<E: HttpExchange> RestCodec<E> {
         ))
     }
 
+    /// The task of a later deployment that succeeded. DO then set each class
+    /// from the later document or from its record, so nothing of a failed task
+    /// is open.
+    fn superseded(&self, call: &Call, failed: &TaskId) -> Option<String> {
+        let latest = self.onboarding_get(call, LATEST).ok()?;
+        let History::Applied(_) = history(&latest) else {
+            return None;
+        };
+        let id = singleton(&latest).and_then(task_id)?;
+        (!id.as_str().eq_ignore_ascii_case(failed.as_str())).then(|| id.as_str().to_owned())
+    }
+
     pub(super) fn onboarding_resolve(
         &self,
         call: &Call,
@@ -449,7 +461,10 @@ impl<E: HttpExchange> RestCodec<E> {
                         step: None,
                         problem: refusal(&task),
                     },
-                    Err(cause) => in_doubt(receipt.cloned(), cause),
+                    Err(cause) => match self.superseded(call, id) {
+                        Some(winner) => Outcome::LostRace { winner },
+                        None => in_doubt(receipt.cloned(), cause),
+                    },
                 };
             }
             TaskState::Running | TaskState::Unknown => {
@@ -530,10 +545,14 @@ fn uncertain(message: &str) -> Problem {
 
 /// The refusal of DO, without its text, which can hold values of the document.
 fn refusal(task: &Task) -> Problem {
+    let id = task.message_id.as_deref();
+    let id = id.map_or_else(String::new, |id| format!(" (BIG-IP message {id})"));
     let mut problem = Problem::new(
         Class::Refused,
         "bigip.commit.failed",
-        "DO refused the document and rolled it back, which can interrupt traffic; the task of DO gives the reason",
+        format!(
+            "DO refused the document{id} and rolled it back, which can interrupt traffic; the task of DO gives the reason"
+        ),
     )
     .delivered(Delivery::Answered)
     .source("codec:onboarding");
@@ -887,8 +906,12 @@ fn items(reply: &Json) -> Result<&[Json], Problem> {
 fn recorded_inventory(reply: &Json) -> Option<plan::Inventory> {
     let common = reply["Common"].as_object()?;
     let mut inventory = plan::Inventory::default();
-    for (class, _) in plan::COMPARED {
-        let names = match common.get(class) {
+    let compared = plan::COMPARED.map(|(class, _)| (class, class));
+    let compared = compared
+        .into_iter()
+        .chain([(plan::COMMUNITIES, plan::COMMUNITIES)]);
+    for (class, recorded) in compared.chain(plan::UNTESTED) {
+        let names = match common.get(recorded) {
             None => continue,
             Some(Json::Array(none)) if none.is_empty() => continue,
             Some(objects) => objects.as_object()?.keys(),

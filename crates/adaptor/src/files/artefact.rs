@@ -455,6 +455,20 @@ fn save_tmsh<C: TmshCarrier>(
             let text = value.reveal_text().map_err(|_| {
                 invalid("bigip.secret.resolve", "the passphrase is not text".into())
             })?;
+            let (permitted, message) = if plan.utility == "ucs" {
+                (
+                    super::is_ucs_passphrase(text),
+                    "the passphrase of a UCS cannot be empty, and it cannot have a quote, a dollar sign, a backslash or a control character",
+                )
+            } else {
+                (
+                    super::is_passphrase(text),
+                    "a passphrase cannot be empty or have a control character",
+                )
+            };
+            if !permitted {
+                return Err(invalid("bigip.artefact.passphrase", message.into()));
+            }
             line.push_str(" passphrase ");
             line.push_str(&quote(text));
             true

@@ -196,10 +196,13 @@ A Declarative Onboarding task that failed settles a deployment as `refused`, cod
 
 - The message of the task ends in `rolled back`.
 - The version, the identity, the objects of the DO inspection, and the VLANs, self
-  IPs, routes and modules are the same as before the send.
+  IPs, routes, tunnels and modules are the same as before the send.
 
 Otherwise the deployment stays in doubt, because a rollback of DO can leave objects
-behind. The check compares names and module levels, not each value. The error has the
+behind. Its run then stops each other deployment in the same journal with
+`bigip.lock.held`. A later deployment by another tool or journal settles it: when the
+latest DO task is another one that succeeded, the run ends as `lost-race`. This is also
+how a run of an older version ends, which has no record of the device before the send. The check compares names and module levels, not each value. The error has the
 result code and the message ID of BIG-IP. It does not have the text, which can hold
 values of the document. A failed task does not stop the next preview, which then has a
 note about it. A task that still runs does.

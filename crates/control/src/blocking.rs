@@ -811,18 +811,17 @@ impl Device {
     /// The reviewed declaration supplies the schema and scope. The versioned
     /// token names the immutable document to send through the secret resolver.
     ///
-    /// DO also changes what the document does not name. If the document names
-    /// one VLAN, self IP or route, DO deletes the others of that class in
-    /// `/Common`. For a class that the document does not name, it puts back
-    /// the configuration that it recorded at its first deployment.
-    /// `irreversible` of the preview names each VLAN, self IP, route and module
-    /// that DO can change in this way, and no other class, such as a trunk or a
-    /// tunnel. To keep an object, name it in the document. A change of these
-    /// objects after the preview makes the submission stale.
+    /// **DO also changes what the document does not name.** If the document
+    /// names one object of a class, such as one VLAN, DO deletes the others in
+    /// `/Common`. For a class that the document does not name, DO puts back the
+    /// configuration that it recorded at its first deployment. `irreversible` of
+    /// the preview names the VLANs, self IPs, routes, tunnels, SNMP communities
+    /// and modules that DO can change in this way. For other classes, such as trunks, it says that
+    /// a delete is possible. To keep an object, name it in the document. A change
+    /// of these objects after the preview makes the submission stale.
     ///
-    /// **The list misses modules** (WB-051). If the document has a `Provision`
-    /// class, DO sets each module that the class leaves out to `none`, and the
-    /// preview does not name it. So name each module that must stay.
+    /// If DO refuses the document and rolls it back, traffic can stop for some
+    /// seconds.
     ///
     /// The submission refuses a database variable that the device does not
     /// have, before it sends the document. DO tries such a document again for

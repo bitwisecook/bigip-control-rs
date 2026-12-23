@@ -1295,7 +1295,7 @@ on the caller. The draft closure runs synchronously.
 
 **A participant that refuses after the decision.** Its lock was stolen, or the device changed. The estate is then partly switched. The release policy decides:
 
-- `revert`, the default: the coordinator switches back each participant that committed. A switch back is cheap, because the old objects are still on each device.
+- `revert`, the default: the coordinator switches back each participant that committed, the last switch first. The first one that does not go back stops the rest, because a participant can need what an earlier one gives. A switch back is cheap, because the old objects are still on each device.
 - `hold`: the coordinator keeps the switched participants and reports the others for a decision.
 - `retry`: the coordinator prepares the refused participant again and switches it.
 
@@ -1447,6 +1447,8 @@ An **area** is a named folder of the device, such as the upload folder, the arch
 - The new file and its digest are the evidence of a save. Text of other programs, such as `tar`, is a warning in the reference. Text without a new file, or a message of the device, is a refusal, and the adaptor then removes each new file.
 - A call with no deadline gives an artefact one hour, because a UCS can take longer than the 30 seconds of one exchange.
 - A passphrase is a secret reference, as for other secrets.
+- A passphrase has no control character, because a line break would start a second tmsh command. The passphrase of a UCS also has no quote, dollar sign or backslash, because BIG-IP 21.1.0.4 refuses them as unsafe. Other characters are not tested.
+- `files::ssh_collection::fetch` gets an SCF, a UCS or both over SSH, and gives their configuration text. It takes the passphrase of a UCS as a value. An SCF is not supported with a passphrase; use the UCS. An administrator can have a bash or a tmsh login, because each command goes to the device shell.
 
 ### Statistics
 

@@ -98,6 +98,7 @@ fn device_preview_includes_omitted_classes_entries_and_properties() {
         (VLANS, 200, json!({"kind": "vlan"})),
         (SELF_IPS, 200, json!({"kind": "self"})),
         (ROUTES, 200, json!({"kind": "route"})),
+        (TUNNELS, 200, tunnels(&[])),
         (MODULES, 200, json!({"kind": "provision"})),
     ]);
     let call = Call::new();
@@ -560,11 +561,12 @@ impl HttpExchange for DeploymentExchange {
 }
 
 /// The network objects and the modules of a device without any.
-fn empty_device() -> [ScriptedReply; 4] {
+fn empty_device() -> [ScriptedReply; 5] {
     [
         (VLANS, 200, json!({"kind": "vlan"})),
         (SELF_IPS, 200, json!({"kind": "self"})),
         (ROUTES, 200, json!({"kind": "route"})),
+        (TUNNELS, 200, tunnels(&[])),
         (MODULES, 200, json!({"kind": "provision"})),
     ]
 }
@@ -881,6 +883,7 @@ fn recovery_after_restart_uses_only_the_task_id_from_the_post_reply() {
                         "result": {"status": "ERROR", "code": 500, "message": "fixture-licence"},
                     }),
                 ));
+                replies.push((LATEST, 200, json!([])));
             } else {
                 replies.push((
                     TASK,
@@ -1096,6 +1099,7 @@ fn recorded_device(vlans: Json) -> Vec<ScriptedReply> {
             ]}),
         ),
         (ROUTES, 200, json!({"kind": "route"})),
+        (TUNNELS, 200, tunnels(&[])),
         (
             MODULES,
             200,
@@ -1107,8 +1111,14 @@ fn recorded_device(vlans: Json) -> Vec<ScriptedReply> {
 const ADVISORY: &str = "/mgmt/tm/sys/db/ui.advisory.text";
 const VLANS: &str = "/mgmt/tm/net/vlan";
 const SELF_IPS: &str = "/mgmt/tm/net/self";
+const TUNNELS: &str = "/mgmt/tm/net/tunnels/tunnel";
 const ROUTES: &str = "/mgmt/tm/net/route";
 const MODULES: &str = "/mgmt/tm/sys/provision";
+
+/// BIG-IP has two tunnels of its own.
+fn tunnels(names: &[&str]) -> Json {
+    vlans(&[&["http-tunnel", "socks-tunnel"], names].concat())
+}
 
 fn vlans(names: &[&str]) -> Json {
     let items = names
@@ -1165,7 +1175,7 @@ fn the_preview_names_what_do_changes_outside_the_document() {
         "internal": {"class": "VLAN", "tag": 10},
         "removed": {"class": "VLAN", "tag": 20},
         "lab-self": {"class": "SelfIp", "vlan": "lab-vlan"},
-        "modules": {"class": "Provision", "pem": "none"}
+        "modules": {"class": "Provision", "pem": "none", "ltm": "nominal"}
     }));
     assert_eq!(
         notes(&named, recorded_baseline(&now)),
@@ -1195,6 +1205,89 @@ fn a_document_with_one_vlan_can_remove_each_other_vlan() {
         assert!(!last.contains("VLAN /Common/internal"), "{notes:?}");
         assert!(!last.contains("create"), "{notes:?}");
     }
+}
+
+#[test]
+fn a_document_with_one_tunnel_or_trunk_names_the_others() {
+    // The first deployment, so DO has no record.
+    let base = |observed: Json| {
+        let mut replies = empty_baseline();
+        replies[3] = (INSPECT, 200, observed);
+        replies[8] = (TUNNELS, 200, tunnels(&["old", "new"]));
+        replies
+    };
+    let document = advisory(json!({
+        "new": {"class": "Tunnel", "tunnelType": "vxlan"},
+        "added": {"class": "Trunk"},
+        "tenant": {"class": "RouteDomain", "id": 5}
+    }));
+    let trunk = inspection(json!({
+        "uplink": {"class": "Trunk"},
+        "rd0": {"class": "RouteDomain", "id": 0},
+        "currentNTP": {"class": "NTP", "timezone": "Etc/UTC"}
+    }));
+    let [note] = &notes(&document, base(trunk))[..] else {
+        panic!("expected one note");
+    };
+    assert!(
+        note.ends_with("so it can remove Tunnel /Common/old, possibly remove Trunk /Common/uplink"),
+        "{note}"
+    );
+    let notes = notes(&document, base(failed_inspection(412)));
+    assert!(
+        notes[0].contains("of the classes RouteDomain, Trunk, "),
+        "{notes:?}"
+    );
+}
+
+/// PEM has the level of the record, and DO turned it off in the lab.
+#[test]
+fn a_provision_class_turns_off_each_module_that_it_leaves_out() {
+    let document = advisory(json!({"modules": {"class": "Provision", "ltm": "nominal"}}));
+    let mut recorded = recorded_baseline(&["internal", "removed"]);
+    let mut first = empty_baseline();
+    for replies in [&mut recorded, &mut first] {
+        let modules = json!({"items": [
+            {"name": "ltm", "level": "nominal"}, {"name": "pem", "level": "minimum"},
+            {"name": "asm", "level": "none"}
+        ]});
+        *replies.last_mut().unwrap() = (MODULES, 200, modules);
+    }
+    for replies in [recorded, first] {
+        let notes = notes(&document, replies);
+        let last = notes.last().unwrap();
+        let change = "change module pem from minimum to none";
+        assert!(last.ends_with(change), "{notes:?}");
+        assert_eq!(last.matches("change module").count(), 1, "{notes:?}");
+    }
+}
+
+#[test]
+fn communities_are_removed_and_put_back() {
+    let community = json!({"class": "SnmpCommunity", "name": "x"});
+    let recorded = |now: &str| {
+        let mut replies = recorded_baseline(&["internal", "removed"]);
+        replies[3] = (INSPECT, 200, inspection(json!({now: community})));
+        replies[4].2[0]["Common"]["SnmpCommunity"] = json!({"comm-public": {}});
+        replies
+    };
+    let in_document = advisory(json!({"new": community}));
+    let note = &notes(&in_document, recorded("comm-public"))[0];
+    assert!(
+        note.contains(" remove SnmpCommunity /Common/comm-public"),
+        "{note}"
+    );
+    let note = &notes(&advisory(json!({})), recorded("new"))[0];
+    for effect in ["remove", "create"] {
+        let name = if effect == "remove" {
+            "new"
+        } else {
+            "comm-public"
+        };
+        let text = format!(" {effect} SnmpCommunity /Common/{name}");
+        assert!(note.contains(&text), "{note}");
+    }
+    assert!(!note.contains("possibly"), "{note}");
 }
 
 #[test]
@@ -1368,6 +1461,9 @@ fn a_deployment_that_do_rolled_back_is_refused_if_the_device_is_the_same() {
         if reads {
             replies.extend(baseline_after(after, &result));
         }
+        if !refused {
+            replies.push((LATEST, 200, json!({"id": ID, "result": result})));
+        }
         let (device, exchange) = deploy_fixture(replies, false, document.clone());
         exchange.interrupt.store(false, SeqCst);
         let call = Call::new();
@@ -1384,6 +1480,7 @@ fn a_deployment_that_do_rolled_back_is_refused_if_the_device_is_the_same() {
             Outcome::Refused { problem, .. } if refused => {
                 assert_eq!(problem.code, "bigip.commit.failed");
                 assert_eq!(problem.native.message_id.as_deref(), Some("01070623"));
+                assert!(problem.message.contains("01070623"), "{problem:?}");
             }
             Outcome::InDoubt { receipt, .. } if !refused => {
                 // A later check can still settle it.
@@ -1395,6 +1492,82 @@ fn a_deployment_that_do_rolled_back_is_refused_if_the_device_is_the_same() {
         assert_eq!(exchange.posts.load(SeqCst), 1);
         assert!(exchange.reads.0.lock().unwrap().is_empty());
     }
+}
+
+/// A run that an older version left in doubt after the refusal of LAB-07.
+#[test]
+fn a_later_success_settles_a_failed_deployment_and_frees_its_journal() {
+    use bigip_adaptor::{Appliance, Bound, Writes, codec::rest::RestCodec, port::Transactions};
+    use bigip_execution::{Executor, FileStore, RunState, Store};
+
+    const LATER: &str = "7f0d6a52-93cb-4a0e-8f57-6a5b1c2d3e4f";
+    let document = deploy_document();
+    let failed = json!({"id": ID, "result": failed_result(ROLLED_BACK), "declaration": document});
+    let later = json!({
+        "id": LATER, "result": {"status": "OK", "code": 200}, "declaration": document
+    });
+    let mut replies = empty_baseline();
+    replies.extend(empty_baseline());
+    replies.push((
+        TASK,
+        200,
+        json!({"id": ID, "result": {"status": "RUNNING", "code": 202}}),
+    ));
+    for latest in [&failed, &later] {
+        replies.push((TASK, 422, failed.clone()));
+        replies.push((LATEST, 200, latest.clone()));
+    }
+    replies.push((INFO, 404, json!({"message": "not found"})));
+    let (device, exchange) = deploy_fixture(replies, false, document.clone());
+    let call = Call::new();
+    let mut transaction = device
+        .onboarding_deployment(&document, document_token(), Some("older"))
+        .unwrap();
+    transaction.load(&call).unwrap();
+    let preview = transaction.preview();
+    let codec = Arc::new(RestCodec::with_secrets(
+        Arc::clone(&exchange),
+        document_resolver(document),
+    ));
+    let writes = Writes {
+        source: codec.clone(),
+        transactions: codec.clone(),
+    };
+    let appliance = Appliance::new("edge", Bound::Codec(codec.clone()), Some(writes));
+    let name = format!("bigip-do-superseded-{}", std::process::id());
+    let directory = FixtureDirectory(std::env::temp_dir().join(name));
+    let store = FileStore::open(&directory.0).unwrap();
+    let executor = Executor::new(&store, &appliance);
+    let edits = transaction.edits().cloned().collect::<Vec<_>>();
+    let run = executor.admit("older", &preview, &edits).unwrap();
+    let unit = &preview.units_for_execution()[0];
+    let attempt = record_attempt(&store, &run.0, unit);
+    let journal = JournalReceipt {
+        store: &store,
+        run: &run.0,
+    };
+    codec.submit(&call, unit, &run.0, &attempt, &journal);
+    let mut record = store.get(&run.0).unwrap().unwrap();
+    let receipt = &mut record.attempts[0].receipt.as_mut().unwrap()["onboarding"];
+    assert_eq!(receipt["task"], ID);
+    receipt.as_object_mut().unwrap().remove("before");
+    store.put(&record).unwrap();
+
+    let state = || executor.drive(&Call::new(), &run).unwrap();
+    let doubtful = state();
+    assert_eq!(doubtful.state, RunState::InDoubt);
+    let next = executor.admit("next", &preview, &edits).unwrap();
+    let held = executor.drive(&Call::new(), &next).unwrap_err();
+    assert_eq!(held.code, "bigip.lock.held");
+
+    let settled = state();
+    assert_eq!(settled.state, RunState::LostRace);
+    assert_eq!(settled.winner.as_deref(), Some(LATER));
+    // The lock is free, so the next deployment goes on to read the device.
+    let next = executor.drive(&Call::new(), &next).unwrap();
+    assert_ne!(next.cause.unwrap().0, "bigip.lock.held");
+    assert!(exchange.reads.0.lock().unwrap().is_empty());
+    assert_eq!(exchange.posts.load(SeqCst), 1);
 }
 
 #[test]

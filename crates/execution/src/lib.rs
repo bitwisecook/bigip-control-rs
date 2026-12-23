@@ -2218,6 +2218,9 @@ pub fn problem_of(run: &RunRecord) -> Option<Problem> {
         RunState::LostRace => Class::Conflict,
         RunState::Stopped => Class::Cancelled,
         RunState::NotCommitted if code == "bigip.ownership.other" => Class::Conflict,
+        RunState::NotCommitted if run.cause_class.as_deref() == Some(Class::Invalid.as_str()) => {
+            Class::Invalid
+        }
         RunState::NotCommitted
             if code == "bigip.preview.changed"
                 || code.starts_with("bigip.preview")
