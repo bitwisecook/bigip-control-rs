@@ -57,6 +57,26 @@ public final class CipherGroup extends TypedObject {
     }
 
     /**
+     * Description.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> description() {
+        return readText("description");
+    }
+
+    /**
+     * Order of the ciphers. Default: <code>default</code>.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> ordering() {
+        return readText("ordering");
+    }
+
+    /**
      * Require.
      *
      * @return the value, or empty when it is not set or is null
@@ -84,26 +104,6 @@ public final class CipherGroup extends TypedObject {
      */
     public Optional<String> appService() {
         return readText("app-service");
-    }
-
-    /**
-     * description.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public Optional<String> description() {
-        return readText("description");
-    }
-
-    /**
-     * ordering. Default: <code>default</code>.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public Optional<String> ordering() {
-        return readText("ordering");
     }
 
     /**

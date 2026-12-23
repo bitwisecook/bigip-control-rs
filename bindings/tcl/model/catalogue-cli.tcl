@@ -80,9 +80,11 @@
         kind cli/script access manage
         fields {
             definition {code code 1 clear_definition {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
             ignore_verification {ignore-verification text 1 clear_ignore_verification {} {}}
+            total_signing_status {total-signing-status text 0 clear_total_signing_status {} {}}
+            verification_status {verification-status text 0 clear_verification_status {} {}}
+            app_service {app-service text 1 clear_app_service {} {}}
             tm_partition {tm-partition text 1 clear_tm_partition {} {}}
             proc {proc text 1 clear_proc {} {}}
             public_cert {public-cert text 1 clear_public_cert {} {}}
@@ -90,8 +92,6 @@
             script_signature {script-signature text 1 clear_script_signature {} {}}
             signing_action {signing-action text 1 clear_signing_action {} {}}
             signing_key {signing-key text 1 clear_signing_key {} {}}
-            total_signing_status {total-signing-status text 0 clear_total_signing_status {} {}}
-            verification_status {verification-status text 0 clear_verification_status {} {}}
         }
     }
     TransactionObject {

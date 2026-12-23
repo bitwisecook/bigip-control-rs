@@ -594,6 +594,12 @@ class CipherGroup(Object):
     def allow(self) -> list[str] | None:
         """Allow."""
     @property
+    def description(self) -> str | None:
+        """Description."""
+    @property
+    def ordering(self) -> str | None:
+        """Order of the ciphers. Default: ``default``."""
+    @property
     def require(self) -> list[str] | None:
         """Require."""
     @property
@@ -602,12 +608,6 @@ class CipherGroup(Object):
     @property
     def app_service(self) -> str | None:
         """app-service."""
-    @property
-    def description(self) -> str | None:
-        """description."""
-    @property
-    def ordering(self) -> str | None:
-        """ordering. Default: ``default``."""
     @property
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
@@ -625,6 +625,20 @@ class CipherGroupEdit(Edit):
         """Allow."""
     def clear_allow(self) -> None:
         """Clears ``allow``."""
+    @property
+    def description(self) -> str | None: ...
+    @description.setter
+    def description(self, value: str) -> None:
+        """Description."""
+    def clear_description(self) -> None:
+        """Clears ``description``."""
+    @property
+    def ordering(self) -> str | None: ...
+    @ordering.setter
+    def ordering(self, value: str) -> None:
+        """Order of the ciphers. Default: ``default``."""
+    def clear_ordering(self) -> None:
+        """Clears ``ordering``."""
     @property
     def require(self) -> list[str] | None: ...
     @require.setter
@@ -647,20 +661,6 @@ class CipherGroupEdit(Edit):
     def clear_app_service(self) -> None:
         """Clears ``app-service``."""
     @property
-    def description(self) -> str | None: ...
-    @description.setter
-    def description(self, value: str) -> None:
-        """description."""
-    def clear_description(self) -> None:
-        """Clears ``description``."""
-    @property
-    def ordering(self) -> str | None: ...
-    @ordering.setter
-    def ordering(self, value: str) -> None:
-        """ordering. Default: ``default``."""
-    def clear_ordering(self) -> None:
-        """Clears ``ordering``."""
-    @property
     def tm_partition(self) -> str | None: ...
     @tm_partition.setter
     def tm_partition(self, value: str) -> None:
@@ -680,14 +680,14 @@ class CipherRule(Object):
     def cipher(self) -> str | None:
         """Cipher suites."""
     @property
+    def description(self) -> str | None:
+        """Description."""
+    @property
     def dh_groups(self) -> str | None:
         """Key exchange groups. Default: ``DEFAULT``."""
     @property
     def app_service(self) -> str | None:
         """app-service."""
-    @property
-    def description(self) -> str | None:
-        """description."""
     @property
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
@@ -706,6 +706,13 @@ class CipherRuleEdit(Edit):
     def clear_cipher(self) -> None:
         """Clears ``cipher``."""
     @property
+    def description(self) -> str | None: ...
+    @description.setter
+    def description(self, value: str) -> None:
+        """Description."""
+    def clear_description(self) -> None:
+        """Clears ``description``."""
+    @property
     def dh_groups(self) -> str | None: ...
     @dh_groups.setter
     def dh_groups(self, value: str) -> None:
@@ -719,13 +726,6 @@ class CipherRuleEdit(Edit):
         """app-service."""
     def clear_app_service(self) -> None:
         """Clears ``app-service``."""
-    @property
-    def description(self) -> str | None: ...
-    @description.setter
-    def description(self, value: str) -> None:
-        """description."""
-    def clear_description(self) -> None:
-        """Clears ``description``."""
     @property
     def tm_partition(self) -> str | None: ...
     @tm_partition.setter
@@ -4925,35 +4925,38 @@ class Node(Object):
     def description(self) -> str | None:
         """Description."""
     @property
+    def rate_limit(self) -> str | None:
+        """Connection rate limit. Default: ``disabled``."""
+    @property
+    def dynamic_ratio(self) -> int | None:
+        """Dynamic ratio. Default: ``1``."""
+    @property
     def monitor(self) -> str | None:
         """Health monitors. Default: ``default``."""
+    @property
+    def delay_timeout(self) -> int | None:
+        """Delay timeout. Default: ``0``."""
     @property
     def ratio(self) -> int | None:
         """Ratio. Default: ``1``."""
     @property
+    def logging(self) -> str | None:
+        """Log of monitor actions. Default: ``disabled``."""
+    @property
+    def session(self) -> str | None:
+        """Session. Default: ``user-enabled``."""
+    @property
+    def state(self) -> str | None:
+        """State. The device sets it."""
+    @property
+    def ephemeral(self) -> str | None:
+        """Made from a domain name. Default: ``false``. The device sets it."""
+    @property
     def app_service(self) -> str | None:
         """app-service."""
     @property
-    def dynamic_ratio(self) -> int | None:
-        """dynamic-ratio. Default: ``1``."""
-    @property
-    def ephemeral(self) -> str | None:
-        """ephemeral. Default: ``false``. The device sets it."""
-    @property
-    def logging(self) -> str | None:
-        """logging. Default: ``disabled``."""
-    @property
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
-    @property
-    def rate_limit(self) -> str | None:
-        """rate-limit. Default: ``0``."""
-    @property
-    def session(self) -> str | None:
-        """session. Default: ``user-enabled``."""
-    @property
-    def state(self) -> str | None:
-        """state."""
 
 class NodeEdit(Edit):
     """The changes to one ``ltm/node`` in a transaction. Assign a field to set it, and call
@@ -4983,12 +4986,33 @@ class NodeEdit(Edit):
     def clear_description(self) -> None:
         """Clears ``description``."""
     @property
+    def rate_limit(self) -> str | None: ...
+    @rate_limit.setter
+    def rate_limit(self, value: str) -> None:
+        """Connection rate limit. Default: ``disabled``."""
+    def clear_rate_limit(self) -> None:
+        """Clears ``rate-limit``."""
+    @property
+    def dynamic_ratio(self) -> int | None: ...
+    @dynamic_ratio.setter
+    def dynamic_ratio(self, value: int) -> None:
+        """Dynamic ratio. Default: ``1``."""
+    def clear_dynamic_ratio(self) -> None:
+        """Clears ``dynamic-ratio``."""
+    @property
     def monitor(self) -> str | None: ...
     @monitor.setter
     def monitor(self, value: str) -> None:
         """Health monitors. Default: ``default``."""
     def clear_monitor(self) -> None:
         """Clears ``monitor``."""
+    @property
+    def delay_timeout(self) -> int | None: ...
+    @delay_timeout.setter
+    def delay_timeout(self, value: int) -> None:
+        """Delay timeout. Default: ``0``."""
+    def clear_delay_timeout(self) -> None:
+        """Clears ``delay-timeout``."""
     @property
     def ratio(self) -> int | None: ...
     @ratio.setter
@@ -4997,6 +5021,20 @@ class NodeEdit(Edit):
     def clear_ratio(self) -> None:
         """Clears ``ratio``."""
     @property
+    def logging(self) -> str | None: ...
+    @logging.setter
+    def logging(self, value: str) -> None:
+        """Log of monitor actions. Default: ``disabled``."""
+    def clear_logging(self) -> None:
+        """Clears ``logging``."""
+    @property
+    def session(self) -> str | None: ...
+    @session.setter
+    def session(self, value: str) -> None:
+        """Session. Default: ``user-enabled``."""
+    def clear_session(self) -> None:
+        """Clears ``session``."""
+    @property
     def app_service(self) -> str | None: ...
     @app_service.setter
     def app_service(self, value: str) -> None:
@@ -5004,47 +5042,12 @@ class NodeEdit(Edit):
     def clear_app_service(self) -> None:
         """Clears ``app-service``."""
     @property
-    def dynamic_ratio(self) -> int | None: ...
-    @dynamic_ratio.setter
-    def dynamic_ratio(self, value: int) -> None:
-        """dynamic-ratio. Default: ``1``."""
-    def clear_dynamic_ratio(self) -> None:
-        """Clears ``dynamic-ratio``."""
-    @property
-    def logging(self) -> str | None: ...
-    @logging.setter
-    def logging(self, value: str) -> None:
-        """logging. Default: ``disabled``."""
-    def clear_logging(self) -> None:
-        """Clears ``logging``."""
-    @property
     def tm_partition(self) -> str | None: ...
     @tm_partition.setter
     def tm_partition(self, value: str) -> None:
         """tm-partition. Default: ``Common``."""
     def clear_tm_partition(self) -> None:
         """Clears ``tm-partition``."""
-    @property
-    def rate_limit(self) -> str | None: ...
-    @rate_limit.setter
-    def rate_limit(self, value: str) -> None:
-        """rate-limit. Default: ``0``."""
-    def clear_rate_limit(self) -> None:
-        """Clears ``rate-limit``."""
-    @property
-    def session(self) -> str | None: ...
-    @session.setter
-    def session(self, value: str) -> None:
-        """session. Default: ``user-enabled``."""
-    def clear_session(self) -> None:
-        """Clears ``session``."""
-    @property
-    def state(self) -> str | None: ...
-    @state.setter
-    def state(self, value: str) -> None:
-        """state."""
-    def clear_state(self) -> None:
-        """Clears ``state``."""
 
 class PersistenceCookie(Object):
     """ltm/persistence/cookie.
@@ -7298,56 +7301,185 @@ class ProfileClientSsl(Object):
     def ciphers(self) -> str | None:
         """Ciphers."""
     @property
+    def allow_dynamic_record_sizing(self) -> str | None:
+        """Dynamic record sizing."""
+    @property
     def options(self) -> str | None:
         """Options."""
+    @property
+    def allow_expired_crl(self) -> str | None:
+        """Expired CRL allowed."""
+    @property
+    def allow_non_ssl(self) -> str | None:
+        """Non-SSL connections."""
+    @property
+    def authenticate(self) -> str | None:
+        """Frequency of client authentication."""
+    @property
+    def authenticate_depth(self) -> int | None:
+        """Certificate chain depth."""
+    @property
+    def bypass_on_client_cert_fail(self) -> str | None:
+        """Bypass on a client certificate failure. Default: ``disabled``."""
+    @property
+    def bypass_on_handshake_alert(self) -> str | None:
+        """Bypass on a handshake alert. Default: ``disabled``."""
+    @property
+    def c3d_drop_unknown_ocsp_status(self) -> str | None:
+        """Unknown OCSP status of a delegated certificate."""
+    @property
+    def ca_file(self) -> str | None:
+        """Trusted certificate authorities."""
+    @property
+    def cache_size(self) -> int | None:
+        """Session cache size."""
+    @property
+    def cache_timeout(self) -> int | None:
+        """Session cache timeout."""
+    @property
+    def cert_lifespan(self) -> int | None:
+        """Lifespan of a made certificate. Default: ``30``."""
+    @property
+    def cert_lookup_by_ipaddr_port(self) -> str | None:
+        """Certificate lookup by address and port. Default: ``disabled``."""
+    @property
+    def client_cert_ca(self) -> str | None:
+        """Advertised certificate authorities."""
+    @property
+    def data_0rtt(self) -> str | None:
+        """TLS 1.3 early data."""
+    @property
+    def forward_proxy_bypass_default_action(self) -> str | None:
+        """Default action of the forward proxy bypass. Default: ``intercept``."""
+    @property
+    def generic_alert(self) -> str | None:
+        """Generic alert. Default: ``enabled``."""
+    @property
+    def handshake_timeout(self) -> str | None:
+        """Handshake timeout."""
+    @property
+    def inherit_ca_certkeychain(self) -> str | None:
+        """CA key chain comes from the parent. The device sets it."""
+    @property
+    def inherit_certkeychain(self) -> str | None:
+        """Key chain comes from the parent. Default: ``false``. The device sets it."""
+    @property
+    def log_publisher(self) -> str | None:
+        """Log publisher."""
+    @property
+    def log_ssl_c3d_events(self) -> str | None:
+        """Log level of delegation events."""
+    @property
+    def log_ssl_client_authentication_events(self) -> str | None:
+        """Log level of client authentication events."""
+    @property
+    def log_ssl_forward_proxy_events(self) -> str | None:
+        """Log level of forward proxy events."""
+    @property
+    def log_ssl_handshake_events(self) -> str | None:
+        """Log level of handshake events."""
+    @property
+    def max_active_handshakes(self) -> str | None:
+        """Maximum active handshakes. Default: ``0``."""
+    @property
+    def max_aggregate_renegotiation_per_minute(self) -> str | None:
+        """Maximum renegotiations of the profile each minute. Default: ``0``."""
+    @property
+    def max_renegotiations_per_minute(self) -> int | None:
+        """Maximum renegotiations of a connection each minute. Default: ``5``."""
+    @property
+    def maximum_record_size(self) -> int | None:
+        """Maximum record size."""
+    @property
+    def mod_ssl_methods(self) -> str | None:
+        """ModSSL methods."""
+    @property
+    def mode(self) -> str | None:
+        """State. Default: ``disabled``."""
+    @property
+    def notify_cert_status_to_virtual_server(self) -> str | None:
+        """Certificate status goes to the virtual server. Default: ``disabled``."""
+    @property
+    def ocsp_stapling(self) -> str | None:
+        """OCSP stapling. Default: ``disabled``."""
+    @property
+    def peer_cert_mode(self) -> str | None:
+        """Client certificate. Default: ``ignore``."""
+    @property
+    def peer_no_renegotiate_timeout(self) -> str | None:
+        """Timeout when the peer does not renegotiate. Default: ``10``."""
+    @property
+    def proxy_ssl(self) -> str | None:
+        """Proxy SSL. Default: ``disabled``."""
+    @property
+    def proxy_ssl_passthrough(self) -> str | None:
+        """Proxy SSL passthrough. Default: ``disabled``."""
+    @property
+    def renegotiate_max_record_delay(self) -> str | None:
+        """Maximum record delay of a renegotiation."""
+    @property
+    def renegotiate_period(self) -> str | None:
+        """Renegotiation period."""
+    @property
+    def renegotiate_size(self) -> str | None:
+        """Renegotiation size in megabytes."""
+    @property
+    def renegotiation(self) -> str | None:
+        """Renegotiation."""
+    @property
+    def retain_certificate(self) -> str | None:
+        """Client certificate stays in the session. Default: ``true``."""
+    @property
+    def secure_renegotiation(self) -> str | None:
+        """Secure renegotiation. Default: ``request``."""
+    @property
+    def server_name(self) -> str | None:
+        """Server name."""
+    @property
+    def session_mirroring(self) -> str | None:
+        """Session mirroring. Default: ``disabled``."""
+    @property
+    def session_ticket(self) -> str | None:
+        """Session ticket."""
+    @property
+    def session_ticket_timeout(self) -> int | None:
+        """Session ticket timeout. Default: ``0``."""
+    @property
+    def sni_default(self) -> str | None:
+        """Default profile for SNI. Default: ``false``."""
+    @property
+    def sni_require(self) -> str | None:
+        """SNI is required. Default: ``false``."""
+    @property
+    def ssl_c3d(self) -> str | None:
+        """Client certificate constrained delegation."""
+    @property
+    def ssl_forward_proxy(self) -> str | None:
+        """Forward proxy. Default: ``disabled``."""
+    @property
+    def ssl_forward_proxy_bypass(self) -> str | None:
+        """Forward proxy bypass. Default: ``disabled``."""
+    @property
+    def ssl_forward_proxy_verified_handshake(self) -> str | None:
+        """Verified handshake of the forward proxy."""
+    @property
+    def ssl_sign_hash(self) -> str | None:
+        """Signature hash. Default: ``any``."""
+    @property
+    def strict_resume(self) -> str | None:
+        """Strict resume."""
+    @property
+    def unclean_shutdown(self) -> str | None:
+        """Unclean shutdown."""
     @property
     def alert_timeout(self) -> str | None:
         """alert-timeout."""
     @property
-    def allow_dynamic_record_sizing(self) -> str | None:
-        """allow-dynamic-record-sizing."""
-    @property
-    def allow_expired_crl(self) -> str | None:
-        """allow-expired-crl."""
-    @property
-    def allow_non_ssl(self) -> str | None:
-        """allow-non-ssl."""
-    @property
     def app_service(self) -> str | None:
         """app-service."""
     @property
-    def authenticate(self) -> str | None:
-        """authenticate."""
-    @property
-    def authenticate_depth(self) -> int | None:
-        """authenticate-depth."""
-    @property
-    def bypass_on_client_cert_fail(self) -> str | None:
-        """bypass-on-client-cert-fail. Default: ``disabled``."""
-    @property
-    def bypass_on_handshake_alert(self) -> str | None:
-        """bypass-on-handshake-alert. Default: ``disabled``."""
-    @property
-    def ca_file(self) -> str | None:
-        """ca-file."""
-    @property
-    def cache_size(self) -> int | None:
-        """cache-size."""
-    @property
-    def cache_timeout(self) -> int | None:
-        """cache-timeout."""
-    @property
     def cert_extension_includes(self) -> str | None:
         """cert-extension-includes."""
-    @property
-    def cert_lifespan(self) -> int | None:
-        """cert-lifespan. Default: ``30``."""
-    @property
-    def cert_lookup_by_ipaddr_port(self) -> str | None:
-        """cert-lookup-by-ipaddr-port. Default: ``disabled``."""
-    @property
-    def client_cert_ca(self) -> str | None:
-        """client-cert-ca."""
     @property
     def crl_file(self) -> str | None:
         """crl-file."""
@@ -7361,59 +7493,17 @@ class ProfileClientSsl(Object):
     def destination_ip_whitelist(self) -> str | None:
         """destination-ip-whitelist."""
     @property
-    def forward_proxy_bypass_default_action(self) -> str | None:
-        """forward-proxy-bypass-default-action. Default: ``intercept``."""
-    @property
-    def generic_alert(self) -> str | None:
-        """generic-alert. Default: ``enabled``."""
-    @property
-    def handshake_timeout(self) -> str | None:
-        """handshake-timeout."""
-    @property
     def hostname_blacklist(self) -> str | None:
         """hostname-blacklist."""
     @property
     def hostname_whitelist(self) -> str | None:
         """hostname-whitelist."""
     @property
-    def inherit_certkeychain(self) -> str | None:
-        """inherit-certkeychain. Default: ``false``."""
-    @property
-    def max_active_handshakes(self) -> str | None:
-        """max-active-handshakes. Default: ``0``."""
-    @property
-    def max_aggregate_renegotiation_per_minute(self) -> str | None:
-        """max-aggregate-renegotiation-per-minute. Default: ``0``."""
-    @property
-    def max_renegotiations_per_minute(self) -> int | None:
-        """max-renegotiations-per-minute. Default: ``5``."""
-    @property
-    def maximum_record_size(self) -> int | None:
-        """maximum-record-size."""
-    @property
-    def mod_ssl_methods(self) -> str | None:
-        """mod-ssl-methods."""
-    @property
-    def mode(self) -> str | None:
-        """mode. Default: ``disabled``."""
-    @property
-    def notify_cert_status_to_virtual_server(self) -> str | None:
-        """notify-cert-status-to-virtual-server. Default: ``disabled``."""
-    @property
-    def ocsp_stapling(self) -> str | None:
-        """ocsp-stapling. Default: ``disabled``."""
-    @property
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
     @property
     def passphrase(self) -> str | None:
         """passphrase."""
-    @property
-    def peer_cert_mode(self) -> str | None:
-        """peer-cert-mode. Default: ``ignore``."""
-    @property
-    def peer_no_renegotiate_timeout(self) -> str | None:
-        """peer-no-renegotiate-timeout. Default: ``10``."""
     @property
     def proxy_ca_cert(self) -> str | None:
         """proxy-ca-cert."""
@@ -7424,68 +7514,11 @@ class ProfileClientSsl(Object):
     def proxy_ca_passphrase(self) -> str | None:
         """proxy-ca-passphrase."""
     @property
-    def proxy_ssl(self) -> str | None:
-        """proxy-ssl. Default: ``disabled``."""
-    @property
-    def proxy_ssl_passthrough(self) -> str | None:
-        """proxy-ssl-passthrough. Default: ``disabled``."""
-    @property
-    def renegotiate_max_record_delay(self) -> str | None:
-        """renegotiate-max-record-delay."""
-    @property
-    def renegotiate_period(self) -> str | None:
-        """renegotiate-period."""
-    @property
-    def renegotiate_size(self) -> str | None:
-        """renegotiate-size."""
-    @property
-    def renegotiation(self) -> str | None:
-        """renegotiation."""
-    @property
-    def retain_certificate(self) -> str | None:
-        """retain-certificate. Default: ``true``."""
-    @property
-    def secure_renegotiation(self) -> str | None:
-        """secure-renegotiation. Default: ``request``."""
-    @property
-    def server_name(self) -> str | None:
-        """server-name."""
-    @property
-    def session_mirroring(self) -> str | None:
-        """session-mirroring. Default: ``disabled``."""
-    @property
-    def session_ticket(self) -> str | None:
-        """session-ticket."""
-    @property
-    def session_ticket_timeout(self) -> int | None:
-        """session-ticket-timeout. Default: ``0``."""
-    @property
-    def sni_default(self) -> str | None:
-        """sni-default. Default: ``false``."""
-    @property
-    def sni_require(self) -> str | None:
-        """sni-require. Default: ``false``."""
-    @property
     def source_ip_blacklist(self) -> str | None:
         """source-ip-blacklist."""
     @property
     def source_ip_whitelist(self) -> str | None:
         """source-ip-whitelist."""
-    @property
-    def ssl_forward_proxy(self) -> str | None:
-        """ssl-forward-proxy. Default: ``disabled``."""
-    @property
-    def ssl_forward_proxy_bypass(self) -> str | None:
-        """ssl-forward-proxy-bypass. Default: ``disabled``."""
-    @property
-    def ssl_sign_hash(self) -> str | None:
-        """ssl-sign-hash. Default: ``any``."""
-    @property
-    def strict_resume(self) -> str | None:
-        """strict-resume."""
-    @property
-    def unclean_shutdown(self) -> str | None:
-        """unclean-shutdown."""
 
 class ProfileClientSslEdit(Edit):
     """The changes to one ``ltm/profile/client-ssl`` in a transaction. Assign a field to set it, and call
@@ -7536,12 +7569,390 @@ class ProfileClientSslEdit(Edit):
     def clear_ciphers(self) -> None:
         """Clears ``ciphers``."""
     @property
+    def allow_dynamic_record_sizing(self) -> str | None: ...
+    @allow_dynamic_record_sizing.setter
+    def allow_dynamic_record_sizing(self, value: str) -> None:
+        """Dynamic record sizing."""
+    def clear_allow_dynamic_record_sizing(self) -> None:
+        """Clears ``allow-dynamic-record-sizing``."""
+    @property
     def options(self) -> str | None: ...
     @options.setter
     def options(self, value: str) -> None:
         """Options."""
     def clear_options(self) -> None:
         """Clears ``options``."""
+    @property
+    def allow_expired_crl(self) -> str | None: ...
+    @allow_expired_crl.setter
+    def allow_expired_crl(self, value: str) -> None:
+        """Expired CRL allowed."""
+    def clear_allow_expired_crl(self) -> None:
+        """Clears ``allow-expired-crl``."""
+    @property
+    def allow_non_ssl(self) -> str | None: ...
+    @allow_non_ssl.setter
+    def allow_non_ssl(self, value: str) -> None:
+        """Non-SSL connections."""
+    def clear_allow_non_ssl(self) -> None:
+        """Clears ``allow-non-ssl``."""
+    @property
+    def authenticate(self) -> str | None: ...
+    @authenticate.setter
+    def authenticate(self, value: str) -> None:
+        """Frequency of client authentication."""
+    def clear_authenticate(self) -> None:
+        """Clears ``authenticate``."""
+    @property
+    def authenticate_depth(self) -> int | None: ...
+    @authenticate_depth.setter
+    def authenticate_depth(self, value: int) -> None:
+        """Certificate chain depth."""
+    def clear_authenticate_depth(self) -> None:
+        """Clears ``authenticate-depth``."""
+    @property
+    def bypass_on_client_cert_fail(self) -> str | None: ...
+    @bypass_on_client_cert_fail.setter
+    def bypass_on_client_cert_fail(self, value: str) -> None:
+        """Bypass on a client certificate failure. Default: ``disabled``."""
+    def clear_bypass_on_client_cert_fail(self) -> None:
+        """Clears ``bypass-on-client-cert-fail``."""
+    @property
+    def bypass_on_handshake_alert(self) -> str | None: ...
+    @bypass_on_handshake_alert.setter
+    def bypass_on_handshake_alert(self, value: str) -> None:
+        """Bypass on a handshake alert. Default: ``disabled``."""
+    def clear_bypass_on_handshake_alert(self) -> None:
+        """Clears ``bypass-on-handshake-alert``."""
+    @property
+    def c3d_drop_unknown_ocsp_status(self) -> str | None: ...
+    @c3d_drop_unknown_ocsp_status.setter
+    def c3d_drop_unknown_ocsp_status(self, value: str) -> None:
+        """Unknown OCSP status of a delegated certificate."""
+    def clear_c3d_drop_unknown_ocsp_status(self) -> None:
+        """Clears ``c3d-drop-unknown-ocsp-status``."""
+    @property
+    def ca_file(self) -> str | None: ...
+    @ca_file.setter
+    def ca_file(self, value: Object | str) -> None:
+        """Trusted certificate authorities."""
+    def clear_ca_file(self) -> None:
+        """Clears ``ca-file``."""
+    @property
+    def cache_size(self) -> int | None: ...
+    @cache_size.setter
+    def cache_size(self, value: int) -> None:
+        """Session cache size."""
+    def clear_cache_size(self) -> None:
+        """Clears ``cache-size``."""
+    @property
+    def cache_timeout(self) -> int | None: ...
+    @cache_timeout.setter
+    def cache_timeout(self, value: int) -> None:
+        """Session cache timeout."""
+    def clear_cache_timeout(self) -> None:
+        """Clears ``cache-timeout``."""
+    @property
+    def cert_lifespan(self) -> int | None: ...
+    @cert_lifespan.setter
+    def cert_lifespan(self, value: int) -> None:
+        """Lifespan of a made certificate. Default: ``30``."""
+    def clear_cert_lifespan(self) -> None:
+        """Clears ``cert-lifespan``."""
+    @property
+    def cert_lookup_by_ipaddr_port(self) -> str | None: ...
+    @cert_lookup_by_ipaddr_port.setter
+    def cert_lookup_by_ipaddr_port(self, value: str) -> None:
+        """Certificate lookup by address and port. Default: ``disabled``."""
+    def clear_cert_lookup_by_ipaddr_port(self) -> None:
+        """Clears ``cert-lookup-by-ipaddr-port``."""
+    @property
+    def client_cert_ca(self) -> str | None: ...
+    @client_cert_ca.setter
+    def client_cert_ca(self, value: Object | str) -> None:
+        """Advertised certificate authorities."""
+    def clear_client_cert_ca(self) -> None:
+        """Clears ``client-cert-ca``."""
+    @property
+    def data_0rtt(self) -> str | None: ...
+    @data_0rtt.setter
+    def data_0rtt(self, value: str) -> None:
+        """TLS 1.3 early data."""
+    def clear_data_0rtt(self) -> None:
+        """Clears ``data-0rtt``."""
+    @property
+    def forward_proxy_bypass_default_action(self) -> str | None: ...
+    @forward_proxy_bypass_default_action.setter
+    def forward_proxy_bypass_default_action(self, value: str) -> None:
+        """Default action of the forward proxy bypass. Default: ``intercept``."""
+    def clear_forward_proxy_bypass_default_action(self) -> None:
+        """Clears ``forward-proxy-bypass-default-action``."""
+    @property
+    def generic_alert(self) -> str | None: ...
+    @generic_alert.setter
+    def generic_alert(self, value: str) -> None:
+        """Generic alert. Default: ``enabled``."""
+    def clear_generic_alert(self) -> None:
+        """Clears ``generic-alert``."""
+    @property
+    def handshake_timeout(self) -> str | None: ...
+    @handshake_timeout.setter
+    def handshake_timeout(self, value: str) -> None:
+        """Handshake timeout."""
+    def clear_handshake_timeout(self) -> None:
+        """Clears ``handshake-timeout``."""
+    @property
+    def log_publisher(self) -> str | None: ...
+    @log_publisher.setter
+    def log_publisher(self, value: Object | str) -> None:
+        """Log publisher."""
+    def clear_log_publisher(self) -> None:
+        """Clears ``log-publisher``."""
+    @property
+    def log_ssl_c3d_events(self) -> str | None: ...
+    @log_ssl_c3d_events.setter
+    def log_ssl_c3d_events(self, value: str) -> None:
+        """Log level of delegation events."""
+    def clear_log_ssl_c3d_events(self) -> None:
+        """Clears ``log-ssl-c3d-events``."""
+    @property
+    def log_ssl_client_authentication_events(self) -> str | None: ...
+    @log_ssl_client_authentication_events.setter
+    def log_ssl_client_authentication_events(self, value: str) -> None:
+        """Log level of client authentication events."""
+    def clear_log_ssl_client_authentication_events(self) -> None:
+        """Clears ``log-ssl-client-authentication-events``."""
+    @property
+    def log_ssl_forward_proxy_events(self) -> str | None: ...
+    @log_ssl_forward_proxy_events.setter
+    def log_ssl_forward_proxy_events(self, value: str) -> None:
+        """Log level of forward proxy events."""
+    def clear_log_ssl_forward_proxy_events(self) -> None:
+        """Clears ``log-ssl-forward-proxy-events``."""
+    @property
+    def log_ssl_handshake_events(self) -> str | None: ...
+    @log_ssl_handshake_events.setter
+    def log_ssl_handshake_events(self, value: str) -> None:
+        """Log level of handshake events."""
+    def clear_log_ssl_handshake_events(self) -> None:
+        """Clears ``log-ssl-handshake-events``."""
+    @property
+    def max_active_handshakes(self) -> str | None: ...
+    @max_active_handshakes.setter
+    def max_active_handshakes(self, value: str) -> None:
+        """Maximum active handshakes. Default: ``0``."""
+    def clear_max_active_handshakes(self) -> None:
+        """Clears ``max-active-handshakes``."""
+    @property
+    def max_aggregate_renegotiation_per_minute(self) -> str | None: ...
+    @max_aggregate_renegotiation_per_minute.setter
+    def max_aggregate_renegotiation_per_minute(self, value: str) -> None:
+        """Maximum renegotiations of the profile each minute. Default: ``0``."""
+    def clear_max_aggregate_renegotiation_per_minute(self) -> None:
+        """Clears ``max-aggregate-renegotiation-per-minute``."""
+    @property
+    def max_renegotiations_per_minute(self) -> int | None: ...
+    @max_renegotiations_per_minute.setter
+    def max_renegotiations_per_minute(self, value: int) -> None:
+        """Maximum renegotiations of a connection each minute. Default: ``5``."""
+    def clear_max_renegotiations_per_minute(self) -> None:
+        """Clears ``max-renegotiations-per-minute``."""
+    @property
+    def maximum_record_size(self) -> int | None: ...
+    @maximum_record_size.setter
+    def maximum_record_size(self, value: int) -> None:
+        """Maximum record size."""
+    def clear_maximum_record_size(self) -> None:
+        """Clears ``maximum-record-size``."""
+    @property
+    def mod_ssl_methods(self) -> str | None: ...
+    @mod_ssl_methods.setter
+    def mod_ssl_methods(self, value: str) -> None:
+        """ModSSL methods."""
+    def clear_mod_ssl_methods(self) -> None:
+        """Clears ``mod-ssl-methods``."""
+    @property
+    def mode(self) -> str | None: ...
+    @mode.setter
+    def mode(self, value: str) -> None:
+        """State. Default: ``disabled``."""
+    def clear_mode(self) -> None:
+        """Clears ``mode``."""
+    @property
+    def notify_cert_status_to_virtual_server(self) -> str | None: ...
+    @notify_cert_status_to_virtual_server.setter
+    def notify_cert_status_to_virtual_server(self, value: str) -> None:
+        """Certificate status goes to the virtual server. Default: ``disabled``."""
+    def clear_notify_cert_status_to_virtual_server(self) -> None:
+        """Clears ``notify-cert-status-to-virtual-server``."""
+    @property
+    def ocsp_stapling(self) -> str | None: ...
+    @ocsp_stapling.setter
+    def ocsp_stapling(self, value: str) -> None:
+        """OCSP stapling. Default: ``disabled``."""
+    def clear_ocsp_stapling(self) -> None:
+        """Clears ``ocsp-stapling``."""
+    @property
+    def peer_cert_mode(self) -> str | None: ...
+    @peer_cert_mode.setter
+    def peer_cert_mode(self, value: str) -> None:
+        """Client certificate. Default: ``ignore``."""
+    def clear_peer_cert_mode(self) -> None:
+        """Clears ``peer-cert-mode``."""
+    @property
+    def peer_no_renegotiate_timeout(self) -> str | None: ...
+    @peer_no_renegotiate_timeout.setter
+    def peer_no_renegotiate_timeout(self, value: str) -> None:
+        """Timeout when the peer does not renegotiate. Default: ``10``."""
+    def clear_peer_no_renegotiate_timeout(self) -> None:
+        """Clears ``peer-no-renegotiate-timeout``."""
+    @property
+    def proxy_ssl(self) -> str | None: ...
+    @proxy_ssl.setter
+    def proxy_ssl(self, value: str) -> None:
+        """Proxy SSL. Default: ``disabled``."""
+    def clear_proxy_ssl(self) -> None:
+        """Clears ``proxy-ssl``."""
+    @property
+    def proxy_ssl_passthrough(self) -> str | None: ...
+    @proxy_ssl_passthrough.setter
+    def proxy_ssl_passthrough(self, value: str) -> None:
+        """Proxy SSL passthrough. Default: ``disabled``."""
+    def clear_proxy_ssl_passthrough(self) -> None:
+        """Clears ``proxy-ssl-passthrough``."""
+    @property
+    def renegotiate_max_record_delay(self) -> str | None: ...
+    @renegotiate_max_record_delay.setter
+    def renegotiate_max_record_delay(self, value: str) -> None:
+        """Maximum record delay of a renegotiation."""
+    def clear_renegotiate_max_record_delay(self) -> None:
+        """Clears ``renegotiate-max-record-delay``."""
+    @property
+    def renegotiate_period(self) -> str | None: ...
+    @renegotiate_period.setter
+    def renegotiate_period(self, value: str) -> None:
+        """Renegotiation period."""
+    def clear_renegotiate_period(self) -> None:
+        """Clears ``renegotiate-period``."""
+    @property
+    def renegotiate_size(self) -> str | None: ...
+    @renegotiate_size.setter
+    def renegotiate_size(self, value: str) -> None:
+        """Renegotiation size in megabytes."""
+    def clear_renegotiate_size(self) -> None:
+        """Clears ``renegotiate-size``."""
+    @property
+    def renegotiation(self) -> str | None: ...
+    @renegotiation.setter
+    def renegotiation(self, value: str) -> None:
+        """Renegotiation."""
+    def clear_renegotiation(self) -> None:
+        """Clears ``renegotiation``."""
+    @property
+    def retain_certificate(self) -> str | None: ...
+    @retain_certificate.setter
+    def retain_certificate(self, value: str) -> None:
+        """Client certificate stays in the session. Default: ``true``."""
+    def clear_retain_certificate(self) -> None:
+        """Clears ``retain-certificate``."""
+    @property
+    def secure_renegotiation(self) -> str | None: ...
+    @secure_renegotiation.setter
+    def secure_renegotiation(self, value: str) -> None:
+        """Secure renegotiation. Default: ``request``."""
+    def clear_secure_renegotiation(self) -> None:
+        """Clears ``secure-renegotiation``."""
+    @property
+    def server_name(self) -> str | None: ...
+    @server_name.setter
+    def server_name(self, value: str) -> None:
+        """Server name."""
+    def clear_server_name(self) -> None:
+        """Clears ``server-name``."""
+    @property
+    def session_mirroring(self) -> str | None: ...
+    @session_mirroring.setter
+    def session_mirroring(self, value: str) -> None:
+        """Session mirroring. Default: ``disabled``."""
+    def clear_session_mirroring(self) -> None:
+        """Clears ``session-mirroring``."""
+    @property
+    def session_ticket(self) -> str | None: ...
+    @session_ticket.setter
+    def session_ticket(self, value: str) -> None:
+        """Session ticket."""
+    def clear_session_ticket(self) -> None:
+        """Clears ``session-ticket``."""
+    @property
+    def session_ticket_timeout(self) -> int | None: ...
+    @session_ticket_timeout.setter
+    def session_ticket_timeout(self, value: int) -> None:
+        """Session ticket timeout. Default: ``0``."""
+    def clear_session_ticket_timeout(self) -> None:
+        """Clears ``session-ticket-timeout``."""
+    @property
+    def sni_default(self) -> str | None: ...
+    @sni_default.setter
+    def sni_default(self, value: str) -> None:
+        """Default profile for SNI. Default: ``false``."""
+    def clear_sni_default(self) -> None:
+        """Clears ``sni-default``."""
+    @property
+    def sni_require(self) -> str | None: ...
+    @sni_require.setter
+    def sni_require(self, value: str) -> None:
+        """SNI is required. Default: ``false``."""
+    def clear_sni_require(self) -> None:
+        """Clears ``sni-require``."""
+    @property
+    def ssl_c3d(self) -> str | None: ...
+    @ssl_c3d.setter
+    def ssl_c3d(self, value: str) -> None:
+        """Client certificate constrained delegation."""
+    def clear_ssl_c3d(self) -> None:
+        """Clears ``ssl-c3d``."""
+    @property
+    def ssl_forward_proxy(self) -> str | None: ...
+    @ssl_forward_proxy.setter
+    def ssl_forward_proxy(self, value: str) -> None:
+        """Forward proxy. Default: ``disabled``."""
+    def clear_ssl_forward_proxy(self) -> None:
+        """Clears ``ssl-forward-proxy``."""
+    @property
+    def ssl_forward_proxy_bypass(self) -> str | None: ...
+    @ssl_forward_proxy_bypass.setter
+    def ssl_forward_proxy_bypass(self, value: str) -> None:
+        """Forward proxy bypass. Default: ``disabled``."""
+    def clear_ssl_forward_proxy_bypass(self) -> None:
+        """Clears ``ssl-forward-proxy-bypass``."""
+    @property
+    def ssl_forward_proxy_verified_handshake(self) -> str | None: ...
+    @ssl_forward_proxy_verified_handshake.setter
+    def ssl_forward_proxy_verified_handshake(self, value: str) -> None:
+        """Verified handshake of the forward proxy."""
+    def clear_ssl_forward_proxy_verified_handshake(self) -> None:
+        """Clears ``ssl-forward-proxy-verified-handshake``."""
+    @property
+    def ssl_sign_hash(self) -> str | None: ...
+    @ssl_sign_hash.setter
+    def ssl_sign_hash(self, value: str) -> None:
+        """Signature hash. Default: ``any``."""
+    def clear_ssl_sign_hash(self) -> None:
+        """Clears ``ssl-sign-hash``."""
+    @property
+    def strict_resume(self) -> str | None: ...
+    @strict_resume.setter
+    def strict_resume(self, value: str) -> None:
+        """Strict resume."""
+    def clear_strict_resume(self) -> None:
+        """Clears ``strict-resume``."""
+    @property
+    def unclean_shutdown(self) -> str | None: ...
+    @unclean_shutdown.setter
+    def unclean_shutdown(self, value: str) -> None:
+        """Unclean shutdown."""
+    def clear_unclean_shutdown(self) -> None:
+        """Clears ``unclean-shutdown``."""
     @property
     def alert_timeout(self) -> str | None: ...
     @alert_timeout.setter
@@ -7550,27 +7961,6 @@ class ProfileClientSslEdit(Edit):
     def clear_alert_timeout(self) -> None:
         """Clears ``alert-timeout``."""
     @property
-    def allow_dynamic_record_sizing(self) -> str | None: ...
-    @allow_dynamic_record_sizing.setter
-    def allow_dynamic_record_sizing(self, value: str) -> None:
-        """allow-dynamic-record-sizing."""
-    def clear_allow_dynamic_record_sizing(self) -> None:
-        """Clears ``allow-dynamic-record-sizing``."""
-    @property
-    def allow_expired_crl(self) -> str | None: ...
-    @allow_expired_crl.setter
-    def allow_expired_crl(self, value: str) -> None:
-        """allow-expired-crl."""
-    def clear_allow_expired_crl(self) -> None:
-        """Clears ``allow-expired-crl``."""
-    @property
-    def allow_non_ssl(self) -> str | None: ...
-    @allow_non_ssl.setter
-    def allow_non_ssl(self, value: str) -> None:
-        """allow-non-ssl."""
-    def clear_allow_non_ssl(self) -> None:
-        """Clears ``allow-non-ssl``."""
-    @property
     def app_service(self) -> str | None: ...
     @app_service.setter
     def app_service(self, value: str) -> None:
@@ -7578,82 +7968,12 @@ class ProfileClientSslEdit(Edit):
     def clear_app_service(self) -> None:
         """Clears ``app-service``."""
     @property
-    def authenticate(self) -> str | None: ...
-    @authenticate.setter
-    def authenticate(self, value: str) -> None:
-        """authenticate."""
-    def clear_authenticate(self) -> None:
-        """Clears ``authenticate``."""
-    @property
-    def authenticate_depth(self) -> int | None: ...
-    @authenticate_depth.setter
-    def authenticate_depth(self, value: int) -> None:
-        """authenticate-depth."""
-    def clear_authenticate_depth(self) -> None:
-        """Clears ``authenticate-depth``."""
-    @property
-    def bypass_on_client_cert_fail(self) -> str | None: ...
-    @bypass_on_client_cert_fail.setter
-    def bypass_on_client_cert_fail(self, value: str) -> None:
-        """bypass-on-client-cert-fail. Default: ``disabled``."""
-    def clear_bypass_on_client_cert_fail(self) -> None:
-        """Clears ``bypass-on-client-cert-fail``."""
-    @property
-    def bypass_on_handshake_alert(self) -> str | None: ...
-    @bypass_on_handshake_alert.setter
-    def bypass_on_handshake_alert(self, value: str) -> None:
-        """bypass-on-handshake-alert. Default: ``disabled``."""
-    def clear_bypass_on_handshake_alert(self) -> None:
-        """Clears ``bypass-on-handshake-alert``."""
-    @property
-    def ca_file(self) -> str | None: ...
-    @ca_file.setter
-    def ca_file(self, value: str) -> None:
-        """ca-file."""
-    def clear_ca_file(self) -> None:
-        """Clears ``ca-file``."""
-    @property
-    def cache_size(self) -> int | None: ...
-    @cache_size.setter
-    def cache_size(self, value: int) -> None:
-        """cache-size."""
-    def clear_cache_size(self) -> None:
-        """Clears ``cache-size``."""
-    @property
-    def cache_timeout(self) -> int | None: ...
-    @cache_timeout.setter
-    def cache_timeout(self, value: int) -> None:
-        """cache-timeout."""
-    def clear_cache_timeout(self) -> None:
-        """Clears ``cache-timeout``."""
-    @property
     def cert_extension_includes(self) -> str | None: ...
     @cert_extension_includes.setter
     def cert_extension_includes(self, value: str) -> None:
         """cert-extension-includes."""
     def clear_cert_extension_includes(self) -> None:
         """Clears ``cert-extension-includes``."""
-    @property
-    def cert_lifespan(self) -> int | None: ...
-    @cert_lifespan.setter
-    def cert_lifespan(self, value: int) -> None:
-        """cert-lifespan. Default: ``30``."""
-    def clear_cert_lifespan(self) -> None:
-        """Clears ``cert-lifespan``."""
-    @property
-    def cert_lookup_by_ipaddr_port(self) -> str | None: ...
-    @cert_lookup_by_ipaddr_port.setter
-    def cert_lookup_by_ipaddr_port(self, value: str) -> None:
-        """cert-lookup-by-ipaddr-port. Default: ``disabled``."""
-    def clear_cert_lookup_by_ipaddr_port(self) -> None:
-        """Clears ``cert-lookup-by-ipaddr-port``."""
-    @property
-    def client_cert_ca(self) -> str | None: ...
-    @client_cert_ca.setter
-    def client_cert_ca(self, value: str) -> None:
-        """client-cert-ca."""
-    def clear_client_cert_ca(self) -> None:
-        """Clears ``client-cert-ca``."""
     @property
     def crl_file(self) -> str | None: ...
     @crl_file.setter
@@ -7683,27 +8003,6 @@ class ProfileClientSslEdit(Edit):
     def clear_destination_ip_whitelist(self) -> None:
         """Clears ``destination-ip-whitelist``."""
     @property
-    def forward_proxy_bypass_default_action(self) -> str | None: ...
-    @forward_proxy_bypass_default_action.setter
-    def forward_proxy_bypass_default_action(self, value: str) -> None:
-        """forward-proxy-bypass-default-action. Default: ``intercept``."""
-    def clear_forward_proxy_bypass_default_action(self) -> None:
-        """Clears ``forward-proxy-bypass-default-action``."""
-    @property
-    def generic_alert(self) -> str | None: ...
-    @generic_alert.setter
-    def generic_alert(self, value: str) -> None:
-        """generic-alert. Default: ``enabled``."""
-    def clear_generic_alert(self) -> None:
-        """Clears ``generic-alert``."""
-    @property
-    def handshake_timeout(self) -> str | None: ...
-    @handshake_timeout.setter
-    def handshake_timeout(self, value: str) -> None:
-        """handshake-timeout."""
-    def clear_handshake_timeout(self) -> None:
-        """Clears ``handshake-timeout``."""
-    @property
     def hostname_blacklist(self) -> str | None: ...
     @hostname_blacklist.setter
     def hostname_blacklist(self, value: str) -> None:
@@ -7718,69 +8017,6 @@ class ProfileClientSslEdit(Edit):
     def clear_hostname_whitelist(self) -> None:
         """Clears ``hostname-whitelist``."""
     @property
-    def inherit_certkeychain(self) -> str | None: ...
-    @inherit_certkeychain.setter
-    def inherit_certkeychain(self, value: str) -> None:
-        """inherit-certkeychain. Default: ``false``."""
-    def clear_inherit_certkeychain(self) -> None:
-        """Clears ``inherit-certkeychain``."""
-    @property
-    def max_active_handshakes(self) -> str | None: ...
-    @max_active_handshakes.setter
-    def max_active_handshakes(self, value: str) -> None:
-        """max-active-handshakes. Default: ``0``."""
-    def clear_max_active_handshakes(self) -> None:
-        """Clears ``max-active-handshakes``."""
-    @property
-    def max_aggregate_renegotiation_per_minute(self) -> str | None: ...
-    @max_aggregate_renegotiation_per_minute.setter
-    def max_aggregate_renegotiation_per_minute(self, value: str) -> None:
-        """max-aggregate-renegotiation-per-minute. Default: ``0``."""
-    def clear_max_aggregate_renegotiation_per_minute(self) -> None:
-        """Clears ``max-aggregate-renegotiation-per-minute``."""
-    @property
-    def max_renegotiations_per_minute(self) -> int | None: ...
-    @max_renegotiations_per_minute.setter
-    def max_renegotiations_per_minute(self, value: int) -> None:
-        """max-renegotiations-per-minute. Default: ``5``."""
-    def clear_max_renegotiations_per_minute(self) -> None:
-        """Clears ``max-renegotiations-per-minute``."""
-    @property
-    def maximum_record_size(self) -> int | None: ...
-    @maximum_record_size.setter
-    def maximum_record_size(self, value: int) -> None:
-        """maximum-record-size."""
-    def clear_maximum_record_size(self) -> None:
-        """Clears ``maximum-record-size``."""
-    @property
-    def mod_ssl_methods(self) -> str | None: ...
-    @mod_ssl_methods.setter
-    def mod_ssl_methods(self, value: str) -> None:
-        """mod-ssl-methods."""
-    def clear_mod_ssl_methods(self) -> None:
-        """Clears ``mod-ssl-methods``."""
-    @property
-    def mode(self) -> str | None: ...
-    @mode.setter
-    def mode(self, value: str) -> None:
-        """mode. Default: ``disabled``."""
-    def clear_mode(self) -> None:
-        """Clears ``mode``."""
-    @property
-    def notify_cert_status_to_virtual_server(self) -> str | None: ...
-    @notify_cert_status_to_virtual_server.setter
-    def notify_cert_status_to_virtual_server(self, value: str) -> None:
-        """notify-cert-status-to-virtual-server. Default: ``disabled``."""
-    def clear_notify_cert_status_to_virtual_server(self) -> None:
-        """Clears ``notify-cert-status-to-virtual-server``."""
-    @property
-    def ocsp_stapling(self) -> str | None: ...
-    @ocsp_stapling.setter
-    def ocsp_stapling(self, value: str) -> None:
-        """ocsp-stapling. Default: ``disabled``."""
-    def clear_ocsp_stapling(self) -> None:
-        """Clears ``ocsp-stapling``."""
-    @property
     def tm_partition(self) -> str | None: ...
     @tm_partition.setter
     def tm_partition(self, value: str) -> None:
@@ -7794,20 +8030,6 @@ class ProfileClientSslEdit(Edit):
         """passphrase."""
     def clear_passphrase(self) -> None:
         """Clears ``passphrase``."""
-    @property
-    def peer_cert_mode(self) -> str | None: ...
-    @peer_cert_mode.setter
-    def peer_cert_mode(self, value: str) -> None:
-        """peer-cert-mode. Default: ``ignore``."""
-    def clear_peer_cert_mode(self) -> None:
-        """Clears ``peer-cert-mode``."""
-    @property
-    def peer_no_renegotiate_timeout(self) -> str | None: ...
-    @peer_no_renegotiate_timeout.setter
-    def peer_no_renegotiate_timeout(self, value: str) -> None:
-        """peer-no-renegotiate-timeout. Default: ``10``."""
-    def clear_peer_no_renegotiate_timeout(self) -> None:
-        """Clears ``peer-no-renegotiate-timeout``."""
     @property
     def proxy_ca_cert(self) -> str | None: ...
     @proxy_ca_cert.setter
@@ -7830,104 +8052,6 @@ class ProfileClientSslEdit(Edit):
     def clear_proxy_ca_passphrase(self) -> None:
         """Clears ``proxy-ca-passphrase``."""
     @property
-    def proxy_ssl(self) -> str | None: ...
-    @proxy_ssl.setter
-    def proxy_ssl(self, value: str) -> None:
-        """proxy-ssl. Default: ``disabled``."""
-    def clear_proxy_ssl(self) -> None:
-        """Clears ``proxy-ssl``."""
-    @property
-    def proxy_ssl_passthrough(self) -> str | None: ...
-    @proxy_ssl_passthrough.setter
-    def proxy_ssl_passthrough(self, value: str) -> None:
-        """proxy-ssl-passthrough. Default: ``disabled``."""
-    def clear_proxy_ssl_passthrough(self) -> None:
-        """Clears ``proxy-ssl-passthrough``."""
-    @property
-    def renegotiate_max_record_delay(self) -> str | None: ...
-    @renegotiate_max_record_delay.setter
-    def renegotiate_max_record_delay(self, value: str) -> None:
-        """renegotiate-max-record-delay."""
-    def clear_renegotiate_max_record_delay(self) -> None:
-        """Clears ``renegotiate-max-record-delay``."""
-    @property
-    def renegotiate_period(self) -> str | None: ...
-    @renegotiate_period.setter
-    def renegotiate_period(self, value: str) -> None:
-        """renegotiate-period."""
-    def clear_renegotiate_period(self) -> None:
-        """Clears ``renegotiate-period``."""
-    @property
-    def renegotiate_size(self) -> str | None: ...
-    @renegotiate_size.setter
-    def renegotiate_size(self, value: str) -> None:
-        """renegotiate-size."""
-    def clear_renegotiate_size(self) -> None:
-        """Clears ``renegotiate-size``."""
-    @property
-    def renegotiation(self) -> str | None: ...
-    @renegotiation.setter
-    def renegotiation(self, value: str) -> None:
-        """renegotiation."""
-    def clear_renegotiation(self) -> None:
-        """Clears ``renegotiation``."""
-    @property
-    def retain_certificate(self) -> str | None: ...
-    @retain_certificate.setter
-    def retain_certificate(self, value: str) -> None:
-        """retain-certificate. Default: ``true``."""
-    def clear_retain_certificate(self) -> None:
-        """Clears ``retain-certificate``."""
-    @property
-    def secure_renegotiation(self) -> str | None: ...
-    @secure_renegotiation.setter
-    def secure_renegotiation(self, value: str) -> None:
-        """secure-renegotiation. Default: ``request``."""
-    def clear_secure_renegotiation(self) -> None:
-        """Clears ``secure-renegotiation``."""
-    @property
-    def server_name(self) -> str | None: ...
-    @server_name.setter
-    def server_name(self, value: str) -> None:
-        """server-name."""
-    def clear_server_name(self) -> None:
-        """Clears ``server-name``."""
-    @property
-    def session_mirroring(self) -> str | None: ...
-    @session_mirroring.setter
-    def session_mirroring(self, value: str) -> None:
-        """session-mirroring. Default: ``disabled``."""
-    def clear_session_mirroring(self) -> None:
-        """Clears ``session-mirroring``."""
-    @property
-    def session_ticket(self) -> str | None: ...
-    @session_ticket.setter
-    def session_ticket(self, value: str) -> None:
-        """session-ticket."""
-    def clear_session_ticket(self) -> None:
-        """Clears ``session-ticket``."""
-    @property
-    def session_ticket_timeout(self) -> int | None: ...
-    @session_ticket_timeout.setter
-    def session_ticket_timeout(self, value: int) -> None:
-        """session-ticket-timeout. Default: ``0``."""
-    def clear_session_ticket_timeout(self) -> None:
-        """Clears ``session-ticket-timeout``."""
-    @property
-    def sni_default(self) -> str | None: ...
-    @sni_default.setter
-    def sni_default(self, value: str) -> None:
-        """sni-default. Default: ``false``."""
-    def clear_sni_default(self) -> None:
-        """Clears ``sni-default``."""
-    @property
-    def sni_require(self) -> str | None: ...
-    @sni_require.setter
-    def sni_require(self, value: str) -> None:
-        """sni-require. Default: ``false``."""
-    def clear_sni_require(self) -> None:
-        """Clears ``sni-require``."""
-    @property
     def source_ip_blacklist(self) -> str | None: ...
     @source_ip_blacklist.setter
     def source_ip_blacklist(self, value: str) -> None:
@@ -7941,41 +8065,6 @@ class ProfileClientSslEdit(Edit):
         """source-ip-whitelist."""
     def clear_source_ip_whitelist(self) -> None:
         """Clears ``source-ip-whitelist``."""
-    @property
-    def ssl_forward_proxy(self) -> str | None: ...
-    @ssl_forward_proxy.setter
-    def ssl_forward_proxy(self, value: str) -> None:
-        """ssl-forward-proxy. Default: ``disabled``."""
-    def clear_ssl_forward_proxy(self) -> None:
-        """Clears ``ssl-forward-proxy``."""
-    @property
-    def ssl_forward_proxy_bypass(self) -> str | None: ...
-    @ssl_forward_proxy_bypass.setter
-    def ssl_forward_proxy_bypass(self, value: str) -> None:
-        """ssl-forward-proxy-bypass. Default: ``disabled``."""
-    def clear_ssl_forward_proxy_bypass(self) -> None:
-        """Clears ``ssl-forward-proxy-bypass``."""
-    @property
-    def ssl_sign_hash(self) -> str | None: ...
-    @ssl_sign_hash.setter
-    def ssl_sign_hash(self, value: str) -> None:
-        """ssl-sign-hash. Default: ``any``."""
-    def clear_ssl_sign_hash(self) -> None:
-        """Clears ``ssl-sign-hash``."""
-    @property
-    def strict_resume(self) -> str | None: ...
-    @strict_resume.setter
-    def strict_resume(self, value: str) -> None:
-        """strict-resume."""
-    def clear_strict_resume(self) -> None:
-        """Clears ``strict-resume``."""
-    @property
-    def unclean_shutdown(self) -> str | None: ...
-    @unclean_shutdown.setter
-    def unclean_shutdown(self, value: str) -> None:
-        """unclean-shutdown."""
-    def clear_unclean_shutdown(self) -> None:
-        """Clears ``unclean-shutdown``."""
 
 class ProfileConnector(Object):
     """ltm/profile/connector.
@@ -11491,6 +11580,9 @@ class Rule(Object):
     def definition(self) -> str | None:
         """Definition."""
     @property
+    def ignore_verification(self) -> str | None:
+        """Signature is not checked. Default: ``false``."""
+    @property
     def action(self) -> str | None:
         """action. Default: ``none``."""
     @property
@@ -11505,9 +11597,6 @@ class Rule(Object):
     @property
     def hidden(self) -> bool | None:
         """hidden."""
-    @property
-    def ignore_verification(self) -> str | None:
-        """ignore-verification."""
     @property
     def nodelete(self) -> bool | None:
         """nodelete."""
@@ -11540,6 +11629,13 @@ class RuleEdit(Edit):
         """Definition."""
     def clear_definition(self) -> None:
         """Clears ``definition``."""
+    @property
+    def ignore_verification(self) -> str | None: ...
+    @ignore_verification.setter
+    def ignore_verification(self, value: str) -> None:
+        """Signature is not checked. Default: ``false``."""
+    def clear_ignore_verification(self) -> None:
+        """Clears ``ignore-verification``."""
     @property
     def action(self) -> str | None: ...
     @action.setter
@@ -11575,13 +11671,6 @@ class RuleEdit(Edit):
         """hidden."""
     def clear_hidden(self) -> None:
         """Clears ``hidden``."""
-    @property
-    def ignore_verification(self) -> str | None: ...
-    @ignore_verification.setter
-    def ignore_verification(self, value: str) -> None:
-        """ignore-verification."""
-    def clear_ignore_verification(self) -> None:
-        """Clears ``ignore-verification``."""
     @property
     def nodelete(self) -> bool | None: ...
     @nodelete.setter

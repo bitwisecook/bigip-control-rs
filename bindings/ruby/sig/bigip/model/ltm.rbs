@@ -577,6 +577,12 @@ module BigIP
         # Allow.
         def allow: () -> Array[String]?
 
+        # Description.
+        def description: () -> String?
+
+        # Order of the ciphers. Default: <tt>default</tt>.
+        def ordering: () -> String?
+
         # Require.
         def require: () -> Array[String]?
 
@@ -585,12 +591,6 @@ module BigIP
 
         # app-service.
         def app_service: () -> String?
-
-        # description.
-        def description: () -> String?
-
-        # ordering. Default: <tt>default</tt>.
-        def ordering: () -> String?
 
         # tm-partition. Default: <tt>Common</tt>.
         def tm_partition: () -> String?
@@ -606,6 +606,16 @@ module BigIP
         # Clears <tt>allow</tt>.
         def clear_allow: () -> self
 
+        # Description.
+        def description=: (String value) -> String
+        # Clears <tt>description</tt>.
+        def clear_description: () -> self
+
+        # Order of the ciphers. Default: <tt>default</tt>.
+        def ordering=: (String value) -> String
+        # Clears <tt>ordering</tt>.
+        def clear_ordering: () -> self
+
         # Require.
         def require=: (Array[::BigIP::Model::KindObject | String] value) -> Array[::BigIP::Model::KindObject | String]
         # Clears <tt>require</tt>.
@@ -620,16 +630,6 @@ module BigIP
         def app_service=: (String value) -> String
         # Clears <tt>app-service</tt>.
         def clear_app_service: () -> self
-
-        # description.
-        def description=: (String value) -> String
-        # Clears <tt>description</tt>.
-        def clear_description: () -> self
-
-        # ordering. Default: <tt>default</tt>.
-        def ordering=: (String value) -> String
-        # Clears <tt>ordering</tt>.
-        def clear_ordering: () -> self
 
         # tm-partition. Default: <tt>Common</tt>.
         def tm_partition=: (String value) -> String
@@ -647,14 +647,14 @@ module BigIP
         # Cipher suites.
         def cipher: () -> String?
 
+        # Description.
+        def description: () -> String?
+
         # Key exchange groups. Default: <tt>DEFAULT</tt>.
         def dh_groups: () -> String?
 
         # app-service.
         def app_service: () -> String?
-
-        # description.
-        def description: () -> String?
 
         # tm-partition. Default: <tt>Common</tt>.
         def tm_partition: () -> String?
@@ -670,6 +670,11 @@ module BigIP
         # Clears <tt>cipher</tt>.
         def clear_cipher: () -> self
 
+        # Description.
+        def description=: (String value) -> String
+        # Clears <tt>description</tt>.
+        def clear_description: () -> self
+
         # Key exchange groups. Default: <tt>DEFAULT</tt>.
         def dh_groups=: (String value) -> String
         # Clears <tt>dh-groups</tt>.
@@ -679,11 +684,6 @@ module BigIP
         def app_service=: (String value) -> String
         # Clears <tt>app-service</tt>.
         def clear_app_service: () -> self
-
-        # description.
-        def description=: (String value) -> String
-        # Clears <tt>description</tt>.
-        def clear_description: () -> self
 
         # tm-partition. Default: <tt>Common</tt>.
         def tm_partition=: (String value) -> String
@@ -4732,35 +4732,38 @@ module BigIP
         # Description.
         def description: () -> String?
 
+        # Connection rate limit. Default: <tt>disabled</tt>.
+        def rate_limit: () -> String?
+
+        # Dynamic ratio. Default: <tt>1</tt>.
+        def dynamic_ratio: () -> Integer?
+
         # Health monitors. Default: <tt>default</tt>.
         def monitor: () -> String?
+
+        # Delay timeout. Default: <tt>0</tt>.
+        def delay_timeout: () -> Integer?
 
         # Ratio. Default: <tt>1</tt>.
         def ratio: () -> Integer?
 
+        # Log of monitor actions. Default: <tt>disabled</tt>.
+        def logging: () -> String?
+
+        # Session. Default: <tt>user-enabled</tt>.
+        def session: () -> String?
+
+        # State. The device sets it.
+        def state: () -> String?
+
+        # Made from a domain name. Default: <tt>false</tt>. The device sets it.
+        def ephemeral: () -> String?
+
         # app-service.
         def app_service: () -> String?
 
-        # dynamic-ratio. Default: <tt>1</tt>.
-        def dynamic_ratio: () -> Integer?
-
-        # ephemeral. Default: <tt>false</tt>. The device sets it.
-        def ephemeral: () -> String?
-
-        # logging. Default: <tt>disabled</tt>.
-        def logging: () -> String?
-
         # tm-partition. Default: <tt>Common</tt>.
         def tm_partition: () -> String?
-
-        # rate-limit. Default: <tt>0</tt>.
-        def rate_limit: () -> String?
-
-        # session. Default: <tt>user-enabled</tt>.
-        def session: () -> String?
-
-        # state.
-        def state: () -> String?
       end
 
       # The changes to one <tt>ltm/node</tt> in a transaction. Assign a field to set it, and call its
@@ -4783,50 +4786,50 @@ module BigIP
         # Clears <tt>description</tt>.
         def clear_description: () -> self
 
+        # Connection rate limit. Default: <tt>disabled</tt>.
+        def rate_limit=: (String value) -> String
+        # Clears <tt>rate-limit</tt>.
+        def clear_rate_limit: () -> self
+
+        # Dynamic ratio. Default: <tt>1</tt>.
+        def dynamic_ratio=: (Integer value) -> Integer
+        # Clears <tt>dynamic-ratio</tt>.
+        def clear_dynamic_ratio: () -> self
+
         # Health monitors. Default: <tt>default</tt>.
         def monitor=: (String value) -> String
         # Clears <tt>monitor</tt>.
         def clear_monitor: () -> self
+
+        # Delay timeout. Default: <tt>0</tt>.
+        def delay_timeout=: (Integer value) -> Integer
+        # Clears <tt>delay-timeout</tt>.
+        def clear_delay_timeout: () -> self
 
         # Ratio. Default: <tt>1</tt>.
         def ratio=: (Integer value) -> Integer
         # Clears <tt>ratio</tt>.
         def clear_ratio: () -> self
 
+        # Log of monitor actions. Default: <tt>disabled</tt>.
+        def logging=: (String value) -> String
+        # Clears <tt>logging</tt>.
+        def clear_logging: () -> self
+
+        # Session. Default: <tt>user-enabled</tt>.
+        def session=: (String value) -> String
+        # Clears <tt>session</tt>.
+        def clear_session: () -> self
+
         # app-service.
         def app_service=: (String value) -> String
         # Clears <tt>app-service</tt>.
         def clear_app_service: () -> self
 
-        # dynamic-ratio. Default: <tt>1</tt>.
-        def dynamic_ratio=: (Integer value) -> Integer
-        # Clears <tt>dynamic-ratio</tt>.
-        def clear_dynamic_ratio: () -> self
-
-        # logging. Default: <tt>disabled</tt>.
-        def logging=: (String value) -> String
-        # Clears <tt>logging</tt>.
-        def clear_logging: () -> self
-
         # tm-partition. Default: <tt>Common</tt>.
         def tm_partition=: (String value) -> String
         # Clears <tt>tm-partition</tt>.
         def clear_tm_partition: () -> self
-
-        # rate-limit. Default: <tt>0</tt>.
-        def rate_limit=: (String value) -> String
-        # Clears <tt>rate-limit</tt>.
-        def clear_rate_limit: () -> self
-
-        # session. Default: <tt>user-enabled</tt>.
-        def session=: (String value) -> String
-        # Clears <tt>session</tt>.
-        def clear_session: () -> self
-
-        # state.
-        def state=: (String value) -> String
-        # Clears <tt>state</tt>.
-        def clear_state: () -> self
       end
 
       # ltm/persistence/cookie.
@@ -6966,56 +6969,185 @@ module BigIP
         # Ciphers.
         def ciphers: () -> String?
 
+        # Dynamic record sizing.
+        def allow_dynamic_record_sizing: () -> String?
+
         # Options.
         def options: () -> String?
+
+        # Expired CRL allowed.
+        def allow_expired_crl: () -> String?
+
+        # Non-SSL connections.
+        def allow_non_ssl: () -> String?
+
+        # Frequency of client authentication.
+        def authenticate: () -> String?
+
+        # Certificate chain depth.
+        def authenticate_depth: () -> Integer?
+
+        # Bypass on a client certificate failure. Default: <tt>disabled</tt>.
+        def bypass_on_client_cert_fail: () -> String?
+
+        # Bypass on a handshake alert. Default: <tt>disabled</tt>.
+        def bypass_on_handshake_alert: () -> String?
+
+        # Unknown OCSP status of a delegated certificate.
+        def c3d_drop_unknown_ocsp_status: () -> String?
+
+        # Trusted certificate authorities.
+        def ca_file: () -> String?
+
+        # Session cache size.
+        def cache_size: () -> Integer?
+
+        # Session cache timeout.
+        def cache_timeout: () -> Integer?
+
+        # Lifespan of a made certificate. Default: <tt>30</tt>.
+        def cert_lifespan: () -> Integer?
+
+        # Certificate lookup by address and port. Default: <tt>disabled</tt>.
+        def cert_lookup_by_ipaddr_port: () -> String?
+
+        # Advertised certificate authorities.
+        def client_cert_ca: () -> String?
+
+        # TLS 1.3 early data.
+        def data_0rtt: () -> String?
+
+        # Default action of the forward proxy bypass. Default: <tt>intercept</tt>.
+        def forward_proxy_bypass_default_action: () -> String?
+
+        # Generic alert. Default: <tt>enabled</tt>.
+        def generic_alert: () -> String?
+
+        # Handshake timeout.
+        def handshake_timeout: () -> String?
+
+        # CA key chain comes from the parent. The device sets it.
+        def inherit_ca_certkeychain: () -> String?
+
+        # Key chain comes from the parent. Default: <tt>false</tt>. The device sets it.
+        def inherit_certkeychain: () -> String?
+
+        # Log publisher.
+        def log_publisher: () -> String?
+
+        # Log level of delegation events.
+        def log_ssl_c3d_events: () -> String?
+
+        # Log level of client authentication events.
+        def log_ssl_client_authentication_events: () -> String?
+
+        # Log level of forward proxy events.
+        def log_ssl_forward_proxy_events: () -> String?
+
+        # Log level of handshake events.
+        def log_ssl_handshake_events: () -> String?
+
+        # Maximum active handshakes. Default: <tt>0</tt>.
+        def max_active_handshakes: () -> String?
+
+        # Maximum renegotiations of the profile each minute. Default: <tt>0</tt>.
+        def max_aggregate_renegotiation_per_minute: () -> String?
+
+        # Maximum renegotiations of a connection each minute. Default: <tt>5</tt>.
+        def max_renegotiations_per_minute: () -> Integer?
+
+        # Maximum record size.
+        def maximum_record_size: () -> Integer?
+
+        # ModSSL methods.
+        def mod_ssl_methods: () -> String?
+
+        # State. Default: <tt>disabled</tt>.
+        def mode: () -> String?
+
+        # Certificate status goes to the virtual server. Default: <tt>disabled</tt>.
+        def notify_cert_status_to_virtual_server: () -> String?
+
+        # OCSP stapling. Default: <tt>disabled</tt>.
+        def ocsp_stapling: () -> String?
+
+        # Client certificate. Default: <tt>ignore</tt>.
+        def peer_cert_mode: () -> String?
+
+        # Timeout when the peer does not renegotiate. Default: <tt>10</tt>.
+        def peer_no_renegotiate_timeout: () -> String?
+
+        # Proxy SSL. Default: <tt>disabled</tt>.
+        def proxy_ssl: () -> String?
+
+        # Proxy SSL passthrough. Default: <tt>disabled</tt>.
+        def proxy_ssl_passthrough: () -> String?
+
+        # Maximum record delay of a renegotiation.
+        def renegotiate_max_record_delay: () -> String?
+
+        # Renegotiation period.
+        def renegotiate_period: () -> String?
+
+        # Renegotiation size in megabytes.
+        def renegotiate_size: () -> String?
+
+        # Renegotiation.
+        def renegotiation: () -> String?
+
+        # Client certificate stays in the session. Default: <tt>true</tt>.
+        def retain_certificate: () -> String?
+
+        # Secure renegotiation. Default: <tt>request</tt>.
+        def secure_renegotiation: () -> String?
+
+        # Server name.
+        def server_name: () -> String?
+
+        # Session mirroring. Default: <tt>disabled</tt>.
+        def session_mirroring: () -> String?
+
+        # Session ticket.
+        def session_ticket: () -> String?
+
+        # Session ticket timeout. Default: <tt>0</tt>.
+        def session_ticket_timeout: () -> Integer?
+
+        # Default profile for SNI. Default: <tt>false</tt>.
+        def sni_default: () -> String?
+
+        # SNI is required. Default: <tt>false</tt>.
+        def sni_require: () -> String?
+
+        # Client certificate constrained delegation.
+        def ssl_c3d: () -> String?
+
+        # Forward proxy. Default: <tt>disabled</tt>.
+        def ssl_forward_proxy: () -> String?
+
+        # Forward proxy bypass. Default: <tt>disabled</tt>.
+        def ssl_forward_proxy_bypass: () -> String?
+
+        # Verified handshake of the forward proxy.
+        def ssl_forward_proxy_verified_handshake: () -> String?
+
+        # Signature hash. Default: <tt>any</tt>.
+        def ssl_sign_hash: () -> String?
+
+        # Strict resume.
+        def strict_resume: () -> String?
+
+        # Unclean shutdown.
+        def unclean_shutdown: () -> String?
 
         # alert-timeout.
         def alert_timeout: () -> String?
 
-        # allow-dynamic-record-sizing.
-        def allow_dynamic_record_sizing: () -> String?
-
-        # allow-expired-crl.
-        def allow_expired_crl: () -> String?
-
-        # allow-non-ssl.
-        def allow_non_ssl: () -> String?
-
         # app-service.
         def app_service: () -> String?
 
-        # authenticate.
-        def authenticate: () -> String?
-
-        # authenticate-depth.
-        def authenticate_depth: () -> Integer?
-
-        # bypass-on-client-cert-fail. Default: <tt>disabled</tt>.
-        def bypass_on_client_cert_fail: () -> String?
-
-        # bypass-on-handshake-alert. Default: <tt>disabled</tt>.
-        def bypass_on_handshake_alert: () -> String?
-
-        # ca-file.
-        def ca_file: () -> String?
-
-        # cache-size.
-        def cache_size: () -> Integer?
-
-        # cache-timeout.
-        def cache_timeout: () -> Integer?
-
         # cert-extension-includes.
         def cert_extension_includes: () -> String?
-
-        # cert-lifespan. Default: <tt>30</tt>.
-        def cert_lifespan: () -> Integer?
-
-        # cert-lookup-by-ipaddr-port. Default: <tt>disabled</tt>.
-        def cert_lookup_by_ipaddr_port: () -> String?
-
-        # client-cert-ca.
-        def client_cert_ca: () -> String?
 
         # crl-file.
         def crl_file: () -> String?
@@ -7029,59 +7161,17 @@ module BigIP
         # destination-ip-whitelist.
         def destination_ip_whitelist: () -> String?
 
-        # forward-proxy-bypass-default-action. Default: <tt>intercept</tt>.
-        def forward_proxy_bypass_default_action: () -> String?
-
-        # generic-alert. Default: <tt>enabled</tt>.
-        def generic_alert: () -> String?
-
-        # handshake-timeout.
-        def handshake_timeout: () -> String?
-
         # hostname-blacklist.
         def hostname_blacklist: () -> String?
 
         # hostname-whitelist.
         def hostname_whitelist: () -> String?
 
-        # inherit-certkeychain. Default: <tt>false</tt>.
-        def inherit_certkeychain: () -> String?
-
-        # max-active-handshakes. Default: <tt>0</tt>.
-        def max_active_handshakes: () -> String?
-
-        # max-aggregate-renegotiation-per-minute. Default: <tt>0</tt>.
-        def max_aggregate_renegotiation_per_minute: () -> String?
-
-        # max-renegotiations-per-minute. Default: <tt>5</tt>.
-        def max_renegotiations_per_minute: () -> Integer?
-
-        # maximum-record-size.
-        def maximum_record_size: () -> Integer?
-
-        # mod-ssl-methods.
-        def mod_ssl_methods: () -> String?
-
-        # mode. Default: <tt>disabled</tt>.
-        def mode: () -> String?
-
-        # notify-cert-status-to-virtual-server. Default: <tt>disabled</tt>.
-        def notify_cert_status_to_virtual_server: () -> String?
-
-        # ocsp-stapling. Default: <tt>disabled</tt>.
-        def ocsp_stapling: () -> String?
-
         # tm-partition. Default: <tt>Common</tt>.
         def tm_partition: () -> String?
 
         # passphrase.
         def passphrase: () -> String?
-
-        # peer-cert-mode. Default: <tt>ignore</tt>.
-        def peer_cert_mode: () -> String?
-
-        # peer-no-renegotiate-timeout. Default: <tt>10</tt>.
-        def peer_no_renegotiate_timeout: () -> String?
 
         # proxy-ca-cert.
         def proxy_ca_cert: () -> String?
@@ -7092,68 +7182,11 @@ module BigIP
         # proxy-ca-passphrase.
         def proxy_ca_passphrase: () -> String?
 
-        # proxy-ssl. Default: <tt>disabled</tt>.
-        def proxy_ssl: () -> String?
-
-        # proxy-ssl-passthrough. Default: <tt>disabled</tt>.
-        def proxy_ssl_passthrough: () -> String?
-
-        # renegotiate-max-record-delay.
-        def renegotiate_max_record_delay: () -> String?
-
-        # renegotiate-period.
-        def renegotiate_period: () -> String?
-
-        # renegotiate-size.
-        def renegotiate_size: () -> String?
-
-        # renegotiation.
-        def renegotiation: () -> String?
-
-        # retain-certificate. Default: <tt>true</tt>.
-        def retain_certificate: () -> String?
-
-        # secure-renegotiation. Default: <tt>request</tt>.
-        def secure_renegotiation: () -> String?
-
-        # server-name.
-        def server_name: () -> String?
-
-        # session-mirroring. Default: <tt>disabled</tt>.
-        def session_mirroring: () -> String?
-
-        # session-ticket.
-        def session_ticket: () -> String?
-
-        # session-ticket-timeout. Default: <tt>0</tt>.
-        def session_ticket_timeout: () -> Integer?
-
-        # sni-default. Default: <tt>false</tt>.
-        def sni_default: () -> String?
-
-        # sni-require. Default: <tt>false</tt>.
-        def sni_require: () -> String?
-
         # source-ip-blacklist.
         def source_ip_blacklist: () -> String?
 
         # source-ip-whitelist.
         def source_ip_whitelist: () -> String?
-
-        # ssl-forward-proxy. Default: <tt>disabled</tt>.
-        def ssl_forward_proxy: () -> String?
-
-        # ssl-forward-proxy-bypass. Default: <tt>disabled</tt>.
-        def ssl_forward_proxy_bypass: () -> String?
-
-        # ssl-sign-hash. Default: <tt>any</tt>.
-        def ssl_sign_hash: () -> String?
-
-        # strict-resume.
-        def strict_resume: () -> String?
-
-        # unclean-shutdown.
-        def unclean_shutdown: () -> String?
       end
 
       # The changes to one <tt>ltm/profile/client-ssl</tt> in a transaction. Assign a field to set it, and call its
@@ -7191,90 +7224,295 @@ module BigIP
         # Clears <tt>ciphers</tt>.
         def clear_ciphers: () -> self
 
+        # Dynamic record sizing.
+        def allow_dynamic_record_sizing=: (String value) -> String
+        # Clears <tt>allow-dynamic-record-sizing</tt>.
+        def clear_allow_dynamic_record_sizing: () -> self
+
         # Options.
         def options=: (String value) -> String
         # Clears <tt>options</tt>.
         def clear_options: () -> self
+
+        # Expired CRL allowed.
+        def allow_expired_crl=: (String value) -> String
+        # Clears <tt>allow-expired-crl</tt>.
+        def clear_allow_expired_crl: () -> self
+
+        # Non-SSL connections.
+        def allow_non_ssl=: (String value) -> String
+        # Clears <tt>allow-non-ssl</tt>.
+        def clear_allow_non_ssl: () -> self
+
+        # Frequency of client authentication.
+        def authenticate=: (String value) -> String
+        # Clears <tt>authenticate</tt>.
+        def clear_authenticate: () -> self
+
+        # Certificate chain depth.
+        def authenticate_depth=: (Integer value) -> Integer
+        # Clears <tt>authenticate-depth</tt>.
+        def clear_authenticate_depth: () -> self
+
+        # Bypass on a client certificate failure. Default: <tt>disabled</tt>.
+        def bypass_on_client_cert_fail=: (String value) -> String
+        # Clears <tt>bypass-on-client-cert-fail</tt>.
+        def clear_bypass_on_client_cert_fail: () -> self
+
+        # Bypass on a handshake alert. Default: <tt>disabled</tt>.
+        def bypass_on_handshake_alert=: (String value) -> String
+        # Clears <tt>bypass-on-handshake-alert</tt>.
+        def clear_bypass_on_handshake_alert: () -> self
+
+        # Unknown OCSP status of a delegated certificate.
+        def c3d_drop_unknown_ocsp_status=: (String value) -> String
+        # Clears <tt>c3d-drop-unknown-ocsp-status</tt>.
+        def clear_c3d_drop_unknown_ocsp_status: () -> self
+
+        # Trusted certificate authorities.
+        def ca_file=: ((::BigIP::Model::KindObject | String) value) -> (::BigIP::Model::KindObject | String)
+        # Clears <tt>ca-file</tt>.
+        def clear_ca_file: () -> self
+
+        # Session cache size.
+        def cache_size=: (Integer value) -> Integer
+        # Clears <tt>cache-size</tt>.
+        def clear_cache_size: () -> self
+
+        # Session cache timeout.
+        def cache_timeout=: (Integer value) -> Integer
+        # Clears <tt>cache-timeout</tt>.
+        def clear_cache_timeout: () -> self
+
+        # Lifespan of a made certificate. Default: <tt>30</tt>.
+        def cert_lifespan=: (Integer value) -> Integer
+        # Clears <tt>cert-lifespan</tt>.
+        def clear_cert_lifespan: () -> self
+
+        # Certificate lookup by address and port. Default: <tt>disabled</tt>.
+        def cert_lookup_by_ipaddr_port=: (String value) -> String
+        # Clears <tt>cert-lookup-by-ipaddr-port</tt>.
+        def clear_cert_lookup_by_ipaddr_port: () -> self
+
+        # Advertised certificate authorities.
+        def client_cert_ca=: ((::BigIP::Model::KindObject | String) value) -> (::BigIP::Model::KindObject | String)
+        # Clears <tt>client-cert-ca</tt>.
+        def clear_client_cert_ca: () -> self
+
+        # TLS 1.3 early data.
+        def data_0rtt=: (String value) -> String
+        # Clears <tt>data-0rtt</tt>.
+        def clear_data_0rtt: () -> self
+
+        # Default action of the forward proxy bypass. Default: <tt>intercept</tt>.
+        def forward_proxy_bypass_default_action=: (String value) -> String
+        # Clears <tt>forward-proxy-bypass-default-action</tt>.
+        def clear_forward_proxy_bypass_default_action: () -> self
+
+        # Generic alert. Default: <tt>enabled</tt>.
+        def generic_alert=: (String value) -> String
+        # Clears <tt>generic-alert</tt>.
+        def clear_generic_alert: () -> self
+
+        # Handshake timeout.
+        def handshake_timeout=: (String value) -> String
+        # Clears <tt>handshake-timeout</tt>.
+        def clear_handshake_timeout: () -> self
+
+        # Log publisher.
+        def log_publisher=: ((::BigIP::Model::KindObject | String) value) -> (::BigIP::Model::KindObject | String)
+        # Clears <tt>log-publisher</tt>.
+        def clear_log_publisher: () -> self
+
+        # Log level of delegation events.
+        def log_ssl_c3d_events=: (String value) -> String
+        # Clears <tt>log-ssl-c3d-events</tt>.
+        def clear_log_ssl_c3d_events: () -> self
+
+        # Log level of client authentication events.
+        def log_ssl_client_authentication_events=: (String value) -> String
+        # Clears <tt>log-ssl-client-authentication-events</tt>.
+        def clear_log_ssl_client_authentication_events: () -> self
+
+        # Log level of forward proxy events.
+        def log_ssl_forward_proxy_events=: (String value) -> String
+        # Clears <tt>log-ssl-forward-proxy-events</tt>.
+        def clear_log_ssl_forward_proxy_events: () -> self
+
+        # Log level of handshake events.
+        def log_ssl_handshake_events=: (String value) -> String
+        # Clears <tt>log-ssl-handshake-events</tt>.
+        def clear_log_ssl_handshake_events: () -> self
+
+        # Maximum active handshakes. Default: <tt>0</tt>.
+        def max_active_handshakes=: (String value) -> String
+        # Clears <tt>max-active-handshakes</tt>.
+        def clear_max_active_handshakes: () -> self
+
+        # Maximum renegotiations of the profile each minute. Default: <tt>0</tt>.
+        def max_aggregate_renegotiation_per_minute=: (String value) -> String
+        # Clears <tt>max-aggregate-renegotiation-per-minute</tt>.
+        def clear_max_aggregate_renegotiation_per_minute: () -> self
+
+        # Maximum renegotiations of a connection each minute. Default: <tt>5</tt>.
+        def max_renegotiations_per_minute=: (Integer value) -> Integer
+        # Clears <tt>max-renegotiations-per-minute</tt>.
+        def clear_max_renegotiations_per_minute: () -> self
+
+        # Maximum record size.
+        def maximum_record_size=: (Integer value) -> Integer
+        # Clears <tt>maximum-record-size</tt>.
+        def clear_maximum_record_size: () -> self
+
+        # ModSSL methods.
+        def mod_ssl_methods=: (String value) -> String
+        # Clears <tt>mod-ssl-methods</tt>.
+        def clear_mod_ssl_methods: () -> self
+
+        # State. Default: <tt>disabled</tt>.
+        def mode=: (String value) -> String
+        # Clears <tt>mode</tt>.
+        def clear_mode: () -> self
+
+        # Certificate status goes to the virtual server. Default: <tt>disabled</tt>.
+        def notify_cert_status_to_virtual_server=: (String value) -> String
+        # Clears <tt>notify-cert-status-to-virtual-server</tt>.
+        def clear_notify_cert_status_to_virtual_server: () -> self
+
+        # OCSP stapling. Default: <tt>disabled</tt>.
+        def ocsp_stapling=: (String value) -> String
+        # Clears <tt>ocsp-stapling</tt>.
+        def clear_ocsp_stapling: () -> self
+
+        # Client certificate. Default: <tt>ignore</tt>.
+        def peer_cert_mode=: (String value) -> String
+        # Clears <tt>peer-cert-mode</tt>.
+        def clear_peer_cert_mode: () -> self
+
+        # Timeout when the peer does not renegotiate. Default: <tt>10</tt>.
+        def peer_no_renegotiate_timeout=: (String value) -> String
+        # Clears <tt>peer-no-renegotiate-timeout</tt>.
+        def clear_peer_no_renegotiate_timeout: () -> self
+
+        # Proxy SSL. Default: <tt>disabled</tt>.
+        def proxy_ssl=: (String value) -> String
+        # Clears <tt>proxy-ssl</tt>.
+        def clear_proxy_ssl: () -> self
+
+        # Proxy SSL passthrough. Default: <tt>disabled</tt>.
+        def proxy_ssl_passthrough=: (String value) -> String
+        # Clears <tt>proxy-ssl-passthrough</tt>.
+        def clear_proxy_ssl_passthrough: () -> self
+
+        # Maximum record delay of a renegotiation.
+        def renegotiate_max_record_delay=: (String value) -> String
+        # Clears <tt>renegotiate-max-record-delay</tt>.
+        def clear_renegotiate_max_record_delay: () -> self
+
+        # Renegotiation period.
+        def renegotiate_period=: (String value) -> String
+        # Clears <tt>renegotiate-period</tt>.
+        def clear_renegotiate_period: () -> self
+
+        # Renegotiation size in megabytes.
+        def renegotiate_size=: (String value) -> String
+        # Clears <tt>renegotiate-size</tt>.
+        def clear_renegotiate_size: () -> self
+
+        # Renegotiation.
+        def renegotiation=: (String value) -> String
+        # Clears <tt>renegotiation</tt>.
+        def clear_renegotiation: () -> self
+
+        # Client certificate stays in the session. Default: <tt>true</tt>.
+        def retain_certificate=: (String value) -> String
+        # Clears <tt>retain-certificate</tt>.
+        def clear_retain_certificate: () -> self
+
+        # Secure renegotiation. Default: <tt>request</tt>.
+        def secure_renegotiation=: (String value) -> String
+        # Clears <tt>secure-renegotiation</tt>.
+        def clear_secure_renegotiation: () -> self
+
+        # Server name.
+        def server_name=: (String value) -> String
+        # Clears <tt>server-name</tt>.
+        def clear_server_name: () -> self
+
+        # Session mirroring. Default: <tt>disabled</tt>.
+        def session_mirroring=: (String value) -> String
+        # Clears <tt>session-mirroring</tt>.
+        def clear_session_mirroring: () -> self
+
+        # Session ticket.
+        def session_ticket=: (String value) -> String
+        # Clears <tt>session-ticket</tt>.
+        def clear_session_ticket: () -> self
+
+        # Session ticket timeout. Default: <tt>0</tt>.
+        def session_ticket_timeout=: (Integer value) -> Integer
+        # Clears <tt>session-ticket-timeout</tt>.
+        def clear_session_ticket_timeout: () -> self
+
+        # Default profile for SNI. Default: <tt>false</tt>.
+        def sni_default=: (String value) -> String
+        # Clears <tt>sni-default</tt>.
+        def clear_sni_default: () -> self
+
+        # SNI is required. Default: <tt>false</tt>.
+        def sni_require=: (String value) -> String
+        # Clears <tt>sni-require</tt>.
+        def clear_sni_require: () -> self
+
+        # Client certificate constrained delegation.
+        def ssl_c3d=: (String value) -> String
+        # Clears <tt>ssl-c3d</tt>.
+        def clear_ssl_c3d: () -> self
+
+        # Forward proxy. Default: <tt>disabled</tt>.
+        def ssl_forward_proxy=: (String value) -> String
+        # Clears <tt>ssl-forward-proxy</tt>.
+        def clear_ssl_forward_proxy: () -> self
+
+        # Forward proxy bypass. Default: <tt>disabled</tt>.
+        def ssl_forward_proxy_bypass=: (String value) -> String
+        # Clears <tt>ssl-forward-proxy-bypass</tt>.
+        def clear_ssl_forward_proxy_bypass: () -> self
+
+        # Verified handshake of the forward proxy.
+        def ssl_forward_proxy_verified_handshake=: (String value) -> String
+        # Clears <tt>ssl-forward-proxy-verified-handshake</tt>.
+        def clear_ssl_forward_proxy_verified_handshake: () -> self
+
+        # Signature hash. Default: <tt>any</tt>.
+        def ssl_sign_hash=: (String value) -> String
+        # Clears <tt>ssl-sign-hash</tt>.
+        def clear_ssl_sign_hash: () -> self
+
+        # Strict resume.
+        def strict_resume=: (String value) -> String
+        # Clears <tt>strict-resume</tt>.
+        def clear_strict_resume: () -> self
+
+        # Unclean shutdown.
+        def unclean_shutdown=: (String value) -> String
+        # Clears <tt>unclean-shutdown</tt>.
+        def clear_unclean_shutdown: () -> self
 
         # alert-timeout.
         def alert_timeout=: (String value) -> String
         # Clears <tt>alert-timeout</tt>.
         def clear_alert_timeout: () -> self
 
-        # allow-dynamic-record-sizing.
-        def allow_dynamic_record_sizing=: (String value) -> String
-        # Clears <tt>allow-dynamic-record-sizing</tt>.
-        def clear_allow_dynamic_record_sizing: () -> self
-
-        # allow-expired-crl.
-        def allow_expired_crl=: (String value) -> String
-        # Clears <tt>allow-expired-crl</tt>.
-        def clear_allow_expired_crl: () -> self
-
-        # allow-non-ssl.
-        def allow_non_ssl=: (String value) -> String
-        # Clears <tt>allow-non-ssl</tt>.
-        def clear_allow_non_ssl: () -> self
-
         # app-service.
         def app_service=: (String value) -> String
         # Clears <tt>app-service</tt>.
         def clear_app_service: () -> self
 
-        # authenticate.
-        def authenticate=: (String value) -> String
-        # Clears <tt>authenticate</tt>.
-        def clear_authenticate: () -> self
-
-        # authenticate-depth.
-        def authenticate_depth=: (Integer value) -> Integer
-        # Clears <tt>authenticate-depth</tt>.
-        def clear_authenticate_depth: () -> self
-
-        # bypass-on-client-cert-fail. Default: <tt>disabled</tt>.
-        def bypass_on_client_cert_fail=: (String value) -> String
-        # Clears <tt>bypass-on-client-cert-fail</tt>.
-        def clear_bypass_on_client_cert_fail: () -> self
-
-        # bypass-on-handshake-alert. Default: <tt>disabled</tt>.
-        def bypass_on_handshake_alert=: (String value) -> String
-        # Clears <tt>bypass-on-handshake-alert</tt>.
-        def clear_bypass_on_handshake_alert: () -> self
-
-        # ca-file.
-        def ca_file=: (String value) -> String
-        # Clears <tt>ca-file</tt>.
-        def clear_ca_file: () -> self
-
-        # cache-size.
-        def cache_size=: (Integer value) -> Integer
-        # Clears <tt>cache-size</tt>.
-        def clear_cache_size: () -> self
-
-        # cache-timeout.
-        def cache_timeout=: (Integer value) -> Integer
-        # Clears <tt>cache-timeout</tt>.
-        def clear_cache_timeout: () -> self
-
         # cert-extension-includes.
         def cert_extension_includes=: (String value) -> String
         # Clears <tt>cert-extension-includes</tt>.
         def clear_cert_extension_includes: () -> self
-
-        # cert-lifespan. Default: <tt>30</tt>.
-        def cert_lifespan=: (Integer value) -> Integer
-        # Clears <tt>cert-lifespan</tt>.
-        def clear_cert_lifespan: () -> self
-
-        # cert-lookup-by-ipaddr-port. Default: <tt>disabled</tt>.
-        def cert_lookup_by_ipaddr_port=: (String value) -> String
-        # Clears <tt>cert-lookup-by-ipaddr-port</tt>.
-        def clear_cert_lookup_by_ipaddr_port: () -> self
-
-        # client-cert-ca.
-        def client_cert_ca=: (String value) -> String
-        # Clears <tt>client-cert-ca</tt>.
-        def clear_client_cert_ca: () -> self
 
         # crl-file.
         def crl_file=: (String value) -> String
@@ -7296,21 +7534,6 @@ module BigIP
         # Clears <tt>destination-ip-whitelist</tt>.
         def clear_destination_ip_whitelist: () -> self
 
-        # forward-proxy-bypass-default-action. Default: <tt>intercept</tt>.
-        def forward_proxy_bypass_default_action=: (String value) -> String
-        # Clears <tt>forward-proxy-bypass-default-action</tt>.
-        def clear_forward_proxy_bypass_default_action: () -> self
-
-        # generic-alert. Default: <tt>enabled</tt>.
-        def generic_alert=: (String value) -> String
-        # Clears <tt>generic-alert</tt>.
-        def clear_generic_alert: () -> self
-
-        # handshake-timeout.
-        def handshake_timeout=: (String value) -> String
-        # Clears <tt>handshake-timeout</tt>.
-        def clear_handshake_timeout: () -> self
-
         # hostname-blacklist.
         def hostname_blacklist=: (String value) -> String
         # Clears <tt>hostname-blacklist</tt>.
@@ -7321,51 +7544,6 @@ module BigIP
         # Clears <tt>hostname-whitelist</tt>.
         def clear_hostname_whitelist: () -> self
 
-        # inherit-certkeychain. Default: <tt>false</tt>.
-        def inherit_certkeychain=: (String value) -> String
-        # Clears <tt>inherit-certkeychain</tt>.
-        def clear_inherit_certkeychain: () -> self
-
-        # max-active-handshakes. Default: <tt>0</tt>.
-        def max_active_handshakes=: (String value) -> String
-        # Clears <tt>max-active-handshakes</tt>.
-        def clear_max_active_handshakes: () -> self
-
-        # max-aggregate-renegotiation-per-minute. Default: <tt>0</tt>.
-        def max_aggregate_renegotiation_per_minute=: (String value) -> String
-        # Clears <tt>max-aggregate-renegotiation-per-minute</tt>.
-        def clear_max_aggregate_renegotiation_per_minute: () -> self
-
-        # max-renegotiations-per-minute. Default: <tt>5</tt>.
-        def max_renegotiations_per_minute=: (Integer value) -> Integer
-        # Clears <tt>max-renegotiations-per-minute</tt>.
-        def clear_max_renegotiations_per_minute: () -> self
-
-        # maximum-record-size.
-        def maximum_record_size=: (Integer value) -> Integer
-        # Clears <tt>maximum-record-size</tt>.
-        def clear_maximum_record_size: () -> self
-
-        # mod-ssl-methods.
-        def mod_ssl_methods=: (String value) -> String
-        # Clears <tt>mod-ssl-methods</tt>.
-        def clear_mod_ssl_methods: () -> self
-
-        # mode. Default: <tt>disabled</tt>.
-        def mode=: (String value) -> String
-        # Clears <tt>mode</tt>.
-        def clear_mode: () -> self
-
-        # notify-cert-status-to-virtual-server. Default: <tt>disabled</tt>.
-        def notify_cert_status_to_virtual_server=: (String value) -> String
-        # Clears <tt>notify-cert-status-to-virtual-server</tt>.
-        def clear_notify_cert_status_to_virtual_server: () -> self
-
-        # ocsp-stapling. Default: <tt>disabled</tt>.
-        def ocsp_stapling=: (String value) -> String
-        # Clears <tt>ocsp-stapling</tt>.
-        def clear_ocsp_stapling: () -> self
-
         # tm-partition. Default: <tt>Common</tt>.
         def tm_partition=: (String value) -> String
         # Clears <tt>tm-partition</tt>.
@@ -7375,16 +7553,6 @@ module BigIP
         def passphrase=: (String value) -> String
         # Clears <tt>passphrase</tt>.
         def clear_passphrase: () -> self
-
-        # peer-cert-mode. Default: <tt>ignore</tt>.
-        def peer_cert_mode=: (String value) -> String
-        # Clears <tt>peer-cert-mode</tt>.
-        def clear_peer_cert_mode: () -> self
-
-        # peer-no-renegotiate-timeout. Default: <tt>10</tt>.
-        def peer_no_renegotiate_timeout=: (String value) -> String
-        # Clears <tt>peer-no-renegotiate-timeout</tt>.
-        def clear_peer_no_renegotiate_timeout: () -> self
 
         # proxy-ca-cert.
         def proxy_ca_cert=: (String value) -> String
@@ -7401,76 +7569,6 @@ module BigIP
         # Clears <tt>proxy-ca-passphrase</tt>.
         def clear_proxy_ca_passphrase: () -> self
 
-        # proxy-ssl. Default: <tt>disabled</tt>.
-        def proxy_ssl=: (String value) -> String
-        # Clears <tt>proxy-ssl</tt>.
-        def clear_proxy_ssl: () -> self
-
-        # proxy-ssl-passthrough. Default: <tt>disabled</tt>.
-        def proxy_ssl_passthrough=: (String value) -> String
-        # Clears <tt>proxy-ssl-passthrough</tt>.
-        def clear_proxy_ssl_passthrough: () -> self
-
-        # renegotiate-max-record-delay.
-        def renegotiate_max_record_delay=: (String value) -> String
-        # Clears <tt>renegotiate-max-record-delay</tt>.
-        def clear_renegotiate_max_record_delay: () -> self
-
-        # renegotiate-period.
-        def renegotiate_period=: (String value) -> String
-        # Clears <tt>renegotiate-period</tt>.
-        def clear_renegotiate_period: () -> self
-
-        # renegotiate-size.
-        def renegotiate_size=: (String value) -> String
-        # Clears <tt>renegotiate-size</tt>.
-        def clear_renegotiate_size: () -> self
-
-        # renegotiation.
-        def renegotiation=: (String value) -> String
-        # Clears <tt>renegotiation</tt>.
-        def clear_renegotiation: () -> self
-
-        # retain-certificate. Default: <tt>true</tt>.
-        def retain_certificate=: (String value) -> String
-        # Clears <tt>retain-certificate</tt>.
-        def clear_retain_certificate: () -> self
-
-        # secure-renegotiation. Default: <tt>request</tt>.
-        def secure_renegotiation=: (String value) -> String
-        # Clears <tt>secure-renegotiation</tt>.
-        def clear_secure_renegotiation: () -> self
-
-        # server-name.
-        def server_name=: (String value) -> String
-        # Clears <tt>server-name</tt>.
-        def clear_server_name: () -> self
-
-        # session-mirroring. Default: <tt>disabled</tt>.
-        def session_mirroring=: (String value) -> String
-        # Clears <tt>session-mirroring</tt>.
-        def clear_session_mirroring: () -> self
-
-        # session-ticket.
-        def session_ticket=: (String value) -> String
-        # Clears <tt>session-ticket</tt>.
-        def clear_session_ticket: () -> self
-
-        # session-ticket-timeout. Default: <tt>0</tt>.
-        def session_ticket_timeout=: (Integer value) -> Integer
-        # Clears <tt>session-ticket-timeout</tt>.
-        def clear_session_ticket_timeout: () -> self
-
-        # sni-default. Default: <tt>false</tt>.
-        def sni_default=: (String value) -> String
-        # Clears <tt>sni-default</tt>.
-        def clear_sni_default: () -> self
-
-        # sni-require. Default: <tt>false</tt>.
-        def sni_require=: (String value) -> String
-        # Clears <tt>sni-require</tt>.
-        def clear_sni_require: () -> self
-
         # source-ip-blacklist.
         def source_ip_blacklist=: (String value) -> String
         # Clears <tt>source-ip-blacklist</tt>.
@@ -7480,31 +7578,6 @@ module BigIP
         def source_ip_whitelist=: (String value) -> String
         # Clears <tt>source-ip-whitelist</tt>.
         def clear_source_ip_whitelist: () -> self
-
-        # ssl-forward-proxy. Default: <tt>disabled</tt>.
-        def ssl_forward_proxy=: (String value) -> String
-        # Clears <tt>ssl-forward-proxy</tt>.
-        def clear_ssl_forward_proxy: () -> self
-
-        # ssl-forward-proxy-bypass. Default: <tt>disabled</tt>.
-        def ssl_forward_proxy_bypass=: (String value) -> String
-        # Clears <tt>ssl-forward-proxy-bypass</tt>.
-        def clear_ssl_forward_proxy_bypass: () -> self
-
-        # ssl-sign-hash. Default: <tt>any</tt>.
-        def ssl_sign_hash=: (String value) -> String
-        # Clears <tt>ssl-sign-hash</tt>.
-        def clear_ssl_sign_hash: () -> self
-
-        # strict-resume.
-        def strict_resume=: (String value) -> String
-        # Clears <tt>strict-resume</tt>.
-        def clear_strict_resume: () -> self
-
-        # unclean-shutdown.
-        def unclean_shutdown=: (String value) -> String
-        # Clears <tt>unclean-shutdown</tt>.
-        def clear_unclean_shutdown: () -> self
       end
 
       # ltm/profile/connector.
@@ -10844,6 +10917,9 @@ module BigIP
         # Definition.
         def definition: () -> String?
 
+        # Signature is not checked. Default: <tt>false</tt>.
+        def ignore_verification: () -> String?
+
         # action. Default: <tt>none</tt>.
         def action: () -> String?
 
@@ -10858,9 +10934,6 @@ module BigIP
 
         # hidden.
         def hidden: () -> bool?
-
-        # ignore-verification.
-        def ignore_verification: () -> String?
 
         # nodelete.
         def nodelete: () -> bool?
@@ -10891,6 +10964,11 @@ module BigIP
         # Clears <tt>definition</tt>.
         def clear_definition: () -> self
 
+        # Signature is not checked. Default: <tt>false</tt>.
+        def ignore_verification=: (String value) -> String
+        # Clears <tt>ignore-verification</tt>.
+        def clear_ignore_verification: () -> self
+
         # action. Default: <tt>none</tt>.
         def action=: (String value) -> String
         # Clears <tt>action</tt>.
@@ -10915,11 +10993,6 @@ module BigIP
         def hidden=: (bool value) -> bool
         # Clears <tt>hidden</tt>.
         def clear_hidden: () -> self
-
-        # ignore-verification.
-        def ignore_verification=: (String value) -> String
-        # Clears <tt>ignore-verification</tt>.
-        def clear_ignore_verification: () -> self
 
         # nodelete.
         def nodelete=: (bool value) -> bool

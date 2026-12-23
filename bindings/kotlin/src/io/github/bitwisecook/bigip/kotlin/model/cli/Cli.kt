@@ -162,17 +162,25 @@ val Preference.warn: String?
 val Script.definition: String?
     get() = definition().orElse(null)
 
-/** app-service. */
-val Script.appService: String?
-    get() = appService().orElse(null)
-
-/** description. */
+/** Description. */
 val Script.description: String?
     get() = description().orElse(null)
 
-/** ignore-verification. Default: `false`. */
+/** Signature is not checked. Default: `false`. */
 val Script.ignoreVerification: String?
     get() = ignoreVerification().orElse(null)
+
+/** Signing status. Default: `init`. The device sets it. */
+val Script.totalSigningStatus: String?
+    get() = totalSigningStatus().orElse(null)
+
+/** Result of the signature check. Default: `none`. The device sets it. */
+val Script.verificationStatus: String?
+    get() = verificationStatus().orElse(null)
+
+/** app-service. */
+val Script.appService: String?
+    get() = appService().orElse(null)
 
 /** tm-partition. Default: `Common`. */
 val Script.tmPartition: String?
@@ -202,14 +210,6 @@ val Script.signingAction: String?
 val Script.signingKey: String?
     get() = signingKey().orElse(null)
 
-/** total-signing-status. Default: `init`. The device sets it. */
-val Script.totalSigningStatus: String?
-    get() = totalSigningStatus().orElse(null)
-
-/** verification-status. Default: `none`. The device sets it. */
-val Script.verificationStatus: String?
-    get() = verificationStatus().orElse(null)
-
 /** Returns the edit of a `cli/script` in this transaction. No I/O. */
 fun Transaction.edit(target: Script): ScriptEdit = edit(target.key(), ::ScriptEdit)
 
@@ -218,20 +218,20 @@ var ScriptEdit.definition: String
     get() = writeOnly("definition")
     set(value) = setDefinition(value)
 
-/** app-service. */
-var ScriptEdit.appService: String
-    get() = writeOnly("app-service")
-    set(value) = setAppService(value)
-
-/** description. */
+/** Description. */
 var ScriptEdit.description: String
     get() = writeOnly("description")
     set(value) = setDescription(value)
 
-/** ignore-verification. Default: `false`. */
+/** Signature is not checked. Default: `false`. */
 var ScriptEdit.ignoreVerification: String
     get() = writeOnly("ignore-verification")
     set(value) = setIgnoreVerification(value)
+
+/** app-service. */
+var ScriptEdit.appService: String
+    get() = writeOnly("app-service")
+    set(value) = setAppService(value)
 
 /** tm-partition. Default: `Common`. */
 var ScriptEdit.tmPartition: String

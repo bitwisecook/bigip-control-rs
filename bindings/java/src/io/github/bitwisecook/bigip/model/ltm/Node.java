@@ -78,6 +78,26 @@ public final class Node extends TypedObject {
     }
 
     /**
+     * Connection rate limit. Default: <code>disabled</code>.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> rateLimit() {
+        return readText("rate-limit");
+    }
+
+    /**
+     * Dynamic ratio. Default: <code>1</code>.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public OptionalLong dynamicRatio() {
+        return readInteger("dynamic-ratio");
+    }
+
+    /**
      * Health monitors. Default: <code>default</code>.
      *
      * @return the value, or empty when it is not set or is null
@@ -85,6 +105,16 @@ public final class Node extends TypedObject {
      */
     public Optional<String> monitor() {
         return readText("monitor");
+    }
+
+    /**
+     * Delay timeout. Default: <code>0</code>.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public OptionalLong delayTimeout() {
+        return readInteger("delay-timeout");
     }
 
     /**
@@ -98,6 +128,46 @@ public final class Node extends TypedObject {
     }
 
     /**
+     * Log of monitor actions. Default: <code>disabled</code>.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> logging() {
+        return readText("logging");
+    }
+
+    /**
+     * Session. Default: <code>user-enabled</code>.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> session() {
+        return readText("session");
+    }
+
+    /**
+     * State. The device sets it.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> state() {
+        return readText("state");
+    }
+
+    /**
+     * Made from a domain name. Default: <code>false</code>. The device sets it.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> ephemeral() {
+        return readText("ephemeral");
+    }
+
+    /**
      * app-service.
      *
      * @return the value, or empty when it is not set or is null
@@ -108,36 +178,6 @@ public final class Node extends TypedObject {
     }
 
     /**
-     * dynamic-ratio. Default: <code>1</code>.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public OptionalLong dynamicRatio() {
-        return readInteger("dynamic-ratio");
-    }
-
-    /**
-     * ephemeral. Default: <code>false</code>. The device sets it.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public Optional<String> ephemeral() {
-        return readText("ephemeral");
-    }
-
-    /**
-     * logging. Default: <code>disabled</code>.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public Optional<String> logging() {
-        return readText("logging");
-    }
-
-    /**
      * tm-partition. Default: <code>Common</code>.
      *
      * @return the value, or empty when it is not set or is null
@@ -145,35 +185,5 @@ public final class Node extends TypedObject {
      */
     public Optional<String> tmPartition() {
         return readText("tm-partition");
-    }
-
-    /**
-     * rate-limit. Default: <code>0</code>.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public Optional<String> rateLimit() {
-        return readText("rate-limit");
-    }
-
-    /**
-     * session. Default: <code>user-enabled</code>.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public Optional<String> session() {
-        return readText("session");
-    }
-
-    /**
-     * state.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public Optional<String> state() {
-        return readText("state");
     }
 }

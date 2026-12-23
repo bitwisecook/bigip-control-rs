@@ -56,6 +56,16 @@ public final class Rule extends TypedObject {
     }
 
     /**
+     * Signature is not checked. Default: <code>false</code>.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> ignoreVerification() {
+        return readText("ignore-verification");
+    }
+
+    /**
      * action. Default: <code>none</code>.
      *
      * @return the value, or empty when it is not set or is null
@@ -103,16 +113,6 @@ public final class Rule extends TypedObject {
      */
     public Optional<Boolean> hidden() {
         return readFlag("hidden");
-    }
-
-    /**
-     * ignore-verification.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public Optional<String> ignoreVerification() {
-        return readText("ignore-verification");
     }
 
     /**

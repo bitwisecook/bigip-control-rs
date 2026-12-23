@@ -834,6 +834,14 @@ val AuthTacacs.timeout: Long?
 val CipherGroup.allow: List<String>?
     get() = allow().orElse(null)
 
+/** Description. */
+val CipherGroup.description: String?
+    get() = description().orElse(null)
+
+/** Order of the ciphers. Default: `default`. */
+val CipherGroup.ordering: String?
+    get() = ordering().orElse(null)
+
 /** Require. */
 val CipherGroup.require: List<String>?
     get() = require().orElse(null)
@@ -846,14 +854,6 @@ val CipherGroup.exclude: List<String>?
 val CipherGroup.appService: String?
     get() = appService().orElse(null)
 
-/** description. */
-val CipherGroup.description: String?
-    get() = description().orElse(null)
-
-/** ordering. Default: `default`. */
-val CipherGroup.ordering: String?
-    get() = ordering().orElse(null)
-
 /** tm-partition. Default: `Common`. */
 val CipherGroup.tmPartition: String?
     get() = tmPartition().orElse(null)
@@ -865,6 +865,16 @@ fun Transaction.edit(target: CipherGroup): CipherGroupEdit = edit(target.key(), 
 var CipherGroupEdit.allow: List<String>
     get() = writeOnly("allow")
     set(value) = setAllow(value)
+
+/** Description. */
+var CipherGroupEdit.description: String
+    get() = writeOnly("description")
+    set(value) = setDescription(value)
+
+/** Order of the ciphers. Default: `default`. */
+var CipherGroupEdit.ordering: String
+    get() = writeOnly("ordering")
+    set(value) = setOrdering(value)
 
 /** Require. */
 var CipherGroupEdit.require: List<String>
@@ -881,16 +891,6 @@ var CipherGroupEdit.appService: String
     get() = writeOnly("app-service")
     set(value) = setAppService(value)
 
-/** description. */
-var CipherGroupEdit.description: String
-    get() = writeOnly("description")
-    set(value) = setDescription(value)
-
-/** ordering. Default: `default`. */
-var CipherGroupEdit.ordering: String
-    get() = writeOnly("ordering")
-    set(value) = setOrdering(value)
-
 /** tm-partition. Default: `Common`. */
 var CipherGroupEdit.tmPartition: String
     get() = writeOnly("tm-partition")
@@ -900,6 +900,10 @@ var CipherGroupEdit.tmPartition: String
 val CipherRule.cipher: String?
     get() = cipher().orElse(null)
 
+/** Description. */
+val CipherRule.description: String?
+    get() = description().orElse(null)
+
 /** Key exchange groups. Default: `DEFAULT`. */
 val CipherRule.dhGroups: String?
     get() = dhGroups().orElse(null)
@@ -907,10 +911,6 @@ val CipherRule.dhGroups: String?
 /** app-service. */
 val CipherRule.appService: String?
     get() = appService().orElse(null)
-
-/** description. */
-val CipherRule.description: String?
-    get() = description().orElse(null)
 
 /** tm-partition. Default: `Common`. */
 val CipherRule.tmPartition: String?
@@ -924,6 +924,11 @@ var CipherRuleEdit.cipher: String
     get() = writeOnly("cipher")
     set(value) = setCipher(value)
 
+/** Description. */
+var CipherRuleEdit.description: String
+    get() = writeOnly("description")
+    set(value) = setDescription(value)
+
 /** Key exchange groups. Default: `DEFAULT`. */
 var CipherRuleEdit.dhGroups: String
     get() = writeOnly("dh-groups")
@@ -933,11 +938,6 @@ var CipherRuleEdit.dhGroups: String
 var CipherRuleEdit.appService: String
     get() = writeOnly("app-service")
     set(value) = setAppService(value)
-
-/** description. */
-var CipherRuleEdit.description: String
-    get() = writeOnly("description")
-    set(value) = setDescription(value)
 
 /** tm-partition. Default: `Common`. */
 var CipherRuleEdit.tmPartition: String
@@ -4849,45 +4849,49 @@ val Node.connectionLimit: Long?
 val Node.description: String?
     get() = description().orElse(null)
 
+/** Connection rate limit. Default: `disabled`. */
+val Node.rateLimit: String?
+    get() = rateLimit().orElse(null)
+
+/** Dynamic ratio. Default: `1`. */
+val Node.dynamicRatio: Long?
+    get() = dynamicRatio().orNull()
+
 /** Health monitors. Default: `default`. */
 val Node.monitor: String?
     get() = monitor().orElse(null)
+
+/** Delay timeout. Default: `0`. */
+val Node.delayTimeout: Long?
+    get() = delayTimeout().orNull()
 
 /** Ratio. Default: `1`. */
 val Node.ratio: Long?
     get() = ratio().orNull()
 
+/** Log of monitor actions. Default: `disabled`. */
+val Node.logging: String?
+    get() = logging().orElse(null)
+
+/** Session. Default: `user-enabled`. */
+val Node.session: String?
+    get() = session().orElse(null)
+
+/** State. The device sets it. */
+val Node.state: String?
+    get() = state().orElse(null)
+
+/** Made from a domain name. Default: `false`. The device sets it. */
+val Node.ephemeral: String?
+    get() = ephemeral().orElse(null)
+
 /** app-service. */
 val Node.appService: String?
     get() = appService().orElse(null)
 
-/** dynamic-ratio. Default: `1`. */
-val Node.dynamicRatio: Long?
-    get() = dynamicRatio().orNull()
-
-/** ephemeral. Default: `false`. The device sets it. */
-val Node.ephemeral: String?
-    get() = ephemeral().orElse(null)
-
-/** logging. Default: `disabled`. */
-val Node.logging: String?
-    get() = logging().orElse(null)
-
 /** tm-partition. Default: `Common`. */
 val Node.tmPartition: String?
     get() = tmPartition().orElse(null)
-
-/** rate-limit. Default: `0`. */
-val Node.rateLimit: String?
-    get() = rateLimit().orElse(null)
-
-/** session. Default: `user-enabled`. */
-val Node.session: String?
-    get() = session().orElse(null)
-
-/** state. */
-val Node.state: String?
-    get() = state().orElse(null)
 
 /** Returns the edit of a `ltm/node` in this transaction. No I/O. */
 fun Transaction.edit(target: Node): NodeEdit = edit(target.key(), ::NodeEdit)
@@ -4907,50 +4911,50 @@ var NodeEdit.description: String
     get() = writeOnly("description")
     set(value) = setDescription(value)
 
+/** Connection rate limit. Default: `disabled`. */
+var NodeEdit.rateLimit: String
+    get() = writeOnly("rate-limit")
+    set(value) = setRateLimit(value)
+
+/** Dynamic ratio. Default: `1`. */
+var NodeEdit.dynamicRatio: Long
+    get() = writeOnly("dynamic-ratio")
+    set(value) = setDynamicRatio(value)
+
 /** Health monitors. Default: `default`. */
 var NodeEdit.monitor: String
     get() = writeOnly("monitor")
     set(value) = setMonitor(value)
+
+/** Delay timeout. Default: `0`. */
+var NodeEdit.delayTimeout: Long
+    get() = writeOnly("delay-timeout")
+    set(value) = setDelayTimeout(value)
 
 /** Ratio. Default: `1`. */
 var NodeEdit.ratio: Long
     get() = writeOnly("ratio")
     set(value) = setRatio(value)
 
+/** Log of monitor actions. Default: `disabled`. */
+var NodeEdit.logging: String
+    get() = writeOnly("logging")
+    set(value) = setLogging(value)
+
+/** Session. Default: `user-enabled`. */
+var NodeEdit.session: String
+    get() = writeOnly("session")
+    set(value) = setSession(value)
+
 /** app-service. */
 var NodeEdit.appService: String
     get() = writeOnly("app-service")
     set(value) = setAppService(value)
 
-/** dynamic-ratio. Default: `1`. */
-var NodeEdit.dynamicRatio: Long
-    get() = writeOnly("dynamic-ratio")
-    set(value) = setDynamicRatio(value)
-
-/** logging. Default: `disabled`. */
-var NodeEdit.logging: String
-    get() = writeOnly("logging")
-    set(value) = setLogging(value)
-
 /** tm-partition. Default: `Common`. */
 var NodeEdit.tmPartition: String
     get() = writeOnly("tm-partition")
     set(value) = setTmPartition(value)
-
-/** rate-limit. Default: `0`. */
-var NodeEdit.rateLimit: String
-    get() = writeOnly("rate-limit")
-    set(value) = setRateLimit(value)
-
-/** session. Default: `user-enabled`. */
-var NodeEdit.session: String
-    get() = writeOnly("session")
-    set(value) = setSession(value)
-
-/** state. */
-var NodeEdit.state: String
-    get() = writeOnly("state")
-    set(value) = setState(value)
 
 /** always-send. Default: `disabled`. */
 val PersistenceCookie.alwaysSend: String?
@@ -7421,73 +7425,245 @@ val ProfileClientSsl.chain: String?
 val ProfileClientSsl.ciphers: String?
     get() = ciphers().orElse(null)
 
+/** Dynamic record sizing. */
+val ProfileClientSsl.allowDynamicRecordSizing: String?
+    get() = allowDynamicRecordSizing().orElse(null)
+
 /** Options. */
 val ProfileClientSsl.options: String?
     get() = options().orElse(null)
+
+/** Expired CRL allowed. */
+val ProfileClientSsl.allowExpiredCrl: String?
+    get() = allowExpiredCrl().orElse(null)
+
+/** Non-SSL connections. */
+val ProfileClientSsl.allowNonSsl: String?
+    get() = allowNonSsl().orElse(null)
+
+/** Frequency of client authentication. */
+val ProfileClientSsl.authenticate: String?
+    get() = authenticate().orElse(null)
+
+/** Certificate chain depth. */
+val ProfileClientSsl.authenticateDepth: Long?
+    get() = authenticateDepth().orNull()
+
+/** Bypass on a client certificate failure. Default: `disabled`. */
+val ProfileClientSsl.bypassOnClientCertFail: String?
+    get() = bypassOnClientCertFail().orElse(null)
+
+/** Bypass on a handshake alert. Default: `disabled`. */
+val ProfileClientSsl.bypassOnHandshakeAlert: String?
+    get() = bypassOnHandshakeAlert().orElse(null)
+
+/** Unknown OCSP status of a delegated certificate. */
+val ProfileClientSsl.c3dDropUnknownOcspStatus: String?
+    get() = c3dDropUnknownOcspStatus().orElse(null)
+
+/** Trusted certificate authorities. */
+val ProfileClientSsl.caFile: String?
+    get() = caFile().orElse(null)
+
+/** Session cache size. */
+val ProfileClientSsl.cacheSize: Long?
+    get() = cacheSize().orNull()
+
+/** Session cache timeout. */
+val ProfileClientSsl.cacheTimeout: Long?
+    get() = cacheTimeout().orNull()
+
+/** Lifespan of a made certificate. Default: `30`. */
+val ProfileClientSsl.certLifespan: Long?
+    get() = certLifespan().orNull()
+
+/** Certificate lookup by address and port. Default: `disabled`. */
+val ProfileClientSsl.certLookupByIpaddrPort: String?
+    get() = certLookupByIpaddrPort().orElse(null)
+
+/** Advertised certificate authorities. */
+val ProfileClientSsl.clientCertCa: String?
+    get() = clientCertCa().orElse(null)
+
+/** TLS 1.3 early data. */
+val ProfileClientSsl.data0rtt: String?
+    get() = data0rtt().orElse(null)
+
+/** Default action of the forward proxy bypass. Default: `intercept`. */
+val ProfileClientSsl.forwardProxyBypassDefaultAction: String?
+    get() = forwardProxyBypassDefaultAction().orElse(null)
+
+/** Generic alert. Default: `enabled`. */
+val ProfileClientSsl.genericAlert: String?
+    get() = genericAlert().orElse(null)
+
+/** Handshake timeout. */
+val ProfileClientSsl.handshakeTimeout: String?
+    get() = handshakeTimeout().orElse(null)
+
+/** CA key chain comes from the parent. The device sets it. */
+val ProfileClientSsl.inheritCaCertkeychain: String?
+    get() = inheritCaCertkeychain().orElse(null)
+
+/** Key chain comes from the parent. Default: `false`. The device sets it. */
+val ProfileClientSsl.inheritCertkeychain: String?
+    get() = inheritCertkeychain().orElse(null)
+
+/** Log publisher. */
+val ProfileClientSsl.logPublisher: String?
+    get() = logPublisher().orElse(null)
+
+/** Log level of delegation events. */
+val ProfileClientSsl.logSslC3dEvents: String?
+    get() = logSslC3dEvents().orElse(null)
+
+/** Log level of client authentication events. */
+val ProfileClientSsl.logSslClientAuthenticationEvents: String?
+    get() = logSslClientAuthenticationEvents().orElse(null)
+
+/** Log level of forward proxy events. */
+val ProfileClientSsl.logSslForwardProxyEvents: String?
+    get() = logSslForwardProxyEvents().orElse(null)
+
+/** Log level of handshake events. */
+val ProfileClientSsl.logSslHandshakeEvents: String?
+    get() = logSslHandshakeEvents().orElse(null)
+
+/** Maximum active handshakes. Default: `0`. */
+val ProfileClientSsl.maxActiveHandshakes: String?
+    get() = maxActiveHandshakes().orElse(null)
+
+/** Maximum renegotiations of the profile each minute. Default: `0`. */
+val ProfileClientSsl.maxAggregateRenegotiationPerMinute: String?
+    get() = maxAggregateRenegotiationPerMinute().orElse(null)
+
+/** Maximum renegotiations of a connection each minute. Default: `5`. */
+val ProfileClientSsl.maxRenegotiationsPerMinute: Long?
+    get() = maxRenegotiationsPerMinute().orNull()
+
+/** Maximum record size. */
+val ProfileClientSsl.maximumRecordSize: Long?
+    get() = maximumRecordSize().orNull()
+
+/** ModSSL methods. */
+val ProfileClientSsl.modSslMethods: String?
+    get() = modSslMethods().orElse(null)
+
+/** State. Default: `disabled`. */
+val ProfileClientSsl.mode: String?
+    get() = mode().orElse(null)
+
+/** Certificate status goes to the virtual server. Default: `disabled`. */
+val ProfileClientSsl.notifyCertStatusToVirtualServer: String?
+    get() = notifyCertStatusToVirtualServer().orElse(null)
+
+/** OCSP stapling. Default: `disabled`. */
+val ProfileClientSsl.ocspStapling: String?
+    get() = ocspStapling().orElse(null)
+
+/** Client certificate. Default: `ignore`. */
+val ProfileClientSsl.peerCertMode: String?
+    get() = peerCertMode().orElse(null)
+
+/** Timeout when the peer does not renegotiate. Default: `10`. */
+val ProfileClientSsl.peerNoRenegotiateTimeout: String?
+    get() = peerNoRenegotiateTimeout().orElse(null)
+
+/** Proxy SSL. Default: `disabled`. */
+val ProfileClientSsl.proxySsl: String?
+    get() = proxySsl().orElse(null)
+
+/** Proxy SSL passthrough. Default: `disabled`. */
+val ProfileClientSsl.proxySslPassthrough: String?
+    get() = proxySslPassthrough().orElse(null)
+
+/** Maximum record delay of a renegotiation. */
+val ProfileClientSsl.renegotiateMaxRecordDelay: String?
+    get() = renegotiateMaxRecordDelay().orElse(null)
+
+/** Renegotiation period. */
+val ProfileClientSsl.renegotiatePeriod: String?
+    get() = renegotiatePeriod().orElse(null)
+
+/** Renegotiation size in megabytes. */
+val ProfileClientSsl.renegotiateSize: String?
+    get() = renegotiateSize().orElse(null)
+
+/** Renegotiation. */
+val ProfileClientSsl.renegotiation: String?
+    get() = renegotiation().orElse(null)
+
+/** Client certificate stays in the session. Default: `true`. */
+val ProfileClientSsl.retainCertificate: String?
+    get() = retainCertificate().orElse(null)
+
+/** Secure renegotiation. Default: `request`. */
+val ProfileClientSsl.secureRenegotiation: String?
+    get() = secureRenegotiation().orElse(null)
+
+/** Server name. */
+val ProfileClientSsl.serverName: String?
+    get() = serverName().orElse(null)
+
+/** Session mirroring. Default: `disabled`. */
+val ProfileClientSsl.sessionMirroring: String?
+    get() = sessionMirroring().orElse(null)
+
+/** Session ticket. */
+val ProfileClientSsl.sessionTicket: String?
+    get() = sessionTicket().orElse(null)
+
+/** Session ticket timeout. Default: `0`. */
+val ProfileClientSsl.sessionTicketTimeout: Long?
+    get() = sessionTicketTimeout().orNull()
+
+/** Default profile for SNI. Default: `false`. */
+val ProfileClientSsl.sniDefault: String?
+    get() = sniDefault().orElse(null)
+
+/** SNI is required. Default: `false`. */
+val ProfileClientSsl.sniRequire: String?
+    get() = sniRequire().orElse(null)
+
+/** Client certificate constrained delegation. */
+val ProfileClientSsl.sslC3d: String?
+    get() = sslC3d().orElse(null)
+
+/** Forward proxy. Default: `disabled`. */
+val ProfileClientSsl.sslForwardProxy: String?
+    get() = sslForwardProxy().orElse(null)
+
+/** Forward proxy bypass. Default: `disabled`. */
+val ProfileClientSsl.sslForwardProxyBypass: String?
+    get() = sslForwardProxyBypass().orElse(null)
+
+/** Verified handshake of the forward proxy. */
+val ProfileClientSsl.sslForwardProxyVerifiedHandshake: String?
+    get() = sslForwardProxyVerifiedHandshake().orElse(null)
+
+/** Signature hash. Default: `any`. */
+val ProfileClientSsl.sslSignHash: String?
+    get() = sslSignHash().orElse(null)
+
+/** Strict resume. */
+val ProfileClientSsl.strictResume: String?
+    get() = strictResume().orElse(null)
+
+/** Unclean shutdown. */
+val ProfileClientSsl.uncleanShutdown: String?
+    get() = uncleanShutdown().orElse(null)
 
 /** alert-timeout. */
 val ProfileClientSsl.alertTimeout: String?
     get() = alertTimeout().orElse(null)
 
-/** allow-dynamic-record-sizing. */
-val ProfileClientSsl.allowDynamicRecordSizing: String?
-    get() = allowDynamicRecordSizing().orElse(null)
-
-/** allow-expired-crl. */
-val ProfileClientSsl.allowExpiredCrl: String?
-    get() = allowExpiredCrl().orElse(null)
-
-/** allow-non-ssl. */
-val ProfileClientSsl.allowNonSsl: String?
-    get() = allowNonSsl().orElse(null)
-
 /** app-service. */
 val ProfileClientSsl.appService: String?
     get() = appService().orElse(null)
 
-/** authenticate. */
-val ProfileClientSsl.authenticate: String?
-    get() = authenticate().orElse(null)
-
-/** authenticate-depth. */
-val ProfileClientSsl.authenticateDepth: Long?
-    get() = authenticateDepth().orNull()
-
-/** bypass-on-client-cert-fail. Default: `disabled`. */
-val ProfileClientSsl.bypassOnClientCertFail: String?
-    get() = bypassOnClientCertFail().orElse(null)
-
-/** bypass-on-handshake-alert. Default: `disabled`. */
-val ProfileClientSsl.bypassOnHandshakeAlert: String?
-    get() = bypassOnHandshakeAlert().orElse(null)
-
-/** ca-file. */
-val ProfileClientSsl.caFile: String?
-    get() = caFile().orElse(null)
-
-/** cache-size. */
-val ProfileClientSsl.cacheSize: Long?
-    get() = cacheSize().orNull()
-
-/** cache-timeout. */
-val ProfileClientSsl.cacheTimeout: Long?
-    get() = cacheTimeout().orNull()
-
 /** cert-extension-includes. */
 val ProfileClientSsl.certExtensionIncludes: String?
     get() = certExtensionIncludes().orElse(null)
-
-/** cert-lifespan. Default: `30`. */
-val ProfileClientSsl.certLifespan: Long?
-    get() = certLifespan().orNull()
-
-/** cert-lookup-by-ipaddr-port. Default: `disabled`. */
-val ProfileClientSsl.certLookupByIpaddrPort: String?
-    get() = certLookupByIpaddrPort().orElse(null)
-
-/** client-cert-ca. */
-val ProfileClientSsl.clientCertCa: String?
-    get() = clientCertCa().orElse(null)
 
 /** crl-file. */
 val ProfileClientSsl.crlFile: String?
@@ -7505,18 +7681,6 @@ val ProfileClientSsl.destinationIpBlacklist: String?
 val ProfileClientSsl.destinationIpWhitelist: String?
     get() = destinationIpWhitelist().orElse(null)
 
-/** forward-proxy-bypass-default-action. Default: `intercept`. */
-val ProfileClientSsl.forwardProxyBypassDefaultAction: String?
-    get() = forwardProxyBypassDefaultAction().orElse(null)
-
-/** generic-alert. Default: `enabled`. */
-val ProfileClientSsl.genericAlert: String?
-    get() = genericAlert().orElse(null)
-
-/** handshake-timeout. */
-val ProfileClientSsl.handshakeTimeout: String?
-    get() = handshakeTimeout().orElse(null)
-
 /** hostname-blacklist. */
 val ProfileClientSsl.hostnameBlacklist: String?
     get() = hostnameBlacklist().orElse(null)
@@ -7525,42 +7689,6 @@ val ProfileClientSsl.hostnameBlacklist: String?
 val ProfileClientSsl.hostnameWhitelist: String?
     get() = hostnameWhitelist().orElse(null)
 
-/** inherit-certkeychain. Default: `false`. */
-val ProfileClientSsl.inheritCertkeychain: String?
-    get() = inheritCertkeychain().orElse(null)
-
-/** max-active-handshakes. Default: `0`. */
-val ProfileClientSsl.maxActiveHandshakes: String?
-    get() = maxActiveHandshakes().orElse(null)
-
-/** max-aggregate-renegotiation-per-minute. Default: `0`. */
-val ProfileClientSsl.maxAggregateRenegotiationPerMinute: String?
-    get() = maxAggregateRenegotiationPerMinute().orElse(null)
-
-/** max-renegotiations-per-minute. Default: `5`. */
-val ProfileClientSsl.maxRenegotiationsPerMinute: Long?
-    get() = maxRenegotiationsPerMinute().orNull()
-
-/** maximum-record-size. */
-val ProfileClientSsl.maximumRecordSize: Long?
-    get() = maximumRecordSize().orNull()
-
-/** mod-ssl-methods. */
-val ProfileClientSsl.modSslMethods: String?
-    get() = modSslMethods().orElse(null)
-
-/** mode. Default: `disabled`. */
-val ProfileClientSsl.mode: String?
-    get() = mode().orElse(null)
-
-/** notify-cert-status-to-virtual-server. Default: `disabled`. */
-val ProfileClientSsl.notifyCertStatusToVirtualServer: String?
-    get() = notifyCertStatusToVirtualServer().orElse(null)
-
-/** ocsp-stapling. Default: `disabled`. */
-val ProfileClientSsl.ocspStapling: String?
-    get() = ocspStapling().orElse(null)
-
 /** tm-partition. Default: `Common`. */
 val ProfileClientSsl.tmPartition: String?
     get() = tmPartition().orElse(null)
@@ -7568,14 +7696,6 @@ val ProfileClientSsl.tmPartition: String?
 /** passphrase. */
 val ProfileClientSsl.passphrase: String?
     get() = passphrase().orElse(null)
-
-/** peer-cert-mode. Default: `ignore`. */
-val ProfileClientSsl.peerCertMode: String?
-    get() = peerCertMode().orElse(null)
-
-/** peer-no-renegotiate-timeout. Default: `10`. */
-val ProfileClientSsl.peerNoRenegotiateTimeout: String?
-    get() = peerNoRenegotiateTimeout().orElse(null)
 
 /** proxy-ca-cert. */
 val ProfileClientSsl.proxyCaCert: String?
@@ -7589,62 +7709,6 @@ val ProfileClientSsl.proxyCaKey: String?
 val ProfileClientSsl.proxyCaPassphrase: String?
     get() = proxyCaPassphrase().orElse(null)
 
-/** proxy-ssl. Default: `disabled`. */
-val ProfileClientSsl.proxySsl: String?
-    get() = proxySsl().orElse(null)
-
-/** proxy-ssl-passthrough. Default: `disabled`. */
-val ProfileClientSsl.proxySslPassthrough: String?
-    get() = proxySslPassthrough().orElse(null)
-
-/** renegotiate-max-record-delay. */
-val ProfileClientSsl.renegotiateMaxRecordDelay: String?
-    get() = renegotiateMaxRecordDelay().orElse(null)
-
-/** renegotiate-period. */
-val ProfileClientSsl.renegotiatePeriod: String?
-    get() = renegotiatePeriod().orElse(null)
-
-/** renegotiate-size. */
-val ProfileClientSsl.renegotiateSize: String?
-    get() = renegotiateSize().orElse(null)
-
-/** renegotiation. */
-val ProfileClientSsl.renegotiation: String?
-    get() = renegotiation().orElse(null)
-
-/** retain-certificate. Default: `true`. */
-val ProfileClientSsl.retainCertificate: String?
-    get() = retainCertificate().orElse(null)
-
-/** secure-renegotiation. Default: `request`. */
-val ProfileClientSsl.secureRenegotiation: String?
-    get() = secureRenegotiation().orElse(null)
-
-/** server-name. */
-val ProfileClientSsl.serverName: String?
-    get() = serverName().orElse(null)
-
-/** session-mirroring. Default: `disabled`. */
-val ProfileClientSsl.sessionMirroring: String?
-    get() = sessionMirroring().orElse(null)
-
-/** session-ticket. */
-val ProfileClientSsl.sessionTicket: String?
-    get() = sessionTicket().orElse(null)
-
-/** session-ticket-timeout. Default: `0`. */
-val ProfileClientSsl.sessionTicketTimeout: Long?
-    get() = sessionTicketTimeout().orNull()
-
-/** sni-default. Default: `false`. */
-val ProfileClientSsl.sniDefault: String?
-    get() = sniDefault().orElse(null)
-
-/** sni-require. Default: `false`. */
-val ProfileClientSsl.sniRequire: String?
-    get() = sniRequire().orElse(null)
-
 /** source-ip-blacklist. */
 val ProfileClientSsl.sourceIpBlacklist: String?
     get() = sourceIpBlacklist().orElse(null)
@@ -7652,26 +7716,6 @@ val ProfileClientSsl.sourceIpBlacklist: String?
 /** source-ip-whitelist. */
 val ProfileClientSsl.sourceIpWhitelist: String?
     get() = sourceIpWhitelist().orElse(null)
-
-/** ssl-forward-proxy. Default: `disabled`. */
-val ProfileClientSsl.sslForwardProxy: String?
-    get() = sslForwardProxy().orElse(null)
-
-/** ssl-forward-proxy-bypass. Default: `disabled`. */
-val ProfileClientSsl.sslForwardProxyBypass: String?
-    get() = sslForwardProxyBypass().orElse(null)
-
-/** ssl-sign-hash. Default: `any`. */
-val ProfileClientSsl.sslSignHash: String?
-    get() = sslSignHash().orElse(null)
-
-/** strict-resume. */
-val ProfileClientSsl.strictResume: String?
-    get() = strictResume().orElse(null)
-
-/** unclean-shutdown. */
-val ProfileClientSsl.uncleanShutdown: String?
-    get() = uncleanShutdown().orElse(null)
 
 /** Returns the edit of a `ltm/profile/client-ssl` in this transaction. No I/O. */
 fun Transaction.edit(target: ProfileClientSsl): ProfileClientSslEdit =
@@ -7707,90 +7751,295 @@ var ProfileClientSslEdit.ciphers: String
     get() = writeOnly("ciphers")
     set(value) = setCiphers(value)
 
+/** Dynamic record sizing. */
+var ProfileClientSslEdit.allowDynamicRecordSizing: String
+    get() = writeOnly("allow-dynamic-record-sizing")
+    set(value) = setAllowDynamicRecordSizing(value)
+
 /** Options. */
 var ProfileClientSslEdit.options: String
     get() = writeOnly("options")
     set(value) = setOptions(value)
+
+/** Expired CRL allowed. */
+var ProfileClientSslEdit.allowExpiredCrl: String
+    get() = writeOnly("allow-expired-crl")
+    set(value) = setAllowExpiredCrl(value)
+
+/** Non-SSL connections. */
+var ProfileClientSslEdit.allowNonSsl: String
+    get() = writeOnly("allow-non-ssl")
+    set(value) = setAllowNonSsl(value)
+
+/** Frequency of client authentication. */
+var ProfileClientSslEdit.authenticate: String
+    get() = writeOnly("authenticate")
+    set(value) = setAuthenticate(value)
+
+/** Certificate chain depth. */
+var ProfileClientSslEdit.authenticateDepth: Long
+    get() = writeOnly("authenticate-depth")
+    set(value) = setAuthenticateDepth(value)
+
+/** Bypass on a client certificate failure. Default: `disabled`. */
+var ProfileClientSslEdit.bypassOnClientCertFail: String
+    get() = writeOnly("bypass-on-client-cert-fail")
+    set(value) = setBypassOnClientCertFail(value)
+
+/** Bypass on a handshake alert. Default: `disabled`. */
+var ProfileClientSslEdit.bypassOnHandshakeAlert: String
+    get() = writeOnly("bypass-on-handshake-alert")
+    set(value) = setBypassOnHandshakeAlert(value)
+
+/** Unknown OCSP status of a delegated certificate. */
+var ProfileClientSslEdit.c3dDropUnknownOcspStatus: String
+    get() = writeOnly("c3d-drop-unknown-ocsp-status")
+    set(value) = setC3dDropUnknownOcspStatus(value)
+
+/** Trusted certificate authorities. */
+var ProfileClientSslEdit.caFile: String
+    get() = writeOnly("ca-file")
+    set(value) = setCaFile(value)
+
+/** Session cache size. */
+var ProfileClientSslEdit.cacheSize: Long
+    get() = writeOnly("cache-size")
+    set(value) = setCacheSize(value)
+
+/** Session cache timeout. */
+var ProfileClientSslEdit.cacheTimeout: Long
+    get() = writeOnly("cache-timeout")
+    set(value) = setCacheTimeout(value)
+
+/** Lifespan of a made certificate. Default: `30`. */
+var ProfileClientSslEdit.certLifespan: Long
+    get() = writeOnly("cert-lifespan")
+    set(value) = setCertLifespan(value)
+
+/** Certificate lookup by address and port. Default: `disabled`. */
+var ProfileClientSslEdit.certLookupByIpaddrPort: String
+    get() = writeOnly("cert-lookup-by-ipaddr-port")
+    set(value) = setCertLookupByIpaddrPort(value)
+
+/** Advertised certificate authorities. */
+var ProfileClientSslEdit.clientCertCa: String
+    get() = writeOnly("client-cert-ca")
+    set(value) = setClientCertCa(value)
+
+/** TLS 1.3 early data. */
+var ProfileClientSslEdit.data0rtt: String
+    get() = writeOnly("data-0rtt")
+    set(value) = setData0rtt(value)
+
+/** Default action of the forward proxy bypass. Default: `intercept`. */
+var ProfileClientSslEdit.forwardProxyBypassDefaultAction: String
+    get() = writeOnly("forward-proxy-bypass-default-action")
+    set(value) = setForwardProxyBypassDefaultAction(value)
+
+/** Generic alert. Default: `enabled`. */
+var ProfileClientSslEdit.genericAlert: String
+    get() = writeOnly("generic-alert")
+    set(value) = setGenericAlert(value)
+
+/** Handshake timeout. */
+var ProfileClientSslEdit.handshakeTimeout: String
+    get() = writeOnly("handshake-timeout")
+    set(value) = setHandshakeTimeout(value)
+
+/** Log publisher. */
+var ProfileClientSslEdit.logPublisher: String
+    get() = writeOnly("log-publisher")
+    set(value) = setLogPublisher(value)
+
+/** Log level of delegation events. */
+var ProfileClientSslEdit.logSslC3dEvents: String
+    get() = writeOnly("log-ssl-c3d-events")
+    set(value) = setLogSslC3dEvents(value)
+
+/** Log level of client authentication events. */
+var ProfileClientSslEdit.logSslClientAuthenticationEvents: String
+    get() = writeOnly("log-ssl-client-authentication-events")
+    set(value) = setLogSslClientAuthenticationEvents(value)
+
+/** Log level of forward proxy events. */
+var ProfileClientSslEdit.logSslForwardProxyEvents: String
+    get() = writeOnly("log-ssl-forward-proxy-events")
+    set(value) = setLogSslForwardProxyEvents(value)
+
+/** Log level of handshake events. */
+var ProfileClientSslEdit.logSslHandshakeEvents: String
+    get() = writeOnly("log-ssl-handshake-events")
+    set(value) = setLogSslHandshakeEvents(value)
+
+/** Maximum active handshakes. Default: `0`. */
+var ProfileClientSslEdit.maxActiveHandshakes: String
+    get() = writeOnly("max-active-handshakes")
+    set(value) = setMaxActiveHandshakes(value)
+
+/** Maximum renegotiations of the profile each minute. Default: `0`. */
+var ProfileClientSslEdit.maxAggregateRenegotiationPerMinute: String
+    get() = writeOnly("max-aggregate-renegotiation-per-minute")
+    set(value) = setMaxAggregateRenegotiationPerMinute(value)
+
+/** Maximum renegotiations of a connection each minute. Default: `5`. */
+var ProfileClientSslEdit.maxRenegotiationsPerMinute: Long
+    get() = writeOnly("max-renegotiations-per-minute")
+    set(value) = setMaxRenegotiationsPerMinute(value)
+
+/** Maximum record size. */
+var ProfileClientSslEdit.maximumRecordSize: Long
+    get() = writeOnly("maximum-record-size")
+    set(value) = setMaximumRecordSize(value)
+
+/** ModSSL methods. */
+var ProfileClientSslEdit.modSslMethods: String
+    get() = writeOnly("mod-ssl-methods")
+    set(value) = setModSslMethods(value)
+
+/** State. Default: `disabled`. */
+var ProfileClientSslEdit.mode: String
+    get() = writeOnly("mode")
+    set(value) = setMode(value)
+
+/** Certificate status goes to the virtual server. Default: `disabled`. */
+var ProfileClientSslEdit.notifyCertStatusToVirtualServer: String
+    get() = writeOnly("notify-cert-status-to-virtual-server")
+    set(value) = setNotifyCertStatusToVirtualServer(value)
+
+/** OCSP stapling. Default: `disabled`. */
+var ProfileClientSslEdit.ocspStapling: String
+    get() = writeOnly("ocsp-stapling")
+    set(value) = setOcspStapling(value)
+
+/** Client certificate. Default: `ignore`. */
+var ProfileClientSslEdit.peerCertMode: String
+    get() = writeOnly("peer-cert-mode")
+    set(value) = setPeerCertMode(value)
+
+/** Timeout when the peer does not renegotiate. Default: `10`. */
+var ProfileClientSslEdit.peerNoRenegotiateTimeout: String
+    get() = writeOnly("peer-no-renegotiate-timeout")
+    set(value) = setPeerNoRenegotiateTimeout(value)
+
+/** Proxy SSL. Default: `disabled`. */
+var ProfileClientSslEdit.proxySsl: String
+    get() = writeOnly("proxy-ssl")
+    set(value) = setProxySsl(value)
+
+/** Proxy SSL passthrough. Default: `disabled`. */
+var ProfileClientSslEdit.proxySslPassthrough: String
+    get() = writeOnly("proxy-ssl-passthrough")
+    set(value) = setProxySslPassthrough(value)
+
+/** Maximum record delay of a renegotiation. */
+var ProfileClientSslEdit.renegotiateMaxRecordDelay: String
+    get() = writeOnly("renegotiate-max-record-delay")
+    set(value) = setRenegotiateMaxRecordDelay(value)
+
+/** Renegotiation period. */
+var ProfileClientSslEdit.renegotiatePeriod: String
+    get() = writeOnly("renegotiate-period")
+    set(value) = setRenegotiatePeriod(value)
+
+/** Renegotiation size in megabytes. */
+var ProfileClientSslEdit.renegotiateSize: String
+    get() = writeOnly("renegotiate-size")
+    set(value) = setRenegotiateSize(value)
+
+/** Renegotiation. */
+var ProfileClientSslEdit.renegotiation: String
+    get() = writeOnly("renegotiation")
+    set(value) = setRenegotiation(value)
+
+/** Client certificate stays in the session. Default: `true`. */
+var ProfileClientSslEdit.retainCertificate: String
+    get() = writeOnly("retain-certificate")
+    set(value) = setRetainCertificate(value)
+
+/** Secure renegotiation. Default: `request`. */
+var ProfileClientSslEdit.secureRenegotiation: String
+    get() = writeOnly("secure-renegotiation")
+    set(value) = setSecureRenegotiation(value)
+
+/** Server name. */
+var ProfileClientSslEdit.serverName: String
+    get() = writeOnly("server-name")
+    set(value) = setServerName(value)
+
+/** Session mirroring. Default: `disabled`. */
+var ProfileClientSslEdit.sessionMirroring: String
+    get() = writeOnly("session-mirroring")
+    set(value) = setSessionMirroring(value)
+
+/** Session ticket. */
+var ProfileClientSslEdit.sessionTicket: String
+    get() = writeOnly("session-ticket")
+    set(value) = setSessionTicket(value)
+
+/** Session ticket timeout. Default: `0`. */
+var ProfileClientSslEdit.sessionTicketTimeout: Long
+    get() = writeOnly("session-ticket-timeout")
+    set(value) = setSessionTicketTimeout(value)
+
+/** Default profile for SNI. Default: `false`. */
+var ProfileClientSslEdit.sniDefault: String
+    get() = writeOnly("sni-default")
+    set(value) = setSniDefault(value)
+
+/** SNI is required. Default: `false`. */
+var ProfileClientSslEdit.sniRequire: String
+    get() = writeOnly("sni-require")
+    set(value) = setSniRequire(value)
+
+/** Client certificate constrained delegation. */
+var ProfileClientSslEdit.sslC3d: String
+    get() = writeOnly("ssl-c3d")
+    set(value) = setSslC3d(value)
+
+/** Forward proxy. Default: `disabled`. */
+var ProfileClientSslEdit.sslForwardProxy: String
+    get() = writeOnly("ssl-forward-proxy")
+    set(value) = setSslForwardProxy(value)
+
+/** Forward proxy bypass. Default: `disabled`. */
+var ProfileClientSslEdit.sslForwardProxyBypass: String
+    get() = writeOnly("ssl-forward-proxy-bypass")
+    set(value) = setSslForwardProxyBypass(value)
+
+/** Verified handshake of the forward proxy. */
+var ProfileClientSslEdit.sslForwardProxyVerifiedHandshake: String
+    get() = writeOnly("ssl-forward-proxy-verified-handshake")
+    set(value) = setSslForwardProxyVerifiedHandshake(value)
+
+/** Signature hash. Default: `any`. */
+var ProfileClientSslEdit.sslSignHash: String
+    get() = writeOnly("ssl-sign-hash")
+    set(value) = setSslSignHash(value)
+
+/** Strict resume. */
+var ProfileClientSslEdit.strictResume: String
+    get() = writeOnly("strict-resume")
+    set(value) = setStrictResume(value)
+
+/** Unclean shutdown. */
+var ProfileClientSslEdit.uncleanShutdown: String
+    get() = writeOnly("unclean-shutdown")
+    set(value) = setUncleanShutdown(value)
 
 /** alert-timeout. */
 var ProfileClientSslEdit.alertTimeout: String
     get() = writeOnly("alert-timeout")
     set(value) = setAlertTimeout(value)
 
-/** allow-dynamic-record-sizing. */
-var ProfileClientSslEdit.allowDynamicRecordSizing: String
-    get() = writeOnly("allow-dynamic-record-sizing")
-    set(value) = setAllowDynamicRecordSizing(value)
-
-/** allow-expired-crl. */
-var ProfileClientSslEdit.allowExpiredCrl: String
-    get() = writeOnly("allow-expired-crl")
-    set(value) = setAllowExpiredCrl(value)
-
-/** allow-non-ssl. */
-var ProfileClientSslEdit.allowNonSsl: String
-    get() = writeOnly("allow-non-ssl")
-    set(value) = setAllowNonSsl(value)
-
 /** app-service. */
 var ProfileClientSslEdit.appService: String
     get() = writeOnly("app-service")
     set(value) = setAppService(value)
 
-/** authenticate. */
-var ProfileClientSslEdit.authenticate: String
-    get() = writeOnly("authenticate")
-    set(value) = setAuthenticate(value)
-
-/** authenticate-depth. */
-var ProfileClientSslEdit.authenticateDepth: Long
-    get() = writeOnly("authenticate-depth")
-    set(value) = setAuthenticateDepth(value)
-
-/** bypass-on-client-cert-fail. Default: `disabled`. */
-var ProfileClientSslEdit.bypassOnClientCertFail: String
-    get() = writeOnly("bypass-on-client-cert-fail")
-    set(value) = setBypassOnClientCertFail(value)
-
-/** bypass-on-handshake-alert. Default: `disabled`. */
-var ProfileClientSslEdit.bypassOnHandshakeAlert: String
-    get() = writeOnly("bypass-on-handshake-alert")
-    set(value) = setBypassOnHandshakeAlert(value)
-
-/** ca-file. */
-var ProfileClientSslEdit.caFile: String
-    get() = writeOnly("ca-file")
-    set(value) = setCaFile(value)
-
-/** cache-size. */
-var ProfileClientSslEdit.cacheSize: Long
-    get() = writeOnly("cache-size")
-    set(value) = setCacheSize(value)
-
-/** cache-timeout. */
-var ProfileClientSslEdit.cacheTimeout: Long
-    get() = writeOnly("cache-timeout")
-    set(value) = setCacheTimeout(value)
-
 /** cert-extension-includes. */
 var ProfileClientSslEdit.certExtensionIncludes: String
     get() = writeOnly("cert-extension-includes")
     set(value) = setCertExtensionIncludes(value)
-
-/** cert-lifespan. Default: `30`. */
-var ProfileClientSslEdit.certLifespan: Long
-    get() = writeOnly("cert-lifespan")
-    set(value) = setCertLifespan(value)
-
-/** cert-lookup-by-ipaddr-port. Default: `disabled`. */
-var ProfileClientSslEdit.certLookupByIpaddrPort: String
-    get() = writeOnly("cert-lookup-by-ipaddr-port")
-    set(value) = setCertLookupByIpaddrPort(value)
-
-/** client-cert-ca. */
-var ProfileClientSslEdit.clientCertCa: String
-    get() = writeOnly("client-cert-ca")
-    set(value) = setClientCertCa(value)
 
 /** crl-file. */
 var ProfileClientSslEdit.crlFile: String
@@ -7812,21 +8061,6 @@ var ProfileClientSslEdit.destinationIpWhitelist: String
     get() = writeOnly("destination-ip-whitelist")
     set(value) = setDestinationIpWhitelist(value)
 
-/** forward-proxy-bypass-default-action. Default: `intercept`. */
-var ProfileClientSslEdit.forwardProxyBypassDefaultAction: String
-    get() = writeOnly("forward-proxy-bypass-default-action")
-    set(value) = setForwardProxyBypassDefaultAction(value)
-
-/** generic-alert. Default: `enabled`. */
-var ProfileClientSslEdit.genericAlert: String
-    get() = writeOnly("generic-alert")
-    set(value) = setGenericAlert(value)
-
-/** handshake-timeout. */
-var ProfileClientSslEdit.handshakeTimeout: String
-    get() = writeOnly("handshake-timeout")
-    set(value) = setHandshakeTimeout(value)
-
 /** hostname-blacklist. */
 var ProfileClientSslEdit.hostnameBlacklist: String
     get() = writeOnly("hostname-blacklist")
@@ -7837,51 +8071,6 @@ var ProfileClientSslEdit.hostnameWhitelist: String
     get() = writeOnly("hostname-whitelist")
     set(value) = setHostnameWhitelist(value)
 
-/** inherit-certkeychain. Default: `false`. */
-var ProfileClientSslEdit.inheritCertkeychain: String
-    get() = writeOnly("inherit-certkeychain")
-    set(value) = setInheritCertkeychain(value)
-
-/** max-active-handshakes. Default: `0`. */
-var ProfileClientSslEdit.maxActiveHandshakes: String
-    get() = writeOnly("max-active-handshakes")
-    set(value) = setMaxActiveHandshakes(value)
-
-/** max-aggregate-renegotiation-per-minute. Default: `0`. */
-var ProfileClientSslEdit.maxAggregateRenegotiationPerMinute: String
-    get() = writeOnly("max-aggregate-renegotiation-per-minute")
-    set(value) = setMaxAggregateRenegotiationPerMinute(value)
-
-/** max-renegotiations-per-minute. Default: `5`. */
-var ProfileClientSslEdit.maxRenegotiationsPerMinute: Long
-    get() = writeOnly("max-renegotiations-per-minute")
-    set(value) = setMaxRenegotiationsPerMinute(value)
-
-/** maximum-record-size. */
-var ProfileClientSslEdit.maximumRecordSize: Long
-    get() = writeOnly("maximum-record-size")
-    set(value) = setMaximumRecordSize(value)
-
-/** mod-ssl-methods. */
-var ProfileClientSslEdit.modSslMethods: String
-    get() = writeOnly("mod-ssl-methods")
-    set(value) = setModSslMethods(value)
-
-/** mode. Default: `disabled`. */
-var ProfileClientSslEdit.mode: String
-    get() = writeOnly("mode")
-    set(value) = setMode(value)
-
-/** notify-cert-status-to-virtual-server. Default: `disabled`. */
-var ProfileClientSslEdit.notifyCertStatusToVirtualServer: String
-    get() = writeOnly("notify-cert-status-to-virtual-server")
-    set(value) = setNotifyCertStatusToVirtualServer(value)
-
-/** ocsp-stapling. Default: `disabled`. */
-var ProfileClientSslEdit.ocspStapling: String
-    get() = writeOnly("ocsp-stapling")
-    set(value) = setOcspStapling(value)
-
 /** tm-partition. Default: `Common`. */
 var ProfileClientSslEdit.tmPartition: String
     get() = writeOnly("tm-partition")
@@ -7891,16 +8080,6 @@ var ProfileClientSslEdit.tmPartition: String
 var ProfileClientSslEdit.passphrase: String
     get() = writeOnly("passphrase")
     set(value) = setPassphrase(value)
-
-/** peer-cert-mode. Default: `ignore`. */
-var ProfileClientSslEdit.peerCertMode: String
-    get() = writeOnly("peer-cert-mode")
-    set(value) = setPeerCertMode(value)
-
-/** peer-no-renegotiate-timeout. Default: `10`. */
-var ProfileClientSslEdit.peerNoRenegotiateTimeout: String
-    get() = writeOnly("peer-no-renegotiate-timeout")
-    set(value) = setPeerNoRenegotiateTimeout(value)
 
 /** proxy-ca-cert. */
 var ProfileClientSslEdit.proxyCaCert: String
@@ -7917,76 +8096,6 @@ var ProfileClientSslEdit.proxyCaPassphrase: String
     get() = writeOnly("proxy-ca-passphrase")
     set(value) = setProxyCaPassphrase(value)
 
-/** proxy-ssl. Default: `disabled`. */
-var ProfileClientSslEdit.proxySsl: String
-    get() = writeOnly("proxy-ssl")
-    set(value) = setProxySsl(value)
-
-/** proxy-ssl-passthrough. Default: `disabled`. */
-var ProfileClientSslEdit.proxySslPassthrough: String
-    get() = writeOnly("proxy-ssl-passthrough")
-    set(value) = setProxySslPassthrough(value)
-
-/** renegotiate-max-record-delay. */
-var ProfileClientSslEdit.renegotiateMaxRecordDelay: String
-    get() = writeOnly("renegotiate-max-record-delay")
-    set(value) = setRenegotiateMaxRecordDelay(value)
-
-/** renegotiate-period. */
-var ProfileClientSslEdit.renegotiatePeriod: String
-    get() = writeOnly("renegotiate-period")
-    set(value) = setRenegotiatePeriod(value)
-
-/** renegotiate-size. */
-var ProfileClientSslEdit.renegotiateSize: String
-    get() = writeOnly("renegotiate-size")
-    set(value) = setRenegotiateSize(value)
-
-/** renegotiation. */
-var ProfileClientSslEdit.renegotiation: String
-    get() = writeOnly("renegotiation")
-    set(value) = setRenegotiation(value)
-
-/** retain-certificate. Default: `true`. */
-var ProfileClientSslEdit.retainCertificate: String
-    get() = writeOnly("retain-certificate")
-    set(value) = setRetainCertificate(value)
-
-/** secure-renegotiation. Default: `request`. */
-var ProfileClientSslEdit.secureRenegotiation: String
-    get() = writeOnly("secure-renegotiation")
-    set(value) = setSecureRenegotiation(value)
-
-/** server-name. */
-var ProfileClientSslEdit.serverName: String
-    get() = writeOnly("server-name")
-    set(value) = setServerName(value)
-
-/** session-mirroring. Default: `disabled`. */
-var ProfileClientSslEdit.sessionMirroring: String
-    get() = writeOnly("session-mirroring")
-    set(value) = setSessionMirroring(value)
-
-/** session-ticket. */
-var ProfileClientSslEdit.sessionTicket: String
-    get() = writeOnly("session-ticket")
-    set(value) = setSessionTicket(value)
-
-/** session-ticket-timeout. Default: `0`. */
-var ProfileClientSslEdit.sessionTicketTimeout: Long
-    get() = writeOnly("session-ticket-timeout")
-    set(value) = setSessionTicketTimeout(value)
-
-/** sni-default. Default: `false`. */
-var ProfileClientSslEdit.sniDefault: String
-    get() = writeOnly("sni-default")
-    set(value) = setSniDefault(value)
-
-/** sni-require. Default: `false`. */
-var ProfileClientSslEdit.sniRequire: String
-    get() = writeOnly("sni-require")
-    set(value) = setSniRequire(value)
-
 /** source-ip-blacklist. */
 var ProfileClientSslEdit.sourceIpBlacklist: String
     get() = writeOnly("source-ip-blacklist")
@@ -7996,31 +8105,6 @@ var ProfileClientSslEdit.sourceIpBlacklist: String
 var ProfileClientSslEdit.sourceIpWhitelist: String
     get() = writeOnly("source-ip-whitelist")
     set(value) = setSourceIpWhitelist(value)
-
-/** ssl-forward-proxy. Default: `disabled`. */
-var ProfileClientSslEdit.sslForwardProxy: String
-    get() = writeOnly("ssl-forward-proxy")
-    set(value) = setSslForwardProxy(value)
-
-/** ssl-forward-proxy-bypass. Default: `disabled`. */
-var ProfileClientSslEdit.sslForwardProxyBypass: String
-    get() = writeOnly("ssl-forward-proxy-bypass")
-    set(value) = setSslForwardProxyBypass(value)
-
-/** ssl-sign-hash. Default: `any`. */
-var ProfileClientSslEdit.sslSignHash: String
-    get() = writeOnly("ssl-sign-hash")
-    set(value) = setSslSignHash(value)
-
-/** strict-resume. */
-var ProfileClientSslEdit.strictResume: String
-    get() = writeOnly("strict-resume")
-    set(value) = setStrictResume(value)
-
-/** unclean-shutdown. */
-var ProfileClientSslEdit.uncleanShutdown: String
-    get() = writeOnly("unclean-shutdown")
-    set(value) = setUncleanShutdown(value)
 
 /** app-service. */
 val ProfileDhcpv4.appService: String?
@@ -11546,6 +11630,10 @@ val ProfileXml.xpathQueries: String?
 val Rule.definition: String?
     get() = definition().orElse(null)
 
+/** Signature is not checked. Default: `false`. */
+val Rule.ignoreVerification: String?
+    get() = ignoreVerification().orElse(null)
+
 /** action. Default: `none`. */
 val Rule.action: String?
     get() = action().orElse(null)
@@ -11565,10 +11653,6 @@ val Rule.definitionSignature: String?
 /** hidden. */
 val Rule.hidden: Boolean?
     get() = hidden().orElse(null)
-
-/** ignore-verification. */
-val Rule.ignoreVerification: String?
-    get() = ignoreVerification().orElse(null)
 
 /** nodelete. */
 val Rule.nodelete: Boolean?
@@ -11602,6 +11686,11 @@ var RuleEdit.definition: String
     get() = writeOnly("definition")
     set(value) = setDefinition(value)
 
+/** Signature is not checked. Default: `false`. */
+var RuleEdit.ignoreVerification: String
+    get() = writeOnly("ignore-verification")
+    set(value) = setIgnoreVerification(value)
+
 /** action. Default: `none`. */
 var RuleEdit.action: String
     get() = writeOnly("action")
@@ -11626,11 +11715,6 @@ var RuleEdit.definitionSignature: String
 var RuleEdit.hidden: Boolean
     get() = writeOnly("hidden")
     set(value) = setHidden(value)
-
-/** ignore-verification. */
-var RuleEdit.ignoreVerification: String
-    get() = writeOnly("ignore-verification")
-    set(value) = setIgnoreVerification(value)
 
 /** nodelete. */
 var RuleEdit.nodelete: Boolean
