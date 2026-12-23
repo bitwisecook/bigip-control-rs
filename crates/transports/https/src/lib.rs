@@ -148,7 +148,7 @@ pub enum Error {
         reason: String,
     },
     /// No connection, so the request was not sent.
-    #[error("REST connection could not be established: {0}")]
+    #[error("REST connection could not be established")]
     Connect(#[source] ureq::Error),
     /// The exchange failed after the request was possibly sent.
     #[error("REST exchange failed")]
@@ -188,10 +188,10 @@ impl Error {
                 "bigip.transport.certificate",
                 self.to_string(),
             ),
-            Self::Connect(_) => Problem::new(
+            Self::Connect(source) => Problem::new(
                 Class::Unavailable,
                 "bigip.transport.not-sent",
-                self.to_string(),
+                format!("{self}: {source}"),
             ),
             Self::Exchange(_) | Self::Body(_) => Problem::new(
                 Class::Unavailable,
