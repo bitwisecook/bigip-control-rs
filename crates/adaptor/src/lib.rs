@@ -1133,7 +1133,8 @@ impl From<&Vec<ObjectRef>> for Read {
 ///
 /// # Errors
 /// `invalid` for a kind or a link that the catalogue does not know, or for a
-/// provisioning key that names no module.
+/// provisioning key that names no module; `unsupported` for a kind that has
+/// only records of the running system.
 pub fn kinds(read: &Read) -> Result<BTreeSet<Kind>, Problem> {
     let schema = schema();
     let unknown = |what: String| {
@@ -1154,6 +1155,13 @@ pub fn kinds(read: &Read) -> Result<BTreeSet<Kind>, Problem> {
     for start in &from {
         if schema.get(start).is_none() {
             return Err(unknown(start.to_string()));
+        }
+        if codec::is_runtime(start) {
+            return Err(Problem::new(
+                Class::Unsupported,
+                "bigip.load.runtime",
+                format!("{start} has records of the running system, and no configuration"),
+            ));
         }
         for path in &read.follow {
             let mut at = start.clone();

@@ -925,6 +925,7 @@ impl<C: TmshCarrier> Source for TmshCodec<C> {
                 Some(stem) => crate::schema()
                     .kinds()
                     .map(|known| known.kind.clone())
+                    .filter(|k| !crate::codec::is_runtime(k))
                     .filter(|k| {
                         crate::in_kinds(&std::collections::BTreeSet::from([kind.clone()]), k)
                     })

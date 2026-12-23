@@ -999,6 +999,12 @@ facts = { class = "unsupported", advice = "never", template = "a source of the c
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.load.runtime"
+facts = { class = "unsupported", advice = "never", template = "{kind} has records of the running system, and no configuration" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.load.unknown"
 facts = { class = "invalid", advice = "never", template = "" }
 
@@ -1259,6 +1265,12 @@ part = "errors"
 record = "code"
 id = "bigip.rest.*"
 facts = { class = "any", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.rest.no-kind"
+facts = { class = "unsupported", advice = "never", template = "the device does not have this kind of object, because of its version or its modules" }
 
 [[record]]
 part = "errors"

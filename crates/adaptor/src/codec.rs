@@ -18,7 +18,10 @@ pub mod tmui;
 pub mod zonerunner;
 
 use std::borrow::Cow;
+use std::collections::BTreeSet;
+use std::sync::OnceLock;
 
+use bigip_object::catalogue::Part;
 use bigip_object::{Field, Form, Input, Kind, Value};
 
 /// The kinds whose objects are in no partition. A bare name of one, such as
@@ -73,6 +76,19 @@ fn in_folder(key: &bigip_object::ObjectRef) -> Option<&str> {
         return None;
     }
     root.name.as_deref()
+}
+
+/// Whether a kind has only records of the running system, such as the entries
+/// of a cache. A read of the configuration leaves it out.
+pub(crate) fn is_runtime(kind: &Kind) -> bool {
+    static RUNTIME: OnceLock<BTreeSet<Kind>> = OnceLock::new();
+    let kinds = RUNTIME.get_or_init(|| {
+        crate::catalogue()
+            .records_of(Part::Model, "runtime")
+            .map(|record| Kind::new(&record.id))
+            .collect()
+    });
+    kinds.contains(kind)
 }
 
 fn in_no_folder(kinds: &[Kind]) -> bool {
