@@ -345,7 +345,7 @@ listener:
 - `snat` is `none`, `automap` or a component of the kind `ltm/snatpool`. It has the place of `source-address-translation`, which takes no plain word. A type that is not one of these, such as `lsn`, cannot be changed.
 - `vlans` in `uses` is a list of VLANs. **Without `vlans-enabled: true` in `spec`, the virtual server listens on every VLAN except these.** The preview says so in `warnings`.
 - A reference in `spec`, such as `defaults-from`, needs its full name: `/Common/http`, and not `http`. The preview refuses a name without a folder, because the device completes it, and then a second preview and a revert see a different value. The members of a SNAT pool can be bare addresses. They go in the partition of the pool.
-- The source of an iRule goes in `code`, or in a content artefact through `document`, and not in both.
+- The source of an iRule goes in `code`, or in a content artefact through `document`, and not in both. BIG-IP takes only ASCII text in an iRule, also in a comment, so the preview refuses other text and gives its line.
 - Over REST, the application is one transaction. A workload cannot make an iRule over tmsh yet: tmsh takes no iRule in a transaction, so its write has no fence for the claim. The preview refuses the document before anything is sent. Use REST, or make the iRule first and declare it as `management: borrowed`.
 
 A component lists the entries of its object as a map from the full name to the fields:

@@ -183,7 +183,8 @@ impl Content {
     /// # Errors
     /// `invalid`, code `bigip.content.form`, for a line break in a field of
     /// the form `Line` or `Unknown`, and code `bigip.content.quote` for a
-    /// double quote in a field that is not a script body; `unsupported`, code
+    /// double quote in a field that is not a script body, and code
+    /// `bigip.content.ascii` for an iRule with other text than ASCII; `unsupported`, code
     /// `bigip.content.file`, for the content of a file, which goes through a
     /// file transfer.
     pub fn check(&self, kind: &str, field: &str, value: &Value) -> Result<(), Problem> {
@@ -197,6 +198,9 @@ impl Content {
                 ),
             );
             problem.retry = Advice::Never;
+            return Err(problem);
+        }
+        if let Some(problem) = not_ascii(kind, field, value) {
             return Err(problem);
         }
         // BIG-IP keeps no double quote in a value of a field other than a
@@ -310,6 +314,30 @@ impl Content {
             _ => Ok(()),
         }
     }
+}
+
+/// The problem of an iRule with a character that is not ASCII. BIG-IP refuses it
+/// in a comment, a string and braces, and its message does not name the cause
+/// (LAB-36).
+pub(crate) fn not_ascii(kind: &str, field: &str, value: &Value) -> Option<Problem> {
+    let Value::Text(text) = value else {
+        return None;
+    };
+    if kind != "ltm/rule" || !matches!(field, crate::CODE | "definition") {
+        return None;
+    }
+    let (at, found) = text.char_indices().find(|(_, c)| !c.is_ascii())?;
+    let line = text[..at].matches('\n').count() + 1;
+    let mut problem = Problem::new(
+        Class::Invalid,
+        "bigip.content.ascii",
+        format!(
+            "line {line} of the iRule has {found:?} (U+{:04X}), and BIG-IP takes only ASCII text in an iRule, also in a comment",
+            u32::from(found)
+        ),
+    );
+    problem.retry = Advice::Never;
+    Some(problem)
 }
 
 /// The content part of the catalogue of the adaptor.
@@ -464,6 +492,24 @@ mod tests {
         assert_eq!(
             content.check_operation(&create).unwrap_err().code,
             "bigip.content.form"
+        );
+    }
+
+    #[test]
+    fn an_irule_takes_only_ascii_text() {
+        let check = |text: &str| content().check("ltm/rule", crate::CODE, &text.into());
+        assert!(check("when HTTP_REQUEST {\n    # plain\n}").is_ok());
+        let refused = check("when HTTP_REQUEST {\n    # Gr\u{fc}\u{df}e\n}").unwrap_err();
+        assert_eq!(refused.code, "bigip.content.ascii");
+        assert!(
+            refused
+                .message
+                .starts_with("line 2 of the iRule has 'ü' (U+00FC)")
+        );
+        assert!(
+            content()
+                .check("ltm/node", "description", &"Grüße".into())
+                .is_ok()
         );
     }
 
