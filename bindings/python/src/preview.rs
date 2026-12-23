@@ -76,6 +76,15 @@ impl PyPreview {
         py_json(py, &self.0.to_json()["in_place"])
     }
 
+    /// What the plan cannot check and the program should, each a dict with
+    /// `code`, `target` and `reason`. A warning blocks nothing.
+    #[getter]
+    fn warnings<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
+        // The JSON has no `warnings` for a preview without one.
+        let json = self.0.to_json();
+        py_json(py, json.get("warnings").unwrap_or(&serde_json::json!([])))
+    }
+
     /// The ordered groups, each a dict with `driver` and `keys`: empty when
     /// one driver carries the whole change as one switch. A commit refuses
     /// groups until `accept_ordered()`.

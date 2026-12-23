@@ -51,7 +51,7 @@ export {
 } from "../adaptor/errors.mjs";
 export { FixtureAnswer, FixtureDevice } from "../adaptor/fixture.mjs";
 export { Key } from "../adaptor/key.mjs";
-export { Change, InPlaceOwner, IrreversibleStep, OrderedGroup, Preview, StoredPreview } from "../adaptor/preview.mjs";
+export { Change, InPlaceOwner, IrreversibleStep, OrderedGroup, Preview, PreviewWarning, StoredPreview } from "../adaptor/preview.mjs";
 export { RunStatus } from "../adaptor/run.mjs";
 export { FieldInput, FieldPath, Pending, Scalar, TransactionOptions } from "../adaptor/transaction.mjs";
 export { Field, ObservedObject, SourceDifference, SourceValue, Value, View } from "../adaptor/view.mjs";

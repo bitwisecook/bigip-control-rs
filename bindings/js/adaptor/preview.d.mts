@@ -39,6 +39,15 @@ export interface InPlaceOwner {
   readonly reason: string;
 }
 
+/** What the plan cannot check and the program should. */
+export interface PreviewWarning {
+  readonly code: string;
+  /** The object of the warning, or null. */
+  readonly target: string | null;
+  /** What to check. */
+  readonly reason: string;
+}
+
 /** A group of an ordered plan: the keys that one driver changes in its own native transaction. */
 export interface OrderedGroup {
   /** The driver, such as `rest` or `tmsh`. */
@@ -59,6 +68,8 @@ export class Preview {
   readonly irreversible: readonly IrreversibleStep[];
   /** Each owner that changes in place, after `tx.activation(key, "in-place")`. */
   readonly inPlace: readonly InPlaceOwner[];
+  /** What the plan cannot check and the program should. It blocks nothing. */
+  readonly warnings: readonly PreviewWarning[];
   /**
    * The ordered groups: empty when one driver carries the whole change as one switch. A commit refuses groups until
    * `tx.acceptOrdered()`.

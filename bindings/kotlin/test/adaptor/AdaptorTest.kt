@@ -32,6 +32,7 @@ import io.github.bitwisecook.bigip.transport.FixtureDevice
 import io.github.bitwisecook.bigip.transport.RestResponse
 import java.nio.file.Files
 import java.nio.file.Path
+import java.util.Optional
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.CompletableDeferred
@@ -176,6 +177,25 @@ suspend fun aNamedEntryIsAddedOrDeleted() {
             }
             check(ratio(lab, web3.name()) == 5L && ratio(lab, WEB2) == 1L)
             check(device.load(pool).get(pool).orElseThrow().parts().keys == setOf(WEB2, web3.name()))
+        }
+    }
+}
+
+suspend fun theInputsOfAnIappGiveAWarning() {
+    // A device with no iApp service, and a folder for it.
+    val exchange = Exchange { request ->
+        RestResponse.of(if ("/application/service/" in request.target()) 404 else 200,
+            mapOf("Content-Type" to listOf("application/json")), """{"fullPath":"/P"}""".toByteArray())
+    }
+    Adaptor.open(mapOf("east-a" to RestDriver(Connection.exchange(exchange)))).use { adaptor ->
+        val device = adaptor.device("east-a")
+        val service = device.key("sys/application/service", "/P/shop.app/shop")
+        device.transaction().use { tx ->
+            tx.set(service, listOf("review"), """{"path":"/P/web","generation":5}""")
+            tx.secret(service, listOf("parameters"), SecretToken("inputs", Optional.empty(), Optional.of("v1")))
+            tx.load()
+            val warnings = tx.preview().warnings()
+            check(warnings.size == 1 && "a double quote or a backslash" in warnings[0].message.orEmpty()) { warnings.toString() }
         }
     }
 }
@@ -510,6 +530,7 @@ fun main() = runBlocking {
     aPreparedTransactionSwitchesOnCommitOrStops()
     anOwnerThatTrafficUsesChangesByCopyOrInPlace()
     aSuspendDriverCarriesASecret()
+    theInputsOfAnIappGiveAWarning()
     anArchiveResolvesItsPassphraseOnlyForAnEncryptedRead()
     aCancellationStopsOnlyTheWait()
     aCancellationBeforeTheAdmissionEndsTheRequest()

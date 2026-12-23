@@ -191,6 +191,7 @@ edit.clear_description
 | `preview.ready?`, `.digest`, `.changes`, `.blockers`, `.blocker_codes`, `.to_h` | Each `Change` has `key`, `path`, `classification`, `before`, `operation` and `value` |
 | `preview.irreversible` | Each step that has no inverse, an `IrreversibleStep` with `code`, `target` and `reason` |
 | `preview.in_place` | Each owner that changes in place, before the switch, an `InPlaceOwner` with `target` and `reason` |
+| `preview.warnings` | What the plan cannot check and the program should, a `PreviewWarning` with `code`, `target` and `reason`. It blocks nothing |
 | `preview.groups` | Each group of an ordered plan, an `OrderedGroup` with `driver` and `keys`. Empty when one driver carries the change. |
 | `run.id`, `run.status`, `run.stop` | `status` and `stop` give a `RunStatus` with `id`, `state` and `attempts` |
 | `run.outcome(timeout: nil)` | Continues the run until it has an `Outcome` |

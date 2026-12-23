@@ -472,8 +472,8 @@ type Change struct {
 }
 
 // Preview is the changes, the units, the blockers, the steps without an
-// inverse and the owners that change in place of a transaction. It never
-// changes.
+// inverse, the owners that change in place and the warnings of a transaction.
+// It never changes.
 type Preview struct {
 	digest       string
 	ready        bool
@@ -482,6 +482,7 @@ type Preview struct {
 	blockers     []error
 	irreversible []error
 	inPlace      []error
+	warnings     []error
 	groups       []Group
 }
 
@@ -520,6 +521,11 @@ func (preview *Preview) Irreversible() []error { return slices.Clone(preview.irr
 // the code bigip.activation.in-place, the owner as the target and the effect
 // as the message.
 func (preview *Preview) InPlace() []error { return slices.Clone(preview.inPlace) }
+
+// Warnings returns what the plan cannot check and the program should, each with
+// the object as the target and the advice as the message. A warning blocks
+// nothing.
+func (preview *Preview) Warnings() []error { return slices.Clone(preview.warnings) }
 
 // Groups returns the ordered groups of a plan for a device with more than one
 // driver. It is empty when one driver carries the whole change as one switch. A commit

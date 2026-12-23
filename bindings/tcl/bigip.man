@@ -145,13 +145,15 @@ gets its value, from the resolver of the providers.
 Reads the baseline of each object that the edits name.
 [call [arg tx] [method preview]]
 Returns the preview, with no I/O: a dictionary with [const digest], [const ready],
-[const changes], [const blockers], [const irreversible], [const in_place], [const groups]
-and [const json].
+[const changes], [const blockers], [const irreversible], [const in_place], [const warnings],
+[const groups] and [const json].
 A change has [const key], [const path], [const classification], [const operation], and
 [const before] and [const value] if there is one. A blocker is an error as a dictionary,
 with its message. A step of [const irreversible] has no inverse: a dictionary with
 [const code], [const target] and [const reason]. An owner of [const in_place] changes in
-place, before the switch: a dictionary with [const target] and [const reason]. An ordered
+place, before the switch: a dictionary with [const target] and [const reason]. One of
+[const warnings] says what the plan cannot check, and blocks nothing: a dictionary with
+[const code], [const target] and [const reason]. An ordered
 group is a dictionary with [const driver] and [const keys]. The list is empty when one
 driver carries the whole change as one switch.
 [call [arg tx] [method accept_irreversible]]

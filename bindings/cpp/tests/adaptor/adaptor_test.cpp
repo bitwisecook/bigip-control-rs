@@ -295,6 +295,35 @@ static void a_driver_of_the_program_carries_a_secret() {
     assert(!error.retryable());
 }
 
+// A device with no iApp service, and a folder for it.
+class IappDevice : public bigip::Exchange {
+  public:
+    bigip::RestAnswer send(const bigip::RestMessage &request) override {
+        const bool service = std::string_view(request.target).find("/application/service/") != std::string_view::npos;
+        return {static_cast<std::uint16_t>(service ? 404 : 200),
+                {{"Content-Type", "application/json"}},
+                R"({"fullPath":"/P"})"};
+    }
+};
+
+static void the_inputs_of_an_iapp_give_a_warning() {
+    bigip::Drivers drivers;
+    const auto connection = bigip::transport::Connection::exchange(std::make_shared<IappDevice>());
+    drivers.add("east-a", bigip::Driver::rest(connection));
+    const auto adaptor = bigip::Adaptor::open(drivers, bigip::Providers::in_memory());
+    const auto device = device_of(adaptor);
+    const auto service = device.key("sys/application/service", "/P/shop.app/shop");
+    auto tx = device.transaction();
+    tx.set(service, {"review"}, R"({"path":"/P/web","generation":5})");
+    tx.secret(service, {"parameters"}, bigip::SecretToken{"inputs", std::nullopt, "v1"});
+    tx.load();
+    const auto preview = tx.preview();
+    const auto warnings = preview.warnings();
+    assert(preview.ready() && warnings.size() == 1);
+    assert(warnings[0].message().find("a double quote or a backslash") != std::string::npos);
+    assert(warnings[0].record().find("/P/shop.app/shop") != std::string::npos);
+}
+
 static void a_driver_function_that_throws_gives_no_answer() {
     const auto lab = fixture();
     bigip::Drivers drivers;
@@ -703,6 +732,7 @@ int main() {
     a_named_entry_is_added_or_deleted();
     edits_converge_pending_and_a_stored_preview();
     a_driver_of_the_program_carries_a_secret();
+    the_inputs_of_an_iapp_give_a_warning();
     a_driver_function_that_throws_gives_no_answer();
     an_archive_resolves_its_passphrase_only_for_an_encrypted_read();
     a_limit_ends_the_wait_and_not_the_run();

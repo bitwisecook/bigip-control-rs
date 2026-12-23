@@ -919,6 +919,9 @@ const bigip_error *bigip_preview_irreversible_at(const bigip_preview *preview, s
 /** Owners that traffic uses and that change in place, before the switch. */
 size_t bigip_preview_in_place_count(const bigip_preview *preview);
 const bigip_error *bigip_preview_in_place_at(const bigip_preview *preview, size_t index);
+/** What the plan cannot check and the program should. A warning blocks nothing. */
+size_t bigip_preview_warning_count(const bigip_preview *preview);
+const bigip_error *bigip_preview_warning_at(const bigip_preview *preview, size_t index);
 /** Number of ordered groups: zero when one driver carries the whole change as one switch. */
 size_t bigip_preview_group_count(const bigip_preview *preview);
 /** Driver of a group, such as `tmsh`, or NULL. */

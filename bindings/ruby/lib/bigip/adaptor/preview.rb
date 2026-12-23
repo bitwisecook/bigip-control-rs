@@ -107,6 +107,45 @@ module BigIP
     end
   end
 
+  # What a plan cannot check and the program should. Preview#warnings gives it.
+  class PreviewWarning
+    # The stable code.
+    attr_reader :code
+    # The object of the warning.
+    attr_reader :target
+    # What to check.
+    attr_reader :reason
+
+    def initialize(code, target, reason)
+      @code = code
+      @target = target
+      @reason = reason
+      freeze
+    end
+    private_class_method :new
+
+    def self.from_h(fields) # :nodoc:
+      new(fields.fetch("code"), fields["target"], fields.fetch("reason"))
+    end
+
+    def ==(other)
+      other.is_a?(PreviewWarning) && to_h == other.to_h
+    end
+    alias eql? ==
+
+    def hash
+      [PreviewWarning, code, target, reason].hash
+    end
+
+    def to_h
+      { code: code, target: target, reason: reason }
+    end
+
+    def inspect
+      "#<#{self.class} #{code} #{target}>"
+    end
+  end
+
   # A group of an ordered plan: one driver and the objects that it changes in its own native
   # transaction. Preview#groups gives it.
   class OrderedGroup
@@ -156,6 +195,8 @@ module BigIP
     attr_reader :irreversible
     # Each InPlaceOwner, after Transaction#activation with "in-place".
     attr_reader :in_place
+    # Each PreviewWarning. A warning blocks nothing.
+    attr_reader :warnings
     # Each OrderedGroup, in order. Empty when one driver carries the whole change as one switch. A
     # commit refuses groups until Transaction#accept_ordered.
     attr_reader :groups
@@ -168,6 +209,7 @@ module BigIP
       @document = AdaptorNative.deep_freeze(JSON.parse(json.to_s))
       @irreversible = @document.fetch("irreversible", []).map { |step| IrreversibleStep.from_h(step) }.freeze
       @in_place = @document.fetch("in_place", []).map { |owner| InPlaceOwner.from_h(owner) }.freeze
+      @warnings = @document.fetch("warnings", []).map { |warning| PreviewWarning.from_h(warning) }.freeze
       @groups = @document.fetch("groups", []).map { |group| OrderedGroup.from_h(group) }.freeze
       freeze
     end
