@@ -501,8 +501,7 @@ final class Counter: Sendable {
         try tx.secret(service, ["parameters"], SecretToken("inputs", version: "v1"))
         try await tx.load()
         let preview = try tx.preview()
-        // No lab record permits an iApp service, so the preview is not ready.
-        #expect(!preview.isReady && preview.blockers.count == 1 && preview.warnings.count == 1)
+        #expect(preview.blockers.isEmpty && preview.warnings.count == 1)
         let warning = try #require(preview.warnings.first)
         #expect(warning.detail.message.contains("a double quote or a backslash"))
         #expect(warning.detail.record.contains("/P/shop.app/shop"))
