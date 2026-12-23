@@ -349,6 +349,17 @@ pub fn classify(problem: &mut Problem) {
     }
 }
 
+/// The kinds whose one field is the state of a device step.
+const STEPS: [&str; 7] = [
+    bigip_planner::baseline::network_objects::KIND,
+    bigip_planner::baseline::license::KIND,
+    bigip_planner::baseline::trust::KIND,
+    bigip_planner::baseline::device_groups::KIND,
+    bigip_planner::baseline::failover::KIND,
+    bigip_planner::baseline::counters::KIND,
+    bigip_planner::baseline::file_objects::KIND,
+];
+
 /// The schema of the adaptor, with the catalogue and the internal DO
 /// and iApps evidence used to qualify engine transactions.
 #[must_use]
@@ -388,16 +399,7 @@ pub fn schema() -> &'static Schema {
             .fold(KindSchema::new(network::KIND), |schema, field| {
                 schema.field(Field::new(field, Form::Text))
             });
-        let steps = [
-            bigip_planner::baseline::network_objects::KIND,
-            bigip_planner::baseline::license::KIND,
-            bigip_planner::baseline::trust::KIND,
-            bigip_planner::baseline::device_groups::KIND,
-            bigip_planner::baseline::failover::KIND,
-            bigip_planner::baseline::counters::KIND,
-            bigip_planner::baseline::file_objects::KIND,
-        ]
-        .map(|kind| {
+        let steps = STEPS.map(|kind| {
             KindSchema::new(kind)
                 .field(Field::new(bigip_planner::baseline::step::STATE, Form::Text))
         });
