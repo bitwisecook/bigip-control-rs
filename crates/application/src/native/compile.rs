@@ -488,7 +488,7 @@ fn compile_component(
         }
         desired.insert(name.as_str().into(), spec_value(field, value, &mut links)?);
     }
-    let mut used = Vec::new();
+    let mut used = BTreeMap::new();
     for (name, references) in &component.uses {
         let slot = super::tables::slot(key, name);
         if slot.is_none() && component.spec.contains_key(name) {
@@ -504,7 +504,7 @@ fn compile_component(
         if let Some(slot) = slot {
             let names = references.names().iter().map(String::as_str);
             if let Desired::Value(Value::List(names)) = links.resolve(&slot, names)? {
-                used = names;
+                used.insert(name.as_str(), names);
             }
             continue;
         }

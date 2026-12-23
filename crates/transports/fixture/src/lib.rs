@@ -1367,6 +1367,16 @@ impl State {
                     return Err((404, format!("the profile {profile} is not on {name}")));
                 }
             }
+            ("POST", "policies") => {
+                let all = traffic::policies(self.virtual_fields.entry(name).or_default());
+                let policy = body["name"].as_str().unwrap_or_default();
+                traffic::attach(all, policy).map_err(|text| (409, text))?;
+            }
+            ("DELETE", t) if t.starts_with("policies/") => {
+                let all = traffic::policies(self.virtual_fields.entry(name).or_default());
+                let policy = path_name(t.trim_start_matches("policies/"));
+                traffic::detach(all, &policy).map_err(|text| (404, text))?;
+            }
             ("PATCH", "") => {
                 if let Some(listener) = self.listeners.get_mut(&name) {
                     if let Some(text) = body["destination"].as_str() {
@@ -1425,6 +1435,11 @@ impl State {
         fields
             .entry("sourceAddressTranslation")
             .or_insert_with(|| json!({"type": "none"}));
+        let attached = traffic::policies(&mut fields);
+        for item in body["policies"].as_array().into_iter().flatten() {
+            let policy = item.as_str().or(item["name"].as_str()).unwrap_or_default();
+            traffic::attach(attached, policy).map_err(|text| (409, text))?;
+        }
         let destination = text("destination").rsplit('/').next().unwrap_or_default();
         let listener = Listener {
             destination: destination.into(),
@@ -2418,6 +2433,9 @@ impl Device {
                     if inside && traffic::whole(line, verb) =>
                 {
                     traffic::line(&mut state, line, verb, words[2], name)
+                }
+                ["modify", "ltm", "virtual", name, "policies", rest @ ..] if inside => {
+                    traffic::policy_line(&mut state, name, rest)
                 }
                 ["modify", "ltm", "pool", name, rest @ ..] if inside => {
                     tmsh_pool_line(&mut state, &folder, line, name, rest)

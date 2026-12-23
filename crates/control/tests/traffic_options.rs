@@ -4,11 +4,13 @@
 //! Each plain option of a pool and of a virtual server over REST and over tmsh:
 //! a create, an empty second preview, a change, a clear, and exact reverts.
 
+use std::collections::BTreeMap;
+
 use bigip_control::blocking::{self, Driver, Drivers, Providers};
 use bigip_control::driver::rest::RestDriver;
 use bigip_control::driver::tmsh::TmshDriver;
 use bigip_control::transport::Connection;
-use bigip_control::{Call, Class, Error, ObjectRef, Read};
+use bigip_control::{Call, Class, Edit, Error, ObjectRef, Read};
 use bigip_object::Value;
 use bigip_transport_fixture::Device;
 use serde_json::Value as Json;
@@ -505,6 +507,74 @@ fn a_change_of_the_profiles_never_writes_the_whole_list() -> Result<(), Error> {
             problem.message.contains("ltm/virtual/profiles"),
             "{problem}"
         );
+    }
+    Ok(())
+}
+
+fn policy(key: &ObjectRef, name: &str) -> ObjectRef {
+    key.clone().part("ltm/virtual/policies", name)
+}
+
+/// The capability record for a profile does not permit an LTM policy.
+#[test]
+fn an_ltm_policy_of_a_virtual_server_needs_a_record_of_its_own() -> Result<(), Error> {
+    for route in [Route::Rest, Route::Tmsh] {
+        let lab = Lab::new(route, VIRTUAL)?;
+        lab.create(&[])?;
+        let mut tx = lab.draft(|tx| tx.add(&policy(&lab.key, "/P/routing"), []));
+        tx.load(&lab.call)?;
+        let [problem] = &tx.preview().blockers[..] else {
+            panic!("{:?}", tx.preview().blockers);
+        };
+        assert_eq!(problem.code, "bigip.qualify.capability");
+        let text = "add-part of ltm/virtual/policies";
+        assert!(problem.message.contains(text), "{problem}");
+    }
+    Ok(())
+}
+
+#[test]
+#[ignore = "needs BIGIP_PRIVATE_CATALOGUE with add-part and remove-part of ltm/virtual/policies on route:rest-part:1 and route:tmsh-transaction:1"]
+fn an_ltm_policy_is_attached_and_detached_as_an_entry() -> Result<(), Error> {
+    for route in [Route::Rest, Route::Tmsh] {
+        let lab = Lab::new(route, VIRTUAL)?;
+        let first = policy(&lab.key, "/P/routing");
+        let second = policy(&lab.key, "/P/add-headers");
+        let attached = || -> Result<Vec<ObjectRef>, Error> {
+            let device = lab.adaptor.device("east-a")?;
+            let view = device.load(&lab.call, Read::keys([lab.key.clone()]))?;
+            let parts = view.observation(&lab.key).unwrap().parts.values();
+            let parts = parts.map(|part| part.key.clone());
+            Ok(parts.filter(|key| key.kind == first.kind).collect())
+        };
+        let ensure = |tx: &mut blocking::Transaction, key: &ObjectRef| {
+            tx.push(Edit::Ensure {
+                key: key.clone(),
+                fields: BTreeMap::new(),
+            });
+        };
+        let destination: (String, Value) = ("destination".into(), "192.0.2.10:443".into());
+        let made = lab.commit(
+            |tx| {
+                tx.add(&lab.key, [destination.clone()]);
+                tx.add(&first, []);
+            },
+            |tx| ensure(tx, &first),
+        )?;
+        assert_eq!(attached()?, std::slice::from_ref(&first), "{route:?}");
+        let before = lab.stored();
+        let change = lab.commit(
+            |tx| {
+                tx.add(&second, []);
+                tx.delete(&first);
+            },
+            |tx| ensure(tx, &second),
+        )?;
+        assert_eq!(attached()?, std::slice::from_ref(&second), "{route:?}");
+        assert!(change.revert(&lab.call)?.is_committed());
+        assert_eq!(lab.stored(), before, "{route:?}");
+        assert!(made.revert(&lab.call)?.is_committed());
+        assert_eq!(lab.stored(), None);
     }
     Ok(())
 }

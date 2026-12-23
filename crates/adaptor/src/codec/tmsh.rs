@@ -198,15 +198,16 @@ fn read_entries(input: &mut Input, folder: &str, field: &str, kind: &Kind) {
     let known = crate::schema().get(kind);
     let entries = blocks.iter().map(|block| {
         let name = tmsh::unquote(block.header.trim());
-        let mut part =
-            if matches!(field, "members" | "pools" | "profiles") && !name.starts_with('/') {
-                Input::new(
-                    kind.clone(),
-                    &format!("{}/{name}", folder.trim_end_matches('/')),
-                )
-            } else {
-                Input::new(kind.clone(), name)
-            };
+        let mut part = if matches!(field, "members" | "policies" | "pools" | "profiles")
+            && !name.starts_with('/')
+        {
+            Input::new(
+                kind.clone(),
+                &format!("{}/{name}", folder.trim_end_matches('/')),
+            )
+        } else {
+            Input::new(kind.clone(), name)
+        };
         for tmsh::Setting { key, value } in tmsh::settings(&block.body) {
             let flag = known.and_then(|known| {
                 known.fields.iter().find_map(|field| {
@@ -1706,7 +1707,7 @@ pub fn units(change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
         let mut needs: Vec<Need> = ops
             .iter()
             .map(|op| Need {
-                kind: owner.kind.path(),
+                kind: crate::codec::recorded_kind(op),
                 operation: operation_name(op).into(),
                 route: route.into(),
             })
