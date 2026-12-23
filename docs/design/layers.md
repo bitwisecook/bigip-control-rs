@@ -1615,7 +1615,7 @@ The tmsh driver and the transports use these rules:
 | Certificate manager | Keys and certificates | Other kinds |
 | Administrator | Everything, in all partitions | |
 
-- Every role can read `/Common`, list the partitions and the users, read statistics through REST and tmsh, and save the configuration.
+- Every role can read `/Common`, list the partitions and the users, and read statistics through REST and tmsh.
 - A role cannot see the objects of another partition. A read gives "not found", as for an object that does not exist.
 - Only an administrator can use a device shell, read the connection table, save or download a UCS archive, save an SCF to a file, make a qkview or a packet capture, run tmctl, or upload and download files. A partition role has no way to put a file on the device. It can only give a URL from which the device gets the content.
 - tmsh and REST remove the commands that a role cannot use. The error is a syntax error, `"virtual" unexpected argument`. Other refusals say "Authorization Error" or "Access Denied".
@@ -1643,7 +1643,7 @@ pub struct Access {
 
 **Principals.** An appliance can have sessions for more than one account, such as a provider administrator and a tenant manager. Each session belongs to one principal. A plan names its principal, and the adaptor uses only the sessions of that principal. The adaptor never uses a stronger account to complete a plan of a weaker one.
 
-**Saving.** Every role can save. A save of the full configuration also saves the unsaved changes of other tenants. Thus a plan for a partition saves only that partition, with `save sys config partitions { ... }` in tmsh. REST did not accept that option in the lab, so a REST session of a tenant does not save until a scoped form is found.
+**Saving.** A plan for a partition saves only that partition, with `save sys config partitions { ... }` in tmsh. A full save needs a grant for all partitions.
 
 ### Estates and tenants
 
