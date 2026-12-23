@@ -241,6 +241,46 @@ pub fn apply(
     body: &Value,
     generation: u64,
 ) -> Option<Result<Value, (u16, String)>> {
+    let answer = write(objects, method, route, body, generation);
+    if method != "DELETE" && matches!(answer, Some(Ok(_))) {
+        close_gaps(objects);
+    }
+    answer
+}
+
+/// Gives the members of each pool and the pools of each wide IP the places from
+/// 0 without a gap, as the device does when it gets a new one (LAB-96). No lab run
+/// shows what a delete alone does.
+fn close_gaps(objects: &mut Objects) {
+    for (kind, list, place) in [
+        ("gtm/pool/a", "/membersReference/items", "memberOrder"),
+        ("gtm/wideip/a", "/pools", "order"),
+    ] {
+        for object in objects
+            .get_mut(kind)
+            .into_iter()
+            .flat_map(BTreeMap::values_mut)
+        {
+            let Some(items) = object.pointer_mut(list).and_then(Value::as_array_mut) else {
+                continue;
+            };
+            if items.iter().all(|item| item[place].is_u64()) {
+                items.sort_by_key(|item| item[place].as_u64());
+                for (at, item) in items.iter_mut().enumerate() {
+                    item[place] = json!(at);
+                }
+            }
+        }
+    }
+}
+
+fn write(
+    objects: &mut Objects,
+    method: &str,
+    route: &str,
+    body: &Value,
+    generation: u64,
+) -> Option<Result<Value, (u16, String)>> {
     let (kind, name) = self::route(route)?;
     if let Some((owner, tail)) = name.as_deref().and_then(|_| {
         let rest = route.strip_prefix("/mgmt/tm/")?.strip_prefix(kind)?;

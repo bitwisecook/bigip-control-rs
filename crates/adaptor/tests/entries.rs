@@ -798,7 +798,7 @@ fn a_revert_knows_an_empty_list_and_a_short_parent() {
         .unwrap()
     };
     let changed = |text: &str, units: &[_]| {
-        overtaken(&source(text), &Call::new(), units, units)
+        overtaken(&source(text), &Call::new(), units, &[], units)
             .unwrap()
             .len()
     };

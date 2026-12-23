@@ -152,6 +152,10 @@ pub struct RunRecord {
     /// The digest of the object in the readback after the commit.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub readback: Option<String>,
+    /// The places that the device gave to new entries, where they are not
+    /// the places that the run sent.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub placed: Vec<Json>,
     /// Secret fields that showed clear text in the readback after the
     /// commit.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -187,6 +191,17 @@ pub struct RunRecord {
     /// When the run audits a commit.
     #[serde(default, skip_serializing_if = "AuditPolicy::is_default")]
     pub audit_policy: AuditPolicy,
+}
+
+impl RunRecord {
+    /// The places that the device gave to new entries of the run.
+    #[must_use]
+    pub fn places(&self) -> Vec<bigip_adaptor::port::Expect> {
+        let places = self.placed.iter();
+        places
+            .filter_map(bigip_adaptor::port::Expect::from_json)
+            .collect()
+    }
 }
 
 /// The durable store of runs. A host gives one; the journal is one
@@ -1301,6 +1316,18 @@ impl<'a> Executor<'a> {
         self.admit_with(request_id, preview, edits, Some(limit.as_secs()), None)
     }
 
+    fn check_durable(&self, preview: &Preview) -> Result<(), Problem> {
+        let mut units = preview.units_for_execution().iter();
+        if self.store.durable() || !units.any(Unit::needs_durable_onboarding_receipt) {
+            return Ok(());
+        }
+        Err(Problem::new(
+            Class::Unsupported,
+            "bigip.qualify.capability",
+            "this device-wide operation needs a durable journal",
+        ))
+    }
+
     fn admit_with(
         &self,
         request_id: &str,
@@ -1315,18 +1342,7 @@ impl<'a> Executor<'a> {
             edits,
             preview.creation_claims.as_ref(),
         )?;
-        if preview
-            .units_for_execution()
-            .iter()
-            .any(Unit::needs_durable_onboarding_receipt)
-            && !self.store.durable()
-        {
-            return Err(Problem::new(
-                Class::Unsupported,
-                "bigip.qualify.capability",
-                "this device-wide operation needs a durable journal",
-            ));
-        }
+        self.check_durable(preview)?;
         let id = run_id(request_id);
         let (units, mut switch) = arrange(preview.units_for_execution())?;
         // A satisfied participant still waits for the estate decision.
@@ -1375,6 +1391,7 @@ impl<'a> Executor<'a> {
             committed_at: None,
             released: false,
             readback: None,
+            placed: vec![],
             clear: vec![],
             proof: None,
             next_check: None,
@@ -1730,6 +1747,7 @@ impl<'a> Executor<'a> {
                 writes.source.as_ref(),
                 call,
                 &units(&source)?,
+                &source.places(),
                 fresh,
             )?;
             return Ok((!changed.is_empty()).then(|| {
@@ -1900,7 +1918,35 @@ impl<'a> Executor<'a> {
             if self.advance(&shared, &outcome)? {
                 continue;
             }
+            self.note_places(call, &shared, &outcome);
             return self.end(call, &shared, tx, &outcome);
+        }
+    }
+
+    /// Notes the places of new entries right after the commit of the last
+    /// unit. Without them, a revert compares with what the run sent.
+    fn note_places(&self, call: &Call, shared: &Mutex<RunRecord>, outcome: &Outcome) {
+        let (Outcome::Committed { .. }, Some(writes)) = (outcome, self.appliance.writes()) else {
+            return;
+        };
+        let units = |record: &RunRecord| -> Option<Vec<Unit>> {
+            record
+                .units
+                .iter()
+                .map(|unit| Unit::from_json(unit).ok())
+                .collect()
+        };
+        let Some(units) = shared.lock().ok().and_then(|record| units(&record)) else {
+            return;
+        };
+        let Ok(placed) = bigip_adaptor::port::placed(writes.source.as_ref(), call, &units) else {
+            return;
+        };
+        if let Ok(mut record) = shared.lock() {
+            record.placed = placed
+                .iter()
+                .map(bigip_adaptor::port::Expect::to_json)
+                .collect();
         }
     }
 

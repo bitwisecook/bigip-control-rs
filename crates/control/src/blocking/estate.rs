@@ -1817,7 +1817,13 @@ fn check_inverse_stays(
         .iter()
         .map(bigip_adaptor::port::Unit::from_json)
         .collect::<Result<Vec<_>, _>>()?;
-    let changed = bigip_adaptor::port::overtaken(writes.source.as_ref(), call, &units, &units)?;
+    let changed = bigip_adaptor::port::overtaken(
+        writes.source.as_ref(),
+        call,
+        &units,
+        &run.places(),
+        &units,
+    )?;
     if changed.is_empty() {
         return Ok(());
     }
