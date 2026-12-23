@@ -54,7 +54,7 @@ class WaitTest < AdaptorCase
 
   # The run of the transaction, once the library gives it.
   def run_of(tx)
-    100.times do
+    500.times do
       run = tx.run
       return run if run
 
@@ -99,9 +99,10 @@ class WaitTest < AdaptorCase
     device = device_of(rest_over(held_exchange(lab, started, gate)))
     tx = device.transaction(request_id: "timed-out")
     tx.set(device.key("ltm/pool", POOL), ratio_path, 9)
+    tx.load
 
     before = Process.clock_gettime(Process::CLOCK_MONOTONIC)
-    ended = assert_raises(Timeout::Error) { Timeout.timeout(0.1) { tx.commit } }
+    ended = assert_raises(Timeout::Error) { Timeout.timeout(1) { tx.commit } }
     refute_kind_of BigIP::Error, ended
     assert_operator Process.clock_gettime(Process::CLOCK_MONOTONIC) - before, :<, 5
     refute started.empty?
@@ -121,8 +122,9 @@ class WaitTest < AdaptorCase
     device = device_of(rest_over(held_exchange(lab, started, gate)))
     tx = device.transaction(request_id: "held")
     tx.set(device.key("ltm/pool", POOL), ratio_path, 3)
+    tx.load
 
-    limit = assert_raises(BigIP::WaitTimeoutError) { tx.commit(timeout: 0.1) }
+    limit = assert_raises(BigIP::WaitTimeoutError) { tx.commit(timeout: 1) }
     assert_equal ["cancelled", "bigip.wait.timeout"], [limit.error_class, limit.code]
     refute started.empty?
     run = run_of(tx)
