@@ -201,6 +201,8 @@ for language in "$@"; do
             library_dir="${CARGO_TARGET_DIR:-$root/target}/debug"
             (cd bindings/swift && BIGIP_CONTROL_LIB_DIR="$library_dir" swift test >&2)
             (cd bindings/swift/Examples/Consumer && BIGIP_CONTROL_LIB_DIR="$library_dir" swift run >&2)
+            BIGIP_CONTROL_LIB_DIR="$library_dir" python3 bindings/tests/test_error_matrix.py swift -- \
+                swift run -q --package-path bindings/swift/Tests/ErrorMatrix >&2
             ;;
         kotlin)
             library="${CARGO_TARGET_DIR:-$root/target}/debug/libbigip_control_c.a"
@@ -222,6 +224,11 @@ for language in "$@"; do
                 bindings/kotlin/test/errors/ErrorsTest.kt >&2
             python3 bindings/tests/test_errors.py kotlin -- java -Xcheck:jni -ea \
                 -cp "$scratch/java:$scratch/kotlin:$scratch/kotlin-errors:$kotlin_lib/kotlin-stdlib.jar" ErrorsTestKt >&2
+            kotlinc -jvm-target 21 -cp "$scratch/java:$scratch/kotlin:$coroutines" -d "$scratch/kotlin-faults" \
+                bindings/kotlin/test/driver/ErrorMatrix.kt >&2
+            python3 bindings/tests/test_error_matrix.py kotlin -- java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea \
+                -Djava.library.path="$scratch/jni" \
+                -cp "$scratch/java:$scratch/kotlin:$scratch/kotlin-faults:$kotlin_lib/kotlin-stdlib.jar:$coroutines" ErrorMatrixKt >&2
             ;;
         python) python3 bindings/python/examples/layers.py "${requests[@]}" ;;
         *) printf 'Unknown test language: %s\n' "$language" >&2; exit 2 ;;

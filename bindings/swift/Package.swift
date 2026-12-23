@@ -2,15 +2,21 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
+import Foundation
 import PackageDescription
 
-// The static library of the C ABI: `cargo build -p bigip-control-c` puts it in
-// `target/debug`. BIGIP_CONTROL_LIB_DIR gives another directory, and CARGO_TARGET_DIR
-// another target directory.
+// The static library of the C ABI. The installed package has it in `lib`. In the
+// repository, `cargo build -p bigip-control-c` puts it in `target/debug`, and
+// CARGO_TARGET_DIR gives another target directory. BIGIP_CONTROL_LIB_DIR gives another
+// directory of the library.
 let root = Context.packageDirectory + "/../.."
 let library: String = {
     if let directory = Context.environment["BIGIP_CONTROL_LIB_DIR"], !directory.isEmpty {
         return directory
+    }
+    let installed = Context.packageDirectory + "/../lib"
+    if FileManager.default.fileExists(atPath: installed + "/libbigip_control_c.a") {
+        return installed
     }
     if let target = Context.environment["CARGO_TARGET_DIR"], !target.isEmpty {
         return target + "/debug"
