@@ -908,6 +908,9 @@ pub fn edit_json(edit: &Edit) -> Json {
         Edit::Add { key, fields: f } => {
             serde_json::json!({"op": "add", "key": key_json(key), "fields": fields(f)})
         }
+        Edit::Restore { key, fields: f } => {
+            serde_json::json!({"op": "restore", "key": key_json(key), "fields": fields(f)})
+        }
         Edit::Delete { key } => serde_json::json!({"op": "delete", "key": key_json(key)}),
         Edit::Ensure { key, fields: f } => {
             serde_json::json!({"op": "ensure", "key": key_json(key), "fields": fields(f)})
@@ -979,6 +982,10 @@ pub fn json_edit(value: &Json) -> Option<Edit> {
         },
         "clear" => Edit::Clear { key, path: path()? },
         "add" => Edit::Add {
+            key,
+            fields: fields()?,
+        },
+        "restore" => Edit::Restore {
             key,
             fields: fields()?,
         },

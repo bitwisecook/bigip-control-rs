@@ -22,6 +22,7 @@ pub(crate) fn complete(edits: &[Edit]) -> Cow<'_, [Edit]> {
     let any = edits.iter().any(|edit| match edit {
         Edit::Set { key, .. }
         | Edit::Add { key, .. }
+        | Edit::Restore { key, .. }
         | Edit::Ensure { key, .. }
         | Edit::Converge { key, .. } => of_pool(key),
         _ => false,
@@ -35,9 +36,9 @@ pub(crate) fn complete(edits: &[Edit]) -> Cow<'_, [Edit]> {
             Edit::Set { key, path, value } if matches!(&*path.0, [one] if &**one == MEMBERS) => {
                 (key, Some(value))
             }
-            Edit::Add { key, fields } | Edit::Ensure { key, fields } => {
-                (key, fields.get_mut(MEMBERS))
-            }
+            Edit::Add { key, fields }
+            | Edit::Restore { key, fields }
+            | Edit::Ensure { key, fields } => (key, fields.get_mut(MEMBERS)),
             Edit::Converge { key, desired, .. } => match desired.get_mut(MEMBERS) {
                 Some(Desired::Value(value)) => (key, Some(value)),
                 _ => continue,
