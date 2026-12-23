@@ -502,14 +502,22 @@ fn token(key: &ObjectRef, field: &str) -> Edit {
 }
 
 /// The drivers with a resolver that gives the value of each token.
-fn with_value(device: &Device) -> [Codec; 1] {
+fn with_value(device: &Device) -> [Codec; 2] {
     let source = Arc::new(|_: &SecretLookup| Ok(Some(VALUE.to_owned().into())));
-    let rest = Arc::new(RestCodec::with_secrets(device.clone(), source));
-    [Codec {
-        name: "rest",
-        source: Bound::Codec(rest.clone()),
-        writes: rest,
-    }]
+    let rest = Arc::new(RestCodec::with_secrets(device.clone(), source.clone()));
+    let tmsh = Arc::new(TmshCodec::new(device.clone()).with_secrets(source));
+    [
+        Codec {
+            name: "rest",
+            source: Bound::Codec(rest.clone()),
+            writes: rest,
+        },
+        Codec {
+            name: "tmsh",
+            source: Bound::Codec(tmsh.clone()),
+            writes: tmsh,
+        },
+    ]
 }
 
 #[test]
@@ -556,6 +564,42 @@ fn a_new_object_gets_its_secret_in_the_same_write() {
             assert!(device.state().gtm[&key.kind.path()].is_empty(), "{what}");
         }
     }
+    // Only a transaction carries the value.
+    let log = device.state().log.clone();
+    let sent = log
+        .iter()
+        .filter(|(how, text)| how == "TMSH" && text.contains(VALUE));
+    assert!(sent.clone().count() > 0);
+    assert!(
+        sent.clone()
+            .all(|(_, text)| text.contains("cli transaction"))
+    );
+}
+
+/// tmsh writes a line that it cannot read to its logs, with the secret in it.
+#[test]
+fn a_setting_that_tmsh_does_not_know_stops_before_the_secret() {
+    let device = Device::with_pool("/P/checkout", &[]).verified();
+    let [_, tmsh] = with_value(&device);
+    let server = ObjectRef::new("ltm/auth/radius-server", "/P/aaa");
+    let edits = [
+        add(
+            &server,
+            &[("server", "192.0.2.9".into()), ("tm-partition", "P".into())],
+        ),
+        token(&server, "secret"),
+    ];
+    let made = plan_all(&tmsh, &server, &edits);
+    let unit = &made.units_for_execution()[0];
+    let outcome = tmsh
+        .writes
+        .submit(&Call::new(), unit, "run", "create", &NoRecord);
+    assert!(
+        matches!(outcome, Outcome::NotCommitted { .. }),
+        "{outcome:?}"
+    );
+    let log = device.state().log.clone();
+    assert!(log.iter().all(|(_, text)| !text.contains(VALUE)), "{log:?}");
 }
 
 #[test]
