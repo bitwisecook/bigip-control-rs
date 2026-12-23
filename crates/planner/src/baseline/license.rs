@@ -188,7 +188,7 @@ impl DeviceStep for LicenseStep {
             Self::Reload { .. } => "reloading the licence text replaces the licence file",
         };
         Ok(Review::Change(format!(
-            "{action}; it can restart services, interrupt traffic and disable modules that the new licence does not cover, and the earlier licence is not kept"
+            "{action}; it can restart services, interrupt traffic and disable modules that the new licence does not cover, traffic can stop until a restart that the device asks for, and the earlier licence is not kept"
         )))
     }
 

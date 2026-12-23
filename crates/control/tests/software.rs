@@ -428,7 +428,7 @@ impl TmshCarrier for BootPreviewFixture {
                 format!("cm cmi-sync-status {{\n mode {}\n}}\n", self.sync_mode)
             }
             Some("show /sys hardware field-fmt") => {
-                "sys hardware platform {\n marketing-name BIG-IP Virtual Edition\n platform Z100\n}\n".into()
+                "sys hardware platform {\n marketing-name BIG-IP Virtual Edition\n}\nsys hardware system-info {\n platform Z100\n}\n".into()
             }
             Some("show /sys software status field-fmt") => {
                 let status = if after > 0 {

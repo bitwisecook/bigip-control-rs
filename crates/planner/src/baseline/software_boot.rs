@@ -311,7 +311,7 @@ pub(crate) fn plan(baselines: &BTreeMap<ObjectRef, Observation>, edits: &[Edit])
                 Class::Invalid,
                 "bigip.preview.irreversible",
                 format!(
-                    "{} from {} to {} reboots the device, changes its default boot volume and can interrupt service",
+                    "{} from {} to {} reboots the device, changes its default boot volume and can interrupt service. The target runs its own configuration, which can be older than the present one",
                     request.action().as_str(),
                     request.source().volume,
                     request.target().volume,

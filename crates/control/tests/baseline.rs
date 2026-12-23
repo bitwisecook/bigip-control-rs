@@ -166,6 +166,15 @@ mod license {
             status(tmsh("", "Can't load license, may not be operational", true)).unwrap(),
             LicenseStatus::default()
         );
+        assert_eq!(
+            status(tmsh(
+                "Can't load license, may not be operational\n",
+                "",
+                true
+            ))
+            .unwrap(),
+            LicenseStatus::default()
+        );
         let partial = status(tmsh(
             "sys license {\n platform-id Z100k\n licensed-version 21.1.0\n licensed-version 20.0\n}\n",
             "",

@@ -27,10 +27,11 @@ fn activation(key: &str) -> String {
 /// The script of a reload. The text comes on standard input. The file changes
 /// only if it still has the reviewed content and the whole text arrived.
 fn reload(before: &LicenseFile, text_sha256: &str) -> String {
-    let (unchanged, mode) = match before {
-        LicenseFile::Absent => (format!("[ ! -e {FILE} ]"), "644".to_owned()),
+    let (unchanged, mode, owner) = match before {
+        LicenseFile::Absent => (format!("[ ! -e {FILE} ]"), "600".to_owned(), "0:0".into()),
         LicenseFile::Sha256(digest) => (
             format!("printf '%s  %s\\n' {digest} {FILE} | sha256sum -c --status"),
+            format!("--reference={FILE}"),
             format!("--reference={FILE}"),
         ),
     };
@@ -39,7 +40,7 @@ fn reload(before: &LicenseFile, text_sha256: &str) -> String {
         "umask 077; new={FILE}.control; trap 'rm -f $new' EXIT; \
          {unchanged} || exit {CHANGED}; \
          cat > $new && printf '%s  %s\\n' {text_sha256} $new | sha256sum -c --status || exit {DAMAGED}; \
-         chmod {mode} $new && sync && mv -f $new {FILE} && reloadlic > /dev/null 2>&1 || exit 1"
+         chown {owner} $new && chmod {mode} $new && sync && mv -f $new {FILE} && reloadlic > /dev/null 2>&1 || exit 1"
     )
 }
 
