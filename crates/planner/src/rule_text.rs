@@ -7,7 +7,7 @@
 
 use std::collections::BTreeSet;
 
-use bigip_object::{Address, Endpoint, Kind, Value};
+use bigip_object::{Address, Endpoint, FieldState, Kind, Value};
 
 /// True when both values are the same text of an iRule, apart from the
 /// whitespace before the first word and after the last one. The text between
@@ -54,6 +54,17 @@ pub fn same(kind: &Kind, field: &str, one: &Value, other: &Value) -> bool {
         }
         (Value::Text(text), typed) | (typed, Value::Text(text)) => reads_as(text, typed),
         _ => one == other,
+    }
+}
+
+/// Whether the state of a field shows this value. A list that the device leaves
+/// out is an empty list: tmsh shows no VLANs where REST gives none.
+#[must_use]
+pub fn shows(kind: &Kind, field: &str, state: &FieldState, want: &Value) -> bool {
+    match (state.value(), want) {
+        (Some(now), want) => same(kind, field, now, want),
+        (None, Value::List(all)) => all.is_empty() && *state == FieldState::Unset,
+        _ => false,
     }
 }
 
