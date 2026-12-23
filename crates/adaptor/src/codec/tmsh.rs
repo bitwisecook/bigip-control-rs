@@ -19,10 +19,10 @@ pub use projected::managed_read;
 
 use std::fmt::Write as _;
 
-use bigip_conf_tree::objects::{quote, read_objects};
+use bigip_conf_tree::objects::{quote, quote_field, read_objects};
 use bigip_conf_tree::tmsh;
 use bigip_driver_tmsh::{Listing, TmshDriver};
-use bigip_object::{Form, Input, Kind, ObjectRef, Observation, Value};
+use bigip_object::{Form, Input, Kind, ObjectRef, Observation, Value, unescape};
 use bigip_planner::{Change, Operation};
 use bigip_secrets::{SecretResolver, zeroize::Zeroizing};
 use bigip_transport::{TmshCarrier, TmshRequest};
@@ -189,7 +189,8 @@ fn read_entries(input: &mut Input, folder: &str, field: &str, kind: &Kind) {
             if let Some((name, on)) = flag {
                 part.words.insert(name.into(), on.to_string().into());
             } else if known.is_some_and(|known| known.get(&key).is_some()) {
-                part.words.insert(key.into(), tmsh::unquote(&value).into());
+                let text = unescape(tmsh::unquote(&value));
+                part.words.insert(key.into(), text.into());
             } else {
                 part.lists.entry(key.into()).or_default().push(value.into());
             }
@@ -303,9 +304,20 @@ impl<C: TmshCarrier> TmshCodec<C> {
                 receipt: Some(receipt),
                 cause,
             },
-            Err(problem) => Outcome::Refused {
-                step: None,
-                problem,
+            Err(problem) => match crate::audit::untouched(self, call, unit) {
+                Ok(true) => Outcome::Refused {
+                    step: None,
+                    problem,
+                },
+                Ok(false) => {
+                    let unfenced = crate::audit::Settled::Unfenced;
+                    crate::audit::audit(self, call, unit, attempt, unfenced)
+                }
+                Err(cause) => Outcome::InDoubt {
+                    next_check: next_check(),
+                    receipt: Some(receipt),
+                    cause: cause.caused_by(problem),
+                },
             },
         }
     }
@@ -1060,10 +1072,7 @@ fn tmsh_value(kind: &Kind, key: &ObjectRef, name: &str, value: &Value) -> Result
             )
             .target(key.to_string()));
         }
-        other => {
-            let _ = kind;
-            quote(&other.to_string()).into_owned()
-        }
+        other => quote_field(kind.as_str(), name, &other.to_string()).into_owned(),
     })
 }
 
@@ -1081,7 +1090,7 @@ fn tmsh_change(
                 .ok_or_else(|| unsupported(key, format!("the catalogue does not know {name}")))?;
             match (&known.form, known.omitted.as_deref()) {
                 (Form::Links(_), _) => Ok("none".into()),
-                (_, Some(text)) => Ok(quote(text).into_owned()),
+                (_, Some(text)) => Ok(quote_field(kind.as_str(), name, text).into_owned()),
                 _ if known.keywords.iter().any(|k| &**k == "none") => Ok("none".into()),
                 _ => Err(unsupported(
                     key,
@@ -1175,7 +1184,7 @@ fn merge_stanza(object: &Observation, ops: &[&Operation]) -> Result<Option<Strin
     );
     for (name, value) in fields {
         let text = match value {
-            Value::Text(text) => quote(text).into_owned(),
+            Value::Text(text) => quote_field(kind.as_str(), name, text).into_owned(),
             other => tmsh_value(kind, key, name, other)?,
         };
         let _ = writeln!(stanza, "    {} {text}", tmsh_name(kind, name));
@@ -1880,33 +1889,58 @@ impl<C: TmshCarrier> TmshCodec<C> {
         attempt: &str,
         cause: Problem,
     ) -> Outcome {
-        match self.read_fence(call, unit) {
-            Ok(Some((winner, winner_run))) if winner == attempt || winner_run == run => {
-                // tmsh shows no generation, so a field that does not show the
-                // after-image cannot be told apart from a later write.
-                crate::audit::audit(
-                    self,
-                    call,
-                    unit,
-                    attempt,
-                    crate::audit::Settled::Fenced {
-                        winner,
-                        generation: None,
-                    },
-                )
-            }
-            Ok(Some((winner, _))) => Outcome::LostRace { winner },
-            Ok(None) => Outcome::InDoubt {
-                next_check: next_check(),
-                receipt: Some(Receipt::Tmsh { submit_sent: true }),
-                cause,
-            },
-            Err(problem) => Outcome::InDoubt {
-                next_check: next_check(),
-                receipt: Some(Receipt::Tmsh { submit_sent: true }),
-                cause: problem,
-            },
+        self.fenced(call, unit, run, attempt)
+            .unwrap_or_else(|| in_doubt(cause))
+    }
+
+    /// The outcome of a refusal by tmsh. A `submit` commits the lines that
+    /// tmsh took, also after it refused another, so the device tells whether
+    /// nothing changed.
+    fn after_refusal(
+        &self,
+        call: &Call,
+        unit: &Unit,
+        run: &str,
+        attempt: &str,
+        cause: Problem,
+    ) -> Outcome {
+        if let Some(outcome) = self.fenced(call, unit, run, attempt) {
+            return outcome;
         }
+        match crate::audit::untouched(self, call, unit) {
+            Ok(true) => Outcome::Refused {
+                step: None,
+                problem: cause,
+            },
+            Ok(false) => in_doubt(cause.delivered(Delivery::MaybeDelivered)),
+            Err(problem) => in_doubt(problem.caused_by(cause)),
+        }
+    }
+
+    /// The outcome that the fences of a unit and its joined units show, or
+    /// `None` when the device has none of them.
+    fn fenced(&self, call: &Call, unit: &Unit, run: &str, attempt: &str) -> Option<Outcome> {
+        for one in unit.each() {
+            match self.read_fence(call, one) {
+                Ok(Some((winner, winner_run))) if winner == attempt || winner_run == run => {
+                    // tmsh shows no generation, so a field that does not show
+                    // the after-image cannot be told apart from a later write.
+                    return Some(crate::audit::fenced(self, call, unit, attempt, &winner));
+                }
+                Ok(Some((winner, _))) => return Some(Outcome::LostRace { winner }),
+                Ok(None) => {}
+                Err(problem) => return Some(in_doubt(problem)),
+            }
+        }
+        None
+    }
+}
+
+fn in_doubt(cause: Problem) -> Outcome {
+    Outcome::InDoubt {
+        next_check: next_check(),
+        receipt: Some(Receipt::Tmsh { submit_sent: true }),
+        cause,
     }
 }
 
@@ -2401,46 +2435,39 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
             Ok(lines) => lines,
             Err(cause) => return not_sent(cause),
         };
+        let folder = format!("/{}", unit.partition());
+        let rehearsed = self.driver.rehearse(call, &folder, &lines, secret);
+        drop(lines);
+        let rehearsed = match rehearsed {
+            Ok(rehearsed) => rehearsed,
+            Err(cause) if cause.delivery == Delivery::NotSent => return not_sent(cause),
+            Err(cause) if cause.native.message_id.as_deref() == Some(EXISTS) => {
+                return self.after_refusal(call, unit, run, attempt, cause);
+            }
+            Err(problem) => {
+                return Outcome::Refused {
+                    step: None,
+                    problem,
+                };
+            }
+        };
         // The input goes as one piece, so the `submit` line is possibly sent
         // as soon as any of it is.
         let receipt = Receipt::Tmsh { submit_sent: true };
         if let Err(cause) = recorder.receipt(attempt, &receipt) {
             return not_sent(cause);
         }
-        let folder = format!("/{}", unit.partition());
-        let sent = if secret {
-            self.driver.secret_transaction(call, &folder, &lines)
-        } else {
-            self.driver.transaction(call, &folder, &lines).map(drop)
-        };
-        drop(lines);
-        match sent.map_err(crate::port::commit_error) {
-            Ok(()) => self.acknowledged(call, unit, run, attempt),
-            Err(cause) if cause.delivery == Delivery::NotSent => Outcome::NotCommitted {
-                proof: Proof::NotSent,
-                cause,
-            },
+        match self
+            .driver
+            .commit(call, rehearsed)
+            .map_err(crate::port::commit_error)
+        {
+            Ok(_) => self.acknowledged(call, unit, run, attempt),
+            Err(cause) if cause.delivery == Delivery::NotSent => not_sent(cause),
             Err(cause) if cause.delivery == Delivery::MaybeDelivered => {
                 self.by_fence(call, unit, run, attempt, cause)
             }
-            Err(cause)
-                if cause.native.message_id.as_deref() == Some(EXISTS)
-                    && unit.fence_form() != Fence::None
-                    && match &cause.native.text {
-                        Some(text) => text.contains(unit.fence_form().id()),
-                        // A problem of a line with a secret has no text, so
-                        // the device tells whether the fence is what exists.
-                        None => !matches!(self.read_fence(call, unit), Ok(None)),
-                    } =>
-            {
-                self.by_fence(call, unit, run, attempt, cause)
-            }
-            // tmsh refused a line before `submit`, so the transaction did not
-            // commit.
-            Err(problem) => Outcome::Refused {
-                step: None,
-                problem,
-            },
+            Err(cause) => self.after_refusal(call, unit, run, attempt, cause),
         }
     }
 
@@ -2765,6 +2792,53 @@ mod write_tests {
         assert!(check_merge(&merged[0]).is_ok());
     }
 
+    /// The stored forms are from 21.1.0.4, through tmsh and REST.
+    #[test]
+    fn text_with_escapes_is_the_same_after_a_write_on_each_carrier() {
+        let read = |kind: &Kind, tmsh: &str, rest: &str, field: &str| {
+            let text = format!("{} /P/x {{\n    {field} \"{tmsh}\"\n}}\n", kind.as_str());
+            let from_tmsh = read_objects(&text, "/", crate::schema()).inputs.remove(0);
+            let reply = serde_json::json!({"fullPath": "/P/x", (field): rest});
+            let from_rest = crate::codec::rest::read_object(kind, &reply, crate::schema()).unwrap();
+            [from_tmsh, from_rest].map(|input| input.words[field].to_string())
+        };
+        let monitor = Kind::new("ltm/monitor/http");
+        let pool = Kind::new("ltm/pool");
+        for (kind, field, value, sent, stored) in [
+            (&monitor, "send", r"GET /\r\n", r"GET /\r\n", r"GET /\r\n"),
+            (
+                &monitor,
+                "send",
+                r"GET /\\r\\n",
+                r"GET /\\r\\n",
+                r"GET /\\r\\n",
+            ),
+            (&monitor, "recv", r"a\?b c", r"a\?b c", r"a\?b c"),
+            (&pool, "description", r"a \d+", r"a \d+", r"a \\d+"),
+            (&pool, "description", r"a \\d+", r"a \\\\d+", r"a \\\\d+"),
+            (&pool, "description", "a b?", "a b?", r"a b\?"),
+            (&pool, "description", r"a b\?", r"a b\\?", r"a b\\\?"),
+        ] {
+            let key = ObjectRef::new(kind.as_str(), "/P/x");
+            let set = Change::Set(Value::Text(value.into()));
+            assert_eq!(
+                tmsh_change(kind, &key, field, &set).unwrap(),
+                format!("\"{sent}\"")
+            );
+            let body = crate::codec::rest::rest_change(kind, &key, field, &set).unwrap();
+            assert_eq!(body, serde_json::json!(sent));
+            assert_eq!(read(kind, stored, stored, field), [value, value], "{value}");
+        }
+    }
+
+    #[test]
+    fn the_data_of_a_record_is_read_without_its_escapes() {
+        let text = "ltm data-group internal /P/d {\n    records {\n        k {\n            data a\\\\d\\?\n        }\n    }\n    type string\n}\n";
+        let mut input = read_objects(text, "/", crate::schema()).inputs.remove(0);
+        text_parts(&mut input, "/");
+        assert_eq!(&*input.parts[0].words["data"], r"a\d?");
+    }
+
     type Store = fn(&str) -> Option<String>;
 
     /// tmsh that fails each merge, and then holds what `store` gives.
@@ -2802,16 +2876,15 @@ mod write_tests {
         }
     }
 
-    #[test]
-    fn a_merge_without_a_result_is_settled_by_the_content_of_the_readback() {
-        struct Receipts(std::sync::Mutex<Option<Receipt>>);
-        impl Recorder for Receipts {
-            fn receipt(&self, _: &str, receipt: &Receipt) -> Result<(), Problem> {
-                *self.0.lock().unwrap() = Some(receipt.clone());
-                Ok(())
-            }
+    struct Receipts(std::sync::Mutex<Option<Receipt>>);
+    impl Recorder for Receipts {
+        fn receipt(&self, _: &str, receipt: &Receipt) -> Result<(), Problem> {
+            *self.0.lock().unwrap() = Some(receipt.clone());
+            Ok(())
         }
+    }
 
+    fn created_rule() -> Unit {
         let key = ObjectRef::new("ltm/rule", "/P/redirect");
         let provenance = Provenance {
             source: "tmsh".into(),
@@ -2830,17 +2903,49 @@ mod write_tests {
                 inverse: Change::Delete,
             }],
         };
-        let unit = units(&change).unwrap().remove(0);
-        let call = Call::new();
-        // The device applies it, applies nothing, or another writer makes a
-        // rule with the same name.
-        let stores: [(Store, bool); 4] = [
-            (|stanza| Some(stanza.to_owned()), true),
-            // As the device stores it, without the blanks at the line ends.
-            (|stanza| Some(stanza.replace("{\n", "{  \n\n")), true),
-            (|_| None, false),
-            (|stanza| Some(stanza.replace("hit", "other")), false),
-        ];
+        units(&change).unwrap().remove(0)
+    }
+
+    /// The device applies it, applies nothing, or another writer makes a
+    /// rule with the same name.
+    const STORES: [(Store, bool); 4] = [
+        (|stanza| Some(stanza.to_owned()), true),
+        // As the device stores it, without the blanks at the line ends.
+        (|stanza| Some(stanza.replace("{\n", "{  \n\n")), true),
+        (|_| None, false),
+        (|stanza| Some(stanza.replace("hit", "other")), false),
+    ];
+
+    #[test]
+    fn a_refused_merge_is_refused_only_when_the_device_has_no_change() {
+        let (unit, call) = (created_rule(), Call::new());
+        for (store, committed) in STORES {
+            let device = FailedMerge {
+                failure: Ok(bigip_transport::TmshReply {
+                    stderr: "Syntax Error: the merge is not valid".into(),
+                    exit: Some(0),
+                    ..bigip_transport::TmshReply::default()
+                }),
+                store,
+                rule: std::sync::Mutex::default(),
+                merges: std::sync::atomic::AtomicUsize::default(),
+            };
+            let receipts = Receipts(std::sync::Mutex::default());
+            let sent = TmshCodec::new(&device).submit(&call, &unit, "run", "attempt", &receipts);
+            match sent {
+                Outcome::Committed { .. } => assert!(committed),
+                Outcome::InDoubt { .. } => {
+                    assert!(!committed && device.rule.lock().unwrap().is_some());
+                }
+                Outcome::Refused { .. } => assert!(device.rule.lock().unwrap().is_none()),
+                other => panic!("{other:?}"),
+            }
+        }
+    }
+
+    #[test]
+    fn a_merge_without_a_result_is_settled_by_the_content_of_the_readback() {
+        let (unit, call) = (created_rule(), Call::new());
         let lost = bigip_transport::lost_reply("the connection closed before the reply");
         let failed =
             bigip_driver_rest::native_error(500, b"internal error", bigip_call::RetryClass::Once);
@@ -2851,7 +2956,7 @@ mod write_tests {
             (lost.code, Ok(bigip_transport::TmshReply::default())),
         ];
         // An exit status of 0 is no proof, so the content decides at once.
-        for (store, committed) in stores {
+        for (store, committed) in STORES {
             let device = FailedMerge {
                 failure: Ok(bigip_transport::TmshReply {
                     exit: Some(0),
@@ -2872,7 +2977,7 @@ mod write_tests {
                 other => panic!("{other:?}"),
             }
         }
-        for ((store, committed), (code, failure)) in stores
+        for ((store, committed), (code, failure)) in STORES
             .into_iter()
             .flat_map(|store| failures.clone().map(|failure| (store, failure)))
         {

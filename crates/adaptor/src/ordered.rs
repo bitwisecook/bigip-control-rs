@@ -288,7 +288,11 @@ impl Source for Ordered {
             match driver.source.baseline_readiness(call) {
                 Ok(Some(report)) => return Ok(Some(report)),
                 Ok(None) => {}
-                Err(problem) if not_sent(&problem) => failure = failure.or(Some(problem)),
+                // A restart of the REST service is a reason to ask, so its
+                // failure does not hide the answer of the shell.
+                Err(problem) if not_sent(&problem) || problem.class.is_transient() => {
+                    failure = failure.or(Some(problem));
+                }
                 Err(problem) => return Err(problem),
             }
         }

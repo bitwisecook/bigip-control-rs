@@ -12,7 +12,9 @@ use bigip_call::{Class, secret::SecretToken};
 use bigip_object::{ObjectRef, Observation, Value};
 use serde::{Deserialize, Serialize};
 
-pub use original::{COMMUNITIES, COMPARED, Inventory, Original, Record, SideEffect, UNTESTED};
+pub use original::{
+    COMMUNITIES, COMPARED, Communities, Inventory, Original, Record, SideEffect, UNTESTED,
+};
 
 use crate::{Change, Edit, FieldPath, Operation, Plan, Requirement, blocker};
 
@@ -32,6 +34,40 @@ pub enum Entry {
 
 /// The entries and property names in a declaration, without their values.
 pub type Footprint = BTreeMap<Entry, BTreeSet<String>>;
+
+/// Replaces the name of each SNMP community, because the name is the community
+/// string, which is a secret. The new names, such as `hidden-1`, are the same
+/// for one community in all of these footprints, and in each process. They say
+/// nothing about the string, and a later call can give one to another community.
+pub fn hide_communities<'a>(footprints: impl IntoIterator<Item = &'a mut Footprint>) {
+    let mut hidden = BTreeMap::new();
+    for footprint in footprints {
+        let mut found: Vec<_> = footprint
+            .iter()
+            .filter_map(|(entry, properties)| match entry {
+                Entry::Object { name, class } if class == COMMUNITIES => {
+                    Some((properties.clone(), name.clone()))
+                }
+                _ => None,
+            })
+            .collect();
+        // The order of the names must not follow the strings.
+        found.sort_unstable();
+        footprint.retain(
+            |entry, _| !matches!(entry, Entry::Object { class, .. } if class == COMMUNITIES),
+        );
+        for (properties, name) in found {
+            let next = hidden.len() + 1;
+            let name = original::in_common(&name).to_owned();
+            let name = hidden
+                .entry(name)
+                .or_insert_with(|| format!("hidden-{next}"))
+                .clone();
+            let class = COMMUNITIES.into();
+            footprint.insert(Entry::Object { name, class }, properties);
+        }
+    }
+}
 
 /// Evidence about the prior declaration that DO owns.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -86,7 +122,7 @@ pub struct Preview {
     pub possible_restores: Option<Footprint>,
     /// What DO can change on the device outside the document: VLANs, self
     /// IPs, routes, tunnels and modules, and from the inspection of DO the
-    /// objects of [`COMMUNITIES`] and [`UNTESTED`].
+    /// number of SNMP communities and the objects of [`UNTESTED`].
     pub side_effects: Vec<SideEffect>,
     /// False if the configuration that DO puts back is unknown. Then the side
     /// effects have only the classes that the document names.
@@ -352,7 +388,7 @@ pub(crate) fn plan(baselines: &BTreeMap<ObjectRef, Observation>, edits: &[Edit])
         )
     };
     let mut irreversible = vec![effect(
-        "DO can restore omitted baseline properties, save configuration, restart services or interrupt contact; its native effects and inverse are incomplete, and only VLANs, self IPs, routes, tunnels, SNMP communities and modules are compared in full".into(),
+        "DO can restore omitted baseline properties, save configuration, restart services or interrupt contact; its native effects and inverse are incomplete, and only VLANs, self IPs, routes, tunnels and modules are compared in full".into(),
     )];
     let state = json(state);
     if let Change::Set(scope) = &operations[0].change {
@@ -368,5 +404,40 @@ pub(crate) fn plan(baselines: &BTreeMap<ObjectRef, Observation>, edits: &[Edit])
         operations,
         irreversible,
         ..Plan::default()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn footprint(names: &[(&str, &str)]) -> Footprint {
+        let entry = |(name, property): &(&str, &str)| {
+            let entry = Entry::Object {
+                name: (*name).into(),
+                class: COMMUNITIES.into(),
+            };
+            (entry, BTreeSet::from([(*property).to_owned()]))
+        };
+        names.iter().map(entry).collect()
+    }
+
+    #[test]
+    fn a_hidden_community_has_one_name_and_says_nothing_about_its_string() {
+        let mut first = footprint(&[("b", "access"), ("a", "source")]);
+        let mut second = footprint(&[("/Common/a", "source"), ("c", "access")]);
+        hide_communities([&mut first, &mut second]);
+        let hidden = footprint(&[("hidden-1", "access"), ("hidden-2", "source")]);
+        assert_eq!(first, hidden);
+        assert_eq!(
+            second,
+            footprint(&[("hidden-3", "access"), ("hidden-2", "source")])
+        );
+        // Other strings give the same scope, and a second call changes nothing.
+        let mut other = footprint(&[("y", "access"), ("z", "source")]);
+        hide_communities([&mut other]);
+        assert_eq!(other, hidden);
+        hide_communities([&mut other]);
+        assert_eq!(other, hidden);
     }
 }

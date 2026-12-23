@@ -3,7 +3,7 @@
 
 //! Reads REST replies into native records, by the fields of the schema.
 
-use bigip_object::{Field, Form, Input, Kind, KindSchema, Schema, unescape};
+use bigip_object::{Field, Form, Input, Kind, KindSchema, Schema, is_verbatim, unescape};
 use serde_json::{Map, Value};
 
 /// These keys describe the reply, and not the object.
@@ -150,6 +150,7 @@ fn read_field(
                 {
                     value.to_string()
                 }
+                Some(Value::String(text)) if is_verbatim(&input.kind, name) => text.clone(),
                 Some(Value::String(text)) => unescape(text),
                 Some(value @ (Value::Bool(_) | Value::Number(_))) => value.to_string(),
                 _ => return Ok(()),

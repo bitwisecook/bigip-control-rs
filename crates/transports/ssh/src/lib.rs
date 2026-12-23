@@ -327,7 +327,7 @@ pub enum SshError {
     Password { host: String, username: String },
     /// No connection, so nothing was sent: the name has no address, or the
     /// port refused the connection or gave no answer.
-    #[error("cannot connect to {host} port {port}: {source}")]
+    #[error("cannot connect to {host} port {port}")]
     Connect {
         host: String,
         port: u16,
@@ -800,7 +800,12 @@ fn problem(error: &SshError, sent: bool) -> Problem {
         SshError::Connect { .. } => "bigip.transport.not-sent",
         _ => "bigip.transport.ssh",
     };
-    let problem = Problem::new(class, code, error.to_string());
+    // A problem has no source, so its message has the reason.
+    let message = match error {
+        SshError::Connect { source, .. } => format!("{error}: {source}"),
+        _ => error.to_string(),
+    };
+    let problem = Problem::new(class, code, message);
     if sent {
         problem.delivered(Delivery::MaybeDelivered)
     } else {
@@ -1339,8 +1344,28 @@ mod tests {
                 assert_eq!(problem.code, "bigip.transport.not-sent");
                 assert_eq!(problem.delivery, Delivery::NotSent);
                 assert!(problem.message.starts_with("cannot connect to "));
+                let (_, reason) = problem.message.split_once(": ").unwrap();
+                assert_ne!(reason, "");
             }
         }
+    }
+
+    #[test]
+    fn a_connect_error_gives_its_reason_only_as_the_source() {
+        let error = SshError::Connect {
+            host: "192.0.2.1".into(),
+            port: 22,
+            source: std::io::Error::other("refused"),
+        };
+        assert_eq!(error.to_string(), "cannot connect to 192.0.2.1 port 22");
+        assert_eq!(
+            std::error::Error::source(&error).unwrap().to_string(),
+            "refused"
+        );
+        assert_eq!(
+            problem(&error, false).message,
+            "cannot connect to 192.0.2.1 port 22: refused"
+        );
     }
 
     #[test]

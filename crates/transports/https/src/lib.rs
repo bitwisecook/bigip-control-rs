@@ -148,7 +148,7 @@ pub enum Error {
         reason: String,
     },
     /// No connection, so the request was not sent.
-    #[error("REST connection could not be established: {0}")]
+    #[error("REST connection could not be established")]
     Connect(#[source] ureq::Error),
     /// The exchange failed after the request was possibly sent.
     #[error("REST exchange failed")]
@@ -188,10 +188,10 @@ impl Error {
                 "bigip.transport.certificate",
                 self.to_string(),
             ),
-            Self::Connect(_) => Problem::new(
+            Self::Connect(source) => Problem::new(
                 Class::Unavailable,
                 "bigip.transport.not-sent",
-                self.to_string(),
+                format!("{self}: {source}"),
             ),
             Self::Exchange(_) | Self::Body(_) => Problem::new(
                 Class::Unavailable,
@@ -462,18 +462,16 @@ fn exchange_error(error: ureq::Error, authority: &Authority) -> Error {
             reason,
         };
     }
-    let before_send = match &error {
+    match error {
         ureq::Error::HostNotFound
-        | ureq::Error::Timeout(ureq::Timeout::Connect | ureq::Timeout::Resolve) => true,
-        ureq::Error::Io(io) => io
-            .get_ref()
-            .is_some_and(<dyn std::error::Error + Send + Sync>::is::<BeforeSend>),
-        _ => false,
-    };
-    if before_send {
-        Error::Connect(error)
-    } else {
-        Error::Exchange(error)
+        | ureq::Error::Timeout(ureq::Timeout::Connect | ureq::Timeout::Resolve) => {
+            Error::Connect(error)
+        }
+        ureq::Error::Io(io) => match io.downcast::<BeforeSend>() {
+            Ok(BeforeSend(error)) => Error::Connect(error),
+            Err(io) => Error::Exchange(ureq::Error::Io(io)),
+        },
+        error => Error::Exchange(error),
     }
 }
 
@@ -540,6 +538,7 @@ mod tests {
                 .unwrap_err();
             assert_eq!(problem.class, Class::Unavailable, "{problem:?}");
             assert_eq!(problem.code, "bigip.transport.not-sent");
+            assert!(!problem.message.contains("io: io:"), "{problem:?}");
             assert_eq!(problem.delivery, Delivery::NotSent);
         }
     }

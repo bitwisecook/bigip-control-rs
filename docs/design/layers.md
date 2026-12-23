@@ -841,6 +841,9 @@ Tests on 21.1.0.4 gave these facts. The evidence is private.
 | REST | `generation` is one counter for the device. Each object has the value of its last change. | The revision of an object is its generation |
 | REST | A validation, and then a commit of the same transaction, works | The switch validates its transaction just before it commits it. A preview and a prepare open no REST transaction. |
 | tmsh | A `cli transaction` through input has no ID and always exits 0. A failure is in the error output. | The driver reads the error output. The fence identifies the result. |
+| tmsh | A line with a syntax error is not in the transaction, and tmsh goes on. A `submit` then commits the other lines, with the fence, and says `Command OK`. Each line that tmsh takes prints `Command added to the current transaction`. | The driver sends the lines first without the `submit`. It sends the transaction only when tmsh took each line. |
+| tmsh | A transaction without a `submit` is lost at the end of the input, with each login shell and through the REST shell | The first send changes nothing |
+| tmsh | The `submit` finds what a line does not show, such as a name that exists. It then refuses the full transaction. | After each refusal of a `submit`, the adaptor reads the fence and the objects |
 | tmsh | Before the `submit` line reaches tmsh, a lost connection removes the transaction. After that, tmsh commits, also when the client is stopped or gone. | After a lost connection, the result is in doubt until the fence is read |
 | tmsh | `load sys config merge` is atomic, but it modifies an object that exists, a fence too | A merge cannot be a fence |
 | tmsh | A script body cannot go in a `cli transaction` | Stage it first, by digest |
@@ -941,7 +944,7 @@ A unit holds only small steps. Content that is large or that has line breaks goe
 | Path | Submit | Lost reply or lost connection | Resolution |
 |---|---|---|---|
 | REST transaction | Begin, record the ID, queue the fence and then the steps, check the queue, validate if the preview needs it, commit one time | The commit is possibly applied | Read the transaction with any token of the principal. Completed: read back. Failed: refused. Not found: read the fence. |
-| tmsh `cli transaction` | One session. The fence first, then the steps and `submit`, as input. | In doubt if the `submit` line was sent, else not committed | Read the fence in a new session |
+| tmsh `cli transaction` | One session with the fence and the steps, and no `submit`. If tmsh took each line, a second session with the same lines and the `submit`, as input. | In doubt if the `submit` line was sent, else not committed | Read the fence of each unit in a new session. A refusal of the `submit` is `refused` only if the device has no fence and no change of the run. |
 | Merge | Content staged by digest, or the merge of an administrator in an exclusive footprint | In doubt | Read back the objects of the merge. With the guarantee `Atomic`, there is no fence. |
 | Single command | Only for steps outside transactions, such as save or an artefact | In doubt | Read back |
 | Declarative API | One declaration, answered in the same exchange | In doubt, also after an HTTP 5xx reply | Read back. The declared state means satisfied, because it does not show who made it. |
@@ -1436,18 +1439,18 @@ An **area** is a named folder of the device, such as the upload folder, the arch
 | Artefact | Make | Get back | Who |
 |---|---|---|---|
 | UCS | `save sys ucs`, through tmsh or REST | The archive route of REST, SFTP or the shell | Administrator |
-| SCF | `save sys config file`, with a passphrase or `no-passphrase` | SFTP or the shell | Administrator |
+| SCF | `save sys config file`, with `no-passphrase` | SFTP or the shell | Administrator |
 | qkview | `run util qkview`, or the qkview task of REST | The download of the task, SFTP or the shell | Administrator |
 | Packet capture | `run util tcpdump`, or the shell through REST. A count, a size and a time limit are necessary. | File transfer | Administrator |
 
 - Each artefact operation returns a reference to the file, its size and its digest. A second operation gets it back, removes it, or opens it as a source, for example a UCS as an archive source.
 - `save sys ucs` first saves the running configuration, with the unsaved changes of all partitions. Thus `qualify` treats it as a save. A change of provisioning can also save the configuration.
-- `save sys config file` also writes a `.tar` file with the files that the configuration refers to, which can be large. This file has no passphrase, also when the text has one. The adaptor removes it through the device shell. When a file with that name is there before, the adaptor refuses to start (`bigip.artefact.exists`), because the device would write over it. The reference is only for the text.
-- BIG-IP refuses to export a UCS or an SCF without a passphrase while the db variable `security.configexport` is `false`. The adaptor reads the variable first. It then refuses with `bigip.artefact.passphrase`, makes nothing, and never changes the variable.
+- `save sys config file` also writes a `.tar` file with the files that the configuration refers to, which can be large. The adaptor removes it through the device shell. When a file with that name is there before, the adaptor refuses to start (`bigip.artefact.exists`), because the device would write over it. The reference is only for the text.
+- BIG-IP refuses to export a UCS or an SCF without a passphrase while the db variable `security.configexport` is `false`. The adaptor reads the variable first. It then refuses with `bigip.artefact.passphrase`, makes nothing, and never changes the variable. An SCF is not supported with a passphrase, so use the UCS on such a device.
 - The new file and its digest are the evidence of a save. Text of other programs, such as `tar`, is a warning in the reference. Text without a new file, or a message of the device, is a refusal, and the adaptor then removes each new file.
 - A call with no deadline gives an artefact one hour, because a UCS can take longer than the 30 seconds of one exchange.
 - A passphrase is a secret reference, as for other secrets.
-- A passphrase has no control character, because a line break would start a second tmsh command. The passphrase of a UCS also has no quote, dollar sign or backslash, because BIG-IP 21.1.0.4 refuses them as unsafe. Other characters are not tested.
+- A passphrase has no control character, because a line break would start a second tmsh command. It also has no quote, dollar sign or backslash, because BIG-IP 21.1.0.4 refuses them as unsafe. Other characters are not tested.
 - `files::ssh_collection::fetch` gets an SCF, a UCS or both over SSH, and gives their configuration text. It takes the passphrase of a UCS as a value. An SCF is not supported with a passphrase; use the UCS. An administrator can have a bash or a tmsh login, because each command goes to the device shell.
 
 ### Statistics
@@ -1595,7 +1598,7 @@ The tmsh driver and the transports use these rules:
 - The SSH transport finds the login shell once for each session, and records it in the session.
 - The SSH transport sends a keepalive after 5 seconds without data. A server that sends nothing for 15 seconds has lost the connection, so the exchange ends as a lost reply before its limit. A long command does not end this way, because the SSH server answers while the command runs.
 - With a tmsh login shell, the transport sends the request as the exec command. It does not put `tmsh -q -c` before it, and it does not send it as input. Thus each request has an exit status.
-- `create cli transaction` is refused in an exec command. A transaction goes as input, which is atomic but always has exit status 0. The driver finds the result in the text, and the adaptor reads back each change. An exchange that ends without an exit status, such as a cut connection, is a lost reply, so the fence or the content settles it. If the text shows no failure and the readback does not show the change, the fence or the content decides too.
+- `create cli transaction` is refused in an exec command. A transaction goes as input, which always has exit status 0. It is atomic only when tmsh takes each line, so the driver sends the lines one time without the `submit` before. The driver finds the result in the text, and the adaptor reads back each change. An exchange that ends without an exit status, such as a cut connection, is a lost reply, so the fence or the content settles it. If the text shows no failure and the readback does not show the change, the fence or the content decides too.
 - There is no SFTP or SCP with a tmsh login shell. File reads for the archive and tmstat drivers then use a REST download or the shell of an administrator. See [files and artefacts](#files-and-artefacts).
 - tmsh shows the names of a partition user relative to its partition. The driver always starts from `/` and writes full paths.
 - An administrator with a tmsh login shell has a `ShellCarrier` through `run util bash -c`. Thus the tmctl driver works for it. No other role has a device shell, through SSH or REST.

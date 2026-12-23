@@ -25,8 +25,8 @@ pub const COMPARED: [(&str, &str); 4] = [
     ("Tunnel", "/mgmt/tm/net/tunnels/tunnel"),
 ];
 
-/// The class that follows the same rule in the lab, with the objects of the
-/// device from the inspection of DO.
+/// The class that follows the same rule in the lab. The name of an object is
+/// the community string, which is a secret, so only [`Communities`] is kept.
 pub const COMMUNITIES: &str = "SnmpCommunity";
 
 /// The other DO classes with named objects, and their names in the record. No
@@ -74,7 +74,7 @@ fn is_built_in(class: &str, name: &str) -> bool {
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Inventory {
     /// The names for each class of [`COMPARED`], and in a record also of
-    /// [`COMMUNITIES`] and [`UNTESTED`].
+    /// [`UNTESTED`].
     pub objects: BTreeMap<String, BTreeSet<String>>,
     /// The level of each module, such as `nominal`.
     pub modules: BTreeMap<String, String>,
@@ -93,6 +93,46 @@ pub enum Record {
     Unknown,
 }
 
+/// The number of SNMP communities, without anything about their strings. A hash
+/// is not here, because a person can guess a short string and compare it.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Communities {
+    /// Those on the device.
+    pub device: usize,
+    /// Those on the device that the record of DO does not have.
+    pub unrecorded: usize,
+    /// Those in the record that the device does not have.
+    pub missing: usize,
+}
+
+impl Communities {
+    /// Counts the names of the device and of the record, if it is known.
+    #[must_use]
+    pub fn new(device: &BTreeSet<String>, record: Option<&BTreeSet<String>>) -> Self {
+        let record = record.unwrap_or(device);
+        Self {
+            device: device.len(),
+            unrecorded: device.difference(record).count(),
+            missing: record.difference(device).count(),
+        }
+    }
+
+    fn side_effects(self, document: usize) -> Vec<SideEffect> {
+        if document > 0 {
+            let device = self.device;
+            let other = SideEffect::OtherCommunities { device, document };
+            return (device > 0).then_some(other).into_iter().collect();
+        }
+        let removed = (self.unrecorded > 0).then_some(SideEffect::RemoveCommunities {
+            count: self.unrecorded,
+        });
+        let created = (self.missing > 0).then_some(SideEffect::CreateCommunities {
+            count: self.missing,
+        });
+        removed.into_iter().chain(created).collect()
+    }
+}
+
 /// What DO puts back, and what it can delete.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Original {
@@ -100,6 +140,9 @@ pub struct Original {
     pub record: Record,
     /// What the device has.
     pub current: Inventory,
+    /// The SNMP communities. None if DO could not inspect the device.
+    #[serde(default)]
+    pub communities: Option<Communities>,
 }
 
 /// A change by DO that the document does not name.
@@ -127,6 +170,23 @@ pub enum SideEffect {
         /// The name in Common.
         name: String,
     },
+    /// SNMP communities on the device that the record does not have.
+    RemoveCommunities {
+        /// How many.
+        count: usize,
+    },
+    /// SNMP communities in the record that the device does not have.
+    CreateCommunities {
+        /// How many.
+        count: usize,
+    },
+    /// The document names SNMP communities, so DO removes each other one.
+    OtherCommunities {
+        /// How many the device has.
+        device: usize,
+        /// How many the document names.
+        document: usize,
+    },
     /// The module has another level than in the record, or the document has a
     /// `Provision` class that leaves it out.
     Module {
@@ -147,6 +207,16 @@ impl fmt::Display for SideEffect {
                 write!(formatter, "possibly remove {class} /Common/{name}")
             }
             Self::Create { class, name } => write!(formatter, "create {class} /Common/{name}"),
+            Self::RemoveCommunities { count } => {
+                write!(formatter, "remove {count} {COMMUNITIES} with a hidden name")
+            }
+            Self::CreateCommunities { count } => {
+                write!(formatter, "create {count} {COMMUNITIES} with a hidden name")
+            }
+            Self::OtherCommunities { device, document } => write!(
+                formatter,
+                "remove each {COMMUNITIES} that the document does not name (names are hidden; the device has {device}, and the document names {document})"
+            ),
             Self::Module { module, from, to } => {
                 write!(formatter, "change module {module} from {from} to {to}")
             }
@@ -180,15 +250,9 @@ impl Original {
             )
         };
         let mut effects = vec![];
-        let mut compared: Vec<_> = COMPARED
-            .iter()
-            .map(|(class, _)| {
-                let now = self.current.objects.get(*class).cloned();
-                (*class, now.unwrap_or_default())
-            })
-            .collect();
-        compared.extend(observed.map(|observed| (COMMUNITIES, names_of(observed, COMMUNITIES))));
-        for (class, now) in compared {
+        for (class, _) in COMPARED {
+            let now = self.current.objects.get(class).cloned();
+            let now = now.unwrap_or_default();
             let (kept, in_document) = kept(class, &now);
             let removed = now.difference(&kept);
             effects.extend(
@@ -205,6 +269,9 @@ impl Original {
                     name: name.clone(),
                 }));
             }
+        }
+        if let Some(communities) = self.communities {
+            effects.extend(communities.side_effects(names_of(requested, COMMUNITIES).len()));
         }
         for (class, _) in UNTESTED {
             let now = observed.map_or_else(BTreeSet::new, |observed| names_of(observed, class));
@@ -258,14 +325,17 @@ impl Original {
     }
 }
 
+/// The name of an object in Common, without its folder.
+pub(super) fn in_common(name: &str) -> &str {
+    name.strip_prefix("/Common/").unwrap_or(name)
+}
+
 /// The names of the objects of a class.
 fn names_of(footprint: &Footprint, class: &str) -> BTreeSet<String> {
     footprint
         .keys()
         .filter_map(|entry| match entry {
-            Entry::Object { name, class: of } if of == class => {
-                Some(name.strip_prefix("/Common/").unwrap_or(name).to_owned())
-            }
+            Entry::Object { name, class: of } if of == class => Some(in_common(name).to_owned()),
             _ => None,
         })
         .collect()
