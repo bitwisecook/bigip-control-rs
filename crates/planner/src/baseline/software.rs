@@ -3,6 +3,7 @@
 
 //! Device baseline intent for software installation into an inactive volume.
 
+use std::borrow::Cow;
 use std::collections::{BTreeMap, BTreeSet};
 
 use bigip_call::{Class, Problem};
@@ -80,8 +81,32 @@ pub struct Reviewed<'a> {
     pub release: &'a Release,
     /// The volume the installation must leave active.
     pub running: &'a Volume,
-    /// The inactive target that can be overwritten.
-    pub target: &'a Volume,
+    /// The inactive target that can be overwritten, or the volume to make.
+    pub target: Cow<'a, Volume>,
+}
+
+impl Volume {
+    /// A volume that the inventory does not have. The install makes it.
+    fn absent(name: &str) -> Self {
+        Self {
+            name: name.into(),
+            active: Some(false),
+            release: None,
+            empty: true,
+            status: None,
+        }
+    }
+
+    /// Whether the device has the volume. Each volume of a reviewed inventory
+    /// has a status.
+    #[must_use]
+    pub const fn exists(&self) -> bool {
+        self.status.is_some()
+    }
+
+    fn disk(&self) -> Option<&str> {
+        self.name.split_once('.').map(|(disk, _)| disk)
+    }
 }
 
 /// The synthetic device baseline key.
@@ -197,7 +222,8 @@ impl Install {
         Self::from_value(value)
     }
 
-    /// Verifies the verified image, the active volume and an idle inactive target.
+    /// Verifies the verified image, the active volume and an idle inactive
+    /// target, or a new target on a known disk.
     ///
     /// # Errors
     /// Missing evidence, an active or busy target, or an already matching release.
@@ -230,7 +256,17 @@ impl Install {
             .volumes
             .iter()
             .find(|volume| volume.name == self.volume)
-            .ok_or_else(|| missing("the target must appear in the boot volume inventory"))?;
+            .map_or_else(|| Cow::Owned(Volume::absent(&self.volume)), Cow::Borrowed);
+        if !target.exists()
+            && !inventory
+                .volumes
+                .iter()
+                .any(|volume| volume.disk() == target.disk())
+        {
+            return Err(missing(
+                "a new boot volume must be on a disk that has a boot volume",
+            ));
+        }
         if target.active != Some(false) {
             return Err(missing(
                 "the target boot volume must be explicitly inactive",
@@ -300,7 +336,11 @@ pub(crate) fn plan(baselines: &BTreeMap<ObjectRef, Observation>, edits: &[Edit])
         };
         let inventory = observed(baseline)
             .ok_or_else(|| missing("software installation needs a fresh tmsh inventory"))?;
-        install.review(&inventory)?;
+        let effect = if install.review(&inventory)?.target.exists() {
+            "overwrites software on"
+        } else {
+            "makes the boot volume"
+        };
         Ok(Plan {
             operations: vec![Operation {
                 target: target.clone(),
@@ -312,7 +352,7 @@ pub(crate) fn plan(baselines: &BTreeMap<ObjectRef, Observation>, edits: &[Edit])
                 Class::Invalid,
                 "bigip.preview.irreversible",
                 format!(
-                    "installing {} overwrites software on {} and can change saved configuration. Booting is a separate operation",
+                    "installing {} {effect} {} and can change saved configuration. Booting is a separate operation",
                     install.image(),
                     install.volume()
                 ),

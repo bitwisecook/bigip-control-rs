@@ -123,17 +123,18 @@ impl From<Reviewed<'_>> for After {
     fn from(reviewed: Reviewed<'_>) -> Self {
         Self {
             running: reviewed.running.clone(),
-            previous: reviewed.target.clone(),
+            previous: reviewed.target.into_owned(),
             release: reviewed.release.clone(),
         }
     }
 }
 
 fn install_step(install: &Install, after: &After) -> Step {
-    let create = if after.previous.empty {
-        " create-volume"
-    } else {
+    // The device refuses `create-volume` for a volume that exists.
+    let create = if after.previous.exists() {
         ""
+    } else {
+        " create-volume"
     };
     Step::Tmsh {
         command: format!(
