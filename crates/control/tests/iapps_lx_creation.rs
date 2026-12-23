@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: MIT
 
+mod settled;
+
 use std::sync::{Arc, Mutex};
 
 use bigip_adaptor::codec::rest::RestCodec;
@@ -262,4 +264,24 @@ fn changed_template_invalid_inputs_and_nonlocal_processor_send_nothing() {
         );
         assert_eq!(exchange.0.lock().unwrap().posts, 0);
     }
+}
+
+#[test]
+fn a_created_block_has_an_owner_under_its_allocated_uuid() {
+    use bigip_control::journal::{FileStore, RunState, Store};
+
+    let path = std::env::temp_dir().join(format!("bigip-lx-owner-{}", std::process::id()));
+    let (device, exchange) = fixture(false);
+    let store = FileStore::open(&path).unwrap();
+    let mut tx = draft(&device);
+    tx.load(&Call::new()).unwrap();
+    exchange.0.lock().unwrap().visible = true;
+    let codec = RestCodec::with_secrets(Arc::clone(&exchange), resolver(json!({"token": INPUT})));
+    let run = settled::settle(&store, codec, &tx, "payments", "create-shop");
+    assert_eq!(run.state, RunState::Committed);
+    let [claim] = store.claims().unwrap().try_into().unwrap();
+    assert_eq!(claim.owner, "payments");
+    let key = claim.object().unwrap();
+    assert_eq!(key.name.as_deref(), Some(format!("/{ID}").as_str()));
+    std::fs::remove_dir_all(path).unwrap();
 }

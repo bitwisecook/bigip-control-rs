@@ -422,6 +422,18 @@ create releases the reservation. An inverse that deletes the object releases
 only the automatic claim attributed to the original run. Existing objects
 can acquire a claim through explicit adoption.
 
+**Engine instances.** A classic iApp service and an iApps LX block have no
+device fence, so a run reserves no name before it sends a create. The claim is
+recorded when the create settles as committed, also in a recovery, and it goes
+when the owner removes the instance. An iApps LX block is claimed under the UUID
+that the device gave it.
+
+`last_writer` tells which run made the generation that an instance shows, and
+which version of the inputs it still has. Only a committed run that acknowledged
+that generation is proof. A later generation is reported as outside the journal,
+with no name, because the device does not record one. Other cases stay unknown.
+The report covers the service or the block, not the objects that it made.
+
 **Cooperative fences.** The conflict identity is the canonical physical scope of the write, its state, and its authoritative revision or absence epoch. A write of a part and a write of the whole object have the same scope. Owners that compete and use the same baseline must derive the same fence. A changed baseline gives a new fence, so a new attempt with it first revokes each older attempt of the scope: the native transaction is deleted or proved closed, and the store records the revocation. The backend proves that the fence and the protected change commit atomically, in the necessary order. An equivalent native conditional operation must have its own qualification.
 
 Stable work IDs support deduplication. The design does not assume that a queue delivers exactly one time.

@@ -409,6 +409,27 @@ impl Unit {
         std::iter::once(self).chain(self.joined.iter())
     }
 
+    /// The instance that a workload engine made or removed in this unit, once
+    /// the commit is attributed. The engine gives a new iApps LX block its
+    /// UUID, so the readback names it.
+    #[must_use]
+    pub fn engine_instance(&self, readback: &Evidence) -> Option<EngineInstance> {
+        if !matches!(
+            self.route.as_str(),
+            crate::codec::iapps::ROUTE | crate::codec::iapps_lx::ROUTE
+        ) {
+            return None;
+        }
+        let [Step::Rest { method, .. }] = self.steps.as_slice() else {
+            return None;
+        };
+        match method.as_str() {
+            "POST" => Some(EngineInstance::Made(readback.audit.as_ref()?.key.clone())),
+            "DELETE" => Some(EngineInstance::Removed(self.key.clone())),
+            _ => None,
+        }
+    }
+
     /// The ordered groups of the units of a switch: each run of units of one
     /// driver, in order. One group when one driver carries them.
     #[must_use]
@@ -1394,6 +1415,16 @@ pub const IN_DOUBT_CHECK: Duration = Duration::from_secs(30);
 #[must_use]
 pub fn next_check() -> SystemTime {
     SystemTime::now() + IN_DOUBT_CHECK
+}
+
+/// A change of the instances of a workload engine: a classic iApp service or
+/// an iApps LX block.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum EngineInstance {
+    /// The engine made this instance.
+    Made(ObjectRef),
+    /// The engine removed this instance.
+    Removed(ObjectRef),
 }
 
 /// Why nothing took effect.

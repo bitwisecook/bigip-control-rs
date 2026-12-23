@@ -1,6 +1,8 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
+mod settled;
+
 use std::sync::{Arc, Mutex};
 
 use bigip_adaptor::codec::rest::RestCodec;
@@ -114,6 +116,7 @@ struct FixtureState {
     response: MutationResponse,
     /// The reads of a block in transition before its processor finishes.
     settles_after: Option<u32>,
+    processor_fails: bool,
 }
 
 #[derive(Clone, Copy)]
@@ -131,6 +134,33 @@ fn brief() -> Call {
     Call::within(std::time::Duration::from_millis(50))
 }
 
+impl FixtureState {
+    /// One read of a block in transition.
+    fn advance(&mut self) {
+        let steady = match self.state {
+            Some("BINDING") => Some("BOUND"),
+            Some("UNBINDING") => Some("UNBOUND"),
+            _ => None,
+        };
+        match (steady, self.settles_after) {
+            (Some(_), Some(reads @ 1..)) => self.settles_after = Some(reads - 1),
+            (Some(state), Some(0)) => {
+                self.state = Some(if self.processor_fails { "ERROR" } else { state });
+                self.generation += 1;
+            }
+            _ => {}
+        }
+    }
+
+    fn refuses(&mut self) -> bool {
+        if matches!(self.response, MutationResponse::RefusedAfterChange) {
+            self.generation += 1;
+            return true;
+        }
+        matches!(self.response, MutationResponse::Refused)
+    }
+}
+
 struct WorkloadExchange(Mutex<FixtureState>);
 
 impl HttpExchange for WorkloadExchange {
@@ -142,31 +172,10 @@ impl HttpExchange for WorkloadExchange {
             body: serde_json::to_vec(&body).unwrap(),
         };
         if request.method == "GET" && request.path == BLOCK {
-            let steady = match lifecycle.state {
-                Some("BINDING") => Some("BOUND"),
-                Some("UNBINDING") => Some("UNBOUND"),
-                _ => None,
-            };
-            match (steady, lifecycle.settles_after) {
-                (Some(_), Some(reads @ 1..)) => lifecycle.settles_after = Some(reads - 1),
-                (Some(state), Some(0)) => {
-                    lifecycle.state = Some(state);
-                    lifecycle.generation += 1;
-                }
-                _ => {}
-            }
+            lifecycle.advance();
         }
-        if matches!(request.method.as_str(), "PATCH" | "DELETE") {
-            match lifecycle.response {
-                MutationResponse::Refused => {
-                    return Ok(reply(400, json!({"code": 400, "message": "refused"})));
-                }
-                MutationResponse::RefusedAfterChange => {
-                    lifecycle.generation += 1;
-                    return Ok(reply(400, json!({"code": 400, "message": "refused"})));
-                }
-                _ => {}
-            }
+        if request.method != "GET" && lifecycle.refuses() {
+            return Ok(reply(400, json!({"code": 400, "message": "refused"})));
         }
         match (request.method.as_str(), request.path.as_str()) {
             ("GET", BLOCK) => match lifecycle.state {
@@ -177,6 +186,7 @@ impl HttpExchange for WorkloadExchange {
                         "name": "shop",
                         "state": state,
                         "generation": lifecycle.generation,
+                        "error": "HTTP 400 for {\"value\": \"fixture-secret-input\"}",
                         "configurationProcessorReference": {"link": "https://outside.invalid/processor"},
                         "inputProperties": [{"id": "password", "type": "STRING", "value": "fixture-secret-input"}],
                     }),
@@ -215,7 +225,7 @@ impl HttpExchange for WorkloadExchange {
                     } else {
                         let transition = match lifecycle.state {
                             Some("UNBOUND") => "BINDING",
-                            Some("BOUND") => "UNBINDING",
+                            Some("BOUND" | "ERROR") => "UNBINDING",
                             state => panic!("unexpected starting state {state:?}"),
                         };
                         assert_eq!(body, json!({"state": transition}));
@@ -224,7 +234,7 @@ impl HttpExchange for WorkloadExchange {
                     }
                     lifecycle.generation += 1;
                 } else {
-                    assert_eq!(lifecycle.state, Some("UNBOUND"));
+                    assert!(matches!(lifecycle.state, Some("UNBOUND" | "ERROR")));
                     assert_eq!(request.body, Vec::<u8>::new());
                     lifecycle.state = None;
                 }
@@ -259,6 +269,7 @@ fn workload(state: &'static str, response: MutationResponse) -> (Device, Arc<Wor
         writes: vec![],
         response,
         settles_after: None,
+        processor_fails: false,
     })));
     let rest = RestDriver::new(Connection::exchange(Arc::clone(&exchange)));
     let providers = Providers::in_memory().secrets(Arc::new(|_: &SecretLookup| {
@@ -670,4 +681,110 @@ fn a_refused_input_update_shows_no_value() {
     };
     assert_eq!(problem.native.status, Some(400));
     assert_eq!(problem.native.text, None);
+}
+
+#[test]
+fn the_journal_names_the_inputs_that_a_block_still_has() {
+    use bigip_control::journal::{FileStore, LastWriter, RunState, Unproven};
+
+    let call = Call::new();
+    let id = BlockId::parse(WORKLOAD).unwrap();
+    let path = std::env::temp_dir().join(format!("bigip-lx-writer-{}", std::process::id()));
+    let (_, exchange) = workload("UNBOUND", MutationResponse::Acknowledged);
+    exchange.0.lock().unwrap().settles_after = Some(0);
+    let store = FileStore::open(&path).unwrap();
+    let rest = RestDriver::new(Connection::exchange(Arc::clone(&exchange)));
+    let device = Adaptor::open([("edge", rest)], Providers::journal(&path).unwrap())
+        .unwrap()
+        .device("edge")
+        .unwrap();
+    let writer = || device.iapps_lx_last_writer(&call, &id).unwrap().unwrap();
+    assert_eq!(writer(), LastWriter::Unknown(Unproven::NoRun));
+
+    let codec = || {
+        RestCodec::with_secrets(
+            Arc::clone(&exchange),
+            Arc::new(|_: &SecretLookup| {
+                Ok(Some(
+                    json!({"password": "replacement-parameter"})
+                        .to_string()
+                        .into(),
+                ))
+            }),
+        )
+    };
+    let token = SecretToken::new("lx-inputs")
+        .unwrap()
+        .with_version("v2")
+        .unwrap();
+    let mut tx = device
+        .iapps_lx_input_update(&id, token.clone(), "payments", None)
+        .unwrap();
+    tx.load(&call).unwrap();
+    let run = settled::settle(&store, codec(), &tx, "payments", "inputs");
+    assert_eq!(run.state, RunState::Committed);
+    let activate = |request: &str, action| {
+        let mut tx = device
+            .iapps_lx_lifecycle(&id, action, "payments", None)
+            .unwrap();
+        tx.load(&call).unwrap();
+        settled::settle(&store, codec(), &tx, "payments", request)
+    };
+    let bound = activate("activate", Lifecycle::Activate);
+    assert_eq!(bound.state, RunState::Committed);
+    let LastWriter::Run { run, inputs, .. } = writer() else {
+        panic!("{:?}", writer())
+    };
+    assert_eq!((run, inputs), (bound.id.clone(), Some(token)));
+
+    // A write between two runs hides the inputs, and a later one the writer.
+    exchange.0.lock().unwrap().generation += 1;
+    assert_eq!(writer(), LastWriter::Outside { after: bound.id });
+    let unbound = activate("deactivate", Lifecycle::Deactivate);
+    let LastWriter::Run { run, inputs, .. } = writer() else {
+        panic!("{:?}", writer())
+    };
+    assert_eq!((run, inputs), (unbound.id, None));
+    std::fs::remove_dir_all(path).unwrap();
+}
+
+#[test]
+fn a_failed_processor_ends_the_run_and_the_block_can_be_repaired() {
+    use bigip_control::journal::{FileStore, LastWriter, RunState, Store, Unproven};
+
+    let call = Call::new();
+    let id = BlockId::parse(WORKLOAD).unwrap();
+    let path = std::env::temp_dir().join(format!("bigip-lx-failed-{}", std::process::id()));
+    let (device, exchange) = workload("UNBOUND", MutationResponse::Acknowledged);
+    {
+        let mut live = exchange.0.lock().unwrap();
+        live.settles_after = Some(1);
+        live.processor_fails = true;
+    }
+    let store = FileStore::open(&path).unwrap();
+    let run = |request: &str, action| {
+        let mut tx = device
+            .iapps_lx_lifecycle(&id, action, "payments", None)
+            .unwrap();
+        tx.load(&call).unwrap();
+        assert_eq!(tx.preview().blockers, []);
+        let codec = RestCodec::new(Arc::clone(&exchange));
+        settled::settle(&store, codec, &tx, "payments", request)
+    };
+    let failed = run("activate", Lifecycle::Activate);
+    assert_eq!(failed.state, RunState::Refused);
+    assert_eq!(failed.cause.as_ref().unwrap().0, "bigip.commit.failed");
+    let kept = serde_json::to_string(&store.all().unwrap()).unwrap();
+    assert!(!kept.contains("fixture-secret"));
+    let key = bigip_control::ObjectRef::new("sys/iapps-lx-block", &format!("/{WORKLOAD}"));
+    assert_eq!(
+        bigip_execution::last_writer(&store, "edge", &key, Some(11)).unwrap(),
+        LastWriter::Unknown(Unproven::NotCommitted(failed.id))
+    );
+
+    exchange.0.lock().unwrap().processor_fails = false;
+    let repaired = run("deactivate", Lifecycle::Deactivate);
+    assert_eq!(repaired.state, RunState::Committed);
+    assert_eq!(exchange.0.lock().unwrap().state, Some("UNBOUND"));
+    std::fs::remove_dir_all(path).unwrap();
 }

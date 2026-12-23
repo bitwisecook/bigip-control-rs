@@ -697,6 +697,38 @@ impl Device {
         pool::run(move || device.iapp_service(&call, &name)).await
     }
 
+    /// Who last wrote the iApp service, when the journal proves it.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::iapp_last_writer`].
+    pub async fn iapp_last_writer(
+        &self,
+        call: &Call,
+        name: &crate::application::iapps::Name,
+    ) -> Result<Option<bigip_execution::LastWriter>, Error> {
+        if self.0.place() == Place::Caller {
+            return self.0.iapp_last_writer(call, name);
+        }
+        let (device, call, name) = (self.0.clone(), call.clone(), name.clone());
+        pool::run(move || device.iapp_last_writer(&call, &name)).await
+    }
+
+    /// Who last wrote the iApps LX block, when the journal proves it.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::iapps_lx_last_writer`].
+    pub async fn iapps_lx_last_writer(
+        &self,
+        call: &Call,
+        id: &crate::application::iapps_lx::BlockId,
+    ) -> Result<Option<bigip_execution::LastWriter>, Error> {
+        if self.0.place() == Place::Caller {
+            return self.0.iapps_lx_last_writer(call, id);
+        }
+        let (device, call, id) = (self.0.clone(), call.clone(), id.clone());
+        pool::run(move || device.iapps_lx_last_writer(&call, &id)).await
+    }
+
     /// Reads the generation and prerequisites of an installed iApp template.
     ///
     /// # Errors

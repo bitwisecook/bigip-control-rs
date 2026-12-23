@@ -1,6 +1,8 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
+mod settled;
+
 use std::sync::{Arc, Mutex};
 
 use bigip_adaptor::codec::rest::RestCodec;
@@ -12,6 +14,7 @@ use bigip_control::transport::Connection;
 use bigip_control::{Call, Change, Class, Problem, pool};
 use bigip_transport::{HttpExchange, HttpReply, HttpRequest};
 use serde_json::{Value as Json, json};
+use settled::settle;
 
 const SERVICE: &str = "/mgmt/tm/sys/application/service/~P~shop.app~shop";
 const TEMPLATE: &str = "/mgmt/tm/sys/application/template/~P~web";
@@ -562,4 +565,97 @@ fn tmsh_ownership_markers_also_block_native_changes() {
         plan(&observations, &[Edit::RequirePresent { key }]).blockers,
         []
     );
+}
+
+fn codec(exchange: &Arc<Exchange>) -> RestCodec<Arc<Exchange>> {
+    RestCodec::with_secrets(Arc::clone(exchange), parameter_resolver())
+}
+
+#[test]
+fn a_created_service_has_an_owner_until_it_is_retired() {
+    use bigip_control::journal::{FileStore, LastWriter, RunState, Unproven};
+
+    let call = Call::new();
+    let name = Name::parse("/P/shop").unwrap();
+    let key = bigip_control::ObjectRef::new("sys/application/service", &name.service());
+    let path = std::env::temp_dir().join(format!("bigip-iapp-owner-{}", std::process::id()));
+    let (_, exchange) = fixture_with(false, false);
+    let store = FileStore::open(&path).unwrap();
+    let driver = RestDriver::new(Connection::exchange(Arc::clone(&exchange)));
+    let device = Adaptor::open(
+        [("edge", Drivers::from(driver))],
+        Providers::journal(&path).unwrap(),
+    )
+    .unwrap()
+    .device("edge")
+    .unwrap();
+    let writer = || device.iapp_last_writer(&call, &name).unwrap();
+    assert_eq!(writer(), None);
+
+    let mut tx = create(&device, 5);
+    tx.load(&call).unwrap();
+    assert_eq!(device.claims(std::slice::from_ref(&key)).unwrap(), [None]);
+    let made = settle(&store, codec(&exchange), &tx, "payments", "create-iapp");
+    assert_eq!(made.state, RunState::Committed);
+    let claim = device.claims(std::slice::from_ref(&key)).unwrap()[0]
+        .clone()
+        .unwrap();
+    assert_eq!(
+        (claim.owner.as_str(), claim.revision),
+        ("payments", Some(7))
+    );
+    assert_eq!(claim.creation.unwrap().run, made.id);
+    let Some(LastWriter::Run { run, owner, inputs }) = writer() else {
+        panic!("{:?}", writer())
+    };
+    assert_eq!((run, owner.as_deref()), (made.id.clone(), Some("payments")));
+    assert_eq!(inputs.unwrap().version(), Some("v1"));
+
+    // Another owner is refused before a send.
+    let mut other = device
+        .iapp_retirement(&name, "search", Some("retire-other"))
+        .unwrap();
+    other.load(&call).unwrap();
+    other.accept_irreversible();
+    let edits: Vec<_> = other.edits().cloned().collect();
+    let refused =
+        bigip_execution::claims_against(&store, "edge", &edits, Some("search"), None).unwrap();
+    assert_eq!(refused[0].code, "bigip.ownership.other");
+
+    exchange.0.lock().unwrap().revision += 1;
+    assert_eq!(
+        writer(),
+        Some(LastWriter::Outside {
+            after: made.id.clone()
+        })
+    );
+    exchange.0.lock().unwrap().revision = 3;
+    let earlier = Unproven::Earlier(made.id);
+    assert_eq!(writer(), Some(LastWriter::Unknown(earlier)));
+
+    let mut retire = device
+        .iapp_retirement(&name, "payments", Some("retire-iapp"))
+        .unwrap();
+    retire.load(&call).unwrap();
+    let gone = settle(&store, codec(&exchange), &retire, "payments", "retire-iapp");
+    assert_eq!(gone.state, RunState::Committed);
+    assert_eq!(device.claims(&[key]).unwrap(), [None]);
+    std::fs::remove_dir_all(path).unwrap();
+}
+
+#[test]
+fn a_create_in_doubt_records_no_owner() {
+    use bigip_control::journal::{FileStore, RunState, Store};
+
+    let path = std::env::temp_dir().join(format!("bigip-iapp-doubt-{}", std::process::id()));
+    let (device, exchange) = fixture_with(false, true);
+    exchange.0.lock().unwrap().create_fault = WriteFault::LostReply;
+    let store = FileStore::open(&path).unwrap();
+    let mut tx = create(&device, 5);
+    tx.load(&Call::new()).unwrap();
+    let run = settle(&store, codec(&exchange), &tx, "payments", "create-iapp");
+    assert_eq!(run.state, RunState::InDoubt);
+    assert!(exchange.0.lock().unwrap().exists);
+    assert_eq!(store.claims().unwrap(), []);
+    std::fs::remove_dir_all(path).unwrap();
 }

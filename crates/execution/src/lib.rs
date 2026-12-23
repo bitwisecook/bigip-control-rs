@@ -13,6 +13,7 @@ mod claim;
 pub mod config_sync;
 mod created_claims;
 mod deferred_switch;
+mod writer;
 pub use deferred_switch::has_deferred_group_route;
 pub mod estate;
 mod gate;
@@ -28,6 +29,7 @@ pub use claim::{
 };
 pub use gate::{Gate, PARALLEL, Pass};
 pub use prepare::{LOCK_SECONDS, LockRecord, LockState, arrange};
+pub use writer::{LastWriter, Unproven, last_writer};
 
 use std::collections::BTreeMap;
 use std::fs;

@@ -137,7 +137,7 @@ impl<E: HttpExchange> RestCodec<E> {
             Err(problem) => return not_sent(problem),
         };
         if observed.observation(&unit.key).is_none_or(|object| {
-            observed_state(object) != Some(action.before())
+            !observed_state(object).is_some_and(|state| action.accepts(state))
                 || object.provenance.revision != unit.baseline
                 || baseline_digest(object) != unit.baseline_digest
         }) {
@@ -271,6 +271,7 @@ impl<E: HttpExchange> RestCodec<E> {
             {
                 block.generation
             }
+            Some(block) if failed(&block, unit.baseline) => return processor_failed(unit),
             _ => {
                 return pending(
                     receipt,
@@ -278,10 +279,12 @@ impl<E: HttpExchange> RestCodec<E> {
                 );
             }
         };
+        // A block after a failed bind takes the same steps, so the state before
+        // is the usual one only.
         let (before, after) = match action {
-            Lifecycle::Activate => ("unbound", "bound"),
-            Lifecycle::Deactivate => ("bound", "unbound"),
-            Lifecycle::Delete => ("unbound", "absent"),
+            Lifecycle::Activate => ("unbound or error", "bound"),
+            Lifecycle::Deactivate => ("bound or error", "unbound"),
+            Lifecycle::Delete => ("unbound or error", "absent"),
         };
         Outcome::Committed {
             attempt: attempt.into(),
@@ -403,6 +406,27 @@ fn invalid() -> Problem {
     )
 }
 
+/// Whether the processor failed after the change of this unit.
+fn failed(block: &Block, baseline: Option<u64>) -> bool {
+    block.state == State::Error && block.generation > baseline
+}
+
+/// The device took the change, and its processor could not finish it. The
+/// block is steady, so the run ends and a later change can repair it.
+fn processor_failed(unit: &Unit) -> Outcome {
+    Outcome::Refused {
+        step: None,
+        problem: Problem::new(
+            Class::Refused,
+            "bigip.commit.failed",
+            "the iApps LX processor failed, and the block is in the state ERROR",
+        )
+        .delivered(Delivery::Answered)
+        .target(unit.key.to_string())
+        .source("codec:iapps-lx"),
+    }
+}
+
 fn stale() -> Outcome {
     Outcome::NotCommitted {
         proof: Proof::Stale,
@@ -445,6 +469,9 @@ fn decode(reply: &Json) -> Result<Block, Problem> {
         Some("BINDING") => State::Binding,
         Some("BOUND") => State::Bound,
         Some("UNBINDING") => State::Unbinding,
+        // The block then has an error text that can repeat the input values,
+        // so nothing reads it.
+        Some("ERROR") => State::Error,
         _ => State::Unknown,
     };
     // Keep a local base ID for lineage. Never follow a reference in a reply.

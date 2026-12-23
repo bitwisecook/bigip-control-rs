@@ -39,8 +39,8 @@ use bigip_call::credential::CredentialProvider;
 use bigip_call::secret::SecretToken;
 use bigip_call::{Call, Class, Conflict, Error, Problem, RunRef};
 use bigip_execution::{
-    AuditPolicy, Claim, Executor, FileStore, Gate, MemoryStore, RunRecord, RunState, Store,
-    problem_of,
+    AuditPolicy, Claim, Executor, FileStore, Gate, LastWriter, MemoryStore, RunRecord, RunState,
+    Store, problem_of,
 };
 use bigip_object::{ObjectRef, Value};
 use bigip_planner::{Change, Desired, Edit, FieldPath};
@@ -1325,6 +1325,51 @@ impl Device {
             .adaptor
             .appliance(&self.authority)?
             .iapp_service(call, name)?)
+    }
+
+    /// Who last wrote the iApp service, when the journal proves it. It says
+    /// nothing about the objects that the service made. None for a service that
+    /// is absent.
+    ///
+    /// # Errors
+    /// As [`Self::iapp_service`], or the problem of the store.
+    pub fn iapp_last_writer(
+        &self,
+        call: &Call,
+        name: &crate::application::iapps::Name,
+    ) -> Result<Option<LastWriter>, Error> {
+        let key = ObjectRef::new(bigip_planner::iapps::SERVICE, &name.service());
+        let service = self.iapp_service(call, name)?;
+        service
+            .map(|service| self.last_writer(&key, service.generation))
+            .transpose()
+    }
+
+    /// Who last wrote the iApps LX block, when the journal proves it. None for a
+    /// block that is absent.
+    ///
+    /// # Errors
+    /// As [`Self::iapps_lx_block`], or the problem of the store.
+    pub fn iapps_lx_last_writer(
+        &self,
+        call: &Call,
+        id: &crate::application::iapps_lx::BlockId,
+    ) -> Result<Option<LastWriter>, Error> {
+        let key = ObjectRef::new(crate::application::iapps_lx::KIND, &format!("/{id}"));
+        let block = self.iapps_lx_block(call, id)?;
+        block
+            .map(|block| self.last_writer(&key, block.generation))
+            .transpose()
+    }
+
+    fn last_writer(&self, key: &ObjectRef, generation: Option<u64>) -> Result<LastWriter, Error> {
+        let store = self.adaptor.0.store.as_ref();
+        Ok(bigip_execution::last_writer(
+            store,
+            &self.authority,
+            key,
+            generation,
+        )?)
     }
 
     /// Reads the generation and prerequisite evidence of an installed template.

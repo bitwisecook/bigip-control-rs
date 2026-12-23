@@ -220,6 +220,9 @@ impl<E: HttpExchange> RestCodec<E> {
             {
                 block
             }
+            Ok(Some(block)) if super::failed(&block, unit.baseline) => {
+                return super::processor_failed(unit);
+            }
             Ok(_) => {
                 return pending(
                     receipt,
