@@ -24,15 +24,16 @@
 
 use std::fmt::Write as _;
 
+use bigip_call::secret::is_secret_field;
 use bigip_control_generator::{Access, Field, Form, Interface, Kind};
 use serde_yaml_ng::{Mapping, Value};
 
 use crate::hosts::{self, Scope};
 
 /// The names that a module and each of its parts keep: `name`, which
-/// identifies the object or the part, `state`, and the acceptance of a change
-/// that cannot be undone.
-const RESERVED: &[&str] = &["name", "state", "accept_irreversible"];
+/// identifies the object or the part, `state`, the acceptance of a change that
+/// cannot be undone, and the version of the secrets.
+const RESERVED: &[&str] = &["name", "state", "accept_irreversible", "secret_version"];
 
 /// The options of the modules.
 #[derive(Debug)]
@@ -106,6 +107,8 @@ pub(crate) struct Opt {
     pub(crate) device_default: Option<Box<str>>,
     /// Only a replacement of the object changes it.
     pub(crate) replace_only: bool,
+    /// The module hides it, and gives the library a token for it.
+    pub(crate) secret: bool,
     /// The description.
     pub(crate) description: Vec<String>,
     /// The suboptions of a list of dicts.
@@ -151,12 +154,13 @@ fn options_of(interface: &Interface, kind: &Kind, part: bool) -> Result<Vec<Opt>
             required: true,
             device_default: None,
             replace_only: false,
+            secret: false,
             description: vec!["The name of the part.".into()],
             options: Vec::new(),
             part: None,
         });
     }
-    for field in kind.fields.iter().filter(|f| f.editable()) {
+    for field in hosts::fields(kind).iter().filter(|f| f.editable()) {
         let name = names.add(&field.id, hosts::field(&field.label, RESERVED))?;
         let (ty, elements, options, part_kind) = match field.form {
             Form::Parts => {
@@ -167,7 +171,7 @@ fn options_of(interface: &Interface, kind: &Kind, part: bool) -> Result<Vec<Opt>
                 (
                     Type::List,
                     Some(Type::Dict),
-                    options_of(interface, part, true)?,
+                    options_of(interface, &part, true)?,
                     Some(part.id.clone()),
                 )
             }
@@ -191,6 +195,7 @@ fn options_of(interface: &Interface, kind: &Kind, part: bool) -> Result<Vec<Opt>
             required: false,
             device_default: field.default.clone(),
             replace_only: field.replace_only,
+            secret: is_secret_field(&field.id),
             description: description(field),
             options,
             part: part_kind,
@@ -210,6 +215,13 @@ fn description(field: &Field) -> Vec<String> {
     }
     if field.replace_only {
         text.push("Only a replacement of the object changes it.".into());
+    }
+    if is_secret_field(&field.id) {
+        text.push(
+            "The library sends it only through a connection that verifies the device, and the journal does not have it. \
+             Give O(secret_version) with it."
+                .into(),
+        );
     }
     text
 }
@@ -292,6 +304,12 @@ fn texts<'t>(items: impl IntoIterator<Item = &'t str>) -> Value {
     Value::Sequence(items.into_iter().map(Value::from).collect())
 }
 
+fn has_secret(options: &[Opt]) -> bool {
+    options
+        .iter()
+        .any(|opt| opt.secret || has_secret(&opt.options))
+}
+
 /// The `DOCUMENTATION` of one module, as YAML.
 fn documentation(module: &Module) -> Result<String, String> {
     let mut options = Mapping::new();
@@ -327,6 +345,21 @@ fn documentation(module: &Module) -> Result<String, String> {
             ("default", false.into()),
         ]),
     );
+    if has_secret(&module.options) {
+        options.insert(
+            "secret_version".into(),
+            mapping([
+                (
+                    "description",
+                    texts([
+                        "The version of the secrets that the task gives, such as C(2026-07). The task needs it with a secret.",
+                        "The device never shows a secret, so the module cannot compare it. It sends a secret again when the version changes, or when the journal does not show that the device got this version.",
+                    ]),
+                ),
+                ("type", "str".into()),
+            ]),
+        );
+    }
     for opt in &module.options {
         options.insert(opt.name.as_str().into(), doc_option(opt));
     }
@@ -492,6 +525,9 @@ fn spec_option(out: &mut String, opt: &Opt) {
     if opt.replace_only {
         out.push_str(", \"replace_only\": True");
     }
+    if opt.secret {
+        out.push_str(", \"secret\": True");
+    }
     if let Some(part) = &opt.part {
         let _ = write!(out, ", \"part\": {}", quote(part));
     }
@@ -520,6 +556,24 @@ mod tests {
     }
 
     #[test]
+    fn a_secret_is_marked_and_a_virtual_server_has_a_list_of_profiles() {
+        let interface = Interface::built().unwrap();
+        let find = |id: &str| {
+            let kind = interface.kind(id).unwrap();
+            options_of(&interface, kind, false).unwrap()
+        };
+        let client = find("ltm/profile/client-ssl");
+        assert!(option(&client, "passphrase").unwrap().secret);
+        assert!(!option(&client, "ciphers").unwrap().secret);
+        let virtual_server = find("ltm/virtual");
+        let rules = option(&virtual_server, "rules").unwrap();
+        assert_eq!((rules.ty, rules.elements), (Type::List, Some(Type::Str)));
+        let profiles = option(&virtual_server, "profiles").unwrap();
+        assert_eq!(profiles.elements, Some(Type::Dict));
+        assert!(option(&profiles.options, "context").is_some());
+    }
+
+    #[test]
     fn the_pool_has_its_members_suboptions_and_no_default_or_device_field() {
         let options = built();
         assert!(options.digest.starts_with("sha256:"));
@@ -540,11 +594,8 @@ mod tests {
         );
         let slow = option(&pool.options, "slow_ramp_time").unwrap();
         assert_eq!(slow.ty, Type::Int);
-        let profiles = option(&pool.options, "profiles").unwrap();
-        assert_eq!(
-            (profiles.ty, profiles.elements),
-            (Type::List, Some(Type::Str))
-        );
+        // The planner cannot read this field back, so no option offers it.
+        assert!(option(&pool.options, "profiles").is_none());
 
         let members = option(&pool.options, "members").unwrap();
         assert_eq!(
@@ -561,11 +612,9 @@ mod tests {
             address.description.last().map(String::as_str),
             Some("Only a replacement of the object changes it.")
         );
-        // The option `state` adds or deletes the member, so the field of that
-        // name gets a suffix.
-        let state = option(&members.options, "state_value").unwrap();
-        assert_eq!(state.field.as_deref(), Some("state"));
-        assert!(option(&members.options, "state").is_none());
+        // The option `state` adds or deletes the member. The planner cannot
+        // read the field of that name.
+        assert!(option(&members.options, "state_value").is_none());
     }
 
     #[test]

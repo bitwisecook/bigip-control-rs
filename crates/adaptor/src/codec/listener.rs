@@ -52,15 +52,7 @@ pub(crate) fn kinds(catalogue: &Schema) -> Vec<KindSchema> {
     .filter_map(|(kind, fields)| {
         let known = catalogue.get(&Kind::new(kind))?;
         let new = fields.into_iter().filter(|f| known.get(&f.name).is_none());
-        let mut known = new.fold(known.clone(), KindSchema::field);
-        // The public reference gives these a fixed default, but the device takes
-        // it from the destination and the type when it makes the object.
-        for field in &mut known.fields {
-            if has_no_fixed_default(kind, &field.name) {
-                field.omitted = None;
-            }
-        }
-        Some(known)
+        Some(new.fold(known.clone(), KindSchema::field))
     })
     // The catalogue also has a field `null` here, which is no property.
     .chain([KindSchema::new("ltm/virtual/profiles")

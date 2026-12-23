@@ -312,8 +312,7 @@ test("the inputs of an iApp give a warning", { skip }, async () => {
   tx.secret(service, ["parameters"], new SecretToken("inputs", { version: "v1" }));
   await tx.load();
   const preview = tx.preview();
-  // No lab record permits an iApp service, so the preview is not ready.
-  assert.deepEqual(preview.blockers.map(blocker => blocker.code), ["bigip.qualify.capability"]);
+  assert.deepEqual(preview.blockers, []);
   const [warning, ...others] = preview.warnings;
   assert.deepEqual(others, []);
   assert.equal(warning.target, "sys application service /P/shop.app/shop");

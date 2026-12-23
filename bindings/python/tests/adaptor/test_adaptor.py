@@ -285,7 +285,7 @@ class AdaptorTest(unittest.TestCase):
                 self.assertEqual((await device.network_settings("dns"))["search"], ["old.example"])
                 tx = device.network_baseline(change)
                 await tx.load()
-                self.assertEqual([b.code for b in tx.preview().blockers], ["bigip.qualify.capability"])
+                self.assertEqual(tx.preview().blockers, [])
 
         asyncio.run(check_async())
 

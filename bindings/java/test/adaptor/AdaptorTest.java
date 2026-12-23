@@ -447,8 +447,7 @@ public class AdaptorTest {
                 tx.secret(service, List.of("parameters"), new SecretToken("inputs", Optional.empty(), Optional.of("v1")));
                 tx.load();
                 var preview = tx.preview();
-                // No lab record permits an iApp service, so the preview is not ready.
-                assert preview.blockerCodes().equals(List.of("bigip.qualify.capability")) : preview.blockerCodes();
+                assert preview.blockerCodes().isEmpty() : preview.blockerCodes();
                 assert preview.warnings().size() == 1 : preview.warnings();
                 var warning = preview.warnings().get(0);
                 assert warning.getMessage().contains("a double quote or a backslash") : warning.getMessage();

@@ -53,8 +53,12 @@ fn each_edit_comes_back_from_its_stored_form() {
             mode: Activation::InPlace,
         },
         Edit::Activation {
-            key: waf,
+            key: waf.clone(),
             mode: Activation::Copy,
+        },
+        Edit::SwitchBack {
+            copy: ObjectRef::new("asm/policy", "/P/copy"),
+            key: waf,
         },
     ];
     for edit in edits {

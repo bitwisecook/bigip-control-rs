@@ -1294,6 +1294,66 @@ fn a_secret_goes_from_its_token_to_the_device_and_the_journal_records_it() -> Re
 }
 
 #[test]
+fn the_journal_records_the_secret_of_an_entry() -> Result<(), Error> {
+    use bigip_adaptor::port::Unit;
+    use bigip_control::journal::Store as _;
+    use bigip_planner::{Change, Operation};
+    const PROFILE: &str = "ltm/profile/client-ssl";
+    let device = fixture().verified();
+    let fields = serde_json::json!({"certKeyChain": [
+        {"name": "web", "cert": "/P/web.crt", "key": "/P/web.key"}]});
+    device
+        .state()
+        .gtm
+        .entry(PROFILE.into())
+        .or_default()
+        .insert(
+            "/P/tls".into(),
+            bigip_transport_fixture::gtm::object(PROFILE, "/P/tls", 100, &fields),
+        );
+    let store = Arc::new(bigip_control::journal::MemoryStore::default());
+    let adaptor = blocking::Adaptor::open(
+        [(
+            "east-a",
+            RestDriver::new(Connection::exchange(device.clone())),
+        )],
+        Providers::store(store.clone()).secrets(resolver()),
+    )?;
+    let profile = bigip_control::ObjectRef::new(PROFILE, "/P/tls");
+    let path = ["cert-key-chain", "web", "passphrase"];
+    let call = Call::new();
+    let mut tx = adaptor.device("east-a")?.transaction(None);
+    tx.set(&profile, &["description"], "one".into());
+    assert!(tx.commit(&call)?.is_committed());
+
+    let evidence = |name: &str| -> Result<String, Error> {
+        let mut tx = adaptor.device("east-a")?.transaction(None);
+        tx.secret(&profile, &path, token(name));
+        tx.load(&call)?;
+        Ok(tx.preview().to_json().to_string())
+    };
+    assert!(evidence("probe-v1")?.contains("\"evidence\":\"unknown\""));
+
+    // No public record permits this secret, so the test adds it to the run.
+    let mut run = store.all()?.remove(0);
+    let attempt = &mut run.attempts[0];
+    let mut unit = Unit::from_json(&attempt.unit)?;
+    unit.operations.push(Operation {
+        target: profile
+            .clone()
+            .part("ltm/profile/client-ssl/cert-key-chain", "web"),
+        field: Some("passphrase".into()),
+        change: Change::Secret(token("probe-v1")),
+        inverse: Change::Irreversible,
+    });
+    attempt.unit = unit.to_json();
+    store.put(&run)?;
+    assert!(evidence("probe-v1")?.contains("\"evidence\":\"recorded\""));
+    assert!(evidence("probe-v2")?.contains("\"evidence\":\"unknown\""));
+    Ok(())
+}
+
+#[test]
 fn a_secret_is_not_sent_without_a_verified_transport_or_a_resolver() -> Result<(), Error> {
     let probe = bigip_control::ObjectRef::new("ltm/monitor/http", PROBE);
     let call = Call::new();

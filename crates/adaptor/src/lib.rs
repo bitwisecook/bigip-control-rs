@@ -79,6 +79,7 @@ pub mod cycle;
 pub mod files;
 mod full_names;
 pub mod lock;
+mod new_secrets;
 pub mod ordered;
 pub mod port;
 pub mod preview;

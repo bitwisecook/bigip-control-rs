@@ -5,6 +5,7 @@ mod unproven;
 
 use std::sync::atomic::{AtomicU8, Ordering::SeqCst};
 use std::sync::{Arc, Mutex};
+use std::time::Duration;
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};
 use bigip_adaptor::codec::tmsh::TmshCodec;
@@ -38,6 +39,9 @@ struct Fixture {
     member: Mutex<&'static str>,
     volume_reads: AtomicU8,
     receipt: Mutex<Option<Receipt>>,
+    /// The status that the volume shows in each read after the command. The
+    /// last one stays.
+    statuses: Mutex<Vec<&'static str>>,
 }
 
 impl Fixture {
@@ -50,6 +54,7 @@ impl Fixture {
             member: Mutex::new(MEMBER),
             volume_reads: AtomicU8::new(0),
             receipt: Mutex::new(None),
+            statuses: Mutex::new(vec!["installing 10.000 pct"]),
         })
     }
 }
@@ -79,10 +84,20 @@ impl TmshCarrier for Fixture {
                 self.volume_reads.fetch_add(1, SeqCst);
                 match self.state.load(SeqCst) {
                     0 => format!("{ACTIVE}{EMPTY}"),
-                    1 => format!(
-                        "{ACTIVE}{}",
-                        INSTALLED.replace("status complete", "status installing 10.000 pct")
-                    ),
+                    1 => {
+                        let mut statuses = self.statuses.lock().unwrap();
+                        let status = if statuses.len() > 1 {
+                            statuses.remove(0)
+                        } else {
+                            statuses[0]
+                        };
+                        let volume = if status == "not started" {
+                            EMPTY.to_owned()
+                        } else {
+                            INSTALLED.replace("status complete", &format!("status {status}"))
+                        };
+                        format!("{ACTIVE}{volume}")
+                    }
                     2 => format!("{ACTIVE}{INSTALLED}"),
                     3 => format!("{ACTIVE}{}", EMPTY.replace("active no", "active yes")),
                     4 => ACTIVE.into(),
@@ -301,6 +316,67 @@ fn installation_cannot_use_an_unprotected_connection() {
     assert!(fixture.receipt.lock().unwrap().is_none());
 }
 
+/// A call that ends before the install does.
+fn short() -> Call {
+    Call::within(Duration::from_millis(400))
+}
+
+#[test]
+fn a_slow_install_is_read_until_it_is_complete() {
+    let fixture = Fixture::new(Reply::Acknowledge);
+    let unit = draft_unit(&fixture);
+    *fixture.statuses.lock().unwrap() = vec![
+        "not started",
+        "waiting for product image",
+        "installing 10.000 pct",
+        "complete",
+    ];
+    let codec = TmshCodec::new(fixture.clone());
+    let outcome = codec.submit(&Call::new(), &unit, "run", "attempt", &*fixture);
+    assert!(matches!(outcome, Outcome::Committed { .. }), "{outcome:?}");
+    assert_eq!(fixture.sends.load(SeqCst), 1);
+}
+
+#[test]
+fn an_install_that_outlasts_the_call_stays_in_doubt_and_says_that_it_runs() {
+    let fixture = Fixture::new(Reply::Acknowledge);
+    let unit = draft_unit(&fixture);
+    let codec = TmshCodec::new(fixture.clone());
+    let outcome = codec.submit(&short(), &unit, "run", "attempt", &*fixture);
+    let Outcome::InDoubt { cause, receipt, .. } = outcome else {
+        panic!("{outcome:?}")
+    };
+    assert_eq!(cause.code, "bigip.commit.unknown");
+    assert!(cause.message.contains("installing 10.000 pct"), "{cause}");
+    assert!(cause.message.contains("still runs"), "{cause}");
+    // A later look sends nothing.
+    fixture.state.store(2, SeqCst);
+    let later = codec.resolve(&Call::new(), &unit, "run", "attempt", receipt.as_ref());
+    assert!(matches!(later, Outcome::Committed { .. }), "{later:?}");
+    assert_eq!(fixture.sends.load(SeqCst), 1);
+}
+
+#[test]
+fn a_failed_install_ends_the_wait_with_the_text_of_the_device() {
+    // The text is from F5 bug 871561.
+    let failed = "failed (Software compatibility tests failed.)";
+    let fixture = Fixture::new(Reply::Acknowledge);
+    let unit = draft_unit(&fixture);
+    *fixture.statuses.lock().unwrap() = vec!["installing 10.000 pct", failed];
+    let codec = TmshCodec::new(fixture.clone());
+    let outcome = codec.submit(&Call::new(), &unit, "run", "attempt", &*fixture);
+    let receipt = fixture.receipt.lock().unwrap().clone();
+    let again = codec.resolve(&Call::new(), &unit, "run", "attempt", receipt.as_ref());
+    for outcome in [outcome, again] {
+        let Outcome::Refused { problem, .. } = outcome else {
+            panic!("{outcome:?}")
+        };
+        assert_eq!(problem.code, "bigip.commit.failed");
+        assert!(problem.message.contains(failed), "{problem}");
+    }
+    assert_eq!(fixture.sends.load(SeqCst), 1);
+}
+
 #[test]
 fn recovery_observes_an_acknowledged_install_and_never_resends_an_uncertain_one() {
     let call = Call::new();
@@ -309,7 +385,7 @@ fn recovery_observes_an_acknowledged_install_and_never_resends_an_uncertain_one(
         let unit = draft_unit(&fixture);
         let codec = TmshCodec::new(fixture.clone());
         assert!(matches!(
-            codec.submit(&call, &unit, "run", "attempt", &*fixture),
+            codec.submit(&short(), &unit, "run", "attempt", &*fixture),
             Outcome::InDoubt { .. }
         ));
         let saved = fixture.receipt.lock().unwrap().clone().unwrap().to_json();
@@ -337,7 +413,7 @@ fn matching_inventory_can_settle_only_on_the_original_install_member() {
     let unit = draft_unit(&fixture);
     let codec = TmshCodec::new(fixture.clone());
     assert!(matches!(
-        codec.submit(&call, &unit, "run", "attempt", &*fixture),
+        codec.submit(&short(), &unit, "run", "attempt", &*fixture),
         Outcome::InDoubt { .. }
     ));
     let saved = fixture.receipt.lock().unwrap().clone().unwrap().to_json();

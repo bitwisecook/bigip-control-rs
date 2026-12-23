@@ -639,7 +639,7 @@ fn a_property_that_a_list_write_would_lose_stops_it() {
 }
 
 #[test]
-fn the_entries_of_an_ltm_pool_are_qualified_and_those_of_a_dns_pool_are_not() {
+fn the_entries_of_a_dns_pool_are_qualified_for_one_build() {
     let device = Device::with_pool(POOL, &[("/P/web1:8443", 2)]);
     let edits = [add(member("/P/web2:8443"), &[])];
     appliance(&device)
@@ -650,13 +650,18 @@ fn the_entries_of_an_ltm_pool_are_qualified_and_those_of_a_dns_pool_are_not() {
     let edits = [Edit::Delete {
         key: dns_member("/P/edge:/P/a"),
     }];
-    let planned = preview(&device, &edits);
-    assert!(
-        !planned.is_ready(),
-        "the preview says what the commit would"
+    appliance(&device)
+        .qualify(&Call::new(), &preview(&device, &edits), &edits)
+        .unwrap();
+    // The lab proved these for one build.
+    let device = dns();
+    device.state().replies.insert(
+        "/mgmt/tm/sys/version".into(),
+        json!({"entries": {"0": {"nestedStats": {"entries": {
+            "Version": {"description": "21.1.0.4"}, "Build": {"description": "0.0.9"}
+        }}}}}),
     );
-    let said = &planned.blockers[0].message;
-    assert!(said.contains("remove-part of gtm/pool/a through"), "{said}");
+    let planned = preview(&device, &edits);
     let refused = appliance(&device)
         .qualify(&Call::new(), &planned, &edits)
         .unwrap_err();

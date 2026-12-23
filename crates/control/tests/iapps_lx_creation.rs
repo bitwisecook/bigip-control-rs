@@ -24,6 +24,7 @@ const PROCESSOR: &str = "https://localhost/mgmt/shared/iapp/processors/shop";
 const INPUT: &str = "fixture-private-parameter";
 
 struct State {
+    build: &'static str,
     created: bool,
     visible: bool,
     lose_reply: bool,
@@ -36,6 +37,7 @@ struct Exchange(Mutex<State>);
 
 fn fixture(lose_reply: bool) -> (Device, Arc<Exchange>) {
     let exchange = Arc::new(Exchange(Mutex::new(State {
+        build: "0.0.3",
         created: false,
         visible: false,
         lose_reply,
@@ -71,7 +73,7 @@ impl HttpExchange for Exchange {
             ("GET", "/mgmt/tm/sys/version") => Ok(reply(
                 200,
                 json!({"entries":{"version":{"nestedStats":{"entries":{
-                    "Version":{"description":"21.1.0.4"},"Build":{"description":"0.0.3"}
+                    "Version":{"description":"21.1.0.4"},"Build":{"description":state.build}
                 }}}}}),
             )),
             ("GET", COLLECTION) => {
@@ -173,6 +175,7 @@ fn resolver(values: Json) -> Arc<dyn SecretResolver> {
 #[test]
 fn the_checked_transaction_refuses_creation_before_resolving_inputs() {
     let (device, exchange) = fixture(false);
+    exchange.0.lock().unwrap().build = "0.0.9";
     let call = Call::new();
     let mut tx = draft(&device);
     tx.load(&call).unwrap();

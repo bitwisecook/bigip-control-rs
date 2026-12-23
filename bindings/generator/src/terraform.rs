@@ -218,7 +218,7 @@ fn block(
             description: "The name of the part.".into(),
         });
     }
-    for field in &kind.fields {
+    for field in &hosts::fields(kind) {
         // These values belong to the secret resolver. Terraform persists
         // ordinary attribute values in its plan and state.
         if is_secret_field(&field.id) {
@@ -235,7 +235,7 @@ fn block(
                 kind: part.id.clone(),
                 computed,
                 description: hosts::field_text(field),
-                block: block(interface, part, computed, true, unfit)?,
+                block: block(interface, &part, computed, true, unfit)?,
             });
             continue;
         }
@@ -630,7 +630,8 @@ mod tests {
         let slow = attribute(&pool.block, "slow_ramp_time");
         assert_eq!(slow.ty, Type::Int64);
         assert_eq!(slow.default, Some(Value::Int64(10)));
-        assert_eq!(attribute(&pool.block, "profiles").ty, Type::StringList);
+        // The planner cannot read this field back, so no attribute offers it.
+        assert!(pool.block.attributes.iter().all(|a| a.name != "profiles"));
 
         let [members] = &pool.block.blocks[..] else {
             panic!("the pool has one block");
@@ -641,20 +642,12 @@ mod tests {
         let key = &members.block.attributes[0];
         assert_eq!((key.name.as_str(), key.field.as_deref()), ("name", None));
         assert_eq!(key.presence, Presence::Required);
-        let ephemeral = attribute(&members.block, "ephemeral");
-        assert_eq!(ephemeral.presence, Presence::Computed);
-        assert_eq!(ephemeral.default, None);
         let ratio = attribute(&members.block, "ratio");
         assert_eq!(ratio.presence, Presence::OptionalComputed);
         assert_eq!(ratio.default, None);
         let address = attribute(&members.block, "address");
         assert!(address.requires_replace);
         assert_eq!(address.presence, Presence::Optional);
-        // A field of a part may have the name of a meta-argument.
-        assert_eq!(
-            attribute(&members.block, "state").presence,
-            Presence::Optional
-        );
     }
 
     #[test]
@@ -682,7 +675,7 @@ mod tests {
     }
 
     #[test]
-    fn each_managed_kind_is_a_resource_or_a_block_and_each_unfit_default_is_listed() {
+    fn each_managed_kind_is_a_resource_or_a_block_and_each_default_fits() {
         fn reach(block: &Block, kinds: &mut BTreeSet<Box<str>>) {
             for nested in &block.blocks {
                 kinds.insert(nested.kind.clone());
@@ -702,21 +695,14 @@ mod tests {
             .flat_map(|m| &m.kinds)
             .filter(|k| k.access == Access::Manage)
             .map(|k| k.id.clone())
+            // The library itself describes these entries.
+            .chain([
+                "ltm/virtual/profiles".into(),
+                "ltm/profile/client-ssl/cert-key-chain".into(),
+            ])
             .collect();
         assert_eq!(kinds, managed);
-        // A flag of the virtual server has a captured default that is no
-        // flag value.
-        assert!(schema.unfit.contains(&(
-            "ltm/virtual".into(),
-            "stateless".into(),
-            "pool-based".into()
-        )));
-        assert!(
-            schema
-                .unfit
-                .iter()
-                .all(|(_, _, default)| &**default == "pool-based")
-        );
+        assert_eq!(schema.unfit, []);
     }
 
     #[test]

@@ -15,7 +15,7 @@ use crate::gtm::{self, Objects};
 /// and the value of a new object. A number is a number in REST, and one after
 /// `'` is a string there. `-` is `none` in tmsh, and REST leaves the option out.
 /// `fqdn.name` is an option of the block `fqdn`.
-const OPTIONS: [(&str, &str); 6] = [
+const OPTIONS: [(&str, &str); 7] = [
     (
         "ltm/profile/client-ssl",
         include_str!("options/client-ssl.txt"),
@@ -28,6 +28,11 @@ const OPTIONS: [(&str, &str); 6] = [
          fqdn.down-interval fqdn.downInterval 5\nfqdn.interval fqdn.interval '3600\nfqdn.name fqdn.tmName -\n\
          logging logging disabled\nmonitor monitor default\nrate-limit rateLimit disabled\n\
          ratio ratio 1\nsession session user-enabled\nstate state unchecked\n",
+    ),
+    (
+        "ltm/auth/radius-server",
+        "description description -\nport port 1812\nsecret secret -\nserver server -\n\
+         timeout timeout 3\n",
     ),
     ("ltm/rule", "ignore-verification ignoreVerification -\n"),
     (
@@ -246,6 +251,9 @@ pub(crate) fn defaults(kind: &str, object: &mut Value) {
             object.remove(&name);
         }
     }
+    if object.contains_key("secret") {
+        object.insert("secret".into(), json!("$M$fixture"));
+    }
     if object
         .get("fqdn")
         .is_some_and(|fqdn| fqdn.get("tmName").is_some())
@@ -270,6 +278,21 @@ fn target<'w>(words: &'w [&'w str]) -> Option<(&'static str, &'w [&'w str])> {
 
 fn full(name: &str) -> String {
     format!("/{}", name.trim_start_matches('/'))
+}
+
+/// The answer to a command that ends with the name of a secret.
+pub(crate) fn without_value(command: &str) -> Option<String> {
+    let words: Vec<&str> = command.split_whitespace().collect();
+    let [
+        "create" | "modify",
+        rest @ ..,
+        option @ ("passphrase" | "secret"),
+    ] = &words[..]
+    else {
+        return None;
+    };
+    target(rest)?;
+    Some(format!("Syntax Error: \"{option}\" requires a value"))
 }
 
 /// One line of a tmsh transaction, or `None` for another kind.
@@ -347,6 +370,9 @@ pub(crate) fn line(
     }
     let fields = Value::Object(fields);
     if *verb == "create" {
+        if kind == "ltm/auth/radius-server" && fields["secret"].is_null() {
+            return Some(Err("Data Input Error: a value must be provided for \"secret\" attribute when creating \"radius-server\"".into()));
+        }
         if of_kind.contains_key(&name) {
             return Some(Err(format!("01020066:3: {name} already exists")));
         }

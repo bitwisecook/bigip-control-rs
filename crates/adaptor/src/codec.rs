@@ -218,7 +218,7 @@ pub(crate) fn writable<'a>(kind: &Kind, field: &str, value: &'a Value) -> Cow<'a
 
 /// The entries of an object that the catalogue has only as text: the native
 /// field and the kind of each entry. Each codec reads them as parts.
-pub(crate) fn text_entries(kind: &Kind) -> impl Iterator<Item = (&'static str, Kind)> + use<> {
+pub fn text_entries(kind: &Kind) -> impl Iterator<Item = (&'static str, Kind)> + use<> {
     let path = kind.path();
     let fields: &[&str] = match path.split('/').collect::<Vec<_>>()[..] {
         ["ltm", "data-group", "internal"] => &["records"],

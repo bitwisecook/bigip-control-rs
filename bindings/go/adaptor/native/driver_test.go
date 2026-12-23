@@ -201,12 +201,9 @@ func TestTheInputsOfAnIAppGiveAWarning(t *testing.T) {
 	if len(warnings) != 1 {
 		t.Fatalf("the warnings are %v", warnings)
 	}
-	// No lab record permits an iApp service, so the preview is not ready.
-	blockers := preview.Blockers()
-	if preview.Ready() || len(blockers) != 1 {
-		t.Fatalf("ready is %v, and the blockers are %v", preview.Ready(), blockers)
+	if blockers := preview.Blockers(); len(blockers) != 0 {
+		t.Fatalf("the blockers are %v", blockers)
 	}
-	expectCode(t, blockers[0], "bigip.qualify.capability")
 	if !strings.Contains(warnings[0].Error(), "a double quote or a backslash") {
 		t.Fatalf("the warning does not say what to check: %v", warnings[0])
 	}

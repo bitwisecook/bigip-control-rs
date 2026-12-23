@@ -318,6 +318,9 @@ impl<E: HttpExchange> Session<E> {
                 let mut problem =
                     native_error(reply.status, &reply.body, crate::steps::LOGIN.class);
                 problem.class = Class::Unauthenticated;
+                // A reply that this driver does not know can still have a
+                // token that works.
+                let problem = hide(problem, text.unwrap_or_default(), "<token>");
                 Err(hide(problem, password, "<password>"))
             }
         }
@@ -534,6 +537,38 @@ mod tests {
         assert_eq!(error.class, Class::Unauthenticated);
         let text = format!("{error:?}");
         assert!(!text.contains("right-not"), "{text}");
+    }
+
+    /// A device whose login reply has no kind.
+    struct Unknown;
+
+    impl HttpExchange for Unknown {
+        fn exchange(&self, _: &Call, _: &HttpRequest) -> Result<HttpReply, Problem> {
+            let token = json!({"token": "CANARYTOKEN", "timeout": 1200});
+            Ok(HttpReply {
+                status: 200,
+                headers: vec![],
+                body: json!({"token": token}).to_string().into_bytes(),
+            })
+        }
+    }
+
+    #[test]
+    fn an_unknown_login_reply_does_not_show_its_token() {
+        let credentials = Credentials::Login {
+            user: "admin".into(),
+            password: "right".into(),
+            provider: "tmos".into(),
+        };
+        let error = Session::new(Unknown, credentials)
+            .exchange(&Call::new(), &get())
+            .unwrap_err();
+        assert_eq!(error.class, Class::Unauthenticated);
+        let text = format!("{error:?}");
+        assert!(
+            text.contains("<token>") && !text.contains("CANARYTOKEN"),
+            "{text}"
+        );
     }
 
     fn provided(slot: CredentialSlot) -> Session<Device> {
