@@ -283,3 +283,28 @@ fn a_resumed_revert_stops_after_a_change_of_another_writer() -> Result<(), Error
     }
     Ok(())
 }
+
+#[test]
+fn a_cleared_field_goes_back_unless_another_writer_changed_it() -> Result<(), Error> {
+    for carrier in CARRIERS {
+        for outside in [false, true] {
+            let line = Line::new(WEB1);
+            let adaptor = Adaptor::open([("a", line.drivers(carrier))], Providers::in_memory())?;
+            let mut tx = adaptor.device("a")?.transaction(None);
+            tx.clear(&pool(POOL), &["members", WEB1, "ratio"]);
+            let call = Call::new();
+            let outcome = tx.commit(&call)?;
+            assert_eq!(line.device.ratio(POOL, WEB1), Some(1), "{carrier:?}");
+            if outside {
+                line.change();
+                let stale = outcome.revert(&call).unwrap_err();
+                assert_eq!(stale.problem().code, "bigip.preview.changed");
+                assert_eq!(line.device.ratio(POOL, WEB1), Some(OUTSIDE));
+            } else {
+                assert!(outcome.revert(&call)?.is_committed(), "{carrier:?}");
+                assert_eq!(line.device.ratio(POOL, WEB1), Some(2), "{carrier:?}");
+            }
+        }
+    }
+    Ok(())
+}
