@@ -37,5 +37,9 @@ fn main() {
     let out = PathBuf::from(std::env::var("OUT_DIR").expect("cargo sets OUT_DIR"));
     std::fs::write(out.join("bigip.catalogue"), catalogue.to_text())
         .expect("the build can write OUT_DIR");
+    println!(
+        "cargo::rustc-env=BIGIP_CATALOGUE_DIGEST=sha256:{}",
+        catalogue.digest()
+    );
     println!("cargo::rerun-if-changed=build.rs");
 }

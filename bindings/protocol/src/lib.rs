@@ -393,13 +393,12 @@ fn reply(
             .map_err(Failure::from)
             .and_then(|request| dispatch(request, run))
     };
-    let catalogue = format!("sha256:{}", bigip_adaptor::catalogue().digest());
     match result {
         Ok(value) => serde_json::to_string(
-            &json!({"version": VERSION, "catalogue": catalogue, "result": value}),
+            &json!({"version": VERSION, "catalogue": bigip_adaptor::CATALOGUE_DIGEST, "result": value}),
         ),
         Err(error) => serde_json::to_string(
-            &json!({"version": VERSION, "catalogue": catalogue, "error": error}),
+            &json!({"version": VERSION, "catalogue": bigip_adaptor::CATALOGUE_DIGEST, "error": error}),
         ),
     }
 }
