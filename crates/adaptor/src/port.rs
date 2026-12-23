@@ -377,6 +377,9 @@ impl Unit {
     /// The partition of the unit.
     #[must_use]
     pub fn partition(&self) -> &str {
+        if let Some(partition) = bigip_planner::baseline::partition(&self.key) {
+            return partition;
+        }
         let name = self.key.name.as_deref().unwrap_or("/Common/x");
         name.trim_start_matches('/')
             .split('/')
@@ -488,7 +491,6 @@ impl Unit {
                 crate::codec::asm::ROUTE
                     | crate::codec::declared::ROUTE
                     | crate::codec::rest::ACCESS_APPLY_ROUTE
-                    | crate::codec::firewall::ROUTE
             ) && unit.guarantee != Guarantee::PerStep
                 && !unit.steps.iter().any(|s| {
                     matches!(
@@ -1070,9 +1072,6 @@ pub enum Receipt {
         device: Option<DeviceIdentity>,
         /// The command returned its expected acknowledgement.
         acknowledged: bool,
-        /// What the step read just before the command, if only a comparison
-        /// can show its result.
-        witness: Option<String>,
     },
     /// One command outside a transaction.
     Single {
@@ -1206,10 +1205,9 @@ impl Receipt {
             Self::DeviceStep {
                 device,
                 acknowledged,
-                witness,
             } => json!({"single": {
                 "step": DEVICE_RECEIPT_STEP, "sent": true,
-                "device_step": {"device": device, "acknowledged": acknowledged, "witness": witness},
+                "device_step": {"device": device, "acknowledged": acknowledged},
             }}),
             Self::Single { step, sent } => json!({"single": {"step": step, "sent": sent}}),
             Self::Form { at, sent } => json!({"form": {"at": at, "sent": sent}}),
@@ -1338,7 +1336,6 @@ fn read_single_receipt(body: &Json) -> Option<Receipt> {
             acknowledged: body["step"].as_u64() == Some(DEVICE_RECEIPT_STEP)
                 && body["sent"].as_bool() == Some(true)
                 && step["acknowledged"].as_bool() == Some(true),
-            witness: step["witness"].as_str().map(Into::into),
         });
     }
     Some(Receipt::Single {
@@ -1593,6 +1590,121 @@ fn verify_one(source: &dyn Source, call: &Call, unit: &Unit, attempt: &str) -> O
             audit: None,
         },
     }
+}
+
+/// Reads the baseline of each object of the unit one more time, right before
+/// the commit. The fence stops only writers that use it.
+///
+/// # Errors
+/// `stale` when an object is not as the unit read it, or the problem of the
+/// read.
+pub fn unchanged(source: &dyn Source, call: &Call, unit: &Unit) -> Result<(), Problem> {
+    for one in unit.each().filter(|one| !one.operations.is_empty()) {
+        let view = crate::read_once(call, "commit", source, &Read::keys([one.key.clone()]))?;
+        if view
+            .observation(&one.key)
+            .is_none_or(|object| !is_baseline(object, one))
+        {
+            return Err(Problem::new(
+                Class::Stale,
+                "bigip.preview.changed",
+                "another writer changed the object just before the commit",
+            )
+            .target(one.key.to_string()));
+        }
+    }
+    Ok(())
+}
+
+/// True when the object is still the baseline of the unit, in the form of
+/// digest that its codec uses.
+fn is_baseline(object: &Observation, unit: &Unit) -> bool {
+    let mut object = object.clone();
+    // The last read of tmsh leaves out the epoch.
+    object.provenance.revision = object.provenance.revision.or(unit.baseline);
+    let operations: Vec<&Operation> = unit.operations.iter().collect();
+    unit.baseline_digest == baseline_digest(&object)
+        || unit.baseline_digest == crate::codec::rest::projection_digest(&object, &operations)
+}
+
+/// The targets that `inverse` writes and that no longer show what the
+/// committed `units` left there, in the order of the run.
+///
+/// # Errors
+/// The problem of a read.
+pub fn overtaken(
+    source: &dyn Source,
+    call: &Call,
+    units: &[Unit],
+    inverse: &[Unit],
+) -> Result<Vec<String>, Problem> {
+    let written: Vec<&Operation> = inverse
+        .iter()
+        .flat_map(Unit::each)
+        .flat_map(|unit| &unit.operations)
+        .collect();
+    let covers = |e: &Expect| {
+        written.iter().any(|op| {
+            if op.field.is_none() {
+                within(&e.target, &op.target)
+            } else {
+                op.target == e.target && (e.field.is_none() || op.field == e.field)
+            }
+        })
+    };
+    let mut left: Vec<(&ObjectRef, Expect)> = Vec::new();
+    for unit in units.iter().flat_map(Unit::each) {
+        for op in &unit.operations {
+            let mut entries = vec![expect(op)];
+            if let Change::Create(fields) = &op.change {
+                entries.extend(fields.iter().map(|(name, value)| Expect {
+                    target: op.target.clone(),
+                    field: Some(name.clone()),
+                    expected: Expected::Value(value.clone()),
+                }));
+            }
+            for entry in entries {
+                left.retain(|(_, e)| match &entry.field {
+                    Some(field) => e.target != entry.target || e.field.as_ref() != Some(field),
+                    None => !within(&e.target, &entry.target),
+                });
+                left.push((&unit.key, entry));
+            }
+        }
+    }
+    left.retain(|(_, entry)| covers(entry));
+    let mut out = Vec::new();
+    let keys: std::collections::BTreeSet<&ObjectRef> = left.iter().map(|(key, _)| *key).collect();
+    for key in keys {
+        let view = crate::read_once(call, "revert", source, &Read::keys([key.clone()]))?;
+        let owner = view.observation(key);
+        out.extend(
+            left.iter()
+                .filter(|(k, e)| *k == key && !shows(owner, e) && !unread(owner, e))
+                .map(|(_, e)| match &e.field {
+                    Some(field) => format!("{}.{field}", e.target),
+                    None => e.target.to_string(),
+                }),
+        );
+    }
+    Ok(out)
+}
+
+/// True for a target that is `object` or a part of it.
+fn within(target: &ObjectRef, object: &ObjectRef) -> bool {
+    std::iter::successors(Some(target), |key| key.parent.as_deref()).any(|key| key == object)
+}
+
+/// True for a field that the device never gives back, such as a secret.
+fn unread(owner: Option<&Observation>, expect: &Expect) -> bool {
+    expect.field.as_ref().is_some_and(|field| {
+        locate(owner, &expect.target).is_some_and(|object| {
+            matches!(
+                object.field(field),
+                FieldState::Opaque(_) | FieldState::Unread(_)
+            )
+        })
+    })
 }
 
 /// True for an entry that must be absent when the device does not show the

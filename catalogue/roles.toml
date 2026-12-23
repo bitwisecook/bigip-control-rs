@@ -59,6 +59,33 @@ id = "admin#*"
 [record.facts]
 operations = "*"
 
+# Resource Administrator. Its changes are only those with a lab result
+# (LAB-31), so a change of another kind stays refused.
+
+[[record]]
+part = "roles"
+record = "role"
+id = "resource-admin"
+
+[record.facts]
+native = "resource-admin"
+scope = "all"
+shells = "tmsh,none"
+"device-shell" = "no"
+drivers = "rest,tmsh"
+save = "partition"
+merge = "no"
+utilities = ""
+display = "Resource Administrator"
+
+[[record]]
+part = "roles"
+record = "grant"
+id = "resource-admin#sys/network-object"
+
+[record.facts]
+operations = "set-field"
+
 # Manager.
 
 [[record]]

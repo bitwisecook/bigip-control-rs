@@ -32,7 +32,6 @@ use crate::port::{
 };
 use crate::{Batch, DeviceIdentity, Native, ReadPlan, Source};
 
-mod counters;
 mod device_groups;
 pub(crate) mod device_step;
 mod failover;
@@ -98,7 +97,6 @@ pub fn read_files(files: &[TextFile<'_>], plan: &ReadPlan, source: &str) -> Batc
         };
         for input in &mut read.inputs {
             text_parts(input, file.folder);
-            crate::codec::firewall::tmsh_rules(input, file.folder);
             crate::codec::bare_names(input, file.folder);
         }
         inputs.extend(read.inputs);
@@ -300,7 +298,13 @@ impl<C: TmshCarrier> TmshCodec<C> {
         }
     }
 
-    fn read_named(&self, call: &Call, key: &ObjectRef, batch: &mut Batch) -> Result<(), Problem> {
+    fn read_named(
+        &self,
+        call: &Call,
+        key: &ObjectRef,
+        last: bool,
+        batch: &mut Batch,
+    ) -> Result<(), Problem> {
         if key.kind.path() == bigip_planner::baseline::network::KIND {
             return self.read_network_into(call, key, batch);
         }
@@ -329,7 +333,7 @@ impl<C: TmshCarrier> TmshCodec<C> {
                     "tmsh",
                 );
                 batch.complete &= one.complete;
-                let epoch = if provisioning {
+                let epoch = if provisioning || last {
                     None
                 } else {
                     Some(self.epoch(call, key)?)
@@ -351,7 +355,7 @@ impl<C: TmshCarrier> TmshCodec<C> {
                 if key.kind.path() == "net/route" {
                     self.covers_folder_of(call, key.name.as_deref().unwrap_or_default())?;
                 }
-                if !provisioning {
+                if !provisioning && !last {
                     batch.epochs.insert(key.clone(), self.epoch(call, key)?);
                 }
                 batch.absent.push(key.clone());
@@ -812,7 +816,7 @@ impl<C: TmshCarrier> Source for TmshCodec<C> {
             }
         }
         for key in names {
-            self.read_named(call, key, &mut batch)
+            self.read_named(call, key, plan.last, &mut batch)
                 .map_err(|problem| problem.operation("adaptor.load"))?;
         }
         for kind in plan
@@ -864,55 +868,7 @@ impl<C: TmshCarrier> Source for TmshCodec<C> {
             }
         }
         self.activations(call, &mut batch);
-        crate::codec::firewall::activations(self, call, &mut batch);
         Ok(batch)
-    }
-}
-
-impl<C: TmshCarrier> crate::codec::firewall::Compiler for TmshCodec<C> {
-    fn source(&self) -> &'static str {
-        "tmsh"
-    }
-
-    fn state(&self, call: &Call) -> Result<crate::codec::firewall::State, Problem> {
-        let command = "show security firewall current-state field-fmt";
-        let text = self.command(call, command, crate::steps::TMSH_READ.class)?;
-        crate::codec::firewall::State::find(text.split_whitespace())
-            .ok_or_else(|| crate::codec::firewall::unreadable("the state"))
-    }
-
-    fn on_demand(
-        &self,
-        call: &Call,
-        phase: crate::codec::firewall::Phase,
-    ) -> Result<bool, Problem> {
-        let command = format!("list {} mode", phase.component());
-        let text = self.command(call, &command, crate::steps::TMSH_READ.class)?;
-        crate::codec::firewall::mode(text.split_whitespace())
-    }
-
-    fn start(&self, call: &Call, step: &Step) -> Result<(), Problem> {
-        let Step::Tmsh { command } = step else {
-            return Err(crate::codec::firewall::unreadable("a tmsh step"));
-        };
-        self.command(call, command, crate::steps::FIREWALL_RUN.class)
-            .map(|_| ())
-    }
-}
-
-impl<C: TmshCarrier> TmshCodec<C> {
-    fn command(
-        &self,
-        call: &Call,
-        command: &str,
-        class: bigip_call::RetryClass,
-    ) -> Result<String, Problem> {
-        let request = TmshRequest {
-            command: Some(command.to_owned()),
-            input: None,
-            secret: false,
-        };
-        Ok(self.driver.run(call, &request, class)?.stdout)
     }
 }
 
@@ -1286,9 +1242,7 @@ fn entry_clauses(object: &Observation, parts: &[&Operation]) -> Result<Vec<Strin
             }
         };
         let path = kind.path();
-        crate::codec::firewall::check_entry(op)?;
         let supported = path == crate::MEMBER
-            || crate::codec::firewall::is_rule(kind)
             || crate::codec::text_entries(&owner.kind).is_some_and(|(_, part)| part == *kind);
         if !supported {
             return Err(unsupported(
@@ -1348,11 +1302,11 @@ fn entry_setting(
         };
         return Ok(if on { &known.tmsh } else { opposite }.to_string());
     }
-    let value = tmsh_change(kind, key, name, change)?;
-    if let Some(setting) = crate::codec::firewall::tmsh_setting(kind, name, &value) {
-        return Ok(setting);
-    }
-    Ok(format!("{} {value}", tmsh_name(kind, name)))
+    Ok(format!(
+        "{} {}",
+        tmsh_name(kind, name),
+        tmsh_change(kind, key, name, change)?
+    ))
 }
 
 fn provisioning_step(op: &Operation) -> Option<Step> {
@@ -2161,7 +2115,6 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
             bigip_planner::baseline::software_boot::ROUTE,
             bigip_planner::baseline::network::ROUTE,
             crate::copy::GENERATION_ROUTE,
-            crate::codec::firewall::ROUTE,
         ];
         let waf = [crate::codec::asm::ROUTE, crate::copy::WAF_COPY_ROUTE];
         let route = unit.route.as_str();
@@ -2297,9 +2250,6 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
         if bigip_planner::baseline::step::is_route(&unit.route) {
             return self.submit_step(call, unit, attempt, recorder);
         }
-        if unit.route == crate::codec::firewall::ROUTE {
-            return crate::codec::firewall::submit(self, call, unit, attempt, recorder);
-        }
         if crate::codec::zonerunner::owns(unit) {
             return self.zonerunner(|zr| zr.submit(call, unit, attempt, recorder, self));
         }
@@ -2405,9 +2355,6 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
         }
         if bigip_planner::baseline::step::is_route(&unit.route) {
             return self.resolve_step(call, unit, attempt, receipt);
-        }
-        if unit.route == crate::codec::firewall::ROUTE {
-            return crate::codec::firewall::resolve(self, call, unit, attempt, receipt);
         }
         if crate::codec::zonerunner::owns(unit) {
             return self.zonerunner(|zr| zr.resolve(call, unit, attempt, self));

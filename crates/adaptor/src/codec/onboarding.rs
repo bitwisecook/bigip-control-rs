@@ -289,7 +289,13 @@ impl<E: HttpExchange> RestCodec<E> {
         if let Err(cause) = self.driver.verify_appliance(call, device, DEPLOY) {
             return in_doubt(receipt.cloned(), safe_error(cause));
         }
-        let task = match self.task(call, id) {
+        let task = crate::task::wait(
+            call,
+            crate::task::LIMIT,
+            |task: &Task| task.state == TaskState::Running,
+            || self.task(call, id),
+        );
+        let task = match task {
             Ok(task) => task,
             Err(cause) => return in_doubt(receipt.cloned(), cause),
         };
@@ -562,7 +568,9 @@ fn result(reply: &Json) -> (TaskState, Option<u16>) {
         .as_u64()
         .and_then(|code| code.try_into().ok());
     let state = match (status, code) {
-        (Some("RUNNING"), Some(202)) => TaskState::Running,
+        // DO has more words than RUNNING, such as for a rollback. Code 202
+        // is for each task that did not end.
+        (Some(status), Some(202)) if status != "OK" => TaskState::Running,
         (Some("OK"), Some(200)) => TaskState::Succeeded,
         (Some("ERROR" | "FAILED"), Some(400..=599)) => TaskState::Failed,
         _ => TaskState::Unknown,

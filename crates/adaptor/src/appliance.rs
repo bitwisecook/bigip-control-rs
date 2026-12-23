@@ -928,10 +928,7 @@ impl Appliance {
         let mut keys: Vec<ObjectRef> = preview
             .units_for_execution()
             .iter()
-            .flat_map(super::port::Unit::each)
-            // The apply of the firewall acts on a state, which is no object.
-            .filter(|one| one.route != crate::codec::firewall::ROUTE)
-            .map(|one| one.key.clone())
+            .flat_map(|u| u.each().map(|one| one.key.clone()))
             .chain(
                 preview
                     .differences

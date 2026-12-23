@@ -10,7 +10,7 @@ use bigip_call::secret::{self, SecretToken};
 use bigip_call::{Call, Class, Delivery, DeviceIdentity, Problem, RetryClass};
 use bigip_object::{Input, ObjectRef, Value};
 use bigip_planner::baseline::step::{self, DeviceStep, Review, incomplete};
-use bigip_planner::baseline::{counters, device_groups, failover, license, network_objects, trust};
+use bigip_planner::baseline::{device_groups, failover, license, network_objects, trust};
 use bigip_secrets::zeroize::Zeroizing;
 use bigip_transport::{TmshCarrier, TmshReply, TmshRequest};
 
@@ -48,10 +48,6 @@ macro_rules! for_step {
                 type $step = failover::FailoverStep;
                 $then
             }
-            counters::KIND => {
-                type $step = counters::CounterReset;
-                $then
-            }
             _ => $otherwise,
         }
     };
@@ -85,39 +81,6 @@ pub(super) trait NativeStep: DeviceStep {
         _codec: &TmshCodec<C>,
     ) -> Result<Option<Zeroizing<String>>, Problem> {
         Ok(None)
-    }
-
-    /// What the receipt keeps from just before the command, for a step whose
-    /// result only a comparison can show.
-    fn witness<C: TmshCarrier>(
-        &self,
-        _codec: &TmshCodec<C>,
-        _call: &Call,
-    ) -> Result<Option<String>, Problem> {
-        Ok(None)
-    }
-
-    /// Checks that the step finished, from the states before it and now.
-    ///
-    /// # Errors
-    /// The result is not proved yet.
-    fn settled<C: TmshCarrier>(
-        &self,
-        _codec: &TmshCodec<C>,
-        _call: &Call,
-        [before, now]: [&Self::State; 2],
-        _witness: Option<&str>,
-        acknowledged: bool,
-    ) -> Result<(), Problem> {
-        if self.review(now)? != Review::Satisfied {
-            return Err(pending("the device does not yet show the reviewed state"));
-        }
-        if !acknowledged && !self.proves(before, now) {
-            return Err(pending(
-                "the device shows the reviewed state, but not that the step finished",
-            ));
-        }
-        Ok(())
     }
 
     /// Sends the step once. An error of a step with a secret has no text of
@@ -216,7 +179,7 @@ fn not_sent(cause: Problem) -> Outcome {
     }
 }
 
-pub(super) fn pending(message: &str) -> Problem {
+fn pending(message: &str) -> Problem {
     Problem::new(Class::Unavailable, "bigip.commit.unknown", message)
 }
 
@@ -419,14 +382,9 @@ impl<C: TmshCarrier> TmshCodec<C> {
             Ok(secret) => secret,
             Err(cause) => return not_sent(cause),
         };
-        let witness = match request.witness(self, call) {
-            Ok(witness) => witness,
-            Err(cause) => return not_sent(cause),
-        };
         let possible = Receipt::DeviceStep {
             device: Some(device.clone()),
             acknowledged: false,
-            witness: witness.clone(),
         };
         if let Err(cause) = self
             .verify_step_device(call, &device)
@@ -450,7 +408,6 @@ impl<C: TmshCarrier> TmshCodec<C> {
         let acknowledged = Receipt::DeviceStep {
             device: Some(device),
             acknowledged: true,
-            witness,
         };
         if let Err(cause) = recorder.receipt(attempt, &acknowledged) {
             return in_doubt(&possible, cause);
@@ -500,7 +457,6 @@ impl<C: TmshCarrier> TmshCodec<C> {
         let Receipt::DeviceStep {
             device: Some(device),
             acknowledged,
-            witness,
         } = receipt
         else {
             return in_doubt(
@@ -508,14 +464,7 @@ impl<C: TmshCarrier> TmshCodec<C> {
                 pending("the receipt does not name the appliance of the command"),
             );
         };
-        match self.step_result::<S>(
-            call,
-            unit,
-            attempt,
-            device,
-            witness.as_deref(),
-            *acknowledged,
-        ) {
+        match self.step_result::<S>(call, unit, attempt, device, *acknowledged) {
             Ok(readback) if *acknowledged => Outcome::Committed {
                 attempt: attempt.into(),
                 readback,
@@ -531,15 +480,21 @@ impl<C: TmshCarrier> TmshCodec<C> {
         unit: &Unit,
         attempt: &str,
         device: &DeviceIdentity,
-        witness: Option<&str>,
         acknowledged: bool,
     ) -> Result<Evidence, Problem> {
         let (request, before) = decode::<S>(unit)?;
         self.require_step_connection()?;
         self.verify_step_device(call, device)?;
         let (digest, now) = self.step_state::<S>(call, unit)?;
-        request.settled(self, call, [&before, &now], witness, acknowledged)?;
         self.verify_step_device(call, device)?;
+        if request.review(&now)? != Review::Satisfied {
+            return Err(pending("the device does not yet show the reviewed state"));
+        }
+        if !acknowledged && !request.proves(&before, &now) {
+            return Err(pending(
+                "the device shows the reviewed state, but not that the step finished",
+            ));
+        }
         let current = serde_json::json!(now).to_string();
         Ok(Evidence {
             revision: None,

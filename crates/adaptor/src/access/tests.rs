@@ -295,6 +295,48 @@ fn qualify_checks_each_operation_of_a_unit() {
     assert!(refused.message.contains("Operator"), "{}", refused.message);
 }
 
+/// A setting of the device is in no partition, and its key has one word, such
+/// as `/ntp`.
+#[test]
+fn a_device_setting_needs_a_role_for_the_whole_device() {
+    use bigip_planner::baseline::*;
+    for (kind, name) in [
+        (PROVISION, "ltm"),
+        (PROVISION, "/ltm"),
+        (network::KIND, "/ntp"),
+        (network::KIND, "/dns"),
+        (license::KIND, "/device"),
+        (trust::KIND, "/device"),
+        (device_groups::KIND, "/device"),
+        (failover::KIND, "/device"),
+        (software::KIND, "/device"),
+        (software_boot::KIND, "/device"),
+        (extensions::KIND, "/extension-packages"),
+        (onboarding::KIND, "/declarative-onboarding"),
+        (first_contact::KIND, "/admin"),
+        (bigip_planner::iapps_lx::KIND, "/name/web"),
+    ] {
+        let mut op = member_op("/P/web", "level");
+        op.target = ObjectRef::new(kind, name);
+        let unit = unit(op);
+        let check = |role: &str, scope: &str| access(role, scope).grants.check_unit(&unit);
+        assert_eq!(check("admin", "all-partitions"), Ok(()), "{kind}");
+        // No lab result shows one of these changes for this role.
+        let limited = check("resource-admin", "all-partitions").unwrap_err();
+        assert_eq!(limited.code, "bigip.access.not-in-role", "{kind}");
+        for scope in ["Common", "tenant-a"] {
+            let refused = check("admin", scope).unwrap_err();
+            assert_eq!(refused.code, "bigip.access.partition");
+            assert_eq!(
+                refused.message,
+                "the account has no role for the whole device"
+            );
+        }
+        let manager = check("manager", "all-partitions").unwrap_err();
+        assert_eq!(manager.code, "bigip.access.not-in-role");
+    }
+}
+
 #[test]
 fn a_device_refusal_of_an_operation_out_of_the_role_is_by_role() {
     let editor = access("application-editor", "tenant-a");

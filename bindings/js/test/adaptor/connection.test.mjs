@@ -252,6 +252,7 @@ test("a declared workload commits through the journal in both entries", { skip }
             Version: { description: "21.1.0.4" }, Build: { description: "0.0.3" },
           } } } } });
         }
+        if (method === "GET" && target === "/mgmt/tm/sys/folder/~P") return reply(200, { fullPath: "/P" });
         if (method === "GET" && target === collection) {
           return reply(200, posts === 0 ? [] : [{ name: "shop", partition: "P" }]);
         }

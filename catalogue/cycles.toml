@@ -15,8 +15,6 @@
 #                until the apply
 #   apply        increment: the generation action of an access profile;
 #                publish: the publish of a draft; task: a task of a service;
-#                run: the compile and the deploy of the firewall, which the
-#                device does by itself unless its mode is on demand;
 #                none: the device puts the change into effect by itself
 #   idempotent   no: a second apply has an effect of its own, or fails, so
 #                the executor never sends it again
@@ -84,18 +82,6 @@ display = "WAF policy"
 
 [cycle.markers]
 rest = "field:isModified"
-
-# One compiler of the device takes every member, so the owner is its state.
-[[cycle]]
-owner = "security/firewall/current-state"
-members = "security/firewall/current-state,security/firewall/policy,security/firewall/rule-list,security/firewall/address-list,security/firewall/port-list,security/firewall/schedule"
-stored = "revision"
-apply = "run"
-idempotent = "no"
-applier = "both"
-settle = "3"
-activation = "in-place"
-display = "firewall"
 
 # What the device changes when a switch attaches an object. In the lab, the
 # publish of an LTM policy that names a WAF policy replaced the profile
@@ -289,24 +275,3 @@ to = [
     "apm/policy/agent/variable-assign",
 ]
 display = "Agents"
-
-# The firewall rules, with the fields of the source that the adaptor writes.
-
-[[kind]]
-id = "security/firewall/policy"
-
-[[kind.field]]
-name = "rules"
-form = "parts"
-to = ["security/firewall/policy/rules"]
-display = "Rules"
-
-[[kind]]
-id = "security/firewall/policy/rules"
-
-[[kind.field]]
-name = "source-address-lists"
-rest = "source.addressLists"
-form = "links"
-to = ["security/firewall/address-list"]
-display = "Source address lists"

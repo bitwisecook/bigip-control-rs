@@ -202,9 +202,14 @@ test("a sync list of drivers reads and writes through its first driver", { skip 
 
 test("a sync limit ends the wait and not the run", { skip }, () => {
   const lab = fixture();
+  let slow = true;
   const driver = {
     send(request) {
-      if (request.method !== "GET") pause(150);
+      // The first write comes after the admission of the run.
+      if (slow && request.method !== "GET") {
+        slow = false;
+        pause(600);
+      }
       return lab.send(request);
     },
   };
@@ -212,8 +217,9 @@ test("a sync limit ends the wait and not the run", { skip }, () => {
   const device = adaptor.device("east-a");
   const tx = device.transaction({ requestId: "late" });
   tx.set(device.key("ltm/pool", POOL), ["members", WEB1, "ratio"], 6);
+  tx.load();
   let waited;
-  assert.throws(() => tx.commit({ timeout: 50 }), error => {
+  assert.throws(() => tx.commit({ timeout: 300 }), error => {
     waited = error;
     assert.ok(error instanceof WaitTimeoutError);
     assert.equal(error.name, "TimeoutError");

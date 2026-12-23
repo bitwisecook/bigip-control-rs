@@ -315,6 +315,8 @@ struct DeploymentExchange {
     document: Json,
     posts: std::sync::atomic::AtomicUsize,
     lose_post_reply: bool,
+    /// Cancels the call when the task still runs.
+    interrupt: std::sync::atomic::AtomicBool,
     member: Mutex<&'static str>,
 }
 
@@ -334,7 +336,14 @@ impl HttpExchange for DeploymentExchange {
                         "Build": {"description": "0.0.3"}
                     }}}}})
                 }
-                _ => return self.reads.exchange(call, request),
+                _ => {
+                    let reply = self.reads.exchange(call, request)?;
+                    let running = String::from_utf8_lossy(&reply.body).contains("RUNNING");
+                    if running && self.interrupt.load(SeqCst) {
+                        call.cancel();
+                    }
+                    return Ok(reply);
+                }
             };
             return Ok(HttpReply {
                 status: 200,
@@ -431,17 +440,16 @@ fn deployment_exchange(
         document,
         posts: std::sync::atomic::AtomicUsize::new(0),
         lose_post_reply,
+        interrupt: true.into(),
         member: Mutex::new("local"),
     })
 }
 
 #[test]
+#[cfg_attr(not(fixture_do), ignore = "needs the DO deployment")]
 fn qualified_deployment_settles_through_the_public_run_api_after_restart() {
     use bigip_execution::{FileStore, RunState, Store};
 
-    if std::env::var_os("BIGIP_DO_FIXTURE_CAPABILITY").is_none() {
-        return;
-    }
     let path = std::env::temp_dir().join(format!("bigip-do-public-run-{}", std::process::id()));
     let directory = FixtureDirectory(path);
     // Load the draft, qualify it, requalify at execution, and check again
@@ -496,6 +504,7 @@ fn qualified_deployment_settles_through_the_public_run_api_after_restart() {
     assert_eq!(exchange.posts.load(SeqCst), 0);
     let pending = run.outcome(&call).unwrap_err();
     assert_eq!(pending.problem().code, "bigip.commit.unknown");
+    let call = Call::new();
     let id = run.id().to_owned();
     assert_eq!(exchange.posts.load(SeqCst), 1);
     drop((run, transaction, device, adaptor));
@@ -583,7 +592,7 @@ fn deployment_preview_keeps_only_reviewed_scope_and_requires_live_evidence() {
     assert_eq!(preview.irreversible.len(), 1);
     assert!(!transaction.stored().to_string().contains("fixture-licence"));
     transaction.accept_irreversible();
-    if std::env::var_os("BIGIP_DO_FIXTURE_CAPABILITY").is_none() {
+    if cfg!(not(fixture_do)) {
         let failure = transaction.submit(&call).unwrap_err();
         assert_eq!(failure.problem().code, "bigip.qualify.capability");
     }
@@ -641,6 +650,7 @@ fn recovery_after_restart_uses_only_the_task_id_from_the_post_reply() {
 
     #[derive(Debug, PartialEq, Eq)]
     enum Case {
+        Waited,
         Success,
         LostPostReply,
         PeerChanged,
@@ -648,6 +658,7 @@ fn recovery_after_restart_uses_only_the_task_id_from_the_post_reply() {
         TaskFailed,
     }
     for case in [
+        Case::Waited,
         Case::Success,
         Case::LostPostReply,
         Case::PeerChanged,
@@ -683,6 +694,7 @@ fn recovery_after_restart_uses_only_the_task_id_from_the_post_reply() {
             }
         }
         let (device, exchange) = deploy_fixture(replies, lose_post_reply, document.clone());
+        exchange.interrupt.store(case != Case::Waited, SeqCst);
         let call = Call::new();
         let mut transaction = device
             .onboarding_deployment(&document, document_token(), Some("recovery"))
@@ -723,9 +735,15 @@ fn recovery_after_restart_uses_only_the_task_id_from_the_post_reply() {
                 run: &run.0,
             },
         );
-        assert!(matches!(outcome, Outcome::InDoubt { .. }), "{outcome:?}");
         assert_eq!(exchange.posts.load(SeqCst), 1);
         drop(store);
+        if case == Case::Waited {
+            assert!(matches!(outcome, Outcome::Committed { .. }), "{outcome:?}");
+            assert_eq!(exchange.reads.0.lock().unwrap().len(), 0);
+            std::fs::remove_dir_all(path).unwrap();
+            continue;
+        }
+        assert!(matches!(outcome, Outcome::InDoubt { .. }), "{outcome:?}");
 
         let reopened = FileStore::open(&path).unwrap();
         let mut record = reopened.get(&run.0).unwrap().unwrap();
@@ -757,7 +775,7 @@ fn recovery_after_restart_uses_only_the_task_id_from_the_post_reply() {
             reopened.put(&record).unwrap();
         }
         let recovered = Executor::new(&reopened, &appliance)
-            .drive(&call, &run)
+            .drive(&Call::new(), &run)
             .unwrap();
         if case == Case::Success {
             assert_eq!(recovered.state, RunState::Committed);

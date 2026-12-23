@@ -792,6 +792,10 @@ impl Device {
     /// The reviewed declaration supplies the schema and scope. The versioned
     /// token names the immutable document to send through the secret resolver.
     ///
+    /// The run waits for the task of the device until the deadline of the
+    /// call, or 10 minutes without a deadline. A run that stops before the
+    /// task ends is in doubt, and a later `outcome` reads the same task.
+    ///
     /// # Errors
     /// An invalid local document or an unversioned document reference.
     pub fn onboarding_deployment(
@@ -1053,21 +1057,6 @@ impl Device {
         self.draft_step(step, request_id)
     }
 
-    /// Drafts a reset of the counters of one object. It has no inverse, it acts
-    /// on this device only, and it is never sent again after an unknown
-    /// result. iControl REST can still give the old values in a read right
-    /// after the reset.
-    ///
-    /// # Errors
-    /// A name that is not the full path of one object.
-    pub fn reset_counters(
-        &self,
-        reset: &crate::baseline::counters::CounterReset,
-        request_id: Option<&str>,
-    ) -> Result<Transaction, Error> {
-        self.draft_step(reset, request_id)
-    }
-
     /// Reads the staged software images and boot volume status through tmsh.
     ///
     /// # Errors
@@ -1180,6 +1169,10 @@ impl Device {
     }
 
     /// Makes an install or upgrade transaction for a staged RPM with a known SHA-256 digest.
+    ///
+    /// The run waits for the task of the device until the deadline of the
+    /// call, or 10 minutes without a deadline. A run that stops before the
+    /// task ends is in doubt, and a later `outcome` reads the same task.
     ///
     /// # Errors
     /// A removal action cannot take a staged digest.

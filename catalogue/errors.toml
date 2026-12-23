@@ -243,12 +243,6 @@ record = "retry"
 id = "adaptor:waf-copy-delete"
 facts = { class = "idempotent" }
 
-[[record]]
-part = "errors"
-record = "retry"
-id = "adaptor:firewall-run"
-facts = { class = "once" }
-
 # A gateway error comes from the web front of the device: the request may
 # have reached the service behind it, so it is possibly delivered.
 

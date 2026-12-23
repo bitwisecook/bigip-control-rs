@@ -115,26 +115,6 @@ fn parts_fields(kind: &Kind) -> Vec<PartsField> {
         .collect()
 }
 
-/// The settings resources of a policy, such as `general`. A field of one has
-/// a REST name such as `general/trustXff`.
-fn settings(kind: &Kind) -> std::collections::BTreeSet<&'static str> {
-    let known = crate::schema().get(kind);
-    let fields = known.into_iter().flat_map(|known| &known.fields);
-    fields
-        .filter_map(|field| Some(field.rest.split_once('/')?.0))
-        .collect()
-}
-
-/// Puts each value of a settings resource in the policy, under the name of
-/// the resource and its own.
-fn add_settings(policy: &mut Json, resource: &str, values: &Json) {
-    for (name, value) in values.as_object().into_iter().flatten() {
-        if !matches!(name.as_str(), "kind" | "selfLink") {
-            policy[format!("{resource}/{name}")] = value.clone();
-        }
-    }
-}
-
 /// The last word of the route of a part kind, such as `urls`.
 fn segment(kind: &Kind) -> Option<String> {
     let entry = crate::catalogue().kind(&kind.path())?;
@@ -304,9 +284,6 @@ impl<X: HttpExchange> AsmCodec<X> {
         if let Some(fields) = reply.as_object_mut() {
             fields.remove("id");
         }
-        for (resource, values) in self.settings_of(call, &key.kind, &base)? {
-            add_settings(&mut reply, resource, &values);
-        }
         plain_links(&key.kind, &mut reply);
         for (part, page) in parts.iter().zip(&replies[1..]) {
             let mut items = page["items"].as_array().cloned().unwrap_or_default();
@@ -346,47 +323,13 @@ impl<X: HttpExchange> AsmCodec<X> {
                 source: "waf".into(),
             },
         );
-        let mut input = crate::codec::rest::read_object(&key.kind, &reply, crate::schema())
+        let input = crate::codec::rest::read_object(&key.kind, &reply, crate::schema())
             .map_err(|error| unreadable(error.to_string()))?;
-        // The service gives each setting, also at its default. One that it
-        // does not give is not known to this build or this account.
-        let known = crate::schema().get(&key.kind);
-        for field in known.into_iter().flat_map(|known| &known.fields) {
-            if field.rest.contains('/') && reply.get(&*field.rest).is_none() {
-                input.not_given.insert(field.name.as_ref().into());
-            }
-        }
         batch.inputs.push(Native {
             input,
             revision: None,
         });
         Ok(())
-    }
-
-    /// The settings resources of a policy. One that the build does not have
-    /// is left out.
-    fn settings_of(
-        &self,
-        call: &Call,
-        kind: &Kind,
-        base: &str,
-    ) -> Result<Vec<(&'static str, Json)>, Problem> {
-        let names = settings(kind);
-        let paths: Vec<String> = names.iter().map(|name| format!("{base}/{name}")).collect();
-        match self.driver.get_all(call, &paths) {
-            Ok(replies) => return Ok(names.into_iter().zip(replies).collect()),
-            Err(problem) if problem.class == Class::NotFound => {}
-            Err(problem) => return Err(problem),
-        }
-        let mut found = Vec::new();
-        for (name, path) in names.into_iter().zip(&paths) {
-            match self.driver.get(call, path) {
-                Ok(reply) => found.push((name, reply)),
-                Err(problem) if problem.class == Class::NotFound => {}
-                Err(problem) => return Err(problem),
-            }
-        }
-        Ok(found)
     }
 
     /// Reads every policy into the batch.
@@ -462,13 +405,7 @@ fn steps(owner: &ObjectRef, ops: &[&Operation]) -> Result<Vec<Step>, Problem> {
             }
             (change, Some(field)) => {
                 let value = waf_change(&target.kind, target, field, change)?;
-                let rest = rest_name(&target.kind, field);
-                match rest.split_once('/') {
-                    Some((resource, name)) => {
-                        add_patch(&mut patches, format!("{path}/{resource}"), name, value);
-                    }
-                    None => add_patch(&mut patches, path, &rest, value),
-                }
+                add_patch(&mut patches, path, &rest_name(&target.kind, field), value);
             }
             _ => {
                 return Err(unsupported(
@@ -1201,10 +1138,6 @@ pub fn document_view(authority: &str, text: &str, minimal: bool) -> Result<crate
         .ok_or_else(|| unreadable("the policy document names no policy".into()))?;
     let mut reply = policy.clone();
     reply["fullPath"] = json!(name);
-    for resource in settings(&kind) {
-        let values = reply.as_object_mut().and_then(|all| all.remove(resource));
-        add_settings(&mut reply, resource, &values.unwrap_or_default());
-    }
     plain_links(&kind, &mut reply);
     for part in parts_fields(&kind) {
         let mut named = Vec::new();
