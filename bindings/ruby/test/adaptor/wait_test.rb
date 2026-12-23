@@ -14,14 +14,16 @@ class WaitTest < AdaptorCase
     tx = device.transaction(request_id: "late")
     tx.set(pool, ratio_path, 6)
 
-    limit = assert_raises(BigIP::WaitTimeoutError) { tx.commit(timeout: 0.05) }
+    # The limit passes after the admission, while the exchange holds the write.
+    tx.load
+    limit = assert_raises(BigIP::WaitTimeoutError) { tx.commit(timeout: 0.3) }
     assert_kind_of Timeout::Error, limit
     assert_kind_of BigIP::Error, limit
     refute_kind_of BigIP::DeadlineError, limit
     assert_equal ["cancelled", "bigip.wait.timeout"], [limit.error_class, limit.code]
 
     run = nil
-    100.times do
+    500.times do
       run = tx.run
       break if run
 
