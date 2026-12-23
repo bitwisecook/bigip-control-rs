@@ -468,6 +468,9 @@ const SYNTAX: &str = "Syntax Error";
 const FAILED: &str = "transaction failed";
 /// What tmsh writes for each line that it takes into a transaction.
 const TAKEN: &str = "added to the current transaction";
+const ADDED: &str = "Command added to the current transaction";
+/// What tmsh writes when the input ends in an open transaction.
+const LEFT_OPEN: &str = "Batch mode transaction is active, it will be lost, quit anyway? (y/n)";
 
 /// The input of one `cli transaction` in a folder.
 fn transaction_input(folder: &str, lines: &[String]) -> String {
@@ -547,9 +550,22 @@ pub fn native_error(reply: &TmshReply, step: RetryClass) -> Problem {
         .native(Native {
             status: None,
             message_id: id,
-            text: Some(text.trim().into()),
+            text: Some(without_progress(text)),
             ..Native::default()
         })
+}
+
+/// The text without what tmsh writes for each line that it takes and at the
+/// end of the input. The REST shell joins these with the text of the error.
+fn without_progress(text: &str) -> String {
+    let lines: Vec<_> = text
+        .lines()
+        .filter(|line| line.trim() != ADDED)
+        .map(|line| line.strip_prefix(LEFT_OPEN).map_or(line, str::trim_start))
+        .collect();
+    let kept = lines.join("\n");
+    let kept = kept.trim();
+    if kept.is_empty() { text.trim() } else { kept }.into()
 }
 
 /// Whether tmsh says that the one route of a `list` is not there. This reply
@@ -615,6 +631,27 @@ mod tests {
         let problem = native_error(&reply, steps::TRANSACTION.class);
         assert_eq!(problem.class, Class::Refused);
         assert_eq!(problem.native.message_id.as_deref(), Some("01020066"));
+    }
+
+    #[test]
+    fn a_refusal_over_the_rest_shell_shows_only_the_error() {
+        // The texts are from 21.1.0.4.
+        let error = "transaction failed: 01020066:3: The requested Pool (/P/p) already exists.";
+        let text = |stdout: String| {
+            let reply = TmshReply {
+                stdout,
+                ..TmshReply::default()
+            };
+            native_error(&reply, steps::TRANSACTION.class).native.text
+        };
+        for joined in [
+            format!("{ADDED}\n{ADDED}\n{error}\n{LEFT_OPEN} \n"),
+            format!("{ADDED}\n{LEFT_OPEN} {error}"),
+        ] {
+            assert_eq!(text(joined).as_deref(), Some(error));
+        }
+        // Without an error, the text stays: it is all that the reader has.
+        assert_eq!(text(format!("{ADDED}\n")).as_deref(), Some(ADDED));
     }
 
     /// Gives one reply, and keeps the requests as their debug text.
