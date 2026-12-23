@@ -886,3 +886,23 @@ build = "21.1.0.4-0.0.3"
 page = "http-header-modal"
 control = "$ctrl.httpHeader.urlNormalization"
 field = "asm/policy/header#url-normalization"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/cookie-modal/cookie-decodeValueAsBase64"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "cookie-modal"
+control = "$ctrl.cookie.decodeValueAsBase64"
+field = "asm/policy/cookie#decode-value-as-base64"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/cookie-modal/cookie-maskValueInLogs"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "cookie-modal"
+control = "$ctrl.cookie.maskValueInLogs"
+field = "asm/policy/cookie#mask-value-in-logs"
