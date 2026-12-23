@@ -42,10 +42,13 @@ pub(crate) fn kinds(catalogue: &Schema) -> Vec<KindSchema> {
     let ssl = vec![
         Field::new("description", Form::Text),
         Field::new("alert-timeout", Form::Text).named("alert-timeout", "alertTimeout"),
+        Field::new("passphrase", Form::Text),
     ];
+    let mut client = ssl.clone();
+    client.push(Field::new("proxy-ca-passphrase", Form::Text));
     [
         (VIRTUAL, vec![snat, snatpool]),
-        ("ltm/profile/client-ssl", ssl.clone()),
+        ("ltm/profile/client-ssl", client),
         ("ltm/profile/server-ssl", ssl),
     ]
     .into_iter()

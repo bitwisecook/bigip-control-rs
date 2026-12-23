@@ -31,7 +31,7 @@ fn needed(
     fields: &BTreeMap<Box<str>, Value>,
     baselines: &BTreeMap<ObjectRef, Observation>,
 ) -> Option<(Box<str>, String)> {
-    if crate::codec::ssl::is_entry(&target.kind) {
+    if crate::codec::ssl::has_key(&target.kind) {
         let key = fields.get("key")?.to_string();
         let file = baselines.get(&ObjectRef::new("sys/file/ssl-key", &key))?;
         let state = file.field("security-type");

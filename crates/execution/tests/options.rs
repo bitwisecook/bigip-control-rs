@@ -15,7 +15,7 @@ use bigip_adaptor::preview::Preview;
 use bigip_adaptor::{Bound, CODE, Read, load, schema};
 use bigip_call::{
     Call, Problem,
-    secret::{SecretLookup, SecretToken},
+    secret::{SecretLookup, SecretToken, is_secret_field},
 };
 use bigip_object::{Field, FieldState, Form, Kind, ObjectRef, Observation, Presence, Value};
 use bigip_planner::{Change, Edit, FieldPath, Operation};
@@ -190,7 +190,7 @@ fn each_option_is_made_changed_and_given_back() {
     ] {
         let known = schema().get(&Kind::new(kind)).unwrap();
         let fields = known.fields.iter().filter(|f| !f.device && !f.fixed);
-        for field in fields.filter(|field| !other.contains(&&*field.name)) {
+        for field in fields.filter(|f| !other.contains(&&*f.name) && !is_secret_field(&f.name)) {
             round(kind, &field.name, &values(field));
         }
     }
@@ -721,7 +721,17 @@ fn a_new_object_gets_its_secret_in_the_same_write() {
             add(&entry, &pair("a")),
             token(&entry, "passphrase"),
         ];
-        for (key, edits) in [(&server, &of_server[..]), (&profile, &of_entry)] {
+        let own = [("cert", "/P/a.cert".into()), ("key", "/P/a.key".into())];
+        let of_profile = [
+            add(&profile, &own),
+            token(&profile, "passphrase"),
+            token(&profile, "proxy-ca-passphrase"),
+        ];
+        for (key, edits) in [
+            (&server, &of_server[..]),
+            (&profile, &of_entry),
+            (&profile, &of_profile),
+        ] {
             let what = format!("{} {key}", codec.name);
             let made = plan_all(codec, key, edits);
             assert_eq!(made.blockers, [], "{what}");
@@ -760,6 +770,49 @@ fn a_new_object_gets_its_secret_in_the_same_write() {
     );
 }
 
+#[test]
+fn an_ssl_profile_takes_its_own_passphrase_when_it_is_new_and_later() {
+    let device = Device::with_pool("/P/checkout", &[]).verified();
+    let own = [("cert", "/P/a.cert".into()), ("key", "/P/a.key".into())];
+    for codec in &with_value(&device) {
+        let client = ObjectRef::new("ltm/profile/client-ssl", "/P/tls");
+        // The fixture has no server SSL profile, so only the plan of one is made.
+        let server = ObjectRef::new("ltm/profile/server-ssl", "/P/tls");
+        let mut absent = read(codec, &client)[&client].clone();
+        absent.key = server.clone();
+        let edits = [add(&server, &own), token(&server, "passphrase")];
+        let made = preview(
+            &[(server.clone(), absent)].into(),
+            &edits,
+            Some(&*codec.writes),
+        );
+        assert_eq!(made.blockers, [], "{}", codec.name);
+
+        let (units, _) = plan(codec, add(&client, &own));
+        send(codec, &units, "create");
+        assert!(stored(&device, &client).get("passphrase").is_none());
+        let (units, blockers) = plan(codec, token(&client, "passphrase"));
+        assert_eq!(blockers, [], "{}", codec.name);
+        send(codec, &units, "change");
+        assert_eq!(stored(&device, &client)["passphrase"], "$M$fixture");
+        // No plan can give the passphrase back, and the preview says so.
+        let gone = plan_all(
+            codec,
+            &client,
+            &[Edit::Delete {
+                key: client.clone(),
+            }],
+        );
+        assert_eq!(
+            codes(&gone.irreversible),
+            ["bigip.preview.irreversible"],
+            "{}",
+            codec.name
+        );
+        device.state().gtm.clear();
+    }
+}
+
 /// tmsh writes a line that it cannot read to its logs, with the secret in it.
 #[test]
 fn a_setting_that_tmsh_does_not_know_stops_before_the_secret() {
@@ -796,14 +849,15 @@ fn a_new_object_without_the_secret_that_it_needs_stops_in_the_preview() {
     assert_eq!(codes(&blockers), ["bigip.preview.secret-field"]);
     assert!(blockers[0].message.contains("needs a token for secret"));
 
-    // An entry needs one only for a key that is encrypted.
+    // A profile and an entry need one only for a key that is encrypted.
     let profile = ObjectRef::new("ltm/profile/client-ssl", "/P/tls");
     let file = ObjectRef::new("sys/file/ssl-key", "/P/a.key");
     let mut baselines = read(&rest, &profile);
-    let edits = [
+    let of_entry = [
         add(&profile, &[]),
         add(&profile.clone().part(Kind::new(ENTRY), "rsa"), &pair("a")),
     ];
+    let of_profile = [add(&profile, &[("key", "/P/a.key".into())])];
     for (kind, expected) in [("normal", 0), ("password", 1)] {
         let mut key = baselines[&profile].clone();
         key.key = file.clone();
@@ -811,8 +865,10 @@ fn a_new_object_without_the_secret_that_it_needs_stops_in_the_preview() {
         let state = FieldState::explicit(kind);
         key.fields = [("security-type".into(), state)].into();
         baselines.insert(file.clone(), key);
-        let made = preview(&baselines, &edits, Some(&*rest.writes));
-        assert_eq!(made.blockers.len(), expected, "{kind}: {:?}", made.blockers);
+        for edits in [&of_entry[..], &of_profile] {
+            let made = preview(&baselines, edits, Some(&*rest.writes));
+            assert_eq!(made.blockers.len(), expected, "{kind}: {:?}", made.blockers);
+        }
     }
 }
 
