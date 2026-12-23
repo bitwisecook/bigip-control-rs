@@ -2176,6 +2176,67 @@ static inline bigip_got bigip_asm_policy_get_active(bigip_asm_policy object, boo
 static inline bigip_got bigip_asm_policy_get_is_modified(bigip_asm_policy object, bool *value) {
     return bigip_model_flag(object.observation, "is-modified", value);
 }
+/** Enforcement readiness period, in days. */
+static inline bigip_got bigip_asm_policy_get_enforcement_readiness_period(bigip_asm_policy object,
+                                                                          int64_t *value) {
+    return bigip_model_integer(object.observation, "enforcement-readiness-period", value);
+}
+/** Mask credit card numbers in the request log. */
+static inline bigip_got
+bigip_asm_policy_get_mask_credit_card_numbers_in_request(bigip_asm_policy object, bool *value) {
+    return bigip_model_flag(object.observation, "mask-credit-card-numbers-in-request", value);
+}
+/** Handling of path parameters. */
+static inline bigip_got bigip_asm_policy_get_path_parameter_handling(bigip_asm_policy object,
+                                                                     const char **value) {
+    return bigip_model_text(object.observation, "path-parameter-handling", value);
+}
+/** Trigger WAF iRule events. */
+static inline bigip_got bigip_asm_policy_get_trigger_asm_irule_event(bigip_asm_policy object,
+                                                                     const char **value) {
+    return bigip_model_text(object.observation, "trigger-asm-irule-event", value);
+}
+/** Trust the XFF header. */
+static inline bigip_got bigip_asm_policy_get_trust_xff(bigip_asm_policy object, bool *value) {
+    return bigip_model_flag(object.observation, "trust-xff", value);
+}
+/** Event correlation. */
+static inline bigip_got bigip_asm_policy_get_enable_event_correlation(bigip_asm_policy object,
+                                                                      bool *value) {
+    return bigip_model_flag(object.observation, "enable-event-correlation", value);
+}
+/** Maximum cookie header length. */
+static inline bigip_got bigip_asm_policy_get_maximum_cookie_header_length(bigip_asm_policy object,
+                                                                          const char **value) {
+    return bigip_model_text(object.observation, "maximum-cookie-header-length", value);
+}
+/** Maximum HTTP header length. */
+static inline bigip_got bigip_asm_policy_get_maximum_http_header_length(bigip_asm_policy object,
+                                                                        const char **value) {
+    return bigip_model_text(object.observation, "maximum-http-header-length", value);
+}
+/** Fully automatic policy building. */
+static inline bigip_got bigip_asm_policy_get_fully_automatic_learning(bigip_asm_policy object,
+                                                                      bool *value) {
+    return bigip_model_flag(object.observation, "fully-automatic-learning", value);
+}
+/** Learning mode. */
+static inline bigip_got bigip_asm_policy_get_learning_mode(bigip_asm_policy object,
+                                                           const char **value) {
+    return bigip_model_text(object.observation, "learning-mode", value);
+}
+/** Minimum accuracy of signatures that are added automatically. */
+static inline bigip_got
+bigip_asm_policy_get_minimum_accuracy_for_auto_added_signatures(bigip_asm_policy object,
+                                                                const char **value) {
+    return bigip_model_text(object.observation, "minimum-accuracy-for-auto-added-signatures",
+                            value);
+}
+/** Signature staging. */
+static inline bigip_got bigip_asm_policy_get_signature_staging(bigip_asm_policy object,
+                                                               bool *value) {
+    return bigip_model_flag(object.observation, "signature-staging", value);
+}
 /** URLs. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_asm_policy_get_urls(bigip_asm_policy object, const char *name,
                                                   bigip_asm_policy_url *part) {
@@ -2351,6 +2412,140 @@ static inline bigip_result bigip_asm_policy_set_type(bigip_asm_policy_edit edit,
 static inline bigip_result bigip_asm_policy_clear_type(bigip_asm_policy_edit edit,
                                                        bigip_error **error) {
     return bigip_model_clear(&edit.edit, "type", error);
+}
+/** Sets `enforcement-readiness-period`. */
+static inline bigip_result
+bigip_asm_policy_set_enforcement_readiness_period(bigip_asm_policy_edit edit, int64_t value,
+                                                  bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "enforcement-readiness-period", value, error);
+}
+/** Gives `enforcement-readiness-period` back its default. */
+static inline bigip_result
+bigip_asm_policy_clear_enforcement_readiness_period(bigip_asm_policy_edit edit,
+                                                    bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "enforcement-readiness-period", error);
+}
+/** Sets `mask-credit-card-numbers-in-request`. */
+static inline bigip_result
+bigip_asm_policy_set_mask_credit_card_numbers_in_request(bigip_asm_policy_edit edit, bool value,
+                                                         bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "mask-credit-card-numbers-in-request", value, error);
+}
+/** Gives `mask-credit-card-numbers-in-request` back its default. */
+static inline bigip_result
+bigip_asm_policy_clear_mask_credit_card_numbers_in_request(bigip_asm_policy_edit edit,
+                                                           bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "mask-credit-card-numbers-in-request", error);
+}
+/** Sets `path-parameter-handling`. */
+static inline bigip_result bigip_asm_policy_set_path_parameter_handling(bigip_asm_policy_edit edit,
+                                                                        const char *value,
+                                                                        bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "path-parameter-handling", value, error);
+}
+/** Gives `path-parameter-handling` back its default. */
+static inline bigip_result
+bigip_asm_policy_clear_path_parameter_handling(bigip_asm_policy_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "path-parameter-handling", error);
+}
+/** Sets `trigger-asm-irule-event`. */
+static inline bigip_result bigip_asm_policy_set_trigger_asm_irule_event(bigip_asm_policy_edit edit,
+                                                                        const char *value,
+                                                                        bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "trigger-asm-irule-event", value, error);
+}
+/** Gives `trigger-asm-irule-event` back its default. */
+static inline bigip_result
+bigip_asm_policy_clear_trigger_asm_irule_event(bigip_asm_policy_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "trigger-asm-irule-event", error);
+}
+/** Sets `trust-xff`. */
+static inline bigip_result bigip_asm_policy_set_trust_xff(bigip_asm_policy_edit edit, bool value,
+                                                          bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "trust-xff", value, error);
+}
+/** Gives `trust-xff` back its default. */
+static inline bigip_result bigip_asm_policy_clear_trust_xff(bigip_asm_policy_edit edit,
+                                                            bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "trust-xff", error);
+}
+/** Sets `enable-event-correlation`. */
+static inline bigip_result bigip_asm_policy_set_enable_event_correlation(bigip_asm_policy_edit edit,
+                                                                         bool value,
+                                                                         bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "enable-event-correlation", value, error);
+}
+/** Gives `enable-event-correlation` back its default. */
+static inline bigip_result
+bigip_asm_policy_clear_enable_event_correlation(bigip_asm_policy_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "enable-event-correlation", error);
+}
+/** Sets `maximum-cookie-header-length`. */
+static inline bigip_result
+bigip_asm_policy_set_maximum_cookie_header_length(bigip_asm_policy_edit edit, const char *value,
+                                                  bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "maximum-cookie-header-length", value, error);
+}
+/** Gives `maximum-cookie-header-length` back its default. */
+static inline bigip_result
+bigip_asm_policy_clear_maximum_cookie_header_length(bigip_asm_policy_edit edit,
+                                                    bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "maximum-cookie-header-length", error);
+}
+/** Sets `maximum-http-header-length`. */
+static inline bigip_result
+bigip_asm_policy_set_maximum_http_header_length(bigip_asm_policy_edit edit, const char *value,
+                                                bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "maximum-http-header-length", value, error);
+}
+/** Gives `maximum-http-header-length` back its default. */
+static inline bigip_result
+bigip_asm_policy_clear_maximum_http_header_length(bigip_asm_policy_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "maximum-http-header-length", error);
+}
+/** Sets `fully-automatic-learning`. */
+static inline bigip_result bigip_asm_policy_set_fully_automatic_learning(bigip_asm_policy_edit edit,
+                                                                         bool value,
+                                                                         bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "fully-automatic-learning", value, error);
+}
+/** Gives `fully-automatic-learning` back its default. */
+static inline bigip_result
+bigip_asm_policy_clear_fully_automatic_learning(bigip_asm_policy_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "fully-automatic-learning", error);
+}
+/** Sets `learning-mode`. */
+static inline bigip_result bigip_asm_policy_set_learning_mode(bigip_asm_policy_edit edit,
+                                                              const char *value,
+                                                              bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "learning-mode", value, error);
+}
+/** Gives `learning-mode` back its default. */
+static inline bigip_result bigip_asm_policy_clear_learning_mode(bigip_asm_policy_edit edit,
+                                                                bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "learning-mode", error);
+}
+/** Sets `minimum-accuracy-for-auto-added-signatures`. */
+static inline bigip_result bigip_asm_policy_set_minimum_accuracy_for_auto_added_signatures(
+    bigip_asm_policy_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "minimum-accuracy-for-auto-added-signatures", value,
+                                error);
+}
+/** Gives `minimum-accuracy-for-auto-added-signatures` back its default. */
+static inline bigip_result
+bigip_asm_policy_clear_minimum_accuracy_for_auto_added_signatures(bigip_asm_policy_edit edit,
+                                                                  bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "minimum-accuracy-for-auto-added-signatures", error);
+}
+/** Sets `signature-staging`. */
+static inline bigip_result bigip_asm_policy_set_signature_staging(bigip_asm_policy_edit edit,
+                                                                  bool value, bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "signature-staging", value, error);
+}
+/** Gives `signature-staging` back its default. */
+static inline bigip_result bigip_asm_policy_clear_signature_staging(bigip_asm_policy_edit edit,
+                                                                    bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "signature-staging", error);
 }
 /** The edit of the part of a name in `urls`. The edit borrows the name. */
 static inline bigip_asm_policy_url_edit bigip_asm_policy_edit_urls(bigip_asm_policy_edit edit,

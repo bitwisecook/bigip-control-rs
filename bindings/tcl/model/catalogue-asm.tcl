@@ -359,6 +359,18 @@
             type {type text 1 clear_type {} {}}
             active {active flag 0 clear_active {} {}}
             is_modified {is-modified flag 0 clear_is_modified {} {}}
+            enforcement_readiness_period {enforcement-readiness-period integer 1 clear_enforcement_readiness_period {} {}}
+            mask_credit_card_numbers_in_request {mask-credit-card-numbers-in-request flag 1 clear_mask_credit_card_numbers_in_request {} {}}
+            path_parameter_handling {path-parameter-handling text 1 clear_path_parameter_handling {} {}}
+            trigger_asm_irule_event {trigger-asm-irule-event text 1 clear_trigger_asm_irule_event {} {}}
+            trust_xff {trust-xff flag 1 clear_trust_xff {} {}}
+            enable_event_correlation {enable-event-correlation flag 1 clear_enable_event_correlation {} {}}
+            maximum_cookie_header_length {maximum-cookie-header-length text 1 clear_maximum_cookie_header_length {} {}}
+            maximum_http_header_length {maximum-http-header-length text 1 clear_maximum_http_header_length {} {}}
+            fully_automatic_learning {fully-automatic-learning flag 1 clear_fully_automatic_learning {} {}}
+            learning_mode {learning-mode text 1 clear_learning_mode {} {}}
+            minimum_accuracy_for_auto_added_signatures {minimum-accuracy-for-auto-added-signatures text 1 clear_minimum_accuracy_for_auto_added_signatures {} {}}
+            signature_staging {signature-staging flag 1 clear_signature_staging {} {}}
             urls {urls parts 1 clear_urls ::bigip::model::asm::PolicyUrl ::bigip::model::asm::PolicyUrlEdit}
             parameters {parameters parts 1 clear_parameters ::bigip::model::asm::PolicyParameter ::bigip::model::asm::PolicyParameterEdit}
             headers {headers parts 1 clear_headers ::bigip::model::asm::PolicyHeader ::bigip::model::asm::PolicyHeaderEdit}

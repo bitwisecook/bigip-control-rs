@@ -722,6 +722,30 @@ export class Policy extends $kinds.KindObject {
   get active(): boolean | null;
   /** Changes not applied. The device sets it. */
   get isModified(): boolean | null;
+  /** Enforcement readiness period, in days. */
+  get enforcementReadinessPeriod(): bigint | null;
+  /** Mask credit card numbers in the request log. */
+  get maskCreditCardNumbersInRequest(): boolean | null;
+  /** Handling of path parameters. */
+  get pathParameterHandling(): string | null;
+  /** Trigger WAF iRule events. */
+  get triggerAsmIruleEvent(): string | null;
+  /** Trust the XFF header. */
+  get trustXff(): boolean | null;
+  /** Event correlation. */
+  get enableEventCorrelation(): boolean | null;
+  /** Maximum cookie header length. */
+  get maximumCookieHeaderLength(): string | null;
+  /** Maximum HTTP header length. */
+  get maximumHttpHeaderLength(): string | null;
+  /** Fully automatic policy building. */
+  get fullyAutomaticLearning(): boolean | null;
+  /** Learning mode. */
+  get learningMode(): string | null;
+  /** Minimum accuracy of signatures that are added automatically. */
+  get minimumAccuracyForAutoAddedSignatures(): string | null;
+  /** Signature staging. */
+  get signatureStaging(): boolean | null;
   /** URLs. */
   get urls(): $kinds.Parts<PolicyUrl>;
   /** Parameters. */
@@ -781,6 +805,66 @@ export class PolicyEdit extends $kinds.KindEdit {
   set type(value: string);
   /** Clears `type`. */
   clearType(): void;
+  /** Enforcement readiness period, in days. */
+  get enforcementReadinessPeriod(): never;
+  set enforcementReadinessPeriod(value: bigint | number);
+  /** Clears `enforcement-readiness-period`. */
+  clearEnforcementReadinessPeriod(): void;
+  /** Mask credit card numbers in the request log. */
+  get maskCreditCardNumbersInRequest(): never;
+  set maskCreditCardNumbersInRequest(value: boolean);
+  /** Clears `mask-credit-card-numbers-in-request`. */
+  clearMaskCreditCardNumbersInRequest(): void;
+  /** Handling of path parameters. */
+  get pathParameterHandling(): never;
+  set pathParameterHandling(value: string);
+  /** Clears `path-parameter-handling`. */
+  clearPathParameterHandling(): void;
+  /** Trigger WAF iRule events. */
+  get triggerAsmIruleEvent(): never;
+  set triggerAsmIruleEvent(value: string);
+  /** Clears `trigger-asm-irule-event`. */
+  clearTriggerAsmIruleEvent(): void;
+  /** Trust the XFF header. */
+  get trustXff(): never;
+  set trustXff(value: boolean);
+  /** Clears `trust-xff`. */
+  clearTrustXff(): void;
+  /** Event correlation. */
+  get enableEventCorrelation(): never;
+  set enableEventCorrelation(value: boolean);
+  /** Clears `enable-event-correlation`. */
+  clearEnableEventCorrelation(): void;
+  /** Maximum cookie header length. */
+  get maximumCookieHeaderLength(): never;
+  set maximumCookieHeaderLength(value: string);
+  /** Clears `maximum-cookie-header-length`. */
+  clearMaximumCookieHeaderLength(): void;
+  /** Maximum HTTP header length. */
+  get maximumHttpHeaderLength(): never;
+  set maximumHttpHeaderLength(value: string);
+  /** Clears `maximum-http-header-length`. */
+  clearMaximumHttpHeaderLength(): void;
+  /** Fully automatic policy building. */
+  get fullyAutomaticLearning(): never;
+  set fullyAutomaticLearning(value: boolean);
+  /** Clears `fully-automatic-learning`. */
+  clearFullyAutomaticLearning(): void;
+  /** Learning mode. */
+  get learningMode(): never;
+  set learningMode(value: string);
+  /** Clears `learning-mode`. */
+  clearLearningMode(): void;
+  /** Minimum accuracy of signatures that are added automatically. */
+  get minimumAccuracyForAutoAddedSignatures(): never;
+  set minimumAccuracyForAutoAddedSignatures(value: string);
+  /** Clears `minimum-accuracy-for-auto-added-signatures`. */
+  clearMinimumAccuracyForAutoAddedSignatures(): void;
+  /** Signature staging. */
+  get signatureStaging(): never;
+  set signatureStaging(value: boolean);
+  /** Clears `signature-staging`. */
+  clearSignatureStaging(): void;
   /** URLs. */
   get urls(): $kinds.PartsEdit<PolicyUrlEdit>;
   /** Parameters. */

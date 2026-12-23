@@ -585,6 +585,42 @@ module BigIP
         # Changes not applied. The device sets it.
         def is_modified: () -> bool?
 
+        # Enforcement readiness period, in days.
+        def enforcement_readiness_period: () -> Integer?
+
+        # Mask credit card numbers in the request log.
+        def mask_credit_card_numbers_in_request: () -> bool?
+
+        # Handling of path parameters.
+        def path_parameter_handling: () -> String?
+
+        # Trigger WAF iRule events.
+        def trigger_asm_irule_event: () -> String?
+
+        # Trust the XFF header.
+        def trust_xff: () -> bool?
+
+        # Event correlation.
+        def enable_event_correlation: () -> bool?
+
+        # Maximum cookie header length.
+        def maximum_cookie_header_length: () -> String?
+
+        # Maximum HTTP header length.
+        def maximum_http_header_length: () -> String?
+
+        # Fully automatic policy building.
+        def fully_automatic_learning: () -> bool?
+
+        # Learning mode.
+        def learning_mode: () -> String?
+
+        # Minimum accuracy of signatures that are added automatically.
+        def minimum_accuracy_for_auto_added_signatures: () -> String?
+
+        # Signature staging.
+        def signature_staging: () -> bool?
+
         # URLs.
         def urls: () -> Hash[String, ::BigIP::Model::Asm::PolicyUrl]
 
@@ -649,6 +685,66 @@ module BigIP
         def `type=`: (String value) -> String
         # Clears <tt>type</tt>.
         def clear_type: () -> self
+
+        # Enforcement readiness period, in days.
+        def enforcement_readiness_period=: (Integer value) -> Integer
+        # Clears <tt>enforcement-readiness-period</tt>.
+        def clear_enforcement_readiness_period: () -> self
+
+        # Mask credit card numbers in the request log.
+        def mask_credit_card_numbers_in_request=: (bool value) -> bool
+        # Clears <tt>mask-credit-card-numbers-in-request</tt>.
+        def clear_mask_credit_card_numbers_in_request: () -> self
+
+        # Handling of path parameters.
+        def path_parameter_handling=: (String value) -> String
+        # Clears <tt>path-parameter-handling</tt>.
+        def clear_path_parameter_handling: () -> self
+
+        # Trigger WAF iRule events.
+        def trigger_asm_irule_event=: (String value) -> String
+        # Clears <tt>trigger-asm-irule-event</tt>.
+        def clear_trigger_asm_irule_event: () -> self
+
+        # Trust the XFF header.
+        def trust_xff=: (bool value) -> bool
+        # Clears <tt>trust-xff</tt>.
+        def clear_trust_xff: () -> self
+
+        # Event correlation.
+        def enable_event_correlation=: (bool value) -> bool
+        # Clears <tt>enable-event-correlation</tt>.
+        def clear_enable_event_correlation: () -> self
+
+        # Maximum cookie header length.
+        def maximum_cookie_header_length=: (String value) -> String
+        # Clears <tt>maximum-cookie-header-length</tt>.
+        def clear_maximum_cookie_header_length: () -> self
+
+        # Maximum HTTP header length.
+        def maximum_http_header_length=: (String value) -> String
+        # Clears <tt>maximum-http-header-length</tt>.
+        def clear_maximum_http_header_length: () -> self
+
+        # Fully automatic policy building.
+        def fully_automatic_learning=: (bool value) -> bool
+        # Clears <tt>fully-automatic-learning</tt>.
+        def clear_fully_automatic_learning: () -> self
+
+        # Learning mode.
+        def learning_mode=: (String value) -> String
+        # Clears <tt>learning-mode</tt>.
+        def clear_learning_mode: () -> self
+
+        # Minimum accuracy of signatures that are added automatically.
+        def minimum_accuracy_for_auto_added_signatures=: (String value) -> String
+        # Clears <tt>minimum-accuracy-for-auto-added-signatures</tt>.
+        def clear_minimum_accuracy_for_auto_added_signatures: () -> self
+
+        # Signature staging.
+        def signature_staging=: (bool value) -> bool
+        # Clears <tt>signature-staging</tt>.
+        def clear_signature_staging: () -> self
 
         # URLs.
         def urls: () -> ::BigIP::Model::PartsEdit[::BigIP::Model::Asm::PolicyUrlEdit]

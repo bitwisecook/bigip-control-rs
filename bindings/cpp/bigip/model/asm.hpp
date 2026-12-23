@@ -1277,6 +1277,39 @@ class Policy : public ::bigip::model::Object {
     ::std::optional<bool> active() const { return flag_("active"); }
     /** Changes not applied. The device sets it. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<bool> is_modified() const { return flag_("is-modified"); }
+    /** Enforcement readiness period, in days. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> enforcement_readiness_period() const {
+        return integer_("enforcement-readiness-period");
+    }
+    /** Mask credit card numbers in the request log. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<bool> mask_credit_card_numbers_in_request() const {
+        return flag_("mask-credit-card-numbers-in-request");
+    }
+    /** Handling of path parameters. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> path_parameter_handling() const { return text_("path-parameter-handling"); }
+    /** Trigger WAF iRule events. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> trigger_asm_irule_event() const { return text_("trigger-asm-irule-event"); }
+    /** Trust the XFF header. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<bool> trust_xff() const { return flag_("trust-xff"); }
+    /** Event correlation. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<bool> enable_event_correlation() const { return flag_("enable-event-correlation"); }
+    /** Maximum cookie header length. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> maximum_cookie_header_length() const {
+        return text_("maximum-cookie-header-length");
+    }
+    /** Maximum HTTP header length. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> maximum_http_header_length() const { return text_("maximum-http-header-length"); }
+    /** Fully automatic policy building. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<bool> fully_automatic_learning() const { return flag_("fully-automatic-learning"); }
+    /** Learning mode. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> learning_mode() const { return text_("learning-mode"); }
+    /** Minimum accuracy of signatures that are added automatically. @throws bigip::not_loaded_error If the load did not
+     * read it. */
+    ::std::optional<::std::string> minimum_accuracy_for_auto_added_signatures() const {
+        return text_("minimum-accuracy-for-auto-added-signatures");
+    }
+    /** Signature staging. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<bool> signature_staging() const { return flag_("signature-staging"); }
     /** URLs. Each part, by name. */
     ::std::map<::std::string, PolicyUrl> urls() const;
     /** Parameters. Each part, by name. */
@@ -1340,6 +1373,73 @@ class PolicyEdit : public ::bigip::model::Edit {
     void type(::std::string_view value) { assign_("type", ::bigip::Value(value)); }
     /** Gives `type` back its default. */
     void clear_type() { unset_("type"); }
+    /** Sets `enforcement-readiness-period`. */
+    void enforcement_readiness_period(::std::int64_t value) {
+        assign_("enforcement-readiness-period", ::bigip::Value(value));
+    }
+    /** Gives `enforcement-readiness-period` back its default. */
+    void clear_enforcement_readiness_period() { unset_("enforcement-readiness-period"); }
+    /** Sets `mask-credit-card-numbers-in-request`. */
+    void mask_credit_card_numbers_in_request(bool value) {
+        assign_("mask-credit-card-numbers-in-request", ::bigip::Value(value));
+    }
+    void mask_credit_card_numbers_in_request(const char *) = delete;
+    /** Gives `mask-credit-card-numbers-in-request` back its default. */
+    void clear_mask_credit_card_numbers_in_request() { unset_("mask-credit-card-numbers-in-request"); }
+    /** Sets `path-parameter-handling`. */
+    void path_parameter_handling(::std::string_view value) {
+        assign_("path-parameter-handling", ::bigip::Value(value));
+    }
+    /** Gives `path-parameter-handling` back its default. */
+    void clear_path_parameter_handling() { unset_("path-parameter-handling"); }
+    /** Sets `trigger-asm-irule-event`. */
+    void trigger_asm_irule_event(::std::string_view value) {
+        assign_("trigger-asm-irule-event", ::bigip::Value(value));
+    }
+    /** Gives `trigger-asm-irule-event` back its default. */
+    void clear_trigger_asm_irule_event() { unset_("trigger-asm-irule-event"); }
+    /** Sets `trust-xff`. */
+    void trust_xff(bool value) { assign_("trust-xff", ::bigip::Value(value)); }
+    void trust_xff(const char *) = delete;
+    /** Gives `trust-xff` back its default. */
+    void clear_trust_xff() { unset_("trust-xff"); }
+    /** Sets `enable-event-correlation`. */
+    void enable_event_correlation(bool value) { assign_("enable-event-correlation", ::bigip::Value(value)); }
+    void enable_event_correlation(const char *) = delete;
+    /** Gives `enable-event-correlation` back its default. */
+    void clear_enable_event_correlation() { unset_("enable-event-correlation"); }
+    /** Sets `maximum-cookie-header-length`. */
+    void maximum_cookie_header_length(::std::string_view value) {
+        assign_("maximum-cookie-header-length", ::bigip::Value(value));
+    }
+    /** Gives `maximum-cookie-header-length` back its default. */
+    void clear_maximum_cookie_header_length() { unset_("maximum-cookie-header-length"); }
+    /** Sets `maximum-http-header-length`. */
+    void maximum_http_header_length(::std::string_view value) {
+        assign_("maximum-http-header-length", ::bigip::Value(value));
+    }
+    /** Gives `maximum-http-header-length` back its default. */
+    void clear_maximum_http_header_length() { unset_("maximum-http-header-length"); }
+    /** Sets `fully-automatic-learning`. */
+    void fully_automatic_learning(bool value) { assign_("fully-automatic-learning", ::bigip::Value(value)); }
+    void fully_automatic_learning(const char *) = delete;
+    /** Gives `fully-automatic-learning` back its default. */
+    void clear_fully_automatic_learning() { unset_("fully-automatic-learning"); }
+    /** Sets `learning-mode`. */
+    void learning_mode(::std::string_view value) { assign_("learning-mode", ::bigip::Value(value)); }
+    /** Gives `learning-mode` back its default. */
+    void clear_learning_mode() { unset_("learning-mode"); }
+    /** Sets `minimum-accuracy-for-auto-added-signatures`. */
+    void minimum_accuracy_for_auto_added_signatures(::std::string_view value) {
+        assign_("minimum-accuracy-for-auto-added-signatures", ::bigip::Value(value));
+    }
+    /** Gives `minimum-accuracy-for-auto-added-signatures` back its default. */
+    void clear_minimum_accuracy_for_auto_added_signatures() { unset_("minimum-accuracy-for-auto-added-signatures"); }
+    /** Sets `signature-staging`. */
+    void signature_staging(bool value) { assign_("signature-staging", ::bigip::Value(value)); }
+    void signature_staging(const char *) = delete;
+    /** Gives `signature-staging` back its default. */
+    void clear_signature_staging() { unset_("signature-staging"); }
     /** The edits of the parts of `urls`, by name. */
     ::bigip::model::PartsEdit<PolicyUrlEdit> urls() const { return parts_<PolicyUrlEdit>("urls"); }
     /** The edits of the parts of `parameters`, by name. */
