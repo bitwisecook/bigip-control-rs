@@ -19,8 +19,8 @@ use bigip_adaptor::baseline::ha::{Convergence, GroupAudit, GroupKind, GroupSync}
 use bigip_call::{Call, Class, Error, Problem, RunRef};
 use bigip_execution::RunState;
 use bigip_execution::estate::{
-    Compensation, EstateRecord, EstateState, Phase, ReleasePolicy, ReleaseStage, RetryIntent,
-    SyncParticipant, reserve_groups, sync_request,
+    Closure, Compensation, EstateRecord, EstateState, Phase, ReleasePolicy, ReleaseStage,
+    RetryIntent, SyncParticipant, reserve_groups, sync_request,
 };
 
 use super::{
@@ -60,6 +60,8 @@ pub struct EstateStatus {
     pub release_stage: Option<ReleaseStage>,
     /// The first failure: the authority, the code and the message.
     pub first_failure: Option<(String, String, String)>,
+    /// The person who ended the stage with [`Estate::close`].
+    pub closed: Option<Closure>,
 }
 
 impl From<&EstateRecord> for EstateStatus {
@@ -82,6 +84,7 @@ impl From<&EstateRecord> for EstateStatus {
                 .collect(),
             release_stage: record.release_stage.clone(),
             first_failure: record.first_failure.clone(),
+            closed: record.closed.clone(),
         }
     }
 }
@@ -909,20 +912,73 @@ impl Estate {
         Ok(())
     }
 
+    /// Ends a decided stage that no recovery can finish, such as one whose
+    /// revert stopped because another writer changed the device. The state
+    /// becomes [`EstateState::Partial`], and other work can change the devices
+    /// again. It changes no value and switches nothing: it only stops the runs
+    /// that sent no change, which removes their locks and copies. So call
+    /// [`Self::recover`] first, read each device and decide on its values. The
+    /// journal keeps the actor and the reason. A stage that is final stays as
+    /// it is.
+    ///
+    /// # Errors
+    /// `invalid` without an actor or a reason; `not-found` for an ID that the
+    /// journal does not have; `conflict` while a run or a push of the stage is
+    /// not settled, or for a stage without a decision.
+    pub fn close(
+        &self,
+        call: &Call,
+        id: &str,
+        actor: &str,
+        reason: &str,
+    ) -> Result<EstateStatus, Error> {
+        if actor.trim().is_empty() || reason.trim().is_empty() {
+            return Err(Problem::new(
+                Class::Invalid,
+                "bigip.estate.violations",
+                "the end of a stage needs an actor and a reason",
+            )
+            .into());
+        }
+        self.status(id)?;
+        let store = Arc::clone(&self.adaptor.0.store);
+        let _coordinator = store.estate_lock(call, id)?;
+        let mut record = store.get_estate(id)?.ok_or_else(|| not_found(id))?;
+        if !record.state.is_final() {
+            bigip_execution::estate::check_close(store.as_ref(), &record)?;
+            for (authority, run) in bigip_execution::estate::open_runs(store.as_ref(), &record)? {
+                self.adaptor.with_executor(&authority, |executor| {
+                    let executor = executor.for_estate(Some(id));
+                    Ok(executor.stop(&RunRef(run.id.clone()))?)
+                })?;
+            }
+            let closure = Closure {
+                actor: actor.into(),
+                reason: reason.into(),
+                at: super::now_seconds(),
+            };
+            bigip_execution::estate::close(store.as_ref(), &mut record, closure)?;
+        }
+        Ok(EstateStatus::from(&record))
+    }
+
     /// The status of an estate transaction, from the journal.
     ///
     /// # Errors
     /// `not-found` for an ID that the journal does not have.
     pub fn status(&self, id: &str) -> Result<EstateStatus, Error> {
-        let record = self.adaptor.0.store.get_estate(id)?.ok_or_else(|| {
-            Problem::new(
-                Class::NotFound,
-                "bigip.estate.not-found",
-                format!("no estate transaction {id}"),
-            )
-        })?;
+        let record = self.adaptor.0.store.get_estate(id)?;
+        let record = record.ok_or_else(|| not_found(id))?;
         Ok(EstateStatus::from(&record))
     }
+}
+
+fn not_found(id: &str) -> Problem {
+    Problem::new(
+        Class::NotFound,
+        "bigip.estate.not-found",
+        format!("no estate transaction {id}"),
+    )
 }
 
 /// Aborts every participant of a run without a decision: a prepare that

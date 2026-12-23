@@ -61,7 +61,7 @@ pub use allocation::Allocations;
 pub use drivers::{Driver, Drivers};
 pub use release::{TrafficControl, TrafficScopes};
 
-pub use bigip_execution::estate::{EstateState, Phase, ReleasePolicy, SyncParticipant};
+pub use bigip_execution::estate::{Closure, EstateState, Phase, ReleasePolicy, SyncParticipant};
 pub use estate::{EstatePreview, EstateStatus, PreparedEstate};
 pub use traffic::{Cohort, EstateGuarantee, ServingPath, TrafficPlan};
 

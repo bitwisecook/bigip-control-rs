@@ -215,6 +215,17 @@ pub struct Compensation {
     pub refused_participant: usize,
 }
 
+/// The decision of a person to end a stage that no recovery can finish.
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub struct Closure {
+    /// Who decided.
+    pub actor: String,
+    /// Why, such as the values that the devices keep.
+    pub reason: String,
+    /// Seconds since 1970.
+    pub at: u64,
+}
+
 /// What a stage of a release does to the traffic. A new process reads it here,
 /// and does not ask the strategy or the control again.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -262,6 +273,9 @@ pub struct EstateRecord {
     /// A compensation decision supersedes forward execution without releasing reservations.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub compensation: Option<Compensation>,
+    /// The person who ended the stage, if no recovery could finish it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub closed: Option<Closure>,
     /// The state.
     pub state: EstateState,
     /// The first failure: the authority, the code and the message.
@@ -314,6 +328,7 @@ impl EstateRecord {
             release_stage: None,
             decision: None,
             compensation: None,
+            closed: None,
             state: EstateState::Preparing,
             first_failure: None,
         }
@@ -325,6 +340,71 @@ impl EstateRecord {
             self.first_failure = Some((authority.into(), code.into(), message.into()));
         }
     }
+}
+
+/// The runs of a stage that are not final, each with its authority: the
+/// switches, their retries and their inverses.
+///
+/// # Errors
+/// The problem of the journal.
+pub fn open_runs(
+    store: &dyn Store,
+    record: &EstateRecord,
+) -> Result<Vec<(String, crate::RunRecord)>, Problem> {
+    let mut open = Vec::new();
+    for participant in &record.participants {
+        let mut ids: BTreeSet<_> = participant.revert.iter().cloned().collect();
+        for id in participant.run.iter().chain(&participant.retries) {
+            // An interruption can leave an inverse that the stage does not name yet.
+            ids.extend([id.clone(), run_id(&format!("revert-{id}"))]);
+        }
+        for id in ids {
+            if let Some(run) = store.get(&id)?.filter(|run| !run.state.is_final()) {
+                open.push((participant.authority.clone(), run));
+            }
+        }
+    }
+    Ok(open)
+}
+
+/// Checks that a stage can end: it has a decision, and none of its runs and
+/// pushes has an unknown result.
+///
+/// # Errors
+/// `conflict` for a stage that cannot end; the problem of the journal.
+pub fn check_close(store: &dyn Store, record: &EstateRecord) -> Result<(), Problem> {
+    if record.decision.is_none() {
+        return Err(held(&record.id));
+    }
+    let open = open_runs(store, record)?;
+    if let Some((_, run)) = open.iter().find(|(_, run)| run.state == RunState::InDoubt) {
+        return Err(held(&run.id));
+    }
+    let groups = record.participants.iter().filter_map(|p| p.sync.as_ref());
+    for authority in groups.flat_map(|group| group.before.peers.keys()) {
+        config_sync::check_pending(store, authority)?;
+    }
+    Ok(())
+}
+
+/// Ends a decided stage that no recovery can finish, and gives up its
+/// reservations. Each participant keeps its phase. The caller holds the lock
+/// of the coordinator, and stopped the runs that sent nothing.
+///
+/// # Errors
+/// As [`check_close`], and `conflict` while a run is not final.
+pub fn close(
+    store: &dyn Store,
+    record: &mut EstateRecord,
+    closure: Closure,
+) -> Result<(), Problem> {
+    check_close(store, record)?;
+    if let Some((_, run)) = open_runs(store, record)?.first() {
+        return Err(held(&run.id));
+    }
+    record.closed = Some(closure);
+    record.state = EstateState::Partial;
+    store.put_estate(record)
 }
 
 /// Binds the next group inverse to the reservation before its executor can drive it.
