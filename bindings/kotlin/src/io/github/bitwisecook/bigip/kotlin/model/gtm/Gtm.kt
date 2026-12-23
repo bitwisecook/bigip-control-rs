@@ -2412,7 +2412,7 @@ val PoolA.dynamicRatio: String?
 val PoolA.enabled: Boolean?
     get() = enabled().orElse(null)
 
-/** fallback-ip. Default: `0.0.0.0`. */
+/** fallback-ip. Default: `any`. */
 val PoolA.fallbackIp: String?
     get() = fallbackIp().orElse(null)
 
@@ -2540,7 +2540,7 @@ val PoolAaaa.dynamicRatio: String?
 val PoolAaaa.enabled: Boolean?
     get() = enabled().orElse(null)
 
-/** fallback-ip. Default: `0.0.0.0`. */
+/** fallback-ip. Default: `any`. */
 val PoolAaaa.fallbackIp: String?
     get() = fallbackIp().orElse(null)
 

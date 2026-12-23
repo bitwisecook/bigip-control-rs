@@ -5131,7 +5131,7 @@ impl<'v> PoolA<'v> {
         self.0.flag("enabled")
     }
 
-    /// fallback-ip. Default: `0.0.0.0`.
+    /// fallback-ip. Default: `any`.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -5403,7 +5403,7 @@ impl<'v> PoolAaaa<'v> {
         self.0.flag("enabled")
     }
 
-    /// fallback-ip. Default: `0.0.0.0`.
+    /// fallback-ip. Default: `any`.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.

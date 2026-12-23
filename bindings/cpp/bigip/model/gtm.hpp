@@ -2079,7 +2079,7 @@ class PoolA : public ::bigip::model::Object {
     ::std::optional<::std::string> dynamic_ratio() const { return text_("dynamic-ratio"); }
     /** enabled. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<bool> enabled() const { return flag_("enabled"); }
-    /** fallback-ip. Default: `0.0.0.0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** fallback-ip. Default: `any`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> fallback_ip() const { return text_("fallback-ip"); }
     /** fallback-mode. Default: `return-to-dns`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> fallback_mode() const { return text_("fallback-mode"); }
@@ -2177,7 +2177,7 @@ class PoolAaaa : public ::bigip::model::Object {
     ::std::optional<::std::string> dynamic_ratio() const { return text_("dynamic-ratio"); }
     /** enabled. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<bool> enabled() const { return flag_("enabled"); }
-    /** fallback-ip. Default: `0.0.0.0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** fallback-ip. Default: `any`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> fallback_ip() const { return text_("fallback-ip"); }
     /** fallback-mode. Default: `return-to-dns`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> fallback_mode() const { return text_("fallback-mode"); }

@@ -2166,7 +2166,7 @@ module BigIP
         # enabled. Default: <tt>true</tt>.
         def enabled: () -> bool?
 
-        # fallback-ip. Default: <tt>0.0.0.0</tt>.
+        # fallback-ip. Default: <tt>any</tt>.
         def fallback_ip: () -> String?
 
         # fallback-mode. Default: <tt>return-to-dns</tt>.
@@ -2278,7 +2278,7 @@ module BigIP
         # enabled. Default: <tt>true</tt>.
         def enabled: () -> bool?
 
-        # fallback-ip. Default: <tt>0.0.0.0</tt>.
+        # fallback-ip. Default: <tt>any</tt>.
         def fallback_ip: () -> String?
 
         # fallback-mode. Default: <tt>return-to-dns</tt>.

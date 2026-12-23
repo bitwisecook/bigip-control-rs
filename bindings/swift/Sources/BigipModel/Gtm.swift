@@ -4105,7 +4105,7 @@ extension Gtm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.flag(observation, Self.kind, "enabled") }
         }
 
-        /// fallback-ip. Default: `0.0.0.0`.
+        /// fallback-ip. Default: `any`.
         public var fallbackIp: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "fallback-ip") }
         }
@@ -4323,7 +4323,7 @@ extension Gtm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.flag(observation, Self.kind, "enabled") }
         }
 
-        /// fallback-ip. Default: `0.0.0.0`.
+        /// fallback-ip. Default: `any`.
         public var fallbackIp: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "fallback-ip") }
         }

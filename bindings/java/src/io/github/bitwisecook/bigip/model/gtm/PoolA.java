@@ -107,7 +107,7 @@ public final class PoolA extends TypedObject {
     }
 
     /**
-     * fallback-ip. Default: <code>0.0.0.0</code>.
+     * fallback-ip. Default: <code>any</code>.
      *
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it

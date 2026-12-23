@@ -55,6 +55,17 @@ pub(crate) fn kinds(catalogue: &Schema) -> Vec<KindSchema> {
     wide_ip_pools.chain(members).chain([devices]).collect()
 }
 
+/// The default that the device gives a field, where the public reference names
+/// another one. A new DNS pool has the fallback address `any`, and not `0.0.0.0`.
+#[must_use]
+pub fn corrected_default(kind: &str, field: &str) -> Option<&'static str> {
+    matches!(
+        (kind, field),
+        ("gtm/pool/a" | "gtm/pool/aaaa", "fallback-ip")
+    )
+    .then_some("any")
+}
+
 fn is_addresses(kind: &Kind, name: &str) -> bool {
     name == ADDRESSES && kind.path() == DEVICE
 }
