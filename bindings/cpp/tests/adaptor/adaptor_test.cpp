@@ -680,7 +680,7 @@ static void an_exchange_can_load_from_the_device_that_calls_it() {
     std::size_t nested = 0;
     {
         bigip::Drivers drivers;
-        drivers.add("east-a", bigip::Driver::rest(bigip::transport::Connection::driver(
+        drivers.add("east-a", bigip::Driver::rest(bigip::transport::Connection::exchange(
                                   [&, alive](const bigip::RestMessage &request) {
                                       if (const auto *device = std::exchange(caller, nullptr)) {
                                           nested = device->load(device->key("ltm/pool", POOL)).size();
