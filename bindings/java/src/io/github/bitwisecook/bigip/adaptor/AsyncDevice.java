@@ -40,9 +40,8 @@ public final class AsyncDevice {
      * @throws io.github.bitwisecook.bigip.errors.InvalidException if the catalogue has no such kind
      */
     public Key key(String kind, String path) {
-        var kindText = NativeText.encode(kind, "kind");
-        var pathText = NativeText.encode(path, "path");
-        var parts = handle.use(pointer -> Native.deviceKey(pointer, kindText, pathText));
+        byte[][] texts = {NativeText.encode(kind, "kind"), NativeText.encode(path, "path")};
+        var parts = handle.use(pointer -> Native.deviceKey(pointer, texts));
         return new Key(FromNative.text(parts[0]), FromNative.text(parts[1]));
     }
 
@@ -55,12 +54,11 @@ public final class AsyncDevice {
     public BigipFuture<View> load(LoadOptions options) {
         Objects.requireNonNull(options, "options");
         var kind = options.kind().map(text -> NativeText.encode(text, "kind")).orElse(null);
-        var kinds = ToNative.texts(options.keys().stream().map(Key::kind).toList(), "kind");
-        var names = ToNative.texts(options.keys().stream().map(Key::name).toList(), "name");
+        var texts = ToNative.keys(options.keys());
         var follow = ToNative.texts(options.follow(), "link path");
         boolean whole = options.whole();
         return NativeCall.start(executor, call -> FromNative.ownedView(
-            handle.use(pointer -> Native.deviceLoad(pointer, kind, kinds, names, follow, whole, call))));
+            handle.use(pointer -> Native.deviceLoad(pointer, kind, texts, follow, whole, call))));
     }
 
     /**
@@ -153,8 +151,7 @@ public final class AsyncDevice {
      */
     public BigipFuture<List<Claim>> adopt(List<Key> keys, Adoption adoption) {
         Objects.requireNonNull(adoption, "adoption");
-        var kinds = ToNative.texts(keys.stream().map(Key::kind).toList(), "kind");
-        var names = ToNative.texts(keys.stream().map(Key::name).toList(), "name");
+        var texts = ToNative.keys(keys);
         var owner = NativeText.encode(adoption.owner(), "owner");
         var managed = ToNative.texts(adoption.managed(), "field");
         var actor = NativeText.encode(adoption.actor(), "actor");
@@ -164,9 +161,9 @@ public final class AsyncDevice {
             return view.handle;
         });
         return NativeCall.start(executor, call -> FromNative.claims(handle.use(pointer -> expected
-            .map(view -> view.use(v -> Native.deviceAdopt(pointer, kinds, names, owner, managed, actor,
+            .map(view -> view.use(v -> Native.deviceAdopt(pointer, texts, owner, managed, actor,
                 approval, v, call)))
-            .orElseGet(() -> Native.deviceAdopt(pointer, kinds, names, owner, managed, actor, approval, 0,
+            .orElseGet(() -> Native.deviceAdopt(pointer, texts, owner, managed, actor, approval, 0,
                 call)))));
     }
 
@@ -177,9 +174,8 @@ public final class AsyncDevice {
      * @return the claim of each key, or empty if its object has none
      */
     public List<Optional<Claim>> claims(List<Key> keys) {
-        var kinds = ToNative.texts(keys.stream().map(Key::kind).toList(), "kind");
-        var names = ToNative.texts(keys.stream().map(Key::name).toList(), "name");
-        return FromNative.someClaims(handle.use(pointer -> Native.deviceClaims(pointer, kinds, names)));
+        var texts = ToNative.keys(keys);
+        return FromNative.someClaims(handle.use(pointer -> Native.deviceClaims(pointer, texts)));
     }
 
     /**
@@ -198,12 +194,11 @@ public final class AsyncDevice {
      *     final changes one
      */
     public List<Claim> relinquish(List<Key> keys, String owner, String actor, String approval) {
-        var kinds = ToNative.texts(keys.stream().map(Key::kind).toList(), "kind");
-        var names = ToNative.texts(keys.stream().map(Key::name).toList(), "name");
+        var texts = ToNative.keys(keys);
         var ownerText = NativeText.encode(owner, "owner");
         var actorText = NativeText.encode(actor, "actor");
         var approvalText = NativeText.encode(approval, "approval");
-        return FromNative.claims(handle.use(pointer -> Native.deviceRelinquish(pointer, kinds, names, ownerText,
+        return FromNative.claims(handle.use(pointer -> Native.deviceRelinquish(pointer, texts, ownerText,
             actorText, approvalText)));
     }
 

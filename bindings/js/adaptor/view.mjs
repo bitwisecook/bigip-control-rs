@@ -4,7 +4,7 @@
 // A loaded view and its observed objects. They never change, and access does no I/O.
 
 import { frozen } from "../internal.mjs";
-import { Key, keyBrand, keyOf, lookupName } from "./key.mjs";
+import { keyFrom, keyOf, lookupName } from "./key.mjs";
 
 const noDifferences = new Map();
 
@@ -13,7 +13,7 @@ export class ObservedObject {
   /** `differences` has the differences of each key, from the view. */
   constructor(raw, differences = noDifferences) {
     /** @readonly */
-    this.key = new Key(keyBrand, raw.kind, raw.name);
+    this.key = keyFrom(raw.key);
     /** Source of the facts, such as `rest` or `archive`. @readonly */
     this.source = raw.source;
     /** `present`, `absent`, or `unknown` if no source can tell. @readonly */
@@ -52,13 +52,13 @@ function sourceDifferences(raw) {
   for (const entry of raw ?? []) {
     const other = Object.freeze({ source: entry.source, field: frozen(entry.other) });
     const last = list.at(-1);
-    if (last !== undefined && last.key.kind === entry.kind && last.key.name === entry.name
-      && last.field === entry.field) {
+    const key = keyFrom(entry.key);
+    if (last !== undefined && last.key.equals(key) && last.field === entry.field) {
       last.others.push(other);
       continue;
     }
     list.push({
-      key: new Key(keyBrand, entry.kind, entry.name),
+      key,
       field: entry.field,
       kept: entry.kept === null ? null : frozen(entry.kept),
       source: entry.keptSource,

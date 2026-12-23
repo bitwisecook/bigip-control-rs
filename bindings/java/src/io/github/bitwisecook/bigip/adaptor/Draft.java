@@ -39,15 +39,14 @@ public abstract sealed class Draft implements AutoCloseable permits Transaction,
 
     @FunctionalInterface
     private interface Edit {
-        void apply(long tx, long device, byte[] kind, byte[] name);
+        void apply(long tx, long device, byte[][] key);
     }
 
     private void edit(Key key, Edit edit) {
         Objects.requireNonNull(key, "key");
-        var kind = NativeText.encode(key.kind(), "kind");
-        var name = NativeText.encode(key.name(), "name");
+        var texts = ToNative.key(key);
         handle.use(tx -> device.handle.use(dev -> {
-            edit.apply(tx, dev, kind, name);
+            edit.apply(tx, dev, texts);
             return null;
         }));
     }
@@ -64,7 +63,7 @@ public abstract sealed class Draft implements AutoCloseable permits Transaction,
     public void set(Key key, List<String> path, Value value) {
         var names = path(path);
         var encoded = ToNative.encode(value);
-        edit(key, (tx, dev, kind, name) -> Native.transactionSet(tx, dev, kind, name, names, encoded));
+        edit(key, (tx, dev, texts) -> Native.transactionSet(tx, dev, texts, names, encoded));
     }
 
     /**
@@ -102,7 +101,7 @@ public abstract sealed class Draft implements AutoCloseable permits Transaction,
      */
     public void clear(Key key, List<String> path) {
         var names = path(path);
-        edit(key, (tx, dev, kind, name) -> Native.transactionClear(tx, dev, kind, name, names));
+        edit(key, (tx, dev, texts) -> Native.transactionClear(tx, dev, texts, names));
     }
 
     /**
@@ -115,7 +114,7 @@ public abstract sealed class Draft implements AutoCloseable permits Transaction,
     public void pending(Key key, List<String> path, String source) {
         var names = path(path);
         var from = NativeText.encode(source, "source");
-        edit(key, (tx, dev, kind, name) -> Native.transactionPending(tx, dev, kind, name, names, from));
+        edit(key, (tx, dev, texts) -> Native.transactionPending(tx, dev, texts, names, from));
     }
 
     /**
@@ -126,8 +125,8 @@ public abstract sealed class Draft implements AutoCloseable permits Transaction,
      */
     public void add(Key key, Map<String, ? extends Desired> fields) {
         var parts = ToNative.Fields.of(fields);
-        edit(key, (tx, dev, kind, name) ->
-            Native.transactionAdd(tx, dev, kind, name, parts.names(), parts.values(), parts.pending()));
+        edit(key, (tx, dev, texts) ->
+            Native.transactionAdd(tx, dev, texts, parts.names(), parts.values(), parts.pending()));
     }
 
     /**
@@ -136,7 +135,7 @@ public abstract sealed class Draft implements AutoCloseable permits Transaction,
      * @param key object
      */
     public void delete(Key key) {
-        edit(key, (tx, dev, kind, name) -> Native.transactionDelete(tx, dev, kind, name));
+        edit(key, (tx, dev, texts) -> Native.transactionDelete(tx, dev, texts));
     }
 
     /**
@@ -150,7 +149,7 @@ public abstract sealed class Draft implements AutoCloseable permits Transaction,
      */
     public void activation(Key key, String mode) {
         var text = NativeText.encode(mode, "mode");
-        edit(key, (tx, dev, kind, name) -> Native.transactionActivation(tx, dev, kind, name, text));
+        edit(key, (tx, dev, texts) -> Native.transactionActivation(tx, dev, texts, text));
     }
 
     /**
@@ -173,7 +172,7 @@ public abstract sealed class Draft implements AutoCloseable permits Transaction,
     public void converge(Key key, Map<String, ? extends Desired> desired, Collection<String> managed) {
         var parts = ToNative.Fields.of(desired);
         var names = managed == null ? null : ToNative.texts(List.copyOf(managed), "field");
-        edit(key, (tx, dev, kind, name) -> Native.transactionConverge(tx, dev, kind, name, parts.names(),
+        edit(key, (tx, dev, texts) -> Native.transactionConverge(tx, dev, texts, parts.names(),
             parts.values(), parts.pending(), names));
     }
 
@@ -191,8 +190,8 @@ public abstract sealed class Draft implements AutoCloseable permits Transaction,
         var secret = NativeText.encode(token.secret(), "secret");
         var source = token.source().map(text -> NativeText.encode(text, "source")).orElse(null);
         var version = token.version().map(text -> NativeText.encode(text, "version")).orElse(null);
-        edit(key, (tx, dev, kind, name) ->
-            Native.transactionSecret(tx, dev, kind, name, names, secret, source, version));
+        edit(key, (tx, dev, texts) ->
+            Native.transactionSecret(tx, dev, texts, names, secret, source, version));
     }
 
     /**

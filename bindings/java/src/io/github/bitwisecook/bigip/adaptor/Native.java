@@ -34,17 +34,17 @@ final class Native {
     static native Object[] adaptorRecover(long adaptor, long call);
 
     static native void deviceFree(long device);
-    static native byte[][] deviceKey(long device, byte[] kind, byte[] path);
-    static native Object[] deviceLoad(long device, byte[] kind, byte[][] keyKinds, byte[][] keyNames,
+    static native byte[][] deviceKey(long device, byte[][] key);
+    static native Object[] deviceLoad(long device, byte[] kind, byte[][][] keys,
                                       byte[][] follow, boolean whole, long call);
     static native byte[] deviceStatistics(long device, long view, byte[] kind, long call);
     static native long deviceTransaction(long device, byte[] requestId);
     static native long deviceDeclaredWorkload(long device, byte[] document, byte[] owner, byte[] requestId);
     static native long deviceRestore(long device, byte[] stored);
-    static native Object[] deviceAdopt(long device, byte[][] keyKinds, byte[][] keyNames, byte[] owner,
+    static native Object[] deviceAdopt(long device, byte[][][] keys, byte[] owner,
                                        byte[][] managed, byte[] actor, byte[] approval, long view, long call);
-    static native Object[] deviceClaims(long device, byte[][] keyKinds, byte[][] keyNames);
-    static native Object[] deviceRelinquish(long device, byte[][] keyKinds, byte[][] keyNames, byte[] owner,
+    static native Object[] deviceClaims(long device, byte[][][] keys);
+    static native Object[] deviceRelinquish(long device, byte[][][] keys, byte[] owner,
                                             byte[] actor, byte[] approval);
 
     static native void viewFree(long view);
@@ -52,17 +52,17 @@ final class Native {
     static native void transactionFree(long tx);
     static native byte[] transactionRequestId(long tx);
     static native void transactionSetOwner(long tx, byte[] owner);
-    static native void transactionSet(long tx, long device, byte[] kind, byte[] name, byte[][] path, Object value);
-    static native void transactionClear(long tx, long device, byte[] kind, byte[] name, byte[][] path);
-    static native void transactionPending(long tx, long device, byte[] kind, byte[] name, byte[][] path,
+    static native void transactionSet(long tx, long device, byte[][] key, byte[][] path, Object value);
+    static native void transactionClear(long tx, long device, byte[][] key, byte[][] path);
+    static native void transactionPending(long tx, long device, byte[][] key, byte[][] path,
                                           byte[] source);
-    static native void transactionAdd(long tx, long device, byte[] kind, byte[] name, byte[][] names,
+    static native void transactionAdd(long tx, long device, byte[][] key, byte[][] names,
                                       Object[] values, byte[][] pending);
-    static native void transactionDelete(long tx, long device, byte[] kind, byte[] name);
-    static native void transactionActivation(long tx, long device, byte[] kind, byte[] name, byte[] mode);
-    static native void transactionConverge(long tx, long device, byte[] kind, byte[] name, byte[][] names,
+    static native void transactionDelete(long tx, long device, byte[][] key);
+    static native void transactionActivation(long tx, long device, byte[][] key, byte[] mode);
+    static native void transactionConverge(long tx, long device, byte[][] key, byte[][] names,
                                            Object[] values, byte[][] pending, byte[][] managed);
-    static native void transactionSecret(long tx, long device, byte[] kind, byte[] name, byte[][] path,
+    static native void transactionSecret(long tx, long device, byte[][] key, byte[][] path,
                                          byte[] secret, byte[] source, byte[] version);
     static native byte[] transactionStored(long tx);
     static native void transactionLoad(long tx, long call);

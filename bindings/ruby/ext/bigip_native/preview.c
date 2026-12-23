@@ -16,9 +16,13 @@ preview_value(bigip_preview *preview, VALUE adaptor)
         for (size_t j = 0; j < change->path_count; ++j) {
             rb_ary_push(path, str(change->path[j]));
         }
-        VALUE arguments[] = {str(change->kind), str(change->name), rb_obj_freeze(path), str(change->classification),
-                             data_value(&change->before), str(change->operation), data_value(&change->value)};
-        rb_ary_push(changes, rb_funcallv(cChange, id_new, 7, arguments));
+        VALUE arguments[] = {key_value(bigip_key_copy(change->key), true, Qnil),
+                             rb_obj_freeze(path),
+                             str(change->classification),
+                             data_value(&change->before),
+                             str(change->operation),
+                             data_value(&change->value)};
+        rb_ary_push(changes, rb_funcallv(cChange, id_new, 6, arguments));
     }
     VALUE blockers = rb_ary_new();
     for (size_t i = 0; i < bigip_preview_blocker_count(preview); ++i) {

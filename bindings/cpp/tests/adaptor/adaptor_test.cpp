@@ -144,7 +144,7 @@ static void a_transaction_commits_and_reverts() {
     const auto changes = preview.changes();
     assert(changes.size() == 1);
     const auto &change = changes[0];
-    assert(change.classification == "managed_change" && change.kind == "ltm/pool" && change.name == POOL);
+    assert(change.classification == "managed_change" && change.key == pool && !change.key.parent());
     assert(change.path.size() == 3 && change.path[1] == WEB1);
     assert(change.before == bigip::Value(2) && change.operation == "set" && change.value == bigip::Value(5));
     assert(preview.digest().size() == 64);
@@ -165,6 +165,35 @@ static void a_transaction_commits_and_reverts() {
     const auto reverted = outcome.revert();
     assert(reverted.committed() && ratio(lab, WEB1) == 2);
     for (const auto &recovered : adaptor.recover()) assert(recovered.state != "admitted");
+}
+
+static void a_named_entry_is_added_or_deleted() {
+    const std::string WEB3 = "/P/web3:8443";
+    const auto lab = fixture();
+    const auto adaptor = open_fixture(lab);
+    const auto device = device_of(adaptor);
+    const auto pool = device.key("ltm/pool", POOL);
+    const auto web3 = pool.part("ltm/pool/members", WEB3);
+    assert(web3.kind() == "ltm/pool/members" && web3.name() == WEB3);
+    assert(web3.parent() == bigip::KeyView(pool) && !pool.parent());
+    const auto twin = device.key("ltm/pool", "/P/other").part("ltm/pool/members", WEB3);
+    assert(bigip::KeyView(twin) != web3 && bigip::KeyView(web3) == pool.part("ltm/pool/members", WEB3));
+
+    // The key of a part from a view names the same member.
+    const auto view = device.load(pool);
+    const auto web1 = view.at(pool).part(WEB1)->key();
+    assert(web1 == pool.part("ltm/pool/members", WEB1));
+    auto tx = device.transaction("members-1");
+    tx.add(web3, {{"ratio", 5}});
+    tx.remove(web1);
+    tx.load();
+    const auto preview = tx.preview();
+    const auto changes = preview.changes();
+    assert(preview.ready() && changes.size() == 2);
+    assert(changes[0].key == web3 && changes[1].key == web1);
+    // No lab run has qualified a change of the entries, so nothing is sent.
+    expect<bigip::error>([&] { tx.commit(); }, "bigip.qualify.capability");
+    assert(ratio(lab, WEB1) == 2 && ratio(lab, WEB2) == 1);
 }
 
 static void edits_converge_pending_and_a_stored_preview() {
@@ -647,6 +676,7 @@ static void an_archive_resolves_its_passphrase_only_for_an_encrypted_read() {
 int main() {
     a_load_gives_a_typed_view();
     a_transaction_commits_and_reverts();
+    a_named_entry_is_added_or_deleted();
     edits_converge_pending_and_a_stored_preview();
     a_driver_of_the_program_carries_a_secret();
     a_driver_function_that_throws_gives_no_answer();

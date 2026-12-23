@@ -17,8 +17,7 @@ preview_out(State *state, const bigip_preview *preview)
     for (size_t i = 0; i < count; ++i) {
         const bigip_change *change = bigip_preview_change_at(preview, i);
         Tcl_Obj *item = Tcl_NewDictObj();
-        Tcl_Obj *key[] = {new_text(state, change->kind), new_text(state, change->name)};
-        put(item, "key", Tcl_NewListObj(2, key));
+        put(item, "key", key_out(state, change->key));
         Tcl_Obj *path = Tcl_NewListObj(0, NULL);
         for (size_t j = 0; j < change->path_count; ++j) {
             Tcl_ListObjAppendElement(NULL, path, new_text(state, change->path[j]));

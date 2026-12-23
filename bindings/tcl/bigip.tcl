@@ -118,6 +118,11 @@ proc ::bigip::value {type {data {}}} {
     return [list @bigip/value $node]
 }
 
+# The key of a part of the object of a key, such as a member of a pool. No I/O.
+proc ::bigip::part {key kind name} {
+    return [list $kind $name $key]
+}
+
 proc ::bigip::_pack {node buffer {depth 0}} {
     upvar 1 $buffer tokens
     if {$depth > 128} {

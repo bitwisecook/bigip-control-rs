@@ -136,10 +136,27 @@ func (value Value) Equal(other Value) bool {
 }
 
 // Key is the key of an object: its catalogue kind, such as ltm/pool, and its
-// full name. Get one from [Device.Key], which checks the kind.
+// full name. Get one from [Device.Key], which checks the kind. [Key.Part]
+// gives the key of a part. Compare keys with ==: two keys of parts are equal
+// only if the same object has them.
 type Key struct {
 	Kind string
 	Name string
+
+	// owner is the Key of the object that has a part, or nil.
+	owner any
+}
+
+// Part returns the key of a part of the object, such as a member of a pool:
+// ltm/pool/members and /Common/web1:80. [Transaction.Add] and
+// [Transaction.Delete] take it.
+func (key Key) Part(kind, name string) Key { return Key{Kind: kind, Name: name, owner: key} }
+
+// Parent returns the key of the object that has a part. It is false for a key
+// of no part.
+func (key Key) Parent() (Key, bool) {
+	owner, ok := key.owner.(Key)
+	return owner, ok
 }
 
 // String returns the kind and the name.

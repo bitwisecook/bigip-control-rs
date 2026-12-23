@@ -6,10 +6,8 @@ import CBigip
 
 /// One change of a preview.
 public struct Change: Sendable, Hashable {
-    /// Catalogue kind of the object.
-    public let kind: String
-    /// Full name of the object.
-    public let name: String
+    /// The object or the part.
+    public let key: Key
     /// Path of the field.
     public let path: [String]
     /// Such as `managed_change`, `pending` or `no_change`.
@@ -22,8 +20,7 @@ public struct Change: Sendable, Hashable {
     public let value: Value?
 
     init(_ change: bigip_change) {
-        kind = text(change.kind) ?? ""
-        name = text(change.name) ?? ""
+        key = Key(borrowing: change.key)
         path = UnsafeBufferPointer(start: change.path, count: change.path_count).map {
             text($0) ?? ""
         }

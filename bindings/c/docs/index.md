@@ -241,6 +241,8 @@ bigip_ltm_pool_members_set_ratio(bigip_ltm_pool_edit_members(edit, "/Common/web1
 bigip_ltm_pool_clear_description(edit, &error);
 ```
 
+- `bigip_key_part` gives the key of a part, such as a member of a pool, for
+  `bigip_transaction_add` and `bigip_transaction_delete`.
 - `bigip_<kind>_of` refuses an observation of another kind, and
   `bigip_<kind>_edit_of` a key of another kind.
 - A getter returns `BIGIP_GOT_VALUE`, `BIGIP_GOT_EMPTY` for a field that is not

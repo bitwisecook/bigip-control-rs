@@ -133,7 +133,7 @@ func claims(found *C.bigip_claims) []*Claim {
 		key := C.bigip_claim_key(entry)
 		claim := &Claim{
 			Authority: goText(C.bigip_claim_authority(entry)),
-			Key:       Key{Kind: goText(C.bigip_key_kind(key)), Name: goText(C.bigip_key_name(key))},
+			Key:       goKey(key),
 			Owner:     goText(C.bigip_claim_owner(entry)),
 			Managed:   []string{},
 			Digest:    goText(C.bigip_claim_digest(entry)),

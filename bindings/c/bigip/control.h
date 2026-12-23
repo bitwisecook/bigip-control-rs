@@ -288,7 +288,8 @@ bigip_result bigip_drivers_invoke(const bigip_drivers *drivers, const bigip_prov
 typedef struct bigip_adaptor bigip_adaptor;
 /** A device of an adaptor. */
 typedef struct bigip_device bigip_device;
-/** The key of an object: its catalogue kind and its full name. */
+/** The key of an object: its catalogue kind and its full name. The key of a part also has the key
+ * of its object. */
 typedef struct bigip_key bigip_key;
 /** A loaded view. It never changes, and access does no I/O. */
 typedef struct bigip_view bigip_view;
@@ -336,6 +337,17 @@ const char *bigip_device_authority(const bigip_device *device);
 /** The key of an object of a catalogue kind, such as `ltm/pool`. No I/O. */
 bigip_result bigip_device_key(const bigip_device *device, const char *kind, const char *path,
                               bigip_key **key, bigip_error **error);
+/**
+ * The key of a part of the object, such as a member of a pool: `ltm/pool/members` and
+ * `/Common/web1:80`. bigip_transaction_add() and bigip_transaction_delete() take it. The name is
+ * the one of bigip_observation_part_name(). The key does not depend on `key`. No I/O.
+ */
+bigip_result bigip_key_part(const bigip_key *key, const char *kind, const char *name,
+                            bigip_key **part, bigip_error **error);
+/** A copy of a key that a view, a preview or a claim lends. Free it with bigip_key_free(). */
+bigip_key *bigip_key_copy(const bigip_key *key);
+/** The key of the object that has a part, lent until `key` is freed. NULL for a key of no part. */
+const bigip_key *bigip_key_parent(const bigip_key *key);
 const char *bigip_key_kind(const bigip_key *key);
 const char *bigip_key_name(const bigip_key *key);
 void bigip_key_free(bigip_key *key);
@@ -631,11 +643,11 @@ typedef struct {
     const char *pending; /**< Non-NULL: a value that this source gives later; `value` is not read. */
 } bigip_field_value;
 
-/** Creates an object with these fields. */
+/** Creates an object, or a part of one, with these fields. */
 bigip_result bigip_transaction_add(bigip_transaction *transaction, const bigip_key *key,
                                    const bigip_field_value *fields, size_t field_count,
                                    bigip_error **error);
-/** Deletes an object. */
+/** Deletes an object, or a part of one. */
 bigip_result bigip_transaction_delete(bigip_transaction *transaction, const bigip_key *key,
                                       bigip_error **error);
 /**
@@ -867,8 +879,7 @@ bigip_result bigip_estate_recover(const bigip_estate *estate, const bigip_call *
 
 /** One change of a preview. */
 typedef struct {
-    const char *kind; /**< Catalogue kind of the object. */
-    const char *name; /**< Full name of the object. */
+    const bigip_key *key;    /**< The object or the part, lent until the preview is freed. */
     const char *const *path; /**< Path of the field. */
     size_t path_count; /**< Number of names in the path. */
     const char *classification; /**< Such as `managed_change`, `pending` or `no_change`. */

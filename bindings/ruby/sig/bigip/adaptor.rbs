@@ -205,7 +205,9 @@ module BigIP
   class Key
     attr_reader kind: String
     attr_reader name: String
+    attr_reader parent: Key?
 
+    def part: (String kind, String name) -> Key
     def ==: (untyped other) -> bool
     def eql?: (untyped other) -> bool
     def hash: () -> Integer
@@ -269,8 +271,7 @@ module BigIP
   end
 
   class Change
-    attr_reader kind: String
-    attr_reader name: String
+    attr_reader key: Key
     attr_reader path: Array[String]
     attr_reader classification: String
     attr_reader before: field_value?
