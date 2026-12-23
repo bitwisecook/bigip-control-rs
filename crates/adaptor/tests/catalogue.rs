@@ -28,6 +28,9 @@ fn the_list_of_managed_fields_tells_what_a_change_can_do() {
         ("ltm/pool", "description", "change"),
         ("ltm/rule", "code", "change"),
         ("ltm/node", "address", "create"),
+        ("ltm/node", "fqdn", "create"),
+        ("ltm/node", "fqdn-interval", "change"),
+        ("ltm/profile/client-ssl/cert-key-chain", "cert", "change"),
         ("sys/file/ssl-cert", "subject", "none"),
     ] {
         assert_eq!(field(kind, name)["write"], write, "{kind} {name}");
