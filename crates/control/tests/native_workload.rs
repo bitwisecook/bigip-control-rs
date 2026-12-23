@@ -3297,11 +3297,14 @@ fn a_translation_in_its_native_form_is_refused_before_the_device_sees_it() {
         change.load(&Call::new()).unwrap();
         let blockers = &change.preview().blockers;
         assert_eq!(blockers.is_empty(), ready, "{blockers:?}");
-        assert!(
-            blockers
-                .iter()
-                .all(|b| b.message.contains("set snat to none"))
-        );
+        if !ready {
+            let says = |text: &str| blockers.iter().any(|b| b.message.contains(text));
+            assert!(says("set snat to none"), "{blockers:?}");
+            assert!(
+                says("has no field source-address-translation"),
+                "{blockers:?}"
+            );
+        }
     }
 }
 
