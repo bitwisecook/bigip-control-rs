@@ -393,7 +393,10 @@ jobs:
           python bindings/tests/test_rest_target.py -- python bindings/python/examples/driver/rest_target.py
           python bindings/tests/test_rest_catalogue.py -- python bindings/python/tests/driver/rest_catalogue_fixture.py
           python bindings/tests/test_tmsh_fixture.py --raw-change "$CARGO_TARGET_DIR/debug/examples/tmsh_fixture" -- python -m unittest discover -s bindings/python/tests -t bindings/python -p test_tmsh.py
-          python bindings/tests/test_archive_fixture.py -- python bindings/python/examples/adaptor/archive.py
+          python bindings/tests/test_archive_fixture.py --loaded -- python bindings/python/examples/adaptor/archive.py
+          python bindings/tests/test_rest_manual.py --language Python -- python bindings/python/examples/driver/inspect_rest.py
+          python bindings/python/examples/adaptor/object.py fixtures/archive-objects.scf ltm/pool /Tenant/App/backend
+          python bindings/python/examples/adaptor/observe.py /Common/checkout --scf fixtures/checkout.scf
           python bindings/python/examples/layers.py --typed
           bash bindings/tests/test-bindings.sh python
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -424,19 +427,19 @@ jobs:
             runtime=$("$interpreter" -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")')
             python bindings/tests/test_rest_catalogue_https.py --out "$RUNNER_TEMP/rest-https/python-$runtime.json" -- "$interpreter" bindings/python/tests/driver/rest_catalogue_https.py
             python bindings/tests/test_rule_timing.py -- "$interpreter" bindings/python/examples/profile/timing.py
-            python bindings/tests/test_timing_sample.py -- "$interpreter" bindings/python/examples/profile/sample_timing.py
-            python bindings/tests/test_connection_sample.py -- "$interpreter" bindings/python/examples/profile/sample_connections.py
-            python bindings/tests/test_declared.py -- "$interpreter" bindings/python/examples/driver/declared.py
+            python bindings/tests/test_timing_sample.py --taxonomy-codes -- "$interpreter" bindings/python/examples/profile/sample_timing.py
+            python bindings/tests/test_connection_sample.py --taxonomy-codes -- "$interpreter" bindings/python/examples/profile/sample_connections.py
+            python bindings/tests/test_declared.py --taxonomy-codes -- "$interpreter" bindings/python/examples/driver/declared.py
             python bindings/tests/test_secrets.py -- "$interpreter" bindings/python/examples/secret/agent_secrets.py
             "$interpreter" bindings/python/examples/secret/write_secret.py --help
             "$interpreter" -m unittest discover -s bindings/python/tests -t bindings/python -p test_edits.py
             python bindings/tests/test_tmsh_change.py --example -- "$interpreter" bindings/python/examples/driver/tmsh_change.py
             python bindings/tests/test_tmsh_change.py -- "$interpreter" bindings/python/tests/driver/tmsh_change.py
-            python bindings/tests/test_rest_pool_members.py --configuration -- "$interpreter" bindings/python/examples/adaptor/pool_members.py
-            python bindings/tests/test_rest_monitor_timing.py -- "$interpreter" bindings/python/examples/adaptor/monitor_timing.py
-            python bindings/tests/test_rest_virtual_configuration.py -- "$interpreter" bindings/python/examples/adaptor/virtual_configuration.py
+            python bindings/tests/test_rest_pool_members.py --configuration --loaded -- "$interpreter" bindings/python/examples/adaptor/pool_members.py
+            python bindings/tests/test_rest_monitor_timing.py --full-width --loaded -- "$interpreter" bindings/python/examples/adaptor/monitor_timing.py
+            python bindings/tests/test_rest_virtual_configuration.py --loaded -- "$interpreter" bindings/python/examples/adaptor/virtual_configuration.py
             python bindings/tests/test_tmsh_https.py --self-check -- "$interpreter" -m unittest discover -s bindings/python/tests -t bindings/python -p test_tmsh.py
-            python bindings/tests/test_tmsh_https.py --virtual-configuration -- "$interpreter" bindings/python/examples/adaptor/virtual_configuration.py /Tenant/App/checkout --tmsh
+            python bindings/tests/test_tmsh_https.py --virtual-configuration --loaded -- "$interpreter" bindings/python/examples/adaptor/virtual_configuration.py /Tenant/App/checkout --tmsh
           done
       - name: Install Tcl SDKs and Tcllib
         run: bash tools/install-tcl-ci.sh --test-91

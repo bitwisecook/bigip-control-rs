@@ -3,8 +3,8 @@
 import argparse
 from os import environ
 
-from bigip_control import Connection, Providers, RestDriver, TmshDriver
-from bigip_control.adaptor import Adaptor
+from bigip_control import Adaptor, Connection, Providers, RestDriver, TmshDriver
+from bigip_control.model import ltm
 
 parser = argparse.ArgumentParser(description="Read a BIG-IP virtual server's listener and links")
 parser.add_argument("virtual", help="Qualified virtual server path")
@@ -18,12 +18,17 @@ authority = f"[{host}]:{port}" if ":" in host and not host.startswith("[") else 
 https = Connection.https(authority, username, verify_tls=verify_tls)
 driver = TmshDriver(Connection.shell_over_rest(https)) if args.tmsh else RestDriver(https)
 providers = Providers(credentials=lambda authority, account: environ["BIGIP_PASSWORD"])
-adaptor = Adaptor(driver=driver, providers=providers)
-readback = adaptor.virtual_server(args.virtual).read_configuration()
-endpoint = readback.destination
-domain = endpoint.route_domain if endpoint.route_domain is not None else "-"
-port = endpoint.port if endpoint.port is not None else "-"
-print(endpoint.address, domain, port, readback.revision)
-print("pool", readback.pool.path if readback.pool is not None else "-")
-for rule in readback.rules:
-    print("rule", rule.path)
+device = Adaptor.open({"site": driver}, providers).device("site")
+
+key = device.key("ltm/virtual", args.virtual)
+observation = device.load(keys=[key]).get(key)
+if observation is None or observation.presence != "present":
+    raise SystemExit(f"{args.virtual} is not present")
+virtual = ltm.Virtual(observation)
+rules = virtual.rules or ()  # raises if the device gave a rule without its folder
+listener = virtual.destination
+domain = listener.route_domain if listener.route_domain is not None else "-"
+print(listener.ip, domain, listener.port, observation.revision or "-")
+print("pool", virtual.default_pool or "-")
+for rule in rules:
+    print("rule", rule)

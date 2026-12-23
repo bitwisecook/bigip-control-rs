@@ -42,7 +42,6 @@ MANUAL_FOLDERS = ("bindings", "crates/control/docs", "docs/guides")
 # The site has these generated folders but the repository does not. The pages link to them with repository paths.
 SITE_FOLDERS = {"coverage", "reference", "rustdoc", PYTHON_MANUAL, TCL_MANUAL, GO_MANUAL,
                 *(folder for folder, _ in native_binding_docs.NATIVE.values())}
-REFERENCE_LANGUAGES = render_tcl_reference.MANAGED_REFERENCE_LANGUAGES
 # The modules of the JavaScript binding: the main entry, then the folder of each layer. The adaptor has one module
 # for each type.
 JS_ADAPTOR_TYPES = ("errors", "key", "view", "claim", "preview", "run", "transaction", "device", "fixture", "profile",
@@ -178,7 +177,7 @@ EXAMPLE_FILES = {
         "bindings/python/examples/adaptor/virtual_configuration.py",
         "bindings/python/examples/model/objects.py",
         "bindings/python/examples/estate/estate.py", "bindings/python/examples/layers.py",
-        "bindings/python/examples/adaptor/observe.py", "bindings/python/examples/orchestrator/rollout.py",
+        "bindings/python/examples/adaptor/observe.py", "bindings/python/examples/adaptor/object.py", "bindings/python/examples/driver/inspect_rest.py", "bindings/python/examples/orchestrator/rollout.py",
         "bindings/python/examples/estate/typed_deploy.py",
         "bindings/python/examples/adaptor/monitor_policy.py",
         "bindings/python/examples/estate.svg", "bindings/python/examples/canary.svg",
@@ -201,7 +200,7 @@ img {{ max-width: 100%; height: auto; }}
 code {{ font-size: .9em; }} table {{ border-collapse: collapse; display: block; overflow: auto; }}
 td, th {{ border: 1px solid GrayText; padding: .35rem .65rem; text-align: left; }}
 """.replace("{{", "{").replace("}}", "}")
-EXAMPLE = re.compile(r"^<!-- example: (source|rest|observe|tmsh) (\S+) -->$", re.MULTILINE)
+EXAMPLE = re.compile(r"^<!-- example: source (\S+) -->$", re.MULTILINE)
 SOURCE_LANGUAGES = {
     ".c": "c", ".cpp": "cpp", ".go": "go", ".java": "java", ".mjs": "javascript",
     ".html": "html", ".mts": "typescript", ".py": "python", ".rb": "ruby", ".rs": "rust", ".tcl": "tcl",
@@ -225,24 +224,11 @@ def relative(path, start):
 def example_blocks(path, source):
     """Replace each example directive with a code block that holds the example."""
     def expand(match):
-        kind, target = match.groups()
-        if kind == "source":
-            script = (ROOT / target).resolve()
-            if not script.is_relative_to(ROOT) or not script.is_file() or script.suffix not in SOURCE_LANGUAGES:
-                raise ValueError(f"{path}: invalid example source {target}")
-            language = SOURCE_LANGUAGES[script.suffix]
-            program = script.read_text(encoding="utf-8")
-        elif target not in REFERENCE_LANGUAGES:
-            raise ValueError(f"{path}: unsupported example language {target}")
-        else:
-            language = target.lower()
-            if kind == "rest":
-                _, _, programs = render_rest_usage.example_programs(render_rest_usage.VIRTUAL, "GET")
-            else:
-                programs = render_tcl_reference.read_programs(
-                    "virtual", "destination pool", ssh=kind == "tmsh",
-                )
-            program = programs[target]
+        script = (ROOT / match[1]).resolve()
+        if not script.is_relative_to(ROOT) or not script.is_file() or script.suffix not in SOURCE_LANGUAGES:
+            raise ValueError(f"{path}: invalid example source {match[1]}")
+        language = SOURCE_LANGUAGES[script.suffix]
+        program = script.read_text(encoding="utf-8")
         return f"```{language}\n{program.rstrip()}\n```"
 
     return EXAMPLE.sub(expand, source)

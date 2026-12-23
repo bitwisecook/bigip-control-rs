@@ -9,7 +9,6 @@ import unittest
 from pathlib import Path
 
 from bigip_control import Adaptor, ArchiveDriver, AsyncAdaptor, BigipError, Connection, Providers
-from bigip_control.adaptor import Adaptor as ProjectionAdaptor, DriverError, ObjectId, ObservationState
 from bigip_control.estate import Estate, preview_with_drivers
 from bigip_control.secret import SecretToken
 
@@ -65,7 +64,7 @@ class ArchiveDriverTest(unittest.TestCase):
         asyncio.run(open_async())
         self.assertEqual(lookups, ["archive-passphrase"] * 3)
 
-    def test_encrypted_ucs_protected_projection_and_connected_estate(self):
+    def test_encrypted_ucs_in_a_connected_estate(self):
         manifest_path = Path(__file__).resolve().parents[4] / "fixtures/estate/checkout-rehearsal.json"
         manifest = json.loads(manifest_path.read_text())["manifest"]
         encrypted = (FIXTURES / "sample-encrypted.ucs").read_bytes()
@@ -80,12 +79,6 @@ class ArchiveDriverTest(unittest.TestCase):
             return (FIXTURES / "sample.passphrase").read_bytes()
 
         providers = Providers.in_memory().secrets(resolver)
-        with self.assertWarns(DeprecationWarning):
-            projection = ProjectionAdaptor(driver=driver, authority="east", providers=providers)
-        observed = projection.observe(ObjectId("east", "ltm/pool", POOL), fields=["members"])
-        self.assertEqual(observed.state, ObservationState.PRESENT)
-        self.assertGreater(len(projection.load("ltm/pool")), 0)
-
         plain = ArchiveDriver(Connection.file(FIXTURES / "sample.ucs"))
         expected = preview_with_drivers(manifest, connections={"east": plain})
         connected = {"east": driver}
@@ -94,15 +87,12 @@ class ArchiveDriverTest(unittest.TestCase):
         )
         planned = Estate(manifest, connected, providers=providers).preview()
         self.assertEqual(len(planned.steps), len(expected["steps"]))
-        self.assertEqual(lookups, ["archive-passphrase"] * 4)
+        self.assertEqual(lookups, ["archive-passphrase"] * 2)
 
         def failed(_lookup):
             raise RuntimeError("private resolver message")
 
         providers = Providers.in_memory().secrets(failed)
-        with self.assertWarns(DeprecationWarning), self.assertRaises(DriverError) as caught:
-            ProjectionAdaptor(driver=driver, authority="east", providers=providers)
-        self.assertNotIn("private resolver message", str(caught.exception))
         diagnostics = Estate(manifest, connected, providers=providers).preview().diagnostics
         east = [diagnostic for diagnostic in diagnostics if diagnostic.id.authority == "east"]
         self.assertTrue(east)

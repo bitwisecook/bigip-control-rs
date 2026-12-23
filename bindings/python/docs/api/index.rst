@@ -4,8 +4,8 @@ BIG-IP Python bindings
 The Python package gives typed views of BIG-IP objects, estate transactions and
 application rollout plans in stages.
 
-- :class:`bigip_control.adaptor.Adaptor` reads objects and follows their links
-  through a REST, tmsh or archive driver.
+- :class:`bigip_control.Adaptor` gives the devices. A :class:`bigip_control.Device`
+  loads objects and changes them through REST, tmsh and archive drivers.
 - :class:`bigip_control.estate.Estate` previews a manifest, compares it with the
   target and deploys it to a fixture.
 - :func:`bigip_control.application.plan` plans blue/green and canary stages on
@@ -77,13 +77,27 @@ Configuration graph and fixtures
    bigip_control.WriteReceipt
    bigip_control.invoke
 
-Drivers
-~~~~~~~
+Adaptor and drivers
+~~~~~~~~~~~~~~~~~~~
 
 .. autosummary::
    :toctree: api
    :nosignatures:
 
+   bigip_control.Adaptor
+   bigip_control.Device
+   bigip_control.Transaction
+   bigip_control.AsyncAdaptor
+   bigip_control.AsyncDevice
+   bigip_control.AsyncTransaction
+   bigip_control.View
+   bigip_control.Observation
+   bigip_control.FieldState
+   bigip_control.Key
+   bigip_control.Providers
+   bigip_control.Connection
+   bigip_control.RestDriver
+   bigip_control.TmshDriver
    bigip_control.ArchiveDriver
 
 Read a topology snapshot
@@ -118,36 +132,19 @@ no connection. The example prints the encoded target of a pool member.
 .. literalinclude:: examples/rest_target.py
    :language: python
 
-Managed adaptor and objects
-~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Object identities
+~~~~~~~~~~~~~~~~~
 
 .. autosummary::
    :toctree: api
    :nosignatures:
 
-   bigip_control.adaptor.Adaptor
-   bigip_control.adaptor.ManagedObject
-   bigip_control.adaptor.ManagedVirtualServer
-   bigip_control.adaptor.VirtualReadback
-   bigip_control.adaptor.ManagedPool
-   bigip_control.adaptor.ManagedPoolMember
-   bigip_control.adaptor.PoolReadback
-   bigip_control.adaptor.ObjectLink
+   bigip_control.model.ObjectId
    bigip_control.model.ObjectPath
    bigip_control.model.Folder
    bigip_control.model.Partition
-   bigip_control.adaptor.ManagedRule
-   bigip_control.adaptor.ManagedMonitor
-   bigip_control.adaptor.MonitorTiming
-   bigip_control.adaptor.ManagedDnsPool
-   bigip_control.adaptor.ManagedWideIp
-   bigip_control.adaptor.ProjectionUnavailableError
-   bigip_control.adaptor.DriverError
-   bigip_control.adaptor.ObjectId
-   bigip_control.adaptor.Observation
-   bigip_control.adaptor.ObservationState
-   bigip_control.adaptor.MonitorPolicy
-   bigip_control.adaptor.parse_monitor_policy
+   bigip_control.model.MonitorPolicy
+   bigip_control.model.parse_monitor_policy
 
 Parse a pool monitor policy
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -159,15 +156,20 @@ pass a quoted tmsh monitor expression as the first argument.
 .. literalinclude:: examples/monitor_policy.py
    :language: python
 
-iControl REST client
+iControl REST routes
 ~~~~~~~~~~~~~~~~~~~~
+
+A :class:`~bigip_control.driver.rest.Route` is a route template of the catalogue on a
+:class:`~bigip_control.RestDriver`. The example sends one read-only request.
+
+.. literalinclude:: examples/inspect_rest.py
+   :language: python
 
 .. autosummary::
    :toctree: api
    :nosignatures:
 
    bigip_control.driver.rest.request_target
-   bigip_control.driver.rest.RestClient
    bigip_control.driver.rest.Route
    bigip_control.driver.rest.Response
 
@@ -200,13 +202,13 @@ Estate preview and deployment
    bigip_control.estate.ConnectedPreview
    bigip_control.estate.FixtureWrite
    bigip_control.estate.ObservedObject
+   bigip_control.estate.Observation
+   bigip_control.estate.ObservationState
    bigip_control.estate.PreviewStep
    bigip_control.estate.ReadDiagnostic
-   bigip_control.estate.RESTResponse
    bigip_control.estate.RehearsalResult
    bigip_control.estate.preview_with_drivers
    bigip_control.estate.rehearse
-   bigip_control.estate.inspect_rest
 
 Rehearse a failed DNS publication
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -216,7 +218,7 @@ Install the Python package. Then run
 from the repository root. The fixture refuses the publication at the DNS
 authority after the LTM changes. The script makes sure that the compensation is
 complete. Each :class:`bigip_control.estate.FixtureWrite` holds the
-:class:`bigip_control.adaptor.ObjectId` of its object, with the name, kind and
+:class:`bigip_control.model.ObjectId` of its object, with the name, kind and
 partition. If the authority supplied a qualified name, the path is a
 :class:`bigip_control.model.ObjectPath` with a folder and a partition.
 
@@ -271,7 +273,7 @@ counter.
    :language: python
 
 Set ``BIGIP_HOST``, ``BIGIP_USERNAME`` and ``BIGIP_PASSWORD``. Then pass the
-qualified rule path to the program below. The adaptor compares the device identity
+qualified rule path to the program below. The driver compares the device identity
 before and after the read, and returns the identity in the sample.
 
 .. literalinclude:: examples/sample_timing.py
@@ -300,6 +302,7 @@ before and after the read, and returns the identity in the sample.
    bigip_control.profile.DeviceIdentity
    bigip_control.profile.TimingSample
    bigip_control.profile.parse_timing
+   bigip_control.profile.sample_timing
    bigip_control.profile.replay
    bigip_control.profile.disassemble
 
@@ -307,7 +310,7 @@ Connection table
 ~~~~~~~~~~~~~~~~
 
 Set ``BIGIP_HOST``, ``BIGIP_USERNAME`` and ``BIGIP_PASSWORD``. Then pass the
-listener port to this example. The adaptor returns native :mod:`ipaddress`
+listener port to this example. The driver returns native :mod:`ipaddress`
 objects. The two legs of a connection have separate counters. The direction of a
 counter is relative to the appliance.
 
@@ -323,13 +326,14 @@ counter is relative to the appliance.
    bigip_control.profile.connections.Connection
    bigip_control.profile.connections.ConnectionTable
    bigip_control.profile.connections.ConnectionSample
+   bigip_control.profile.connections.sample_connections
 
 Plan a declared application
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 The Declarative API of BIG-IP 21.1 holds all the objects of one application in
 one declaration. :func:`bigip_control.driver.declared.plan` compares two declarations
-and opens no connection. :meth:`~bigip_control.adaptor.Adaptor.check_declared`
+and opens no connection. :func:`bigip_control.driver.declared.check`
 shows what prevents the plan on a device.
 
 Set ``BIGIP_HOST``, ``BIGIP_USERNAME`` and ``BIGIP_PASSWORD``. Then pass the path
@@ -367,6 +371,9 @@ through the transaction.
    bigip_control.driver.declared.Outcome
    bigip_control.driver.declared.DeclarationError
    bigip_control.driver.declared.DeclarationReason
+   bigip_control.driver.declared.applications
+   bigip_control.driver.declared.application
+   bigip_control.driver.declared.check
    bigip_control.driver.declared.compare
    bigip_control.driver.declared.ComparedApplication
    bigip_control.driver.declared.rehearse
@@ -375,7 +382,7 @@ through the transaction.
 Use any tmsh component
 ~~~~~~~~~~~~~~~~~~~~~~
 
-:meth:`Adaptor.tmsh <bigip_control.adaptor.Adaptor.tmsh>` reads any component, and a
+:func:`bigip_control.driver.tmsh.read` reads any component, and a
 :class:`~bigip_control.driver.tmsh.Writer` changes the device. Set ``BIGIP_HOST``,
 ``BIGIP_USERNAME``, ``BIGIP_PASSWORD`` and ``BIGIP_KNOWN_HOSTS``. Then pass the path of a
 pool and a description to this example. To use iControl REST, set
@@ -432,15 +439,12 @@ Read a pool's configured members
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Set ``BIGIP_HOST``, ``BIGIP_USERNAME`` and ``BIGIP_PASSWORD``. Then pass the
-qualified pool path to this example. The REST adaptor makes sure that the
-collection is complete before it returns named members. An unresolved member has
-a name but no endpoint.
+qualified pool path to this example. If the driver cannot make sure that the
+collection is complete, the member list is not known and the example stops. A member
+without an IP address has a dash.
 
-To read the members and the monitor policy together, pass ``--with-monitor``.
-:meth:`~bigip_control.adaptor.ManagedPool.read_configuration` returns the typed
-members, the monitor policy and the revision of the observation. If the pool
-generation or the policy changes during the REST read, the configuration is not
-available.
+One :meth:`~bigip_control.Device.load` reads the members, the monitor and the
+revision together. To print the monitor policy too, pass ``--with-monitor``.
 
 .. literalinclude:: examples/pool_members.py
    :language: python
@@ -459,12 +463,10 @@ Read a virtual server's configuration
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Set ``BIGIP_HOST``, ``BIGIP_USERNAME`` and ``BIGIP_PASSWORD``. Then pass the
-qualified path of the virtual server to the script.
-:meth:`~bigip_control.adaptor.ManagedVirtualServer.read_configuration`
-returns a typed listener endpoint, an optional pool and an ordered tuple of
-iRule handles. All the values have the same revision. If the driver cannot
-supply all the fields, the method raises
-:class:`~bigip_control.adaptor.ProjectionUnavailableError`.
+qualified path of the virtual server to the script. A
+:class:`bigip_control.model.ltm.Virtual` gives the listener, the optional pool and
+the ordered iRules of one observation, with one revision. If the driver did not read
+a field, its property raises ``NotLoadedError``.
 
 To read through tmsh on the HTTPS connection, pass ``--tmsh``. The result has the
 same type.
@@ -475,7 +477,7 @@ same type.
 Follow linked objects and plan changes
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-:meth:`~bigip_control.adaptor.Adaptor.load` reads linked objects into an
+:meth:`~bigip_control.Device.load` reads linked objects into an
 immutable view. Each object has links to the objects that it uses, and
 ``used_by`` gives the objects that use it. A draft holds changes to a view, and
 :meth:`~bigip_control.model.objects.Draft.preview` puts the changes in a safe order. These

@@ -21,10 +21,9 @@ print(graph.virtual_server("/Common/checkout").destination.address)
 
 `invoke` runs in the Python process and returns an envelope with a result or an error. The typed graph uses `ipaddress` values. `FixtureRollout` runs promotion and rollback in memory. The [package README](../README.md) has the fixture example.
 
-The [managed adaptor](adaptor.md#managed-object-handles) gives handles for virtual
-servers, pools, iRules, monitors and DNS objects. The
-[REST route interface](reference/adaptor/rest.md) gives the native status, headers
-and body on the same connection.
+The [managed adaptor](adaptor.md) reads the objects of a device into typed views and
+changes them in transactions. The [REST route interface](reference/adaptor/rest.md)
+gives the native status, headers and body of any route.
 
 [How the adaptor, estate and application layers fit together](layers.md)
 
@@ -132,7 +131,7 @@ contains native IP values and separate counters for the two legs of a connection
 
 <!-- example: source bindings/python/examples/profile/sample_connections.py -->
 
-[Python API reference](../../../python-api/api/bigip_control.adaptor.Adaptor.html#bigip_control.adaptor.Adaptor.sample_connections)
+[Python API reference](../../../python-api/api/bigip_control.profile.connections.sample_connections.html)
 
 ## Plan a declared application
 
@@ -148,12 +147,13 @@ Use a checked workload transaction to change an application.
 [Python workload transaction](reference/adaptor/index.md#plan-onboarding-and-workloads)
 
 `declared.compare` compares a declaration with a saved response. `declared.rehearse`
-runs a plan on a device in memory. A `DeclarationError` has the `reason`, and an
-`ApplyError` has the `outcome`.
+runs a plan on a device in memory. `declared.applications`, `declared.application` and
+`declared.check` read a device through a `RestDriver`. A `DeclarationError` has the
+`reason`, and an `ApplyError` has the `outcome`.
 
 <!-- example: source bindings/python/examples/driver/declared.py -->
 
-[Python API reference](../../../python-api/api/bigip_control.adaptor.Adaptor.html#bigip_control.adaptor.Adaptor.check_declared) · [Rules and limits](../../protocol/docs/declared.md)
+[Python API reference](../../../python-api/api/bigip_control.driver.declared.check.html) · [Rules and limits](../../protocol/docs/declared.md)
 
 ## Use secrets
 
@@ -205,20 +205,19 @@ A `SecretValue` clears its memory at the end of a `with` block. `reveal` returns
 
 ## Use any tmsh component
 
-`Adaptor.tmsh` reads any component of tmsh, and a `bigip_control.driver.tmsh.Writer` changes the
-device. [Example and rules](adaptor.md#use-any-tmsh-component)
+`bigip_control.driver.tmsh.read` reads any component of tmsh, and a `Writer` changes the device. [Example and rules](adaptor.md#use-any-tmsh-component)
 
 ## Write an exchange in Python
 
 To send iControl REST requests with your own HTTP client, make a subclass of
 `transport.Exchange` with a `send` method. It gets a `Request` and returns a
 `rest.Response`. The library makes the requests, checks the answers and puts the value
-of each secret in the request, from the `secrets` of your exchange.
+of each secret in the request. `Providers.secrets` supplies the values.
 
 ```python
 class SessionExchange(transport.Exchange):
-    def __init__(self, session, origin, secrets=None):
-        self.session, self.origin, self.secrets = session, origin, secrets
+    def __init__(self, session, origin):
+        self.session, self.origin = session, origin
 
     def send(self, request):
         answer = self.session.request(
@@ -228,8 +227,9 @@ class SessionExchange(transport.Exchange):
 
 session = requests.Session()
 session.auth = (user, password)
-exchange = SessionExchange(session, "https://bigip.shop.example", EnvSecretResolver())
-adaptor = Adaptor.open({"shop": RestDriver(Connection.exchange(exchange))})
+exchange = SessionExchange(session, "https://bigip.shop.example")
+providers = Providers.in_memory().secrets(EnvSecretResolver())
+adaptor = Adaptor.open({"shop": RestDriver(Connection.exchange(exchange))}, providers)
 ```
 
 Send each request one time. If `send` raises an exception, the library reports that the
@@ -245,30 +245,30 @@ through it.
 
 Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Then run
 `python pool_members.py /Common/backend` with the qualified path of the pool. Each
-named member has a link to its pool, and an optional address, route domain and
-port. If the adaptor cannot make sure that the collection is complete, it raises an
-error.
+line has the name of a member, its address, its route domain and its port. If the
+driver cannot make sure that the collection is complete, the member list is not known
+and the script stops.
 
-To read the members and the monitor policy in one typed observation, pass
-`--with-monitor`. The script then calls `ManagedPool.read_configuration`.
+One load reads the members and the monitor. To print the monitor policy and the
+revision too, pass `--with-monitor`.
 
 <!-- example: source bindings/python/examples/adaptor/pool_members.py -->
 
-[Python API reference](../../../python-api/api/bigip_control.adaptor.ManagedPool.html#bigip_control.adaptor.ManagedPool.members)
+[Python API reference](../../../python-api/api/bigip_control.Device.html#bigip_control.Device.load)
 
 ## Read TCP monitor timing
 
 Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Then run
-`python monitor_timing.py /Common/tcp-check`. The timing object contains the
-interval, the timeout and the revision of one read.
+`python monitor_timing.py /Common/tcp-check`. The script prints the interval, the
+timeout and the revision of one read.
 
 <!-- example: source bindings/python/examples/adaptor/monitor_timing.py -->
 
 ## Read a virtual server's configuration
 
 Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Then run
-`python virtual_configuration.py /Common/frontend`. The managed read returns the
-listener, the optional pool and the ordered iRule links with one revision. An empty
+`python virtual_configuration.py /Common/frontend`. One load reads the
+listener, the optional pool and the ordered iRules with one revision. An empty
 iRule list and an unset pool are valid results.
 
 To read through tmsh on the HTTPS connection, run

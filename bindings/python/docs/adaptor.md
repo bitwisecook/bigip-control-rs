@@ -2,8 +2,9 @@
 
 [Python manual](index.md) · [Driver coverage](../../coverage.md)
 
-`bigip_control.adaptor` has the operations and the managed values.
-`bigip_control.transport` has the driver options.
+`bigip_control` has the adaptor, the connections and the drivers. `bigip_control.model`
+has the typed classes of the objects, and `bigip_control.driver` has the raw calls of
+each driver.
 
 ## Open an adaptor and change a pool
 
@@ -128,10 +129,13 @@ outcomes = tx.commit(timeout=60)
   fails stops the stage with `PartialError`, which has the outcome of each
   device. `outcome.revert()` undoes one participant.
 
-<!-- example: source bindings/python/examples/adaptor/observe.py -->
+## Read an object and follow its links
 
-Select the driver when you build the adaptor. The read calls are the same for all
-drivers.
+`device.load(kind, name, follow=["default-pool"])` reads an object with the objects that
+it links to. Without a name, it reads all the objects of the kind. Select the driver when
+you open the adaptor. The read calls are the same for all drivers.
+
+<!-- example: source bindings/python/examples/adaptor/observe.py -->
 
 | Driver | Options |
 | --- | --- |
@@ -141,32 +145,28 @@ drivers.
 | `TmshDriver(Connection.ssh(authority, account, known_hosts))` | Read through SSH, with the known-hosts file that you give. |
 | `TmshDriver(Connection.shell_over_rest(Connection.https(authority, account)))` | Read through the iControl REST utility endpoint. The account must have permission to run the tmsh command. |
 
-## Managed object handles
+## Observations
 
-Get a handle with `appliance.virtual_server(path)`, `appliance.pool(path)`,
-`appliance.rule(path)` or `appliance.monitor(path)`. The object path must be fully
-qualified. Each handle has an `id` for plans and a `path` to show. To use the
-authority name of an estate, pass `authority="east"` to the adaptor.
+`View.get(key)` gives an `Observation`: the state of one object in one read.
 
-- `virtual.destination` is an `Endpoint`. An IP address in it is a native
-  `ipaddress` value.
-- `virtual.pool` is a pool handle on the same connection. It is `None` if the
-  driver confirms that the virtual server has no default pool.
-- `virtual.rules` gives iRule handles. Each handle has a `source` property.
-- `pool.members` gives the name of each member, with its endpoint if the driver
-  can resolve it.
-- `pool.configured_endpoints` reads the member names as endpoints. Each name must
-  be an address or a DNS name.
-- `pool.monitor_policy` and `pool.members` are independent reads.
-- `monitor.interval` and `monitor.timeout` are integers in seconds.
+- `presence` is `"present"`, `"absent"` or `"unknown"`. A driver says `"absent"` only if
+  it can prove it.
+- `revision` is the generation of the object, if the driver supplies one.
+- `field(name)` gives a `FieldState` for a name of the catalogue, such as
+  `load-balancing-mode`. Its `state` is `"known"`, `"null"`, `"unset"`, `"opaque"` or
+  `"unread"`. Read its `value` only when the state is `"known"` or `"opaque"`.
+- `bigip_control.model.parse_monitor_policy` parses the `monitor` field of a pool.
 
-Each access to a property is a read through the adaptor. If the driver cannot
-establish the value, the property raises `ProjectionUnavailableError`. The error
-holds the object identity, the requested property and the observation state.
+The next program reads an object of any kind. Its first argument is `rest`, `ssh`,
+`shell` (tmsh over HTTPS) or the filename of a snapshot. Run
+`python object.py rest ltm/pool /Common/web`.
+
+<!-- example: source bindings/python/examples/adaptor/object.py -->
 
 ## Use any tmsh component
 
-`Adaptor.tmsh` reads any component, and a `bigip_control.driver.tmsh.Writer` changes the device. The
+`bigip_control.driver.tmsh.read` reads any component, and a `Writer` changes the device. Both
+take a `TmshDriver`, and `Providers` for its password. The
 example reads a pool through tmsh, checks a change on the device, and sends it.
 Set `BIGIP_HOST`, `BIGIP_USERNAME`, `BIGIP_PASSWORD` and `BIGIP_KNOWN_HOSTS`. To use
 iControl REST, set `BIGIP_TMSH_TRANSPORT=rest` instead of the known hosts.
@@ -181,42 +181,26 @@ Run `python tmsh_change.py /Common/web "Web service"`.
 - `transaction` sends commands together or not at all, `merge` sends configuration text such
   as an iRule, and `edit` gives the text of one object to your function.
 - A `ChangeError` has the `delivery`, which tells how far the change came.
-- `tmsh.read` reads without an adaptor.
+- These are the raw calls of the driver. They have no journal, no preview and no readback. For a
+  checked change, use a transaction.
 
 [Python API reference](../../../python-api/api/bigip_control.driver.tmsh.Writer.html) · [Rules and limits](../../protocol/docs/tmsh.md)
 
-## Object support
-
-| Object | Entry point | Native Python view |
-| --- | --- | --- |
-| Virtual server | `virtual_server(path)` | An endpoint, an optional linked pool and ordered iRule handles. |
-| Pool | `pool(path)` | Named members with optional endpoints, and the monitor policy, in independent reads. |
-| iRule | `rule(path)` | Source text. |
-| TCP monitor | `monitor(path)` | Interval and timeout in seconds. |
-| DNS pool | `dns_pool(path)` | Record type and server-qualified member names from configuration snapshots. |
-| Wide IP | `wide_ip(path)` | Record type and linked DNS pools from configuration snapshots. |
-| DNS server virtual, profile, WAF policy, firewall policy | `reference(kind, path)` | An identity for manifests and diagnostics. The drivers do not read its properties. |
-
 ## Native REST routes
 
-With an iControl REST driver, select a catalogue route with
-`appliance.rest[template]`. Call `get`, `head` or `options` with the path
-parameters of the route. The response has the status, the headers, the bytes and
-the decoded JSON.
+`bigip_control.driver.rest.Route` puts a route template of the catalogue on a
+`RestDriver`. Call `get`, `head` or `options` with the path parameters of the route.
+The response has the status, the headers, the bytes and the decoded JSON.
 
-<!-- example: rest Python -->
+<!-- example: source bindings/python/examples/driver/inspect_rest.py -->
 
-## Observation API
+## Errors
 
-- `ObjectId` contains an authority, a kind in catalogue form, such as `ltm/pool`,
-  and a qualified name. Its `partition` is the first folder of the name.
-- `Observation` contains a typed `ObservationState`, an optional revision and
-  owner, and a dictionary of the requested fields. Its `destination` is the same
-  native `Endpoint` as in the graph API, with `ipaddress` values for IP addresses.
-- `DriverError` has the diagnostic in its message. Its `code` is an [error code of
-  the binding protocol](../../protocol/docs/README.md#errors). It also has
-  `classification` and `delivery` if the REST layer supplies them.
+Each failure is a `BigipError` of `bigip_control.errors`. Its class gives the kind of
+failure, and `code` is an [error code of the
+library](../../protocol/docs/README.md#errors). `delivery` tells how far a request came.
+If your own exchange or credentials function raised the failure, its exception is the
+`__cause__`.
 
-The [driver coverage table](../../coverage.md) lists the properties that each
-driver supports. If a projection is not available, the state is
-`ObservationState.UNKNOWN`.
+The [driver coverage table](../../coverage.md) lists what each driver supports. A field
+that a driver cannot read has the state `"unread"`.

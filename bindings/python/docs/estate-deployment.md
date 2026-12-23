@@ -26,12 +26,12 @@ file.
 ## Deploy a fixture
 
 `estate.check_deployment(manifest, target)` examines a deployment and changes
-nothing. `estate.deploy(manifest, target)` runs it. A target is a `FixtureBackend`
-or a mapping from authority names to driver objects. The script above accepts the
-`deploy` and `rollback` modes.
+nothing. `estate.deploy(manifest, target)` runs it. The target is a `FixtureBackend`.
+Another target is a `TypeError`. The script above accepts the `deploy` and `rollback`
+modes.
 
-No driver supplies a qualified write. Thus `estate.deploy` runs only against a
-fixture. With drivers as the target, it raises `DriverError`.
+To change real devices, use
+[one transaction for many devices](adaptor.md#change-many-devices-in-one-transaction).
 
 ```sh
 python3 bindings/python/examples/estate/estate.py deploy fixtures/estate/checkout-rehearsal.json
@@ -40,8 +40,8 @@ python3 bindings/python/examples/estate/estate.py deploy fixtures/estate/checkou
 ### Build a topology in Python
 
 Define the desired topology with `Manifest`, `Authority`, `ServingPath` and
-`DesiredObject`. A configuration value can be a native `Endpoint`. An object
-handle can supply its `id` to a plan.
+`DesiredObject`. A configuration value can be a native `Endpoint`. An `ObjectId`
+names each object.
 
 <!-- example: source bindings/python/examples/estate/typed_deploy.py -->
 

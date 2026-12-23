@@ -321,54 +321,9 @@ _TYPES: dict[str, type[BigipError]] = {
 }
 
 
-# The codes of the binding protocol, with their class and code of the taxonomy
-# (errors.md "Across the bridge"). They go in the next minor version.
-_PROTOCOL = {
-    "invalid_request": ("invalid", "bigip.protocol.invalid-request"),
-    "request_too_large": ("invalid", "bigip.protocol.too-large"),
-    "unsupported_version": ("unsupported", "bigip.protocol.version"),
-    "unknown_operation": ("unsupported", "bigip.protocol.operation"),
-    "edit_refused": ("invalid", "bigip.edit.refused"),
-    "deployment_blocked": ("unsupported", "bigip.deploy.blocked"),
-    "wrong_device": ("integrity", "bigip.device.identity-changed"),
-    "denied": ("denied", "bigip.protocol.denied"),
-    "unauthenticated": ("unauthenticated", "bigip.protocol.unauthenticated"),
-    "internal_error": ("internal", "bigip.protocol.internal"),
-    "driver_error": ("unavailable", "bigip.read.failed"),
-}
-_TAXONOMY = {code: (class_, code) for class_, code in _PROTOCOL.values()}
-
-# The legacy response classes: a refusal is ``refused``, a busy device is
-# ``exhausted``, and a response that no record agrees with is ``internal``.
-_MODEL = {
-    "Empty": "not-found",
-    "NotFound": "not-found",
-    "Denied": "denied",
-    "Unauthenticated": "unauthenticated",
-    "Rejected": "refused",
-    "Busy": "exhausted",
-    "Unrecognised": "internal",
-}
-
-_DELIVERY = {"NotSent": "not-sent", "MaybeDelivered": "maybe-delivered", "Answered": "answered"}
-
-
-def _legacy(class_: str, code: str, message: str, delivery: str | None = None) -> _Record:
-    """The record of an error of a deprecated type. It is never retryable."""
-    return _Record(
-        code=code,
-        class_=class_,
-        message=message,
-        retry="never",
-        delivery=_DELIVERY.get(delivery or "", delivery or "answered"),
-        retryable=False,
-    )
-
-
-def _protocol(code: str, classification: str | None) -> tuple[str, str]:
-    """The class and the code of the taxonomy for a code of the protocol."""
-    class_, taxonomy = _TAXONOMY.get(code) or _PROTOCOL.get(code, ("internal", "bigip.protocol.internal"))
-    return _MODEL.get(classification or "", class_), taxonomy
+def _local(class_: str, code: str, message: str) -> _Record:
+    """The record of an error that this package finds. It is never retryable."""
+    return _Record(code=code, class_=class_, message=message, retry="never", delivery="not-sent", retryable=False)
 
 
 def _name(value: Any, key: str) -> str | None:

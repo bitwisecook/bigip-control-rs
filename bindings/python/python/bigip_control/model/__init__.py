@@ -1,8 +1,10 @@
 # SPDX-License-Identifier: MIT
 
-"""BIG-IP paths as subclasses of ``str``."""
+"""BIG-IP paths as subclasses of ``str``, object keys and monitor policies."""
 
 from __future__ import annotations
+
+from dataclasses import dataclass
 
 
 def _parts(path: str, minimum: int) -> list[str]:
@@ -81,3 +83,56 @@ class ObjectPath(str):
     def resolve(self, reference: str) -> ObjectPath:
         """Return a reference as a full path. A local name resolves to the folder of this object."""
         return ObjectPath(reference if reference.startswith("/") else f"{self.folder}/{reference}")
+
+
+@dataclass(frozen=True)
+class ObjectId:
+    """The key of an object: its authority, its kind and its name.
+
+    The kind is in catalogue form, such as ``"ltm/pool"``. The name is usually a
+    full path, and its first folder is the partition.
+    """
+
+    authority: str
+    kind: str
+    name: str
+
+    @property
+    def path(self) -> ObjectPath | None:
+        """The full path, or None if the authority did not supply one."""
+        try:
+            return ObjectPath(self.name)
+        except ValueError:
+            return None
+
+    @property
+    def partition(self) -> Partition | None:
+        """The first folder of the name, or None if the name is not a full path."""
+        path = self.path
+        return path.partition if path is not None else None
+
+    @classmethod
+    def from_path(cls, authority: str, kind: str, path: str) -> ObjectId:
+        """Build a key from a full path."""
+        return cls(authority, kind, str(ObjectPath(path)))
+
+
+@dataclass(frozen=True)
+class MonitorPolicy:
+    """A parsed monitor expression.
+
+    ``minimum`` is the number of monitors that must succeed, or None if the mode has
+    no quorum.
+    """
+
+    mode: str
+    monitors: tuple[str, ...]
+    minimum: int | None
+
+
+def parse_monitor_policy(expression: str) -> MonitorPolicy:
+    """Parse a tmsh monitor expression. Opens no connection."""
+    from bigip_control._protocol import request
+
+    policy = request("monitor_policy", expression)
+    return MonitorPolicy(policy["mode"], tuple(policy.get("monitors", ())), policy.get("minimum"))

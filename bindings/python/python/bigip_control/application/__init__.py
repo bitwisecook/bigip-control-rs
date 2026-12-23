@@ -8,7 +8,7 @@ from dataclasses import asdict, dataclass
 
 from bigip_control import FixtureRollout
 from bigip_control._protocol import request
-from bigip_control.adaptor import ObjectId
+from bigip_control.model import ObjectId
 from bigip_control.estate import ManifestInput, _identity, _manifest_input
 
 

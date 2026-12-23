@@ -10,8 +10,10 @@ import unittest
 from ipaddress import IPv4Address, IPv6Address
 from pathlib import Path
 
-from bigip_control import ArchiveDriver, Connection
 from bigip_control import (
+    Adaptor,
+    ArchiveDriver,
+    Connection,
     Endpoint,
     FixtureRollout,
     Graph,
@@ -21,8 +23,7 @@ from bigip_control import (
     UnresolvedReferenceError,
 )
 
-from bigip_control import adaptor
-from bigip_control.model import ObjectPath
+from bigip_control.model import ObjectPath, parse_monitor_policy
 
 SCF = """\
 ltm pool /Common/App/shared {
@@ -49,100 +50,24 @@ ltm virtual /Common/unset {
 """
 
 
-class AdaptorTests(unittest.TestCase):
+class ModelTests(unittest.TestCase):
     def test_parse_monitor_policy(self) -> None:
-        policy = adaptor.parse_monitor_policy("min 1 of { /Common/Checkout/tcp /Common/https }")
+        policy = parse_monitor_policy("min 1 of { /Common/Checkout/tcp /Common/https }")
         self.assertEqual(policy.mode, "at_least")
         self.assertEqual(policy.minimum, 1)
         self.assertEqual(policy.monitors, ("/Common/Checkout/tcp", "/Common/https"))
-        inherited = adaptor.parse_monitor_policy("default")
+        inherited = parse_monitor_policy("default")
         self.assertEqual(inherited.mode, "inherit")
         self.assertIsNone(inherited.minimum)
         self.assertEqual(inherited.monitors, ())
 
-    def test_scf_driver_projects_a_native_endpoint_and_preserves_unknown(self):
-        with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / "snapshot.scf"
-            path.write_text(SCF)
-            client = adaptor.Adaptor(driver=ArchiveDriver(Connection.file(path)), authority="east")
-            vs = adaptor.ObjectId("east", "ltm/virtual", "/Common/App/vs")
-            observed = client.observe(vs, fields=("destination", "pool", "rule_paths"))
-            self.assertEqual(observed.state, adaptor.ObservationState.PRESENT)
-            self.assertEqual(observed.destination.address, IPv6Address("2001:db8::10"))
-            self.assertEqual(observed.destination.route_domain, 0)
-            self.assertEqual(observed.value["pool"], "/Common/App/shared")
-            self.assertEqual(observed.value["rule_paths"], ["/Common/App/select"])
-            self.assertFalse(observed.restorable)
-            self.assertEqual(
-                client.observe(vs, fields=("unsupported",)).state,
-                adaptor.ObservationState.UNKNOWN,
-            )
-            with self.assertRaises(adaptor.DriverError) as raised:
-                adaptor.Adaptor(driver=ArchiveDriver(Connection.file(path.with_name("missing.scf"))))
-            self.assertIsNone(raised.exception.classification)
-
-
-    def test_virtual_properties_and_linked_objects_use_the_adaptor(self):
-        with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / "snapshot.scf"
-            path.write_text(SCF)
-            client = adaptor.Adaptor(driver=ArchiveDriver(Connection.file(path)), authority="east")
-            virtual = client.virtual_server("/Common/App/vs")
-            self.assertEqual(virtual.id.authority, "east")
-            self.assertEqual(virtual.destination.address, IPv6Address("2001:db8::10"))
-            self.assertEqual(virtual.pool.path, "/Common/App/shared")
-            member = virtual.pool.members[1]
-            self.assertEqual(member.endpoint.address, IPv6Address("2001:db8::21"))
-            self.assertEqual(member.endpoint.route_domain, 7)
-            self.assertIn("CLIENT_ACCEPTED", virtual.rules[0].source)
-            self.assertIsNone(client.virtual_server("/Common/unset").pool)
-            with self.assertRaises(adaptor.ProjectionUnavailableError):
-                client.virtual_server("/Common/missing").pool.members
-            with self.assertRaises(ValueError):
-                client.virtual_server("relative")
-
-
-    def test_native_paths_members_and_route_domain(self):
-        with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / "snapshot.scf"
-            path.write_text(SCF)
-            client = adaptor.Adaptor(driver=ArchiveDriver(Connection.file(path)), authority="east")
-            virtual = client.virtual_server("/Common/App/vs")
-            self.assertEqual(virtual.folder.segments, ("App",))
-            self.assertEqual(virtual.partition.root, "/Common")
-            self.assertEqual(client.resolve(virtual.id), virtual)
-            self.assertEqual(virtual.destination.partition, "Common")
-            self.assertEqual(virtual.destination.folder.parent, "/Common")
-            self.assertEqual(virtual.destination.ip, IPv6Address("2001:db8::10"))
-            self.assertIn("%0", virtual.destination.to_wire())
-            self.assertEqual(str(Endpoint.parse("[2001:db8::10%0]:any")), "[2001:db8::10%0]:any")
-            self.assertEqual(virtual.pool_link.parent_prop, "pool")
-            pool = virtual.pool
-            self.assertEqual(virtual.pool_link.target, pool)
-            member = pool.members[1]
-            self.assertEqual(member.parent, pool)
-            self.assertEqual(member.endpoint.route_domain, 7)
-            self.assertEqual(pool.destinations[1].address, IPv6Address("2001:db8::21"))
-            self.assertEqual(Endpoint.parse("backend.example.net").hostname, "backend.example.net")
-
-    def test_dns_pool_links_are_bound_objects(self):
-        with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / "snapshot.scf"
-            path.write_text("""
-gtm pool a /Common/checkout-a {
-    members { /Common/east:/Common/checkout { } }
-}
-gtm wideip a /Common/checkout.example.net {
-    pools { /Common/checkout-a { order 0 } }
-}
-""")
-            client = adaptor.Adaptor(driver=ArchiveDriver(Connection.file(path)), authority="dns")
-            wide_ip = client.wide_ip("/Common/checkout.example.net")
-            self.assertEqual(wide_ip.record_type, "A")
-            self.assertEqual(wide_ip.pools[0].path, "/Common/checkout-a")
-            self.assertEqual(wide_ip.pools[0].member_names, ("/Common/east:/Common/checkout",))
-            with self.assertRaises(TypeError):
-                _ = client.rest
+    def test_an_endpoint_keeps_its_route_domain_and_its_host_name(self) -> None:
+        listener = Endpoint.parse("/Common/App/[2001:db8::10%0]:any")
+        self.assertEqual(listener.ip, IPv6Address("2001:db8::10"))
+        self.assertEqual((listener.partition, listener.folder.parent), ("Common", "/Common"))
+        self.assertIn("%0", listener.to_wire())
+        self.assertEqual(str(Endpoint.parse("[2001:db8::10%0]:any")), "[2001:db8::10%0]:any")
+        self.assertEqual(Endpoint.parse("backend.example.net").hostname, "backend.example.net")
 
 
 class GraphTests(unittest.TestCase):
@@ -237,11 +162,10 @@ class GraphTests(unittest.TestCase):
                             package.addfile(member, io.BytesIO(content))
                     graph = Graph.from_archive(archive, format=archive_format)
                     driver = ArchiveDriver(Connection.file(archive), format=archive_format)
-                    client = adaptor.Adaptor(driver=driver)
-                    identity = adaptor.ObjectId("default", "ltm/virtual", "/Tenant/App/vs")
-                    observation = client.observe(identity, fields=("pool",))
-                    self.assertEqual(observation.state, adaptor.ObservationState.PRESENT)
-                    self.assertEqual(observation.value, {"pool": "/Tenant/App/pool"})
+                    device = Adaptor.open({"east": driver}).device("east")
+                    key = device.key("ltm/virtual", "/Tenant/App/vs")
+                    link = device.load(keys=[key]).get(key).field("default-pool")
+                    self.assertEqual(link.value, "/Tenant/App/pool")
                     self.assertEqual(
                         graph.archive_sha256,
                         hashlib.sha256(archive.read_bytes()).hexdigest(),
@@ -348,15 +272,3 @@ class RolloutTests(unittest.TestCase):
                 ("east", True, True),
             ],
         )
-
-
-class DeprecatedNamesTest(unittest.TestCase):
-    """The older names work for one minor version, with a warning that names the new call."""
-
-    def test_the_older_adaptor_and_its_tmsh_call_warn(self) -> None:
-        with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / "east.scf"
-            path.write_text("ltm pool /Common/p { }\n")
-            with self.assertWarnsRegex(DeprecationWarning, r"Adaptor\.open"):
-                client = adaptor.Adaptor(driver=ArchiveDriver(Connection.file(path)), authority="east")
-            self.assertEqual(client.pool("/Common/p").path, "/Common/p")

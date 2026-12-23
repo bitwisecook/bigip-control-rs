@@ -9,9 +9,8 @@ import weakref
 from ipaddress import IPv4Address, IPv6Address, ip_address, ip_network
 from pathlib import Path
 
-from bigip_control import ArchiveDriver, Connection
+from bigip_control import Adaptor, ArchiveDriver, Connection
 from bigip_control.model import _objects_ltm as ltm
-from bigip_control.adaptor import Adaptor, DriverError
 from bigip_control.model.addresses import IPv4Destination, Port, destination, scoped_address
 from bigip_control.model.objects import (
     BigipObject,
@@ -30,8 +29,8 @@ CONFIGURATION = ROOT / "fixtures/objects/checkout.conf"
 
 
 def load(*, whole: bool = True) -> View:
-    device = Adaptor(driver=ArchiveDriver(Connection.file(CONFIGURATION)), authority="east")
-    return device.load("ltm/virtual", follow=["default_pool.members"], whole=whole)
+    device = Adaptor.open({"east": ArchiveDriver(Connection.file(CONFIGURATION))}).device("east")
+    return View.from_observations(device.load("ltm/virtual", follow=["default-pool.members"], whole=whole))
 
 
 class AddressTest(unittest.TestCase):
@@ -175,15 +174,6 @@ class ViewTest(unittest.TestCase):
             self.assertIsNone(gone(), "reference counts alone must free it")
         finally:
             gc.enable()
-
-    def test_a_driver_that_cannot_load_says_so(self):
-        with self.assertRaises(DriverError) as raised:
-            Adaptor(driver=ArchiveDriver(Connection.file(CONFIGURATION))).load("ltm/nothing")
-        self.assertEqual(raised.exception.code, "bigip.load.unknown")
-        self.assertEqual(raised.exception.class_, "invalid")
-        self.assertIsNone(raised.exception.classification)
-        with self.assertRaises(DriverError):
-            Adaptor(driver=ArchiveDriver(Connection.file(CONFIGURATION))).load("ltm/virtual", follow=["poool"])
 
 
 class DraftTest(unittest.TestCase):

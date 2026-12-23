@@ -32,17 +32,10 @@ mod view;
 #[pymodule(name = "_native")]
 fn native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(invoke_json, module)?)?;
-    module.add_function(wrap_pyfunction!(estate::invoke_connected, module)?)?;
+    module.add_function(wrap_pyfunction!(driver::invoke_drivers, module)?)?;
     module.add_function(wrap_pyfunction!(interface::interface_digest, module)?)?;
     module.add_function(wrap_pyfunction!(interface::interface_module, module)?)?;
-    module.add_function(wrap_pyfunction!(driver::inspect_rest, module)?)?;
-    module.add_function(wrap_pyfunction!(driver::invoke_over, module)?)?;
-    module.add_function(wrap_pyfunction!(driver::invoke_tmsh, module)?)?;
-    module.add_class::<adaptor::ManagedSession>()?;
-    module.add(
-        "NativeDriverError",
-        module.py().get_type::<adaptor::NativeDriverError>(),
-    )?;
+    module.add_function(wrap_pyfunction!(driver::invoke_driver, module)?)?;
     module.add_class::<objects::ObjectView>()?;
     module.add_class::<objects::ObjectDraft>()?;
     module.add_class::<graph::Graph>()?;

@@ -27,10 +27,10 @@ that you use.
 | [driver](../crates/control/src/lib.rs) | Native REST, tmsh, statistics and archive interfaces | Use the driver coverage table below to find each interface. |
 | [files](../crates/adaptor/src/files.rs) | Catalogue file areas and typed artefact operations | Native Rust devices expose the file transfer facet. |
 | [application::declared](../crates/application/src/declared.rs) | Applications of the BIG-IP 21.1 Declarative API | All bindings can plan a change. All native bindings can also read the applications, check a plan and apply it. A write is possible only on 21.1.0.4, build 0.0.3. |
-| [estate](../crates/orchestrator/src/estate.rs) | Topology, traffic allocation, virtual transactions and the journal interface | All native bindings can do a check and a rehearsal on an isolated fixture with the shared transaction. All except Ruby can do a preview with connected readers. Python can also do a preflight with connected writers. |
+| [estate](../crates/orchestrator/src/estate.rs) | Topology, traffic allocation, virtual transactions and the journal interface | All native bindings can do a check and a rehearsal on an isolated fixture with the shared transaction. All except Ruby can do a preview with connected readers. |
 | [Estate transaction](../crates/control/src/blocking/estate.rs) | Durable stage prepare, decision, switch and recovery | Rust and the [C ABI](c/docs/index.md#coordinate-an-estate-stage) expose stage transactions with optional DNS traffic paths. |
 | [journal](../crates/journal/src/lib.rs) | Encrypted checkpoints, so that an interrupted transaction can continue | Only in Rust. |
-| [estate::lifecycle](../crates/planner/src/lifecycle.rs) | Managed identity, observations, checked changes and fences | Plans use the identities and the observations. Python has a managed observation API. |
+| [estate::lifecycle](../crates/planner/src/lifecycle.rs) | Managed identity, observations, checked changes and fences | Plans use the identities and the observations. |
 | [model](../crates/control/src/model/mod.rs) | Typed keys and fields for BIG-IP objects | Native bindings use these types to read views and stage edits. |
 | [LTM endpoint projection](../crates/adaptor/src/projection.rs) | Resolves pool member destinations from their address or linked node and their port | Shared by protocol views and drafts and the Rust object example. |
 | [projection](../crates/adaptor/src/projection.rs) | Observations that do not depend on a driver, monitor policies and connection reads | All bindings can parse a monitor policy. All native bindings give observations, and you select the driver. |
@@ -87,9 +87,9 @@ have an address that is not resolved.
 - **Rust** uses typed BIG-IP values, addresses, object paths and lifecycle
   values in the managed interfaces. For data without a type, the protocol
   functions return the native response document.
-- **Python** has graph links, typed endpoint properties with `ipaddress`, and an
-  [adaptor](python/docs/adaptor.md). The adaptor gives driver options, managed
-  identities, observation states and typed destinations.
+- **Python** has an [adaptor](python/docs/adaptor.md) with typed views and
+  transactions, and `ipaddress` values for addresses. Each kind of the catalogue
+  has a class with typed properties. A sync and an async form are available.
 - **Go** has typed requests and results for all five offline operations. Loaded
   views give typed fields and linked objects, with `netip.Addr` values for
   addresses. Typed desired configurations make estate objects. Large
@@ -124,33 +124,33 @@ have an address that is not resolved.
 | `application_plan` | `Application plan` | `application.PlanApplication` | `application.plan` |
 | `estate_preview` | `Estate preview` | `estate.PreviewEstate` | `estate.preview` |
 | `estate_preview_drivers` | `Estate preview_with_drivers` | `native.Drivers.PreviewEstate` | `estate.preview_with_drivers` |
-| `estate_check_deployment` | Not available | Not available | `estate.check_deployment` |
-| `estate_deploy` | Not available | Not available | `estate.deploy` |
+| `estate_check_deployment` | Not available | Not available | Not available |
+| `estate_deploy` | Not available | Not available | Not available |
 | `estate_check_fixture` | `Estate check_deployment` with a `FixtureBackend` | `estate.CheckDeployment` with a `FixtureBackend` | `estate.check_deployment` with a `FixtureBackend` |
 | `estate_deploy_fixture` | `Estate deploy` with a `FixtureBackend` | `estate.Deploy` with a `FixtureBackend` | `estate.deploy` with a `FixtureBackend` |
 | `estate_rehearse` | `Estate rehearse` | `estate.RehearseEstate` | `estate.rehearse` |
-| `managed_observe` | Not available. Use `Device load` | Not available. Use `native.Device.Load` | `Adaptor.observe` and managed object properties |
-| `object_view` | Not available. Use `Device load` | Not available. Use `native.View.Model` | `Adaptor.load` |
+| `managed_observe` | Not available. Use `Device load` | Not available. Use `native.Device.Load` | Not available. Use `Device.load` |
+| `object_view` | Not available. Use `Device load` | Not available. Use `native.View.Model` | Not available. Use `objects.View.from_observations` |
 | `object_draft` | Not available | `View.Draft` and the changes on `Draft` | `View.draft` and the changes on `Draft` |
-| `monitor_policy` | `MonitorPolicy parse` | `model.ParseMonitorPolicy` | `adaptor.parse_monitor_policy` |
+| `monitor_policy` | `MonitorPolicy parse` | `model.ParseMonitorPolicy` | `model.parse_monitor_policy` |
 | `profile_replay` | `Profiler replay` | `profile.ReplayProfile` | `profile.replay` |
 | `profile_disassemble` | `Profiler disassemble` | `profile.DisassembleProfile` | `profile.disassemble` |
 | `profile_timing_decode` | `Profiler parse_timing` | `profile.ParseRuleTiming` | `profile.parse_timing` |
-| `profile_timing_sample` | `RestDriver sample_timing` | `native.RestDriver.SampleRuleTiming` | `ManagedRule.sample_timing` through the native session |
-| `connection_sample` | `RestDriver sample_connections` | `native.RestDriver.SampleConnections` | `Adaptor.sample_connections` through the native session |
+| `profile_timing_sample` | `RestDriver sample_timing` | `native.RestDriver.SampleRuleTiming` | `profile.sample_timing` |
+| `connection_sample` | `RestDriver sample_connections` | `native.RestDriver.SampleConnections` | `profile.connections.sample_connections` |
 | `declared_plan` | `Application plan_declared` | `declared.PlanDeclared` | `declared.plan` |
-| `declared_applications` | `RestDriver declared_applications` | `native.RestDriver.DeclaredApplications` | `Adaptor.declared_applications` through the native session |
-| `declared_application` | `RestDriver declared_application` | `native.RestDriver.DeclaredApplication` | `Adaptor.declared_application` through the native session |
-| `declared_check` | `RestDriver check_declared` | `native.RestDriver.CheckDeclared` | `Adaptor.check_declared` through the native session |
+| `declared_applications` | `RestDriver declared_applications` | `native.RestDriver.DeclaredApplications` | `declared.applications` |
+| `declared_application` | `RestDriver declared_application` | `native.RestDriver.DeclaredApplication` | `declared.application` |
+| `declared_check` | `RestDriver check_declared` | `native.RestDriver.CheckDeclared` | `declared.check` |
 | `declared_compare` | `Application compare_declared` | `declared.CompareDeclared` | `declared.compare` |
 | `declared_rehearse` | `Application rehearse_declared` | `declared.RehearseDeclared` | `declared.rehearse` |
 | `secret_map` | `SecretMap` | `secret.ParseSecretMap` | `SecretMap.loads` |
 | `secret_lookup` | `SecretMap lookup` | `SecretMap.Lookup` | `SecretMap.lookup` |
-| `tmsh_read` | `TmshDriver read` | `native.TmshDriver.Read` | `Adaptor.tmsh` |
+| `tmsh_read` | `TmshDriver read` | `native.TmshDriver.Read` | `tmsh.read` |
 | `tmsh_change` | `TmshWriter` | `native.TmshWriter` | `tmsh.Writer` |
 | `estate_secrets` | `Estate secrets` | `estate.EstateSecrets` | `estate.secrets` |
 | `rest_bind` | `RestCatalogue request_target` | `rest.RESTRequestTarget` | `rest.request_target` |
-| `rest_inspect` | `RestDriver route` with `get/head/options` | `native.RestDriver.Inspect` | `Adaptor.rest[route].get/head/options` and `estate.inspect_rest` |
+| `rest_inspect` | `RestDriver route` with `get/head/options` | `native.RestDriver.Inspect` | `rest.Route` with `get/head/options` |
 
 The table gives the shared binding protocol. For the layered Go SDK, use
 `native.Open`, `Adaptor.Device` and `Device.Load`. A loaded view owns its
@@ -164,7 +164,5 @@ Some core functions are available only in the Rust API:
 - lifecycle and retirement functions
 - artefact operations
 
-The Python object reference shows which kinds have qualified properties and which
-kinds have only an identity. A preflight on a connected device reports each
-qualification that the writer does not have. Use the fixture target to run the
-apply and compensation paths.
+A preflight on a connected device reports each qualification that the writer does
+not have. Use the fixture target to run the apply and compensation paths.

@@ -15,7 +15,7 @@ from urllib.parse import urldefrag, urljoin
 
 import render_archive_reference as archive
 import render_rest_usage as usage
-from manual_examples import REST_ENV, example_block, example_source, python_driver
+from manual_examples import REST_ENV, example_block, example_source
 
 from binding_catalogue import TMSH, TMSH_READS, rest_routes, route_methods, tmsh_topics
 
@@ -44,7 +44,7 @@ VIRTUAL_EXAMPLES = {
 }
 
 REST_READS = {
-    "/mgmt/tm/ltm/rule/{resource-id}": ("rule", "source"),
+    "/mgmt/tm/ltm/rule/{resource-id}": "rule",
 }
 METHODS = {
     "GET": "Reads the resource or the collection.",
@@ -56,27 +56,24 @@ METHODS = {
     "DELETE": "Deletes the resource, if the endpoint permits it.",
 }
 OBJECTS = {
-    "monitor": ("Monitor", "LTM", "The interval and the timeout of a TCP monitor, and the monitor type."),
-    "pool": ("Pool", "LTM", "The members and the monitor policy. The REST, tmsh and archive drivers can read them."),
-    "rule": ("iRule", "LTM", "The Tcl source of the iRule."),
-    "virtual": ("Virtual server", "LTM", "The destination, the default pool and the attached iRules."),
-    "profile": ("Profile", "LTM", "An identity for an estate plan. The drivers cannot read the fields of a profile."),
-    "firewall_policy": ("Firewall policy", "AFM", "An object that an estate plan uses and does not own. The drivers cannot read its fields."),
-    "waf_policy": ("WAF policy", "Advanced WAF", "An object that an estate plan uses and does not own. The drivers cannot read its fields."),
-    "dns_server_virtual": ("DNS server virtual", "GTM", "The link between a DNS pool member and an LTM listener in an estate plan."),
-    "dns_pool": ("DNS pool", "GTM", "An archive can give the record type and the members. An estate plan uses the DNS server virtuals of the pool."),
-    "wide_ip": ("Wide IP", "GTM", "An archive can give the record type and the pools. An estate plan publishes an application with an A wide IP."),
+    "monitor": ("Monitor", "LTM"),
+    "pool": ("Pool", "LTM"),
+    "rule": ("iRule", "LTM"),
+    "virtual": ("Virtual server", "LTM"),
+    "profile": ("Profile", "LTM"),
+    "firewall_policy": ("Firewall policy", "AFM"),
+    "waf_policy": ("WAF policy", "Advanced WAF"),
+    "dns_server_virtual": ("DNS server virtual", "GTM"),
+    "dns_pool": ("DNS pool", "GTM"),
+    "wide_ip": ("Wide IP", "GTM"),
 }
 
 
 SETUP = {
+    "Python": "Run it from bindings/python/examples.",
     "Go": "Run it from bindings/go/examples. The package connect in that folder opens the connection.",
     "Tcl": "Run it from bindings/tcl/examples. The script connect.tcl in that folder opens the connection.",
 }
-
-
-def example_setup(language, source):
-    return SETUP.get(language, f"Save the script as {source}.")
 
 
 def link(href, title):
@@ -93,42 +90,10 @@ def identifier(value):
 
 
 
-PYTHON_OBJECTS = {
-    "virtual": ("virtual_server", ("destination", "pool", "rules")),
-    "pool": ("pool", ("members", "monitor_policy")),
-    "rule": ("rule", ("source",)),
-    "monitor": ("monitor", ("interval", "timeout")),
-}
-
-
-def python_read_program(kind, fields, *, ssh):
-    method, _ = PYTHON_OBJECTS[kind]
-    properties = {
-        "pool": "pool = obj.pool\nprint(pool.path if pool is not None else None)\n",
-        "rule_paths": "print([rule.path for rule in obj.rules])\n",
-    }
-    driver_class = "TmshDriver" if ssh else "RestDriver"
-    imports = f"Connection, Providers, {driver_class}, adaptor"
-    providers = ', providers=Providers(credentials=lambda authority, account: os.environ["BIGIP_PASSWORD"])'
-    return (
-        f"import os\nfrom bigip_control import {imports}\n\n"
-        f"appliance = adaptor.Adaptor(driver={python_driver(ssh=ssh)}{providers})\n"
-        f'obj = appliance.{method}("/Common/example")\n'
-        + "".join(properties.get(field, f"print(obj.{field})\n") for field in fields.split())
-    )
-
-
-def read_programs(kind, fields, *, ssh):
-    method, _ = PYTHON_OBJECTS[kind]
-    return {
-        "Python": python_read_program(kind, fields, ssh=ssh),
-    }
-
-
 # The component of each kind of object for the object program, and what the page says about it.
 COMPONENTS = {
     "monitor": ("ltm/monitor/tcp", "The interval, the timeout and the other fields of a TCP monitor."),
-    "pool": ("ltm/pool", ""),
+    "pool": ("ltm/pool", "The members and the monitor policy. The REST, tmsh and archive drivers can read them."),
     "rule": ("ltm/rule", "The Tcl source of the iRule."),
     "virtual": ("ltm/virtual", "The destination, the default pool, the attached iRules and the other fields."),
     "profile": ("ltm/profile/tcp", "The fields of a profile. The component names its type, such as ltm/profile/tcp."),
@@ -144,6 +109,7 @@ COMPONENTS = {
 # A program that reads an object of any kind: its source, the folder to run it from and its command.
 OBJECT_PROGRAMS = {
     "Go": ("adaptor/object/main.go", "bindings/go/examples", "go run ./adaptor/object -from"),
+    "Python": ("adaptor/object.py", "bindings/python/examples", "python adaptor/object.py"),
     "Tcl": ("adaptor/object.tcl", "bindings/tcl/examples", "tclsh adaptor/object.tcl"),
 }
 
@@ -161,21 +127,18 @@ def object_example(root, language, kind, sources, *, anchor=None):
     )
 
 
-def read_example(root, language, kind, fields, *, ssh, anchor=None):
+def read_example(root, language, kind, *, ssh, anchor=None):
     inputs = REST_ENV
     if ssh:
         inputs += " Set BIGIP_KNOWN_HOSTS to the path of your OpenSSH known-hosts file."
-    if language in OBJECT_PROGRAMS:
-        sources = ("ssh", "shell") if ssh else ("rest",)
-        return f"<p>{inputs}</p>" + object_example(root, language, kind, sources, anchor=anchor)
-    return f"<p>{inputs}</p>" + example_block(
-        language, read_programs(kind, fields, ssh=ssh)[language], anchor=anchor)
+    sources = ("ssh", "shell") if ssh else ("rest",)
+    return f"<p>{inputs}</p>" + object_example(root, language, kind, sources, anchor=anchor)
 
 
 def pool_example(root, language, *, configuration):
     source, command = POOL_EXAMPLES[language]
     arguments = " /Common/backend" + (" --with-monitor" if configuration else "")
-    setup = example_setup(language, source)
+    setup = SETUP[language]
     details = (
         "The adaptor reads the generation and the monitor policy of the pool before and after the member pages."
         if configuration else
@@ -191,7 +154,7 @@ def pool_example(root, language, *, configuration):
 
 def monitor_example(root, language):
     source, command = MONITOR_EXAMPLES[language]
-    setup = example_setup(language, source)
+    setup = SETUP[language]
     return (
         f"<p>{REST_ENV} {setup} The program reads the interval and the timeout together, in seconds, with one revision.</p>"
         f"<p><code>{escape(command)} /Common/tcp-check</code></p>"
@@ -202,7 +165,7 @@ def monitor_example(root, language):
 
 def virtual_example(root, language, *, tmsh=False):
     source, command = VIRTUAL_EXAMPLES[language]
-    setup = example_setup(language, source)
+    setup = SETUP[language]
     if tmsh:
         command = f"{command} -tmsh /Common/frontend" if language == "Go" else f"{command} /Common/frontend --tmsh"
         detail = "The tmsh commands use the configured HTTPS connection."
@@ -267,8 +230,8 @@ def render_rest(root, page, language):
             elif managed_get and path == VIRTUAL_ROUTE:
                 body += "<h2>Managed virtual-server configuration</h2>" + virtual_example(root, language)
             elif managed_get and path in REST_READS:
-                kind, fields = REST_READS[path]
-                projection = read_example(root, language, kind, fields, ssh=False, anchor=f"managed-{language.lower()}")
+                kind = REST_READS[path]
+                projection = read_example(root, language, kind, ssh=False, anchor=f"managed-{language.lower()}")
                 body += ("<h2>Managed projection</h2><p>The typed adaptor reads the supported fields. "
                          "Your program does not receive the native response envelope.</p>" + projection)
             body += property_link
@@ -347,6 +310,7 @@ def tmsh_topology_example(root, language):
 
 LOAD_API = {
     "Go": ("Go API for Device.Load", "adaptor/native/Device", "Load"),
+    "Python": ("Python API for Device.load", "bigip_control.Device", "load"),
     "Tcl": ("TclOO API for Device load", "Device", "load"),
 }
 
@@ -376,21 +340,17 @@ def render_tmsh(root, page, language):
         body = "<p>" + link(urljoin(TMSH, path), "F5 syntax, options and examples") + "</p>"
         api = None
         if title in TMSH_READS:
-            kind, fields = TMSH_READS[title]
+            kind = TMSH_READS[title]
             body += (f"<h2>Managed list</h2><p>The adaptor runs <code>tmsh list {escape(title)}</code> "
                      "for one object, and you give its full path.</p>")
             if language in TMSH_TOPOLOGY_PROGRAMS:
                 body += tmsh_topology_example(root, language)
                 api = tmsh_topology_api(language)
             else:
-                body += read_example(root, language, kind, fields, ssh=True)
+                body += read_example(root, language, kind, ssh=True)
                 if kind == "virtual":
                     body += "<h2>Read through tmsh over HTTPS</h2>" + virtual_example(root, language, tmsh=True)
-                member, _ = PYTHON_OBJECTS[kind]
-                if language == "Python":
-                    api = (f"Python API for Adaptor.{member}", "bigip_control.adaptor.Adaptor", member)
-                else:
-                    api = LOAD_API[language]
+                api = LOAD_API[language]
         else:
             body += "<p>Binding availability: reference only.</p>"
         page(f"tmsh/topics/{module}/{filename}", title, body, f"../../{module}.html", api)
@@ -417,53 +377,18 @@ def render_objects(root, page, language):
     documented = OBJECTS.keys() - reference_only
     if kinds != documented:
         raise ValueError(f"Update managed object reference for {sorted(kinds ^ documented)}")
-    for kind, (name, authority, fields_description) in OBJECTS.items():
+    for kind, (name, authority) in OBJECTS.items():
+        component, description = COMPONENTS[kind]
         if kind == "pool":
             body = (
-                f"<p>{escape(fields_description)}</p><p>Authority type: {authority}.</p>"
+                f"<p>{escape(description)}</p><p>Authority type: {authority}.</p>"
                 "<h2>Read the pool configuration over iControl REST</h2>"
                 + pool_example(root, language, configuration=True)
                 + "<p>" + link(f"../rest/routes/{identifier(POOL_ROUTE)}/get.html", "REST pool resource")
                 + " · " + link(f"../rest/routes/{identifier(POOL_MEMBERS_ROUTE)}/get.html", "REST pool members")
                 + "</p>"
             )
-        elif language == "Python":
-            if kind == "virtual":
-                program = (root / "bindings/python/examples/adaptor/observe.py").read_text()
-                inputs = (
-                    "The first argument is the path of the virtual server. To read a device, set BIGIP_HOST, "
-                    "BIGIP_USERNAME and BIGIP_PASSWORD. To read a snapshot, add --scf and its filename."
-                )
-            elif kind in PYTHON_OBJECTS:
-                _, properties = PYTHON_OBJECTS[kind]
-                fields = " ".join(properties)
-                program = python_read_program(kind, fields, ssh=False)
-                inputs = REST_ENV
-            else:
-                lookup = {
-                    "wide_ip": "obj = appliance.wide_ip(sys.argv[2])\n"
-                               "print(obj.path, obj.record_type)\n"
-                               "for pool in obj.pools:\n    print(pool.path, pool.record_type)",
-                    "dns_pool": "obj = appliance.dns_pool(sys.argv[2])\n"
-                                "print(obj.path, obj.record_type, obj.member_names)",
-                }.get(kind,
-                    f"obj = appliance.reference(adaptor.ObjectKind.{kind.upper()}, sys.argv[2])\n"
-                    "print(obj.path, obj.id.kind.value)")
-                program = (
-                    "import sys\nfrom bigip_control import ArchiveDriver, Connection, adaptor\n\n"
-                    "driver = ArchiveDriver(Connection.file(sys.argv[1]))\n"
-                    "appliance = adaptor.Adaptor(driver=driver)\n"
-                    + lookup
-                )
-                inputs = "The arguments are the path of the SCF and the full path of the object."
-            title = "Read a managed object" if kind in {*PYTHON_OBJECTS, "dns_pool", "wide_ip"} else "Create a managed reference"
-            body = (
-                f"<p>{escape(fields_description)}</p><p>Authority type: {authority}.</p>"
-                f"<h2>{title}</h2><p>{escape(inputs)}</p>"
-                + example_block(language, program)
-            )
         else:
-            component, description = COMPONENTS[kind]
             body = (
                 f"<p>{escape(description)}</p><p>Authority type: {authority}. Component: <code>{component}</code>.</p>"
                 "<h2>Read the object from a snapshot</h2>"
@@ -474,16 +399,7 @@ def render_objects(root, page, language):
             body += "<h2>Read the configuration over iControl REST</h2>" + virtual_example(root, language)
             body += "<p>" + link(f"../rest/routes/{identifier(VIRTUAL_ROUTE)}/get.html", "REST virtual-server resource") + "</p>"
 
-        api = None
-        if language == "Python":
-            managed_class = {
-                "monitor": "ManagedMonitor", "pool": "ManagedPool", "rule": "ManagedRule",
-                "virtual": "ManagedVirtualServer", "dns_pool": "ManagedDnsPool", "wide_ip": "ManagedWideIp",
-            }.get(kind, "ManagedObject")
-            api = (f"Python API for {managed_class}", f"bigip_control.adaptor.{managed_class}", None)
-        else:
-            api = LOAD_API[language]
-        page(f"objects/{kind.replace('_', '-')}.html", name, body, "index.html", api)
+        page(f"objects/{kind.replace('_', '-')}.html", name, body, "index.html", LOAD_API[language])
     page(
         "objects/index.html", "Managed BIG-IP objects",
         listing(link(f"{kind.replace('_', '-')}.html", row[0]) for kind, row in OBJECTS.items()),

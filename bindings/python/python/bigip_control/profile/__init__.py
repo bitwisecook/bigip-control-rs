@@ -6,7 +6,8 @@ from bisect import bisect_left
 from dataclasses import asdict, dataclass
 from typing import Literal
 
-from bigip_control._protocol import request
+from bigip_control._native import Providers, RestDriver
+from bigip_control._protocol import call, request
 
 
 @dataclass(frozen=True)
@@ -121,7 +122,7 @@ class RuleTiming:
 
 @dataclass(frozen=True)
 class DeviceIdentity:
-    """The device member and the software version that the adaptor read."""
+    """The device member and the software version that a read found."""
 
     member: str
     version: str
@@ -154,6 +155,18 @@ def _rule_timing(result: dict) -> RuleTiming:
 
 def _timing_sample(result: dict) -> TimingSample:
     return TimingSample(DeviceIdentity(**result["device"]), _rule_timing(result["timing"]))
+
+
+def sample_timing(
+    driver: RestDriver, rule: str, *, providers: Providers | None = None, timeout: float | None = None,
+) -> TimingSample:
+    """Read the timing counters of an iRule, such as ``/Common/select``.
+
+    The ``providers`` give the password of the account. ``timeout`` is the limit in seconds; after
+    it, the read raises ``TimeoutError``. Raises a :class:`~bigip_control.errors.BigipError` if a
+    request fails, or if the identity of the appliance changes during the read.
+    """
+    return _timing_sample(call(driver, "profile_timing_sample", {"rule": rule}, providers, timeout))
 
 
 def parse_timing(rule: str, document: str) -> RuleTiming:

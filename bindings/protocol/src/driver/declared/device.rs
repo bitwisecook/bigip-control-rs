@@ -155,6 +155,40 @@ impl From<ApplyError> for Failure {
             },
             _ => Code::DriverError,
         };
-        Self::new(code, Report::new(&error).to_string()).with_detail(detail)
+        let class = match &error {
+            ApplyError::Refused { cause, .. } => Some(cause.class),
+            _ => None,
+        };
+        let message = Report::new(&error).to_string();
+        // A program sends again by the record, so it must say how far the change came.
+        let problem = code.problem(&message, class).delivered(error.delivery());
+        Self::new(code, message)
+            .with_error(&problem.into())
+            .with_detail(detail)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_failed_change_records_how_far_it_came() {
+        for (fault, class, delivery) in [
+            ("refuse", "refused", "answered"),
+            ("lose_response", "unavailable", "maybe-delivered"),
+        ] {
+            let pool = json!({"kind": "tm:ltm:pool", "properties": {"name": "web"}});
+            let input = json!({
+                "previous": null, "fault": fault,
+                "desired": {"name": "shop", "partition": "Common", "resources": [pool]},
+            });
+            let error = serde_json::to_value(rehearse(input).unwrap_err()).unwrap();
+            assert_eq!(
+                (&error["class"], &error["delivery"], &error["retryable"]),
+                (&json!(class), &json!(delivery), &json!(false)),
+                "{error}"
+            );
+        }
     }
 }
