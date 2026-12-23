@@ -20,13 +20,13 @@ The states are:
 
 | Milestone | State | What holds it open |
 | --- | --- | --- |
-| 1. Contracts | Open | There is no check of the native ABI version (G1). |
+| 1. Contracts | Fixtures complete | Each binding checks the version of the native ABI. |
 | 2. Vertical slice | Fixtures complete | The slice does not run in each installed package. |
 | 3. Operation breadth | Open | The install of a certificate has fixtures only (G5). Resets of counters, and a direct edit under a declaration have no live record (G6, G7). |
 | 4. Mixed-driver policy release | Open | The firewall-rule edit has fixtures only (G8, LAB-89). The staged release passes live in LAB-23, without a check of the serving population. |
 | 5. Customer estate extension | Fixture | Each case has a fixture in Rust and in Python. The drain of an address has no lab check. |
-| 6. Installed languages | Open | The installed checks of chunk 5 come first. Then G1 and the cases in the table below. |
-| 7. Estate boundaries | Open | The exclusion of DNS is an input, and no test runs from the installed wheel (G9). LAB-03 to LAB-06 have not run. |
+| 6. Installed languages | Open | Each package runs its own tests against its installed files. Swift and Kotlin have no package (G11), and the cases in the table below are open (G10). |
+| 7. Estate boundaries | Open | The exclusion of DNS is an input (G9). LAB-92 and the other pair checks are open. |
 
 ## Milestone 1, contracts
 
@@ -139,16 +139,16 @@ manuals state.
 
 | ID | What is missing | What closes it | Proposed owner |
 | --- | --- | --- | --- |
-| G1 | The library exports no ABI version, and no binding compares one at load. [Async calls](async-calls.md#the-callback-abi) requires the check. An old library in a new package can crash or read a wrong field. | Code and tests in `bindings/` | Chunk 5 |
+| G1 | Closed. The library exports the version of its ABI, and each binding refuses a library of another version. | The number goes up by hand, one time for each release | Chunk 5 |
 | G2 | Closed. A test delays a commit until its run was cleaned up. | None | Chunks 1 and 2b |
 | G3 | Closed. A test recovers a run in a new process. | None | Chunks 1 and 2b |
-| G4 | The customer extension is complete in Rust and Python. An allocator in Python is sync, because the estate transaction has no async form. No test runs it from the installed wheel. | The run from the wheel, with chunk 5 | 7b |
-| G5 | The install of a certificate, a key or a data group file, and the switch of its reference, have code and fixtures in Rust, and no live record. | A lab check | 3b |
+| G4 | Closed. The customer extension is complete in Rust and Python, and its tests run from the installed wheel. An allocator in Python is sync, because the estate transaction has no async form. | None | 7b |
+| G5 | The install of a certificate, a key or a data group file, and the switch of its reference, have code and fixtures in Rust, and no live record. | LAB-94 | 3b |
 | G6 | The reset of counters has code and fixtures over tmsh, and no live record. REST has no route for it. | LAB-90 | Chunks 1 and 2b |
 | G7 | A direct edit of a declared object and a create in the folder of an application are refused. LAB-80 proves the edit and the marker of the folder. The create waits for a repeat. | LAB-80, the last part | 4b |
 | G8 | The firewall-rule edit has code and fixtures, and no live record. | LAB-89, with AFM provisioned | Chunks 1 and 2b |
-| G9 | The exclusion of DNS is an input that nothing derives from the addresses. No test runs the strategy from the installed wheel. | A decision for the first, and the run from the wheel with chunk 5 | 7b |
-| G10 | The shared runtime cases of milestone 6 have no installed test. | Tests in each package | Chunk 5, then 7b |
+| G9 | The exclusion of DNS is an input that nothing derives from the addresses. The tests of the strategy run from the installed wheel. | A decision | 7b |
+| G10 | Each installed package runs the tests of lifecycle, secrets, limits and cancellation. The lost replies and refusals have no test through each package, and only Python compares endpoints and checks the kind of a link. | Tests in each package, and the two faults in JavaScript and Ruby | Chunk 5 |
 | G11 | No package check for Swift and Kotlin. | Package helper, and a macOS run | Chunk 5 |
 | G12 | Closed. The tests that need an overlay were counted as passed without a check. The workflow now runs them, and Cargo shows a test without its capability as ignored. | See the next section | 7b |
 
