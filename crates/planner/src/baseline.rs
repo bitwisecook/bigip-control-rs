@@ -109,6 +109,37 @@ pub fn module(key: &ObjectRef) -> Option<&str> {
     Some(name.strip_prefix('/').unwrap_or(name)).filter(|name| module_name(name))
 }
 
+/// The partition of the state of a whole device. The device uses this name for
+/// a role in every partition.
+pub const WHOLE_DEVICE: &str = "all-partitions";
+
+/// The partition that a key of a device step is in. Its name is not a path of
+/// the device: a network object has its type first, such as
+/// `/self/Common/web`, and a setting of the device has one word, such as
+/// `/ntp`. A setting is in no partition, so it needs a role for the whole
+/// device. The value is `None` for a key of another kind.
+#[must_use]
+pub fn partition(key: &ObjectRef) -> Option<&str> {
+    let kind = key.kind.path();
+    if kind == network_objects::KIND {
+        let name = key.name.as_deref()?.strip_prefix('/')?;
+        return name.split('/').nth(1);
+    }
+    let device = step::is_step(&key.kind)
+        || [
+            PROVISION,
+            extensions::KIND,
+            first_contact::KIND,
+            network::KIND,
+            onboarding::KIND,
+            software::KIND,
+            software_boot::KIND,
+            crate::iapps_lx::KIND,
+        ]
+        .contains(&kind.as_str());
+    device.then_some(WHOLE_DEVICE)
+}
+
 fn check_provisioning(edit: &Edit) -> bool {
     matches!(edit, Edit::Set { key, path, value }
         if module(key).is_some()

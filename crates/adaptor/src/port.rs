@@ -377,6 +377,9 @@ impl Unit {
     /// The partition of the unit.
     #[must_use]
     pub fn partition(&self) -> &str {
+        if let Some(partition) = bigip_planner::baseline::partition(&self.key) {
+            return partition;
+        }
         let name = self.key.name.as_deref().unwrap_or("/Common/x");
         name.trim_start_matches('/')
             .split('/')
