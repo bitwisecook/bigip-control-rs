@@ -50,6 +50,9 @@ pub mod steps {
     /// The delete of a staged copy of a WAF policy.
     pub const WAF_COPY_DELETE: Step = Step::new("adaptor:waf-copy-delete", RetryClass::Idempotent);
 
+    /// The start of the compile or the deploy of the firewall.
+    pub const FIREWALL_RUN: Step = Step::new("adaptor:firewall-run", RetryClass::Once);
+
     /// Every step.
     pub const ALL: &[Step] = &[
         ACCESS_READ,
@@ -61,6 +64,7 @@ pub mod steps {
         WAF_TASK,
         WAF_TASK_DELETE,
         WAF_COPY_DELETE,
+        FIREWALL_RUN,
     ];
 }
 

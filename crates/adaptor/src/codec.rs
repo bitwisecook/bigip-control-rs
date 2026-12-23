@@ -7,6 +7,7 @@ pub mod asm;
 pub mod declared;
 mod exact;
 pub(crate) mod extensions;
+pub mod firewall;
 pub(crate) mod iapps;
 pub(crate) mod iapps_lx;
 pub(crate) mod onboarding;

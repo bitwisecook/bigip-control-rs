@@ -53,6 +53,9 @@ pub enum Apply {
     Publish,
     /// A task of a service, as for a WAF policy.
     Task,
+    /// The compile and the deploy of the firewall, which one compiler of the
+    /// device does for every member, by itself or on demand.
+    Run,
     /// No apply: the device puts the change into effect by itself.
     None,
 }
@@ -155,6 +158,7 @@ pub fn cycles() -> &'static [Cycle] {
                     Some("increment") => Apply::Increment,
                     Some("publish") => Apply::Publish,
                     Some("task") => Apply::Task,
+                    Some("run") => Apply::Run,
                     _ => Apply::None,
                 };
                 let applier = match record.get("applier") {
@@ -211,7 +215,8 @@ pub fn reach(kind: &Kind) -> Vec<Kind> {
     let Some(cycle) = cycle_of(kind) else {
         return vec![];
     };
-    if cycle.owner == *kind {
+    // The owner of a `run` is a state of the device, not an object.
+    if cycle.owner == *kind || cycle.apply == Apply::Run {
         return vec![];
     }
     let schema = crate::schema();
@@ -436,6 +441,7 @@ pub fn arrange_with(
             _ => out.push(unit),
         }
     }
+    compiled(baselines, &mut out, tmsh)?;
     // Insert each apply after its last store, from the end, so the indexes
     // hold.
     for (owner, cycle, ..) in &applies {
@@ -463,6 +469,31 @@ pub fn arrange_with(
         out.extend(copy.switch(baselines, tmsh));
     }
     Ok(out)
+}
+
+/// Adds the apply of the firewall after the last store of a rule or a list.
+/// The compiler also takes what other writers stored, so nothing can wait.
+fn compiled(
+    baselines: &BTreeMap<ObjectRef, Observation>,
+    units: &mut Vec<Unit>,
+    tmsh: bool,
+) -> Result<(), Problem> {
+    let mut found: Option<(usize, &Cycle)> = None;
+    let mut automatic = false;
+    for (index, unit) in units.iter().enumerate() {
+        let Some(cycle) = cycle_of(&unit.key.kind).filter(|cycle| cycle.apply == Apply::Run) else {
+            continue;
+        };
+        pending(baselines, cycle, &unit.key)?;
+        let activation = baselines.get(&unit.key).and_then(|o| o.activation.as_ref());
+        automatic |= activation.is_some_and(|a| a.applier == Applier::Device);
+        found = Some((index, cycle));
+    }
+    if let Some((index, cycle)) = found {
+        let apply = crate::codec::firewall::apply_unit(&cycle.owner, automatic, tmsh);
+        units.insert(index + 1, apply);
+    }
+    Ok(())
 }
 
 /// The digest of the changes of each access profile that traffic uses,
