@@ -147,10 +147,14 @@ function readParts(object, id, part) {
 
 const edits = new WeakMap();
 
-/** The value that a transaction takes. */
-function plain(value) {
-  if (value instanceof KindObject) return value.name;
-  if (Array.isArray(value)) return value.map(plain);
+/** The value that a transaction takes. An object must have a kind that the field can name. */
+function plain(value, id, to) {
+  if (value instanceof KindObject || Key.isKey(value)) {
+    const kind = value instanceof KindObject ? value.key.kind : value.kind;
+    if (to.length > 0 && !to.includes(kind)) throw new TypeError(`${id} takes ${to.join(" or ")}, not ${kind}`);
+    return value.name;
+  }
+  if (Array.isArray(value)) return value.map(item => plain(item, id, to));
   if (["string", "number", "bigint", "boolean"].includes(typeof value)) return value;
   // An endpoint gives its BIG-IP text.
   return String(value);
@@ -175,12 +179,12 @@ export class KindEdit {
   toString() { return `${this.constructor.name} ${this.key.name}`; }
 }
 
-function setField(edit, id, value) {
+function setField(edit, id, to, value) {
   if (value === null || value === undefined) {
     throw new TypeError(`null cannot set ${id}: call the clear method of the field`);
   }
   const { tx, key, path } = edits.get(edit);
-  tx.set(key, [...path, id], plain(value));
+  tx.set(key, [...path, id], plain(value, id, to));
 }
 
 function clearField(edit, id) {
@@ -243,7 +247,7 @@ function buildKind(kind) {
   const Edit = named(class extends KindEdit {}, `${kind.class}Edit`);
   constant(Edit, "KIND", kind.kind);
   for (const field of kind.fields) {
-    const { name, id, form, part, editable, clear } = field;
+    const { name, id, form, part, editable, clear, to } = field;
     if (form === "parts") {
       Object.defineProperty(Read.prototype, name, { get() { return readParts(this, id, part); } });
       if (editable && part.access === "manage") {
@@ -256,7 +260,7 @@ function buildKind(kind) {
     if (editable) {
       Object.defineProperty(Edit.prototype, name, {
         get() { throw new TypeError(`${id}: an edit holds only changes; read the field from the view`); },
-        set(value) { setField(this, id, value); },
+        set(value) { setField(this, id, to, value); },
       });
       Object.defineProperty(Edit.prototype, clear, { value: named(function () { clearField(this, id); }, clear) });
     }

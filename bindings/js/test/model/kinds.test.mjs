@@ -7,7 +7,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { Adaptor, Connection, FixtureDevice, NotLoadedError, RestDriver } from "bigip-control";
+import { Adaptor, Connection, Endpoint, FixtureDevice, NotLoadedError, RestDriver } from "bigip-control";
 import * as sync from "bigip-control/sync";
 import * as ltm from "bigip-control/model/ltm";
 import { CATALOGUE, MODULES } from "../../model/_catalogue.mjs";
@@ -140,4 +140,13 @@ test("every generated module imports and matches its types", async () => {
     }
   }
   await assert.rejects(import("bigip-control/model/_kinds"), { code: "ERR_PACKAGE_PATH_NOT_EXPORTED" });
+});
+
+test("a link refuses an object of another kind", async () => {
+  const { adaptor, device, key, checkout } = await loaded();
+  const web = device.key("ltm/virtual", "/P/web");
+  const edit = new ltm.VirtualEdit(device.transaction(), web);
+  assert.throws(() => { edit.defaultPool = web; }, { name: "TypeError", message: /default-pool takes ltm\/pool, not ltm\/virtual/ });
+  for (const right of [checkout, key, POOL]) edit.defaultPool = right;
+  await adaptor.close();
 });

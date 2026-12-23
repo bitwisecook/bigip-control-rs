@@ -72,6 +72,7 @@ fn interface_json(
                         "clear": field.clear_name(language),
                         "doc": field.doc(),
                         "part": part,
+                        "to": field.to.iter().map(|kind| &**kind).collect::<Vec<_>>(),
                     }))
                 })
                 .collect();

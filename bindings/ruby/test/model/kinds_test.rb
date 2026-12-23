@@ -68,6 +68,17 @@ class KindsTest < Minitest::Test
     assert_raises(TypeError) { Ltm::Virtual.new(view.get(key)) }
   end
 
+  def test_a_link_refuses_an_object_of_another_kind
+    _, key, checkout = loaded
+    _, device = opened
+    web = device.key("ltm/virtual", "/P/web")
+    tx = device.transaction
+    edit = Ltm::VirtualEdit.new(tx, web)
+    wrong = assert_raises(TypeError) { edit.default_pool = web }
+    assert_equal "default-pool takes ltm/pool, not ltm/virtual", wrong.message
+    [checkout, key, POOL].each { |right| edit.default_pool = right }
+  end
+
   def test_an_edit_class_sets_and_clears_through_the_transaction
     lab, device = opened
     tx = device.transaction
