@@ -1043,6 +1043,9 @@ pub enum Receipt {
         task: Option<crate::baseline::onboarding::TaskId>,
         /// The member and running build reviewed before submission.
         device: Option<DeviceIdentity>,
+        /// The digest of the device before the submission, to settle a
+        /// deployment that DO rolled back.
+        before: Option<String>,
         /// True once the submission was sent, or possibly sent.
         sent: bool,
     },
@@ -1194,9 +1197,14 @@ impl Receipt {
             Self::Provisioning { sent, acknowledged } => json!({"provisioning": {
                 "sent": sent, "acknowledged": acknowledged,
             }}),
-            Self::Onboarding { task, device, sent } => json!({"onboarding": {
+            Self::Onboarding {
+                task,
+                device,
+                before,
+                sent,
+            } => json!({"onboarding": {
                 "task": task.as_ref().map(crate::baseline::onboarding::TaskId::as_str),
-                "device": device, "sent": sent,
+                "device": device, "before": before, "sent": sent,
             }}),
             Self::WafBulk { task, sent } => json!({"waf_bulk": {"task": task, "sent": sent}}),
             Self::Apply {
@@ -1369,6 +1377,7 @@ fn read_onboarding_receipt(body: &Json) -> Option<Receipt> {
             id => Some(crate::baseline::onboarding::TaskId::parse(id.as_str()?).ok()?),
         },
         device: read_appliance_identity(&body["device"]),
+        before: body["before"].as_str().map(str::to_owned),
         sent: body["sent"].as_bool()?,
     })
 }

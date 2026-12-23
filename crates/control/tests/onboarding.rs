@@ -95,6 +95,10 @@ fn device_preview_includes_omitted_classes_entries_and_properties() {
             })),
         ),
         (CONFIG, 404, json!({"message": "not found"})),
+        (VLANS, 200, json!({"kind": "vlan"})),
+        (SELF_IPS, 200, json!({"kind": "self"})),
+        (ROUTES, 200, json!({"kind": "route"})),
+        (MODULES, 200, json!({"kind": "provision"})),
     ]);
     let call = Call::new();
     let extension = device.onboarding_extension(&call).unwrap();
@@ -126,7 +130,8 @@ fn device_preview_includes_omitted_classes_entries_and_properties() {
     let debug = format!("{plan:?}");
     assert!(!debug.contains("fixture-licence"));
     assert!(!debug.contains("edge.example.org"));
-    assert_eq!(plan.side_effects, None);
+    assert!(!plan.side_effects_known);
+    assert_eq!(plan.side_effects, []);
     let restores = plan.possible_restores.unwrap();
     assert_eq!(restores[&Entry::Common], ["hostname".into()].into());
     assert_eq!(
@@ -174,11 +179,13 @@ fn separates_an_explicit_empty_history_from_ambiguous_history() {
             History::Unknown,
         ),
     ] {
-        let (device, _) = fixture(vec![
+        let mut replies = vec![
             (LATEST, status, reply),
             (INSPECT, 200, inspection(json!({}))),
             (CONFIG, 200, json!([])),
-        ]);
+        ];
+        replies.extend(empty_device());
+        let (device, _) = fixture(replies);
         let plan = device.onboarding_preview(&Call::new(), &desired).unwrap();
         assert_eq!(plan.previous, history);
         assert_eq!(plan.possible_restores.is_some(), history == History::Empty);
@@ -304,11 +311,13 @@ fn remote_envelopes_and_remote_targets_are_rejected_before_reading() {
 #[test]
 fn does_not_treat_failed_inspection_as_readback() {
     for code in [408, 412] {
-        let (device, _) = fixture(vec![
+        let mut replies = vec![
             (LATEST, 200, json!([])),
             (INSPECT, 200, failed_inspection(code)),
             (CONFIG, 200, json!([])),
-        ]);
+        ];
+        replies.extend(empty_device());
+        let (device, _) = fixture(replies);
         let preview = device
             .onboarding_preview(&Call::new(), &declaration(json!({})))
             .unwrap();
@@ -550,8 +559,18 @@ impl HttpExchange for DeploymentExchange {
     }
 }
 
+/// The network objects and the modules of a device without any.
+fn empty_device() -> [ScriptedReply; 4] {
+    [
+        (VLANS, 200, json!({"kind": "vlan"})),
+        (SELF_IPS, 200, json!({"kind": "self"})),
+        (ROUTES, 200, json!({"kind": "route"})),
+        (MODULES, 200, json!({"kind": "provision"})),
+    ]
+}
+
 fn empty_baseline() -> Vec<ScriptedReply> {
-    vec![
+    let mut replies = vec![
         (
             INFO,
             200,
@@ -561,7 +580,9 @@ fn empty_baseline() -> Vec<ScriptedReply> {
         (TASKS, 200, json!([])),
         (INSPECT, 200, inspection(json!({}))),
         (CONFIG, 200, json!([])),
-    ]
+    ];
+    replies.extend(empty_device());
+    replies
 }
 
 fn deploy_document() -> Json {
@@ -657,6 +678,7 @@ fn qualified_deployment_settles_through_the_public_run_api_after_restart() {
         (INSPECT, 200, observed),
         (CONFIG, 200, json!([])),
     ]);
+    replies.extend(empty_device());
     let exchange = deployment_exchange(replies, false, document.clone());
     let open = |providers| {
         let driver = RestDriver::new(Connection::exchange(Arc::clone(&exchange)));
@@ -1067,15 +1089,15 @@ fn recorded_device(vlans: Json) -> Vec<ScriptedReply> {
         ),
         (VLANS, 200, vlans),
         (
-            "/mgmt/tm/net/self",
+            SELF_IPS,
             200,
             json!({"kind": "self", "items": [
                 object("lab-self", "Common"), object("tenant-self", "tenant-a")
             ]}),
         ),
-        ("/mgmt/tm/net/route", 200, json!({"kind": "route"})),
+        (ROUTES, 200, json!({"kind": "route"})),
         (
-            "/mgmt/tm/sys/provision",
+            MODULES,
             200,
             json!({"items": [level("ltm", "nominal"), level("pem", "none"), level("asm", "none")]}),
         ),
@@ -1084,6 +1106,9 @@ fn recorded_device(vlans: Json) -> Vec<ScriptedReply> {
 
 const ADVISORY: &str = "/mgmt/tm/sys/db/ui.advisory.text";
 const VLANS: &str = "/mgmt/tm/net/vlan";
+const SELF_IPS: &str = "/mgmt/tm/net/self";
+const ROUTES: &str = "/mgmt/tm/net/route";
+const MODULES: &str = "/mgmt/tm/sys/provision";
 
 fn vlans(names: &[&str]) -> Json {
     let items = names
@@ -1095,7 +1120,7 @@ fn vlans(names: &[&str]) -> Json {
 
 fn recorded_baseline(names: &[&str]) -> Vec<ScriptedReply> {
     let mut replies = empty_baseline();
-    replies.pop();
+    replies.truncate(4);
     replies.extend(recorded_device(vlans(names)));
     replies
 }
@@ -1129,13 +1154,15 @@ fn the_preview_names_what_do_changes_outside_the_document() {
     };
     assert_eq!(
         note,
-        "DO puts back its original configuration for what the document does not name, so it can \
+        "DO deletes what the document leaves out of a class that it names, and puts back its \
+         original configuration for the other classes, so it can \
          remove VLAN /Common/lab-vlan, create VLAN /Common/removed, \
          remove SelfIp /Common/lab-self, change module pem from none to minimum"
     );
-    // What the document names is no effect outside it.
+    // The document names each object that is there.
     let named = advisory(json!({
         "lab-vlan": {"class": "VLAN", "tag": 30},
+        "internal": {"class": "VLAN", "tag": 10},
         "removed": {"class": "VLAN", "tag": 20},
         "lab-self": {"class": "SelfIp", "vlan": "lab-vlan"},
         "modules": {"class": "Provision", "pem": "none"}
@@ -1146,6 +1173,30 @@ fn the_preview_names_what_do_changes_outside_the_document() {
     );
 }
 
+/// The case of LAB-07 where DO tried to delete a recorded VLAN in use.
+#[test]
+fn a_document_with_one_vlan_can_remove_each_other_vlan() {
+    let document = advisory(json!({"internal": {"class": "VLAN", "tag": 10}}));
+    let now = ["internal", "in-use"];
+    let mut first = empty_baseline();
+    first[5] = (VLANS, 200, vlans(&now));
+    let recorded = recorded_baseline(&["internal", "removed"]);
+    let mut unknown = first.clone();
+    unknown[4] = (CONFIG, 404, json!({"message": "not found"}));
+    for (replies, effect) in [
+        (first, "remove VLAN /Common/in-use"),
+        // The record has this VLAN, and it does not count.
+        (recorded, "remove VLAN /Common/removed, "),
+        (unknown, "remove VLAN /Common/in-use"),
+    ] {
+        let notes = notes(&document, replies);
+        let last = notes.last().unwrap();
+        assert!(last.contains(effect), "{notes:?}");
+        assert!(!last.contains("VLAN /Common/internal"), "{notes:?}");
+        assert!(!last.contains("create"), "{notes:?}");
+    }
+}
+
 #[test]
 fn an_unreadable_record_of_do_is_said_in_the_preview() {
     for (status, reply) in [
@@ -1154,7 +1205,7 @@ fn an_unreadable_record_of_do_is_said_in_the_preview() {
         (200, json!([{"id": "a", "Common": {"VLAN": {}}}])),
     ] {
         let mut replies = empty_baseline();
-        *replies.last_mut().unwrap() = (CONFIG, status, reply);
+        replies[4] = (CONFIG, status, reply);
         let notes = notes(&advisory(json!({})), replies);
         assert_eq!(notes.len(), 1);
         assert!(notes[0].contains("is unknown"), "{notes:?}");
@@ -1176,7 +1227,8 @@ fn the_device_preview_gives_the_effects_as_values() {
         .onboarding_preview(&Call::new(), &advisory(json!({})))
         .unwrap();
     assert!(!format!("{preview:?}").contains("fixture-host"));
-    let effects = preview.side_effects.unwrap();
+    assert!(preview.side_effects_known);
+    let effects = preview.side_effects;
     assert_eq!(
         effects[0],
         SideEffect::Remove {
@@ -1240,6 +1292,7 @@ fn a_database_variable_that_the_device_does_not_have_stops_the_deployment() {
         (INSPECT, 200, inspection(json!({}))),
         (CONFIG, 200, json!([])),
     ];
+    replies.extend(empty_device());
     replies.extend(checks.clone());
     let (device, _) = fixture(replies);
     let call = Call::new();
@@ -1269,4 +1322,105 @@ fn a_database_variable_that_the_device_does_not_have_stops_the_deployment() {
     assert!(cause.message.contains("database variable no.such/name,"));
     assert_eq!(exchange.posts.load(SeqCst), 0);
     assert_eq!(exchange.reads.0.lock().unwrap().len(), 0);
+}
+
+/// The result of a task that DO refused, in the form of LAB-07.
+fn failed_result(message: &str) -> Json {
+    json!({
+        "class": "Result", "code": 422, "status": "ERROR", "message": message,
+        "errors": ["01070623:3: The vlan (/Common/secret-name) is referenced by one or more virtual servers."]
+    })
+}
+
+const ROLLED_BACK: &str = "invalid config - rolled back";
+
+/// The reads of a baseline whose last DO task has this result.
+fn baseline_after(names: &[&str], result: &Json) -> Vec<ScriptedReply> {
+    let mut replies = recorded_baseline(names);
+    replies.remove(2);
+    let declaration = advisory(json!({"failed": {"class": "NTP", "timezone": "Etc/UTC"}}));
+    let task = json!({"id": ID, "result": result, "declaration": declaration});
+    replies[1] = (LATEST, 200, task);
+    replies
+}
+
+#[test]
+fn a_deployment_that_do_rolled_back_is_refused_if_the_device_is_the_same() {
+    use bigip_adaptor::{
+        codec::rest::RestCodec,
+        port::{Outcome, Transactions},
+    };
+
+    let before = ["internal", "removed"];
+    let failed_rollback = "invalid config - rollback failed";
+    for (message, after, refused, reads) in [
+        (ROLLED_BACK, &before[..], true, true),
+        (ROLLED_BACK, &before[..1], false, true),
+        (failed_rollback, &before[..], false, false),
+    ] {
+        let document = advisory(json!({}));
+        let result = failed_result(message);
+        let mut replies = recorded_baseline(&before);
+        replies.extend(recorded_baseline(&before));
+        replies.push((ADVISORY, 200, json!({"name": "ui.advisory.text"})));
+        // DO gives the code of the result as the HTTP status of the task.
+        replies.push((TASK, 422, json!({"id": ID, "result": result})));
+        if reads {
+            replies.extend(baseline_after(after, &result));
+        }
+        let (device, exchange) = deploy_fixture(replies, false, document.clone());
+        exchange.interrupt.store(false, SeqCst);
+        let call = Call::new();
+        let mut transaction = device
+            .onboarding_deployment(&document, document_token(), None)
+            .unwrap();
+        transaction.load(&call).unwrap();
+        let preview = transaction.preview();
+        let codec = RestCodec::with_secrets(Arc::clone(&exchange), document_resolver(document));
+        let unit = &preview.units_for_execution()[0];
+        let outcome = codec.submit(&call, unit, "run", "attempt", &NoJournal);
+        assert!(!format!("{outcome:?}").contains("secret-name"));
+        match outcome {
+            Outcome::Refused { problem, .. } if refused => {
+                assert_eq!(problem.code, "bigip.commit.failed");
+                assert_eq!(problem.native.message_id.as_deref(), Some("01070623"));
+            }
+            Outcome::InDoubt { receipt, .. } if !refused => {
+                // A later check can still settle it.
+                let stored = receipt.unwrap().to_json();
+                assert!(stored["onboarding"]["before"].is_string());
+            }
+            other => panic!("{message}: {other:?}"),
+        }
+        assert_eq!(exchange.posts.load(SeqCst), 1);
+        assert!(exchange.reads.0.lock().unwrap().is_empty());
+    }
+}
+
+#[test]
+fn a_failed_task_permits_the_next_preview_with_a_note() {
+    let names = ["internal", "removed"];
+    for (message, note) in [
+        (ROLLED_BACK, "DO says that it rolled the change back"),
+        ("failed", "DO does not say that it rolled the change back"),
+    ] {
+        let replies = baseline_after(&names, &failed_result(message));
+        let notes = notes(&advisory(json!({})), replies);
+        assert!(notes.iter().any(|text| text.contains(note)), "{notes:?}");
+    }
+
+    // A task that did not end can still change the device.
+    let running =
+        json!({"code": 202, "status": "ROLLING_BACK", "message": "invalid config - rolling back"});
+    let mut replies = baseline_after(&names, &running);
+    replies.truncate(2);
+    let document = advisory(json!({}));
+    let (device, _) = deploy_fixture(replies, false, document.clone());
+    let mut transaction = device
+        .onboarding_deployment(&document, document_token(), None)
+        .unwrap();
+    let refused = transaction.load(&Call::new()).unwrap_err();
+    let refused = refused.problem();
+    assert_eq!(refused.code, "bigip.preview.incomplete-baseline");
+    assert!(refused.message.contains("still running"), "{refused:?}");
 }

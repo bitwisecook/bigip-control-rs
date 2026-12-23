@@ -178,6 +178,19 @@ Checked writes report device refusal, uncertain delivery and verification failur
 through the transaction's error or outcome. A cleartext readback is an integrity
 failure with code `bigip.secret.not-encrypted`.
 
+A Declarative Onboarding task that failed settles a deployment as `refused`, code
+`bigip.commit.failed`, if both of these are true:
+
+- The message of the task ends in `rolled back`.
+- The version, the identity, the objects of the DO inspection, and the VLANs, self
+  IPs, routes and modules are the same as before the send.
+
+Otherwise the deployment stays in doubt, because a rollback of DO can leave objects
+behind. The check compares names and module levels, not each value. The error has the
+result code and the message ID of BIG-IP. It does not have the text, which can hold
+values of the document. A failed task does not stop the next preview, which then has a
+note about it. A task that still runs does.
+
 ### Native form in each language
 
 The rules are the same in every language:
