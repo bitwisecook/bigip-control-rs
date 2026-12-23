@@ -14,7 +14,8 @@ use bigip_call::{Call, Class, Delivery, Problem};
 mod projected;
 
 #[doc(hidden)]
-pub use projected::{managed_output, managed_read};
+pub use projected::managed_output;
+pub use projected::managed_read;
 
 use std::fmt::Write as _;
 
@@ -125,7 +126,7 @@ pub fn read_files(files: &[TextFile<'_>], plan: &ReadPlan, source: &str) -> Batc
         }
     }
     for key in &plan.names {
-        let name = key.name.as_deref();
+        let name = key.name.as_deref().filter(|name| !name.is_empty());
         match read
             .inputs
             .iter()
@@ -326,7 +327,10 @@ impl<C: TmshCarrier> TmshCodec<C> {
             return self.read_software_boot_into(call, key, batch);
         }
         let provisioning = key.kind.path() == bigip_planner::baseline::PROVISION;
-        let name = key.name.as_deref().map(quote);
+        let name = key.name.as_deref().map(|name| match name {
+            "" => name.into(),
+            name => quote(name),
+        });
         match self.driver.list(call, key.kind.as_str(), name.as_deref()) {
             Ok(text) => {
                 // The driver runs `cd /` first, so a short name is relative
