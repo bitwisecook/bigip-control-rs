@@ -11,9 +11,7 @@ use std::collections::BTreeMap;
 
 use bigip_call::{Class, Problem};
 use bigip_conf_tree::{objects::quote, tmsh};
-use bigip_object::{
-    Field, FieldState, Form, Input, Kind, KindSchema, ObjectRef, Observation, Schema, Value,
-};
+use bigip_object::{Field, Form, Input, Kind, KindSchema, ObjectRef, Observation, Schema, Value};
 use bigip_planner::{Change, Operation};
 use serde_json::{Value as Json, json};
 
@@ -201,7 +199,8 @@ pub(crate) fn tmsh_setting(
 }
 
 /// One warning for each virtual server that gets a list of VLANs and is not
-/// told to listen on them. The device then listens on all the other VLANs.
+/// told to listen on them: the device then listens on all the other VLANs. Also
+/// one for an empty list while it listens only on the list.
 pub(crate) fn excluded_vlans(
     operations: &[Operation],
     baselines: &BTreeMap<ObjectRef, Observation>,
@@ -211,44 +210,36 @@ pub(crate) fn excluded_vlans(
     let given = |op: &Operation, name: &str| match (&op.change, op.field.as_deref()) {
         (Change::Create(fields), _) => fields.get(name).cloned(),
         (Change::Set(value), Some(field)) if field == name => Some(value.clone()),
+        (Change::Clear | Change::Null, Some(LISTEN)) if name == LISTEN => Some(Value::Flag(false)),
+        (Change::Clear | Change::Null, Some(LIST)) if name == LIST => Some(Value::List(vec![])),
         _ => None,
     };
-    let excludes = |op: &&Operation| {
+    let listens = |key: &ObjectRef| {
+        let own = operations.iter().filter(|op| op.target == *key);
+        let now = || baselines.get(key)?.fields.get(LISTEN)?.value().cloned();
+        own.filter_map(|op| given(op, LISTEN))
+            .next_back()
+            .or_else(now)
+            == Some(Value::Flag(true))
+    };
+    let text = |op: &Operation| {
         let key = &op.target;
-        if !is_virtual(&key.kind)
-            || !matches!(given(op, LIST), Some(Value::List(all)) if !all.is_empty())
-        {
-            return false;
-        }
-        let own = || operations.iter().filter(|op| op.target == *key);
-        let cleared = own().any(|op| {
-            op.field.as_deref() == Some(LISTEN) && matches!(op.change, Change::Clear | Change::Null)
-        });
-        match own().find_map(|op| given(op, LISTEN)) {
-            Some(value) => value != Value::Flag(true),
-            None if cleared => true,
-            None => !matches!(
-                baselines.get(key).and_then(|seen| seen.fields.get(LISTEN)),
-                Some(FieldState::Known {
-                    value: Value::Flag(true),
-                    ..
-                })
-            ),
+        let Some(Value::List(all)) = given(op, LIST).filter(|_| is_virtual(&key.kind)) else {
+            return None;
+        };
+        match (all.is_empty(), listens(key)) {
+            (false, false) => Some(format!(
+                "{key} listens on every VLAN except the ones in vlans, because vlans-enabled is not true: set vlans-enabled to true to listen only on them"
+            )),
+            (true, true) => Some(format!(
+                "{key} listens on no VLAN, because vlans-enabled is true and vlans is empty: set vlans-enabled to false to listen on every VLAN"
+            )),
+            _ => None,
         }
     };
-    operations
-        .iter()
-        .filter(excludes)
-        .map(|op| {
-            Problem::new(
-                Class::Invalid,
-                "bigip.preview.vlans",
-                format!(
-                    "{} listens on every VLAN except the ones in vlans, because vlans-enabled is not true: set vlans-enabled to true to listen only on them",
-                    op.target
-                ),
-            )
-            .target(op.target.to_string())
-        })
-        .collect()
+    let warn = |op: &Operation| {
+        let problem = Problem::new(Class::Invalid, "bigip.preview.vlans", text(op)?);
+        Some(problem.target(op.target.to_string()))
+    };
+    operations.iter().filter_map(warn).collect()
 }
