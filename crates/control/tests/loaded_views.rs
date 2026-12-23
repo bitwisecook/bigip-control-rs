@@ -311,7 +311,7 @@ fn short_name_keys() -> [ObjectRef; 3] {
 #[test]
 fn an_archive_completes_a_short_name_in_the_folder_that_it_states() -> Result<(), Error> {
     let [pool, server, wide_ip] = short_name_keys();
-    let trunk = ObjectRef::new("net/trunk", "/Common/uplink");
+    let trunk = ObjectRef::new("net/trunk", "uplink");
     let interface = ObjectRef::new("net/interface", "1.1");
     let keys = [
         pool.clone(),
@@ -325,8 +325,8 @@ fn an_archive_completes_a_short_name_in_the_folder_that_it_states() -> Result<()
         let bytes = tar_gzip("config/partitions/P/bigip.conf", SHORT_NAMES);
         let driver = ArchiveDriver::new(Connection::bytes("archive", bytes));
         let device = device(Driver::archive(&driver, Some(format), None));
-        let trunk = ObjectRef::new("net/trunk", "/P/uplink");
-        let view = device.load(&Call::new(), &[server.clone(), trunk])?;
+        let view = device.load(&Call::new(), &[server.clone(), trunk.clone()])?;
+        assert!(view.observation(&trunk).is_some());
         let web: ltm::Virtual = model::get(&view, &server)?;
         assert_eq!(web.default_pool()?.as_deref(), Some("/P/checkout"));
         assert_eq!(

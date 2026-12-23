@@ -16,9 +16,23 @@ pub mod zonerunner;
 
 use bigip_object::{Field, Form, Input, Kind};
 
-/// The kinds whose objects are in no partition, among those that a field of
-/// the catalogue refers to. A bare name of one, such as `1.1`, is its full name.
-const NO_FOLDER: [&str; 2] = ["net/interface", "asm/signature-sets"];
+/// The kinds whose objects are in no partition. A bare name of one, such as
+/// `1.1`, is its full name. LAB-55 and LAB-59 show each one except the
+/// signature sets. `sys/provision` is also bare on a device, but its key here
+/// is `/MODULE`, which a journal keeps.
+const NO_FOLDER: [&str; 11] = [
+    "asm/signature-sets",
+    "auth/partition",
+    "auth/user",
+    "net/interface",
+    "net/trunk",
+    "sys/db",
+    "sys/disk/logical-disk",
+    "sys/management-ip",
+    "sys/service",
+    "sys/software/image",
+    "sys/software/volume",
+];
 
 fn in_no_folder(kinds: &[Kind]) -> bool {
     !kinds.is_empty() && kinds.iter().all(|kind| NO_FOLDER.contains(&&*kind.path()))
