@@ -10,9 +10,10 @@ use std::sync::Arc;
 
 use bigip_adaptor::appliance::preview;
 use bigip_adaptor::codec::{rest::RestCodec, tmsh::TmshCodec};
-use bigip_adaptor::port::{ChangeSet, Outcome, Receipt, Recorder, Transactions, Unit};
+use bigip_adaptor::port::{ChangeSet, Outcome, Receipt, Recorder, Step, Transactions, Unit};
+use bigip_adaptor::preview::Preview;
 use bigip_adaptor::{Bound, CODE, Read, load, schema};
-use bigip_call::{Call, Problem};
+use bigip_call::{Call, Problem, secret::SecretToken};
 use bigip_object::{Field, Form, Kind, ObjectRef, Observation, Value};
 use bigip_planner::{Change, Edit, FieldPath, Operation};
 use bigip_transport_fixture::{Device, Point, gtm};
@@ -154,19 +155,7 @@ fn round(kind: &str, name: &str, [first, second]: &[Value; 2]) {
             );
         }
 
-        let back = ChangeSet {
-            operations: units
-                .into_iter()
-                .flat_map(|unit| unit.operations)
-                .map(|op| Operation {
-                    change: op.inverse,
-                    inverse: op.change,
-                    ..op
-                })
-                .collect(),
-            baselines: read(codec, &key).into_values().collect(),
-        };
-        send(codec, &codec.writes.units(&back).unwrap(), "revert");
+        send(codec, &inverse(codec, &units, &key), "revert");
         assert_eq!(before, stored(&device, &key), "{what}: revert");
         device.state().gtm.get_mut(kind).unwrap().clear();
     }
@@ -267,19 +256,7 @@ fn a_node_with_a_domain_name_is_made_with_its_options_and_given_back() {
         let (units, blockers) = plan(codec, Edit::Delete { key: key.clone() });
         assert_eq!(blockers, [], "{}", codec.name);
         send(codec, &units, "delete");
-        let back = ChangeSet {
-            operations: units
-                .iter()
-                .flat_map(|unit| unit.operations.clone())
-                .map(|op| Operation {
-                    change: op.inverse,
-                    inverse: op.change,
-                    ..op
-                })
-                .collect(),
-            baselines: read(codec, &key).into_values().collect(),
-        };
-        send(codec, &codec.writes.units(&back).unwrap(), "revert");
+        send(codec, &inverse(codec, &units, &key), "revert");
         assert_eq!(stored(&device, &key), made, "{}", codec.name);
         device.state().gtm.get_mut("ltm/node").unwrap().clear();
     }
@@ -322,6 +299,192 @@ fn a_node_that_big_ip_made_from_a_domain_name_stays_with_the_device() {
         let (_, blockers) = plan(codec, Edit::RequirePresent { key: key.clone() });
         assert_eq!(blockers, [], "{}", codec.name);
     }
+}
+
+/// The units that take the operations back.
+fn inverse(codec: &Codec, units: &[Unit], key: &ObjectRef) -> Vec<Unit> {
+    let back = ChangeSet {
+        operations: units
+            .iter()
+            .flat_map(|unit| unit.operations.clone())
+            .map(|op| Operation {
+                change: op.inverse,
+                inverse: op.change,
+                ..op
+            })
+            .collect(),
+        baselines: read(codec, key).into_values().collect(),
+    };
+    codec.writes.units(&back).unwrap()
+}
+
+fn plan_all(codec: &Codec, key: &ObjectRef, edits: &[Edit]) -> Preview {
+    preview(&read(codec, key), edits, Some(&*codec.writes))
+}
+
+fn codes(problems: &[Problem]) -> Vec<&str> {
+    problems.iter().map(|problem| &*problem.code).collect()
+}
+
+fn pair(name: &str) -> [(&'static str, Value); 2] {
+    ["cert", "key"].map(|field| (field, format!("/P/{name}.{field}").as_str().into()))
+}
+
+fn set_in(key: &ObjectRef, field: &str, value: &Value) -> Edit {
+    Edit::Set {
+        key: key.clone(),
+        path: FieldPath::new([field]),
+        value: value.clone(),
+    }
+}
+
+const ENTRY: &str = "ltm/profile/client-ssl/cert-key-chain";
+
+#[test]
+fn the_certificates_of_a_profile_are_made_changed_and_given_back() {
+    let key = ObjectRef::new("ltm/profile/client-ssl", "/P/tls");
+    let entry = |name: &str| key.clone().part(Kind::new(ENTRY), name);
+    let device = Device::with_pool("/P/checkout", &[]);
+    for codec in &codecs(&device) {
+        let what = codec.name;
+        let mut ec = pair("e").to_vec();
+        ec.push(("chain", "/P/ca.crt".into()));
+        let both = [
+            add(&key, &[]),
+            add(&entry("rsa"), &pair("a")),
+            add(&entry("ec"), &ec),
+        ];
+        let made = plan_all(codec, &key, &both);
+        assert_eq!(made.blockers, [], "{what}");
+        assert_eq!(made.irreversible, [], "{what}");
+        send(codec, made.units_for_execution(), "create");
+        let before = stored(&device, &key);
+        assert_eq!(before["cert"], "/P/a.cert", "{what}");
+        assert_eq!(before["certKeyChain"][0]["chain"], "/P/ca.crt", "{what}");
+
+        let again: Vec<_> = [("rsa", pair("a").to_vec()), ("ec", ec)]
+            .into_iter()
+            .map(|(name, fields)| Edit::Ensure {
+                key: entry(name),
+                fields: fields.into_iter().map(|(n, v)| (n.into(), v)).collect(),
+            })
+            .collect();
+        let again = plan_all(codec, &key, &again);
+        assert_eq!(again.blockers, [], "{what}");
+        assert_eq!(again.units_for_execution().len(), 0, "{what}");
+
+        // A new certificate for one entry, and the other one goes.
+        let mut edits: Vec<_> = pair("b").map(|(n, v)| set_in(&entry("rsa"), n, &v)).into();
+        edits.push(Edit::Delete { key: entry("ec") });
+        let changed = plan_all(codec, &key, &edits);
+        assert_eq!(changed.blockers, [], "{what}");
+        assert_eq!(changed.irreversible, [], "{what}");
+        let units = changed.units_for_execution();
+        send(codec, units, "change");
+        let after = stored(&device, &key);
+        assert_eq!(after["cert"], "/P/b.cert", "{what}");
+        assert_eq!(after["certKeyChain"].as_array().unwrap().len(), 1, "{what}");
+        send(codec, &inverse(codec, units, &key), "revert");
+        assert_eq!(stored(&device, &key), before, "{what}");
+
+        // One of them must stay.
+        let none = ["rsa", "ec"].map(|name| Edit::Delete { key: entry(name) });
+        let none = plan_all(codec, &key, &none);
+        assert_eq!(codes(&none.blockers), ["bigip.preview.path"], "{what}");
+
+        // The RSA entry has one name in a plan.
+        let twice = [
+            set_in(&key, "cert", &"/P/a.cert".into()),
+            set_in(&entry("rsa"), "cert", &"/P/a.cert".into()),
+        ];
+        let twice = plan_all(codec, &key, &twice);
+        assert_eq!(codes(&twice.blockers), ["bigip.preview.path"], "{what}");
+        device
+            .state()
+            .gtm
+            .get_mut(&key.kind.path())
+            .unwrap()
+            .clear();
+    }
+}
+
+#[test]
+fn the_first_own_certificate_takes_the_place_of_that_of_the_parent() {
+    let key = ObjectRef::new("ltm/profile/client-ssl", "/P/tls");
+    let own = key.clone().part(Kind::new(ENTRY), "own");
+    let device = Device::with_pool("/P/checkout", &[]);
+    for codec in &codecs(&device) {
+        let (units, _) = plan(codec, add(&key, &[]));
+        send(codec, &units, "create");
+        assert_eq!(read(codec, &key)[&key].parts.len(), 0, "{}", codec.name);
+
+        // The profile alone can be deleted and given back with its parent's.
+        let before = stored(&device, &key);
+        let (units, blockers) = plan(codec, Edit::Delete { key: key.clone() });
+        assert_eq!(blockers, [], "{}", codec.name);
+        send(codec, &units, "delete");
+        send(codec, &inverse(codec, &units, &key), "revert");
+        assert_eq!(stored(&device, &key), before, "{}", codec.name);
+
+        let first = plan_all(codec, &key, &[add(&own, &pair("a"))]);
+        assert_eq!(first.blockers, [], "{}", codec.name);
+        assert_eq!(codes(&first.irreversible), ["bigip.preview.irreversible"]);
+        send(codec, first.units_for_execution(), "first");
+        let after = stored(&device, &key);
+        assert_eq!(after["certKeyChain"].as_array().unwrap().len(), 1);
+        assert_eq!(after["certKeyChain"][0]["name"], "own", "{}", codec.name);
+        device
+            .state()
+            .gtm
+            .get_mut(&key.kind.path())
+            .unwrap()
+            .clear();
+    }
+}
+
+#[test]
+fn a_change_over_rest_never_erases_the_passphrase_of_an_entry() {
+    let key = ObjectRef::new("ltm/profile/client-ssl", "/P/tls");
+    let entry = |name: &str| key.clone().part(Kind::new(ENTRY), name);
+    let device = Device::with_pool("/P/checkout", &[]);
+    let fields = json!({"inheritCertkeychain": "false", "certKeyChain": [
+        {"name": "ec", "cert": "/P/e.cert", "key": "/P/e.key"},
+        {"name": "rsa", "cert": "/P/a.cert", "key": "/P/a.key", "passphrase": "$M$fixture"},
+    ]});
+    let made = gtm::object("ltm/profile/client-ssl", "/P/tls", 100, &fields);
+    let profiles = [("/P/tls".to_owned(), made)].into();
+    device.state().gtm.insert(key.kind.path(), profiles);
+    let [rest, tmsh] = codecs(&device);
+    let chain = [set_in(&entry("ec"), "chain", &"/P/ca.crt".into())];
+
+    let refused = plan_all(&rest, &key, &chain);
+    assert_eq!(codes(&refused.blockers), ["bigip.units.field"]);
+    assert!(refused.blockers[0].message.contains("rsa has a passphrase"));
+    assert!(!format!("{refused:?}").contains("$M$"));
+
+    let token = Edit::Secret {
+        key: entry("rsa"),
+        path: FieldPath::new(["passphrase"]),
+        token: SecretToken::new("tls-key").unwrap(),
+        recorded: None,
+    };
+    let given = plan_all(&rest, &key, &[chain[0].clone(), token]);
+    assert_eq!(given.blockers, []);
+    let [Step::Rest { body, .. }] = &given.units_for_execution()[0].steps[..] else {
+        panic!("{given:?}");
+    };
+    assert_eq!(body["certKeyChain"][0]["chain"], "/P/ca.crt");
+    assert_eq!(
+        body["certKeyChain"][1]["passphrase"],
+        json!({"secret": "tls-key"})
+    );
+
+    let changed = plan_all(&tmsh, &key, &chain);
+    assert_eq!(changed.blockers, []);
+    send(&tmsh, changed.units_for_execution(), "change");
+    let entries = &stored(&device, &key)["certKeyChain"];
+    assert_eq!(entries[0]["chain"], "/P/ca.crt");
+    assert_eq!(entries[1]["passphrase"], "$M$fixture");
 }
 
 /// A script with a description, as REST and tmsh both read it.

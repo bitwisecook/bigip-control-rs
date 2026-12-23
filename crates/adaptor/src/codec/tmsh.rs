@@ -103,6 +103,7 @@ pub fn read_files(files: &[TextFile<'_>], plan: &ReadPlan, source: &str) -> Batc
             full_parent(input, file.folder);
             crate::codec::listener::from_tmsh(input, file.folder);
             crate::codec::node::from_tmsh(input);
+            crate::codec::ssl::settle(input, file.folder);
             crate::codec::script::from_tmsh(input);
             crate::codec::firewall::tmsh_rules(input, file.folder);
             crate::codec::bare_names(input, file.folder);
@@ -1454,11 +1455,19 @@ fn entry_clauses(object: &Observation, parts: &[&Operation]) -> Result<Vec<Strin
             (Change::Create(fields), _) => {
                 let settings = fields
                     .iter()
+                    .filter(|(field, value)| !crate::codec::ssl::needless(kind, field, value))
                     .map(|(field, value)| {
                         entry_setting(kind, &op.target, field, &Change::Set(value.clone()), true)
                     })
                     .collect::<Result<_, _>>()?;
-                ("add", settings)
+                // The entry of the parent goes away with the first own one.
+                let verb =
+                    if crate::codec::ssl::inherits(object) && crate::codec::ssl::is_entry(kind) {
+                        "replace-all-with"
+                    } else {
+                        "add"
+                    };
+                (verb, settings)
             }
             (Change::Delete, _) => ("delete", vec![]),
             (change, field) => {

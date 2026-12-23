@@ -332,7 +332,8 @@ pub(crate) fn check_servers(plan: &mut Plan) {
 /// Whether a field says what the device reports, and a create cannot set it: an
 /// owner marker with no owner (LAB-86), or the session of a member that is
 /// enabled and has a monitor. A create gives both again.
-pub(crate) fn is_reported(kind: &Kind, name: &str, state: &FieldState) -> bool {
+#[must_use]
+pub fn is_reported(kind: &Kind, name: &str, state: &FieldState) -> bool {
     let text = match state {
         FieldState::Opaque(text)
         | FieldState::Known {
