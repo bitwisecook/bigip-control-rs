@@ -1,16 +1,17 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-//! Prints, as JSON, the fields of each kind that a plan can read, and what a
-//! change can do with each one. A generator for a host reads the list and
-//! leaves out a field that is not in it, because a plan refuses such a field.
+//! Prints, as JSON, the fields of each kind that a plan can create or change,
+//! and what a change can do with each one. A generator for a host reads the
+//! list and leaves out a kind or a field that is not in it.
 //!
 //! `cargo run -p bigip-adaptor --example managed_fields > fields.json`
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use bigip_adaptor::{CODE, catalogue, schema};
 use bigip_call::secret::is_secret_field;
+use bigip_driver_rest::routes::RouteCatalogue;
 use bigip_object::{Form, KindSchema};
 use serde_json::{Map, Value, json};
 
@@ -30,7 +31,39 @@ fn form(form: &Form) -> (&'static str, Vec<String>) {
     }
 }
 
-fn fields(kind: &KindSchema) -> Map<String, Value> {
+/// What REST can do with the objects of a kind: `change`, `create` for a kind
+/// that it can only make and delete, or `none`, such as a report or a table of
+/// the running system. A kind without a route in the catalogue has its own
+/// writer, so it can change.
+fn writes(path: &str) -> &'static str {
+    let base = format!("/mgmt/tm/{path}");
+    let item = format!("{base}/{{");
+    let mut known = false;
+    let mut methods = BTreeSet::new();
+    for endpoint in RouteCatalogue::v21().endpoints() {
+        let of_item = endpoint
+            .path()
+            .strip_prefix(&item)
+            .is_some_and(|rest| !rest.contains('/'));
+        if endpoint.path() != base && !of_item {
+            continue;
+        }
+        known = true;
+        methods.extend(endpoint.captures.values().flat_map(|c| &c.allow));
+        methods.extend(endpoint.vendor.iter().flat_map(|v| &v.methods));
+        methods.extend(endpoint.templates.iter().flat_map(|t| &t.documented));
+    }
+    let has = |method: &str| methods.iter().any(|m| *m == method);
+    if !known || has("PATCH") || has("PUT") {
+        "change"
+    } else if has("POST") && has("DELETE") {
+        "create"
+    } else {
+        "none"
+    }
+}
+
+fn fields(kind: &KindSchema, writes: &'static str) -> Map<String, Value> {
     let mut out = Map::new();
     for field in &kind.fields {
         let (form, to) = form(&field.form);
@@ -39,7 +72,7 @@ fn fields(kind: &KindSchema) -> Map<String, Value> {
         let write = match (field.device, field.fixed) {
             (true, _) => "none",
             (_, true) => "create",
-            _ => "change",
+            _ => writes,
         };
         let mut row = json!({
             "form": form,
@@ -62,13 +95,13 @@ fn fields(kind: &KindSchema) -> Map<String, Value> {
         out.insert(field.name.to_string(), row);
     }
     if let Some(rest) = &kind.code {
-        let row = json!({"form": "code", "rest": rest, "write": "change"});
+        let row = json!({"form": "code", "rest": rest, "write": writes});
         out.insert(CODE.into(), row);
     }
     out
 }
 
-/// Every kind with a field, by its path.
+/// Every kind with a field that a plan can create or change, by its path.
 #[must_use]
 pub fn list() -> Value {
     let described = catalogue().schema();
@@ -78,7 +111,11 @@ pub fn list() -> Value {
             let path = kind.kind.path();
             described.get(&kind.kind)?;
             let reviewed = catalogue().kind(&path)?.reviewed;
-            let fields = fields(kind);
+            let writes = if reviewed { "change" } else { writes(&path) };
+            if writes == "none" {
+                return None;
+            }
+            let fields = fields(kind, writes);
             let row = json!({"reviewed": reviewed, "fields": fields});
             (!fields.is_empty()).then_some((path, row))
         })
