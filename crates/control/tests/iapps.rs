@@ -31,6 +31,8 @@ enum WriteFault {
     TemplateChanged,
     TemplateModified,
     PrerequisitesFailed,
+    Refused,
+    NoMessageId,
 }
 
 struct State {
@@ -87,6 +89,9 @@ impl State {
             })
         );
         self.patches += 1;
+        if let Some(refused) = refusal(self.patch_fault) {
+            return Ok(refused);
+        }
         self.revision += 1;
         self.input = "fixture-input";
         if self.patch_fault == WriteFault::LostReply {
@@ -137,6 +142,21 @@ fn reply(status: u16, body: &Json) -> HttpReply {
     }
 }
 
+/// A refusal that repeats an input, as a worst case.
+fn refusal(fault: WriteFault) -> Option<HttpReply> {
+    let message = match fault {
+        WriteFault::Refused => {
+            "01070734:3: Configuration error: the service (fixture-input) is not in the partition of its template\n    while executing fixture-script"
+        }
+        WriteFault::NoMessageId => "Found invalid content-type",
+        _ => return None,
+    };
+    Some(reply(
+        400,
+        &json!({"code": 400, "message": message, "errorStack": []}),
+    ))
+}
+
 impl HttpExchange for Exchange {
     fn exchange(&self, _: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
         let mut state = self.0.lock().unwrap();
@@ -169,8 +189,11 @@ impl HttpExchange for Exchange {
                 assert_eq!(body["template"], "/P/web");
                 assert_eq!(body["strictUpdates"], "enabled");
                 assert_eq!(body["variables"][0]["value"], "fixture-input");
-                state.exists = true;
                 state.creates += 1;
+                if let Some(refused) = refusal(state.create_fault) {
+                    return Ok(refused);
+                }
+                state.exists = true;
                 state.input = "fixture-input";
                 if state.lost_reply {
                     return Err(bigip_transport::lost_reply(
@@ -347,6 +370,14 @@ fn parameter_resolver() -> Arc<dyn bigip_control::secret::SecretResolver> {
 }
 
 fn create(device: &Device, template_generation: u64) -> bigip_control::blocking::Transaction {
+    create_from(device, "/P/web", template_generation)
+}
+
+fn create_from(
+    device: &Device,
+    template: &str,
+    template_generation: u64,
+) -> bigip_control::blocking::Transaction {
     let parameters = bigip_control::secret::SecretToken::new("iapp-input")
         .unwrap()
         .with_version("v1")
@@ -355,7 +386,7 @@ fn create(device: &Device, template_generation: u64) -> bigip_control::blocking:
         .iapp_creation(
             &Name::parse("/P/shop").unwrap(),
             &ReviewedTemplate {
-                path: "/P/web".into(),
+                path: template.into(),
                 generation: template_generation,
             },
             parameters,
@@ -433,6 +464,67 @@ fn protected_creation_checks_the_reviewed_template_and_persists_acknowledgement(
         second.load(&call).unwrap();
         assert_eq!(second.preview().blockers[0].code, "bigip.preview.exists");
     }
+}
+
+#[test]
+fn a_change_that_big_ip_refuses_is_not_applied_and_shows_why() {
+    let call = Call::new();
+    for (is_new, fault) in [
+        (true, WriteFault::Refused),
+        (true, WriteFault::NoMessageId),
+        (false, WriteFault::Refused),
+        (false, WriteFault::NoMessageId),
+    ] {
+        let (device, exchange) = fixture_with(!is_new, false);
+        let mut transaction = if is_new {
+            exchange.0.lock().unwrap().create_fault = fault;
+            create(&device, 5)
+        } else {
+            exchange.0.lock().unwrap().patch_fault = fault;
+            reconfigure(&device, 5)
+        };
+        transaction.load(&call).unwrap();
+        let preview = transaction.preview();
+        let unit = &preview.units_for_execution()[0];
+        let codec = RestCodec::with_secrets(Arc::clone(&exchange), parameter_resolver());
+        let outcome = codec.submit(&call, unit, "run", "attempt", &Receipts::default());
+        assert_protected_inputs_redacted(&format!("{outcome:?}"));
+        if fault == WriteFault::NoMessageId {
+            assert!(matches!(outcome, Outcome::InDoubt { .. }), "{outcome:?}");
+            continue;
+        }
+        let Outcome::Refused { problem, .. } = outcome else {
+            panic!("unexpected outcome {outcome:?}");
+        };
+        assert_eq!(problem.native.message_id.as_deref(), Some("01070734"));
+        let shown = problem.to_string();
+        assert!(
+            shown.contains("the service (<secret>) is not in the partition of its template"),
+            "{shown}"
+        );
+        assert!(!shown.contains("fixture-script"), "{shown}");
+    }
+}
+
+#[test]
+fn a_service_outside_the_partition_of_its_template_stops_in_the_preview() {
+    let (device, exchange) = fixture_with(false, false);
+    for (template, is_refused) in [
+        ("/Other/web", true),
+        ("/Common/web", false),
+        ("/P/web", false),
+    ] {
+        let mut transaction = create_from(&device, template, 5);
+        transaction.load(&Call::new()).unwrap();
+        let blockers = transaction.preview().blockers;
+        let codes: Vec<_> = blockers.iter().map(|blocker| &*blocker.code).collect();
+        assert_eq!(
+            codes.contains(&"bigip.preview.path"),
+            is_refused,
+            "{template} {blockers:?}"
+        );
+    }
+    assert_eq!(exchange.0.lock().unwrap().creates, 0);
 }
 
 fn reconfigure(device: &Device, template_generation: u64) -> bigip_control::blocking::Transaction {

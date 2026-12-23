@@ -6,7 +6,7 @@
 use super::{
     Audit, Call, Delivery, Evidence, FieldAudit, HttpExchange, Json, Outcome, Proof, Receipt,
     Recorder, RestCodec, ReviewedTemplate, SecretToken, Standing, Unit, Verdict, bad_reply, json,
-    parameter_groups, pending, safe_error, service_ready, uncertain,
+    not_acknowledged, parameter_groups, pending, safe_error, service_ready, uncertain,
 };
 
 impl<E: HttpExchange> RestCodec<E> {
@@ -39,7 +39,7 @@ impl<E: HttpExchange> RestCodec<E> {
             Err(problem) if problem.delivery == Delivery::NotSent => {
                 return not_sent(safe_error(problem));
             }
-            Err(problem) => return uncertain(Some(&possibly_sent), safe_error(problem)),
+            Err(problem) => return not_acknowledged(&possibly_sent, problem),
         };
         let generation = identified_generation(&reply, unit, review);
         let Some(generation) = generation else {

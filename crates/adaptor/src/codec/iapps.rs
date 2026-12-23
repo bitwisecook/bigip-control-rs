@@ -168,7 +168,7 @@ impl<E: HttpExchange> RestCodec<E> {
             Err(problem) if problem.delivery == Delivery::NotSent => {
                 return not_sent(safe_error(problem));
             }
-            Err(problem) => return uncertain(Some(&pending), safe_error(problem)),
+            Err(problem) => return not_acknowledged(&pending, problem),
         };
         if let Err(problem) = recorder.receipt(attempt, &acknowledged) {
             return uncertain(Some(&pending), problem);
@@ -523,6 +523,30 @@ fn uncertain(receipt: Option<&Receipt>, cause: Problem) -> Outcome {
         receipt: receipt.cloned(),
         next_check: next_check(),
         cause,
+    }
+}
+
+/// The outcome of a write that the device did not acknowledge. A 400 with a
+/// message ID says that the device examined the change and refused it.
+fn not_acknowledged(receipt: &Receipt, error: Problem) -> Outcome {
+    let native = &error.native;
+    let refused = error.delivery == Delivery::Answered
+        && native.status == Some(400)
+        && native.message_id.is_some();
+    if !refused {
+        return uncertain(Some(receipt), safe_error(error));
+    }
+    let message_id = native.message_id.clone();
+    // The lines after the first one are of the script of the template.
+    let text = native.text.as_deref().and_then(|text| text.lines().next());
+    let text = text.map(str::to_owned);
+    let mut problem = safe_error(error);
+    problem.message = "BIG-IP refused the change of the iApp service".into();
+    problem.native.message_id = message_id;
+    problem.native.text = text;
+    Outcome::Refused {
+        step: Some(0),
+        problem,
     }
 }
 
