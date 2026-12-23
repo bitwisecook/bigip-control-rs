@@ -7,11 +7,13 @@
 //! field `snat`: `none`, `automap` or the name of a SNAT pool. Its profiles are
 //! entries.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use bigip_call::{Class, Problem};
 use bigip_conf_tree::{objects::quote, tmsh};
-use bigip_object::{Field, Form, Input, Kind, KindSchema, ObjectRef, Observation, Schema, Value};
+use bigip_object::{
+    Field, FieldState, Form, Input, Kind, KindSchema, ObjectRef, Observation, Schema, Value,
+};
 use bigip_planner::{Change, Operation};
 use serde_json::{Value as Json, json};
 
@@ -198,9 +200,8 @@ pub(crate) fn tmsh_setting(
     Some(setting)
 }
 
-/// One warning for each virtual server that gets a list of VLANs and is not
-/// told to listen on them: the device then listens on all the other VLANs. Also
-/// one for an empty list while it listens only on the list.
+/// One warning for each virtual server whose list of VLANs or its flag changes,
+/// if it then listens on all the VLANs that are not in the list, or on none.
 pub(crate) fn excluded_vlans(
     operations: &[Operation],
     baselines: &BTreeMap<ObjectRef, Observation>,
@@ -214,32 +215,38 @@ pub(crate) fn excluded_vlans(
         (Change::Clear | Change::Null, Some(LIST)) if name == LIST => Some(Value::List(vec![])),
         _ => None,
     };
-    let listens = |key: &ObjectRef| {
+    let after = |key: &ObjectRef, name: &str| {
         let own = operations.iter().filter(|op| op.target == *key);
-        let now = || baselines.get(key)?.fields.get(LISTEN)?.value().cloned();
-        own.filter_map(|op| given(op, LISTEN))
+        let now = || baselines.get(key)?.fields.get(name)?.value().cloned();
+        own.filter_map(|op| given(op, name))
             .next_back()
             .or_else(now)
-            == Some(Value::Flag(true))
     };
-    let text = |op: &Operation| {
-        let key = &op.target;
-        let Some(Value::List(all)) = given(op, LIST).filter(|_| is_virtual(&key.kind)) else {
+    let changed: BTreeSet<&ObjectRef> = operations
+        .iter()
+        .filter(|op| is_virtual(&op.target.kind))
+        .filter(|op| given(op, LIST).is_some() || given(op, LISTEN).is_some())
+        .map(|op| &op.target)
+        .collect();
+    let warn = |key: &ObjectRef| {
+        let list = baselines.get(key).and_then(|seen| seen.fields.get(LIST));
+        let unknown = matches!(list, Some(FieldState::Opaque(_) | FieldState::Unread(_)));
+        if unknown && after(key, LIST).is_none() {
             return None;
-        };
-        match (all.is_empty(), listens(key)) {
-            (false, false) => Some(format!(
-                "{key} listens on every VLAN except the ones in vlans, because vlans-enabled is not true: set vlans-enabled to true to listen only on them"
-            )),
-            (true, true) => Some(format!(
-                "{key} listens on no VLAN, because vlans-enabled is true and vlans is empty: set vlans-enabled to false to listen on every VLAN"
-            )),
-            _ => None,
         }
+        let listed = matches!(after(key, LIST), Some(Value::List(all)) if !all.is_empty());
+        let listens = after(key, LISTEN) == Some(Value::Flag(true));
+        let text = match (listed, listens) {
+            (true, false) => format!(
+                "{key} listens on every VLAN except the ones in vlans, because vlans-enabled is not true: set vlans-enabled to true to listen only on them"
+            ),
+            (false, true) => format!(
+                "{key} listens on no VLAN, because vlans-enabled is true and vlans is empty: set vlans-enabled to false to listen on every VLAN"
+            ),
+            _ => return None,
+        };
+        let problem = Problem::new(Class::Invalid, "bigip.preview.vlans", text);
+        Some(problem.target(key.to_string()))
     };
-    let warn = |op: &Operation| {
-        let problem = Problem::new(Class::Invalid, "bigip.preview.vlans", text(op)?);
-        Some(problem.target(op.target.to_string()))
-    };
-    operations.iter().filter_map(warn).collect()
+    changed.into_iter().filter_map(warn).collect()
 }
