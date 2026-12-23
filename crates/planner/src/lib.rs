@@ -498,7 +498,8 @@ pub fn plan_with(
 
 /// The part of an object that a field path names: by the field and the name
 /// where the object has more than one collection of parts, else by the name.
-fn part_of<'b>(owner: &'b Observation, parts: &str, part: &str) -> Option<&'b Observation> {
+#[must_use]
+pub fn part_of<'b>(owner: &'b Observation, parts: &str, part: &str) -> Option<&'b Observation> {
     owner
         .parts
         .get(format!("{parts}/{part}").as_str())
