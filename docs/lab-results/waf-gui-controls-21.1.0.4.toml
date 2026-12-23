@@ -906,3 +906,123 @@ build = "21.1.0.4-0.0.3"
 page = "cookie-modal"
 control = "$ctrl.cookie.maskValueInLogs"
 field = "asm/policy/cookie#mask-value-in-logs"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/dataGuardForm/dataGuard-enabled"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "dataGuardForm"
+control = "$ctrl.dataGuard.enabled"
+field = "asm/policy#data-guard-enabled"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/dataGuardForm/dataGuard-creditCardNumbers"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "dataGuardForm"
+control = "$ctrl.dataGuard.creditCardNumbers"
+field = "asm/policy#data-guard-credit-card-numbers"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/dataGuardForm/dataGuard-usSocialSecurityNumbers"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "dataGuardForm"
+control = "$ctrl.dataGuard.usSocialSecurityNumbers"
+field = "asm/policy#data-guard-us-social-security-numbers"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/dataGuardForm/dataGuard-customPatterns"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "dataGuardForm"
+control = "$ctrl.dataGuard.customPatterns"
+field = "asm/policy#data-guard-custom-patterns"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/dataGuardForm/dataGuard-exceptionPatterns"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "dataGuardForm"
+control = "$ctrl.dataGuard.exceptionPatterns"
+field = "asm/policy#data-guard-exception-patterns"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/dataGuardForm/dataGuard-fileContentDetection"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "dataGuardForm"
+control = "$ctrl.dataGuard.fileContentDetection"
+field = "asm/policy#data-guard-file-content-detection"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/dataGuardForm/dataGuard-maskData"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "dataGuardForm"
+control = "$ctrl.dataGuard.maskData"
+field = "asm/policy#data-guard-mask-data"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/dataGuardForm/dataGuard-enforcementMode"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "dataGuardForm"
+control = "$ctrl.dataGuard.enforcementMode"
+field = "asm/policy#data-guard-enforcement-mode"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/dataGuardForm/dataGuard-lastCcnDigitsToExpose"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "dataGuardForm"
+control = "$ctrl.dataGuard.lastCcnDigitsToExpose"
+field = "asm/policy#data-guard-last-ccn-digits-to-expose"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/dataGuardForm/dataGuard-lastSsnDigitsToExpose"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "dataGuardForm"
+control = "$ctrl.dataGuard.lastSsnDigitsToExpose"
+field = "asm/policy#data-guard-last-ssn-digits-to-expose"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/dataGuardForm/dataGuard-firstCustomCharactersToExpose"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "dataGuardForm"
+control = "$ctrl.dataGuard.firstCustomCharactersToExpose"
+field = "asm/policy#data-guard-first-custom-characters-to-expose"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/dataGuardForm/dataGuard-lastCustomCharactersToExpose"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "dataGuardForm"
+control = "$ctrl.dataGuard.lastCustomCharactersToExpose"
+field = "asm/policy#data-guard-last-custom-characters-to-expose"

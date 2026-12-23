@@ -496,6 +496,22 @@ fn absent_part(owner: &Observation, key: &ObjectRef) -> Observation {
     absent
 }
 
+/// The blocker for a field that the read did not give.
+fn unread(key: &ObjectRef, path: &FieldPath, reason: &UnreadReason) -> Problem {
+    let why = match reason {
+        UnreadReason::Unsupported => {
+            ": the source does not give it; if it depends on another setting, change that setting in an earlier commit"
+        }
+        _ => "",
+    };
+    blocker(
+        Class::Stale,
+        "bigip.preview.incomplete-baseline",
+        format!("{key} {path} was not read{why}"),
+        key,
+    )
+}
+
 /// The blocker for an object that the read gave neither as present nor as
 /// absent, such as one in a partition that the account does not see.
 fn unproved(key: &ObjectRef) -> Problem {
@@ -835,13 +851,8 @@ impl Planner<'_> {
         }
         let before = object.field(&field);
         match &before {
-            FieldState::Unread(_) => {
-                self.plan.blockers.push(blocker(
-                    Class::Stale,
-                    "bigip.preview.incomplete-baseline",
-                    format!("{key} {path} was not read"),
-                    key,
-                ));
+            FieldState::Unread(reason) => {
+                self.plan.blockers.push(unread(key, path, reason));
                 return;
             }
             FieldState::Opaque(_) => {
