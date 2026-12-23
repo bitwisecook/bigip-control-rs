@@ -24,7 +24,7 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
 - [ ] **Native onboarding**
   - [x] Verify first contact and password replacement with pinned HTTPS and lost-reply recovery. Expose both through the hosts.
   - [x] Read readiness and running licence evidence. Verify Admin and Operator readiness on both lab guests.
-  - [x] In fixtures, read service-specific readiness for the next onboarding step. Unrecognised service output stays unknown.
+  - [x] In fixtures, read service-specific readiness for the next onboarding step. Unrecognised service output stays unknown. A missing right is unknown too, with a diagnosis that names the role (LAB-29). An absent route counts as absent only in a folder that the account can read (LAB-30, LAB-61).
   - [x] In fixtures, activate a registration key or reload a licence text with one send and no replay. Previews, journals and errors hold tokens and digests only.
   - [ ] Qualify licence activation, offline reload, service-specific readiness and additional role coverage live. The licence file format and the device replies come from documents, not from a device.
   - [x] Preview and recover module provisioning and management DNS/NTP edits. Verify the scoped Ansible NTP recovery in the lab.
@@ -36,7 +36,8 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
   - [ ] Qualify live software install and file custody, an exclusive reboot writer and recovery from an installed alternate slot.
   - [x] Verify manual ConfigSync with peer revision and active-member readback, including loss and recovery through both hosts in the lab.
   - [x] In fixtures, add one peer to the trust domain with a pinned certificate fingerprint, one send and recovery by membership.
-  - [ ] Finish checked trust removal, group and failover lifecycle writes. Qualify trust and recovery beyond the manual ConfigSync path live.
+  - [x] In fixtures, remove a trusted peer, change a device group, and move or stop failover. Each step has a preview, one send, a readback and read-only recovery. The writes stay refused until the lab confirms the native replies.
+  - [ ] Qualify trust, device groups, failover and recovery beyond the manual ConfigSync path live (LAB-70). The creation of a traffic group and its HA order are not built.
 - [ ] **Declarative Onboarding**
   - [x] Separate DO from workload declarations. Expose the hostname/class footprint, possible restores, task queries and protected deployment through the core and both hosts.
   - [x] Require a durable, exclusive authority journal. Preserve the appliance identity and task ID in the receipt. Verify restart recovery and refusal to replay missing or foreign receipts.
@@ -50,7 +51,8 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
   - [ ] Resolve the original lab1 DO receipt with a supported disposition that prevents a second submission.
 - [ ] **Extension packages**
   - [x] Put RPM install, upgrade and removal in onboarding. Verify staged digests, same-appliance task attribution and the iApps LX dependency gate in fixtures.
-  - [ ] Qualify the package lifecycle in the lab, protect staged bytes until the manager opens them, and prove package ownership of workload processors and templates.
+  - [x] In fixtures, give the package manager a private copy of the reviewed bytes, and check its identity again after the task.
+  - [ ] Qualify the package lifecycle and the private copy in the lab (LAB-12). Find device evidence for the package that owns a processor or template. Until then the owner stays unknown, and a change that needs it is refused.
 
 ### Workload management
 
@@ -59,6 +61,7 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
   - [x] Stage native workloads across authorities through the estate, Ansible and Terraform. Verify a dropped switch reply and manual sync in the lab.
   - [x] Compile site instances from selected estate unit labels and reviewed role-to-authority bindings. [Native workload fixtures](../crates/control/tests/native_workload.rs) verify local links and refuse missing or ambiguous placement and cross-authority links.
   - [x] In fixtures, cover inventory-derived dimensions, bridges to existing DNS entries, pack expansion, iRule artefacts and deferred inputs. A deferred input or a missing bridge entry stops the stage before a write.
+  - [x] In fixtures, create and remove the entries of pools, DNS servers and wide IPs on REST and tmsh, with an inverse. The writes stay refused until the lab qualifies them (LAB-64 to LAB-69).
   - [ ] Create bridge entries, add other bridge kinds and content formats, and qualify iRule creation and live readiness.
 - [ ] **Classic iApps**
   - [x] Preview creation, reconfiguration and retirement from a reviewed template or service. Keep protected inputs out of previews and journals. Verify that creation recovery requires the exact acknowledged service, template and generation, and never repeats the POST.
@@ -122,6 +125,7 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
   - [x] Verify that the Go native binding preserves a BIG-IP role denial on HTTP 401, including native status, message ID, answered delivery and no retry.
   - [x] Keep the [Rust error and fault matrix](../fixtures/errors/matrix.json) current in a test: 79 cases on five write and two read routes. Each commit goes once, an error in doubt is never retryable, and recovery sends nothing again.
   - [x] In fixtures, settle a lost create without a fence by its content, for a merge, a GUI form and ZoneRunner. Another writer's object with the same name stays in doubt.
+  - [x] Treat a tmsh or shell reply without an exit status as lost. A cut SSH connection could give a false `committed` before (LAB-52). The [errors page](design/errors.md#runs-of-an-older-journal) says how to check an older journal.
   - [ ] Finish the installed-binding error and fault matrix for the shared taxonomy, retries and durable outcomes.
 - [ ] **12i. Across drivers.** Verify mixed-driver readback in the ordered fixture, including tmsh pool readback before the REST monitor write, REST readback after it and the final digest. The ordered refusal fixture verifies that the preceding tmsh change persists, locks release, and reopening the executor over the same store resends neither write. Live qualification remains open.
 - [ ] **12j. ZoneRunner.** Finish live record, zone, view and option qualification, including a dropped reply on each kind of change.
@@ -145,7 +149,8 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
   - [ ] Retire remaining SDK client, managed and interface names across the other binding entry points.
   - [x] Move Python encrypted UCS projections, typed views and connected-estate reads onto native protected resolution. Retire `transport.UCS`.
   - [x] Give the archive driver of every native binding an expected format and a protected passphrase.
-  - [ ] Retire the remaining duplicate managed projections and the legacy archive connection settings.
+  - [x] Retire the connection settings in protocol requests, with the archive settings, the connected estate check and deploy, and `managed_observe`. The bridge is offline only.
+  - [ ] Retire the remaining duplicate managed projections.
   - [x] Run a clean installed Node.js ARM64 consumer against the public package. Verify package-name imports, exact integers, callback classification, protected input and redaction, cancellation before send, lifecycle and durable recovery.
   - [x] Run the macOS ARM64 Go native adaptor suite from a downloaded module with its shipped C headers and archive. Verify typed views, lifecycle, structured denial, protected resolution and redaction, cancellation, and checked commit/revert.
   - [x] Verify the native C and Go pool-member endpoint resolver and the managed SCF example against installed artifacts. The example uses the same endpoint semantics as the managed projection and runs without the bridge.
@@ -359,7 +364,7 @@ The current binding entry points are in [binding coverage](../bindings/coverage.
 
 Go's connected calls are methods of `RestDriver`, `TmshDriver` and `Drivers` in `adaptor/native`. A read of a device is `native.Open`, `Adaptor.Device` and `Device.Load`, and `View.Model` gives the typed model of the loaded view without another read. The checked write is the native transaction, with `RunForRequest` when the adaptor has a durable journal. Go retired `transport.ReadDriver`, `transport.RESTOver`, `adaptor.New`, `adaptor.Observe`, `estate.New`, `estate.PreviewEstateWithDrivers`, `tmsh.Read`, `tmsh.NewTmshWriter`, `rest.NewRoute` and `rest.InspectREST`. The Go archive driver accepts a file or bytes, an explicit format, and the token of a UCS passphrase.
 
-Tcl's connected calls are methods of `RestDriver` and `TmshDriver`, with a `-providers` option. `Estate preview_with_drivers` takes a dictionary of drivers, and `check_deployment` and `deploy` take only a fixture. Tcl retired `IControlRest`, `TMSH`, `SCF`, `UCS`, `QKView`, `Archive`, the managed classes and `observe`. Python retired its projection adaptor, the raw sessions, `RestClient`, `Graph` and `FixtureRollout`. Its raw calls take a driver, as in `tmsh.read` and `rest.Route`. The protocol archive settings, the connected estate check and deploy, and `managed_observe` are next. JavaScript still calls `estate_check_deployment`.
+Tcl's connected calls are methods of `RestDriver` and `TmshDriver`, with a `-providers` option. `Estate preview_with_drivers` takes a dictionary of drivers, and `check_deployment` and `deploy` take only a fixture. Tcl retired `IControlRest`, `TMSH`, `SCF`, `UCS`, `QKView`, `Archive`, the managed classes and `observe`. Python retired its projection adaptor, the raw sessions, `RestClient`, `Graph` and `FixtureRollout`. Its raw calls take a driver, as in `tmsh.read` and `rest.Route`. The protocol takes no connection settings: a connected operation runs only on a driver given to the call. JavaScript retired `Estate.check`, and `EstateFixture.check` stays. The delivery of a change error is `not-sent`, `maybe-delivered` or `answered` in each language.
 
 The archive driver is under `bigip_control::driver::archive`. C, Python and browser WASM use the layered archive reader and the adaptor view. The old `ArchiveView` wrapper and `bigip-device` archive driver are retired. Browser SCF, UCS and QKView fixtures verify the same topology, revisions and unavailable fields. Native fixtures verify that the file and in-memory sources agree on the archive digest, inventory and projections. Python retired `transport.SCF` and `transport.QKView` and uses `ArchiveDriver(Connection.file(...))`. The legacy projection and connected preview accept an explicit archive format. The canonical Rust and Python archive paths accept an explicit format and resolve an encrypted UCS passphrase from a protected token when the archive needs it. Python projections, typed views and connected-estate reads use those native providers for file and in-memory archives. Python retired `transport.UCS` and its cleartext passphrase argument. Fixtures cover fresh resolution, redacted failure, linked typed views and connected readback. The remaining managed projections and non-Python protocol archive settings still have callers. The Python archive observation and object-planning examples now load through the device and build their typed view from those observations.
 
