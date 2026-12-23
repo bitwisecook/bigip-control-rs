@@ -14,6 +14,7 @@ import "C"
 import (
 	"context"
 	"errors"
+	"net/http"
 	"runtime"
 	"unsafe"
 
@@ -196,10 +197,10 @@ func (device *FixtureDevice) Writes() int {
 	return writes
 }
 
-// Send answers one request that your exchange got from the library, as the
-// library made it, so the fixture device is a [transport.Exchange]. A test
-// exchange can give each request to it. It works only during the call of the
-// exchange.
+// Send gives one request that your exchange got from the library to the fixture,
+// and returns its response, so the fixture device is a [transport.Exchange]. A
+// test exchange can give each request to it, and return this response or one of
+// its own. It works only during the call of the exchange.
 func (device *FixtureDevice) Send(_ context.Context, request *transport.Request) (*transport.Response, error) {
 	found, ok := calls.Load(request)
 	if !ok {
@@ -211,14 +212,25 @@ func (device *FixtureDevice) Send(_ context.Context, request *transport.Request)
 	if !call.live {
 		return nil, errors.New("the call of the exchange has ended")
 	}
-	if call.answered {
-		return nil, errors.New("the request has an answer")
-	}
+	var reply *C.bigip_rest_response
+	var problem *C.bigip_error
 	if !device.with(func(ptr *C.bigip_fixture_device, _ *memory) bool {
-		return bool(C.bigip_fixture_device_answer(ptr, (*C.bigip_rest_message)(call.message), (*C.bigip_rest_answer)(call.answer)))
+		C.bigip_fixture_device_exchange(ptr, (*C.bigip_rest_message)(call.message), &reply, &problem)
+		return true
 	}) {
-		return nil, errors.New("the fixture device gave no answer")
+		return nil, closedError("fixture device")
 	}
-	call.answered = true
-	return &transport.Response{}, nil
+	if reply == nil {
+		return nil, failure(problem)
+	}
+	defer C.bigip_rest_response_free(reply)
+	response := &transport.Response{
+		Status: int(C.bigip_rest_response_status(reply)), Header: http.Header{},
+		Body: bytesOf(C.bigip_rest_response_body(reply)),
+	}
+	var header C.bigip_rest_header
+	for i := C.size_t(0); bool(C.bigip_rest_response_header(reply, i, &header)); i++ {
+		response.Header.Add(string(bytesOf(header.name)), string(bytesOf(header.value)))
+	}
+	return response, nil
 }

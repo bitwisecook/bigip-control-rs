@@ -161,6 +161,8 @@ def test(root, package, env, abi):
         for check in (["test_abi_version.py", folder, "pkgIndex.tcl", "--", shell,
                        root / "bindings/tcl/tests/errors/load.tcl"],
                       ["test_errors.py", "tcl", "--", shell, root / "bindings/tcl/tests/errors/test-errors.tcl"],
+                      ["test_error_matrix.py", "tcl", "--", shell,
+                       root / "bindings/tcl/tests/driver/test-error-matrix.tcl"],
                       ["test_private_ca.py", "--", shell, root / "bindings/tcl/examples/driver/inspect_rest.tcl"]):
             subprocess.run([sys.executable, root / "bindings/tests" / check[0], *check[1:]], cwd=root, env=test_env,
                            check=True)

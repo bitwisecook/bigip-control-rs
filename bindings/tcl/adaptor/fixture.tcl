@@ -40,8 +40,7 @@ oo::class create ::bigip::FixtureDevice {
     # The number of lock and token data groups on the device.
     method locks {} {return [dict get [my Native fixture_counts] locks]}
 
-    # Answers one request in the command of a driver, so a driver in Tcl can give each request to
-    # the fixture. The fixture writes the answer for the library, and the command result is then
-    # not used.
+    # Gives one request to the fixture, so the command of an exchange can forward each request.
+    # Returns the answer, which is the result of such a command.
     method answer {request} {my Native fixture_answer $request}
 }
