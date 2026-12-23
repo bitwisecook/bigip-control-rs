@@ -343,6 +343,7 @@ pub fn native(kind: &bigip_object::Kind, reply: &Json) -> Result<Native, Problem
         // in a subcollection.
         let items = match word {
             "pools" | "records" => &reply[word],
+            crate::codec::ssl::ENTRIES => &reply[crate::codec::ssl::PROPERTY],
             "profiles" => &reply["profilesReference"]["items"],
             "virtual-servers" => &reply["virtualServersReference"]["items"],
             "devices" => &reply["devicesReference"]["items"],
@@ -365,6 +366,7 @@ pub fn native(kind: &bigip_object::Kind, reply: &Json) -> Result<Native, Problem
         }
     }
     crate::codec::dns::drop_copies(&mut input);
+    crate::codec::ssl::settle(&mut input, "/");
     let parts = reply.as_object().into_iter().flatten();
     let parts = parts.filter(|(key, _)| key.ends_with("Reference"));
     let parts = parts

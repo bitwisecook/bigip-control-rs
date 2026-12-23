@@ -77,12 +77,122 @@ fn value<'v>(object: &'v Value, rest: &str) -> Option<&'v Value> {
 pub(crate) fn update(object: &mut Map<String, Value>, field: &str, new: &Value) {
     match (object.get_mut(field), new) {
         (Some(Value::Object(old)), Value::Object(new)) if field == "fqdn" => {
-            old.extend(new.clone())
+            old.extend(new.clone());
         }
         _ => {
+            if field == ENTRIES {
+                object.insert("inheritCertkeychain".into(), json!("false"));
+            }
             object.insert(field.into(), new.clone());
         }
     }
+}
+
+/// The certificate entries of a client SSL profile in REST.
+const ENTRIES: &str = "certKeyChain";
+
+/// Gives the entries of a profile their other values. A profile without an own
+/// one shows that of its parent. `cert`, `key` and `chain` show the RSA entry,
+/// here each one that is not named `ec`. A passphrase is encrypted.
+fn complete_entries(profile: &mut Map<String, Value>) {
+    if !profile.contains_key(ENTRIES) {
+        let parent = json!([{"name": "default", "cert": "/Common/default.crt",
+            "key": "/Common/default.key"}]);
+        profile.insert(ENTRIES.into(), parent);
+        profile.insert("inheritCertkeychain".into(), json!("true"));
+    }
+    profile
+        .entry("inheritCertkeychain")
+        .or_insert_with(|| json!("false"));
+    let entries = profile.get_mut(ENTRIES).and_then(Value::as_array_mut);
+    let entries = entries.expect("the entries are a list");
+    entries.sort_by_key(|entry| entry["name"].to_string());
+    for entry in &mut *entries {
+        for (field, value) in [
+            ("appService", "none"),
+            ("chain", "none"),
+            ("usage", "SERVER"),
+        ] {
+            if entry[field].is_null() {
+                entry[field] = json!(value);
+            }
+        }
+        if entry["passphrase"].is_string() {
+            entry["passphrase"] = json!("$M$fixture");
+        }
+    }
+    let rsa = entries.iter().find(|entry| entry["name"] != "ec").cloned();
+    for field in ["cert", "key", "chain"] {
+        let value = rsa
+            .as_ref()
+            .map_or_else(|| json!("none"), |rsa| rsa[field].clone());
+        profile.insert(field.into(), value);
+    }
+}
+
+/// Changes the entries of a profile as `cert-key-chain VERB { NAME { … } }`.
+fn change_entries(entries: &mut Vec<Value>, inherits: bool, words: &[&str]) -> Result<(), String> {
+    let [verb, "{", inside @ .., "}"] = words else {
+        return Err("Syntax Error: \"cert-key-chain\" unexpected argument".into());
+    };
+    match *verb {
+        "replace-all-with" => entries.clear(),
+        "add" if inherits => {
+            return Err(
+                "010717e1:3: cannot contain more than one set of same certificate/key type.".into(),
+            );
+        }
+        "delete" => {
+            entries.retain(|entry| !inside.iter().any(|name| entry["name"] == *name));
+            return Ok(());
+        }
+        _ => {}
+    }
+    let mut inside = inside.iter();
+    while let Some(name) = inside.next() {
+        let settings: Vec<_> = inside
+            .by_ref()
+            .take_while(|word| **word != "}")
+            .skip(1)
+            .collect();
+        let at = entries.iter().position(|entry| entry["name"] == *name);
+        let at = at.unwrap_or_else(|| {
+            entries.push(json!({"name": name}));
+            entries.len() - 1
+        });
+        for pair in settings.chunks(2) {
+            entries[at][*pair[0]] = json!(pair[1]);
+        }
+    }
+    Ok(())
+}
+
+/// The block of the entries that tmsh lists.
+fn list_entries(object: &Value) -> String {
+    let mut out = "    cert-key-chain {\n".to_owned();
+    for entry in object[ENTRIES].as_array().into_iter().flatten() {
+        let _ = writeln!(
+            out,
+            "        {} {{",
+            entry["name"].as_str().unwrap_or_default()
+        );
+        for (tmsh, rest) in [
+            ("app-service", "appService"),
+            ("cert", "cert"),
+            ("chain", "chain"),
+            ("key", "key"),
+            ("passphrase", "passphrase"),
+            ("usage", "usage"),
+        ] {
+            let _ = writeln!(
+                out,
+                "            {tmsh} {}",
+                entry[rest].as_str().unwrap_or("none")
+            );
+        }
+        out.push_str("        }\n");
+    }
+    out + "    }\n"
 }
 
 struct Choice {
@@ -120,6 +230,9 @@ pub(crate) fn defaults(kind: &str, object: &mut Value) {
     let Some(object) = object.as_object_mut() else {
         return;
     };
+    if kind == "ltm/profile/client-ssl" {
+        complete_entries(object);
+    }
     for choice in options(kind) {
         let (object, name) = place(object, choice.rest);
         // An iRule shows only `ignore-verification true`.
@@ -183,6 +296,21 @@ pub(crate) fn line(
         ["{", inside @ .., "}"] => inside,
         settings => settings,
     };
+    // The entries come last in a command.
+    let (settings, chain) = match settings.iter().position(|word| *word == "cert-key-chain") {
+        Some(at) => (&settings[..at], Some(&settings[at + 1..])),
+        None => (settings, None),
+    };
+    if let Some(chain) = chain {
+        let old = of_kind.get(&name);
+        let inherits = old.is_some_and(|old| old["inheritCertkeychain"] == "true");
+        let old = old.and_then(|old| old[ENTRIES].as_array().cloned());
+        let mut entries = old.unwrap_or_default();
+        if let Err(refused) = change_entries(&mut entries, inherits, chain) {
+            return Some(Err(refused));
+        }
+        fields.insert(ENTRIES.into(), json!(entries));
+    }
     let mut settings = settings.iter();
     let mut block = String::new();
     while let Some(option) = settings.next() {
@@ -281,6 +409,9 @@ pub(crate) fn list(objects: &Objects, command: &str) -> Option<Result<String, St
             Some(value) => value.to_string(),
         };
         let _ = writeln!(settings, "    {option} {text}");
+    }
+    if kind == "ltm/profile/client-ssl" {
+        settings.push_str(&list_entries(object));
     }
     let code = object["apiAnonymous"]
         .as_str()
