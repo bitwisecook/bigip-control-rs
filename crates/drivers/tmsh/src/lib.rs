@@ -187,20 +187,52 @@ impl<C: TmshCarrier> TmshDriver<C> {
         secret: bool,
         class: RetryClass,
     ) -> Result<TmshReply, Problem> {
+        self.input_with(call, input, secret, class, true)
+    }
+
+    /// As [`Self::input`], for a command that calls other programs of the
+    /// device, such as `tar`. Text of theirs on the error output is not a
+    /// refusal, so the reply has it. The caller proves the effect of the
+    /// command in another way.
+    ///
+    /// # Errors
+    /// As [`Self::input`].
+    pub fn input_of_programs(
+        &self,
+        call: &Call,
+        input: String,
+        secret: bool,
+        class: RetryClass,
+    ) -> Result<TmshReply, Problem> {
+        self.input_with(call, input, secret, class, false)
+    }
+
+    fn input_with(
+        &self,
+        call: &Call,
+        input: String,
+        secret: bool,
+        class: RetryClass,
+        strict: bool,
+    ) -> Result<TmshReply, Problem> {
         let mut request = TmshRequest {
             command: None,
             input: Some(input),
             secret,
         };
-        let reply = self.run(call, &request, class);
+        let reply = self.run_with(call, &request, class, strict);
         if secret {
             bigip_secrets::zeroize::Zeroize::zeroize(&mut request.input);
         }
         let reply = reply?;
-        if failed(&reply.stdout) {
+        let refusal = [&reply.stdout, &reply.stderr]
+            .into_iter()
+            .find(|text| failed(text))
+            .cloned();
+        if let Some(text) = refusal {
             return Err(native_error(
                 &TmshReply {
-                    stderr: reply.stdout.clone(),
+                    stderr: text,
                     ..reply
                 },
                 class,
@@ -221,6 +253,16 @@ impl<C: TmshCarrier> TmshDriver<C> {
         request: &TmshRequest,
         class: RetryClass,
     ) -> Result<TmshReply, Problem> {
+        self.run_with(call, request, class, true)
+    }
+
+    fn run_with(
+        &self,
+        call: &Call,
+        request: &TmshRequest,
+        class: RetryClass,
+        strict: bool,
+    ) -> Result<TmshReply, Problem> {
         let mut tries = bigip_call::Retrying::new(call, class);
         loop {
             call.check()?;
@@ -229,7 +271,7 @@ impl<C: TmshCarrier> TmshDriver<C> {
             match reply.and_then(TmshReply::finished) {
                 Ok(reply)
                     if reply.exit.is_some_and(|code| code != 0)
-                        || !only_warnings(&reply.stderr) =>
+                        || (strict && !only_warnings(&reply.stderr)) =>
                 {
                     self.breaker.record(false);
                     let mut problem = native_error(&reply, class).source(SOURCE);

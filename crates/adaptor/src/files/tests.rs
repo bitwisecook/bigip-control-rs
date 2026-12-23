@@ -190,7 +190,14 @@ impl ShellCarrier for Disk {
 
 impl TmshCarrier for Disk {
     fn run(&self, _call: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
-        let input = request.input.clone().unwrap_or_default();
+        let Some(input) = request.input.clone() else {
+            // This version does not have the db variable of the export.
+            return Ok(TmshReply {
+                stdout: String::new(),
+                stderr: "01020036:3: The requested database variable was not found.".into(),
+                exit: Some(1),
+            });
+        };
         self.inputs
             .lock()
             .unwrap()
@@ -220,12 +227,58 @@ impl TmshCarrier for Disk {
     }
 }
 
+/// A device with the db variable `security.configexport`, on which other
+/// programs also write to the error output of a save.
+struct Saver {
+    disk: Arc<Disk>,
+    export: &'static str,
+    stderr: &'static str,
+    /// Whether the save makes its file, and not only the one beside it.
+    makes: bool,
+}
+
+impl TmshCarrier for Saver {
+    fn run(&self, call: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
+        if let Some(command) = &request.command {
+            assert_eq!(command, "list sys db security.configexport value");
+            return Ok(TmshReply {
+                stdout: format!(
+                    "sys db security.configexport {{\n    value \"{}\"\n}}\n",
+                    self.export
+                ),
+                stderr: String::new(),
+                exit: Some(0),
+            });
+        }
+        let before = self.disk.files.lock().unwrap().clone();
+        let reply = TmshCarrier::run(&*self.disk, call, request)?;
+        if !self.makes {
+            let mut files = self.disk.files.lock().unwrap();
+            let tar = |path: &str| {
+                std::path::Path::new(path)
+                    .extension()
+                    .is_some_and(|e| e == "tar")
+            };
+            files.retain(|path, _| tar(path) || before.contains_key(path));
+        }
+        Ok(TmshReply {
+            stderr: self.stderr.into(),
+            ..reply
+        })
+    }
+}
+
 /// tmsh that refuses each input and repeats it.
 struct Echo;
 
 impl TmshCarrier for Echo {
     fn run(&self, _call: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
-        let input = request.input.as_deref().unwrap_or_default();
+        let Some(input) = &request.input else {
+            return Ok(TmshReply {
+                exit: Some(0),
+                ..TmshReply::default()
+            });
+        };
         Ok(TmshReply {
             stdout: String::new(),
             stderr: format!("01070734:3: not valid: {input}"),
@@ -581,8 +634,14 @@ fn an_artefact_gives_its_file_size_and_digest() {
     let fetched = artefact::fetch(&call, &transfer, &made, 1024).unwrap();
     assert_eq!(fetched.bytes, b"ucs archive");
     transfer.remove(&call, &made.file).unwrap();
+}
 
-    // A passphrase is a secret reference, and goes only in the input.
+#[test]
+fn a_passphrase_goes_only_in_the_input_and_never_shows() {
+    let disk = Arc::new(Disk::default());
+    let call = Call::default();
+    let admin = admin_tmsh();
+    let transfer = every_carrier(&disk, &admin);
     let scf = Artefact::Scf {
         name: FileName::new("c").unwrap(),
         passphrase: Some(SecretToken::new("scf-pass").unwrap()),
@@ -617,13 +676,15 @@ fn an_artefact_gives_its_file_size_and_digest() {
         name: FileName::new("mine.scf").unwrap(),
         passphrase: None,
     };
-    let made = run(&scf, &admin, false).unwrap();
-    assert_eq!(
-        names(&disk),
-        ["/var/local/scf/c", made.file.path.as_ref(), mine]
-    );
+    let sent = disk.inputs.lock().unwrap().len();
+    let taken =
+        artefact::make(&call, &scf, disk.clone(), &transfer, &admin, None, false).unwrap_err();
+    assert_eq!(taken.code, "bigip.artefact.exists");
+    assert_eq!(taken.target.as_deref(), Some(mine));
+    assert_eq!(disk.inputs.lock().unwrap().len(), sent);
+    assert_eq!(names(&disk), ["/var/local/scf/c", mine]);
     disk.files.lock().unwrap().clear();
-    let (input, secret) = disk.inputs.lock().unwrap()[1].clone();
+    let (input, secret) = disk.inputs.lock().unwrap()[0].clone();
     assert_eq!(input, "save sys config file c passphrase \"dummy pass\"\n");
     assert!(secret);
 
@@ -651,6 +712,82 @@ fn an_artefact_gives_its_file_size_and_digest() {
     assert_eq!(hidden.native.message_id.as_deref(), Some("01070734"));
     let shown = refusing(None);
     assert!(shown.native.text.unwrap().contains("save sys config"));
+}
+
+#[test]
+fn an_archive_is_judged_by_its_file_and_not_by_the_text_of_other_programs() {
+    const SOCKET: &str = "tar: home/admin/.gnupg/S.gpg-agent: socket ignored\n";
+    let call = Call::default();
+    let admin = admin_bash();
+    let resolver = |_: &bigip_call::secret::SecretLookup| {
+        Ok::<_, bigip_secrets::ResolverError>(Some(SecretValue::from(String::from("dummy pass"))))
+    };
+    let scf = |secret: bool| Artefact::Scf {
+        name: FileName::new("a.scf").unwrap(),
+        passphrase: secret.then(|| SecretToken::new("scf-pass").unwrap()),
+    };
+    let archive = "/var/local/scf/a.scf";
+    // The export variable, a passphrase, the text, whether the save makes
+    // the file, and the file before it.
+    let run = |export, secret: bool, stderr, makes, earlier: Option<&[u8]>| {
+        let disk = Arc::new(Disk::default());
+        if let Some(earlier) = earlier {
+            let mut files = disk.files.lock().unwrap();
+            files.insert(archive.into(), earlier.to_vec());
+        }
+        let saver = Arc::new(Saver {
+            disk: disk.clone(),
+            export,
+            stderr,
+            makes,
+        });
+        let transfer = every_carrier(&disk, &admin);
+        let made = artefact::make(
+            &call,
+            &scf(secret),
+            saver,
+            &transfer,
+            &admin,
+            Some(&resolver),
+            false,
+        );
+        let files: Vec<_> = disk.files.lock().unwrap().keys().cloned().collect();
+        (made, files, disk.inputs.lock().unwrap().len())
+    };
+
+    let (forbidden, files, sent) = run("false", false, "", true, None);
+    let forbidden = forbidden.unwrap_err();
+    assert_eq!(forbidden.code, "bigip.artefact.passphrase");
+    assert!(!forbidden.retryable());
+    assert!(files.is_empty() && sent == 0, "nothing is made");
+    assert!(run("true", false, "", true, None).0.is_ok());
+
+    let (made, files, _) = run("false", true, SOCKET, true, None);
+    assert_eq!(made.unwrap().warnings, [""; 0]);
+    assert_eq!(files, [archive]);
+    let (made, ..) = run("true", false, "gpg: a new line\n", true, None);
+    assert_eq!(made.unwrap().warnings, ["gpg: a new line"]);
+    let (made, ..) = run("false", true, "gpg: dummy pass\n", true, None);
+    let made = made.unwrap();
+    assert_eq!(made.warnings.len(), 1);
+    assert!(!format!("{made:?}").contains("dummy pass"));
+
+    // Text without a new file is a refusal, and nothing new stays.
+    for earlier in [None, Some(&b"scf text"[..])] {
+        let (refused, files, _) = run("true", false, "tar: disk full\n", false, earlier);
+        let refused = refused.unwrap_err();
+        assert_eq!(refused.code, "bigip.tmsh.error");
+        assert_eq!(refused.native.text.as_deref(), Some("tar: disk full"));
+        assert_eq!(files.len(), usize::from(earlier.is_some()));
+    }
+    // A message of the device is a refusal, also beside a file.
+    let refusal = "01071234:3: The save failed.\n";
+    let (refused, files, _) = run("true", false, refusal, true, None);
+    assert_eq!(
+        refused.unwrap_err().native.message_id.as_deref(),
+        Some("01071234")
+    );
+    assert!(files.is_empty(), "{files:?}");
 }
 
 #[test]

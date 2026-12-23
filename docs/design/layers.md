@@ -1442,7 +1442,9 @@ An **area** is a named folder of the device, such as the upload folder, the arch
 
 - Each artefact operation returns a reference to the file, its size and its digest. A second operation gets it back, removes it, or opens it as a source, for example a UCS as an archive source.
 - `save sys ucs` first saves the running configuration, with the unsaved changes of all partitions. Thus `qualify` treats it as a save. A change of provisioning can also save the configuration.
-- `save sys config file` also writes a `.tar` file with the files that the configuration refers to, which can be large. The adaptor removes it through the device shell, but not when a file with that name was there before. The reference is only for the text.
+- `save sys config file` also writes a `.tar` file with the files that the configuration refers to, which can be large. This file has no passphrase, also when the text has one. The adaptor removes it through the device shell. When a file with that name is there before, the adaptor refuses to start (`bigip.artefact.exists`), because the device would write over it. The reference is only for the text.
+- BIG-IP refuses to export a UCS or an SCF without a passphrase while the db variable `security.configexport` is `false`. The adaptor reads the variable first. It then refuses with `bigip.artefact.passphrase`, makes nothing, and never changes the variable.
+- The new file and its digest are the evidence of a save. Text of other programs, such as `tar`, is a warning in the reference. Text without a new file, or a message of the device, is a refusal, and the adaptor then removes each new file.
 - A call with no deadline gives an artefact one hour, because a UCS can take longer than the 30 seconds of one exchange.
 - A passphrase is a secret reference, as for other secrets.
 

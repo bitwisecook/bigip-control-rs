@@ -333,6 +333,10 @@ pub enum SshError {
         command: String,
         fault: &'static str,
     },
+    /// The device does not permit the export of an archive without a
+    /// passphrase, so nothing was saved.
+    #[error("the device does not permit the export of a UCS or an SCF without a passphrase")]
+    ExportForbidden,
     /// The archive that the device saved cannot be read.
     #[error("cannot read the configuration in the archive")]
     Archive(#[source] Box<dyn std::error::Error + Send + Sync>),
@@ -790,6 +794,7 @@ fn problem(error: &SshError, sent: bool) -> Problem {
         SshError::HostKeyChanged { .. } | SshError::HostCertificate(_) => Class::Integrity,
         SshError::KnownHosts { .. } | SshError::Authority(_) => Class::Invalid,
         SshError::Password { .. } => Class::Unauthenticated,
+        SshError::ExportForbidden => Class::Denied,
         SshError::Timeout(_) => Class::Deadline,
         _ => Class::Unavailable,
     };

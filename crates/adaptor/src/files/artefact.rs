@@ -10,10 +10,10 @@ use std::time::Duration;
 
 use bigip_call::secret::SecretToken;
 use bigip_call::{Advice, Call, Class, Delivery, Problem, RetryClass};
-use bigip_conf_tree::objects::quote;
+use bigip_conf_tree::{objects::quote, tmsh};
 use bigip_driver_tmsh::TmshDriver;
 use bigip_secrets::SecretResolver;
-use bigip_transport::TmshCarrier;
+use bigip_transport::{TmshCarrier, TmshRequest};
 
 use super::{Area, DeviceFile, Digest, Fetched, FileError, FileName, FileTransfer, Transfer};
 use crate::access::Access;
@@ -88,6 +88,9 @@ pub struct ArtefactRef {
     pub size: u64,
     /// Its digest.
     pub digest: Digest,
+    /// Lines that the device wrote while it made the file, and that the SDK
+    /// does not know. The file is there and has this digest.
+    pub warnings: Vec<String>,
 }
 
 fn invalid(code: &str, message: String) -> Problem {
@@ -207,6 +210,21 @@ impl Artefact {
             .into()
     }
 
+    /// Whether the device can forbid the export of this file: an archive of
+    /// the configuration without a passphrase.
+    const fn is_open_configuration(&self) -> bool {
+        matches!(
+            self,
+            Self::Ucs {
+                passphrase: None,
+                ..
+            } | Self::Scf {
+                passphrase: None,
+                ..
+            }
+        )
+    }
+
     fn name(&self) -> &FileName {
         match self {
             Self::Ucs { name, .. }
@@ -220,10 +238,14 @@ impl Artefact {
 /// Makes an artefact through tmsh, and gives its reference.
 ///
 /// A UCS saves the running configuration first, so it runs only with
-/// `permit_save`. tmsh writes an archive beside an SCF, which can be large. It
-/// is removed through the device shell, unless a file had its name before.
+/// `permit_save`. tmsh writes an archive beside an SCF, which can be large and
+/// has no passphrase. It is removed through the device shell. After a refusal,
+/// each new file is removed too.
 ///
 /// # Errors
+/// `denied`, code `bigip.artefact.passphrase`, for a UCS or an SCF without a
+/// passphrase on a device that does not permit its export; `conflict`, code
+/// `bigip.artefact.exists`, when tmsh would write over an archive beside an SCF;
 /// `denied`, code `bigip.access.utility`, when no role of the account can
 /// run the utility; `denied`, code `bigip.artefact.save`, for a save without
 /// `permit_save`; the refusal of tmsh; a problem of the file transfer.
@@ -238,7 +260,11 @@ pub fn make(
 ) -> Result<ArtefactRef, Problem> {
     let call = &call.or_within(LIMIT);
     make_with(call, artefact, transfer, access, permit_save, |plan| {
-        save_tmsh(call, tmsh, resolver, plan)
+        let driver = TmshDriver::new(tmsh).with_classifier(crate::classify);
+        if artefact.is_open_configuration() {
+            permits_export(call, &driver)?;
+        }
+        Ok(((), save_tmsh(call, &driver, resolver, plan)?))
     })
     .map(|(artefact, ())| artefact)
 }
@@ -249,7 +275,7 @@ pub(super) fn make_with<T>(
     transfer: &Transfer,
     access: &Access,
     permit_save: bool,
-    save: impl FnOnce(&Plan) -> Result<T, Problem>,
+    save: impl FnOnce(&Plan) -> Result<(T, Vec<String>), Problem>,
 ) -> Result<(ArtefactRef, T), Problem> {
     let call = &call.or_within(LIMIT);
     let plan = artefact.plan()?;
@@ -278,10 +304,63 @@ pub(super) fn make_with<T>(
     if transfer.area(&plan.area)?.read.is_empty() {
         return Err(super::no_carrier(&file, "read"));
     }
-    let beside = transfer.absent(call, &artefact.beside())?;
-    let evidence = save(&plan)?;
-    transfer.discard(call, &beside)?;
-    let (size, digest) = transfer.describe(call, &file).map_err(|cause| {
+    let beside = artefact.beside();
+    let archive = file.path.to_string();
+    let every: Vec<String> = beside.iter().chain([&archive]).cloned().collect();
+    // None without a shell, which can neither look nor remove.
+    let absent = transfer.absent(call, &every)?;
+    if let Some(absent) = &absent
+        && let Some(path) = beside.iter().find(|path| !absent.contains(path))
+    {
+        return Err(super::never(
+            Problem::new(
+                Class::Conflict,
+                "bigip.artefact.exists",
+                format!("{path} exists, and the device would write over it; use another name"),
+            )
+            .target(path.as_str()),
+        ));
+    }
+    let new = absent.unwrap_or_default();
+    let earlier = if new.contains(&archive) {
+        None
+    } else {
+        transfer.describe(call, &file).ok()
+    };
+    let refused = |problem: Problem| {
+        // After a lost reply, the device can still write the file.
+        if problem.delivery == Delivery::Answered && problem.class != Class::Integrity {
+            clear(transfer, call, &new, problem)
+        } else {
+            problem
+        }
+    };
+    let (evidence, warnings) = save(&plan).map_err(refused)?;
+    let made: Vec<String> = new
+        .iter()
+        .filter(|path| **path != archive)
+        .cloned()
+        .collect();
+    transfer.discard(call, &made)?;
+    let gone = !warnings.is_empty()
+        && transfer
+            .absent(call, std::slice::from_ref(&archive))?
+            .is_some_and(|absent| !absent.is_empty());
+    let found = transfer.describe(call, &file);
+    // tmsh input ends with 0 for a refusal too, so only a new file shows that
+    // text which is not known was not a refusal.
+    let unchanged = matches!((&found, &earlier), (Ok(now), Some(before)) if now == before);
+    if !warnings.is_empty() && (gone || unchanged) {
+        let mut problem = Problem::new(
+            Class::Refused,
+            "bigip.tmsh.error",
+            "the device wrote text and made no new file",
+        )
+        .delivered(Delivery::Answered);
+        problem.native.text = Some(warnings.join("\n"));
+        return Err(clear(transfer, call, &new, problem));
+    }
+    let (size, digest) = found.map_err(|cause| {
         super::never(
             Problem::new(
                 Class::Integrity,
@@ -293,16 +372,75 @@ pub(super) fn make_with<T>(
             .caused_by(cause),
         )
     })?;
-    Ok((ArtefactRef { file, size, digest }, evidence))
+    let made = ArtefactRef {
+        file,
+        size,
+        digest,
+        warnings,
+    };
+    Ok((made, evidence))
 }
 
-fn save_tmsh(
+/// Removes the new files of a refused command.
+fn clear(transfer: &Transfer, call: &Call, new: &[String], mut problem: Problem) -> Problem {
+    if transfer.discard(call, new).is_err() {
+        problem.message = format!(
+            "{}; {} can still be on the device and needs a clean-up",
+            problem.message,
+            new.join(" or ")
+        );
+    }
+    problem
+}
+
+/// Lines that say nothing about the archive. An encrypted save starts
+/// `gpg-agent`, which leaves a socket in the home folder of the account.
+fn is_known(line: &str) -> bool {
+    bigip_driver_tmsh::only_warnings(line)
+        || (line.starts_with("tar: ")
+            && line.contains("/.gnupg/S.gpg-agent")
+            && line.ends_with(": socket ignored"))
+}
+
+/// The db variable `security.configexport`. While it is `false`, the device
+/// refuses each command that would export an archive without a passphrase.
+fn permits_export<C: TmshCarrier>(call: &Call, driver: &TmshDriver<C>) -> Result<(), Problem> {
+    let request = TmshRequest {
+        command: Some("list sys db security.configexport value".into()),
+        input: None,
+        secret: false,
+    };
+    let text = match driver.run(call, &request, crate::steps::TMSH_READ.class) {
+        Ok(reply) => reply.stdout,
+        // A version without the variable does not have the rule.
+        Err(problem) if problem.class == Class::NotFound => return Ok(()),
+        Err(problem) => return Err(problem),
+    };
+    let (stanzas, _) = tmsh::stanzas(&text);
+    let forbidden = stanzas
+        .iter()
+        .flat_map(|stanza| tmsh::settings(&stanza.body))
+        .any(|row| row.key == "value" && row.value.trim().trim_matches('"') == "false");
+    if forbidden {
+        return Err(super::never(
+            Problem::new(
+                Class::Denied,
+                "bigip.artefact.passphrase",
+                "the device does not permit the export of a UCS or an SCF without a passphrase; give a passphrase",
+            )
+            .delivered(Delivery::NotSent),
+        ));
+    }
+    Ok(())
+}
+
+/// Sends the command, and gives the lines of its error output.
+fn save_tmsh<C: TmshCarrier>(
     call: &Call,
-    tmsh: Arc<dyn TmshCarrier>,
+    driver: &TmshDriver<C>,
     resolver: Option<&dyn SecretResolver>,
     plan: &Plan,
-) -> Result<(), Problem> {
-    let driver = TmshDriver::new(tmsh).with_classifier(crate::classify);
+) -> Result<Vec<String>, Problem> {
     let mut line = plan.command.clone();
     let secret = match &plan.passphrase {
         Some(token) => {
@@ -325,8 +463,23 @@ fn save_tmsh(
     };
     line.push('\n');
     // An artefact is made once: a second try would make a second file.
-    match driver.input(call, line, secret, RetryClass::Once) {
-        Ok(_) => Ok(()),
+    match driver.input_of_programs(call, line, secret, RetryClass::Once) {
+        Ok(reply) => {
+            let lines = reply.stderr.lines().map(str::trim);
+            let lines = lines.filter(|line| !line.is_empty() && !is_known(line));
+            // Text that is not known can repeat the passphrase.
+            Ok(if secret {
+                let count = lines.count();
+                (count > 0)
+                    .then(|| {
+                        format!("{count} lines, not shown because the command had a passphrase")
+                    })
+                    .into_iter()
+                    .collect()
+            } else {
+                lines.map(str::to_owned).collect()
+            })
+        }
         Err(problem) if secret => Err(crate::codec::tmsh::device_step::redacted(problem)),
         Err(problem) => Err(problem),
     }

@@ -46,6 +46,7 @@ struct State {
     files: BTreeMap<String, Vec<u8>>,
     commands: Vec<String>,
     fault: Option<Fault>,
+    forbids_export: bool,
 }
 
 #[derive(Clone, Default)]
@@ -67,6 +68,11 @@ impl Device {
             command.split('\'').nth(1),
         ) {
             return self.read(command, path);
+        }
+        if command == "tmsh list sys db security.configexport value" {
+            let value = !self.state().forbids_export;
+            let text = format!("sys db security.configexport {{\n    value \"{value}\"\n}}\n");
+            return (0, text.into_bytes());
         }
         (self.save(command), Vec::new())
     }
@@ -432,6 +438,16 @@ fn a_refused_save_deletes_nothing() {
     let refused = fetch(&connection, Collect::Ucs, &"bigip-a".parse().unwrap(), None);
     assert!(matches!(refused, Err(SshError::Command { .. })));
     assert_eq!(device.files(), [ADMINISTRATOR_FILE]);
+}
+
+#[test]
+fn a_device_that_forbids_the_export_saves_nothing() {
+    let device = Device::default();
+    device.state().forbids_export = true;
+    let (connection, _hosts) = device.serve();
+    let refused = fetch(&connection, Collect::Both, &"a".parse().unwrap(), None);
+    assert!(matches!(refused, Err(SshError::ExportForbidden)));
+    assert_eq!(device.state().commands, [""; 0]);
 }
 
 #[test]

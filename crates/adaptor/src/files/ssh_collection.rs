@@ -14,7 +14,7 @@ use std::str::FromStr;
 use std::time::Duration;
 
 use bigip_transport_ssh::{
-    Deadline, Disconnect, Session, connect, delete_files, download, run, run_command,
+    Deadline, Disconnect, Session, connect, delete_files, download, exchange, run, run_command,
 };
 pub use bigip_transport_ssh::{SshConnection, SshError};
 
@@ -78,6 +78,18 @@ fn ucs_save(name: &UcsName) -> Save {
     }
 }
 
+/// Reads the db variable that forbids an archive without a passphrase. A
+/// version without the variable does not have the rule.
+async fn permits_export(session: &Session) -> Result<(), SshError> {
+    const READ: &str = "tmsh list sys db security.configexport value";
+    let finished = exchange(session, READ, Some(READ), None).await?;
+    let text = String::from_utf8_lossy(&finished.stdout);
+    if text.split_whitespace().any(|word| word == "\"false\"") {
+        return Err(SshError::ExportForbidden);
+    }
+    Ok(())
+}
+
 /// Saves a file on the appliance, copies it, and deletes it from the appliance.
 async fn collect_file(
     session: &Session,
@@ -138,7 +150,9 @@ pub struct Collected {
 ///
 /// # Errors
 /// Returns an error if a connection, login, command, download or conversion
-/// fails, or if the exchange takes too long. Returns [`SshError::Kept`] if a new
+/// fails, or if the exchange takes too long. Returns
+/// [`SshError::ExportForbidden`] before a save if the appliance permits no export
+/// without a passphrase, and [`SshError::Kept`] if a new
 /// file can still be on the appliance.
 pub fn fetch(
     from: &SshConnection,
@@ -149,6 +163,7 @@ pub fn fetch(
     let deadline = Deadline::after(limit);
     run(async {
         let session = deadline.apply(connect(from)).await?;
+        deadline.apply(permits_export(&session)).await?;
         let copy = async |save: Save| collect_file(&session, &save, deadline).await;
         let scf = match collect {
             Collect::Scf | Collect::Both => Some(copy(scf_save(name)).await?),
