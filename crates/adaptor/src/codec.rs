@@ -12,6 +12,7 @@ pub mod firewall;
 pub(crate) mod iapps;
 pub(crate) mod iapps_lx;
 pub(crate) mod listener;
+pub(crate) mod node;
 pub(crate) mod onboarding;
 pub mod rest;
 pub(crate) mod script;

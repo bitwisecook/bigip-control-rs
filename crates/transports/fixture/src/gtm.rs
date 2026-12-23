@@ -354,7 +354,7 @@ fn write(
                         current.remove("apiAnonymous");
                     }
                     for (field, value) in fields {
-                        current.insert(field.clone(), value.clone());
+                        plain::update(current, field, value);
                     }
                     // The device shows one of the pair, with the value true.
                     for (field, other) in [("enabled", "disabled"), ("disabled", "enabled")] {

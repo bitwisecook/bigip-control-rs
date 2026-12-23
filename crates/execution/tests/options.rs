@@ -71,6 +71,11 @@ fn send(codec: &Codec, units: &[Unit], attempt: &str) {
             .writes
             .submit(&Call::new(), unit, "run", attempt, &NoRecord);
         assert!(matches!(outcome, Outcome::Committed { .. }), "{outcome:#?}");
+        // The next create of the same object has the same fence. The tmsh of the
+        // fixture has no command that removes one.
+        if codec.name == "rest" {
+            codec.writes.release(&Call::new(), unit).unwrap();
+        }
     }
 }
 
@@ -87,7 +92,7 @@ fn stored(device: &Device, key: &ObjectRef) -> Json {
 
 fn required(kind: &str) -> Vec<(&'static str, Value)> {
     match kind {
-        "ltm/node" => vec![("address", "192.0.2.77".into())],
+        "ltm/node" => vec![("fqdn", "host.example.test".into())],
         "ltm/cipher/rule" => vec![("cipher", "ECDHE".into())],
         "ltm/rule" => vec![(CODE, RULE.into())],
         "cli/script" => vec![(CODE, PROC.into())],
@@ -211,6 +216,112 @@ fn the_code_of_a_rule_and_of_a_script_is_changed_and_given_back() {
         CODE,
         &[PROC.into(), PROC.replace("one", "two").as_str().into()],
     );
+}
+
+fn add(key: &ObjectRef, fields: &[(&str, Value)]) -> Edit {
+    let fields = fields.iter().map(|(n, v)| ((*n).into(), v.clone()));
+    Edit::Add {
+        key: key.clone(),
+        fields: fields.collect(),
+    }
+}
+
+#[test]
+fn a_node_with_a_domain_name_is_made_with_its_options_and_given_back() {
+    let key = ObjectRef::new("ltm/node", "/P/web");
+    let device = Device::with_pool("/P/checkout", &[]);
+    for codec in &codecs(&device) {
+        let fields = [
+            ("fqdn", "web.example.test".into()),
+            ("fqdn-address-family", "all".into()),
+            ("fqdn-autopopulate", "enabled".into()),
+            ("fqdn-down-interval", Value::Integer(10)),
+            ("fqdn-interval", "60".into()),
+        ];
+        let (units, blockers) = plan(codec, add(&key, &fields));
+        assert_eq!(blockers, [], "{}", codec.name);
+        send(codec, &units, "create");
+        let made = stored(&device, &key);
+        let fqdn = json!({"tmName": "web.example.test", "addressFamily": "all",
+            "autopopulate": "enabled", "downInterval": 10, "interval": "60"});
+        assert_eq!(made["fqdn"], fqdn, "{}", codec.name);
+
+        let ensure = Edit::Ensure {
+            key: key.clone(),
+            fields: fields.map(|(n, v)| (n.into(), v)).into(),
+        };
+        let (units, blockers) = plan(codec, ensure);
+        assert_eq!((units.len(), blockers), (0, vec![]), "{}", codec.name);
+
+        // The name stays for the life of the node.
+        let rename = Edit::Set {
+            key: key.clone(),
+            path: FieldPath::new(["fqdn"]),
+            value: "other.example.test".into(),
+        };
+        let (_, blockers) = plan(codec, rename);
+        assert_eq!(blockers.len(), 1, "{}", codec.name);
+        assert!(blockers[0].message.contains("only at creation"));
+
+        // A delete gives the node back with its name and its options.
+        let (units, blockers) = plan(codec, Edit::Delete { key: key.clone() });
+        assert_eq!(blockers, [], "{}", codec.name);
+        send(codec, &units, "delete");
+        let back = ChangeSet {
+            operations: units
+                .iter()
+                .flat_map(|unit| unit.operations.clone())
+                .map(|op| Operation {
+                    change: op.inverse,
+                    inverse: op.change,
+                    ..op
+                })
+                .collect(),
+            baselines: read(codec, &key).into_values().collect(),
+        };
+        send(codec, &codec.writes.units(&back).unwrap(), "revert");
+        assert_eq!(stored(&device, &key), made, "{}", codec.name);
+        device.state().gtm.get_mut("ltm/node").unwrap().clear();
+    }
+}
+
+#[test]
+fn a_node_that_big_ip_made_from_a_domain_name_stays_with_the_device() {
+    let key = ObjectRef::new("ltm/node", "/P/_auto_192.0.2.7");
+    let device = Device::with_pool("/P/checkout", &[]);
+    let fields = json!({"address": "192.0.2.7", "ephemeral": "true", "ratio": 1,
+        "fqdn": {"tmName": "web.example.test", "addressFamily": "ipv4",
+            "autopopulate": "disabled", "downInterval": 5, "interval": "3600"}});
+    let made = gtm::object("ltm/node", "/P/_auto_192.0.2.7", 100, &fields);
+    let mut nodes = std::collections::BTreeMap::new();
+    nodes.insert("/P/_auto_192.0.2.7".to_owned(), made);
+    device.state().gtm.insert("ltm/node".into(), nodes);
+    for codec in &codecs(&device) {
+        let address: BTreeMap<Box<str>, Value> = [("address".into(), "192.0.2.7".into())].into();
+        for edit in [
+            Edit::Ensure {
+                key: key.clone(),
+                fields: address,
+            },
+            Edit::Delete { key: key.clone() },
+            Edit::Set {
+                key: key.clone(),
+                path: FieldPath::new(["ratio"]),
+                value: Value::Integer(3),
+            },
+        ] {
+            let (_, blockers) = plan(codec, edit);
+            let codes: Vec<_> = blockers.iter().map(|b| &*b.code).collect();
+            assert_eq!(
+                codes,
+                ["bigip.ownership.other"],
+                "{} {blockers:#?}",
+                codec.name
+            );
+        }
+        let (_, blockers) = plan(codec, Edit::RequirePresent { key: key.clone() });
+        assert_eq!(blockers, [], "{}", codec.name);
+    }
 }
 
 /// A script with a description, as REST and tmsh both read it.
