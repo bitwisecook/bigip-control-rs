@@ -191,6 +191,70 @@ form = "flag"
 rest = "signature-settings/signatureStaging"
 display = "Signature staging"
 
+# While data guard is off, 21.1.0.4 gives only `enabled`, `enforcementMode` and
+# `enforcementUrls`. It answers 200 to a change of another field and drops it
+# (LAB-95). So one request switches data guard on and changes the other fields.
+[[kind.field]]
+name = "data-guard-enabled"
+form = "flag"
+rest = "data-guard/enabled"
+display = "Data guard"
+
+[[kind.field]]
+name = "data-guard-credit-card-numbers"
+form = "flag"
+rest = "data-guard/creditCardNumbers"
+display = "Data guard: credit card numbers"
+
+[[kind.field]]
+name = "data-guard-us-social-security-numbers"
+form = "flag"
+rest = "data-guard/usSocialSecurityNumbers"
+display = "Data guard: US social security numbers"
+
+[[kind.field]]
+name = "data-guard-custom-patterns"
+form = "flag"
+rest = "data-guard/customPatterns"
+display = "Data guard: custom patterns"
+
+[[kind.field]]
+name = "data-guard-exception-patterns"
+form = "flag"
+rest = "data-guard/exceptionPatterns"
+display = "Data guard: exception patterns"
+
+[[kind.field]]
+name = "data-guard-file-content-detection"
+form = "flag"
+rest = "data-guard/fileContentDetection"
+display = "Data guard: file content detection"
+
+[[kind.field]]
+name = "data-guard-mask-data"
+form = "flag"
+rest = "data-guard/maskData"
+display = "Data guard: mask the data"
+
+[[kind.field]]
+name = "data-guard-enforcement-mode"
+form = "text"
+rest = "data-guard/enforcementMode"
+keywords = ["ignore-urls-in-list", "enforce-urls-in-list"]
+display = "Data guard: URLs that it applies to"
+
+[[kind.field]]
+name = "data-guard-last-ccn-digits-to-expose"
+form = "integer"
+rest = "data-guard/lastCcnDigitsToExpose"
+display = "Data guard: last digits of a card number to show"
+
+[[kind.field]]
+name = "data-guard-last-ssn-digits-to-expose"
+form = "integer"
+rest = "data-guard/lastSsnDigitsToExpose"
+display = "Data guard: last digits of a social security number to show"
+
 [[kind.field]]
 name = "urls"
 form = "parts"

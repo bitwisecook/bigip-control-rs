@@ -61,6 +61,10 @@ fn device() -> Device {
             "pathParameterHandling": "as-parameters", "triggerAsmIruleEvent": "disabled",
             "trustXff": false, "enableEventCorrelation": true,
             "allowedResponseCodes": [400, 404]},
+        "data-guard": {"enabled": true, "creditCardNumbers": true, "usSocialSecurityNumbers": true,
+            "customPatterns": false, "exceptionPatterns": false, "fileContentDetection": false,
+            "maskData": true, "enforcementMode": "ignore-urls-in-list",
+            "lastCcnDigitsToExpose": 4, "lastSsnDigitsToExpose": 4},
         "behavioral-enforcement": {"enableBehavioralEnforcement": false},
         "cookie-settings": {"maximumCookieHeaderLength": "8192"},
         "header-settings": {"maximumHttpHeaderLength": "8192"},
@@ -206,6 +210,12 @@ fn revert(outcome: &blocking::CommitOutcome) {
 /// Sets each field to its first or its second value.
 fn set_all(tx: &mut blocking::Transaction, key: &ObjectRef, at: usize) {
     for field in writable(&key.kind) {
+        // The device gives the details of data guard only while it is on.
+        let at = if &*field.name == "data-guard-enabled" {
+            0
+        } else {
+            at
+        };
         tx.set(key, &[&field.name], values(field)[at].clone());
     }
 }
@@ -365,5 +375,37 @@ fn a_build_without_a_settings_resource_keeps_the_other_fields() {
         let state = device.state();
         let bulk = |(method, path): &&(String, String)| method == "POST" && path.contains("/bulk");
         assert_eq!(state.log.iter().filter(bulk).count(), 0, "{carrier}");
+    }
+}
+
+#[test]
+fn data_guard_and_its_details_change_in_one_request() {
+    for (carrier, device, adaptor) in carriers() {
+        let commit = |fields: &[(&str, bool)]| {
+            let mut tx = adaptor.device("east-a").unwrap().transaction(None);
+            for (name, value) in fields {
+                tx.set(&policy(), &[name], Value::Flag(*value));
+            }
+            tx.commit(&Call::new())
+        };
+        let (on, mask) = ("data-guard-enabled", "data-guard-mask-data");
+        let held = || device.state().waf.by_id[ID].fields["data-guard"].clone();
+        let off = json!({"enabled": false, "enforcementMode": "ignore-urls-in-list"});
+        assert!(commit(&[(on, false)]).unwrap().is_committed());
+        assert_eq!(held(), off, "{carrier}");
+
+        // The device would answer 200 and drop the value.
+        let refused = commit(&[(mask, true)]).unwrap_err();
+        assert_eq!(refused.problem().code, "bigip.units.field");
+        assert!(refused.problem().message.contains(on), "{refused:?}");
+
+        let outcome = commit(&[(on, true), (mask, true)]).unwrap();
+        assert!(outcome.is_committed());
+        assert_eq!(
+            (&held()["enabled"], &held()["maskData"]),
+            (&json!(true), &json!(true))
+        );
+        revert(&outcome);
+        assert_eq!(held(), off, "{carrier}");
     }
 }
