@@ -201,6 +201,7 @@ pub(crate) fn plan_provisioning(
     }
     let mut planner = Planner {
         baselines,
+        schema: None,
         plan: Plan::default(),
     };
     planner.edit(edit);
