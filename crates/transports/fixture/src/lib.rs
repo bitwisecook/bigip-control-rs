@@ -1056,12 +1056,29 @@ impl State {
         body: &Value,
         generation: u64,
     ) -> Result<Value, (u16, String)> {
-        let name = path_name(route.trim_start_matches("/mgmt/tm/ltm/monitor/http/"));
+        let mut name = path_name(route.trim_start_matches("/mgmt/tm/ltm/monitor/http/"));
+        if method == "POST" {
+            let text = |field: &str| body[field].as_str().unwrap_or_default();
+            name = format!("/{}/{}", text("partition"), text("name"));
+            if self.monitors.contains_key(&name) {
+                let refusal = format!("01020066:3: The requested monitor ({name}) already exists.");
+                return Err((409, refusal));
+            }
+            let monitor = Monitor {
+                interval: 5,
+                password: None,
+                generation,
+            };
+            self.monitors.insert(name.clone(), monitor);
+        } else if method == "DELETE" && self.monitors.remove(&name).is_some() {
+            self.generation = generation;
+            return Ok(json!({}));
+        }
         let monitor = self.monitors.get_mut(&name).ok_or((
             404,
             format!("01020036:3: The requested monitor ({name}) was not found."),
         ))?;
-        if method != "PATCH" {
+        if !matches!(method, "PATCH" | "POST") {
             return Err((400, format!("unsupported {method} {route}")));
         }
         if let Some(interval) = body["interval"].as_i64() {
@@ -1574,7 +1591,7 @@ impl State {
         {
             return answer;
         }
-        if route.starts_with("/mgmt/tm/ltm/monitor/http/") {
+        if route.starts_with("/mgmt/tm/ltm/monitor/http") {
             return self.apply_monitor(method, route, body, generation);
         }
         if let Some(rest) = route.strip_prefix("/mgmt/tm/ltm/virtual") {
@@ -2375,6 +2392,10 @@ impl Device {
             let words = tmsh::words(line);
             let words: Vec<&str> = words.iter().map(String::as_str).collect();
             let result = match words.as_slice() {
+                words if inside && traffic::read_only(words).is_some() => Err(format!(
+                    "Syntax Error: \"{}\" is a read-only property",
+                    traffic::read_only(words).unwrap_or_default()
+                )),
                 ["cd", path] => {
                     (*path).clone_into(&mut folder);
                     Ok(())
@@ -2527,6 +2548,15 @@ impl Device {
     }
 
     fn answer_tmsh(&self, request: &TmshRequest) -> TmshReply {
+        let mut reply = self.answer_command(request);
+        let command = request.command.as_deref().unwrap_or_default();
+        if command.contains("list ") {
+            reply.stdout = traffic::with_partition(&reply.stdout);
+        }
+        reply
+    }
+
+    fn answer_command(&self, request: &TmshRequest) -> TmshReply {
         if let Some(input) = request
             .input
             .as_deref()
