@@ -22,7 +22,7 @@ use bigip_call::secret::SecretToken;
 use bigip_call::{Call, Class, Problem};
 use bigip_execution::{Executor, MemoryStore, RunState};
 use bigip_object::{Kind, ObjectRef, Observation, Value};
-use bigip_planner::{Activation, Edit, FieldPath};
+use bigip_planner::{Edit, FieldPath};
 use bigip_transport_fixture::Device;
 
 const POOL: &str = "/P/checkout";
@@ -62,10 +62,10 @@ impl Transactions for NoPools {
         &self,
         baselines: &BTreeMap<ObjectRef, Observation>,
         change: &ChangeSet,
-        activations: &BTreeMap<ObjectRef, Activation>,
+        choices: &bigip_adaptor::cycle::Choices,
     ) -> Result<Vec<Unit>, Problem> {
         self.units(change)?;
-        self.0.arrange(baselines, change, activations)
+        self.0.arrange(baselines, change, choices)
     }
 
     fn owns(&self, unit: &Unit) -> bool {

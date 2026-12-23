@@ -1299,6 +1299,12 @@ facts = { class = "integrity", advice = "never", template = "the pages of a coll
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.revert.copy"
+facts = { class = "stale", advice = "never", template = "traffic no longer uses {copy}, so {key} cannot take its place again" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.revert.irreversible"
 facts = { class = "invalid", advice = "never", template = "" }
 

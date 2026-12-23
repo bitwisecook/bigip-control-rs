@@ -1932,10 +1932,10 @@ pub trait Transactions: Send + Sync {
         &self,
         baselines: &BTreeMap<ObjectRef, Observation>,
         change: &ChangeSet,
-        activations: &BTreeMap<ObjectRef, bigip_planner::Activation>,
+        choices: &crate::cycle::Choices,
     ) -> Result<Vec<Unit>, Problem> {
         let units = self.units(change)?;
-        crate::cycle::arrange_with(baselines, units, self.tmsh(), activations)
+        crate::cycle::arrange_with(baselines, units, self.tmsh(), choices)
     }
 
     /// True when this codec sends the unit: its route and the form of its
