@@ -2327,6 +2327,30 @@ fn tmsh_monitor_line(state: &mut State, line: &str, verb: &str, name: &str) -> R
     Ok(())
 }
 
+/// A reply of tmsh without an error.
+fn shown(stdout: String) -> TmshReply {
+    TmshReply {
+        stdout,
+        stderr: String::new(),
+        exit: Some(0),
+    }
+}
+
+/// The answer to a command that does not need the state of the device.
+fn fixed_answer(command: &str) -> Option<String> {
+    if let Some((_, name)) = command.split_once("list sys folder /") {
+        let name = name.split(' ').next().unwrap_or_default();
+        return Some(format!(
+            "sys folder {name} {{\n    traffic-group none\n}}\n"
+        ));
+    }
+    if command == "show sys version" {
+        return Some("Sys::Version\nMain Package\n  Product     BIG-IP\n  Version     21.1.0.4\n  Build       0.0.3\n".into());
+    }
+    // The fixture keeps no LTM policy in tmsh form: a list finds none.
+    command.contains("list ltm policy").then(String::new)
+}
+
 impl Device {
     /// Runs the lines of a `cli transaction` that the fixture models. As on
     /// the device, a line with a syntax error is not in the transaction, and
@@ -2430,11 +2454,7 @@ impl Device {
         if let Some(message) = failure.filter(|_| submitted) {
             let _ = writeln!(stdout, "transaction failed: {message}");
         }
-        TmshReply {
-            stdout,
-            stderr: String::new(),
-            exit: Some(0),
-        }
+        shown(stdout)
     }
 }
 
@@ -2538,28 +2558,8 @@ impl Device {
         if let Some(reply) = self.state().firewall.tmsh(&command) {
             return reply;
         }
-        if let Some((_, name)) = command.split_once("list sys folder /") {
-            let name = name.split(' ').next().unwrap_or_default();
-            return TmshReply {
-                stdout: format!("sys folder {name} {{\n    traffic-group none\n}}\n"),
-                stderr: String::new(),
-                exit: Some(0),
-            };
-        }
-        if command == "show sys version" {
-            return TmshReply {
-                stdout: "Sys::Version\nMain Package\n  Product     BIG-IP\n  Version     21.1.0.4\n  Build       0.0.3\n".into(),
-                stderr: String::new(),
-                exit: Some(0),
-            };
-        }
-        // The fixture keeps no LTM policy in tmsh form: a list finds none.
-        if command.contains("list ltm policy") {
-            return TmshReply {
-                stdout: String::new(),
-                stderr: String::new(),
-                exit: Some(0),
-            };
+        if let Some(text) = fixed_answer(&command) {
+            return shown(text);
         }
         if let ["modify", "ltm", "monitor", "http", name, option] =
             command.split(' ').collect::<Vec<_>>().as_slice()
