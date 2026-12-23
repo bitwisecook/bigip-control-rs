@@ -39,27 +39,9 @@ route = "route:declared-application:1"
 version = "21.1.0.4"
 build = "0.0.3"
 
-# The member edit of the vertical slice: one fenced REST transaction that
-# writes the whole pool.
-[[capability]]
-id = "ltm/pool#set-member-field"
-operation = "set-member-field"
-kind = "ltm/pool"
-driver = "rest"
-route = "route:ltm-pool-replace:1"
-version = "21.1.0.4"
-
-# A clear of a member field, in the same whole-pool write.
-[[capability]]
-id = "ltm/pool#clear-member-field"
-operation = "clear-member-field"
-kind = "ltm/pool"
-driver = "rest"
-route = "route:ltm-pool-replace:1"
-version = "21.1.0.4"
-
-# A member edit for a role that cannot write the whole pool: one PATCH of
-# the changed fields of each member, in one fenced REST transaction.
+# A member edit: one PATCH of the changed fields of each member, in one fenced
+# REST transaction. A write of the member list has no record, because the
+# device resets each field that the list leaves out (LAB-86).
 [[capability]]
 id = "ltm/pool#set-member-field@member"
 operation = "set-member-field"
@@ -102,8 +84,8 @@ driver = "rest"
 route = "route:rest-object:1"
 version = "21.1.0.4"
 
-# A member that comes or goes: one fenced REST transaction for each commit
-# (LAB-86). The tmsh route waits for a repeat of the removal.
+# A member that comes or goes: one fenced transaction for each commit, over
+# REST and over tmsh (LAB-86).
 [[capability]]
 id = "ltm/pool#add-part@rest-part"
 operation = "add-part"
@@ -173,6 +155,22 @@ version = "21.1.0.4"
 [[capability]]
 id = "ltm/pool#clear-member-field@tmsh-transaction"
 operation = "clear-member-field"
+kind = "ltm/pool"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/pool#add-part@tmsh-transaction"
+operation = "add-part"
+kind = "ltm/pool"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/pool#remove-part@tmsh-transaction"
+operation = "remove-part"
 kind = "ltm/pool"
 driver = "tmsh"
 route = "route:tmsh-transaction:1"

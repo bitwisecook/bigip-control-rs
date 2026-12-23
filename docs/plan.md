@@ -48,7 +48,7 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
   - [x] Verify in a public Rust fixture that positive configuration, licence and provisioning readiness cannot supply DO service evidence. The extension query requires its own version and complete schema range.
   - [x] On standalone lab3, submit one checked DO NTP timezone change. Reopen the original journal after a lost acknowledged-task read, settle the same task and attempt without a second POST, and verify native timezone and stored declaration ownership.
   - [ ] Qualify the complete saved configuration effects and exclusion across independent DO writers. The standalone package evidence covers the reviewed lab3 DO install and removal.
-  - [ ] Resolve the original lab1 DO receipt with a supported disposition that prevents a second submission.
+  - [x] Resolve the original lab1 DO receipt with a supported disposition that prevents a second submission. James recorded it as closed on 2026-12-23 (WB-008).
 - [ ] **Extension packages**
   - [x] Put RPM install, upgrade and removal in onboarding. Verify staged digests, same-appliance task attribution and the iApps LX dependency gate in fixtures.
   - [x] In fixtures, give the package manager a private copy of the reviewed bytes, and check its identity again after the task.
@@ -102,7 +102,7 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
 - [ ] **12e. Advanced WAF.** Fixtures cover each writable policy field and part on HTTPS and asm over shell, against the exported document. The scan of LAB-45 found 62 controls with a field and 354 without one. Turn on the GUI check with these records and a reviewed list of gaps, then add the missing fields. Finish GUI coverage and lab apply, inverse, and policy comparison across carriers and documents.
 - [ ] **12f. Virtual transactions.** Demonstrate one mixed-policy prepare, switch and finish in the lab with failures in each phase and fence refusal.
 - [ ] **12g. Estate transactions**
-  - [ ] Qualify native following-participant refusal. The standalone pilot stopped at native `UPDATING` before target validation. Acknowledged discard and restoration verified the appliance baseline. Resolve the original SDK receipt through a supported disposition before repeating the pilot.
+  - [ ] Qualify native following-participant refusal. The standalone pilot stopped at native `UPDATING` before target validation. Acknowledged discard and restoration verified the appliance baseline. James recorded the original SDK receipt as closed on 2026-12-23 (WB-008), so the pilot can be repeated.
   - [x] Recover a decided hold-policy release after a dropped ConfigSync reply, with the exact peer revision and serving-member evidence from a reopened coordinator.
   - [x] Kill a prepared coordinator before the durable decision and verify abort and reservation release on the HA pair.
   - [x] Persist and requalify general estate retry intent after coordinator restart. Refuse local reverts of any journaled ConfigSync participant run.

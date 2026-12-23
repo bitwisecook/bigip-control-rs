@@ -34,6 +34,18 @@ pub struct Member {
     pub session: String,
     /// The generation of its last change.
     pub generation: u64,
+    /// Its other REST properties, such as `description`. A write of the member
+    /// list removes each one that the list does not have, as BIG-IP does.
+    pub other: serde_json::Map<String, Value>,
+}
+
+/// The REST properties of a member in a write that have no field of their own.
+fn other_properties(body: &Value) -> serde_json::Map<String, Value> {
+    let own = ["name", "partition", "ratio", "session"];
+    let all = body.as_object().into_iter().flatten();
+    all.filter(|(word, _)| !own.contains(&word.as_str()))
+        .map(|(word, value)| (word.clone(), value.clone()))
+        .collect()
 }
 
 /// The address, the state and the connections of a virtual server.
@@ -56,9 +68,19 @@ pub struct Pool {
     pub mode: String,
     /// The generation of its last change.
     pub generation: u64,
+    /// True for a pool with a monitor. The device then gives the session of an
+    /// enabled member as `monitor-enabled`.
+    pub monitored: bool,
 }
 
 impl Pool {
+    fn shown_session<'a>(&self, member: &'a Member) -> &'a str {
+        match &*member.session {
+            "user-enabled" if self.monitored => "monitor-enabled",
+            session => session,
+        }
+    }
+
     fn add_member(
         &mut self,
         pool: &str,
@@ -78,6 +100,7 @@ impl Pool {
             ratio: body["ratio"].as_i64().unwrap_or(1),
             session: body["session"].as_str().unwrap_or("user-enabled").into(),
             generation,
+            other: other_properties(body),
         };
         self.members.insert(name, member);
         Ok(())
@@ -123,6 +146,7 @@ impl Pool {
                     ratio: item["ratio"].as_i64().unwrap_or(1),
                     session,
                     generation,
+                    other: other_properties(item),
                 },
             );
         }
@@ -137,6 +161,7 @@ impl Default for Pool {
             members: BTreeMap::new(),
             mode: "round-robin".into(),
             generation: 0,
+            monitored: false,
         }
     }
 }
@@ -318,6 +343,7 @@ impl Device {
                             ratio: *ratio,
                             session: "user-enabled".into(),
                             generation: 100,
+                            other: serde_json::Map::new(),
                         },
                     )
                 })
@@ -697,7 +723,7 @@ impl Device {
                 "        {target}:{} {{\n            address {address}\n            ratio {}\n            session {}\n        }}\n",
                 service(port),
                 m.ratio,
-                m.session
+                p.shown_session(m)
             );
         }
         text.push_str("    }\n}\n");
@@ -920,9 +946,11 @@ impl State {
             .iter()
             .map(|(full, m)| {
                 let (partition, short) = full.trim_start_matches('/').split_once('/').unwrap();
-                json!({"kind": "tm:ltm:pool:members:membersstate", "name": short, "partition": partition,
-                       "fullPath": full, "generation": m.generation, "ratio": m.ratio, "session": m.session,
-                       "address": short.rsplit_once(':').map(|(a, _)| a)})
+                let mut json = json!({"kind": "tm:ltm:pool:members:membersstate", "name": short, "partition": partition,
+                       "fullPath": full, "generation": m.generation, "ratio": m.ratio, "session": pool.shown_session(m),
+                       "address": short.rsplit_once(':').map(|(a, _)| a)});
+                json.as_object_mut().unwrap().extend(m.other.clone());
+                json
             })
             .collect();
         let (partition, short) = name.trim_start_matches('/').split_once('/').unwrap();
@@ -1478,6 +1506,16 @@ impl State {
                 404,
                 format!("01020036:3: The requested pool ({pool_name}) was not found."),
             ))?;
+            let items = body["members"].as_array().into_iter().flatten();
+            if items
+                .chain([body])
+                .any(|item| item["session"] == "monitor-enabled")
+            {
+                return Err((
+                    400,
+                    "invalid property value \"session\":\"monitor-enabled\"".into(),
+                ));
+            }
             match (method, member) {
                 ("PATCH", Some(member)) if !member.is_empty() => {
                     let m = pool.members.get_mut(&member).ok_or((
@@ -1490,6 +1528,7 @@ impl State {
                     if let Some(session) = body["session"].as_str() {
                         m.session = session.into();
                     }
+                    m.other.extend(other_properties(body));
                     m.generation = generation;
                 }
                 ("DELETE", Some(member)) if !member.is_empty() => pool.remove_member(&member)?,

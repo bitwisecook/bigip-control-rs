@@ -5,12 +5,11 @@
 //!
 //! It encodes the operations on one object as native steps in one REST
 //! transaction: a create, a delete, or a PATCH of the fields. A change of a
-//! pool member is a write of the whole pool, so the physical footprint is the
-//! pool. Each unit has a fence: a data group whose name comes from the object
+//! pool member is a PATCH of that member, because the device resets the fields
+//! that a write of the whole member list leaves out. Each unit has a fence: a data group whose name comes from the object
 //! and the digest of its baseline, created in the same transaction as the
 //! change.
 
-use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use bigip_call::secret::SecretToken;
@@ -52,13 +51,15 @@ use crate::{Batch, DeviceIdentity, Native, POOL, ReadPlan, Source};
 use bigip_planner::baseline::first_contact as bootstrap;
 use bigip_planner::baseline::onboarding as onboarding_plan;
 
-/// The route of a whole-pool write through a fenced REST transaction.
+/// The old route of a member change, which wrote the whole member list. The
+/// device resets each field that such a write leaves out, in every member. No
+/// unit gets this route now, and a stored unit can resolve but not submit.
 pub const ROUTE: &str = "route:ltm-pool-replace:1";
 /// The route of a create, a delete or a PATCH of the fields of one object
 /// through a fenced REST transaction.
 pub const OBJECT_ROUTE: &str = "route:rest-object:1";
-/// The route of a PATCH of the changed fields of each member through a
-/// fenced REST transaction, for a role that cannot write the whole pool.
+/// The route of a PATCH of the changed fields of each pool member through a
+/// fenced REST transaction.
 pub const MEMBER_ROUTE: &str = "route:ltm-pool-member:1";
 /// The message ID of "already exists".
 const EXISTS: &str = crate::EXISTS_ID;
@@ -829,7 +830,7 @@ pub(super) fn unsupported(key: &ObjectRef, message: String) -> Problem {
 /// The REST form of one value of a field.
 fn rest_value(kind: &Kind, key: &ObjectRef, name: &str, value: &Value) -> Result<Json, Problem> {
     let known = field(kind, name);
-    Ok(match value {
+    Ok(match &*crate::codec::writable(kind, name, value) {
         Value::Integer(n) => json!(n),
         Value::Flag(b) => match known.and_then(|f| f.opposite.as_ref()) {
             None => json!(b),
@@ -964,65 +965,6 @@ fn rest_name_of(kind: &Kind, name: &str) -> String {
     field(kind, name).map_or_else(|| name.to_owned(), |f| f.rest.to_string())
 }
 
-/// The whole member list of a pool after the member operations, with the
-/// fields that a whole-pool write carries: the ratio, the session, and each
-/// field that an operation changes.
-fn members(pool: &Observation, ops: &[&Operation]) -> Result<Json, Problem> {
-    let member_kind = Kind::new(crate::MEMBER);
-    let mut list = Vec::new();
-    for (name, member) in &pool.parts {
-        let mut fields = BTreeMap::new();
-        fields.insert(
-            "ratio".to_owned(),
-            member
-                .field("ratio")
-                .value()
-                .cloned()
-                .unwrap_or(Value::Integer(1)),
-        );
-        fields.insert(
-            "session".to_owned(),
-            member
-                .field("session")
-                .value()
-                .cloned()
-                .unwrap_or_else(|| Value::Text("user-enabled".into())),
-        );
-        let mut body = serde_json::Map::new();
-        body.insert("name".into(), json!(name.as_ref()));
-        for op in ops
-            .iter()
-            .filter(|op| op.target.name.as_deref() == Some(name))
-        {
-            let field_name = op.field.as_deref().unwrap_or_default();
-            fields.remove(field_name);
-            body.insert(
-                rest_name_of(&member_kind, field_name),
-                rest_change(&member_kind, &pool.key, field_name, &op.change)?,
-            );
-        }
-        for (field_name, value) in fields {
-            body.insert(
-                rest_name_of(&member_kind, &field_name),
-                rest_value(&member_kind, &pool.key, &field_name, &value)?,
-            );
-        }
-        list.push(Json::Object(body));
-    }
-    for op in ops {
-        let member = op.target.name.as_deref().unwrap_or_default();
-        if !pool.parts.contains_key(member) {
-            return Err(Problem::new(
-                Class::Invalid,
-                "bigip.units.member",
-                format!("{member} is not in the baseline"),
-            )
-            .target(pool.key.to_string()));
-        }
-    }
-    Ok(json!({ rest_name_of(&pool.key.kind, "members"): list }))
-}
-
 /// The native steps of the operations on one object.
 fn steps(object: &Observation, ops: &[&Operation]) -> Result<(Vec<Step>, Vec<Need>), Problem> {
     let key = &object.key;
@@ -1101,74 +1043,16 @@ fn steps(object: &Observation, ops: &[&Operation]) -> Result<(Vec<Step>, Vec<Nee
     if entries.is_empty() || create.is_some() {
         return Ok((out, needs));
     }
-    if parts::needed(key, &entries) {
-        for op in &entries {
-            need(op, PART_ROUTE);
-        }
-        out.extend(parts::steps(object, &entries)?);
+    let route = if kind.path() == POOL && entries.iter().all(|op| op.field.is_some()) {
+        MEMBER_ROUTE
     } else {
-        for op in &entries {
-            need(op, ROUTE);
-        }
-        out.push(Step::Rest {
-            method: "PATCH".into(),
-            path,
-            body: members(object, &entries)?,
-        });
+        PART_ROUTE
+    };
+    for op in &entries {
+        need(op, route);
     }
+    out.extend(parts::steps(object, &entries)?);
     Ok((out, needs))
-}
-
-/// The unit of a whole-pool write as one PATCH of the changed fields of
-/// each member, with the footprint of those members only.
-fn member_unit(unit: &Unit) -> Result<Unit, Problem> {
-    let member_kind = Kind::new(crate::MEMBER);
-    let pool_path = object_path(&unit.key);
-    let mut bodies: Vec<(String, serde_json::Map<String, Json>)> = Vec::new();
-    for op in &unit.operations {
-        let (Some(member), Some(field)) = (op.target.name.as_deref(), op.field.as_deref()) else {
-            return Err(unsupported(
-                &unit.key,
-                "a member route changes only member fields".into(),
-            ));
-        };
-        if op.target.parent.is_none() {
-            return Err(unsupported(
-                &unit.key,
-                "a member route changes only member fields".into(),
-            ));
-        }
-        let value = rest_change(&member_kind, &unit.key, field, &op.change)?;
-        let at = bodies
-            .iter()
-            .position(|(m, _)| m == member)
-            .unwrap_or_else(|| {
-                bodies.push((member.to_owned(), serde_json::Map::new()));
-                bodies.len() - 1
-            });
-        bodies[at]
-            .1
-            .insert(rest_name_of(&member_kind, field), value);
-    }
-    let name = unit.key.name.as_deref().unwrap_or_default();
-    let mut narrow = unit.clone();
-    narrow.route = MEMBER_ROUTE.into();
-    narrow.footprint = bodies
-        .iter()
-        .map(|(member, _)| format!("{name}.members.{member}"))
-        .collect();
-    narrow.steps = bodies
-        .into_iter()
-        .map(|(member, body)| Step::Rest {
-            method: "PATCH".into(),
-            path: format!("{pool_path}/members/{}", rest_name(&member)),
-            body: Json::Object(body),
-        })
-        .collect();
-    for need in &mut narrow.needs {
-        need.route = MEMBER_ROUTE.into();
-    }
-    Ok(narrow)
 }
 
 /// The value of a field without its origin: an explicit 1 and a default 1
@@ -1186,8 +1070,9 @@ fn state_text(state: &bigip_object::FieldState) -> String {
 
 /// The digest of the projection that the steps write: the presence and
 /// revision of the object, each field that an operation writes, and for a
-/// whole-pool write each member with the fields that the write carries. Two
-/// sources that read the same object give the same digest.
+/// change of an entry each entry with its order, its ratio, its session and
+/// the fields that change. Two sources that read the same object give the
+/// same digest.
 pub(crate) fn projection_digest(object: &Observation, ops: &[&Operation]) -> String {
     use sha2::{Digest, Sha256};
     let mut hash = Sha256::new();
@@ -1273,11 +1158,7 @@ pub fn units(change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
             .copied()
             .filter(|op| op.target.parent.is_some())
             .collect();
-        if parts::needed(owner, &entries) {
-            footprint.extend(parts::footprint(object, &entries));
-        } else if !entries.is_empty() {
-            footprint.extend(object.parts.keys().map(|m| format!("{name}.members.{m}")));
-        }
+        footprint.extend(parts::footprint(object, &entries));
         needs.sort();
         needs.dedup();
         let digest = projection_digest(object, &ops);
@@ -1766,6 +1647,16 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
         if let (true, Some(tmui)) = (crate::codec::tmui::owns(unit), &self.tmui) {
             return tmui.submit(call, unit, attempt, recorder, self);
         }
+        if unit.route.split('+').any(|route| route == ROUTE) {
+            return Outcome::NotCommitted {
+                proof: Proof::NotSent,
+                cause: unsupported(
+                    &unit.key,
+                    "a write of the whole member list resets other member fields; make a new plan"
+                        .into(),
+                ),
+            };
+        }
         let transaction = !matches!(
             unit.route.as_str(),
             crate::codec::declared::ROUTE
@@ -1861,22 +1752,6 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
             // Every other path is never sent again, so nothing stays to revoke.
             None => Ok(()),
         }
-    }
-
-    fn narrow(
-        &self,
-        unit: &Unit,
-        permits: &dyn Fn(&str, &str, Option<&str>) -> bool,
-    ) -> Option<Unit> {
-        // The whole-pool write carries the ratio and the session of each
-        // member.
-        let whole = ["ratio", "session"]
-            .iter()
-            .all(|field| permits(crate::MEMBER, "set-member-field", Some(field)));
-        if unit.route != ROUTE || whole {
-            return None;
-        }
-        member_unit(unit).ok()
     }
 
     fn lock(

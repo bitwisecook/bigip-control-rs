@@ -93,6 +93,10 @@ val Policy.trustXff: Boolean?
 val Policy.enableEventCorrelation: Boolean?
     get() = enableEventCorrelation().orElse(null)
 
+/** Behavioural enforcement. */
+val Policy.enableBehavioralEnforcement: Boolean?
+    get() = enableBehavioralEnforcement().orElse(null)
+
 /** Maximum cookie header length. */
 val Policy.maximumCookieHeaderLength: String?
     get() = maximumCookieHeaderLength().orElse(null)
@@ -100,6 +104,18 @@ val Policy.maximumCookieHeaderLength: String?
 /** Maximum HTTP header length. */
 val Policy.maximumHttpHeaderLength: String?
     get() = maximumHttpHeaderLength().orElse(null)
+
+/** Database protection. */
+val Policy.databaseProtectionEnabled: Boolean?
+    get() = databaseProtectionEnabled().orElse(null)
+
+/** Source of the user for database protection. */
+val Policy.databaseProtectionUserSource: String?
+    get() = databaseProtectionUserSource().orElse(null)
+
+/** Inspect file uploads for viruses. */
+val Policy.inspectHttpUploads: Boolean?
+    get() = inspectHttpUploads().orElse(null)
 
 /** Fully automatic policy building. */
 val Policy.fullyAutomaticLearning: Boolean?
@@ -116,6 +132,58 @@ val Policy.minimumAccuracyForAutoAddedSignatures: String?
 /** Signature staging. */
 val Policy.signatureStaging: Boolean?
     get() = signatureStaging().orElse(null)
+
+/** Data guard. */
+val Policy.dataGuardEnabled: Boolean?
+    get() = dataGuardEnabled().orElse(null)
+
+/** Data guard: credit card numbers. */
+val Policy.dataGuardCreditCardNumbers: Boolean?
+    get() = dataGuardCreditCardNumbers().orElse(null)
+
+/** Data guard: US social security numbers. */
+val Policy.dataGuardUsSocialSecurityNumbers: Boolean?
+    get() = dataGuardUsSocialSecurityNumbers().orElse(null)
+
+/** Data guard: custom patterns. */
+val Policy.dataGuardCustomPatterns: Boolean?
+    get() = dataGuardCustomPatterns().orElse(null)
+
+/** Data guard: exception patterns. */
+val Policy.dataGuardExceptionPatterns: Boolean?
+    get() = dataGuardExceptionPatterns().orElse(null)
+
+/** Data guard: file content detection. */
+val Policy.dataGuardFileContentDetection: Boolean?
+    get() = dataGuardFileContentDetection().orElse(null)
+
+/** Data guard: mask the data. */
+val Policy.dataGuardMaskData: Boolean?
+    get() = dataGuardMaskData().orElse(null)
+
+/** Data guard: URLs that it applies to. */
+val Policy.dataGuardEnforcementMode: String?
+    get() = dataGuardEnforcementMode().orElse(null)
+
+/** Data guard: last digits of a card number to show. */
+val Policy.dataGuardLastCcnDigitsToExpose: Long?
+    get() = dataGuardLastCcnDigitsToExpose().orNull()
+
+/** Data guard: last digits of a social security number to show. */
+val Policy.dataGuardLastSsnDigitsToExpose: Long?
+    get() = dataGuardLastSsnDigitsToExpose().orNull()
+
+/** CSRF protection. */
+val Policy.csrfProtectionEnabled: Boolean?
+    get() = csrfProtectionEnabled().orElse(null)
+
+/** CSRF token expiration, in seconds. */
+val Policy.csrfExpirationTime: Long?
+    get() = csrfExpirationTime().orNull()
+
+/** CSRF protection for HTTPS only. */
+val Policy.csrfSslOnly: Boolean?
+    get() = csrfSslOnly().orElse(null)
 
 /** URLs. */
 val Policy.urls: Map<String, PolicyUrl>
@@ -217,6 +285,11 @@ var PolicyEdit.enableEventCorrelation: Boolean
     get() = writeOnly("enable-event-correlation")
     set(value) = setEnableEventCorrelation(value)
 
+/** Behavioural enforcement. */
+var PolicyEdit.enableBehavioralEnforcement: Boolean
+    get() = writeOnly("enable-behavioral-enforcement")
+    set(value) = setEnableBehavioralEnforcement(value)
+
 /** Maximum cookie header length. */
 var PolicyEdit.maximumCookieHeaderLength: String
     get() = writeOnly("maximum-cookie-header-length")
@@ -226,6 +299,21 @@ var PolicyEdit.maximumCookieHeaderLength: String
 var PolicyEdit.maximumHttpHeaderLength: String
     get() = writeOnly("maximum-http-header-length")
     set(value) = setMaximumHttpHeaderLength(value)
+
+/** Database protection. */
+var PolicyEdit.databaseProtectionEnabled: Boolean
+    get() = writeOnly("database-protection-enabled")
+    set(value) = setDatabaseProtectionEnabled(value)
+
+/** Source of the user for database protection. */
+var PolicyEdit.databaseProtectionUserSource: String
+    get() = writeOnly("database-protection-user-source")
+    set(value) = setDatabaseProtectionUserSource(value)
+
+/** Inspect file uploads for viruses. */
+var PolicyEdit.inspectHttpUploads: Boolean
+    get() = writeOnly("inspect-http-uploads")
+    set(value) = setInspectHttpUploads(value)
 
 /** Fully automatic policy building. */
 var PolicyEdit.fullyAutomaticLearning: Boolean
@@ -246,6 +334,71 @@ var PolicyEdit.minimumAccuracyForAutoAddedSignatures: String
 var PolicyEdit.signatureStaging: Boolean
     get() = writeOnly("signature-staging")
     set(value) = setSignatureStaging(value)
+
+/** Data guard. */
+var PolicyEdit.dataGuardEnabled: Boolean
+    get() = writeOnly("data-guard-enabled")
+    set(value) = setDataGuardEnabled(value)
+
+/** Data guard: credit card numbers. */
+var PolicyEdit.dataGuardCreditCardNumbers: Boolean
+    get() = writeOnly("data-guard-credit-card-numbers")
+    set(value) = setDataGuardCreditCardNumbers(value)
+
+/** Data guard: US social security numbers. */
+var PolicyEdit.dataGuardUsSocialSecurityNumbers: Boolean
+    get() = writeOnly("data-guard-us-social-security-numbers")
+    set(value) = setDataGuardUsSocialSecurityNumbers(value)
+
+/** Data guard: custom patterns. */
+var PolicyEdit.dataGuardCustomPatterns: Boolean
+    get() = writeOnly("data-guard-custom-patterns")
+    set(value) = setDataGuardCustomPatterns(value)
+
+/** Data guard: exception patterns. */
+var PolicyEdit.dataGuardExceptionPatterns: Boolean
+    get() = writeOnly("data-guard-exception-patterns")
+    set(value) = setDataGuardExceptionPatterns(value)
+
+/** Data guard: file content detection. */
+var PolicyEdit.dataGuardFileContentDetection: Boolean
+    get() = writeOnly("data-guard-file-content-detection")
+    set(value) = setDataGuardFileContentDetection(value)
+
+/** Data guard: mask the data. */
+var PolicyEdit.dataGuardMaskData: Boolean
+    get() = writeOnly("data-guard-mask-data")
+    set(value) = setDataGuardMaskData(value)
+
+/** Data guard: URLs that it applies to. */
+var PolicyEdit.dataGuardEnforcementMode: String
+    get() = writeOnly("data-guard-enforcement-mode")
+    set(value) = setDataGuardEnforcementMode(value)
+
+/** Data guard: last digits of a card number to show. */
+var PolicyEdit.dataGuardLastCcnDigitsToExpose: Long
+    get() = writeOnly("data-guard-last-ccn-digits-to-expose")
+    set(value) = setDataGuardLastCcnDigitsToExpose(value)
+
+/** Data guard: last digits of a social security number to show. */
+var PolicyEdit.dataGuardLastSsnDigitsToExpose: Long
+    get() = writeOnly("data-guard-last-ssn-digits-to-expose")
+    set(value) = setDataGuardLastSsnDigitsToExpose(value)
+
+/** CSRF protection. */
+var PolicyEdit.csrfProtectionEnabled: Boolean
+    get() = writeOnly("csrf-protection-enabled")
+    set(value) = setCsrfProtectionEnabled(value)
+
+/** CSRF token expiration, in seconds. */
+var PolicyEdit.csrfExpirationTime: Long
+    get() = writeOnly("csrf-expiration-time")
+    set(value) = setCsrfExpirationTime(value)
+
+/** CSRF protection for HTTPS only. */
+var PolicyEdit.csrfSslOnly: Boolean
+    get() = writeOnly("csrf-ssl-only")
+    set(value) = setCsrfSslOnly(value)
 
 /** URLs. */
 val PolicyEdit.urls: PartsEdit<PolicyUrlEdit>
@@ -311,6 +464,14 @@ val PolicyCookie.securedOverHttpsConnection: Boolean?
 val PolicyCookie.accessibleOnlyThroughTheHttpProtocol: Boolean?
     get() = accessibleOnlyThroughTheHttpProtocol().orElse(null)
 
+/** Base64 decoding of the value. */
+val PolicyCookie.decodeValueAsBase64: String?
+    get() = decodeValueAsBase64().orElse(null)
+
+/** Mask value in logs. */
+val PolicyCookie.maskValueInLogs: Boolean?
+    get() = maskValueInLogs().orElse(null)
+
 /** Cookie name. Only a replacement of the object changes it. */
 var PolicyCookieEdit.nameValue: String
     get() = writeOnly("name")
@@ -350,6 +511,16 @@ var PolicyCookieEdit.securedOverHttpsConnection: Boolean
 var PolicyCookieEdit.accessibleOnlyThroughTheHttpProtocol: Boolean
     get() = writeOnly("accessible-only-through-the-http-protocol")
     set(value) = setAccessibleOnlyThroughTheHttpProtocol(value)
+
+/** Base64 decoding of the value. */
+var PolicyCookieEdit.decodeValueAsBase64: String
+    get() = writeOnly("decode-value-as-base64")
+    set(value) = setDecodeValueAsBase64(value)
+
+/** Mask value in logs. */
+var PolicyCookieEdit.maskValueInLogs: Boolean
+    get() = writeOnly("mask-value-in-logs")
+    set(value) = setMaskValueInLogs(value)
 
 /** File type. Only a replacement of the object changes it. */
 val PolicyFiletype.nameValue: String?
@@ -492,6 +663,30 @@ val PolicyHeader.allowRepeatedOccurrences: Boolean?
 val PolicyHeader.maskValueInLogs: Boolean?
     get() = maskValueInLogs().orElse(null)
 
+/** Detect a binary value. */
+val PolicyHeader.autoDetectBinaryValue: Boolean?
+    get() = autoDetectBinaryValue().orElse(null)
+
+/** Base64 decoding of the value. */
+val PolicyHeader.decodeValueAsBase64: String?
+    get() = decodeValueAsBase64().orElse(null)
+
+/** HTML normalisation. */
+val PolicyHeader.htmlNormalization: Boolean?
+    get() = htmlNormalization().orElse(null)
+
+/** Violations of normalisation. */
+val PolicyHeader.normalizationViolations: Boolean?
+    get() = normalizationViolations().orElse(null)
+
+/** Percent decoding. */
+val PolicyHeader.percentDecoding: Boolean?
+    get() = percentDecoding().orElse(null)
+
+/** URL normalisation. */
+val PolicyHeader.urlNormalization: Boolean?
+    get() = urlNormalization().orElse(null)
+
 /** Header name. Only a replacement of the object changes it. */
 var PolicyHeaderEdit.nameValue: String
     get() = writeOnly("name")
@@ -521,6 +716,36 @@ var PolicyHeaderEdit.allowRepeatedOccurrences: Boolean
 var PolicyHeaderEdit.maskValueInLogs: Boolean
     get() = writeOnly("mask-value-in-logs")
     set(value) = setMaskValueInLogs(value)
+
+/** Detect a binary value. */
+var PolicyHeaderEdit.autoDetectBinaryValue: Boolean
+    get() = writeOnly("auto-detect-binary-value")
+    set(value) = setAutoDetectBinaryValue(value)
+
+/** Base64 decoding of the value. */
+var PolicyHeaderEdit.decodeValueAsBase64: String
+    get() = writeOnly("decode-value-as-base64")
+    set(value) = setDecodeValueAsBase64(value)
+
+/** HTML normalisation. */
+var PolicyHeaderEdit.htmlNormalization: Boolean
+    get() = writeOnly("html-normalization")
+    set(value) = setHtmlNormalization(value)
+
+/** Violations of normalisation. */
+var PolicyHeaderEdit.normalizationViolations: Boolean
+    get() = writeOnly("normalization-violations")
+    set(value) = setNormalizationViolations(value)
+
+/** Percent decoding. */
+var PolicyHeaderEdit.percentDecoding: Boolean
+    get() = writeOnly("percent-decoding")
+    set(value) = setPercentDecoding(value)
+
+/** URL normalisation. */
+var PolicyHeaderEdit.urlNormalization: Boolean
+    get() = writeOnly("url-normalization")
+    set(value) = setUrlNormalization(value)
 
 /** Host name. Only a replacement of the object changes it. */
 val PolicyHostName.nameValue: String?

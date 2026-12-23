@@ -186,6 +186,14 @@ reopened stage with the same options can `Recover` by readback after an
 uncertain push. `Status` and `Recover` report the captured revision, peer
 evidence and serving member under the ConfigSync participant's label.
 
+A stage can stay `decided` when no recovery can finish it, and it then keeps
+its devices reserved. Call `Recover` once more, read each device and decide
+which value is right. Then `estate.CloseStage(ctx, stage.ID(), "dana", "keep
+the new ratio")` ends the stage as `partial`. It changes no value on a device,
+and `Closed` of the status gives the actor, the reason and the time. It fails
+with `bigip.lock.held` while a run or a push of the stage has no known result.
+`Estate.Close` only frees the handle.
+
 `device.NetworkSettings(ctx, service)` reads the management DNS or NTP lists
 through tmsh. `device.NetworkBaseline(settingsJSON, requestID)` drafts list
 replacements. The JSON names the service and the ordered lists to manage.

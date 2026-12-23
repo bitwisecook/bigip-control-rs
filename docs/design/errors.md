@@ -69,6 +69,19 @@ To check such a run, read the device, and do not send the change again before th
 2. If there is no fence and `released` is false, the change did not commit.
 3. If `released` is true, a recovery possibly removed the fence, so its absence proves nothing. A merge never has a fence. In both cases, compare the object with the edits of the run. The object can also show a later change of another writer.
 
+### Pool members that an older build changed over REST
+
+Up to main `449e3626`, a change of a pool member over REST sent the whole member list
+(`route:ltm-pool-replace:1`). BIG-IP then set the description, the priority group, the
+connection limit and the own monitor of every member in the pool back to the default.
+The run says `committed`, and its inverse does not bring these values back.
+
+- **To find such a run:** look in its stored preview for a step with a `members` list
+  in `units[].steps[].rest.body`.
+- **To repair the pool:** compare its members with an archive from before the run. The
+  journal does not have the lost values.
+- A build after that revision does not send a stored unit with this route.
+
 ### Limits
 
 - **The call budget.** Each `Call` carries a deadline and a cancellation. A second try never goes past the deadline. The driver gives the remaining budget to each exchange.
@@ -177,6 +190,19 @@ a password. Declarative Onboarding accepts the request and can then roll it back
 Checked writes report device refusal, uncertain delivery and verification failure
 through the transaction's error or outcome. A cleartext readback is an integrity
 failure with code `bigip.secret.not-encrypted`.
+
+A Declarative Onboarding task that failed settles a deployment as `refused`, code
+`bigip.commit.failed`, if both of these are true:
+
+- The message of the task ends in `rolled back`.
+- The version, the identity, the objects of the DO inspection, and the VLANs, self
+  IPs, routes and modules are the same as before the send.
+
+Otherwise the deployment stays in doubt, because a rollback of DO can leave objects
+behind. The check compares names and module levels, not each value. The error has the
+result code and the message ID of BIG-IP. It does not have the text, which can hold
+values of the document. A failed task does not stop the next preview, which then has a
+note about it. A task that still runs does.
 
 ### Native form in each language
 

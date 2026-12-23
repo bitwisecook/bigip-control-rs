@@ -12,7 +12,7 @@ use bigip_call::{Class, secret::SecretToken};
 use bigip_object::{ObjectRef, Observation, Value};
 use serde::{Deserialize, Serialize};
 
-pub use original::{COMPARED, Inventory, Original, SideEffect};
+pub use original::{COMPARED, Inventory, Original, Record, SideEffect};
 
 use crate::{Change, Edit, FieldPath, Operation, Plan, Requirement, blocker};
 
@@ -85,9 +85,11 @@ pub struct Preview {
     /// None means prior ownership is unknown.
     pub possible_restores: Option<Footprint>,
     /// What DO can change on the device outside the document: VLANs, self
-    /// IPs, routes and modules only. None means that the configuration that
-    /// DO puts back is unknown.
-    pub side_effects: Option<Vec<SideEffect>>,
+    /// IPs, routes and modules only.
+    pub side_effects: Vec<SideEffect>,
+    /// False if the configuration that DO puts back is unknown. Then the side
+    /// effects have only the classes that the document names.
+    pub side_effects_known: bool,
     /// The database variables of the document that the device does not have.
     /// DO tries such a document again for hours, so a deployment refuses it.
     pub unknown_variables: BTreeSet<String>,
@@ -138,6 +140,7 @@ impl Preview {
             known_classes,
             possible_restores,
             side_effects,
+            side_effects_known: original.record != Record::Unknown,
             unknown_variables: BTreeSet::new(),
         }
     }
@@ -155,6 +158,8 @@ pub const KIND: &str = "sys/declarative-onboarding";
 pub const STATE: &str = "state";
 /// The part of the state with the refusal of DO to inspect the device.
 pub const INSPECTION: &str = "inspection";
+/// The part of the state with the result of the last task, if it failed.
+pub const FAILED: &str = "failed";
 /// The part of the state with the configuration that DO puts back.
 pub const ORIGINAL: &str = "original";
 /// The field carrying the scope of the reviewed document.
@@ -223,19 +228,30 @@ pub fn requested(scope: &serde_json::Value) -> Footprint {
 }
 
 /// The effects outside the document, for the reader of the preview.
-fn side_effects(state: &serde_json::Value, scope: &Value) -> Option<String> {
+fn side_effects(state: &serde_json::Value, scope: &Value) -> Vec<String> {
     let original = Original::deserialize(&state[ORIGINAL]).unwrap_or_default();
-    let Some(effects) = original.side_effects(&requested(&json(scope))) else {
-        return Some(
-            "the original configuration of DO is unknown, so a VLAN, self IP, route or module that DO removes or resets is not shown".into(),
-        );
-    };
-    let effects: Vec<_> = effects.iter().map(ToString::to_string).collect();
-    (!effects.is_empty()).then(|| {
-        format!(
-            "DO puts back its original configuration for what the document does not name, so it can {}",
+    let effects = original.side_effects(&requested(&json(scope)));
+    let mut notes = vec![];
+    if original.record == Record::Unknown {
+        notes.push("the original configuration of DO is unknown, so a VLAN, self IP, route or module that DO removes or resets is not shown if the document names nothing of its class".into());
+    }
+    if !effects.is_empty() {
+        let effects: Vec<_> = effects.iter().map(ToString::to_string).collect();
+        notes.push(format!(
+            "DO deletes what the document leaves out of a class that it names, and puts back its original configuration for the other classes, so it can {}",
             effects.join(", ")
-        )
+        ));
+    }
+    notes
+}
+
+/// The note about the last task, if it failed.
+fn failed_task(state: &serde_json::Value) -> Option<&'static str> {
+    let failed = state[FAILED].as_object()?;
+    Some(if failed["rolled_back"] == true {
+        "the last DO task failed, and DO says that it rolled the change back"
+    } else {
+        "the last DO task failed, and DO does not say that it rolled the change back, so a part of that document can be on the device"
     })
 }
 
@@ -325,8 +341,9 @@ pub(crate) fn plan(baselines: &BTreeMap<ObjectRef, Observation>, edits: &[Edit])
     )];
     let state = json(state);
     if let Change::Set(scope) = &operations[0].change {
-        irreversible.extend(side_effects(&state, scope).map(effect));
+        irreversible.extend(side_effects(&state, scope).into_iter().map(effect));
     }
+    irreversible.extend(failed_task(&state).map(|text| effect(text.into())));
     if let Ok(failure) = InspectionFailure::deserialize(&state[INSPECTION]) {
         irreversible.push(effect(format!(
             "{failure}, so a change that another writer made outside DO is not found"

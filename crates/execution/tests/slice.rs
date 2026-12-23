@@ -83,7 +83,7 @@ fn archive_rest_and_tmsh_give_the_same_view() {
 }
 
 #[test]
-fn the_preview_is_pure_and_shows_the_whole_pool_footprint() {
+fn the_preview_is_pure_and_shows_only_the_member_that_changes() {
     let device = device();
     let appliance = appliance(&device);
     let view = appliance.load(&Call::new(), &[pool(POOL)]).unwrap();
@@ -97,8 +97,8 @@ fn the_preview_is_pure_and_shows_the_whole_pool_footprint() {
     assert_eq!(unit.footprint, pool(POOL).to_string());
     assert_eq!(
         unit.writes.len(),
-        2,
-        "the codec widens the write to every member"
+        1,
+        "a write of the member list resets the other members"
     );
     assert_eq!(unit.guarantee, "atomic-fenced");
     assert!(unit.route.starts_with("route:"));

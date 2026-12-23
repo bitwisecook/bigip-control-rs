@@ -11,6 +11,7 @@ use bigip_object::{Input, ObjectRef, Value};
 use bigip_planner::{Change, Edit, baseline::onboarding as plan};
 use bigip_transport::HttpExchange;
 use serde_json::{Value as Json, json};
+use sha2::{Digest as _, Sha256};
 
 use super::rest::RestCodec;
 use crate::baseline::onboarding::{
@@ -77,14 +78,14 @@ impl<E: HttpExchange> OnboardingSource for RestCodec<E> {
         let reply = self
             .driver
             .get_accepting(call, &path, |reply| {
-                // DO can report a failed task with HTTP 500. Only a named
-                // task with a matching terminal result distinguishes it
-                // from an ordinary server error.
-                reply.status == 500
+                // DO reports a failed task with the HTTP status of its result.
+                // Only a named task with a matching terminal result
+                // distinguishes it from an ordinary error.
+                reply.status >= 400
                     && serde_json::from_slice::<Json>(&reply.body)
                         .ok()
                         .and_then(|body| matching_task(&body, id).map(result))
-                        == Some((TaskState::Failed, Some(500)))
+                        == Some((TaskState::Failed, Some(reply.status)))
             })
             .map_err(safe_error)?;
         let reply = matching_task(&reply, id)
@@ -94,6 +95,10 @@ impl<E: HttpExchange> OnboardingSource for RestCodec<E> {
             id: id.clone(),
             state,
             result_code,
+            rolled_back: rolled_back(reply),
+            message_id: Native::message_id_in(
+                &json!([reply["result"], reply["errors"]]).to_string(),
+            ),
         })
     }
 }
@@ -158,18 +163,13 @@ impl<E: HttpExchange> RestCodec<E> {
     /// now. The device is read without DO, which refuses to inspect some
     /// valid configurations.
     fn original_configuration(&self, call: &Call) -> Result<plan::Original, Problem> {
-        let recorded = match self.onboarding_get(call, CONFIG) {
-            Ok(reply) => reply,
-            Err(problem) if problem.native.status == Some(404) => {
-                return Ok(plan::Original::Unknown);
-            }
+        let record = match self.onboarding_get(call, CONFIG) {
+            Ok(reply) if reply.as_array().is_some_and(Vec::is_empty) => plan::Record::Absent,
+            Ok(reply) => singleton(&reply)
+                .and_then(recorded_inventory)
+                .map_or(plan::Record::Unknown, plan::Record::Known),
+            Err(problem) if problem.native.status == Some(404) => plan::Record::Unknown,
             Err(problem) => return Err(problem),
-        };
-        if recorded.as_array().is_some_and(Vec::is_empty) {
-            return Ok(plan::Original::Unrecorded);
-        }
-        let Some(original) = singleton(&recorded).and_then(recorded_inventory) else {
-            return Ok(plan::Original::Unknown);
         };
         let mut current = plan::Inventory::default();
         for (class, path) in plan::COMPARED {
@@ -191,18 +191,11 @@ impl<E: HttpExchange> RestCodec<E> {
             })
             .collect::<Option<_>>()
             .ok_or_else(|| bad_reply("a module has no name or level"))?;
-        Ok(plan::Original::Recorded { original, current })
+        Ok(plan::Original { record, current })
     }
 
-    pub(super) fn onboarding_read(
-        &self,
-        call: &Call,
-        key: &ObjectRef,
-        batch: &mut crate::Batch,
-    ) -> Result<(), Problem> {
-        if *key != plan::key() {
-            return Err(invalid_document("DO uses one local device key"));
-        }
+    /// The task history, and what DO and the device have now.
+    fn onboarding_state(&self, call: &Call) -> Result<Json, Problem> {
         let device = self.driver.appliance_identity(call).map_err(safe_error)?;
         let extension = self.extension(call)?;
         let latest = match self.onboarding_get(call, LATEST) {
@@ -210,10 +203,19 @@ impl<E: HttpExchange> RestCodec<E> {
             Err(problem) if problem.native.status == Some(404) => Json::Null,
             Err(problem) => return Err(problem),
         };
+        let marker = || {
+            let id = singleton(&latest).and_then(task_id)?;
+            Some(Json::String(id.as_str().to_owned()))
+        };
+        let failed = singleton(&latest).filter(|task| result(task).0 == TaskState::Failed);
         let prior = match history(&latest) {
-            History::Applied(scope) => singleton(&latest)
-                .and_then(task_id)
-                .map(|id| (Json::String(id.as_str().to_owned()), scope)),
+            History::Applied(scope) => marker().map(|id| (id, scope)),
+            // The failed document gives the classes that it possibly changed.
+            // The state of the device comes from the reads below.
+            _ if failed.is_some() => marker().map(|id| {
+                let scope = failed.and_then(|task| footprint(&task["declaration"]));
+                (id, scope.unwrap_or_default())
+            }),
             History::Empty | History::Unknown
                 if latest.is_null() || latest.as_array().is_some_and(Vec::is_empty) =>
             {
@@ -228,7 +230,11 @@ impl<E: HttpExchange> RestCodec<E> {
             Problem::new(
                 Class::Stale,
                 "bigip.preview.incomplete-baseline",
-                "DO has no attributable previous success or explicit empty task list",
+                if singleton(&latest).is_some_and(|task| result(task).0 == TaskState::Running) {
+                    "a DO task is still running; try again when it ends"
+                } else {
+                    "DO has no attributable previous result or explicit empty task list"
+                },
             )
         })?;
         let observed = self.inspect_onboarding(call)?;
@@ -249,6 +255,25 @@ impl<E: HttpExchange> RestCodec<E> {
         if let Err(failure) = observed {
             state[plan::INSPECTION] = json!(failure);
         }
+        if let Some(task) = failed {
+            state[plan::FAILED] = json!({
+                "code": result(task).1,
+                "rolled_back": rolled_back(task),
+            });
+        }
+        Ok(state)
+    }
+
+    pub(super) fn onboarding_read(
+        &self,
+        call: &Call,
+        key: &ObjectRef,
+        batch: &mut crate::Batch,
+    ) -> Result<(), Problem> {
+        if *key != plan::key() {
+            return Err(invalid_document("DO uses one local device key"));
+        }
+        let state = self.onboarding_state(call)?;
         let mut input = Input::new(plan::KIND, "/declarative-onboarding");
         input
             .words
@@ -307,13 +332,8 @@ impl<E: HttpExchange> RestCodec<E> {
         let Some(device) = read_appliance_identity(&state["device"]) else {
             return not_sent(invalid_document("DO has no verified appliance identity"));
         };
-        let schema = version_tuple(&scope["schema"]);
-        if !matches!((version_tuple(&state["schema_minimum"]), schema, version_tuple(&state["schema_current"])),
-            (Some(minimum), Some(schema), Some(current)) if minimum <= schema && schema <= current)
-        {
-            return not_sent(invalid_document(
-                "the installed DO extension does not support the reviewed schema version",
-            ));
+        if let Err(cause) = check_schema(&state, &scope) {
+            return not_sent(cause);
         }
         if let Err(cause) = self.check_variables(call, &scope) {
             return not_sent(cause);
@@ -321,6 +341,7 @@ impl<E: HttpExchange> RestCodec<E> {
         let mut receipt = Receipt::Onboarding {
             task: None,
             device: Some(device.clone()),
+            before: Some(device_digest(&state)),
             sent: true,
         };
         if let Err(cause) = recorder.receipt(attempt, &receipt) {
@@ -361,12 +382,28 @@ impl<E: HttpExchange> RestCodec<E> {
         receipt = Receipt::Onboarding {
             task: Some(task),
             device: Some(device),
+            before: Some(device_digest(&state)),
             sent: true,
         };
         if let Err(cause) = recorder.receipt(attempt, &receipt) {
             return in_doubt(None, cause);
         }
         self.onboarding_resolve(call, unit, attempt, Some(&receipt))
+    }
+
+    /// Whether DO rolled a failed task back, and the device is as it was before.
+    fn unchanged(&self, call: &Call, task: &Task, before: Option<&str>) -> Result<(), Problem> {
+        let Some(before) = before.filter(|_| task.rolled_back) else {
+            return Err(uncertain(
+                "the DO task failed and may have changed the device",
+            ));
+        };
+        if device_digest(&self.onboarding_state(call)?) == before {
+            return Ok(());
+        }
+        Err(uncertain(
+            "the DO task failed and DO rolled it back, but the device is not as it was before",
+        ))
     }
 
     pub(super) fn onboarding_resolve(
@@ -376,10 +413,10 @@ impl<E: HttpExchange> RestCodec<E> {
         attempt: &str,
         receipt: Option<&Receipt>,
     ) -> Outcome {
-        let uncertain = |message| Problem::new(Class::Unavailable, "bigip.commit.unknown", message);
         let Some(Receipt::Onboarding {
             task: Some(id),
             device: Some(device),
+            before,
             sent: true,
         }) = receipt
         else {
@@ -407,10 +444,13 @@ impl<E: HttpExchange> RestCodec<E> {
                 if let Err(cause) = self.driver.verify_appliance(call, device, DEPLOY) {
                     return in_doubt(receipt.cloned(), safe_error(cause));
                 }
-                return in_doubt(
-                    receipt.cloned(),
-                    uncertain("the DO task failed and may have changed the device"),
-                );
+                return match self.unchanged(call, &task, before.as_deref()) {
+                    Ok(()) => Outcome::Refused {
+                        step: None,
+                        problem: refusal(&task),
+                    },
+                    Err(cause) => in_doubt(receipt.cloned(), cause),
+                };
             }
             TaskState::Running | TaskState::Unknown => {
                 return in_doubt(
@@ -484,6 +524,38 @@ fn safe_error(error: Problem) -> Problem {
     problem.source("codec:onboarding")
 }
 
+fn uncertain(message: &str) -> Problem {
+    Problem::new(Class::Unavailable, "bigip.commit.unknown", message)
+}
+
+/// The refusal of DO, without its text, which can hold values of the document.
+fn refusal(task: &Task) -> Problem {
+    let mut problem = Problem::new(
+        Class::Refused,
+        "bigip.commit.failed",
+        "DO refused the document and rolled it back, which can interrupt traffic; the task of DO gives the reason",
+    )
+    .delivered(Delivery::Answered)
+    .source("codec:onboarding");
+    problem.retry = bigip_call::Advice::Never;
+    problem.native.status = task.result_code;
+    problem.native.message_id.clone_from(&task.message_id);
+    problem
+}
+
+/// The digest of what DO and the device have, without the history of tasks.
+fn device_digest(state: &Json) -> String {
+    let parts = [
+        "device",
+        "version",
+        "observed",
+        plan::INSPECTION,
+        plan::ORIGINAL,
+    ];
+    let parts: Vec<&Json> = parts.iter().map(|part| &state[part]).collect();
+    hex::encode(Sha256::digest(json!(parts).to_string()))
+}
+
 fn in_doubt(receipt: Option<Receipt>, cause: Problem) -> Outcome {
     Outcome::InDoubt {
         receipt,
@@ -522,6 +594,21 @@ fn version_tuple(value: &Json) -> Option<(u32, u32, u32)> {
         parts.next()?.parse().ok()?,
         parts.next()?.parse().ok()?,
     ))
+}
+
+fn check_schema(state: &Json, scope: &Json) -> Result<(), Problem> {
+    match (
+        version_tuple(&state["schema_minimum"]),
+        version_tuple(&scope["schema"]),
+        version_tuple(&state["schema_current"]),
+    ) {
+        (Some(minimum), Some(schema), Some(current)) if (minimum..=current).contains(&schema) => {
+            Ok(())
+        }
+        _ => Err(invalid_document(
+            "the installed DO extension does not support the reviewed schema version",
+        )),
+    }
 }
 
 fn scope_json(scope: &Footprint) -> Json {
@@ -681,6 +768,15 @@ fn result(reply: &Json) -> (TaskState, Option<u16>) {
         _ => TaskState::Unknown,
     };
     (state, code)
+}
+
+/// Whether a failed task says that DO put the configuration back. DO has other
+/// text for a rollback that failed.
+fn rolled_back(task: &Json) -> bool {
+    result(task).0 == TaskState::Failed
+        && task["result"]["message"]
+            .as_str()
+            .is_some_and(|message| message.trim_end().ends_with("rolled back"))
 }
 
 /// The refusal of DO to inspect the device. A refusal of the account or a busy

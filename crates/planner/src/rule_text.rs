@@ -22,6 +22,18 @@ pub fn same(kind: &Kind, field: &str, one: &Value, other: &Value) -> bool {
         {
             one.trim_ascii() == other.trim_ascii()
         }
+        // The device gives the first for the second when a monitor tests the
+        // member (LAB-86).
+        (Value::Text(one), Value::Text(other))
+            if field == "session"
+                && matches!(kind.path().as_str(), "ltm/pool/members" | "ltm/node") =>
+        {
+            let set = |text: &str| match text {
+                "monitor-enabled" => "user-enabled".to_owned(),
+                text => text.to_owned(),
+            };
+            set(one) == set(other)
+        }
         (Value::Text(one), Value::Text(other)) if field == "monitor" => {
             one == other || all_of(one).is_some_and(|names| Some(names) == all_of(other))
         }

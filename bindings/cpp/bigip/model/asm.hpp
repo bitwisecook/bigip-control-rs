@@ -1293,12 +1293,22 @@ class Policy : public ::bigip::model::Object {
     ::std::optional<bool> trust_xff() const { return flag_("trust-xff"); }
     /** Event correlation. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<bool> enable_event_correlation() const { return flag_("enable-event-correlation"); }
+    /** Behavioural enforcement. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<bool> enable_behavioral_enforcement() const { return flag_("enable-behavioral-enforcement"); }
     /** Maximum cookie header length. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> maximum_cookie_header_length() const {
         return text_("maximum-cookie-header-length");
     }
     /** Maximum HTTP header length. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> maximum_http_header_length() const { return text_("maximum-http-header-length"); }
+    /** Database protection. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<bool> database_protection_enabled() const { return flag_("database-protection-enabled"); }
+    /** Source of the user for database protection. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> database_protection_user_source() const {
+        return text_("database-protection-user-source");
+    }
+    /** Inspect file uploads for viruses. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<bool> inspect_http_uploads() const { return flag_("inspect-http-uploads"); }
     /** Fully automatic policy building. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<bool> fully_automatic_learning() const { return flag_("fully-automatic-learning"); }
     /** Learning mode. @throws bigip::not_loaded_error If the load did not read it. */
@@ -1310,6 +1320,42 @@ class Policy : public ::bigip::model::Object {
     }
     /** Signature staging. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<bool> signature_staging() const { return flag_("signature-staging"); }
+    /** Data guard. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<bool> data_guard_enabled() const { return flag_("data-guard-enabled"); }
+    /** Data guard: credit card numbers. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<bool> data_guard_credit_card_numbers() const { return flag_("data-guard-credit-card-numbers"); }
+    /** Data guard: US social security numbers. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<bool> data_guard_us_social_security_numbers() const {
+        return flag_("data-guard-us-social-security-numbers");
+    }
+    /** Data guard: custom patterns. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<bool> data_guard_custom_patterns() const { return flag_("data-guard-custom-patterns"); }
+    /** Data guard: exception patterns. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<bool> data_guard_exception_patterns() const { return flag_("data-guard-exception-patterns"); }
+    /** Data guard: file content detection. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<bool> data_guard_file_content_detection() const {
+        return flag_("data-guard-file-content-detection");
+    }
+    /** Data guard: mask the data. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<bool> data_guard_mask_data() const { return flag_("data-guard-mask-data"); }
+    /** Data guard: URLs that it applies to. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> data_guard_enforcement_mode() const { return text_("data-guard-enforcement-mode"); }
+    /** Data guard: last digits of a card number to show. @throws bigip::not_loaded_error If the load did not read it.
+     */
+    ::std::optional<::std::int64_t> data_guard_last_ccn_digits_to_expose() const {
+        return integer_("data-guard-last-ccn-digits-to-expose");
+    }
+    /** Data guard: last digits of a social security number to show. @throws bigip::not_loaded_error If the load did not
+     * read it. */
+    ::std::optional<::std::int64_t> data_guard_last_ssn_digits_to_expose() const {
+        return integer_("data-guard-last-ssn-digits-to-expose");
+    }
+    /** CSRF protection. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<bool> csrf_protection_enabled() const { return flag_("csrf-protection-enabled"); }
+    /** CSRF token expiration, in seconds. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> csrf_expiration_time() const { return integer_("csrf-expiration-time"); }
+    /** CSRF protection for HTTPS only. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<bool> csrf_ssl_only() const { return flag_("csrf-ssl-only"); }
     /** URLs. Each part, by name. */
     ::std::map<::std::string, PolicyUrl> urls() const;
     /** Parameters. Each part, by name. */
@@ -1408,6 +1454,11 @@ class PolicyEdit : public ::bigip::model::Edit {
     void enable_event_correlation(const char *) = delete;
     /** Gives `enable-event-correlation` back its default. */
     void clear_enable_event_correlation() { unset_("enable-event-correlation"); }
+    /** Sets `enable-behavioral-enforcement`. */
+    void enable_behavioral_enforcement(bool value) { assign_("enable-behavioral-enforcement", ::bigip::Value(value)); }
+    void enable_behavioral_enforcement(const char *) = delete;
+    /** Gives `enable-behavioral-enforcement` back its default. */
+    void clear_enable_behavioral_enforcement() { unset_("enable-behavioral-enforcement"); }
     /** Sets `maximum-cookie-header-length`. */
     void maximum_cookie_header_length(::std::string_view value) {
         assign_("maximum-cookie-header-length", ::bigip::Value(value));
@@ -1420,6 +1471,22 @@ class PolicyEdit : public ::bigip::model::Edit {
     }
     /** Gives `maximum-http-header-length` back its default. */
     void clear_maximum_http_header_length() { unset_("maximum-http-header-length"); }
+    /** Sets `database-protection-enabled`. */
+    void database_protection_enabled(bool value) { assign_("database-protection-enabled", ::bigip::Value(value)); }
+    void database_protection_enabled(const char *) = delete;
+    /** Gives `database-protection-enabled` back its default. */
+    void clear_database_protection_enabled() { unset_("database-protection-enabled"); }
+    /** Sets `database-protection-user-source`. */
+    void database_protection_user_source(::std::string_view value) {
+        assign_("database-protection-user-source", ::bigip::Value(value));
+    }
+    /** Gives `database-protection-user-source` back its default. */
+    void clear_database_protection_user_source() { unset_("database-protection-user-source"); }
+    /** Sets `inspect-http-uploads`. */
+    void inspect_http_uploads(bool value) { assign_("inspect-http-uploads", ::bigip::Value(value)); }
+    void inspect_http_uploads(const char *) = delete;
+    /** Gives `inspect-http-uploads` back its default. */
+    void clear_inspect_http_uploads() { unset_("inspect-http-uploads"); }
     /** Sets `fully-automatic-learning`. */
     void fully_automatic_learning(bool value) { assign_("fully-automatic-learning", ::bigip::Value(value)); }
     void fully_automatic_learning(const char *) = delete;
@@ -1440,6 +1507,79 @@ class PolicyEdit : public ::bigip::model::Edit {
     void signature_staging(const char *) = delete;
     /** Gives `signature-staging` back its default. */
     void clear_signature_staging() { unset_("signature-staging"); }
+    /** Sets `data-guard-enabled`. */
+    void data_guard_enabled(bool value) { assign_("data-guard-enabled", ::bigip::Value(value)); }
+    void data_guard_enabled(const char *) = delete;
+    /** Gives `data-guard-enabled` back its default. */
+    void clear_data_guard_enabled() { unset_("data-guard-enabled"); }
+    /** Sets `data-guard-credit-card-numbers`. */
+    void data_guard_credit_card_numbers(bool value) {
+        assign_("data-guard-credit-card-numbers", ::bigip::Value(value));
+    }
+    void data_guard_credit_card_numbers(const char *) = delete;
+    /** Gives `data-guard-credit-card-numbers` back its default. */
+    void clear_data_guard_credit_card_numbers() { unset_("data-guard-credit-card-numbers"); }
+    /** Sets `data-guard-us-social-security-numbers`. */
+    void data_guard_us_social_security_numbers(bool value) {
+        assign_("data-guard-us-social-security-numbers", ::bigip::Value(value));
+    }
+    void data_guard_us_social_security_numbers(const char *) = delete;
+    /** Gives `data-guard-us-social-security-numbers` back its default. */
+    void clear_data_guard_us_social_security_numbers() { unset_("data-guard-us-social-security-numbers"); }
+    /** Sets `data-guard-custom-patterns`. */
+    void data_guard_custom_patterns(bool value) { assign_("data-guard-custom-patterns", ::bigip::Value(value)); }
+    void data_guard_custom_patterns(const char *) = delete;
+    /** Gives `data-guard-custom-patterns` back its default. */
+    void clear_data_guard_custom_patterns() { unset_("data-guard-custom-patterns"); }
+    /** Sets `data-guard-exception-patterns`. */
+    void data_guard_exception_patterns(bool value) { assign_("data-guard-exception-patterns", ::bigip::Value(value)); }
+    void data_guard_exception_patterns(const char *) = delete;
+    /** Gives `data-guard-exception-patterns` back its default. */
+    void clear_data_guard_exception_patterns() { unset_("data-guard-exception-patterns"); }
+    /** Sets `data-guard-file-content-detection`. */
+    void data_guard_file_content_detection(bool value) {
+        assign_("data-guard-file-content-detection", ::bigip::Value(value));
+    }
+    void data_guard_file_content_detection(const char *) = delete;
+    /** Gives `data-guard-file-content-detection` back its default. */
+    void clear_data_guard_file_content_detection() { unset_("data-guard-file-content-detection"); }
+    /** Sets `data-guard-mask-data`. */
+    void data_guard_mask_data(bool value) { assign_("data-guard-mask-data", ::bigip::Value(value)); }
+    void data_guard_mask_data(const char *) = delete;
+    /** Gives `data-guard-mask-data` back its default. */
+    void clear_data_guard_mask_data() { unset_("data-guard-mask-data"); }
+    /** Sets `data-guard-enforcement-mode`. */
+    void data_guard_enforcement_mode(::std::string_view value) {
+        assign_("data-guard-enforcement-mode", ::bigip::Value(value));
+    }
+    /** Gives `data-guard-enforcement-mode` back its default. */
+    void clear_data_guard_enforcement_mode() { unset_("data-guard-enforcement-mode"); }
+    /** Sets `data-guard-last-ccn-digits-to-expose`. */
+    void data_guard_last_ccn_digits_to_expose(::std::int64_t value) {
+        assign_("data-guard-last-ccn-digits-to-expose", ::bigip::Value(value));
+    }
+    /** Gives `data-guard-last-ccn-digits-to-expose` back its default. */
+    void clear_data_guard_last_ccn_digits_to_expose() { unset_("data-guard-last-ccn-digits-to-expose"); }
+    /** Sets `data-guard-last-ssn-digits-to-expose`. */
+    void data_guard_last_ssn_digits_to_expose(::std::int64_t value) {
+        assign_("data-guard-last-ssn-digits-to-expose", ::bigip::Value(value));
+    }
+    /** Gives `data-guard-last-ssn-digits-to-expose` back its default. */
+    void clear_data_guard_last_ssn_digits_to_expose() { unset_("data-guard-last-ssn-digits-to-expose"); }
+    /** Sets `csrf-protection-enabled`. */
+    void csrf_protection_enabled(bool value) { assign_("csrf-protection-enabled", ::bigip::Value(value)); }
+    void csrf_protection_enabled(const char *) = delete;
+    /** Gives `csrf-protection-enabled` back its default. */
+    void clear_csrf_protection_enabled() { unset_("csrf-protection-enabled"); }
+    /** Sets `csrf-expiration-time`. */
+    void csrf_expiration_time(::std::int64_t value) { assign_("csrf-expiration-time", ::bigip::Value(value)); }
+    /** Gives `csrf-expiration-time` back its default. */
+    void clear_csrf_expiration_time() { unset_("csrf-expiration-time"); }
+    /** Sets `csrf-ssl-only`. */
+    void csrf_ssl_only(bool value) { assign_("csrf-ssl-only", ::bigip::Value(value)); }
+    void csrf_ssl_only(const char *) = delete;
+    /** Gives `csrf-ssl-only` back its default. */
+    void clear_csrf_ssl_only() { unset_("csrf-ssl-only"); }
     /** The edits of the parts of `urls`, by name. */
     ::bigip::model::PartsEdit<PolicyUrlEdit> urls() const { return parts_<PolicyUrlEdit>("urls"); }
     /** The edits of the parts of `parameters`, by name. */
@@ -1561,6 +1701,10 @@ class PolicyCookie : public ::bigip::model::Object {
     ::std::optional<bool> accessible_only_through_the_http_protocol() const {
         return flag_("accessible-only-through-the-http-protocol");
     }
+    /** Base64 decoding of the value. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> decode_value_as_base64() const { return text_("decode-value-as-base64"); }
+    /** Mask value in logs. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<bool> mask_value_in_logs() const { return flag_("mask-value-in-logs"); }
 };
 
 /**
@@ -1617,6 +1761,15 @@ class PolicyCookieEdit : public ::bigip::model::Edit {
     void accessible_only_through_the_http_protocol(const char *) = delete;
     /** Gives `accessible-only-through-the-http-protocol` back its default. */
     void clear_accessible_only_through_the_http_protocol() { unset_("accessible-only-through-the-http-protocol"); }
+    /** Sets `decode-value-as-base64`. */
+    void decode_value_as_base64(::std::string_view value) { assign_("decode-value-as-base64", ::bigip::Value(value)); }
+    /** Gives `decode-value-as-base64` back its default. */
+    void clear_decode_value_as_base64() { unset_("decode-value-as-base64"); }
+    /** Sets `mask-value-in-logs`. */
+    void mask_value_in_logs(bool value) { assign_("mask-value-in-logs", ::bigip::Value(value)); }
+    void mask_value_in_logs(const char *) = delete;
+    /** Gives `mask-value-in-logs` back its default. */
+    void clear_mask_value_in_logs() { unset_("mask-value-in-logs"); }
 };
 
 /**
@@ -1766,6 +1919,18 @@ class PolicyHeader : public ::bigip::model::Object {
     ::std::optional<bool> allow_repeated_occurrences() const { return flag_("allow-repeated-occurrences"); }
     /** Mask value in logs. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<bool> mask_value_in_logs() const { return flag_("mask-value-in-logs"); }
+    /** Detect a binary value. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<bool> auto_detect_binary_value() const { return flag_("auto-detect-binary-value"); }
+    /** Base64 decoding of the value. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> decode_value_as_base64() const { return text_("decode-value-as-base64"); }
+    /** HTML normalisation. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<bool> html_normalization() const { return flag_("html-normalization"); }
+    /** Violations of normalisation. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<bool> normalization_violations() const { return flag_("normalization-violations"); }
+    /** Percent decoding. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<bool> percent_decoding() const { return flag_("percent-decoding"); }
+    /** URL normalisation. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<bool> url_normalization() const { return flag_("url-normalization"); }
 };
 
 /**
@@ -1810,6 +1975,35 @@ class PolicyHeaderEdit : public ::bigip::model::Edit {
     void mask_value_in_logs(const char *) = delete;
     /** Gives `mask-value-in-logs` back its default. */
     void clear_mask_value_in_logs() { unset_("mask-value-in-logs"); }
+    /** Sets `auto-detect-binary-value`. */
+    void auto_detect_binary_value(bool value) { assign_("auto-detect-binary-value", ::bigip::Value(value)); }
+    void auto_detect_binary_value(const char *) = delete;
+    /** Gives `auto-detect-binary-value` back its default. */
+    void clear_auto_detect_binary_value() { unset_("auto-detect-binary-value"); }
+    /** Sets `decode-value-as-base64`. */
+    void decode_value_as_base64(::std::string_view value) { assign_("decode-value-as-base64", ::bigip::Value(value)); }
+    /** Gives `decode-value-as-base64` back its default. */
+    void clear_decode_value_as_base64() { unset_("decode-value-as-base64"); }
+    /** Sets `html-normalization`. */
+    void html_normalization(bool value) { assign_("html-normalization", ::bigip::Value(value)); }
+    void html_normalization(const char *) = delete;
+    /** Gives `html-normalization` back its default. */
+    void clear_html_normalization() { unset_("html-normalization"); }
+    /** Sets `normalization-violations`. */
+    void normalization_violations(bool value) { assign_("normalization-violations", ::bigip::Value(value)); }
+    void normalization_violations(const char *) = delete;
+    /** Gives `normalization-violations` back its default. */
+    void clear_normalization_violations() { unset_("normalization-violations"); }
+    /** Sets `percent-decoding`. */
+    void percent_decoding(bool value) { assign_("percent-decoding", ::bigip::Value(value)); }
+    void percent_decoding(const char *) = delete;
+    /** Gives `percent-decoding` back its default. */
+    void clear_percent_decoding() { unset_("percent-decoding"); }
+    /** Sets `url-normalization`. */
+    void url_normalization(bool value) { assign_("url-normalization", ::bigip::Value(value)); }
+    void url_normalization(const char *) = delete;
+    /** Gives `url-normalization` back its default. */
+    void clear_url_normalization() { unset_("url-normalization"); }
 };
 
 /**

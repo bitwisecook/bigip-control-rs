@@ -324,7 +324,9 @@ impl russh_sftp::server::Handler for Files {
         let path = String::from_utf8(handle.into_bytes()).unwrap();
         let state = self.0.state();
         let offset = usize::try_from(offset).unwrap();
-        match state.files[&path].get(offset..) {
+        // A client can ask for the part after the end when it already deletes
+        // the file.
+        match state.files.get(&path).and_then(|file| file.get(offset..)) {
             Some(data) if !data.is_empty() => Ok(Data {
                 id,
                 data: data.to_vec(),

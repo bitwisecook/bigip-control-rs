@@ -621,6 +621,14 @@ impl<'v> Policy<'v> {
         self.0.flag("enable-event-correlation")
     }
 
+    /// Behavioural enforcement.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn enable_behavioral_enforcement(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("enable-behavioral-enforcement")
+    }
+
     /// Maximum cookie header length.
     ///
     /// # Errors
@@ -635,6 +643,30 @@ impl<'v> Policy<'v> {
     /// `bigip.view.not-loaded` when the load did not read it.
     pub fn maximum_http_header_length(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("maximum-http-header-length")
+    }
+
+    /// Database protection.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn database_protection_enabled(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("database-protection-enabled")
+    }
+
+    /// Source of the user for database protection.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn database_protection_user_source(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("database-protection-user-source")
+    }
+
+    /// Inspect file uploads for viruses.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn inspect_http_uploads(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("inspect-http-uploads")
     }
 
     /// Fully automatic policy building.
@@ -669,6 +701,110 @@ impl<'v> Policy<'v> {
     /// `bigip.view.not-loaded` when the load did not read it.
     pub fn signature_staging(&self) -> Result<Option<bool>, Error> {
         self.0.flag("signature-staging")
+    }
+
+    /// Data guard.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn data_guard_enabled(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("data-guard-enabled")
+    }
+
+    /// Data guard: credit card numbers.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn data_guard_credit_card_numbers(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("data-guard-credit-card-numbers")
+    }
+
+    /// Data guard: US social security numbers.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn data_guard_us_social_security_numbers(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("data-guard-us-social-security-numbers")
+    }
+
+    /// Data guard: custom patterns.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn data_guard_custom_patterns(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("data-guard-custom-patterns")
+    }
+
+    /// Data guard: exception patterns.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn data_guard_exception_patterns(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("data-guard-exception-patterns")
+    }
+
+    /// Data guard: file content detection.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn data_guard_file_content_detection(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("data-guard-file-content-detection")
+    }
+
+    /// Data guard: mask the data.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn data_guard_mask_data(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("data-guard-mask-data")
+    }
+
+    /// Data guard: URLs that it applies to.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn data_guard_enforcement_mode(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("data-guard-enforcement-mode")
+    }
+
+    /// Data guard: last digits of a card number to show.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn data_guard_last_ccn_digits_to_expose(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("data-guard-last-ccn-digits-to-expose")
+    }
+
+    /// Data guard: last digits of a social security number to show.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn data_guard_last_ssn_digits_to_expose(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("data-guard-last-ssn-digits-to-expose")
+    }
+
+    /// CSRF protection.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn csrf_protection_enabled(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("csrf-protection-enabled")
+    }
+
+    /// CSRF token expiration, in seconds.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn csrf_expiration_time(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("csrf-expiration-time")
+    }
+
+    /// CSRF protection for HTTPS only.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn csrf_ssl_only(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("csrf-ssl-only")
     }
 
     /// URLs.
@@ -914,6 +1050,21 @@ impl PolicyEdit<'_> {
         self
     }
 
+    /// Sets `enable-behavioral-enforcement`.
+    ///
+    /// Behavioural enforcement.
+    pub fn set_enable_behavioral_enforcement(&mut self, value: bool) -> &mut Self {
+        self.0
+            .set("enable-behavioral-enforcement", Value::Flag(value));
+        self
+    }
+
+    /// Clears `enable-behavioral-enforcement`.
+    pub fn clear_enable_behavioral_enforcement(&mut self) -> &mut Self {
+        self.0.clear("enable-behavioral-enforcement");
+        self
+    }
+
     /// Sets `maximum-cookie-header-length`.
     ///
     /// Maximum cookie header length.
@@ -941,6 +1092,50 @@ impl PolicyEdit<'_> {
     /// Clears `maximum-http-header-length`.
     pub fn clear_maximum_http_header_length(&mut self) -> &mut Self {
         self.0.clear("maximum-http-header-length");
+        self
+    }
+
+    /// Sets `database-protection-enabled`.
+    ///
+    /// Database protection.
+    pub fn set_database_protection_enabled(&mut self, value: bool) -> &mut Self {
+        self.0
+            .set("database-protection-enabled", Value::Flag(value));
+        self
+    }
+
+    /// Clears `database-protection-enabled`.
+    pub fn clear_database_protection_enabled(&mut self) -> &mut Self {
+        self.0.clear("database-protection-enabled");
+        self
+    }
+
+    /// Sets `database-protection-user-source`.
+    ///
+    /// Source of the user for database protection.
+    pub fn set_database_protection_user_source(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("database-protection-user-source", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `database-protection-user-source`.
+    pub fn clear_database_protection_user_source(&mut self) -> &mut Self {
+        self.0.clear("database-protection-user-source");
+        self
+    }
+
+    /// Sets `inspect-http-uploads`.
+    ///
+    /// Inspect file uploads for viruses.
+    pub fn set_inspect_http_uploads(&mut self, value: bool) -> &mut Self {
+        self.0.set("inspect-http-uploads", Value::Flag(value));
+        self
+    }
+
+    /// Clears `inspect-http-uploads`.
+    pub fn clear_inspect_http_uploads(&mut self) -> &mut Self {
+        self.0.clear("inspect-http-uploads");
         self
     }
 
@@ -1003,6 +1198,199 @@ impl PolicyEdit<'_> {
     /// Clears `signature-staging`.
     pub fn clear_signature_staging(&mut self) -> &mut Self {
         self.0.clear("signature-staging");
+        self
+    }
+
+    /// Sets `data-guard-enabled`.
+    ///
+    /// Data guard.
+    pub fn set_data_guard_enabled(&mut self, value: bool) -> &mut Self {
+        self.0.set("data-guard-enabled", Value::Flag(value));
+        self
+    }
+
+    /// Clears `data-guard-enabled`.
+    pub fn clear_data_guard_enabled(&mut self) -> &mut Self {
+        self.0.clear("data-guard-enabled");
+        self
+    }
+
+    /// Sets `data-guard-credit-card-numbers`.
+    ///
+    /// Data guard: credit card numbers.
+    pub fn set_data_guard_credit_card_numbers(&mut self, value: bool) -> &mut Self {
+        self.0
+            .set("data-guard-credit-card-numbers", Value::Flag(value));
+        self
+    }
+
+    /// Clears `data-guard-credit-card-numbers`.
+    pub fn clear_data_guard_credit_card_numbers(&mut self) -> &mut Self {
+        self.0.clear("data-guard-credit-card-numbers");
+        self
+    }
+
+    /// Sets `data-guard-us-social-security-numbers`.
+    ///
+    /// Data guard: US social security numbers.
+    pub fn set_data_guard_us_social_security_numbers(&mut self, value: bool) -> &mut Self {
+        self.0
+            .set("data-guard-us-social-security-numbers", Value::Flag(value));
+        self
+    }
+
+    /// Clears `data-guard-us-social-security-numbers`.
+    pub fn clear_data_guard_us_social_security_numbers(&mut self) -> &mut Self {
+        self.0.clear("data-guard-us-social-security-numbers");
+        self
+    }
+
+    /// Sets `data-guard-custom-patterns`.
+    ///
+    /// Data guard: custom patterns.
+    pub fn set_data_guard_custom_patterns(&mut self, value: bool) -> &mut Self {
+        self.0.set("data-guard-custom-patterns", Value::Flag(value));
+        self
+    }
+
+    /// Clears `data-guard-custom-patterns`.
+    pub fn clear_data_guard_custom_patterns(&mut self) -> &mut Self {
+        self.0.clear("data-guard-custom-patterns");
+        self
+    }
+
+    /// Sets `data-guard-exception-patterns`.
+    ///
+    /// Data guard: exception patterns.
+    pub fn set_data_guard_exception_patterns(&mut self, value: bool) -> &mut Self {
+        self.0
+            .set("data-guard-exception-patterns", Value::Flag(value));
+        self
+    }
+
+    /// Clears `data-guard-exception-patterns`.
+    pub fn clear_data_guard_exception_patterns(&mut self) -> &mut Self {
+        self.0.clear("data-guard-exception-patterns");
+        self
+    }
+
+    /// Sets `data-guard-file-content-detection`.
+    ///
+    /// Data guard: file content detection.
+    pub fn set_data_guard_file_content_detection(&mut self, value: bool) -> &mut Self {
+        self.0
+            .set("data-guard-file-content-detection", Value::Flag(value));
+        self
+    }
+
+    /// Clears `data-guard-file-content-detection`.
+    pub fn clear_data_guard_file_content_detection(&mut self) -> &mut Self {
+        self.0.clear("data-guard-file-content-detection");
+        self
+    }
+
+    /// Sets `data-guard-mask-data`.
+    ///
+    /// Data guard: mask the data.
+    pub fn set_data_guard_mask_data(&mut self, value: bool) -> &mut Self {
+        self.0.set("data-guard-mask-data", Value::Flag(value));
+        self
+    }
+
+    /// Clears `data-guard-mask-data`.
+    pub fn clear_data_guard_mask_data(&mut self) -> &mut Self {
+        self.0.clear("data-guard-mask-data");
+        self
+    }
+
+    /// Sets `data-guard-enforcement-mode`.
+    ///
+    /// Data guard: URLs that it applies to.
+    pub fn set_data_guard_enforcement_mode(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("data-guard-enforcement-mode", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `data-guard-enforcement-mode`.
+    pub fn clear_data_guard_enforcement_mode(&mut self) -> &mut Self {
+        self.0.clear("data-guard-enforcement-mode");
+        self
+    }
+
+    /// Sets `data-guard-last-ccn-digits-to-expose`.
+    ///
+    /// Data guard: last digits of a card number to show.
+    pub fn set_data_guard_last_ccn_digits_to_expose(&mut self, value: i64) -> &mut Self {
+        self.0.set(
+            "data-guard-last-ccn-digits-to-expose",
+            Value::Integer(value),
+        );
+        self
+    }
+
+    /// Clears `data-guard-last-ccn-digits-to-expose`.
+    pub fn clear_data_guard_last_ccn_digits_to_expose(&mut self) -> &mut Self {
+        self.0.clear("data-guard-last-ccn-digits-to-expose");
+        self
+    }
+
+    /// Sets `data-guard-last-ssn-digits-to-expose`.
+    ///
+    /// Data guard: last digits of a social security number to show.
+    pub fn set_data_guard_last_ssn_digits_to_expose(&mut self, value: i64) -> &mut Self {
+        self.0.set(
+            "data-guard-last-ssn-digits-to-expose",
+            Value::Integer(value),
+        );
+        self
+    }
+
+    /// Clears `data-guard-last-ssn-digits-to-expose`.
+    pub fn clear_data_guard_last_ssn_digits_to_expose(&mut self) -> &mut Self {
+        self.0.clear("data-guard-last-ssn-digits-to-expose");
+        self
+    }
+
+    /// Sets `csrf-protection-enabled`.
+    ///
+    /// CSRF protection.
+    pub fn set_csrf_protection_enabled(&mut self, value: bool) -> &mut Self {
+        self.0.set("csrf-protection-enabled", Value::Flag(value));
+        self
+    }
+
+    /// Clears `csrf-protection-enabled`.
+    pub fn clear_csrf_protection_enabled(&mut self) -> &mut Self {
+        self.0.clear("csrf-protection-enabled");
+        self
+    }
+
+    /// Sets `csrf-expiration-time`.
+    ///
+    /// CSRF token expiration, in seconds.
+    pub fn set_csrf_expiration_time(&mut self, value: i64) -> &mut Self {
+        self.0.set("csrf-expiration-time", Value::Integer(value));
+        self
+    }
+
+    /// Clears `csrf-expiration-time`.
+    pub fn clear_csrf_expiration_time(&mut self) -> &mut Self {
+        self.0.clear("csrf-expiration-time");
+        self
+    }
+
+    /// Sets `csrf-ssl-only`.
+    ///
+    /// CSRF protection for HTTPS only.
+    pub fn set_csrf_ssl_only(&mut self, value: bool) -> &mut Self {
+        self.0.set("csrf-ssl-only", Value::Flag(value));
+        self
+    }
+
+    /// Clears `csrf-ssl-only`.
+    pub fn clear_csrf_ssl_only(&mut self) -> &mut Self {
+        self.0.clear("csrf-ssl-only");
         self
     }
 
@@ -1146,6 +1534,22 @@ impl<'v> PolicyCookie<'v> {
     pub fn accessible_only_through_the_http_protocol(&self) -> Result<Option<bool>, Error> {
         self.0.flag("accessible-only-through-the-http-protocol")
     }
+
+    /// Base64 decoding of the value.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn decode_value_as_base64(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("decode-value-as-base64")
+    }
+
+    /// Mask value in logs.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn mask_value_in_logs(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("mask-value-in-logs")
+    }
 }
 
 edit_kind! {
@@ -1269,6 +1673,35 @@ impl PolicyCookieEdit<'_> {
     /// Clears `accessible-only-through-the-http-protocol`.
     pub fn clear_accessible_only_through_the_http_protocol(&mut self) -> &mut Self {
         self.0.clear("accessible-only-through-the-http-protocol");
+        self
+    }
+
+    /// Sets `decode-value-as-base64`.
+    ///
+    /// Base64 decoding of the value.
+    pub fn set_decode_value_as_base64(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("decode-value-as-base64", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `decode-value-as-base64`.
+    pub fn clear_decode_value_as_base64(&mut self) -> &mut Self {
+        self.0.clear("decode-value-as-base64");
+        self
+    }
+
+    /// Sets `mask-value-in-logs`.
+    ///
+    /// Mask value in logs.
+    pub fn set_mask_value_in_logs(&mut self, value: bool) -> &mut Self {
+        self.0.set("mask-value-in-logs", Value::Flag(value));
+        self
+    }
+
+    /// Clears `mask-value-in-logs`.
+    pub fn clear_mask_value_in_logs(&mut self) -> &mut Self {
+        self.0.clear("mask-value-in-logs");
         self
     }
 }
@@ -1631,6 +2064,54 @@ impl<'v> PolicyHeader<'v> {
     pub fn mask_value_in_logs(&self) -> Result<Option<bool>, Error> {
         self.0.flag("mask-value-in-logs")
     }
+
+    /// Detect a binary value.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn auto_detect_binary_value(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("auto-detect-binary-value")
+    }
+
+    /// Base64 decoding of the value.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn decode_value_as_base64(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("decode-value-as-base64")
+    }
+
+    /// HTML normalisation.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn html_normalization(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("html-normalization")
+    }
+
+    /// Violations of normalisation.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn normalization_violations(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("normalization-violations")
+    }
+
+    /// Percent decoding.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn percent_decoding(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("percent-decoding")
+    }
+
+    /// URL normalisation.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn url_normalization(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("url-normalization")
+    }
 }
 
 edit_kind! {
@@ -1721,6 +2202,91 @@ impl PolicyHeaderEdit<'_> {
     /// Clears `mask-value-in-logs`.
     pub fn clear_mask_value_in_logs(&mut self) -> &mut Self {
         self.0.clear("mask-value-in-logs");
+        self
+    }
+
+    /// Sets `auto-detect-binary-value`.
+    ///
+    /// Detect a binary value.
+    pub fn set_auto_detect_binary_value(&mut self, value: bool) -> &mut Self {
+        self.0.set("auto-detect-binary-value", Value::Flag(value));
+        self
+    }
+
+    /// Clears `auto-detect-binary-value`.
+    pub fn clear_auto_detect_binary_value(&mut self) -> &mut Self {
+        self.0.clear("auto-detect-binary-value");
+        self
+    }
+
+    /// Sets `decode-value-as-base64`.
+    ///
+    /// Base64 decoding of the value.
+    pub fn set_decode_value_as_base64(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("decode-value-as-base64", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `decode-value-as-base64`.
+    pub fn clear_decode_value_as_base64(&mut self) -> &mut Self {
+        self.0.clear("decode-value-as-base64");
+        self
+    }
+
+    /// Sets `html-normalization`.
+    ///
+    /// HTML normalisation.
+    pub fn set_html_normalization(&mut self, value: bool) -> &mut Self {
+        self.0.set("html-normalization", Value::Flag(value));
+        self
+    }
+
+    /// Clears `html-normalization`.
+    pub fn clear_html_normalization(&mut self) -> &mut Self {
+        self.0.clear("html-normalization");
+        self
+    }
+
+    /// Sets `normalization-violations`.
+    ///
+    /// Violations of normalisation.
+    pub fn set_normalization_violations(&mut self, value: bool) -> &mut Self {
+        self.0.set("normalization-violations", Value::Flag(value));
+        self
+    }
+
+    /// Clears `normalization-violations`.
+    pub fn clear_normalization_violations(&mut self) -> &mut Self {
+        self.0.clear("normalization-violations");
+        self
+    }
+
+    /// Sets `percent-decoding`.
+    ///
+    /// Percent decoding.
+    pub fn set_percent_decoding(&mut self, value: bool) -> &mut Self {
+        self.0.set("percent-decoding", Value::Flag(value));
+        self
+    }
+
+    /// Clears `percent-decoding`.
+    pub fn clear_percent_decoding(&mut self) -> &mut Self {
+        self.0.clear("percent-decoding");
+        self
+    }
+
+    /// Sets `url-normalization`.
+    ///
+    /// URL normalisation.
+    pub fn set_url_normalization(&mut self, value: bool) -> &mut Self {
+        self.0.set("url-normalization", Value::Flag(value));
+        self
+    }
+
+    /// Clears `url-normalization`.
+    pub fn clear_url_normalization(&mut self) -> &mut Self {
+        self.0.clear("url-normalization");
         self
     }
 }

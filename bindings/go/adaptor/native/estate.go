@@ -43,6 +43,26 @@ func (estate *Estate) Close() error {
 	return nil
 }
 
+// CloseStage ends a decided stage that no recovery can finish, such as one
+// whose revert stopped because another writer changed the device. The state
+// becomes "partial", and other work can change the devices again. It changes no
+// value on a device. Call WorkloadStage.Recover first, read each device and
+// decide on its values. The journal keeps the actor and the reason. It fails
+// with bigip.lock.held while a run or a push of the stage has no known result.
+// A stage that is final stays as it is.
+func (estate *Estate) CloseStage(ctx context.Context, id, actor, reason string) (*WorkloadStageStatus, error) {
+	args := &memory{}
+	stage := args.text(id, "stage ID")
+	person := args.text(actor, "actor")
+	why := args.text(reason, "reason")
+	var result *WorkloadStageStatus
+	err := estate.runJSON(ctx, args, &result,
+		func(ptr *C.bigip_estate, call *C.bigip_call, out **C.char, problem **C.bigip_error) C.bigip_result {
+			return C.bigip_estate_close(ptr, stage, person, why, call, out, problem)
+		})
+	return result, err
+}
+
 // ConfigSyncTarget binds the complete authority inventory to an expected revision.
 type ConfigSyncTarget struct {
 	Group    string             `json:"group"`
@@ -92,7 +112,7 @@ func (estate *Estate) PreviewConfigSync(ctx context.Context, intent ConfigSyncIn
 	}
 	args := &memory{}
 	input := args.text(string(encoded), "ConfigSync intent")
-	err = estate.configSyncJSON(ctx, args, &result,
+	err = estate.runJSON(ctx, args, &result,
 		func(ptr *C.bigip_estate, call *C.bigip_call, out **C.char, problem **C.bigip_error) C.bigip_result {
 			return C.bigip_estate_config_sync_preview(ptr, input, call, out, problem)
 		})
@@ -110,7 +130,7 @@ func (estate *Estate) ApplyConfigSync(ctx context.Context, requestID string, int
 	args := &memory{}
 	request := args.text(requestID, "ConfigSync request ID")
 	input := args.text(string(encoded), "ConfigSync intent")
-	err = estate.configSyncJSON(ctx, args, &result,
+	err = estate.runJSON(ctx, args, &result,
 		func(ptr *C.bigip_estate, call *C.bigip_call, out **C.char, problem **C.bigip_error) C.bigip_result {
 			return C.bigip_estate_config_sync_apply(ptr, request, input, C.bool(acceptReceivingSave), call, out, problem)
 		})
@@ -122,14 +142,14 @@ func (estate *Estate) ConfigSyncStatus(ctx context.Context, requestID string) (*
 	var result *ConfigSyncRecord
 	args := &memory{}
 	request := args.text(requestID, "ConfigSync request ID")
-	err := estate.configSyncJSON(ctx, args, &result,
+	err := estate.runJSON(ctx, args, &result,
 		func(ptr *C.bigip_estate, call *C.bigip_call, out **C.char, problem **C.bigip_error) C.bigip_result {
 			return C.bigip_estate_config_sync_status(ptr, request, call, out, problem)
 		})
 	return result, err
 }
 
-func (estate *Estate) configSyncJSON(ctx context.Context, args *memory, result any,
+func (estate *Estate) runJSON(ctx context.Context, args *memory, result any,
 	run func(*C.bigip_estate, *C.bigip_call, **C.char, **C.bigip_error) C.bigip_result,
 ) error {
 	ptr, ok := estate.h.use()

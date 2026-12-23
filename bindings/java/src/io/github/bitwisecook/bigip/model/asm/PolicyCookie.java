@@ -124,4 +124,24 @@ public final class PolicyCookie extends TypedObject {
     public Optional<Boolean> accessibleOnlyThroughTheHttpProtocol() {
         return readFlag("accessible-only-through-the-http-protocol");
     }
+
+    /**
+     * Base64 decoding of the value.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> decodeValueAsBase64() {
+        return readText("decode-value-as-base64");
+    }
+
+    /**
+     * Mask value in logs.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<Boolean> maskValueInLogs() {
+        return readFlag("mask-value-in-logs");
+    }
 }

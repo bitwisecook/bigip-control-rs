@@ -311,7 +311,7 @@ pub struct Need {
 pub struct Unit {
     /// The conflict key: the canonical object that the device stores.
     pub key: ObjectRef,
-    /// The opaque route, such as `route:ltm-pool-replace:1`.
+    /// The opaque route, such as `route:ltm-pool-member:1`.
     pub route: String,
     /// The guarantee.
     pub guarantee: Guarantee,
@@ -808,12 +808,24 @@ fn feed(hash: &mut Sha256, object: &Observation) {
     hash.update(object.key.to_string());
     hash.update(format!("{:?}", object.presence));
     for (name, state) in &object.fields {
+        if is_monitor_result(&object.key.kind, name, state) {
+            continue;
+        }
         hash.update(name.as_bytes());
         hash.update(format!("{state:?}"));
     }
     for part in object.parts.values() {
         feed(hash, part);
     }
+}
+
+/// Whether a field has the result of a monitor. It changes with no write, so it
+/// is no part of the baseline (LAB-86). Only `user-down` is a setting.
+fn is_monitor_result(kind: &Kind, name: &str, state: &FieldState) -> bool {
+    name == "state"
+        && matches!(kind.path().as_str(), "ltm/pool/members" | "ltm/node")
+        && !matches!(state, FieldState::Opaque(text) if **text == *"user-down")
+        && !matches!(state.value(), Some(Value::Text(text)) if **text == *"user-down")
 }
 
 /// The start of the name of each fence of a key. A source without a
@@ -1031,6 +1043,9 @@ pub enum Receipt {
         task: Option<crate::baseline::onboarding::TaskId>,
         /// The member and running build reviewed before submission.
         device: Option<DeviceIdentity>,
+        /// The digest of the device before the submission, to settle a
+        /// deployment that DO rolled back.
+        before: Option<String>,
         /// True once the submission was sent, or possibly sent.
         sent: bool,
     },
@@ -1182,9 +1197,14 @@ impl Receipt {
             Self::Provisioning { sent, acknowledged } => json!({"provisioning": {
                 "sent": sent, "acknowledged": acknowledged,
             }}),
-            Self::Onboarding { task, device, sent } => json!({"onboarding": {
+            Self::Onboarding {
+                task,
+                device,
+                before,
+                sent,
+            } => json!({"onboarding": {
                 "task": task.as_ref().map(crate::baseline::onboarding::TaskId::as_str),
-                "device": device, "sent": sent,
+                "device": device, "before": before, "sent": sent,
             }}),
             Self::WafBulk { task, sent } => json!({"waf_bulk": {"task": task, "sent": sent}}),
             Self::Apply {
@@ -1357,6 +1377,7 @@ fn read_onboarding_receipt(body: &Json) -> Option<Receipt> {
             id => Some(crate::baseline::onboarding::TaskId::parse(id.as_str()?).ok()?),
         },
         device: read_appliance_identity(&body["device"]),
+        before: body["before"].as_str().map(str::to_owned),
         sent: body["sent"].as_bool()?,
     })
 }
@@ -2109,18 +2130,6 @@ pub trait Transactions: Send + Sync {
     fn fence_epoch(&self, _call: &Call, _key: &ObjectRef) -> Result<Option<u64>, Problem> {
         Ok(None)
     }
-
-    /// A narrower unit for a session whose role does not permit each write
-    /// of the unit, such as a whole-pool write for a role that changes only
-    /// the session of a member. `permits` answers for a kind, an operation
-    /// and a field in the partition of the unit. `None` keeps the unit.
-    fn narrow(
-        &self,
-        _unit: &Unit,
-        _permits: &dyn Fn(&str, &str, Option<&str>) -> bool,
-    ) -> Option<Unit> {
-        None
-    }
 }
 
 /// True when a virtual transaction puts the unit in its switch: a unit of
@@ -2191,6 +2200,33 @@ pub fn scope_fence_at(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_result_of_a_monitor_is_no_part_of_the_baseline() {
+        let digest = |kind: &str, field: &str, value: &str| {
+            let provenance = bigip_object::Provenance {
+                source: "tmsh".into(),
+                revision: None,
+                complete: true,
+            };
+            let pool = ObjectRef::new("ltm/pool", "/P/web");
+            let mut owner = Observation::present("a", pool.clone(), provenance.clone());
+            let mut part = Observation::present("a", pool.part(kind, "/P/web1:80"), provenance);
+            part.fields
+                .insert(field.into(), FieldState::Opaque(value.into()));
+            owner.parts.insert("/P/web1:80".into(), part);
+            baseline_digest(&owner)
+        };
+        let state = |value: &str| digest("ltm/pool/members", "state", value);
+        for value in ["down", "checking", "unchecked"] {
+            assert_eq!(state("up"), state(value), "{value}");
+        }
+        assert_ne!(state("up"), state("user-down"));
+        let limit = |value: &str| digest("ltm/pool/members", "rate-limit", value);
+        assert_ne!(limit("disabled"), limit("100"));
+        let other = |value: &str| digest("gtm/pool/a/members", "state", value);
+        assert_ne!(other("up"), other("down"));
+    }
 
     #[test]
     fn a_fence_is_a_data_group_a_record_or_none() {

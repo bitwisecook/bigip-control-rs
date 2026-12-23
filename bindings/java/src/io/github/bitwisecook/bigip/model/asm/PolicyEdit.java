@@ -226,6 +226,20 @@ public final class PolicyEdit extends Edit {
     }
 
     /**
+     * Sets: Behavioural enforcement.
+     *
+     * @param value the value
+     */
+    public void setEnableBehavioralEnforcement(boolean value) {
+        change("enable-behavioral-enforcement", Value.of(value));
+    }
+
+    /** Clears <code>enable-behavioral-enforcement</code>: the field takes its default. */
+    public void clearEnableBehavioralEnforcement() {
+        clearField("enable-behavioral-enforcement");
+    }
+
+    /**
      * Sets: Maximum cookie header length.
      *
      * @param value the value. Null is refused: call <code>clearMaximumCookieHeaderLength</code>
@@ -251,6 +265,48 @@ public final class PolicyEdit extends Edit {
     /** Clears <code>maximum-http-header-length</code>: the field takes its default. */
     public void clearMaximumHttpHeaderLength() {
         clearField("maximum-http-header-length");
+    }
+
+    /**
+     * Sets: Database protection.
+     *
+     * @param value the value
+     */
+    public void setDatabaseProtectionEnabled(boolean value) {
+        change("database-protection-enabled", Value.of(value));
+    }
+
+    /** Clears <code>database-protection-enabled</code>: the field takes its default. */
+    public void clearDatabaseProtectionEnabled() {
+        clearField("database-protection-enabled");
+    }
+
+    /**
+     * Sets: Source of the user for database protection.
+     *
+     * @param value the value. Null is refused: call <code>clearDatabaseProtectionUserSource</code>
+     */
+    public void setDatabaseProtectionUserSource(String value) {
+        change("database-protection-user-source", value, "clearDatabaseProtectionUserSource");
+    }
+
+    /** Clears <code>database-protection-user-source</code>: the field takes its default. */
+    public void clearDatabaseProtectionUserSource() {
+        clearField("database-protection-user-source");
+    }
+
+    /**
+     * Sets: Inspect file uploads for viruses.
+     *
+     * @param value the value
+     */
+    public void setInspectHttpUploads(boolean value) {
+        change("inspect-http-uploads", Value.of(value));
+    }
+
+    /** Clears <code>inspect-http-uploads</code>: the field takes its default. */
+    public void clearInspectHttpUploads() {
+        clearField("inspect-http-uploads");
     }
 
     /**
@@ -313,6 +369,188 @@ public final class PolicyEdit extends Edit {
     /** Clears <code>signature-staging</code>: the field takes its default. */
     public void clearSignatureStaging() {
         clearField("signature-staging");
+    }
+
+    /**
+     * Sets: Data guard.
+     *
+     * @param value the value
+     */
+    public void setDataGuardEnabled(boolean value) {
+        change("data-guard-enabled", Value.of(value));
+    }
+
+    /** Clears <code>data-guard-enabled</code>: the field takes its default. */
+    public void clearDataGuardEnabled() {
+        clearField("data-guard-enabled");
+    }
+
+    /**
+     * Sets: Data guard: credit card numbers.
+     *
+     * @param value the value
+     */
+    public void setDataGuardCreditCardNumbers(boolean value) {
+        change("data-guard-credit-card-numbers", Value.of(value));
+    }
+
+    /** Clears <code>data-guard-credit-card-numbers</code>: the field takes its default. */
+    public void clearDataGuardCreditCardNumbers() {
+        clearField("data-guard-credit-card-numbers");
+    }
+
+    /**
+     * Sets: Data guard: US social security numbers.
+     *
+     * @param value the value
+     */
+    public void setDataGuardUsSocialSecurityNumbers(boolean value) {
+        change("data-guard-us-social-security-numbers", Value.of(value));
+    }
+
+    /** Clears <code>data-guard-us-social-security-numbers</code>: the field takes its default. */
+    public void clearDataGuardUsSocialSecurityNumbers() {
+        clearField("data-guard-us-social-security-numbers");
+    }
+
+    /**
+     * Sets: Data guard: custom patterns.
+     *
+     * @param value the value
+     */
+    public void setDataGuardCustomPatterns(boolean value) {
+        change("data-guard-custom-patterns", Value.of(value));
+    }
+
+    /** Clears <code>data-guard-custom-patterns</code>: the field takes its default. */
+    public void clearDataGuardCustomPatterns() {
+        clearField("data-guard-custom-patterns");
+    }
+
+    /**
+     * Sets: Data guard: exception patterns.
+     *
+     * @param value the value
+     */
+    public void setDataGuardExceptionPatterns(boolean value) {
+        change("data-guard-exception-patterns", Value.of(value));
+    }
+
+    /** Clears <code>data-guard-exception-patterns</code>: the field takes its default. */
+    public void clearDataGuardExceptionPatterns() {
+        clearField("data-guard-exception-patterns");
+    }
+
+    /**
+     * Sets: Data guard: file content detection.
+     *
+     * @param value the value
+     */
+    public void setDataGuardFileContentDetection(boolean value) {
+        change("data-guard-file-content-detection", Value.of(value));
+    }
+
+    /** Clears <code>data-guard-file-content-detection</code>: the field takes its default. */
+    public void clearDataGuardFileContentDetection() {
+        clearField("data-guard-file-content-detection");
+    }
+
+    /**
+     * Sets: Data guard: mask the data.
+     *
+     * @param value the value
+     */
+    public void setDataGuardMaskData(boolean value) {
+        change("data-guard-mask-data", Value.of(value));
+    }
+
+    /** Clears <code>data-guard-mask-data</code>: the field takes its default. */
+    public void clearDataGuardMaskData() {
+        clearField("data-guard-mask-data");
+    }
+
+    /**
+     * Sets: Data guard: URLs that it applies to.
+     *
+     * @param value the value. Null is refused: call <code>clearDataGuardEnforcementMode</code>
+     */
+    public void setDataGuardEnforcementMode(String value) {
+        change("data-guard-enforcement-mode", value, "clearDataGuardEnforcementMode");
+    }
+
+    /** Clears <code>data-guard-enforcement-mode</code>: the field takes its default. */
+    public void clearDataGuardEnforcementMode() {
+        clearField("data-guard-enforcement-mode");
+    }
+
+    /**
+     * Sets: Data guard: last digits of a card number to show.
+     *
+     * @param value the value
+     */
+    public void setDataGuardLastCcnDigitsToExpose(long value) {
+        change("data-guard-last-ccn-digits-to-expose", Value.of(value));
+    }
+
+    /** Clears <code>data-guard-last-ccn-digits-to-expose</code>: the field takes its default. */
+    public void clearDataGuardLastCcnDigitsToExpose() {
+        clearField("data-guard-last-ccn-digits-to-expose");
+    }
+
+    /**
+     * Sets: Data guard: last digits of a social security number to show.
+     *
+     * @param value the value
+     */
+    public void setDataGuardLastSsnDigitsToExpose(long value) {
+        change("data-guard-last-ssn-digits-to-expose", Value.of(value));
+    }
+
+    /** Clears <code>data-guard-last-ssn-digits-to-expose</code>: the field takes its default. */
+    public void clearDataGuardLastSsnDigitsToExpose() {
+        clearField("data-guard-last-ssn-digits-to-expose");
+    }
+
+    /**
+     * Sets: CSRF protection.
+     *
+     * @param value the value
+     */
+    public void setCsrfProtectionEnabled(boolean value) {
+        change("csrf-protection-enabled", Value.of(value));
+    }
+
+    /** Clears <code>csrf-protection-enabled</code>: the field takes its default. */
+    public void clearCsrfProtectionEnabled() {
+        clearField("csrf-protection-enabled");
+    }
+
+    /**
+     * Sets: CSRF token expiration, in seconds.
+     *
+     * @param value the value
+     */
+    public void setCsrfExpirationTime(long value) {
+        change("csrf-expiration-time", Value.of(value));
+    }
+
+    /** Clears <code>csrf-expiration-time</code>: the field takes its default. */
+    public void clearCsrfExpirationTime() {
+        clearField("csrf-expiration-time");
+    }
+
+    /**
+     * Sets: CSRF protection for HTTPS only.
+     *
+     * @param value the value
+     */
+    public void setCsrfSslOnly(boolean value) {
+        change("csrf-ssl-only", Value.of(value));
+    }
+
+    /** Clears <code>csrf-ssl-only</code>: the field takes its default. */
+    public void clearCsrfSslOnly() {
+        clearField("csrf-ssl-only");
     }
 
     /**

@@ -1036,7 +1036,7 @@ fn tmsh_value(kind: &Kind, key: &ObjectRef, name: &str, value: &Value) -> Result
         )
         .target(key.to_string()));
     }
-    Ok(match value {
+    Ok(match &*crate::codec::writable(kind, name, value) {
         Value::Integer(n) => n.to_string(),
         Value::Flag(_) => {
             return Err(unsupported(

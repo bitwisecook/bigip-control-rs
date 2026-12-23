@@ -827,20 +827,8 @@ impl Appliance {
     fn role_fences(&self, call: &Call, access: &Access, units: &mut [Unit]) -> Result<(), Problem> {
         const GROUP: &str = "ltm/data-group/internal";
         const RECORDS: &str = "ltm/data-group/internal/records";
-        let transactions = self.writes.as_ref().map(|w| Arc::clone(&w.transactions));
         for unit in units {
             let partition = unit.partition().to_owned();
-            // A narrower route where the role does not permit each write of
-            // the unit.
-            let permits = |kind: &str, operation: &str, field: Option<&str>| {
-                access
-                    .grants
-                    .check(kind, operation, field, &partition)
-                    .is_ok()
-            };
-            if let Some(narrow) = transactions.as_ref().and_then(|t| t.narrow(unit, &permits)) {
-                *unit = narrow;
-            }
             if unit.guarantee != crate::port::Guarantee::AtomicFenced || unit.fence.is_empty() {
                 continue;
             }

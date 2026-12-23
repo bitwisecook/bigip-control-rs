@@ -87,7 +87,7 @@ fn the_approved_writes_are_capability_records() {
     }
     let routes = bigip_adaptor::appliance::capabilities();
     // Each operation of a pool has a record for each route that a lab run
-    // proved: the whole-pool member write and the object write of REST, and
+    // proved: the member write, the part write and the object write of REST, and
     // the cli transaction of tmsh.
     let has = |operation: &str, route: &str| {
         routes
@@ -95,14 +95,14 @@ fn the_approved_writes_are_capability_records() {
             .any(|c| c.kind == "ltm/pool" && c.operation == operation && c.route == route)
     };
     for operation in ["set-member-field", "clear-member-field"] {
-        assert!(has(operation, bigip_adaptor::codec::rest::ROUTE));
-        assert!(has(operation, bigip_adaptor::codec::tmsh::ROUTE));
-        // The member write of a role that cannot write the whole pool.
         assert!(has(operation, bigip_adaptor::codec::rest::MEMBER_ROUTE));
+        assert!(has(operation, bigip_adaptor::codec::tmsh::ROUTE));
+        // It resets the fields that it leaves out.
+        assert!(!has(operation, bigip_adaptor::codec::rest::ROUTE));
     }
     for operation in ["add-part", "remove-part"] {
         assert!(has(operation, bigip_adaptor::codec::rest::PART_ROUTE));
-        assert!(!has(operation, bigip_adaptor::codec::tmsh::ROUTE));
+        assert!(has(operation, bigip_adaptor::codec::tmsh::ROUTE));
     }
     for operation in ["create", "delete", "set-field", "clear-field"] {
         assert!(has(operation, bigip_adaptor::codec::rest::OBJECT_ROUTE));

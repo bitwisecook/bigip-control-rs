@@ -890,6 +890,16 @@ bigip_result bigip_estate_status(const bigip_estate *estate, const char *id, con
  *  Returns statuses as a JSON array. Free with bigip_text_free(). */
 bigip_result bigip_estate_recover(const bigip_estate *estate, const bigip_call *call,
                                   char **json, bigip_error **error);
+/** Ends a decided stage that no recovery can finish, such as one whose revert stopped because
+ *  another writer changed the device. The state becomes "partial", and other work can change the
+ *  devices again. It changes no value on a device. Call bigip_estate_recover() first, read each
+ *  device and decide on its values. The journal keeps the actor and the reason, and the status
+ *  gives them with the time in "closed". It refuses with `bigip.lock.held` while a run or a push
+ *  of the stage has no known result. A stage that is final stays as it is. Free with
+ *  bigip_text_free(). */
+bigip_result bigip_estate_close(const bigip_estate *estate, const char *id, const char *actor,
+                                const char *reason, const bigip_call *call, char **json,
+                                bigip_error **error);
 
 /** One change of a preview. */
 typedef struct {

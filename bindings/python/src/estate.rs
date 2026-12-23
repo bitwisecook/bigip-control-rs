@@ -308,6 +308,35 @@ impl PyEstate {
         core(py, self.0.status(id)).map(PyEstateStatus)
     }
 
+    /// Ends a decided stage that no recovery can finish, such as one whose
+    /// revert stopped because another writer changed the device. The state
+    /// becomes `partial`, and other work can change the devices again. It
+    /// changes no value on a device. Call `recover` first, read each device and
+    /// decide on its values. The journal keeps the actor and the reason. A
+    /// stage that is final stays as it is.
+    ///
+    /// Raises `ConflictError` while a run or a push of the stage has no known
+    /// result.
+    #[pyo3(signature = (id, *, actor, reason, timeout = None))]
+    fn close(
+        &self,
+        py: Python<'_>,
+        id: String,
+        actor: String,
+        reason: String,
+        timeout: Option<f64>,
+    ) -> PyResult<PyEstateStatus> {
+        let estate = self.0.clone();
+        wait(
+            py,
+            timeout,
+            false,
+            || None,
+            move |call| estate.close(call, &id, &actor, &reason),
+        )
+        .map(PyEstateStatus)
+    }
+
     /// The estate with a limit for the devices that a stage prepares at one
     /// time. The default is 10, and a limit of 0 is 1.
     fn parallel(&self, limit: usize) -> Self {
@@ -387,6 +416,16 @@ impl PyEstateStatus {
     #[getter]
     fn first_failure(&self) -> Option<(String, String, String)> {
         self.0.first_failure.clone()
+    }
+
+    /// The person who ended the stage with `Estate.close`: `actor`, `reason`
+    /// and `at`, in seconds since 1970.
+    #[getter]
+    fn closed<'py>(&self, py: Python<'py>) -> PyResult<Option<Bound<'py, PyAny>>> {
+        let closed = self.0.closed.as_ref();
+        closed
+            .map(|closed| crate::value::py_json(py, &serde_json::json!(closed)))
+            .transpose()
     }
 
     fn __repr__(&self) -> String {
