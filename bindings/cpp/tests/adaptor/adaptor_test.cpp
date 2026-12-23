@@ -191,9 +191,9 @@ static void a_named_entry_is_added_or_deleted() {
     const auto changes = preview.changes();
     assert(preview.ready() && changes.size() == 2);
     assert(changes[0].key == web3 && changes[1].key == web1);
-    // No lab run has qualified a change of the entries, so nothing is sent.
-    expect<bigip::error>([&] { tx.commit(); }, "bigip.qualify.capability");
-    assert(ratio(lab, WEB1) == 2 && ratio(lab, WEB2) == 1);
+    assert(tx.commit().committed());
+    assert(ratio(lab, WEB3) == 5 && ratio(lab, WEB2) == 1);
+    assert(!device.load(pool).at(pool).part(WEB1));
 }
 
 static void edits_converge_pending_and_a_stored_preview() {

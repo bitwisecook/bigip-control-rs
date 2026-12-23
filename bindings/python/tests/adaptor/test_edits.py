@@ -112,11 +112,9 @@ class EditsTest(unittest.TestCase):
             [change["key"] for change in preview.changes],
             [{"kind": members, "name": name, "parent": owner} for name in (web3.name, WEB1)],
         )
-        # No lab run has qualified a change of the entries, so nothing is sent.
-        with self.assertRaises(BigipError) as refused:
-            tx.commit(timeout=10)
-        self.assertEqual(refused.exception.code, "bigip.qualify.capability")
-        self.assertEqual((lab.ratio(POOL, WEB1), lab.ratio(POOL, WEB2)), (2, 1))
+        self.assertTrue(tx.commit(timeout=10).committed)
+        self.assertEqual((lab.ratio(POOL, web3.name), lab.ratio(POOL, WEB2)), (5, 1))
+        self.assertEqual(set(device.load(keys=[key]).get(key).parts), {WEB2, web3.name})
 
     def test_converge_changes_only_the_managed_fields(self) -> None:
         device = fixture()

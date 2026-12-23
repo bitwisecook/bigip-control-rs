@@ -276,11 +276,11 @@ static void a_named_entry_is_added_or_deleted(void) {
     assert(strcmp(bigip_key_name(changed), WEB3) == 0);
     assert(strcmp(bigip_key_name(bigip_key_parent(changed)), POOL) == 0);
     bigip_preview_free(preview);
-    /* No lab run has qualified a change of the entries, so nothing is sent. */
     bigip_outcome *outcome = NULL;
-    assert(bigip_transaction_commit(tx, NULL, &outcome, &error) == BIGIP_FAILED);
-    expect_code(error, "bigip.qualify.capability");
-    assert(ratio(lab, WEB1) == 2 && ratio(lab, WEB2) == 1);
+    assert(bigip_transaction_commit(tx, NULL, &outcome, NULL) == BIGIP_SUCCEEDED);
+    assert(bigip_outcome_committed(outcome));
+    bigip_outcome_free(outcome);
+    assert(ratio(lab, WEB3) == 5 && ratio(lab, WEB2) == 1);
 
     bigip_transaction_free(tx);
     bigip_key_free(web1);

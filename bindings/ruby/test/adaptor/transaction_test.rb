@@ -69,10 +69,9 @@ class TransactionTest < AdaptorCase
     preview = tx.preview
     assert preview.ready?
     assert_equal [web3, web1], preview.changes.map(&:key)
-    # No lab run has qualified a change of the entries, so nothing is sent.
-    refused = assert_raises(BigIP::Error) { tx.commit }
-    assert_equal "bigip.qualify.capability", refused.code
-    assert_equal [2, 1], [lab.ratio(POOL, WEB1), lab.ratio(POOL, WEB2)]
+    assert tx.commit.committed?
+    assert_equal [5, 1], [lab.ratio(POOL, web3.name), lab.ratio(POOL, WEB2)]
+    assert_equal [WEB2, web3.name], device.load(keys: [pool]).fetch(pool).parts.keys.sort
   end
 
   def test_edits_converge_pending_and_a_stored_preview

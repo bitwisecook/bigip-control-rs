@@ -195,10 +195,8 @@ final class Counter: Sendable {
         try await tx.load()
         let preview = try tx.preview()
         #expect(preview.isReady && preview.changes.map(\.key) == [web3, member])
-        // No lab run has qualified a change of the entries, so nothing is sent.
-        let refused = await #expect(throws: BigipError.self) { _ = try await tx.commit() }
-        #expect(refused?.code == "bigip.qualify.capability")
-        #expect(lab.ratio(pool: pool, member: web1) == 2 && lab.ratio(pool: pool, member: web2) == 1)
+        #expect(try await tx.commit().committed)
+        #expect(lab.ratio(pool: pool, member: web3.name) == 5 && lab.ratio(pool: pool, member: web2) == 1)
     }
 
     @Test func aTransactionCommitsAndReverts() async throws {

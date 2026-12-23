@@ -137,11 +137,12 @@ func TestANamedEntryIsAddedOrDeleted(t *testing.T) {
 	if !preview.Ready() || len(changes) != 2 || changes[0].Key != web3 || changes[1].Key != member.Key() {
 		t.Fatalf("preview %+v", changes)
 	}
-	// No lab run has qualified a change of the entries, so nothing is sent.
-	_, err = tx.Commit(ctx)
-	expectCode(t, err, "bigip.qualify.capability")
-	if ratio(t, lab, web1) != 2 || ratio(t, lab, web2) != 1 {
-		t.Fatal("the pool changed")
+	outcome, err := tx.Commit(ctx)
+	if err != nil || !outcome.Committed() {
+		t.Fatalf("commit %+v: %v", outcome, err)
+	}
+	if ratio(t, lab, web3.Name) != 5 || ratio(t, lab, web2) != 1 {
+		t.Fatal("the pool did not change")
 	}
 }
 

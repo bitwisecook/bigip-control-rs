@@ -100,6 +100,10 @@ fn the_approved_writes_are_capability_records() {
         // The member write of a role that cannot write the whole pool.
         assert!(has(operation, bigip_adaptor::codec::rest::MEMBER_ROUTE));
     }
+    for operation in ["add-part", "remove-part"] {
+        assert!(has(operation, bigip_adaptor::codec::rest::PART_ROUTE));
+        assert!(!has(operation, bigip_adaptor::codec::tmsh::ROUTE));
+    }
     for operation in ["create", "delete", "set-field", "clear-field"] {
         assert!(has(operation, bigip_adaptor::codec::rest::OBJECT_ROUTE));
         assert!(has(operation, bigip_adaptor::codec::tmsh::ROUTE));
@@ -160,7 +164,7 @@ fn the_approved_writes_are_capability_records() {
         "set-field",
         bigip_adaptor::codec::rest::OBJECT_ROUTE
     ));
-    assert_eq!(routes.len(), 68);
+    assert_eq!(routes.len(), 70);
     // The attach of a WAF policy changes the profiles of a virtual server.
     let effects = catalogue().switch_effects();
     assert!(effects.iter().any(|e| &*e.kind == "asm/policy"

@@ -172,11 +172,10 @@ suspend fun aNamedEntryIsAddedOrDeleted() {
                 delete(web1)
                 load()
                 check(preview().ready() && preview().changes().map { it.key() } == listOf(web3, web1))
-                // No lab run has qualified a change of the entries, so nothing is sent.
-                val refused = runCatching { commit() }.exceptionOrNull() as BigipException
-                check(refused.code() == "bigip.qualify.capability")
+                check(commit().committed())
             }
-            check(ratio(lab, WEB1) == 2L && ratio(lab, WEB2) == 1L)
+            check(ratio(lab, web3.name()) == 5L && ratio(lab, WEB2) == 1L)
+            check(device.load(pool).get(pool).orElseThrow().parts().keys == setOf(WEB2, web3.name()))
         }
     }
 }

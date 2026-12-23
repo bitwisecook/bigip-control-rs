@@ -391,15 +391,23 @@ fn the_pools_of_a_wide_ip_are_written_in_order() {
 }
 
 #[test]
-fn no_device_has_qualified_a_change_of_the_entries() {
+fn the_entries_of_an_ltm_pool_are_qualified_and_those_of_a_dns_pool_are_not() {
     let device = Device::with_pool(POOL, &[("/P/web1:8443", 2)]);
     let edits = [add(member("/P/web2:8443"), &[])];
+    appliance(&device)
+        .qualify(&Call::new(), &preview(&device, &edits), &edits)
+        .unwrap();
+
+    let device = dns();
+    let edits = [Edit::Delete {
+        key: dns_member("/P/edge:/P/a"),
+    }];
     let planned = preview(&device, &edits);
     let refused = appliance(&device)
         .qualify(&Call::new(), &planned, &edits)
         .unwrap_err();
     assert_eq!(refused.code, "bigip.qualify.capability");
-    assert!(refused.message.contains("add-part of ltm/pool"));
+    assert!(refused.message.contains("remove-part of gtm/pool/a"));
     assert_eq!(writes(&device), []);
 }
 

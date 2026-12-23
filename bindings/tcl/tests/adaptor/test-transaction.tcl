@@ -88,9 +88,10 @@ proc ::adaptor_test::a_named_entry_is_added_or_deleted {} {
         set preview [$tx preview]
         same [dict get $preview ready] 1 ready
         same [lmap change [dict get $preview changes] {dict get $change key}] [list $web3 $member] "changed keys"
-        # No lab run has qualified a change of the entries, so nothing is sent.
-        refused {BIGIP UNSUPPORTED bigip.qualify.capability} {$tx commit}
-        same [list [$lab ratio $pool $web1] [$lab ratio $pool $web2]] {2 1} "ratios after the refusal"
+        same [[$tx commit] committed] 1 committed
+        same [list [$lab ratio $pool /P/web3:8443] [$lab ratio $pool $web2]] {5 1} "ratios after the commit"
+        set view [$device load -keys [list $key]]
+        same [lsort [dict keys [dict get $view objects $key parts]]] [list $web2 /P/web3:8443] "members after the commit"
     } finally {
         $adaptor destroy
         $lab destroy

@@ -314,9 +314,9 @@ public class AdaptorTest {
                 var preview = tx.preview();
                 assert preview.ready();
                 assert preview.changes().stream().map(Change::key).toList().equals(List.of(web3, web1));
-                // No lab run has qualified a change of the entries, so nothing is sent.
-                expectCode("bigip.qualify.capability", tx::commit);
-                assert ratio(lab, WEB1) == 2 && ratio(lab, WEB2) == 1;
+                assert tx.commit().committed();
+                assert ratio(lab, web3.name()) == 5 && ratio(lab, WEB2) == 1;
+                assert device.load(pool).get(pool).orElseThrow().part(WEB1).isEmpty();
             }
         }
     }

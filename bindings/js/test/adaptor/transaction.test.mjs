@@ -78,9 +78,10 @@ test("a named entry is added or deleted", { skip }, async () => {
   const preview = tx.preview();
   assert.equal(preview.ready, true);
   assert.deepEqual(preview.changes.map(change => change.key.toJSON()), [web3.toJSON(), web1.toJSON()]);
-  // No lab run has qualified a change of the entries, so nothing is sent.
-  await rejectsWith(tx.commit(), "bigip.qualify.capability");
-  assert.deepEqual([lab.ratio(POOL, WEB1), lab.ratio(POOL, WEB2)], [2n, 1n]);
+  assert.equal((await tx.commit()).committed, true);
+  assert.deepEqual([lab.ratio(POOL, web3.name), lab.ratio(POOL, WEB2)], [5n, 1n]);
+  const parts = (await device.load({ keys: [pool] })).get(pool).parts;
+  assert.deepEqual([...parts.keys()].sort(), [WEB2, web3.name]);
   await adaptor.close();
 });
 
