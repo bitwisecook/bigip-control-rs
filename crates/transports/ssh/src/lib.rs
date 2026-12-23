@@ -36,11 +36,15 @@ use russh_sftp::client::SftpSession;
 use russh_sftp::protocol::{OpenFlags, StatusCode};
 use serde::Deserialize;
 use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
+use tokio::net::TcpStream;
 
 pub use russh::Disconnect;
 
 /// The limit of one tmsh or shell request when the call has no deadline.
 pub const DEFAULT_TIMEOUT: Duration = Duration::from_secs(30);
+
+/// The limit to resolve the name and to connect, as in the HTTPS transport.
+const CONNECT_TIMEOUT: Duration = Duration::from_secs(5);
 
 /// Settings for password authentication to one appliance.
 ///
@@ -319,6 +323,14 @@ pub enum SshError {
     HostCertificate(String),
     #[error("host {host} refused the password of user {username}")]
     Password { host: String, username: String },
+    /// No connection, so nothing was sent: the name has no address, or the
+    /// port refused the connection or gave no answer.
+    #[error("cannot connect to {host} port {port}: {source}")]
+    Connect {
+        host: String,
+        port: u16,
+        source: std::io::Error,
+    },
     #[error("SSH failed")]
     Protocol(#[from] russh::Error),
     #[error("the file transfer failed")]
@@ -447,7 +459,15 @@ async fn connect_with(to: &Login<'_>) -> Result<Session, SshError> {
         known_hosts: to.known_hosts.into(),
     };
     let address = (to.host, to.port);
-    let mut session = client::connect(Arc::new(config()), address, policy).await?;
+    let stream = tokio::time::timeout(CONNECT_TIMEOUT, TcpStream::connect(address))
+        .await
+        .unwrap_or_else(|_| Err(std::io::ErrorKind::TimedOut.into()))
+        .map_err(|source| SshError::Connect {
+            host: to.host.into(),
+            port: to.port,
+            source,
+        })?;
+    let mut session = client::connect_stream(Arc::new(config()), stream, policy).await?;
     if log_in(&mut session, to).await? {
         Ok(session)
     } else {
@@ -773,7 +793,11 @@ fn problem(error: &SshError, sent: bool) -> Problem {
         SshError::Timeout(_) => Class::Deadline,
         _ => Class::Unavailable,
     };
-    let problem = Problem::new(class, "bigip.transport.ssh", error.to_string());
+    let code = match error {
+        SshError::Connect { .. } => "bigip.transport.not-sent",
+        _ => "bigip.transport.ssh",
+    };
+    let problem = Problem::new(class, code, error.to_string());
     if sent {
         problem.delivered(Delivery::MaybeDelivered)
     } else {
@@ -849,14 +873,27 @@ fn exit(status: Option<u32>) -> Option<i32> {
 
 /// The files of one login.
 impl Login<'_> {
-    /// SFTP: an administrator with a bash login only.
-    fn put(&self, call: &Call, path: &str, bytes: &[u8]) -> Result<(), Problem> {
+    /// Changes a file. A failure before the end of the login sent nothing.
+    fn change(
+        &self,
+        call: &Call,
+        work: impl AsyncFnOnce(&Session) -> Result<(), SshError>,
+    ) -> Result<(), Problem> {
         call.check()?;
+        let sent = std::cell::Cell::new(false);
         run(Deadline::after(limit(call)).apply(async {
             let session = connect_with(self).await?;
-            sftp_upload(&session, path, bytes).await
+            sent.set(true);
+            work(&session).await
         }))
-        .map_err(|error| problem(&error, true))
+        .map_err(|error| problem(&error, sent.get()))
+    }
+
+    /// SFTP: an administrator with a bash login only.
+    fn put(&self, call: &Call, path: &str, bytes: &[u8]) -> Result<(), Problem> {
+        self.change(call, async |session| {
+            sftp_upload(session, path, bytes).await
+        })
     }
 
     fn get(&self, call: &Call, path: &str, limit_bytes: u64) -> Result<Vec<u8>, Problem> {
@@ -889,12 +926,7 @@ impl Login<'_> {
     }
 
     fn remove(&self, call: &Call, path: &str) -> Result<(), Problem> {
-        call.check()?;
-        run(Deadline::after(limit(call)).apply(async {
-            let session = connect_with(self).await?;
-            delete_files(&session, &[path]).await
-        }))
-        .map_err(|error| problem(&error, true))
+        self.change(call, async |session| delete_files(session, &[path]).await)
     }
 }
 
@@ -1307,6 +1339,35 @@ mod tests {
             "[]",
         ] {
             assert!(split_authority(authority).is_err(), "{authority}");
+        }
+    }
+
+    #[test]
+    fn no_connection_is_not_sent() {
+        let dir = TempDir::new();
+        // Port 9 of this host takes no connection, and no name ends in
+        // `.invalid`.
+        for authority in ["127.0.0.1:9", "bigip.invalid"] {
+            let password = |_: &Call, _: &str, _: &str| Ok("fixture".into());
+            let slot = CredentialSlot::with(Arc::new(password));
+            let ssh = Ssh::new(authority, "admin", dir.known_hosts(), slot).unwrap();
+            let request = TmshRequest {
+                command: Some("show sys version".into()),
+                input: None,
+                secret: false,
+            };
+            let call = Call::new();
+            for problem in [
+                TmshCarrier::run(&ssh, &call, &request).unwrap_err(),
+                ssh.put(&call, "/shared/tmp/x", b"x").unwrap_err(),
+                ssh.get(&call, "/shared/tmp/x", 1).unwrap_err(),
+                ssh.remove(&call, "/shared/tmp/x").unwrap_err(),
+            ] {
+                assert_eq!(problem.class, Class::Unavailable, "{problem:?}");
+                assert_eq!(problem.code, "bigip.transport.not-sent");
+                assert_eq!(problem.delivery, Delivery::NotSent);
+                assert!(problem.message.starts_with("cannot connect to "));
+            }
         }
     }
 
