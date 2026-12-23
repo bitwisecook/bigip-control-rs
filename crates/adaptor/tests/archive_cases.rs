@@ -5,7 +5,10 @@ use std::fs;
 
 use bigip_adaptor::{
     Read, ReadPlan, assemble,
-    codec::{archive::ManagedArchive, tmsh::read_text},
+    codec::{
+        archive::ManagedArchive,
+        tmsh::{TextFile, read_files, read_text},
+    },
     kinds,
     projection::{MonitorPolicy, Projected},
 };
@@ -359,8 +362,56 @@ ltm pool /Common/blue {
 }
 ";
 
+/// `REPEATED`, with one member that has two settings: no rule of BIG-IP is
+/// known for it.
+fn unclear() -> String {
+    REPEATED.replace("/Common/two:80", "/Common/one:80")
+}
+
 #[test]
-fn an_object_that_a_text_defines_twice_is_ambiguous() {
+fn two_definitions_of_one_object_are_merged_in_load_order() {
+    let blue = ObjectRef::new("ltm/pool", "/Common/blue");
+    let read = Read::key(blue.clone());
+    let plan = ReadPlan {
+        names: read.names.clone(),
+        ..ReadPlan::default()
+    };
+    let later = "ltm pool /Common/blue {\n    description later\n}\n";
+    let file = |text, path| TextFile {
+        text,
+        folder: "/Common",
+        path: Some(path),
+    };
+    let base = file(REPEATED, "config/bigip_base.conf");
+    let main = file(later, "config/bigip.conf");
+    for (files, description) in [
+        (vec![base], "first"),
+        (vec![base, main], "later"),
+        (vec![main, base], "first"),
+    ] {
+        let view = assemble("text", read_files(&files, &plan, "text"), &read).unwrap();
+        let seen = view.observation(&blue).unwrap();
+        assert_eq!(seen.presence, Presence::Present);
+        let field = |name| seen.fields[name].value().unwrap().to_string();
+        assert_eq!(field("description"), description);
+        assert_eq!(field("load-balancing-mode"), "least-connections-member");
+        assert_eq!(seen.parts.len(), 2);
+    }
+    let text = REPEATED
+        .replace("/Common/one:", "/Common/192.0.2.1:")
+        .replace("/Common/two:", "/Common/192.0.2.2:");
+    let archive = memory_archive(text.as_bytes(), Format::Scf);
+    let pool = id("ltm/pool", "Common", "blue");
+    let read = archive.native(&pool, &json!({"member_endpoints": []}));
+    let Projected::Present { value, .. } = read else {
+        panic!("{read:?}");
+    };
+    assert_eq!(value["member_endpoints"].as_array().unwrap().len(), 2);
+}
+
+#[test]
+fn two_definitions_without_a_known_rule_are_ambiguous() {
+    let unclear = unclear();
     let blue = ObjectRef::new("ltm/pool", "/Common/blue");
     let by_kind = Read::kind("ltm pool");
     let by_key = Read::key(blue.clone());
@@ -370,7 +421,7 @@ fn an_object_that_a_text_defines_twice_is_ambiguous() {
             names: read.names.clone(),
             ..ReadPlan::default()
         };
-        let batch = read_text(REPEATED, "/Common", &plan, "text");
+        let batch = read_text(&unclear, "/Common", &plan, "text");
         let view = assemble("text", batch, &read).unwrap();
         let seen = view.observation(&blue).unwrap();
         assert!(
@@ -390,7 +441,7 @@ fn an_object_that_a_text_defines_twice_is_ambiguous() {
         let object = view.get(&blue).unwrap();
         assert_eq!(object.parts().count(), 1);
     }
-    let archive = memory_archive(REPEATED.as_bytes(), Format::Scf);
+    let archive = memory_archive(unclear.as_bytes(), Format::Scf);
     let fields = json!({"members": []});
     let read = |name| archive.native(&id("ltm/pool", "Common", name), &fields);
     assert!(matches!(read("blue"), Projected::Unknown));

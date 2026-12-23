@@ -7,10 +7,13 @@
 
 use std::collections::BTreeMap;
 
-use bigip_call::Problem;
+use bigip_call::{Problem, secret::is_secret_field};
 use bigip_driver_rest::rest_name;
 use bigip_object::{FieldState, Kind, ObjectRef, Observation, Presence, Value};
-use bigip_planner::{Change, Operation, parts::order_field};
+use bigip_planner::{
+    Change, Operation,
+    parts::{is_reported, order_field},
+};
 use serde_json::{Map, Value as Json, json};
 
 use super::{object_path, rest_change, rest_field, unsupported};
@@ -42,6 +45,9 @@ fn place(owner: &ObjectRef, kind: &Kind) -> Result<Place, Problem> {
         ["gtm", "server", "devices"] => Ok(Place::Subcollection("devices", "devices")),
         ["gtm", "wideip", _, "pools"] => Ok(Place::Inline("pools")),
         ["ltm", "data-group", "internal", "records"] => Ok(Place::Inline("records")),
+        ["ltm", "profile", "client-ssl", crate::codec::ssl::ENTRIES] => {
+            Ok(Place::Inline(crate::codec::ssl::PROPERTY))
+        }
         ["security", "firewall", "policy", "rules"] => Ok(Place::Subcollection("rules", "rules")),
         _ => Err(unsupported(
             owner,
@@ -58,6 +64,9 @@ fn name(op: &Operation) -> &str {
 fn entry(op: &Operation, fields: &BTreeMap<Box<str>, Value>) -> Result<Map<String, Json>, Problem> {
     let mut body = Map::from_iter([("name".to_owned(), json!(name(op)))]);
     for (field, value) in fields {
+        if crate::codec::ssl::needless(&op.target.kind, field, value) {
+            continue;
+        }
         let change = Change::Set(value.clone());
         let (word, value) = rest_field(&op.target.kind, &op.target, field, &change)?;
         body.insert(word, value);
@@ -172,10 +181,29 @@ pub(super) fn steps(object: &Observation, parts: &[&Operation]) -> Result<Vec<St
 /// The whole list of the entries of one kind after the operations, in order.
 fn list(object: &Observation, kind: &Kind, parts: &[&Operation]) -> Result<Json, Problem> {
     let mut entries: BTreeMap<&ObjectRef, BTreeMap<Box<str>, Value>> = BTreeMap::new();
+    let mut tokens = Vec::new();
     for part in object.parts.values().filter(|part| part.key.kind == *kind) {
         let mut fields = BTreeMap::new();
+        let own: Vec<_> = parts.iter().filter(|op| op.target == part.key).collect();
+        if own.iter().any(|op| op.change == Change::Delete) {
+            continue;
+        }
         for (field, state) in &part.fields {
+            if is_reported(kind, field, state) {
+                continue;
+            }
+            let written = own.iter().any(|op| op.field.as_ref() == Some(field));
             match state {
+                _ if is_secret_field(field) && written => {}
+                FieldState::Opaque(_) | FieldState::Unread(_) if is_secret_field(field) => {
+                    return Err(unsupported(
+                        &object.key,
+                        format!(
+                            "{} has a {field}, and BIG-IP erases it when a REST change of the list does not send it: give its token in the same change, or use tmsh",
+                            part.key
+                        ),
+                    ));
+                }
                 FieldState::Known { value, .. } => {
                     fields.insert(field.clone(), value.clone());
                 }
@@ -198,6 +226,7 @@ fn list(object: &Observation, kind: &Kind, parts: &[&Operation]) -> Result<Json,
             (Change::Delete, _) => {
                 entries.remove(&op.target);
             }
+            (Change::Secret(token), Some(field)) => tokens.push((&op.target, field, token)),
             (Change::Set(value), Some(field)) => {
                 entries
                     .entry(&op.target)
@@ -231,8 +260,14 @@ fn list(object: &Observation, kind: &Kind, parts: &[&Operation]) -> Result<Json,
         };
         let mut body = Map::from_iter([("name".to_owned(), json!(key.name))]);
         for (field, value) in fields {
+            if crate::codec::ssl::needless(kind, &field, &value) {
+                continue;
+            }
             let (word, value) = rest_field(kind, key, &field, &Change::Set(value))?;
             body.insert(word, value);
+        }
+        for (_, field, token) in tokens.iter().filter(|(of, ..)| *of == key) {
+            body.insert((*field).to_owned(), json!(token));
         }
         list.push((place, Json::Object(body)));
     }

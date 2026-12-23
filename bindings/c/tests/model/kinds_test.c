@@ -99,9 +99,9 @@ static void a_field_that_the_load_did_not_read_is_not_loaded_not_empty(void) {
     load(&o);
     bigip_ltm_pool checkout;
     assert(bigip_ltm_pool_of(bigip_view_get(o.view, o.key), &checkout));
-    assert(bigip_observation_field(checkout.observation, "allow-snat") == NULL);
+    assert(bigip_observation_field(checkout.observation, "traffic-acceleration-status") == NULL);
     const char *allow = NULL;
-    assert(bigip_ltm_pool_get_allow_snat(checkout, &allow) == BIGIP_GOT_NOT_LOADED && allow == NULL);
+    assert(bigip_ltm_pool_get_traffic_acceleration_status(checkout, &allow) == BIGIP_GOT_NOT_LOADED && allow == NULL);
     close_fixture(&o);
 }
 

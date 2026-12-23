@@ -186,14 +186,20 @@ class Script(Object):
     def definition(self) -> str | None:
         """Definition."""
     @property
-    def app_service(self) -> str | None:
-        """app-service."""
-    @property
     def description(self) -> str | None:
-        """description."""
+        """Description."""
     @property
     def ignore_verification(self) -> str | None:
-        """ignore-verification. Default: ``false``."""
+        """Signature is not checked. Default: ``false``."""
+    @property
+    def total_signing_status(self) -> str | None:
+        """Signing status. Default: ``init``. The device sets it."""
+    @property
+    def verification_status(self) -> str | None:
+        """Result of the signature check. Default: ``none``. The device sets it."""
+    @property
+    def app_service(self) -> str | None:
+        """app-service."""
     @property
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
@@ -215,12 +221,6 @@ class Script(Object):
     @property
     def signing_key(self) -> str | None:
         """signing-key."""
-    @property
-    def total_signing_status(self) -> str | None:
-        """total-signing-status. Default: ``init``. The device sets it."""
-    @property
-    def verification_status(self) -> str | None:
-        """verification-status. Default: ``none``. The device sets it."""
 
 class ScriptEdit(Edit):
     """The changes to one ``cli/script`` in a transaction. Assign a field to set it, and call
@@ -236,26 +236,26 @@ class ScriptEdit(Edit):
     def clear_definition(self) -> None:
         """Clears ``definition``."""
     @property
-    def app_service(self) -> str | None: ...
-    @app_service.setter
-    def app_service(self, value: str) -> None:
-        """app-service."""
-    def clear_app_service(self) -> None:
-        """Clears ``app-service``."""
-    @property
     def description(self) -> str | None: ...
     @description.setter
     def description(self, value: str) -> None:
-        """description."""
+        """Description."""
     def clear_description(self) -> None:
         """Clears ``description``."""
     @property
     def ignore_verification(self) -> str | None: ...
     @ignore_verification.setter
     def ignore_verification(self, value: str) -> None:
-        """ignore-verification. Default: ``false``."""
+        """Signature is not checked. Default: ``false``."""
     def clear_ignore_verification(self) -> None:
         """Clears ``ignore-verification``."""
+    @property
+    def app_service(self) -> str | None: ...
+    @app_service.setter
+    def app_service(self, value: str) -> None:
+        """app-service."""
+    def clear_app_service(self) -> None:
+        """Clears ``app-service``."""
     @property
     def tm_partition(self) -> str | None: ...
     @tm_partition.setter

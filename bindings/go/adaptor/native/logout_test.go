@@ -54,11 +54,6 @@ func (device *tokens) count() (logins, left int) {
 // login opens an adaptor and sends a read that fails.
 func login(t *testing.T, server *httptest.Server) (*native.Connection, *native.Adaptor) {
 	t.Helper()
-	return loginWith(t, server, context.Background())
-}
-
-func loginWith(t *testing.T, server *httptest.Server, ctx context.Context) (*native.Connection, *native.Adaptor) {
-	t.Helper()
 	connection, err := native.HTTPS(server.Listener.Addr().String(), "admin", native.TLSOptions{InsecureSkipVerify: true})
 	if err != nil {
 		t.Fatal(err)
@@ -73,7 +68,7 @@ func loginWith(t *testing.T, server *httptest.Server, ctx context.Context) (*nat
 		t.Fatal(err)
 	}
 	defer device.Close()
-	if _, err := device.Load(ctx, native.LoadOptions{Keys: []native.Key{key(t, device, "ltm/pool", pool)}}); err == nil {
+	if _, err := device.Load(context.Background(), native.LoadOptions{Keys: []native.Key{key(t, device, "ltm/pool", pool)}}); err == nil {
 		t.Fatal("the device answered a read")
 	}
 	return connection, adaptor
@@ -94,28 +89,6 @@ func TestCloseGivesTheTokenBack(t *testing.T) {
 		if err := connection.Close(); err != nil {
 			t.Fatal(err)
 		}
-	}
-}
-
-func TestCloseAfterATimeoutGivesTheTokenBack(t *testing.T) {
-	device := &tokens{valid: map[string]bool{}}
-	stop := make(chan struct{})
-	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Method == http.MethodGet {
-			<-stop
-		}
-		device.ServeHTTP(w, r)
-	}))
-	defer server.Close()
-	defer close(stop)
-	ctx, cancel := context.WithTimeout(context.Background(), 500*time.Millisecond)
-	defer cancel()
-	_, adaptor := loginWith(t, server, ctx)
-	if err := adaptor.Close(); err != nil {
-		t.Fatal(err)
-	}
-	if logins, left := device.count(); logins != 1 || left != 0 {
-		t.Fatalf("%d logins left %d tokens", logins, left)
 	}
 }
 

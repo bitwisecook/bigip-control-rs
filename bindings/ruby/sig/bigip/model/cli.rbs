@@ -175,14 +175,20 @@ module BigIP
         # Definition.
         def definition: () -> String?
 
-        # app-service.
-        def app_service: () -> String?
-
-        # description.
+        # Description.
         def description: () -> String?
 
-        # ignore-verification. Default: <tt>false</tt>.
+        # Signature is not checked. Default: <tt>false</tt>.
         def ignore_verification: () -> String?
+
+        # Signing status. Default: <tt>init</tt>. The device sets it.
+        def total_signing_status: () -> String?
+
+        # Result of the signature check. Default: <tt>none</tt>. The device sets it.
+        def verification_status: () -> String?
+
+        # app-service.
+        def app_service: () -> String?
 
         # tm-partition. Default: <tt>Common</tt>.
         def tm_partition: () -> String?
@@ -204,12 +210,6 @@ module BigIP
 
         # signing-key.
         def signing_key: () -> String?
-
-        # total-signing-status. Default: <tt>init</tt>. The device sets it.
-        def total_signing_status: () -> String?
-
-        # verification-status. Default: <tt>none</tt>. The device sets it.
-        def verification_status: () -> String?
       end
 
       # The changes to one <tt>cli/script</tt> in a transaction. Assign a field to set it, and call its
@@ -222,20 +222,20 @@ module BigIP
         # Clears <tt>definition</tt>.
         def clear_definition: () -> self
 
-        # app-service.
-        def app_service=: (String value) -> String
-        # Clears <tt>app-service</tt>.
-        def clear_app_service: () -> self
-
-        # description.
+        # Description.
         def description=: (String value) -> String
         # Clears <tt>description</tt>.
         def clear_description: () -> self
 
-        # ignore-verification. Default: <tt>false</tt>.
+        # Signature is not checked. Default: <tt>false</tt>.
         def ignore_verification=: (String value) -> String
         # Clears <tt>ignore-verification</tt>.
         def clear_ignore_verification: () -> self
+
+        # app-service.
+        def app_service=: (String value) -> String
+        # Clears <tt>app-service</tt>.
+        def clear_app_service: () -> self
 
         # tm-partition. Default: <tt>Common</tt>.
         def tm_partition=: (String value) -> String

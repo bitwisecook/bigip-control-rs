@@ -6,19 +6,21 @@
 //! (LAB-36), so an exact comparison can stay different after each write.
 
 use std::collections::BTreeSet;
+use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
 
 use bigip_object::{Address, Endpoint, FieldState, Kind, Value};
 
-/// True when both values are the same text of an iRule, apart from the
-/// whitespace before the first word and after the last one. The text between
-/// them compares exactly, with its line ends. Also true for two monitor rules
+/// True when both values are the same text of an iRule or a tmsh script, apart
+/// from the whitespace before the first word and after the last one. The text
+/// between them compares exactly, with its line ends. Also true for two monitor rules
 /// that need the same monitors, and for text that is the written form of the
 /// other value. For another field, true when the values are equal.
 #[must_use]
 pub fn same(kind: &Kind, field: &str, one: &Value, other: &Value) -> bool {
     match (one, other) {
         (Value::Text(one), Value::Text(other))
-            if kind.path() == "ltm/rule" && matches!(field, "code" | "definition") =>
+            if matches!(kind.path().as_str(), "ltm/rule" | "cli/script")
+                && matches!(field, "code" | "definition") =>
         {
             one.trim_ascii() == other.trim_ascii()
         }
@@ -52,18 +54,62 @@ pub fn same(kind: &Kind, field: &str, one: &Value, other: &Value) -> bool {
             let names = |all: &[Value]| all.iter().map(Value::to_string).collect::<BTreeSet<_>>();
             names(one) == names(other)
         }
+        // The device writes the mask of all addresses as a word.
+        (Value::Text(one), Value::Text(other))
+            if field == "mask" && kind.path() == "ltm/virtual" =>
+        {
+            let mask = |text: &str| match text {
+                "any" => Some(Ipv4Addr::UNSPECIFIED.into()),
+                "any6" => Some(Ipv6Addr::UNSPECIFIED.into()),
+                text => text.parse::<IpAddr>().ok(),
+            };
+            one == other || mask(one).is_some_and(|it| Some(it) == mask(other))
+        }
+        (Value::Text(one), Value::Text(other))
+            if field == "rate-limit" && kind.path() == "ltm/virtual" =>
+        {
+            let limit = |text: &str| if text == "0" { "disabled" } else { text }.to_owned();
+            limit(one) == limit(other)
+        }
         (Value::Text(text), typed) | (typed, Value::Text(text)) => reads_as(text, typed),
         _ => one == other,
     }
 }
 
 /// Whether the state of a field shows this value. A list that the device leaves
-/// out is an empty list: tmsh shows no VLANs where REST gives none.
+/// out is an empty list: tmsh shows no VLANs where REST gives none. The word
+/// `none` is a reference that the device leaves out.
 #[must_use]
 pub fn shows(kind: &Kind, field: &str, state: &FieldState, want: &Value) -> bool {
     match (state.value(), want) {
         (Some(now), want) => same(kind, field, now, want),
         (None, Value::List(all)) => all.is_empty() && *state == FieldState::Unset,
+        (None, Value::Text(word)) => {
+            &**word == "none" && *state == FieldState::Unset && takes_none(kind, field)
+        }
+        _ => false,
+    }
+}
+
+/// Whether an option of a virtual server or a pool takes the word `none`, and the
+/// device then leaves it out.
+#[must_use]
+pub fn takes_none(kind: &Kind, field: &str) -> bool {
+    match kind.path().as_str() {
+        "ltm/pool" => matches!(field, "autoscale-group-id" | "gateway-failsafe-device"),
+        "ltm/virtual" => matches!(
+            field,
+            "default-pool"
+                | "fallback-persistence"
+                | "flow-eviction-policy"
+                | "fw-enforced-policy"
+                | "fw-staged-policy"
+                | "last-hop-pool"
+                | "per-flow-request-access-policy"
+                | "rate-class"
+                | "service-policy"
+                | "transparent-nexthop"
+        ),
         _ => false,
     }
 }

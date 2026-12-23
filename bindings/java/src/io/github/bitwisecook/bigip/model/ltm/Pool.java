@@ -88,6 +88,16 @@ public final class Pool extends TypedObject {
     }
 
     /**
+     * Allow SNAT. Default: <code>yes</code>.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> allowSnat() {
+        return readText("allow-snat");
+    }
+
+    /**
      * Health monitors.
      *
      * @return the value, or empty when it is not set or is null
@@ -95,6 +105,16 @@ public final class Pool extends TypedObject {
      */
     public Optional<String> monitor() {
         return readText("monitor");
+    }
+
+    /**
+     * Autoscale group ID.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> autoscaleGroupId() {
+        return readText("autoscale-group-id");
     }
 
     /**
@@ -107,13 +127,153 @@ public final class Pool extends TypedObject {
     }
 
     /**
-     * allow-snat. Default: <code>yes</code>.
+     * Gateway failsafe device.
      *
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> allowSnat() {
-        return readText("allow-snat");
+    public Optional<String> gatewayFailsafeDevice() {
+        return readText("gateway-failsafe-device");
+    }
+
+    /**
+     * Ignore persisted weight. Default: <code>disabled</code>.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> ignorePersistedWeight() {
+        return readText("ignore-persisted-weight");
+    }
+
+    /**
+     * IP ToS to client. Default: <code>pass-through</code>.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> ipTosToClient() {
+        return readText("ip-tos-to-client");
+    }
+
+    /**
+     * IP ToS to server. Default: <code>pass-through</code>.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> ipTosToServer() {
+        return readText("ip-tos-to-server");
+    }
+
+    /**
+     * Link QoS to client. Default: <code>pass-through</code>.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> linkQosToClient() {
+        return readText("link-qos-to-client");
+    }
+
+    /**
+     * Link QoS to server. Default: <code>pass-through</code>.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> linkQosToServer() {
+        return readText("link-qos-to-server");
+    }
+
+    /**
+     * Minimum up members. Default: <code>0</code>.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public OptionalLong minUpMembers() {
+        return readInteger("min-up-members");
+    }
+
+    /**
+     * Minimum up members action. Default: <code>failover</code>.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> minUpMembersAction() {
+        return readText("min-up-members-action");
+    }
+
+    /**
+     * Minimum up members checking. Default: <code>disabled</code>.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> minUpMembersChecking() {
+        return readText("min-up-members-checking");
+    }
+
+    /**
+     * Queue depth limit. Default: <code>0</code>.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public OptionalLong queueDepthLimit() {
+        return readInteger("queue-depth-limit");
+    }
+
+    /**
+     * Queue on connection limit. Default: <code>disabled</code>.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> queueOnConnectionLimit() {
+        return readText("queue-on-connection-limit");
+    }
+
+    /**
+     * Queue time limit. Default: <code>0</code>.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public OptionalLong queueTimeLimit() {
+        return readInteger("queue-time-limit");
+    }
+
+    /**
+     * Reselect tries. Default: <code>0</code>.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public OptionalLong reselectTries() {
+        return readInteger("reselect-tries");
+    }
+
+    /**
+     * Service down action. Default: <code>none</code>.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> serviceDownAction() {
+        return readText("service-down-action");
+    }
+
+    /**
+     * Slow ramp time. Default: <code>10</code>.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public OptionalLong slowRampTime() {
+        return readInteger("slow-ramp-time");
     }
 
     /**
@@ -127,106 +287,6 @@ public final class Pool extends TypedObject {
     }
 
     /**
-     * autoscale-group-id.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public Optional<String> autoscaleGroupId() {
-        return readText("autoscale-group-id");
-    }
-
-    /**
-     * gateway-failsafe-device.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public Optional<String> gatewayFailsafeDevice() {
-        return readText("gateway-failsafe-device");
-    }
-
-    /**
-     * ignore-persisted-weight. Default: <code>disabled</code>.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public Optional<String> ignorePersistedWeight() {
-        return readText("ignore-persisted-weight");
-    }
-
-    /**
-     * ip-tos-to-client. Default: <code>65535</code>.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public Optional<String> ipTosToClient() {
-        return readText("ip-tos-to-client");
-    }
-
-    /**
-     * ip-tos-to-server. Default: <code>65535</code>.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public Optional<String> ipTosToServer() {
-        return readText("ip-tos-to-server");
-    }
-
-    /**
-     * link-qos-to-client. Default: <code>65535</code>.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public Optional<String> linkQosToClient() {
-        return readText("link-qos-to-client");
-    }
-
-    /**
-     * link-qos-to-server. Default: <code>65535</code>.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public Optional<String> linkQosToServer() {
-        return readText("link-qos-to-server");
-    }
-
-    /**
-     * min-up-members. Default: <code>0</code>.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public OptionalLong minUpMembers() {
-        return readInteger("min-up-members");
-    }
-
-    /**
-     * min-up-members-action. Default: <code>failover</code>.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public Optional<String> minUpMembersAction() {
-        return readText("min-up-members-action");
-    }
-
-    /**
-     * min-up-members-checking. Default: <code>disabled</code>.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public Optional<String> minUpMembersChecking() {
-        return readText("min-up-members-checking");
-    }
-
-    /**
      * tm-partition. Default: <code>Common</code>.
      *
      * @return the value, or empty when it is not set or is null
@@ -234,66 +294,6 @@ public final class Pool extends TypedObject {
      */
     public Optional<String> tmPartition() {
         return readText("tm-partition");
-    }
-
-    /**
-     * queue-depth-limit. Default: <code>0</code>.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public OptionalLong queueDepthLimit() {
-        return readInteger("queue-depth-limit");
-    }
-
-    /**
-     * queue-on-connection-limit. Default: <code>disabled</code>.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public Optional<String> queueOnConnectionLimit() {
-        return readText("queue-on-connection-limit");
-    }
-
-    /**
-     * queue-time-limit. Default: <code>0</code>.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public OptionalLong queueTimeLimit() {
-        return readInteger("queue-time-limit");
-    }
-
-    /**
-     * reselect-tries. Default: <code>0</code>.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public OptionalLong reselectTries() {
-        return readInteger("reselect-tries");
-    }
-
-    /**
-     * service-down-action. Default: <code>none</code>.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public Optional<String> serviceDownAction() {
-        return readText("service-down-action");
-    }
-
-    /**
-     * slow-ramp-time. Default: <code>10</code>.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public OptionalLong slowRampTime() {
-        return readInteger("slow-ramp-time");
     }
 
     /**

@@ -17,6 +17,57 @@ use bigip_transport::{HttpExchange, HttpReply, HttpRequest};
 use bigip_transport_file::Bytes;
 use serde_json::{Value as Json, json};
 
+#[path = "../examples/managed_fields.rs"]
+mod managed_fields;
+
+#[test]
+fn the_list_of_managed_fields_tells_what_a_change_can_do() {
+    let list = managed_fields::list();
+    let field = |kind: &str, field: &str| &list["kinds"][kind]["fields"][field];
+    for (kind, name, write) in [
+        ("ltm/pool", "description", "change"),
+        ("ltm/rule", "code", "change"),
+        ("ltm/node", "address", "create"),
+        ("ltm/node", "fqdn", "create"),
+        ("ltm/node", "fqdn-interval", "change"),
+        ("ltm/profile/client-ssl/cert-key-chain", "cert", "change"),
+        ("sys/file/ssl-cert", "subject", "none"),
+    ] {
+        assert_eq!(field(kind, name)["write"], write, "{kind} {name}");
+    }
+    assert_eq!(field("ltm/pool", "no-such-option"), &Json::Null);
+    assert_eq!(field("ltm/node", "monitor")["default"], "default");
+    assert_eq!(list["kinds"]["ltm/pool"]["reviewed"], true);
+
+    // REST can only show a report, and can only make and delete a certificate request.
+    let kinds = list["kinds"].as_object().unwrap();
+    for kind in [
+        "analytics/asm-cpu/report",
+        "ltm/persistence/persist-records",
+    ] {
+        assert!(!kinds.contains_key(kind), "{kind}");
+    }
+    assert!(kinds.contains_key("analytics/asm-cpu/scheduled-report"));
+    assert_eq!(field("sys/crypto/csr", "common-name")["write"], "create");
+    for capability in bigip_adaptor::appliance::capabilities() {
+        let kind = capability.kind;
+        let fields = schema()
+            .kinds()
+            .any(|k| k.kind.path() == kind && !k.fields.is_empty());
+        assert!(!fields || kinds.contains_key(&kind), "{kind}");
+    }
+
+    // Each field of the list is one that a plan knows, and the reverse.
+    for kind in schema().kinds() {
+        let path = kind.kind.path();
+        let Some(listed) = list["kinds"][&path]["fields"].as_object() else {
+            continue;
+        };
+        let known = kind.fields.len() + usize::from(kind.code.is_some());
+        assert_eq!(listed.len(), known, "{path}");
+    }
+}
+
 #[test]
 fn every_input_is_in_one_file_with_its_origin_and_scope() {
     let compiled = catalogue();
@@ -352,7 +403,7 @@ fn the_codecs_of_the_five_kinds_take_their_names_from_the_maps() {
         Some("apiAnonymous")
     );
     // A reviewed kind has only its reviewed fields.
-    assert!(server.get("connection-limit").is_none());
+    assert!(server.get("throughput-capacity").is_none());
 }
 
 /// A device that answers GET from a table of replies.

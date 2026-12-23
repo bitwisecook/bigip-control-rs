@@ -3297,11 +3297,14 @@ fn a_translation_in_its_native_form_is_refused_before_the_device_sees_it() {
         change.load(&Call::new()).unwrap();
         let blockers = &change.preview().blockers;
         assert_eq!(blockers.is_empty(), ready, "{blockers:?}");
-        assert!(
-            blockers
-                .iter()
-                .all(|b| b.message.contains("set snat to none"))
-        );
+        if !ready {
+            let says = |text: &str| blockers.iter().any(|b| b.message.contains(text));
+            assert!(says("set snat to none"), "{blockers:?}");
+            assert!(
+                says("has no field source-address-translation"),
+                "{blockers:?}"
+            );
+        }
     }
 }
 
@@ -3395,16 +3398,10 @@ fn the_translation_leaves_a_pool_and_comes_back_to_it() {
     let to_pool = set("/P/addresses");
     assert_eq!(native()["pool"], "/P/addresses");
     to_pool.revert(&call).unwrap();
-    assert_eq!(
-        native(),
-        serde_json::json!({"type": "none", "pool": "none"})
-    );
+    assert_eq!(native(), serde_json::json!({"type": "none"}));
     set("/P/addresses");
     let away = set("automap");
-    assert_eq!(
-        native(),
-        serde_json::json!({"type": "automap", "pool": "none"})
-    );
+    assert_eq!(native(), serde_json::json!({"type": "automap"}));
     away.revert(&call).unwrap();
     assert_eq!(native()["pool"], "/P/addresses");
 }

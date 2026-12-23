@@ -834,6 +834,14 @@ val AuthTacacs.timeout: Long?
 val CipherGroup.allow: List<String>?
     get() = allow().orElse(null)
 
+/** Description. */
+val CipherGroup.description: String?
+    get() = description().orElse(null)
+
+/** Order of the ciphers. Default: `default`. */
+val CipherGroup.ordering: String?
+    get() = ordering().orElse(null)
+
 /** Require. */
 val CipherGroup.require: List<String>?
     get() = require().orElse(null)
@@ -846,14 +854,6 @@ val CipherGroup.exclude: List<String>?
 val CipherGroup.appService: String?
     get() = appService().orElse(null)
 
-/** description. */
-val CipherGroup.description: String?
-    get() = description().orElse(null)
-
-/** ordering. Default: `default`. */
-val CipherGroup.ordering: String?
-    get() = ordering().orElse(null)
-
 /** tm-partition. Default: `Common`. */
 val CipherGroup.tmPartition: String?
     get() = tmPartition().orElse(null)
@@ -865,6 +865,16 @@ fun Transaction.edit(target: CipherGroup): CipherGroupEdit = edit(target.key(), 
 var CipherGroupEdit.allow: List<String>
     get() = writeOnly("allow")
     set(value) = setAllow(value)
+
+/** Description. */
+var CipherGroupEdit.description: String
+    get() = writeOnly("description")
+    set(value) = setDescription(value)
+
+/** Order of the ciphers. Default: `default`. */
+var CipherGroupEdit.ordering: String
+    get() = writeOnly("ordering")
+    set(value) = setOrdering(value)
 
 /** Require. */
 var CipherGroupEdit.require: List<String>
@@ -881,16 +891,6 @@ var CipherGroupEdit.appService: String
     get() = writeOnly("app-service")
     set(value) = setAppService(value)
 
-/** description. */
-var CipherGroupEdit.description: String
-    get() = writeOnly("description")
-    set(value) = setDescription(value)
-
-/** ordering. Default: `default`. */
-var CipherGroupEdit.ordering: String
-    get() = writeOnly("ordering")
-    set(value) = setOrdering(value)
-
 /** tm-partition. Default: `Common`. */
 var CipherGroupEdit.tmPartition: String
     get() = writeOnly("tm-partition")
@@ -900,6 +900,10 @@ var CipherGroupEdit.tmPartition: String
 val CipherRule.cipher: String?
     get() = cipher().orElse(null)
 
+/** Description. */
+val CipherRule.description: String?
+    get() = description().orElse(null)
+
 /** Key exchange groups. Default: `DEFAULT`. */
 val CipherRule.dhGroups: String?
     get() = dhGroups().orElse(null)
@@ -907,10 +911,6 @@ val CipherRule.dhGroups: String?
 /** app-service. */
 val CipherRule.appService: String?
     get() = appService().orElse(null)
-
-/** description. */
-val CipherRule.description: String?
-    get() = description().orElse(null)
 
 /** tm-partition. Default: `Common`. */
 val CipherRule.tmPartition: String?
@@ -924,6 +924,11 @@ var CipherRuleEdit.cipher: String
     get() = writeOnly("cipher")
     set(value) = setCipher(value)
 
+/** Description. */
+var CipherRuleEdit.description: String
+    get() = writeOnly("description")
+    set(value) = setDescription(value)
+
 /** Key exchange groups. Default: `DEFAULT`. */
 var CipherRuleEdit.dhGroups: String
     get() = writeOnly("dh-groups")
@@ -933,11 +938,6 @@ var CipherRuleEdit.dhGroups: String
 var CipherRuleEdit.appService: String
     get() = writeOnly("app-service")
     set(value) = setAppService(value)
-
-/** description. */
-var CipherRuleEdit.description: String
-    get() = writeOnly("description")
-    set(value) = setDescription(value)
 
 /** tm-partition. Default: `Common`. */
 var CipherRuleEdit.tmPartition: String
@@ -4849,45 +4849,49 @@ val Node.connectionLimit: Long?
 val Node.description: String?
     get() = description().orElse(null)
 
+/** Connection rate limit. Default: `disabled`. */
+val Node.rateLimit: String?
+    get() = rateLimit().orElse(null)
+
+/** Dynamic ratio. Default: `1`. */
+val Node.dynamicRatio: Long?
+    get() = dynamicRatio().orNull()
+
 /** Health monitors. Default: `default`. */
 val Node.monitor: String?
     get() = monitor().orElse(null)
+
+/** Delay timeout. Default: `0`. */
+val Node.delayTimeout: Long?
+    get() = delayTimeout().orNull()
 
 /** Ratio. Default: `1`. */
 val Node.ratio: Long?
     get() = ratio().orNull()
 
+/** Log of monitor actions. Default: `disabled`. */
+val Node.logging: String?
+    get() = logging().orElse(null)
+
+/** Session. Default: `user-enabled`. */
+val Node.session: String?
+    get() = session().orElse(null)
+
+/** State. The device sets it. */
+val Node.state: String?
+    get() = state().orElse(null)
+
+/** Made from a domain name. Default: `false`. The device sets it. */
+val Node.ephemeral: String?
+    get() = ephemeral().orElse(null)
+
 /** app-service. */
 val Node.appService: String?
     get() = appService().orElse(null)
 
-/** dynamic-ratio. Default: `1`. */
-val Node.dynamicRatio: Long?
-    get() = dynamicRatio().orNull()
-
-/** ephemeral. Default: `false`. The device sets it. */
-val Node.ephemeral: String?
-    get() = ephemeral().orElse(null)
-
-/** logging. Default: `disabled`. */
-val Node.logging: String?
-    get() = logging().orElse(null)
-
 /** tm-partition. Default: `Common`. */
 val Node.tmPartition: String?
     get() = tmPartition().orElse(null)
-
-/** rate-limit. Default: `0`. */
-val Node.rateLimit: String?
-    get() = rateLimit().orElse(null)
-
-/** session. Default: `user-enabled`. */
-val Node.session: String?
-    get() = session().orElse(null)
-
-/** state. */
-val Node.state: String?
-    get() = state().orElse(null)
 
 /** Returns the edit of a `ltm/node` in this transaction. No I/O. */
 fun Transaction.edit(target: Node): NodeEdit = edit(target.key(), ::NodeEdit)
@@ -4907,50 +4911,50 @@ var NodeEdit.description: String
     get() = writeOnly("description")
     set(value) = setDescription(value)
 
+/** Connection rate limit. Default: `disabled`. */
+var NodeEdit.rateLimit: String
+    get() = writeOnly("rate-limit")
+    set(value) = setRateLimit(value)
+
+/** Dynamic ratio. Default: `1`. */
+var NodeEdit.dynamicRatio: Long
+    get() = writeOnly("dynamic-ratio")
+    set(value) = setDynamicRatio(value)
+
 /** Health monitors. Default: `default`. */
 var NodeEdit.monitor: String
     get() = writeOnly("monitor")
     set(value) = setMonitor(value)
+
+/** Delay timeout. Default: `0`. */
+var NodeEdit.delayTimeout: Long
+    get() = writeOnly("delay-timeout")
+    set(value) = setDelayTimeout(value)
 
 /** Ratio. Default: `1`. */
 var NodeEdit.ratio: Long
     get() = writeOnly("ratio")
     set(value) = setRatio(value)
 
+/** Log of monitor actions. Default: `disabled`. */
+var NodeEdit.logging: String
+    get() = writeOnly("logging")
+    set(value) = setLogging(value)
+
+/** Session. Default: `user-enabled`. */
+var NodeEdit.session: String
+    get() = writeOnly("session")
+    set(value) = setSession(value)
+
 /** app-service. */
 var NodeEdit.appService: String
     get() = writeOnly("app-service")
     set(value) = setAppService(value)
 
-/** dynamic-ratio. Default: `1`. */
-var NodeEdit.dynamicRatio: Long
-    get() = writeOnly("dynamic-ratio")
-    set(value) = setDynamicRatio(value)
-
-/** logging. Default: `disabled`. */
-var NodeEdit.logging: String
-    get() = writeOnly("logging")
-    set(value) = setLogging(value)
-
 /** tm-partition. Default: `Common`. */
 var NodeEdit.tmPartition: String
     get() = writeOnly("tm-partition")
     set(value) = setTmPartition(value)
-
-/** rate-limit. Default: `0`. */
-var NodeEdit.rateLimit: String
-    get() = writeOnly("rate-limit")
-    set(value) = setRateLimit(value)
-
-/** session. Default: `user-enabled`. */
-var NodeEdit.session: String
-    get() = writeOnly("session")
-    set(value) = setSession(value)
-
-/** state. */
-var NodeEdit.state: String
-    get() = writeOnly("state")
-    set(value) = setState(value)
 
 /** always-send. Default: `disabled`. */
 val PersistenceCookie.alwaysSend: String?
@@ -6776,89 +6780,89 @@ val Pool.loadBalancingMode: String?
 val Pool.minActiveMembers: Long?
     get() = minActiveMembers().orNull()
 
+/** Allow SNAT. Default: `yes`. */
+val Pool.allowSnat: String?
+    get() = allowSnat().orElse(null)
+
 /** Health monitors. */
 val Pool.monitor: String?
     get() = monitor().orElse(null)
+
+/** Autoscale group ID. */
+val Pool.autoscaleGroupId: String?
+    get() = autoscaleGroupId().orElse(null)
 
 /** Members. */
 val Pool.members: Map<String, PoolMembers>
     get() = members()
 
-/** allow-snat. Default: `yes`. */
-val Pool.allowSnat: String?
-    get() = allowSnat().orElse(null)
+/** Gateway failsafe device. */
+val Pool.gatewayFailsafeDevice: String?
+    get() = gatewayFailsafeDevice().orElse(null)
+
+/** Ignore persisted weight. Default: `disabled`. */
+val Pool.ignorePersistedWeight: String?
+    get() = ignorePersistedWeight().orElse(null)
+
+/** IP ToS to client. Default: `pass-through`. */
+val Pool.ipTosToClient: String?
+    get() = ipTosToClient().orElse(null)
+
+/** IP ToS to server. Default: `pass-through`. */
+val Pool.ipTosToServer: String?
+    get() = ipTosToServer().orElse(null)
+
+/** Link QoS to client. Default: `pass-through`. */
+val Pool.linkQosToClient: String?
+    get() = linkQosToClient().orElse(null)
+
+/** Link QoS to server. Default: `pass-through`. */
+val Pool.linkQosToServer: String?
+    get() = linkQosToServer().orElse(null)
+
+/** Minimum up members. Default: `0`. */
+val Pool.minUpMembers: Long?
+    get() = minUpMembers().orNull()
+
+/** Minimum up members action. Default: `failover`. */
+val Pool.minUpMembersAction: String?
+    get() = minUpMembersAction().orElse(null)
+
+/** Minimum up members checking. Default: `disabled`. */
+val Pool.minUpMembersChecking: String?
+    get() = minUpMembersChecking().orElse(null)
+
+/** Queue depth limit. Default: `0`. */
+val Pool.queueDepthLimit: Long?
+    get() = queueDepthLimit().orNull()
+
+/** Queue on connection limit. Default: `disabled`. */
+val Pool.queueOnConnectionLimit: String?
+    get() = queueOnConnectionLimit().orElse(null)
+
+/** Queue time limit. Default: `0`. */
+val Pool.queueTimeLimit: Long?
+    get() = queueTimeLimit().orNull()
+
+/** Reselect tries. Default: `0`. */
+val Pool.reselectTries: Long?
+    get() = reselectTries().orNull()
+
+/** Service down action. Default: `none`. */
+val Pool.serviceDownAction: String?
+    get() = serviceDownAction().orElse(null)
+
+/** Slow ramp time. Default: `10`. */
+val Pool.slowRampTime: Long?
+    get() = slowRampTime().orNull()
 
 /** app-service. */
 val Pool.appService: String?
     get() = appService().orElse(null)
 
-/** autoscale-group-id. */
-val Pool.autoscaleGroupId: String?
-    get() = autoscaleGroupId().orElse(null)
-
-/** gateway-failsafe-device. */
-val Pool.gatewayFailsafeDevice: String?
-    get() = gatewayFailsafeDevice().orElse(null)
-
-/** ignore-persisted-weight. Default: `disabled`. */
-val Pool.ignorePersistedWeight: String?
-    get() = ignorePersistedWeight().orElse(null)
-
-/** ip-tos-to-client. Default: `65535`. */
-val Pool.ipTosToClient: String?
-    get() = ipTosToClient().orElse(null)
-
-/** ip-tos-to-server. Default: `65535`. */
-val Pool.ipTosToServer: String?
-    get() = ipTosToServer().orElse(null)
-
-/** link-qos-to-client. Default: `65535`. */
-val Pool.linkQosToClient: String?
-    get() = linkQosToClient().orElse(null)
-
-/** link-qos-to-server. Default: `65535`. */
-val Pool.linkQosToServer: String?
-    get() = linkQosToServer().orElse(null)
-
-/** min-up-members. Default: `0`. */
-val Pool.minUpMembers: Long?
-    get() = minUpMembers().orNull()
-
-/** min-up-members-action. Default: `failover`. */
-val Pool.minUpMembersAction: String?
-    get() = minUpMembersAction().orElse(null)
-
-/** min-up-members-checking. Default: `disabled`. */
-val Pool.minUpMembersChecking: String?
-    get() = minUpMembersChecking().orElse(null)
-
 /** tm-partition. Default: `Common`. */
 val Pool.tmPartition: String?
     get() = tmPartition().orElse(null)
-
-/** queue-depth-limit. Default: `0`. */
-val Pool.queueDepthLimit: Long?
-    get() = queueDepthLimit().orNull()
-
-/** queue-on-connection-limit. Default: `disabled`. */
-val Pool.queueOnConnectionLimit: String?
-    get() = queueOnConnectionLimit().orElse(null)
-
-/** queue-time-limit. Default: `0`. */
-val Pool.queueTimeLimit: Long?
-    get() = queueTimeLimit().orNull()
-
-/** reselect-tries. Default: `0`. */
-val Pool.reselectTries: Long?
-    get() = reselectTries().orNull()
-
-/** service-down-action. Default: `none`. */
-val Pool.serviceDownAction: String?
-    get() = serviceDownAction().orElse(null)
-
-/** slow-ramp-time. Default: `10`. */
-val Pool.slowRampTime: Long?
-    get() = slowRampTime().orNull()
 
 /** traffic-acceleration-status. Default: `none`. */
 val Pool.trafficAccelerationStatus: String?
@@ -6891,109 +6895,109 @@ var PoolEdit.minActiveMembers: Long
     get() = writeOnly("min-active-members")
     set(value) = setMinActiveMembers(value)
 
+/** Allow SNAT. Default: `yes`. */
+var PoolEdit.allowSnat: String
+    get() = writeOnly("allow-snat")
+    set(value) = setAllowSnat(value)
+
 /** Health monitors. */
 var PoolEdit.monitor: String
     get() = writeOnly("monitor")
     set(value) = setMonitor(value)
 
+/** Autoscale group ID. */
+var PoolEdit.autoscaleGroupId: String
+    get() = writeOnly("autoscale-group-id")
+    set(value) = setAutoscaleGroupId(value)
+
 /** Members. */
 val PoolEdit.members: PartsEdit<PoolMembersEdit>
     get() = members()
 
-/** allow-snat. Default: `yes`. */
-var PoolEdit.allowSnat: String
-    get() = writeOnly("allow-snat")
-    set(value) = setAllowSnat(value)
+/** Gateway failsafe device. */
+var PoolEdit.gatewayFailsafeDevice: String
+    get() = writeOnly("gateway-failsafe-device")
+    set(value) = setGatewayFailsafeDevice(value)
+
+/** Ignore persisted weight. Default: `disabled`. */
+var PoolEdit.ignorePersistedWeight: String
+    get() = writeOnly("ignore-persisted-weight")
+    set(value) = setIgnorePersistedWeight(value)
+
+/** IP ToS to client. Default: `pass-through`. */
+var PoolEdit.ipTosToClient: String
+    get() = writeOnly("ip-tos-to-client")
+    set(value) = setIpTosToClient(value)
+
+/** IP ToS to server. Default: `pass-through`. */
+var PoolEdit.ipTosToServer: String
+    get() = writeOnly("ip-tos-to-server")
+    set(value) = setIpTosToServer(value)
+
+/** Link QoS to client. Default: `pass-through`. */
+var PoolEdit.linkQosToClient: String
+    get() = writeOnly("link-qos-to-client")
+    set(value) = setLinkQosToClient(value)
+
+/** Link QoS to server. Default: `pass-through`. */
+var PoolEdit.linkQosToServer: String
+    get() = writeOnly("link-qos-to-server")
+    set(value) = setLinkQosToServer(value)
+
+/** Minimum up members. Default: `0`. */
+var PoolEdit.minUpMembers: Long
+    get() = writeOnly("min-up-members")
+    set(value) = setMinUpMembers(value)
+
+/** Minimum up members action. Default: `failover`. */
+var PoolEdit.minUpMembersAction: String
+    get() = writeOnly("min-up-members-action")
+    set(value) = setMinUpMembersAction(value)
+
+/** Minimum up members checking. Default: `disabled`. */
+var PoolEdit.minUpMembersChecking: String
+    get() = writeOnly("min-up-members-checking")
+    set(value) = setMinUpMembersChecking(value)
+
+/** Queue depth limit. Default: `0`. */
+var PoolEdit.queueDepthLimit: Long
+    get() = writeOnly("queue-depth-limit")
+    set(value) = setQueueDepthLimit(value)
+
+/** Queue on connection limit. Default: `disabled`. */
+var PoolEdit.queueOnConnectionLimit: String
+    get() = writeOnly("queue-on-connection-limit")
+    set(value) = setQueueOnConnectionLimit(value)
+
+/** Queue time limit. Default: `0`. */
+var PoolEdit.queueTimeLimit: Long
+    get() = writeOnly("queue-time-limit")
+    set(value) = setQueueTimeLimit(value)
+
+/** Reselect tries. Default: `0`. */
+var PoolEdit.reselectTries: Long
+    get() = writeOnly("reselect-tries")
+    set(value) = setReselectTries(value)
+
+/** Service down action. Default: `none`. */
+var PoolEdit.serviceDownAction: String
+    get() = writeOnly("service-down-action")
+    set(value) = setServiceDownAction(value)
+
+/** Slow ramp time. Default: `10`. */
+var PoolEdit.slowRampTime: Long
+    get() = writeOnly("slow-ramp-time")
+    set(value) = setSlowRampTime(value)
 
 /** app-service. */
 var PoolEdit.appService: String
     get() = writeOnly("app-service")
     set(value) = setAppService(value)
 
-/** autoscale-group-id. */
-var PoolEdit.autoscaleGroupId: String
-    get() = writeOnly("autoscale-group-id")
-    set(value) = setAutoscaleGroupId(value)
-
-/** gateway-failsafe-device. */
-var PoolEdit.gatewayFailsafeDevice: String
-    get() = writeOnly("gateway-failsafe-device")
-    set(value) = setGatewayFailsafeDevice(value)
-
-/** ignore-persisted-weight. Default: `disabled`. */
-var PoolEdit.ignorePersistedWeight: String
-    get() = writeOnly("ignore-persisted-weight")
-    set(value) = setIgnorePersistedWeight(value)
-
-/** ip-tos-to-client. Default: `65535`. */
-var PoolEdit.ipTosToClient: String
-    get() = writeOnly("ip-tos-to-client")
-    set(value) = setIpTosToClient(value)
-
-/** ip-tos-to-server. Default: `65535`. */
-var PoolEdit.ipTosToServer: String
-    get() = writeOnly("ip-tos-to-server")
-    set(value) = setIpTosToServer(value)
-
-/** link-qos-to-client. Default: `65535`. */
-var PoolEdit.linkQosToClient: String
-    get() = writeOnly("link-qos-to-client")
-    set(value) = setLinkQosToClient(value)
-
-/** link-qos-to-server. Default: `65535`. */
-var PoolEdit.linkQosToServer: String
-    get() = writeOnly("link-qos-to-server")
-    set(value) = setLinkQosToServer(value)
-
-/** min-up-members. Default: `0`. */
-var PoolEdit.minUpMembers: Long
-    get() = writeOnly("min-up-members")
-    set(value) = setMinUpMembers(value)
-
-/** min-up-members-action. Default: `failover`. */
-var PoolEdit.minUpMembersAction: String
-    get() = writeOnly("min-up-members-action")
-    set(value) = setMinUpMembersAction(value)
-
-/** min-up-members-checking. Default: `disabled`. */
-var PoolEdit.minUpMembersChecking: String
-    get() = writeOnly("min-up-members-checking")
-    set(value) = setMinUpMembersChecking(value)
-
 /** tm-partition. Default: `Common`. */
 var PoolEdit.tmPartition: String
     get() = writeOnly("tm-partition")
     set(value) = setTmPartition(value)
-
-/** queue-depth-limit. Default: `0`. */
-var PoolEdit.queueDepthLimit: Long
-    get() = writeOnly("queue-depth-limit")
-    set(value) = setQueueDepthLimit(value)
-
-/** queue-on-connection-limit. Default: `disabled`. */
-var PoolEdit.queueOnConnectionLimit: String
-    get() = writeOnly("queue-on-connection-limit")
-    set(value) = setQueueOnConnectionLimit(value)
-
-/** queue-time-limit. Default: `0`. */
-var PoolEdit.queueTimeLimit: Long
-    get() = writeOnly("queue-time-limit")
-    set(value) = setQueueTimeLimit(value)
-
-/** reselect-tries. Default: `0`. */
-var PoolEdit.reselectTries: Long
-    get() = writeOnly("reselect-tries")
-    set(value) = setReselectTries(value)
-
-/** service-down-action. Default: `none`. */
-var PoolEdit.serviceDownAction: String
-    get() = writeOnly("service-down-action")
-    set(value) = setServiceDownAction(value)
-
-/** slow-ramp-time. Default: `10`. */
-var PoolEdit.slowRampTime: Long
-    get() = writeOnly("slow-ramp-time")
-    set(value) = setSlowRampTime(value)
 
 /** traffic-acceleration-status. Default: `none`. */
 var PoolEdit.trafficAccelerationStatus: String
@@ -7421,73 +7425,245 @@ val ProfileClientSsl.chain: String?
 val ProfileClientSsl.ciphers: String?
     get() = ciphers().orElse(null)
 
+/** Dynamic record sizing. */
+val ProfileClientSsl.allowDynamicRecordSizing: String?
+    get() = allowDynamicRecordSizing().orElse(null)
+
 /** Options. */
 val ProfileClientSsl.options: String?
     get() = options().orElse(null)
+
+/** Expired CRL allowed. */
+val ProfileClientSsl.allowExpiredCrl: String?
+    get() = allowExpiredCrl().orElse(null)
+
+/** Non-SSL connections. */
+val ProfileClientSsl.allowNonSsl: String?
+    get() = allowNonSsl().orElse(null)
+
+/** Frequency of client authentication. */
+val ProfileClientSsl.authenticate: String?
+    get() = authenticate().orElse(null)
+
+/** Certificate chain depth. */
+val ProfileClientSsl.authenticateDepth: Long?
+    get() = authenticateDepth().orNull()
+
+/** Bypass on a client certificate failure. Default: `disabled`. */
+val ProfileClientSsl.bypassOnClientCertFail: String?
+    get() = bypassOnClientCertFail().orElse(null)
+
+/** Bypass on a handshake alert. Default: `disabled`. */
+val ProfileClientSsl.bypassOnHandshakeAlert: String?
+    get() = bypassOnHandshakeAlert().orElse(null)
+
+/** Unknown OCSP status of a delegated certificate. */
+val ProfileClientSsl.c3dDropUnknownOcspStatus: String?
+    get() = c3dDropUnknownOcspStatus().orElse(null)
+
+/** Trusted certificate authorities. */
+val ProfileClientSsl.caFile: String?
+    get() = caFile().orElse(null)
+
+/** Session cache size. */
+val ProfileClientSsl.cacheSize: Long?
+    get() = cacheSize().orNull()
+
+/** Session cache timeout. */
+val ProfileClientSsl.cacheTimeout: Long?
+    get() = cacheTimeout().orNull()
+
+/** Lifespan of a made certificate. Default: `30`. */
+val ProfileClientSsl.certLifespan: Long?
+    get() = certLifespan().orNull()
+
+/** Certificate lookup by address and port. Default: `disabled`. */
+val ProfileClientSsl.certLookupByIpaddrPort: String?
+    get() = certLookupByIpaddrPort().orElse(null)
+
+/** Advertised certificate authorities. */
+val ProfileClientSsl.clientCertCa: String?
+    get() = clientCertCa().orElse(null)
+
+/** TLS 1.3 early data. */
+val ProfileClientSsl.data0rtt: String?
+    get() = data0rtt().orElse(null)
+
+/** Default action of the forward proxy bypass. Default: `intercept`. */
+val ProfileClientSsl.forwardProxyBypassDefaultAction: String?
+    get() = forwardProxyBypassDefaultAction().orElse(null)
+
+/** Generic alert. Default: `enabled`. */
+val ProfileClientSsl.genericAlert: String?
+    get() = genericAlert().orElse(null)
+
+/** Handshake timeout. */
+val ProfileClientSsl.handshakeTimeout: String?
+    get() = handshakeTimeout().orElse(null)
+
+/** CA key chain comes from the parent. The device sets it. */
+val ProfileClientSsl.inheritCaCertkeychain: String?
+    get() = inheritCaCertkeychain().orElse(null)
+
+/** Key chain comes from the parent. Default: `false`. The device sets it. */
+val ProfileClientSsl.inheritCertkeychain: String?
+    get() = inheritCertkeychain().orElse(null)
+
+/** Log publisher. */
+val ProfileClientSsl.logPublisher: String?
+    get() = logPublisher().orElse(null)
+
+/** Log level of delegation events. */
+val ProfileClientSsl.logSslC3dEvents: String?
+    get() = logSslC3dEvents().orElse(null)
+
+/** Log level of client authentication events. */
+val ProfileClientSsl.logSslClientAuthenticationEvents: String?
+    get() = logSslClientAuthenticationEvents().orElse(null)
+
+/** Log level of forward proxy events. */
+val ProfileClientSsl.logSslForwardProxyEvents: String?
+    get() = logSslForwardProxyEvents().orElse(null)
+
+/** Log level of handshake events. */
+val ProfileClientSsl.logSslHandshakeEvents: String?
+    get() = logSslHandshakeEvents().orElse(null)
+
+/** Maximum active handshakes. Default: `0`. */
+val ProfileClientSsl.maxActiveHandshakes: String?
+    get() = maxActiveHandshakes().orElse(null)
+
+/** Maximum renegotiations of the profile each minute. Default: `0`. */
+val ProfileClientSsl.maxAggregateRenegotiationPerMinute: String?
+    get() = maxAggregateRenegotiationPerMinute().orElse(null)
+
+/** Maximum renegotiations of a connection each minute. Default: `5`. */
+val ProfileClientSsl.maxRenegotiationsPerMinute: Long?
+    get() = maxRenegotiationsPerMinute().orNull()
+
+/** Maximum record size. */
+val ProfileClientSsl.maximumRecordSize: Long?
+    get() = maximumRecordSize().orNull()
+
+/** ModSSL methods. */
+val ProfileClientSsl.modSslMethods: String?
+    get() = modSslMethods().orElse(null)
+
+/** State. Default: `disabled`. */
+val ProfileClientSsl.mode: String?
+    get() = mode().orElse(null)
+
+/** Certificate status goes to the virtual server. Default: `disabled`. */
+val ProfileClientSsl.notifyCertStatusToVirtualServer: String?
+    get() = notifyCertStatusToVirtualServer().orElse(null)
+
+/** OCSP stapling. Default: `disabled`. */
+val ProfileClientSsl.ocspStapling: String?
+    get() = ocspStapling().orElse(null)
+
+/** Client certificate. Default: `ignore`. */
+val ProfileClientSsl.peerCertMode: String?
+    get() = peerCertMode().orElse(null)
+
+/** Timeout when the peer does not renegotiate. Default: `10`. */
+val ProfileClientSsl.peerNoRenegotiateTimeout: String?
+    get() = peerNoRenegotiateTimeout().orElse(null)
+
+/** Proxy SSL. Default: `disabled`. */
+val ProfileClientSsl.proxySsl: String?
+    get() = proxySsl().orElse(null)
+
+/** Proxy SSL passthrough. Default: `disabled`. */
+val ProfileClientSsl.proxySslPassthrough: String?
+    get() = proxySslPassthrough().orElse(null)
+
+/** Maximum record delay of a renegotiation. */
+val ProfileClientSsl.renegotiateMaxRecordDelay: String?
+    get() = renegotiateMaxRecordDelay().orElse(null)
+
+/** Renegotiation period. */
+val ProfileClientSsl.renegotiatePeriod: String?
+    get() = renegotiatePeriod().orElse(null)
+
+/** Renegotiation size in megabytes. */
+val ProfileClientSsl.renegotiateSize: String?
+    get() = renegotiateSize().orElse(null)
+
+/** Renegotiation. */
+val ProfileClientSsl.renegotiation: String?
+    get() = renegotiation().orElse(null)
+
+/** Client certificate stays in the session. Default: `true`. */
+val ProfileClientSsl.retainCertificate: String?
+    get() = retainCertificate().orElse(null)
+
+/** Secure renegotiation. Default: `request`. */
+val ProfileClientSsl.secureRenegotiation: String?
+    get() = secureRenegotiation().orElse(null)
+
+/** Server name. */
+val ProfileClientSsl.serverName: String?
+    get() = serverName().orElse(null)
+
+/** Session mirroring. Default: `disabled`. */
+val ProfileClientSsl.sessionMirroring: String?
+    get() = sessionMirroring().orElse(null)
+
+/** Session ticket. */
+val ProfileClientSsl.sessionTicket: String?
+    get() = sessionTicket().orElse(null)
+
+/** Session ticket timeout. Default: `0`. */
+val ProfileClientSsl.sessionTicketTimeout: Long?
+    get() = sessionTicketTimeout().orNull()
+
+/** Default profile for SNI. Default: `false`. */
+val ProfileClientSsl.sniDefault: String?
+    get() = sniDefault().orElse(null)
+
+/** SNI is required. Default: `false`. */
+val ProfileClientSsl.sniRequire: String?
+    get() = sniRequire().orElse(null)
+
+/** Client certificate constrained delegation. */
+val ProfileClientSsl.sslC3d: String?
+    get() = sslC3d().orElse(null)
+
+/** Forward proxy. Default: `disabled`. */
+val ProfileClientSsl.sslForwardProxy: String?
+    get() = sslForwardProxy().orElse(null)
+
+/** Forward proxy bypass. Default: `disabled`. */
+val ProfileClientSsl.sslForwardProxyBypass: String?
+    get() = sslForwardProxyBypass().orElse(null)
+
+/** Verified handshake of the forward proxy. */
+val ProfileClientSsl.sslForwardProxyVerifiedHandshake: String?
+    get() = sslForwardProxyVerifiedHandshake().orElse(null)
+
+/** Signature hash. Default: `any`. */
+val ProfileClientSsl.sslSignHash: String?
+    get() = sslSignHash().orElse(null)
+
+/** Strict resume. */
+val ProfileClientSsl.strictResume: String?
+    get() = strictResume().orElse(null)
+
+/** Unclean shutdown. */
+val ProfileClientSsl.uncleanShutdown: String?
+    get() = uncleanShutdown().orElse(null)
 
 /** alert-timeout. */
 val ProfileClientSsl.alertTimeout: String?
     get() = alertTimeout().orElse(null)
 
-/** allow-dynamic-record-sizing. */
-val ProfileClientSsl.allowDynamicRecordSizing: String?
-    get() = allowDynamicRecordSizing().orElse(null)
-
-/** allow-expired-crl. */
-val ProfileClientSsl.allowExpiredCrl: String?
-    get() = allowExpiredCrl().orElse(null)
-
-/** allow-non-ssl. */
-val ProfileClientSsl.allowNonSsl: String?
-    get() = allowNonSsl().orElse(null)
-
 /** app-service. */
 val ProfileClientSsl.appService: String?
     get() = appService().orElse(null)
 
-/** authenticate. */
-val ProfileClientSsl.authenticate: String?
-    get() = authenticate().orElse(null)
-
-/** authenticate-depth. */
-val ProfileClientSsl.authenticateDepth: Long?
-    get() = authenticateDepth().orNull()
-
-/** bypass-on-client-cert-fail. Default: `disabled`. */
-val ProfileClientSsl.bypassOnClientCertFail: String?
-    get() = bypassOnClientCertFail().orElse(null)
-
-/** bypass-on-handshake-alert. Default: `disabled`. */
-val ProfileClientSsl.bypassOnHandshakeAlert: String?
-    get() = bypassOnHandshakeAlert().orElse(null)
-
-/** ca-file. */
-val ProfileClientSsl.caFile: String?
-    get() = caFile().orElse(null)
-
-/** cache-size. */
-val ProfileClientSsl.cacheSize: Long?
-    get() = cacheSize().orNull()
-
-/** cache-timeout. */
-val ProfileClientSsl.cacheTimeout: Long?
-    get() = cacheTimeout().orNull()
-
 /** cert-extension-includes. */
 val ProfileClientSsl.certExtensionIncludes: String?
     get() = certExtensionIncludes().orElse(null)
-
-/** cert-lifespan. Default: `30`. */
-val ProfileClientSsl.certLifespan: Long?
-    get() = certLifespan().orNull()
-
-/** cert-lookup-by-ipaddr-port. Default: `disabled`. */
-val ProfileClientSsl.certLookupByIpaddrPort: String?
-    get() = certLookupByIpaddrPort().orElse(null)
-
-/** client-cert-ca. */
-val ProfileClientSsl.clientCertCa: String?
-    get() = clientCertCa().orElse(null)
 
 /** crl-file. */
 val ProfileClientSsl.crlFile: String?
@@ -7505,18 +7681,6 @@ val ProfileClientSsl.destinationIpBlacklist: String?
 val ProfileClientSsl.destinationIpWhitelist: String?
     get() = destinationIpWhitelist().orElse(null)
 
-/** forward-proxy-bypass-default-action. Default: `intercept`. */
-val ProfileClientSsl.forwardProxyBypassDefaultAction: String?
-    get() = forwardProxyBypassDefaultAction().orElse(null)
-
-/** generic-alert. Default: `enabled`. */
-val ProfileClientSsl.genericAlert: String?
-    get() = genericAlert().orElse(null)
-
-/** handshake-timeout. */
-val ProfileClientSsl.handshakeTimeout: String?
-    get() = handshakeTimeout().orElse(null)
-
 /** hostname-blacklist. */
 val ProfileClientSsl.hostnameBlacklist: String?
     get() = hostnameBlacklist().orElse(null)
@@ -7525,42 +7689,6 @@ val ProfileClientSsl.hostnameBlacklist: String?
 val ProfileClientSsl.hostnameWhitelist: String?
     get() = hostnameWhitelist().orElse(null)
 
-/** inherit-certkeychain. Default: `false`. */
-val ProfileClientSsl.inheritCertkeychain: String?
-    get() = inheritCertkeychain().orElse(null)
-
-/** max-active-handshakes. Default: `0`. */
-val ProfileClientSsl.maxActiveHandshakes: String?
-    get() = maxActiveHandshakes().orElse(null)
-
-/** max-aggregate-renegotiation-per-minute. Default: `0`. */
-val ProfileClientSsl.maxAggregateRenegotiationPerMinute: String?
-    get() = maxAggregateRenegotiationPerMinute().orElse(null)
-
-/** max-renegotiations-per-minute. Default: `5`. */
-val ProfileClientSsl.maxRenegotiationsPerMinute: Long?
-    get() = maxRenegotiationsPerMinute().orNull()
-
-/** maximum-record-size. */
-val ProfileClientSsl.maximumRecordSize: Long?
-    get() = maximumRecordSize().orNull()
-
-/** mod-ssl-methods. */
-val ProfileClientSsl.modSslMethods: String?
-    get() = modSslMethods().orElse(null)
-
-/** mode. Default: `disabled`. */
-val ProfileClientSsl.mode: String?
-    get() = mode().orElse(null)
-
-/** notify-cert-status-to-virtual-server. Default: `disabled`. */
-val ProfileClientSsl.notifyCertStatusToVirtualServer: String?
-    get() = notifyCertStatusToVirtualServer().orElse(null)
-
-/** ocsp-stapling. Default: `disabled`. */
-val ProfileClientSsl.ocspStapling: String?
-    get() = ocspStapling().orElse(null)
-
 /** tm-partition. Default: `Common`. */
 val ProfileClientSsl.tmPartition: String?
     get() = tmPartition().orElse(null)
@@ -7568,14 +7696,6 @@ val ProfileClientSsl.tmPartition: String?
 /** passphrase. */
 val ProfileClientSsl.passphrase: String?
     get() = passphrase().orElse(null)
-
-/** peer-cert-mode. Default: `ignore`. */
-val ProfileClientSsl.peerCertMode: String?
-    get() = peerCertMode().orElse(null)
-
-/** peer-no-renegotiate-timeout. Default: `10`. */
-val ProfileClientSsl.peerNoRenegotiateTimeout: String?
-    get() = peerNoRenegotiateTimeout().orElse(null)
 
 /** proxy-ca-cert. */
 val ProfileClientSsl.proxyCaCert: String?
@@ -7589,62 +7709,6 @@ val ProfileClientSsl.proxyCaKey: String?
 val ProfileClientSsl.proxyCaPassphrase: String?
     get() = proxyCaPassphrase().orElse(null)
 
-/** proxy-ssl. Default: `disabled`. */
-val ProfileClientSsl.proxySsl: String?
-    get() = proxySsl().orElse(null)
-
-/** proxy-ssl-passthrough. Default: `disabled`. */
-val ProfileClientSsl.proxySslPassthrough: String?
-    get() = proxySslPassthrough().orElse(null)
-
-/** renegotiate-max-record-delay. */
-val ProfileClientSsl.renegotiateMaxRecordDelay: String?
-    get() = renegotiateMaxRecordDelay().orElse(null)
-
-/** renegotiate-period. */
-val ProfileClientSsl.renegotiatePeriod: String?
-    get() = renegotiatePeriod().orElse(null)
-
-/** renegotiate-size. */
-val ProfileClientSsl.renegotiateSize: String?
-    get() = renegotiateSize().orElse(null)
-
-/** renegotiation. */
-val ProfileClientSsl.renegotiation: String?
-    get() = renegotiation().orElse(null)
-
-/** retain-certificate. Default: `true`. */
-val ProfileClientSsl.retainCertificate: String?
-    get() = retainCertificate().orElse(null)
-
-/** secure-renegotiation. Default: `request`. */
-val ProfileClientSsl.secureRenegotiation: String?
-    get() = secureRenegotiation().orElse(null)
-
-/** server-name. */
-val ProfileClientSsl.serverName: String?
-    get() = serverName().orElse(null)
-
-/** session-mirroring. Default: `disabled`. */
-val ProfileClientSsl.sessionMirroring: String?
-    get() = sessionMirroring().orElse(null)
-
-/** session-ticket. */
-val ProfileClientSsl.sessionTicket: String?
-    get() = sessionTicket().orElse(null)
-
-/** session-ticket-timeout. Default: `0`. */
-val ProfileClientSsl.sessionTicketTimeout: Long?
-    get() = sessionTicketTimeout().orNull()
-
-/** sni-default. Default: `false`. */
-val ProfileClientSsl.sniDefault: String?
-    get() = sniDefault().orElse(null)
-
-/** sni-require. Default: `false`. */
-val ProfileClientSsl.sniRequire: String?
-    get() = sniRequire().orElse(null)
-
 /** source-ip-blacklist. */
 val ProfileClientSsl.sourceIpBlacklist: String?
     get() = sourceIpBlacklist().orElse(null)
@@ -7652,26 +7716,6 @@ val ProfileClientSsl.sourceIpBlacklist: String?
 /** source-ip-whitelist. */
 val ProfileClientSsl.sourceIpWhitelist: String?
     get() = sourceIpWhitelist().orElse(null)
-
-/** ssl-forward-proxy. Default: `disabled`. */
-val ProfileClientSsl.sslForwardProxy: String?
-    get() = sslForwardProxy().orElse(null)
-
-/** ssl-forward-proxy-bypass. Default: `disabled`. */
-val ProfileClientSsl.sslForwardProxyBypass: String?
-    get() = sslForwardProxyBypass().orElse(null)
-
-/** ssl-sign-hash. Default: `any`. */
-val ProfileClientSsl.sslSignHash: String?
-    get() = sslSignHash().orElse(null)
-
-/** strict-resume. */
-val ProfileClientSsl.strictResume: String?
-    get() = strictResume().orElse(null)
-
-/** unclean-shutdown. */
-val ProfileClientSsl.uncleanShutdown: String?
-    get() = uncleanShutdown().orElse(null)
 
 /** Returns the edit of a `ltm/profile/client-ssl` in this transaction. No I/O. */
 fun Transaction.edit(target: ProfileClientSsl): ProfileClientSslEdit =
@@ -7707,90 +7751,295 @@ var ProfileClientSslEdit.ciphers: String
     get() = writeOnly("ciphers")
     set(value) = setCiphers(value)
 
+/** Dynamic record sizing. */
+var ProfileClientSslEdit.allowDynamicRecordSizing: String
+    get() = writeOnly("allow-dynamic-record-sizing")
+    set(value) = setAllowDynamicRecordSizing(value)
+
 /** Options. */
 var ProfileClientSslEdit.options: String
     get() = writeOnly("options")
     set(value) = setOptions(value)
+
+/** Expired CRL allowed. */
+var ProfileClientSslEdit.allowExpiredCrl: String
+    get() = writeOnly("allow-expired-crl")
+    set(value) = setAllowExpiredCrl(value)
+
+/** Non-SSL connections. */
+var ProfileClientSslEdit.allowNonSsl: String
+    get() = writeOnly("allow-non-ssl")
+    set(value) = setAllowNonSsl(value)
+
+/** Frequency of client authentication. */
+var ProfileClientSslEdit.authenticate: String
+    get() = writeOnly("authenticate")
+    set(value) = setAuthenticate(value)
+
+/** Certificate chain depth. */
+var ProfileClientSslEdit.authenticateDepth: Long
+    get() = writeOnly("authenticate-depth")
+    set(value) = setAuthenticateDepth(value)
+
+/** Bypass on a client certificate failure. Default: `disabled`. */
+var ProfileClientSslEdit.bypassOnClientCertFail: String
+    get() = writeOnly("bypass-on-client-cert-fail")
+    set(value) = setBypassOnClientCertFail(value)
+
+/** Bypass on a handshake alert. Default: `disabled`. */
+var ProfileClientSslEdit.bypassOnHandshakeAlert: String
+    get() = writeOnly("bypass-on-handshake-alert")
+    set(value) = setBypassOnHandshakeAlert(value)
+
+/** Unknown OCSP status of a delegated certificate. */
+var ProfileClientSslEdit.c3dDropUnknownOcspStatus: String
+    get() = writeOnly("c3d-drop-unknown-ocsp-status")
+    set(value) = setC3dDropUnknownOcspStatus(value)
+
+/** Trusted certificate authorities. */
+var ProfileClientSslEdit.caFile: String
+    get() = writeOnly("ca-file")
+    set(value) = setCaFile(value)
+
+/** Session cache size. */
+var ProfileClientSslEdit.cacheSize: Long
+    get() = writeOnly("cache-size")
+    set(value) = setCacheSize(value)
+
+/** Session cache timeout. */
+var ProfileClientSslEdit.cacheTimeout: Long
+    get() = writeOnly("cache-timeout")
+    set(value) = setCacheTimeout(value)
+
+/** Lifespan of a made certificate. Default: `30`. */
+var ProfileClientSslEdit.certLifespan: Long
+    get() = writeOnly("cert-lifespan")
+    set(value) = setCertLifespan(value)
+
+/** Certificate lookup by address and port. Default: `disabled`. */
+var ProfileClientSslEdit.certLookupByIpaddrPort: String
+    get() = writeOnly("cert-lookup-by-ipaddr-port")
+    set(value) = setCertLookupByIpaddrPort(value)
+
+/** Advertised certificate authorities. */
+var ProfileClientSslEdit.clientCertCa: String
+    get() = writeOnly("client-cert-ca")
+    set(value) = setClientCertCa(value)
+
+/** TLS 1.3 early data. */
+var ProfileClientSslEdit.data0rtt: String
+    get() = writeOnly("data-0rtt")
+    set(value) = setData0rtt(value)
+
+/** Default action of the forward proxy bypass. Default: `intercept`. */
+var ProfileClientSslEdit.forwardProxyBypassDefaultAction: String
+    get() = writeOnly("forward-proxy-bypass-default-action")
+    set(value) = setForwardProxyBypassDefaultAction(value)
+
+/** Generic alert. Default: `enabled`. */
+var ProfileClientSslEdit.genericAlert: String
+    get() = writeOnly("generic-alert")
+    set(value) = setGenericAlert(value)
+
+/** Handshake timeout. */
+var ProfileClientSslEdit.handshakeTimeout: String
+    get() = writeOnly("handshake-timeout")
+    set(value) = setHandshakeTimeout(value)
+
+/** Log publisher. */
+var ProfileClientSslEdit.logPublisher: String
+    get() = writeOnly("log-publisher")
+    set(value) = setLogPublisher(value)
+
+/** Log level of delegation events. */
+var ProfileClientSslEdit.logSslC3dEvents: String
+    get() = writeOnly("log-ssl-c3d-events")
+    set(value) = setLogSslC3dEvents(value)
+
+/** Log level of client authentication events. */
+var ProfileClientSslEdit.logSslClientAuthenticationEvents: String
+    get() = writeOnly("log-ssl-client-authentication-events")
+    set(value) = setLogSslClientAuthenticationEvents(value)
+
+/** Log level of forward proxy events. */
+var ProfileClientSslEdit.logSslForwardProxyEvents: String
+    get() = writeOnly("log-ssl-forward-proxy-events")
+    set(value) = setLogSslForwardProxyEvents(value)
+
+/** Log level of handshake events. */
+var ProfileClientSslEdit.logSslHandshakeEvents: String
+    get() = writeOnly("log-ssl-handshake-events")
+    set(value) = setLogSslHandshakeEvents(value)
+
+/** Maximum active handshakes. Default: `0`. */
+var ProfileClientSslEdit.maxActiveHandshakes: String
+    get() = writeOnly("max-active-handshakes")
+    set(value) = setMaxActiveHandshakes(value)
+
+/** Maximum renegotiations of the profile each minute. Default: `0`. */
+var ProfileClientSslEdit.maxAggregateRenegotiationPerMinute: String
+    get() = writeOnly("max-aggregate-renegotiation-per-minute")
+    set(value) = setMaxAggregateRenegotiationPerMinute(value)
+
+/** Maximum renegotiations of a connection each minute. Default: `5`. */
+var ProfileClientSslEdit.maxRenegotiationsPerMinute: Long
+    get() = writeOnly("max-renegotiations-per-minute")
+    set(value) = setMaxRenegotiationsPerMinute(value)
+
+/** Maximum record size. */
+var ProfileClientSslEdit.maximumRecordSize: Long
+    get() = writeOnly("maximum-record-size")
+    set(value) = setMaximumRecordSize(value)
+
+/** ModSSL methods. */
+var ProfileClientSslEdit.modSslMethods: String
+    get() = writeOnly("mod-ssl-methods")
+    set(value) = setModSslMethods(value)
+
+/** State. Default: `disabled`. */
+var ProfileClientSslEdit.mode: String
+    get() = writeOnly("mode")
+    set(value) = setMode(value)
+
+/** Certificate status goes to the virtual server. Default: `disabled`. */
+var ProfileClientSslEdit.notifyCertStatusToVirtualServer: String
+    get() = writeOnly("notify-cert-status-to-virtual-server")
+    set(value) = setNotifyCertStatusToVirtualServer(value)
+
+/** OCSP stapling. Default: `disabled`. */
+var ProfileClientSslEdit.ocspStapling: String
+    get() = writeOnly("ocsp-stapling")
+    set(value) = setOcspStapling(value)
+
+/** Client certificate. Default: `ignore`. */
+var ProfileClientSslEdit.peerCertMode: String
+    get() = writeOnly("peer-cert-mode")
+    set(value) = setPeerCertMode(value)
+
+/** Timeout when the peer does not renegotiate. Default: `10`. */
+var ProfileClientSslEdit.peerNoRenegotiateTimeout: String
+    get() = writeOnly("peer-no-renegotiate-timeout")
+    set(value) = setPeerNoRenegotiateTimeout(value)
+
+/** Proxy SSL. Default: `disabled`. */
+var ProfileClientSslEdit.proxySsl: String
+    get() = writeOnly("proxy-ssl")
+    set(value) = setProxySsl(value)
+
+/** Proxy SSL passthrough. Default: `disabled`. */
+var ProfileClientSslEdit.proxySslPassthrough: String
+    get() = writeOnly("proxy-ssl-passthrough")
+    set(value) = setProxySslPassthrough(value)
+
+/** Maximum record delay of a renegotiation. */
+var ProfileClientSslEdit.renegotiateMaxRecordDelay: String
+    get() = writeOnly("renegotiate-max-record-delay")
+    set(value) = setRenegotiateMaxRecordDelay(value)
+
+/** Renegotiation period. */
+var ProfileClientSslEdit.renegotiatePeriod: String
+    get() = writeOnly("renegotiate-period")
+    set(value) = setRenegotiatePeriod(value)
+
+/** Renegotiation size in megabytes. */
+var ProfileClientSslEdit.renegotiateSize: String
+    get() = writeOnly("renegotiate-size")
+    set(value) = setRenegotiateSize(value)
+
+/** Renegotiation. */
+var ProfileClientSslEdit.renegotiation: String
+    get() = writeOnly("renegotiation")
+    set(value) = setRenegotiation(value)
+
+/** Client certificate stays in the session. Default: `true`. */
+var ProfileClientSslEdit.retainCertificate: String
+    get() = writeOnly("retain-certificate")
+    set(value) = setRetainCertificate(value)
+
+/** Secure renegotiation. Default: `request`. */
+var ProfileClientSslEdit.secureRenegotiation: String
+    get() = writeOnly("secure-renegotiation")
+    set(value) = setSecureRenegotiation(value)
+
+/** Server name. */
+var ProfileClientSslEdit.serverName: String
+    get() = writeOnly("server-name")
+    set(value) = setServerName(value)
+
+/** Session mirroring. Default: `disabled`. */
+var ProfileClientSslEdit.sessionMirroring: String
+    get() = writeOnly("session-mirroring")
+    set(value) = setSessionMirroring(value)
+
+/** Session ticket. */
+var ProfileClientSslEdit.sessionTicket: String
+    get() = writeOnly("session-ticket")
+    set(value) = setSessionTicket(value)
+
+/** Session ticket timeout. Default: `0`. */
+var ProfileClientSslEdit.sessionTicketTimeout: Long
+    get() = writeOnly("session-ticket-timeout")
+    set(value) = setSessionTicketTimeout(value)
+
+/** Default profile for SNI. Default: `false`. */
+var ProfileClientSslEdit.sniDefault: String
+    get() = writeOnly("sni-default")
+    set(value) = setSniDefault(value)
+
+/** SNI is required. Default: `false`. */
+var ProfileClientSslEdit.sniRequire: String
+    get() = writeOnly("sni-require")
+    set(value) = setSniRequire(value)
+
+/** Client certificate constrained delegation. */
+var ProfileClientSslEdit.sslC3d: String
+    get() = writeOnly("ssl-c3d")
+    set(value) = setSslC3d(value)
+
+/** Forward proxy. Default: `disabled`. */
+var ProfileClientSslEdit.sslForwardProxy: String
+    get() = writeOnly("ssl-forward-proxy")
+    set(value) = setSslForwardProxy(value)
+
+/** Forward proxy bypass. Default: `disabled`. */
+var ProfileClientSslEdit.sslForwardProxyBypass: String
+    get() = writeOnly("ssl-forward-proxy-bypass")
+    set(value) = setSslForwardProxyBypass(value)
+
+/** Verified handshake of the forward proxy. */
+var ProfileClientSslEdit.sslForwardProxyVerifiedHandshake: String
+    get() = writeOnly("ssl-forward-proxy-verified-handshake")
+    set(value) = setSslForwardProxyVerifiedHandshake(value)
+
+/** Signature hash. Default: `any`. */
+var ProfileClientSslEdit.sslSignHash: String
+    get() = writeOnly("ssl-sign-hash")
+    set(value) = setSslSignHash(value)
+
+/** Strict resume. */
+var ProfileClientSslEdit.strictResume: String
+    get() = writeOnly("strict-resume")
+    set(value) = setStrictResume(value)
+
+/** Unclean shutdown. */
+var ProfileClientSslEdit.uncleanShutdown: String
+    get() = writeOnly("unclean-shutdown")
+    set(value) = setUncleanShutdown(value)
 
 /** alert-timeout. */
 var ProfileClientSslEdit.alertTimeout: String
     get() = writeOnly("alert-timeout")
     set(value) = setAlertTimeout(value)
 
-/** allow-dynamic-record-sizing. */
-var ProfileClientSslEdit.allowDynamicRecordSizing: String
-    get() = writeOnly("allow-dynamic-record-sizing")
-    set(value) = setAllowDynamicRecordSizing(value)
-
-/** allow-expired-crl. */
-var ProfileClientSslEdit.allowExpiredCrl: String
-    get() = writeOnly("allow-expired-crl")
-    set(value) = setAllowExpiredCrl(value)
-
-/** allow-non-ssl. */
-var ProfileClientSslEdit.allowNonSsl: String
-    get() = writeOnly("allow-non-ssl")
-    set(value) = setAllowNonSsl(value)
-
 /** app-service. */
 var ProfileClientSslEdit.appService: String
     get() = writeOnly("app-service")
     set(value) = setAppService(value)
 
-/** authenticate. */
-var ProfileClientSslEdit.authenticate: String
-    get() = writeOnly("authenticate")
-    set(value) = setAuthenticate(value)
-
-/** authenticate-depth. */
-var ProfileClientSslEdit.authenticateDepth: Long
-    get() = writeOnly("authenticate-depth")
-    set(value) = setAuthenticateDepth(value)
-
-/** bypass-on-client-cert-fail. Default: `disabled`. */
-var ProfileClientSslEdit.bypassOnClientCertFail: String
-    get() = writeOnly("bypass-on-client-cert-fail")
-    set(value) = setBypassOnClientCertFail(value)
-
-/** bypass-on-handshake-alert. Default: `disabled`. */
-var ProfileClientSslEdit.bypassOnHandshakeAlert: String
-    get() = writeOnly("bypass-on-handshake-alert")
-    set(value) = setBypassOnHandshakeAlert(value)
-
-/** ca-file. */
-var ProfileClientSslEdit.caFile: String
-    get() = writeOnly("ca-file")
-    set(value) = setCaFile(value)
-
-/** cache-size. */
-var ProfileClientSslEdit.cacheSize: Long
-    get() = writeOnly("cache-size")
-    set(value) = setCacheSize(value)
-
-/** cache-timeout. */
-var ProfileClientSslEdit.cacheTimeout: Long
-    get() = writeOnly("cache-timeout")
-    set(value) = setCacheTimeout(value)
-
 /** cert-extension-includes. */
 var ProfileClientSslEdit.certExtensionIncludes: String
     get() = writeOnly("cert-extension-includes")
     set(value) = setCertExtensionIncludes(value)
-
-/** cert-lifespan. Default: `30`. */
-var ProfileClientSslEdit.certLifespan: Long
-    get() = writeOnly("cert-lifespan")
-    set(value) = setCertLifespan(value)
-
-/** cert-lookup-by-ipaddr-port. Default: `disabled`. */
-var ProfileClientSslEdit.certLookupByIpaddrPort: String
-    get() = writeOnly("cert-lookup-by-ipaddr-port")
-    set(value) = setCertLookupByIpaddrPort(value)
-
-/** client-cert-ca. */
-var ProfileClientSslEdit.clientCertCa: String
-    get() = writeOnly("client-cert-ca")
-    set(value) = setClientCertCa(value)
 
 /** crl-file. */
 var ProfileClientSslEdit.crlFile: String
@@ -7812,21 +8061,6 @@ var ProfileClientSslEdit.destinationIpWhitelist: String
     get() = writeOnly("destination-ip-whitelist")
     set(value) = setDestinationIpWhitelist(value)
 
-/** forward-proxy-bypass-default-action. Default: `intercept`. */
-var ProfileClientSslEdit.forwardProxyBypassDefaultAction: String
-    get() = writeOnly("forward-proxy-bypass-default-action")
-    set(value) = setForwardProxyBypassDefaultAction(value)
-
-/** generic-alert. Default: `enabled`. */
-var ProfileClientSslEdit.genericAlert: String
-    get() = writeOnly("generic-alert")
-    set(value) = setGenericAlert(value)
-
-/** handshake-timeout. */
-var ProfileClientSslEdit.handshakeTimeout: String
-    get() = writeOnly("handshake-timeout")
-    set(value) = setHandshakeTimeout(value)
-
 /** hostname-blacklist. */
 var ProfileClientSslEdit.hostnameBlacklist: String
     get() = writeOnly("hostname-blacklist")
@@ -7837,51 +8071,6 @@ var ProfileClientSslEdit.hostnameWhitelist: String
     get() = writeOnly("hostname-whitelist")
     set(value) = setHostnameWhitelist(value)
 
-/** inherit-certkeychain. Default: `false`. */
-var ProfileClientSslEdit.inheritCertkeychain: String
-    get() = writeOnly("inherit-certkeychain")
-    set(value) = setInheritCertkeychain(value)
-
-/** max-active-handshakes. Default: `0`. */
-var ProfileClientSslEdit.maxActiveHandshakes: String
-    get() = writeOnly("max-active-handshakes")
-    set(value) = setMaxActiveHandshakes(value)
-
-/** max-aggregate-renegotiation-per-minute. Default: `0`. */
-var ProfileClientSslEdit.maxAggregateRenegotiationPerMinute: String
-    get() = writeOnly("max-aggregate-renegotiation-per-minute")
-    set(value) = setMaxAggregateRenegotiationPerMinute(value)
-
-/** max-renegotiations-per-minute. Default: `5`. */
-var ProfileClientSslEdit.maxRenegotiationsPerMinute: Long
-    get() = writeOnly("max-renegotiations-per-minute")
-    set(value) = setMaxRenegotiationsPerMinute(value)
-
-/** maximum-record-size. */
-var ProfileClientSslEdit.maximumRecordSize: Long
-    get() = writeOnly("maximum-record-size")
-    set(value) = setMaximumRecordSize(value)
-
-/** mod-ssl-methods. */
-var ProfileClientSslEdit.modSslMethods: String
-    get() = writeOnly("mod-ssl-methods")
-    set(value) = setModSslMethods(value)
-
-/** mode. Default: `disabled`. */
-var ProfileClientSslEdit.mode: String
-    get() = writeOnly("mode")
-    set(value) = setMode(value)
-
-/** notify-cert-status-to-virtual-server. Default: `disabled`. */
-var ProfileClientSslEdit.notifyCertStatusToVirtualServer: String
-    get() = writeOnly("notify-cert-status-to-virtual-server")
-    set(value) = setNotifyCertStatusToVirtualServer(value)
-
-/** ocsp-stapling. Default: `disabled`. */
-var ProfileClientSslEdit.ocspStapling: String
-    get() = writeOnly("ocsp-stapling")
-    set(value) = setOcspStapling(value)
-
 /** tm-partition. Default: `Common`. */
 var ProfileClientSslEdit.tmPartition: String
     get() = writeOnly("tm-partition")
@@ -7891,16 +8080,6 @@ var ProfileClientSslEdit.tmPartition: String
 var ProfileClientSslEdit.passphrase: String
     get() = writeOnly("passphrase")
     set(value) = setPassphrase(value)
-
-/** peer-cert-mode. Default: `ignore`. */
-var ProfileClientSslEdit.peerCertMode: String
-    get() = writeOnly("peer-cert-mode")
-    set(value) = setPeerCertMode(value)
-
-/** peer-no-renegotiate-timeout. Default: `10`. */
-var ProfileClientSslEdit.peerNoRenegotiateTimeout: String
-    get() = writeOnly("peer-no-renegotiate-timeout")
-    set(value) = setPeerNoRenegotiateTimeout(value)
 
 /** proxy-ca-cert. */
 var ProfileClientSslEdit.proxyCaCert: String
@@ -7917,76 +8096,6 @@ var ProfileClientSslEdit.proxyCaPassphrase: String
     get() = writeOnly("proxy-ca-passphrase")
     set(value) = setProxyCaPassphrase(value)
 
-/** proxy-ssl. Default: `disabled`. */
-var ProfileClientSslEdit.proxySsl: String
-    get() = writeOnly("proxy-ssl")
-    set(value) = setProxySsl(value)
-
-/** proxy-ssl-passthrough. Default: `disabled`. */
-var ProfileClientSslEdit.proxySslPassthrough: String
-    get() = writeOnly("proxy-ssl-passthrough")
-    set(value) = setProxySslPassthrough(value)
-
-/** renegotiate-max-record-delay. */
-var ProfileClientSslEdit.renegotiateMaxRecordDelay: String
-    get() = writeOnly("renegotiate-max-record-delay")
-    set(value) = setRenegotiateMaxRecordDelay(value)
-
-/** renegotiate-period. */
-var ProfileClientSslEdit.renegotiatePeriod: String
-    get() = writeOnly("renegotiate-period")
-    set(value) = setRenegotiatePeriod(value)
-
-/** renegotiate-size. */
-var ProfileClientSslEdit.renegotiateSize: String
-    get() = writeOnly("renegotiate-size")
-    set(value) = setRenegotiateSize(value)
-
-/** renegotiation. */
-var ProfileClientSslEdit.renegotiation: String
-    get() = writeOnly("renegotiation")
-    set(value) = setRenegotiation(value)
-
-/** retain-certificate. Default: `true`. */
-var ProfileClientSslEdit.retainCertificate: String
-    get() = writeOnly("retain-certificate")
-    set(value) = setRetainCertificate(value)
-
-/** secure-renegotiation. Default: `request`. */
-var ProfileClientSslEdit.secureRenegotiation: String
-    get() = writeOnly("secure-renegotiation")
-    set(value) = setSecureRenegotiation(value)
-
-/** server-name. */
-var ProfileClientSslEdit.serverName: String
-    get() = writeOnly("server-name")
-    set(value) = setServerName(value)
-
-/** session-mirroring. Default: `disabled`. */
-var ProfileClientSslEdit.sessionMirroring: String
-    get() = writeOnly("session-mirroring")
-    set(value) = setSessionMirroring(value)
-
-/** session-ticket. */
-var ProfileClientSslEdit.sessionTicket: String
-    get() = writeOnly("session-ticket")
-    set(value) = setSessionTicket(value)
-
-/** session-ticket-timeout. Default: `0`. */
-var ProfileClientSslEdit.sessionTicketTimeout: Long
-    get() = writeOnly("session-ticket-timeout")
-    set(value) = setSessionTicketTimeout(value)
-
-/** sni-default. Default: `false`. */
-var ProfileClientSslEdit.sniDefault: String
-    get() = writeOnly("sni-default")
-    set(value) = setSniDefault(value)
-
-/** sni-require. Default: `false`. */
-var ProfileClientSslEdit.sniRequire: String
-    get() = writeOnly("sni-require")
-    set(value) = setSniRequire(value)
-
 /** source-ip-blacklist. */
 var ProfileClientSslEdit.sourceIpBlacklist: String
     get() = writeOnly("source-ip-blacklist")
@@ -7996,31 +8105,6 @@ var ProfileClientSslEdit.sourceIpBlacklist: String
 var ProfileClientSslEdit.sourceIpWhitelist: String
     get() = writeOnly("source-ip-whitelist")
     set(value) = setSourceIpWhitelist(value)
-
-/** ssl-forward-proxy. Default: `disabled`. */
-var ProfileClientSslEdit.sslForwardProxy: String
-    get() = writeOnly("ssl-forward-proxy")
-    set(value) = setSslForwardProxy(value)
-
-/** ssl-forward-proxy-bypass. Default: `disabled`. */
-var ProfileClientSslEdit.sslForwardProxyBypass: String
-    get() = writeOnly("ssl-forward-proxy-bypass")
-    set(value) = setSslForwardProxyBypass(value)
-
-/** ssl-sign-hash. Default: `any`. */
-var ProfileClientSslEdit.sslSignHash: String
-    get() = writeOnly("ssl-sign-hash")
-    set(value) = setSslSignHash(value)
-
-/** strict-resume. */
-var ProfileClientSslEdit.strictResume: String
-    get() = writeOnly("strict-resume")
-    set(value) = setStrictResume(value)
-
-/** unclean-shutdown. */
-var ProfileClientSslEdit.uncleanShutdown: String
-    get() = writeOnly("unclean-shutdown")
-    set(value) = setUncleanShutdown(value)
 
 /** app-service. */
 val ProfileDhcpv4.appService: String?
@@ -11546,6 +11630,10 @@ val ProfileXml.xpathQueries: String?
 val Rule.definition: String?
     get() = definition().orElse(null)
 
+/** Signature is not checked. Default: `false`. */
+val Rule.ignoreVerification: String?
+    get() = ignoreVerification().orElse(null)
+
 /** action. Default: `none`. */
 val Rule.action: String?
     get() = action().orElse(null)
@@ -11565,10 +11653,6 @@ val Rule.definitionSignature: String?
 /** hidden. */
 val Rule.hidden: Boolean?
     get() = hidden().orElse(null)
-
-/** ignore-verification. */
-val Rule.ignoreVerification: String?
-    get() = ignoreVerification().orElse(null)
 
 /** nodelete. */
 val Rule.nodelete: Boolean?
@@ -11602,6 +11686,11 @@ var RuleEdit.definition: String
     get() = writeOnly("definition")
     set(value) = setDefinition(value)
 
+/** Signature is not checked. Default: `false`. */
+var RuleEdit.ignoreVerification: String
+    get() = writeOnly("ignore-verification")
+    set(value) = setIgnoreVerification(value)
+
 /** action. Default: `none`. */
 var RuleEdit.action: String
     get() = writeOnly("action")
@@ -11626,11 +11715,6 @@ var RuleEdit.definitionSignature: String
 var RuleEdit.hidden: Boolean
     get() = writeOnly("hidden")
     set(value) = setHidden(value)
-
-/** ignore-verification. */
-var RuleEdit.ignoreVerification: String
-    get() = writeOnly("ignore-verification")
-    set(value) = setIgnoreVerification(value)
 
 /** nodelete. */
 var RuleEdit.nodelete: Boolean
@@ -12025,6 +12109,10 @@ val Virtual.addressStatus: String?
 val Virtual.description: String?
     get() = description().orElse(null)
 
+/** Auto last hop. Controls automatic last-hop selection for return traffic. Default: `default`. */
+val Virtual.autoLasthop: String?
+    get() = autoLasthop().orElse(null)
+
 /**
  * Destination. Listener address and service port. A BIG-IP address can include a route-domain
  * suffix.
@@ -12032,19 +12120,32 @@ val Virtual.description: String?
 val Virtual.destination: Endpoint?
     get() = destination().orElse(null)
 
+/**
+ * CMP enabled. Controls Clustered Multiprocessing acceleration on supported platforms. Default:
+ * `yes`.
+ */
+val Virtual.cmpEnabled: String?
+    get() = cmpEnabled().orElse(null)
+
 /** Protocol. IP protocol matched by the listener, such as TCP or UDP. Default: `any`. */
 val Virtual.ipProtocol: String?
     get() = ipProtocol().orElse(null)
 
-/**
- * Source address. Source address or network allowed to match this virtual. Default: `0.0.0.0/0`.
- */
+/** Connection limit. Maximum concurrent connections handled by this listener. Default: `0`. */
+val Virtual.connectionLimit: Long?
+    get() = connectionLimit().orNull()
+
+/** Source address. Source address or network allowed to match this virtual. */
 val Virtual.source: String?
     get() = source().orElse(null)
 
 /** State. Allows this listener to accept new connections. Default: `true`. */
 val Virtual.enabled: Boolean?
     get() = enabled().orElse(null)
+
+/** Eviction protected. Default: `disabled`. */
+val Virtual.evictionProtected: String?
+    get() = evictionProtected().orElse(null)
 
 /**
  * Default pool. Default LTM pool that receives traffic unless policy or an iRule directs it
@@ -12053,13 +12154,32 @@ val Virtual.enabled: Boolean?
 val Virtual.defaultPool: String?
     get() = defaultPool().orElse(null)
 
+/**
+ * Fallback persistence profile. Persistence profile used when the default persistence profile is
+ * unavailable.
+ */
+val Virtual.fallbackPersistence: String?
+    get() = fallbackPersistence().orElse(null)
+
+/** Flow eviction policy. Policy for evicting flows as connection usage approaches its limit. */
+val Virtual.flowEvictionPolicy: String?
+    get() = flowEvictionPolicy().orElse(null)
+
 /** iRules. */
 val Virtual.rules: List<String>?
     get() = rules().orElse(null)
 
+/** Enforced firewall policy. Firewall policy actively applied to traffic. */
+val Virtual.fwEnforcedPolicy: String?
+    get() = fwEnforcedPolicy().orElse(null)
+
 /** VLANs and tunnels. */
 val Virtual.vlans: List<String>?
     get() = vlans().orElse(null)
+
+/** Staged firewall policy. Firewall policy evaluated in staged mode. */
+val Virtual.fwStagedPolicy: String?
+    get() = fwStagedPolicy().orElse(null)
 
 /**
  * VLAN list is an allow list. Interprets the selected VLAN list as an allow list for this virtual.
@@ -12067,6 +12187,10 @@ val Virtual.vlans: List<String>?
  */
 val Virtual.vlansEnabled: Boolean?
     get() = vlansEnabled().orElse(null)
+
+/** GTM score. Score available to BIG-IP DNS load-balancing decisions. Default: `0`. */
+val Virtual.gtmScore: Long?
+    get() = gtmScore().orNull()
 
 /** Traffic matching criteria. */
 val Virtual.trafficMatchingCriteria: String?
@@ -12076,32 +12200,134 @@ val Virtual.trafficMatchingCriteria: String?
 val Virtual.acmev2Challenge: String?
     get() = acmev2Challenge().orElse(null)
 
+/** Last hop pool. Pool of last-hop routers used for reply traffic. */
+val Virtual.lastHopPool: String?
+    get() = lastHopPool().orElse(null)
+
+/** Mask. Address mask for matching a network virtual destination. */
+val Virtual.mask: String?
+    get() = mask().orElse(null)
+
+/**
+ * Connection mirroring. Controls connection state mirroring to the standby member. Default:
+ * `disabled`.
+ */
+val Virtual.mirror: String?
+    get() = mirror().orElse(null)
+
+/** NAT64. Controls translation between IPv6 and IPv4 on the virtual. Default: `disabled`. */
+val Virtual.nat64: String?
+    get() = nat64().orElse(null)
+
+/** Per flow request access policy. Per-flow request access policy reference. */
+val Virtual.perFlowRequestAccessPolicy: String?
+    get() = perFlowRequestAccessPolicy().orElse(null)
+
+/** Rate class. Name of the configured traffic rate class. */
+val Virtual.rateClass: String?
+    get() = rateClass().orElse(null)
+
+/** Connection rate limit. Maximum accepted connection rate per second. Default: `disabled`. */
+val Virtual.rateLimit: String?
+    get() = rateLimit().orElse(null)
+
+/**
+ * Rate limit destination mask. Destination prefix length used for address-based rate-limit buckets.
+ * The value 0 means the full address. Default: `0`.
+ */
+val Virtual.rateLimitDstMask: Long?
+    get() = rateLimitDstMask().orNull()
+
+/**
+ * Rate limit mode. Selects whether rate limits are grouped by virtual, source address, destination
+ * address, or a combination. Default: `object`.
+ */
+val Virtual.rateLimitMode: String?
+    get() = rateLimitMode().orElse(null)
+
+/**
+ * Rate limit source mask. Source prefix length used for address-based rate-limit buckets. The value
+ * 0 means the full address. Default: `0`.
+ */
+val Virtual.rateLimitSrcMask: Long?
+    get() = rateLimitSrcMask().orNull()
+
+/** Server SSL uses SNI. Default: `disabled`. */
+val Virtual.serversslUseSni: String?
+    get() = serversslUseSni().orElse(null)
+
+/**
+ * Service down immediate action. Action on a new client SYN while the virtual is unavailable.
+ * Default: `none`.
+ */
+val Virtual.serviceDownImmediateAction: String?
+    get() = serviceDownImmediateAction().orElse(null)
+
+/** Service policy. Attached service policy name. */
+val Virtual.servicePolicy: String?
+    get() = servicePolicy().orElse(null)
+
+/** Source port. Controls whether source ports are preserved or translated. Default: `preserve`. */
+val Virtual.sourcePort: String?
+    get() = sourcePort().orElse(null)
+
+/** Translate address. Controls destination address translation to a pool member. */
+val Virtual.translateAddress: String?
+    get() = translateAddress().orElse(null)
+
+/** Translate port. Controls destination port translation to a pool member. */
+val Virtual.translatePort: String?
+    get() = translatePort().orElse(null)
+
+/**
+ * Transparent next hop. Egress interface for the traffic. It preserves the Layer 2 address, and
+ * thus disables Layer 3 address translation.
+ */
+val Virtual.transparentNexthop: String?
+    get() = transparentNexthop().orElse(null)
+
+/**
+ * DHCP relay. Relays DHCP requests to members of the selected pool. Default: `false`. Only a
+ * replacement of the object changes it.
+ */
+val Virtual.dhcpRelay: Boolean?
+    get() = dhcpRelay().orElse(null)
+
+/**
+ * Internal. Identifies a virtual used internally by another virtual, such as for content
+ * adaptation. Default: `false`. Only a replacement of the object changes it.
+ */
+val Virtual.internal: Boolean?
+    get() = internal().orElse(null)
+
+/**
+ * IP forwarding. Forwards packets to the original destination without selecting a pool member.
+ * Default: `false`. Only a replacement of the object changes it.
+ */
+val Virtual.ipForward: Boolean?
+    get() = ipForward().orElse(null)
+
+/**
+ * Layer 2 forwarding. Enables Layer 2 forwarding for the applicable VLAN. Default: `false`. Only a
+ * replacement of the object changes it.
+ */
+val Virtual.l2Forward: Boolean?
+    get() = l2Forward().orElse(null)
+
+/**
+ * Reject. Rejects traffic addressed to this virtual. Default: `false`. Only a replacement of the
+ * object changes it.
+ */
+val Virtual.reject: Boolean?
+    get() = reject().orElse(null)
+
 /** app-service. Application service that owns the object. */
 val Virtual.appService: String?
     get() = appService().orElse(null)
 
-/** auto-lasthop. Controls automatic last-hop selection for return traffic. Default: `default`. */
-val Virtual.autoLasthop: String?
-    get() = autoLasthop().orElse(null)
-
 /** bwc-policy. Bandwidth controller policy for inbound traffic. */
 val Virtual.bwcPolicy: String?
     get() = bwcPolicy().orElse(null)
-
-/**
- * cmp-enabled. Controls Clustered Multiprocessing acceleration on supported platforms. Default:
- * `yes`.
- */
-val Virtual.cmpEnabled: String?
-    get() = cmpEnabled().orElse(null)
-
-/** connection-limit. Maximum concurrent connections handled by this listener. */
-val Virtual.connectionLimit: Long?
-    get() = connectionLimit().orNull()
-
-/** dhcp-relay. Relays DHCP requests to members of the selected pool. Default: `pool-based`. */
-val Virtual.dhcpRelay: Boolean?
-    get() = dhcpRelay().orElse(null)
 
 /**
  * disabled. Stops accepting new connections while allowing existing connections to finish. Default:
@@ -12111,131 +12337,23 @@ val Virtual.disabled: Boolean?
     get() = disabled().orElse(null)
 
 /**
- * fallback-persistence. Persistence profile used when the default persistence profile is
- * unavailable.
- */
-val Virtual.fallbackPersistence: String?
-    get() = fallbackPersistence().orElse(null)
-
-/**
  * null. The vendor table lists this label without defining a corresponding selector or behaviour.
  * The device sets it.
  */
 val Virtual.null_: String?
     get() = null_().orElse(null)
 
-/** flow-eviction-policy. Policy for evicting flows as connection usage approaches its limit. */
-val Virtual.flowEvictionPolicy: String?
-    get() = flowEvictionPolicy().orElse(null)
-
-/** fw-enforced-policy. Firewall policy actively applied to traffic. */
-val Virtual.fwEnforcedPolicy: String?
-    get() = fwEnforcedPolicy().orElse(null)
-
-/** fw-staged-policy. Firewall policy evaluated in staged mode. */
-val Virtual.fwStagedPolicy: String?
-    get() = fwStagedPolicy().orElse(null)
-
-/** gtm-score. Score available to BIG-IP DNS load-balancing decisions. */
-val Virtual.gtmScore: Long?
-    get() = gtmScore().orNull()
-
-/**
- * internal. Identifies a virtual used internally by another virtual, such as for content
- * adaptation. Default: `pool-based`.
- */
-val Virtual.internal: Boolean?
-    get() = internal().orElse(null)
-
-/**
- * ip-forward. Forwards packets to the original destination without selecting a pool member.
- * Default: `pool-based`.
- */
-val Virtual.ipForward: Boolean?
-    get() = ipForward().orElse(null)
-
 /** ip-intelligence-policy. Attached IP Intelligence policy. */
 val Virtual.ipIntelligencePolicy: String?
     get() = ipIntelligencePolicy().orElse(null)
-
-/** l2-forward. Enables Layer 2 forwarding for the applicable VLAN. Default: `pool-based`. */
-val Virtual.l2Forward: Boolean?
-    get() = l2Forward().orElse(null)
-
-/** last-hop-pool. Pool of last-hop routers used for reply traffic. */
-val Virtual.lastHopPool: String?
-    get() = lastHopPool().orElse(null)
-
-/**
- * mask. Address mask for matching a network virtual destination. Default:
- * `ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff`.
- */
-val Virtual.mask: String?
-    get() = mask().orElse(null)
-
-/** mirror. Controls connection state mirroring to the standby member. */
-val Virtual.mirror: String?
-    get() = mirror().orElse(null)
 
 /** mobile-app-tunnel. Deprecated since version 13.1. Default: `disabled`. */
 val Virtual.mobileAppTunnel: String?
     get() = mobileAppTunnel().orElse(null)
 
-/** nat64. Controls translation between IPv6 and IPv4 on the virtual. Default: `disabled`. */
-val Virtual.nat64: String?
-    get() = nat64().orElse(null)
-
 /** tm-partition. Administrative partition indicated by this property. Default: `Common`. */
 val Virtual.tmPartition: String?
     get() = tmPartition().orElse(null)
-
-/** per-flow-request-access-policy. Per-flow request access policy reference. */
-val Virtual.perFlowRequestAccessPolicy: String?
-    get() = perFlowRequestAccessPolicy().orElse(null)
-
-/** rate-class. Name of the configured traffic rate class. */
-val Virtual.rateClass: String?
-    get() = rateClass().orElse(null)
-
-/** rate-limit. Maximum accepted connection rate per second. Default: `0`. */
-val Virtual.rateLimit: String?
-    get() = rateLimit().orElse(null)
-
-/**
- * rate-limit-dst-mask. Destination prefix length used for address-based rate-limit buckets. The
- * value 0 means the full address. Default: `0`.
- */
-val Virtual.rateLimitDstMask: Long?
-    get() = rateLimitDstMask().orNull()
-
-/**
- * rate-limit-mode. Selects whether rate limits are grouped by virtual, source address, destination
- * address, or a combination. Default: `object`.
- */
-val Virtual.rateLimitMode: String?
-    get() = rateLimitMode().orElse(null)
-
-/**
- * rate-limit-src-mask. Source prefix length used for address-based rate-limit buckets. The value 0
- * means the full address. Default: `0`.
- */
-val Virtual.rateLimitSrcMask: Long?
-    get() = rateLimitSrcMask().orNull()
-
-/** reject. Rejects traffic addressed to this virtual. Default: `pool-based`. */
-val Virtual.reject: Boolean?
-    get() = reject().orElse(null)
-
-/**
- * service-down-immediate-action. Action on a new client SYN while the virtual is unavailable.
- * Default: `none`.
- */
-val Virtual.serviceDownImmediateAction: String?
-    get() = serviceDownImmediateAction().orElse(null)
-
-/** service-policy. Attached service policy name. */
-val Virtual.servicePolicy: String?
-    get() = servicePolicy().orElse(null)
 
 /**
  * snat. Legacy SNAT automap setting. Use the source address translation group on supported builds.
@@ -12246,10 +12364,6 @@ val Virtual.snat: String?
 /** snatpool. Legacy SNAT pool name. See the source address translation group. */
 val Virtual.snatpool: String?
     get() = snatpool().orElse(null)
-
-/** source-port. Controls whether source ports are preserved or translated. Default: `preserve`. */
-val Virtual.sourcePort: String?
-    get() = sourcePort().orElse(null)
 
 /** stateless. Distributes packets without retaining connection state. Default: `pool-based`. */
 val Virtual.stateless: Boolean?
@@ -12269,23 +12383,6 @@ val Virtual.throughputCapacity: Long?
  */
 val Virtual.trafficAccelerationStatus: String?
     get() = trafficAccelerationStatus().orElse(null)
-
-/**
- * translate-address. Controls destination address translation to a pool member. Default: `enabled`.
- */
-val Virtual.translateAddress: String?
-    get() = translateAddress().orElse(null)
-
-/** translate-port. Controls destination port translation to a pool member. Default: `enabled`. */
-val Virtual.translatePort: String?
-    get() = translatePort().orElse(null)
-
-/**
- * transparent-nexthop. Egress interface for the traffic. It preserves the Layer 2 address, and thus
- * disables Layer 3 address translation.
- */
-val Virtual.transparentNexthop: String?
-    get() = transparentNexthop().orElse(null)
 
 /** urldb-feed-policy. Legacy attached URL database feed policy. */
 val Virtual.urldbFeedPolicy: String?
@@ -12358,6 +12455,11 @@ var VirtualEdit.description: String
     get() = writeOnly("description")
     set(value) = setDescription(value)
 
+/** Auto last hop. Controls automatic last-hop selection for return traffic. Default: `default`. */
+var VirtualEdit.autoLasthop: String
+    get() = writeOnly("auto-lasthop")
+    set(value) = setAutoLasthop(value)
+
 /**
  * Destination. Listener address and service port. A BIG-IP address can include a route-domain
  * suffix.
@@ -12366,14 +12468,25 @@ var VirtualEdit.destination: String
     get() = writeOnly("destination")
     set(value) = setDestination(value)
 
+/**
+ * CMP enabled. Controls Clustered Multiprocessing acceleration on supported platforms. Default:
+ * `yes`.
+ */
+var VirtualEdit.cmpEnabled: String
+    get() = writeOnly("cmp-enabled")
+    set(value) = setCmpEnabled(value)
+
 /** Protocol. IP protocol matched by the listener, such as TCP or UDP. Default: `any`. */
 var VirtualEdit.ipProtocol: String
     get() = writeOnly("ip-protocol")
     set(value) = setIpProtocol(value)
 
-/**
- * Source address. Source address or network allowed to match this virtual. Default: `0.0.0.0/0`.
- */
+/** Connection limit. Maximum concurrent connections handled by this listener. Default: `0`. */
+var VirtualEdit.connectionLimit: Long
+    get() = writeOnly("connection-limit")
+    set(value) = setConnectionLimit(value)
+
+/** Source address. Source address or network allowed to match this virtual. */
 var VirtualEdit.source: String
     get() = writeOnly("source")
     set(value) = setSource(value)
@@ -12383,6 +12496,11 @@ var VirtualEdit.enabled: Boolean
     get() = writeOnly("enabled")
     set(value) = setEnabled(value)
 
+/** Eviction protected. Default: `disabled`. */
+var VirtualEdit.evictionProtected: String
+    get() = writeOnly("eviction-protected")
+    set(value) = setEvictionProtected(value)
+
 /**
  * Default pool. Default LTM pool that receives traffic unless policy or an iRule directs it
  * elsewhere.
@@ -12391,15 +12509,38 @@ var VirtualEdit.defaultPool: String
     get() = writeOnly("default-pool")
     set(value) = setDefaultPool(value)
 
+/**
+ * Fallback persistence profile. Persistence profile used when the default persistence profile is
+ * unavailable.
+ */
+var VirtualEdit.fallbackPersistence: String
+    get() = writeOnly("fallback-persistence")
+    set(value) = setFallbackPersistence(value)
+
+/** Flow eviction policy. Policy for evicting flows as connection usage approaches its limit. */
+var VirtualEdit.flowEvictionPolicy: String
+    get() = writeOnly("flow-eviction-policy")
+    set(value) = setFlowEvictionPolicy(value)
+
 /** iRules. */
 var VirtualEdit.rules: List<String>
     get() = writeOnly("rules")
     set(value) = setRules(value)
 
+/** Enforced firewall policy. Firewall policy actively applied to traffic. */
+var VirtualEdit.fwEnforcedPolicy: String
+    get() = writeOnly("fw-enforced-policy")
+    set(value) = setFwEnforcedPolicy(value)
+
 /** VLANs and tunnels. */
 var VirtualEdit.vlans: List<String>
     get() = writeOnly("vlans")
     set(value) = setVlans(value)
+
+/** Staged firewall policy. Firewall policy evaluated in staged mode. */
+var VirtualEdit.fwStagedPolicy: String
+    get() = writeOnly("fw-staged-policy")
+    set(value) = setFwStagedPolicy(value)
 
 /**
  * VLAN list is an allow list. Interprets the selected VLAN list as an allow list for this virtual.
@@ -12408,6 +12549,11 @@ var VirtualEdit.vlans: List<String>
 var VirtualEdit.vlansEnabled: Boolean
     get() = writeOnly("vlans-enabled")
     set(value) = setVlansEnabled(value)
+
+/** GTM score. Score available to BIG-IP DNS load-balancing decisions. Default: `0`. */
+var VirtualEdit.gtmScore: Long
+    get() = writeOnly("gtm-score")
+    set(value) = setGtmScore(value)
 
 /** Traffic matching criteria. */
 var VirtualEdit.trafficMatchingCriteria: String
@@ -12419,38 +12565,158 @@ var VirtualEdit.acmev2Challenge: String
     get() = writeOnly("acmev2-challenge")
     set(value) = setAcmev2Challenge(value)
 
+/** Last hop pool. Pool of last-hop routers used for reply traffic. */
+var VirtualEdit.lastHopPool: String
+    get() = writeOnly("last-hop-pool")
+    set(value) = setLastHopPool(value)
+
+/** Mask. Address mask for matching a network virtual destination. */
+var VirtualEdit.mask: String
+    get() = writeOnly("mask")
+    set(value) = setMask(value)
+
+/**
+ * Connection mirroring. Controls connection state mirroring to the standby member. Default:
+ * `disabled`.
+ */
+var VirtualEdit.mirror: String
+    get() = writeOnly("mirror")
+    set(value) = setMirror(value)
+
+/** NAT64. Controls translation between IPv6 and IPv4 on the virtual. Default: `disabled`. */
+var VirtualEdit.nat64: String
+    get() = writeOnly("nat64")
+    set(value) = setNat64(value)
+
+/** Per flow request access policy. Per-flow request access policy reference. */
+var VirtualEdit.perFlowRequestAccessPolicy: String
+    get() = writeOnly("per-flow-request-access-policy")
+    set(value) = setPerFlowRequestAccessPolicy(value)
+
+/** Rate class. Name of the configured traffic rate class. */
+var VirtualEdit.rateClass: String
+    get() = writeOnly("rate-class")
+    set(value) = setRateClass(value)
+
+/** Connection rate limit. Maximum accepted connection rate per second. Default: `disabled`. */
+var VirtualEdit.rateLimit: String
+    get() = writeOnly("rate-limit")
+    set(value) = setRateLimit(value)
+
+/**
+ * Rate limit destination mask. Destination prefix length used for address-based rate-limit buckets.
+ * The value 0 means the full address. Default: `0`.
+ */
+var VirtualEdit.rateLimitDstMask: Long
+    get() = writeOnly("rate-limit-dst-mask")
+    set(value) = setRateLimitDstMask(value)
+
+/**
+ * Rate limit mode. Selects whether rate limits are grouped by virtual, source address, destination
+ * address, or a combination. Default: `object`.
+ */
+var VirtualEdit.rateLimitMode: String
+    get() = writeOnly("rate-limit-mode")
+    set(value) = setRateLimitMode(value)
+
+/**
+ * Rate limit source mask. Source prefix length used for address-based rate-limit buckets. The value
+ * 0 means the full address. Default: `0`.
+ */
+var VirtualEdit.rateLimitSrcMask: Long
+    get() = writeOnly("rate-limit-src-mask")
+    set(value) = setRateLimitSrcMask(value)
+
+/** Server SSL uses SNI. Default: `disabled`. */
+var VirtualEdit.serversslUseSni: String
+    get() = writeOnly("serverssl-use-sni")
+    set(value) = setServersslUseSni(value)
+
+/**
+ * Service down immediate action. Action on a new client SYN while the virtual is unavailable.
+ * Default: `none`.
+ */
+var VirtualEdit.serviceDownImmediateAction: String
+    get() = writeOnly("service-down-immediate-action")
+    set(value) = setServiceDownImmediateAction(value)
+
+/** Service policy. Attached service policy name. */
+var VirtualEdit.servicePolicy: String
+    get() = writeOnly("service-policy")
+    set(value) = setServicePolicy(value)
+
+/** Source port. Controls whether source ports are preserved or translated. Default: `preserve`. */
+var VirtualEdit.sourcePort: String
+    get() = writeOnly("source-port")
+    set(value) = setSourcePort(value)
+
+/** Translate address. Controls destination address translation to a pool member. */
+var VirtualEdit.translateAddress: String
+    get() = writeOnly("translate-address")
+    set(value) = setTranslateAddress(value)
+
+/** Translate port. Controls destination port translation to a pool member. */
+var VirtualEdit.translatePort: String
+    get() = writeOnly("translate-port")
+    set(value) = setTranslatePort(value)
+
+/**
+ * Transparent next hop. Egress interface for the traffic. It preserves the Layer 2 address, and
+ * thus disables Layer 3 address translation.
+ */
+var VirtualEdit.transparentNexthop: String
+    get() = writeOnly("transparent-nexthop")
+    set(value) = setTransparentNexthop(value)
+
+/**
+ * DHCP relay. Relays DHCP requests to members of the selected pool. Default: `false`. Only a
+ * replacement of the object changes it.
+ */
+var VirtualEdit.dhcpRelay: Boolean
+    get() = writeOnly("dhcp-relay")
+    set(value) = setDhcpRelay(value)
+
+/**
+ * Internal. Identifies a virtual used internally by another virtual, such as for content
+ * adaptation. Default: `false`. Only a replacement of the object changes it.
+ */
+var VirtualEdit.internal: Boolean
+    get() = writeOnly("internal")
+    set(value) = setInternal(value)
+
+/**
+ * IP forwarding. Forwards packets to the original destination without selecting a pool member.
+ * Default: `false`. Only a replacement of the object changes it.
+ */
+var VirtualEdit.ipForward: Boolean
+    get() = writeOnly("ip-forward")
+    set(value) = setIpForward(value)
+
+/**
+ * Layer 2 forwarding. Enables Layer 2 forwarding for the applicable VLAN. Default: `false`. Only a
+ * replacement of the object changes it.
+ */
+var VirtualEdit.l2Forward: Boolean
+    get() = writeOnly("l2-forward")
+    set(value) = setL2Forward(value)
+
+/**
+ * Reject. Rejects traffic addressed to this virtual. Default: `false`. Only a replacement of the
+ * object changes it.
+ */
+var VirtualEdit.reject: Boolean
+    get() = writeOnly("reject")
+    set(value) = setReject(value)
+
 /** app-service. Application service that owns the object. */
 var VirtualEdit.appService: String
     get() = writeOnly("app-service")
     set(value) = setAppService(value)
 
-/** auto-lasthop. Controls automatic last-hop selection for return traffic. Default: `default`. */
-var VirtualEdit.autoLasthop: String
-    get() = writeOnly("auto-lasthop")
-    set(value) = setAutoLasthop(value)
-
 /** bwc-policy. Bandwidth controller policy for inbound traffic. */
 var VirtualEdit.bwcPolicy: String
     get() = writeOnly("bwc-policy")
     set(value) = setBwcPolicy(value)
-
-/**
- * cmp-enabled. Controls Clustered Multiprocessing acceleration on supported platforms. Default:
- * `yes`.
- */
-var VirtualEdit.cmpEnabled: String
-    get() = writeOnly("cmp-enabled")
-    set(value) = setCmpEnabled(value)
-
-/** connection-limit. Maximum concurrent connections handled by this listener. */
-var VirtualEdit.connectionLimit: Long
-    get() = writeOnly("connection-limit")
-    set(value) = setConnectionLimit(value)
-
-/** dhcp-relay. Relays DHCP requests to members of the selected pool. Default: `pool-based`. */
-var VirtualEdit.dhcpRelay: Boolean
-    get() = writeOnly("dhcp-relay")
-    set(value) = setDhcpRelay(value)
 
 /**
  * disabled. Stops accepting new connections while allowing existing connections to finish. Default:
@@ -12460,149 +12726,20 @@ var VirtualEdit.disabled: Boolean
     get() = writeOnly("disabled")
     set(value) = setDisabled(value)
 
-/**
- * fallback-persistence. Persistence profile used when the default persistence profile is
- * unavailable.
- */
-var VirtualEdit.fallbackPersistence: String
-    get() = writeOnly("fallback-persistence")
-    set(value) = setFallbackPersistence(value)
-
-/** flow-eviction-policy. Policy for evicting flows as connection usage approaches its limit. */
-var VirtualEdit.flowEvictionPolicy: String
-    get() = writeOnly("flow-eviction-policy")
-    set(value) = setFlowEvictionPolicy(value)
-
-/** fw-enforced-policy. Firewall policy actively applied to traffic. */
-var VirtualEdit.fwEnforcedPolicy: String
-    get() = writeOnly("fw-enforced-policy")
-    set(value) = setFwEnforcedPolicy(value)
-
-/** fw-staged-policy. Firewall policy evaluated in staged mode. */
-var VirtualEdit.fwStagedPolicy: String
-    get() = writeOnly("fw-staged-policy")
-    set(value) = setFwStagedPolicy(value)
-
-/** gtm-score. Score available to BIG-IP DNS load-balancing decisions. */
-var VirtualEdit.gtmScore: Long
-    get() = writeOnly("gtm-score")
-    set(value) = setGtmScore(value)
-
-/**
- * internal. Identifies a virtual used internally by another virtual, such as for content
- * adaptation. Default: `pool-based`.
- */
-var VirtualEdit.internal: Boolean
-    get() = writeOnly("internal")
-    set(value) = setInternal(value)
-
-/**
- * ip-forward. Forwards packets to the original destination without selecting a pool member.
- * Default: `pool-based`.
- */
-var VirtualEdit.ipForward: Boolean
-    get() = writeOnly("ip-forward")
-    set(value) = setIpForward(value)
-
 /** ip-intelligence-policy. Attached IP Intelligence policy. */
 var VirtualEdit.ipIntelligencePolicy: String
     get() = writeOnly("ip-intelligence-policy")
     set(value) = setIpIntelligencePolicy(value)
-
-/** l2-forward. Enables Layer 2 forwarding for the applicable VLAN. Default: `pool-based`. */
-var VirtualEdit.l2Forward: Boolean
-    get() = writeOnly("l2-forward")
-    set(value) = setL2Forward(value)
-
-/** last-hop-pool. Pool of last-hop routers used for reply traffic. */
-var VirtualEdit.lastHopPool: String
-    get() = writeOnly("last-hop-pool")
-    set(value) = setLastHopPool(value)
-
-/**
- * mask. Address mask for matching a network virtual destination. Default:
- * `ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff`.
- */
-var VirtualEdit.mask: String
-    get() = writeOnly("mask")
-    set(value) = setMask(value)
-
-/** mirror. Controls connection state mirroring to the standby member. */
-var VirtualEdit.mirror: String
-    get() = writeOnly("mirror")
-    set(value) = setMirror(value)
 
 /** mobile-app-tunnel. Deprecated since version 13.1. Default: `disabled`. */
 var VirtualEdit.mobileAppTunnel: String
     get() = writeOnly("mobile-app-tunnel")
     set(value) = setMobileAppTunnel(value)
 
-/** nat64. Controls translation between IPv6 and IPv4 on the virtual. Default: `disabled`. */
-var VirtualEdit.nat64: String
-    get() = writeOnly("nat64")
-    set(value) = setNat64(value)
-
 /** tm-partition. Administrative partition indicated by this property. Default: `Common`. */
 var VirtualEdit.tmPartition: String
     get() = writeOnly("tm-partition")
     set(value) = setTmPartition(value)
-
-/** per-flow-request-access-policy. Per-flow request access policy reference. */
-var VirtualEdit.perFlowRequestAccessPolicy: String
-    get() = writeOnly("per-flow-request-access-policy")
-    set(value) = setPerFlowRequestAccessPolicy(value)
-
-/** rate-class. Name of the configured traffic rate class. */
-var VirtualEdit.rateClass: String
-    get() = writeOnly("rate-class")
-    set(value) = setRateClass(value)
-
-/** rate-limit. Maximum accepted connection rate per second. Default: `0`. */
-var VirtualEdit.rateLimit: String
-    get() = writeOnly("rate-limit")
-    set(value) = setRateLimit(value)
-
-/**
- * rate-limit-dst-mask. Destination prefix length used for address-based rate-limit buckets. The
- * value 0 means the full address. Default: `0`.
- */
-var VirtualEdit.rateLimitDstMask: Long
-    get() = writeOnly("rate-limit-dst-mask")
-    set(value) = setRateLimitDstMask(value)
-
-/**
- * rate-limit-mode. Selects whether rate limits are grouped by virtual, source address, destination
- * address, or a combination. Default: `object`.
- */
-var VirtualEdit.rateLimitMode: String
-    get() = writeOnly("rate-limit-mode")
-    set(value) = setRateLimitMode(value)
-
-/**
- * rate-limit-src-mask. Source prefix length used for address-based rate-limit buckets. The value 0
- * means the full address. Default: `0`.
- */
-var VirtualEdit.rateLimitSrcMask: Long
-    get() = writeOnly("rate-limit-src-mask")
-    set(value) = setRateLimitSrcMask(value)
-
-/** reject. Rejects traffic addressed to this virtual. Default: `pool-based`. */
-var VirtualEdit.reject: Boolean
-    get() = writeOnly("reject")
-    set(value) = setReject(value)
-
-/**
- * service-down-immediate-action. Action on a new client SYN while the virtual is unavailable.
- * Default: `none`.
- */
-var VirtualEdit.serviceDownImmediateAction: String
-    get() = writeOnly("service-down-immediate-action")
-    set(value) = setServiceDownImmediateAction(value)
-
-/** service-policy. Attached service policy name. */
-var VirtualEdit.servicePolicy: String
-    get() = writeOnly("service-policy")
-    set(value) = setServicePolicy(value)
 
 /**
  * snat. Legacy SNAT automap setting. Use the source address translation group on supported builds.
@@ -12615,11 +12752,6 @@ var VirtualEdit.snat: String
 var VirtualEdit.snatpool: String
     get() = writeOnly("snatpool")
     set(value) = setSnatpool(value)
-
-/** source-port. Controls whether source ports are preserved or translated. Default: `preserve`. */
-var VirtualEdit.sourcePort: String
-    get() = writeOnly("source-port")
-    set(value) = setSourcePort(value)
 
 /** stateless. Distributes packets without retaining connection state. Default: `pool-based`. */
 var VirtualEdit.stateless: Boolean
@@ -12643,26 +12775,6 @@ var VirtualEdit.throughputCapacity: Long
 var VirtualEdit.trafficAccelerationStatus: String
     get() = writeOnly("traffic-acceleration-status")
     set(value) = setTrafficAccelerationStatus(value)
-
-/**
- * translate-address. Controls destination address translation to a pool member. Default: `enabled`.
- */
-var VirtualEdit.translateAddress: String
-    get() = writeOnly("translate-address")
-    set(value) = setTranslateAddress(value)
-
-/** translate-port. Controls destination port translation to a pool member. Default: `enabled`. */
-var VirtualEdit.translatePort: String
-    get() = writeOnly("translate-port")
-    set(value) = setTranslatePort(value)
-
-/**
- * transparent-nexthop. Egress interface for the traffic. It preserves the Layer 2 address, and thus
- * disables Layer 3 address translation.
- */
-var VirtualEdit.transparentNexthop: String
-    get() = writeOnly("transparent-nexthop")
-    set(value) = setTransparentNexthop(value)
 
 /** urldb-feed-policy. Legacy attached URL database feed policy. */
 var VirtualEdit.urldbFeedPolicy: String
@@ -12767,7 +12879,7 @@ val VirtualAddress.icmpEcho: String?
 val VirtualAddress.inheritedTrafficGroup: String?
     get() = inheritedTrafficGroup().orElse(null)
 
-/** mask. Default: `ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff`. */
+/** mask. */
 val VirtualAddress.mask: String?
     get() = mask().orElse(null)
 

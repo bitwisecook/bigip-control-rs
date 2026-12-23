@@ -60,10 +60,13 @@ fn a_field_that_the_load_did_not_read_is_an_error_not_none() -> Result<(), Error
     let view = loaded()?;
     let checkout: ltm::Pool = model::get(&view, &pool(POOL))?;
     assert!(matches!(
-        checkout.field_state("allow-snat"),
+        checkout.field_state("traffic-acceleration-status"),
         FieldState::Unread(_)
     ));
-    assert_eq!(code(checkout.allow_snat()), "bigip.view.not-loaded");
+    assert_eq!(
+        code(checkout.traffic_acceleration_status()),
+        "bigip.view.not-loaded"
+    );
     let missing = ltm::Pool::KIND;
     let other = bigip_control::ObjectRef::new(missing, "/P/nowhere");
     assert_eq!(

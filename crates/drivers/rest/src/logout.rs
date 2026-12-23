@@ -104,16 +104,8 @@ fn settle(logouts: &[Receiver<()>]) {
     }
 }
 
-/// One logout that runs, or that a request holds up. Its drop counts it out,
-/// also after a panic.
-pub(crate) struct Running;
-
-impl Running {
-    pub(crate) fn new() -> Self {
-        *RUNNING.lock().unwrap_or_else(PoisonError::into_inner) += 1;
-        Self
-    }
-}
+/// One logout that runs. Its drop counts it out, also after a panic.
+struct Running;
 
 impl Drop for Running {
     fn drop(&mut self) {
@@ -123,7 +115,8 @@ impl Drop for Running {
 }
 
 pub(crate) fn start(logout: impl FnOnce() + Send + 'static) {
-    let running = Running::new();
+    *RUNNING.lock().unwrap_or_else(PoisonError::into_inner) += 1;
+    let running = Running;
     let (sender, ended) = channel::<()>();
     let thread = std::thread::Builder::new()
         .name("bigip-logout".into())

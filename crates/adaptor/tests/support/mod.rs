@@ -94,11 +94,14 @@ ltm virtual /P/vs {
     destination /P/10.0.0.10:https
     disabled
     ip-protocol tcp
+    mask 255.255.255.255
     pool /P/web
     rules {
         /P/r
     }
     source 0.0.0.0/0
+    translate-address enabled
+    translate-port enabled
     vlans {
         /Common/internal
     }
@@ -134,6 +137,8 @@ pub fn replies(monitor: &str) -> BTreeMap<String, Json> {
             json!({"name": "web", "fullPath": "/P/web", "generation": 8,
                    "loadBalancingMode": "least-connections-member",
                    "monitor": monitor, "allowNat": "yes", "minActiveMembers": 0,
+                   "allowSnat": "yes", "queueDepthLimit": 0, "serviceDownAction": "none",
+                   "slowRampTime": 10,
                    "membersReference": {"link": "https://localhost/mgmt/tm/ltm/pool/~P~web/members",
                                         "isSubcollection": true,
                                         "items": [member("web1:443", "10.0.0.1", 1, "monitor-enabled"),
@@ -151,7 +156,10 @@ pub fn replies(monitor: &str) -> BTreeMap<String, Json> {
                    "disabled": true, "ipProtocol": "tcp", "pool": "/P/web",
                    "rules": ["/P/r"], "source": "0.0.0.0/0",
                    "vlans": ["/Common/internal"], "vlansEnabled": true,
-                   "addressStatus": "yes", "sourceAddressTranslation": {"type": "none"},
+                   "addressStatus": "yes", "autoLasthop": "default",
+                   "connectionLimit": 0, "mask": "255.255.255.255", "sourcePort": "preserve",
+                   "translateAddress": "enabled", "translatePort": "enabled",
+                   "sourceAddressTranslation": {"type": "none"},
                    "profilesReference": {"link": "https://localhost/mgmt/tm/ltm/virtual/~P~vs/profiles",
                                          "isSubcollection": true,
                                          "items": [{"name": "tcp", "partition": "Common",

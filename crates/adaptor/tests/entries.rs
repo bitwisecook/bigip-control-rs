@@ -555,6 +555,19 @@ fn the_profiles_and_the_translation_of_a_virtual_server_change_on_their_own() {
     );
 }
 
+/// An old configuration names the SNAT pool without the block.
+#[test]
+fn a_snat_pool_reads_the_same_from_its_old_name() {
+    let old = LISTENER.split("    source-address").next().unwrap();
+    let old = format!("{old}    snatpool P/addresses\n}}\n");
+    for text in [LISTENER, &old] {
+        for field in ["snat", "snatpool"] {
+            let same = [set("ltm/virtual", "/P/shop", field, "/P/addresses".into())];
+            assert_eq!(plan(&baselines_of(text, &same), &same).operations, []);
+        }
+    }
+}
+
 /// tmsh refuses these lists without a verb.
 #[test]
 fn the_vlans_of_a_virtual_server_and_the_members_of_a_snat_pool_have_a_verb() {
@@ -831,6 +844,40 @@ fn a_revert_knows_an_empty_list_and_a_short_parent() {
         |parent: &str| format!("ltm monitor http /P/own {{\n    defaults-from {parent}\n}}\n");
     assert_eq!(changed(&monitor("http"), &made), 0);
     assert_eq!(changed(&monitor("/P/http"), &made), 1);
+}
+
+#[test]
+fn a_create_refuses_each_field_that_a_later_plan_cannot_read() {
+    let blocked = |kind: &str, fields: &[(&str, Value)]| -> Vec<(String, String)> {
+        let edits = [add(owner(kind, "/P/new"), fields)];
+        let plan = preview(&baselines_of("", &edits), &edits, None);
+        let blockers = plan.blockers.into_iter();
+        blockers.map(|b| (b.code, b.message)).collect()
+    };
+    let text = || Value::from("text");
+    let found = blocked(
+        "ltm/pool",
+        &[
+            ("description", text()),
+            ("no-such-option", text()),
+            ("other-option", text()),
+        ],
+    );
+    let fields = ["no-such-option", "other-option"];
+    assert_eq!(found.len(), fields.len(), "{found:?}");
+    for ((code, message), field) in found.iter().zip(fields) {
+        assert_eq!(code, "bigip.preview.incomplete-baseline");
+        let reason = format!("the catalogue has no field {field} of ltm/pool");
+        assert!(message.ends_with(&reason), "{message}");
+    }
+
+    let [(code, message)] = &blocked("ltm/pool", &[("loadBalancingMode", text())])[..] else {
+        panic!("one blocker for the native name");
+    };
+    assert_eq!(code, "bigip.preview.path");
+    assert!(message.ends_with(" load-balancing-mode"), "{message}");
+
+    assert_eq!(blocked("ltm/rule", &[("code", text())]), []);
 }
 
 #[test]
