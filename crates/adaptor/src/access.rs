@@ -504,12 +504,13 @@ impl Grants {
     /// Classifies a refusal of the device for an operation. When the grants
     /// do not permit the operation, the refusal is by role, whatever the text
     /// of the device: `denied`, code `bigip.access.not-in-role`, with the
-    /// native problem as its cause. Otherwise the problem stays as it is.
+    /// native problem as its cause. REST gives such a refusal as a 400, not
+    /// a 403. Otherwise the problem stays as it is.
     #[must_use]
     pub fn classify(&self, problem: Problem, op: &Operation) -> Problem {
         let refusal = matches!(
             problem.class,
-            Class::Invalid | Class::Denied | Class::NotFound
+            Class::Invalid | Class::Denied | Class::NotFound | Class::Refused
         );
         if !refusal {
             return problem;
@@ -522,6 +523,7 @@ impl Grants {
         ) {
             Ok(()) => problem,
             Err(mut by_role) => {
+                by_role.delivery = problem.delivery;
                 by_role.native.clone_from(&problem.native);
                 by_role.operation.clone_from(&problem.operation);
                 by_role.target.clone_from(&problem.target);
