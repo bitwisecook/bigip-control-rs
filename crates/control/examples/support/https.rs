@@ -7,13 +7,14 @@
 use std::{env, error::Error, sync::Arc};
 
 use bigip_control::{
-    Call, Problem,
+    Call, Problem, Read, View,
     blocking::{Adaptor, Providers},
     credential::{CredentialProvider, Password},
     driver::rest::RestDriver,
     secret::SecretResolver,
     transport::{Connection, https::Options},
 };
+use bigip_object::{ObjectRef, Presence};
 
 /// The credentials provider of the examples: the password is in
 /// `BIGIP_PASSWORD`, and the program reads it again at each login.
@@ -59,4 +60,18 @@ pub fn open(secrets: Option<Arc<dyn SecretResolver>>) -> Result<Adaptor, Box<dyn
             None => providers,
         },
     )?)
+}
+
+/// One read of the object with this key from the device of [`connection`].
+pub fn load(key: &ObjectRef) -> Result<View, Box<dyn Error>> {
+    let providers = Providers::in_memory().credentials(password());
+    let adaptor = Adaptor::open([("site", RestDriver::new(connection()?))], providers)?;
+    let view = adaptor
+        .device("site")?
+        .load(&Call::new(), Read::key(key.clone()))?;
+    let observed = view.observation(key);
+    if observed.is_none_or(|observed| observed.presence != Presence::Present) {
+        return Err(format!("{key} is not present").into());
+    }
+    Ok(view)
 }
