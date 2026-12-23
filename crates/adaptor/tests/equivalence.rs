@@ -10,10 +10,11 @@ use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use bigip_adaptor::{
-    Bound, Read, View, codec::archive::ArchiveCodec, codec::rest::RestCodec, load,
+    Bound, Read, ReadPlan, View, codec::archive::ArchiveCodec, codec::rest::RestCodec,
+    codec::tmsh::read_text, load,
 };
 use bigip_call::{Call, Class, Problem};
-use bigip_object::{FieldState, ObjectRef, Observation, Value};
+use bigip_object::{FieldState, Input, ObjectRef, Observation, Value};
 use bigip_transport::{HttpExchange, HttpReply, HttpRequest};
 use bigip_transport_file::Bytes;
 use serde_json::{Value as Json, json};
@@ -341,4 +342,27 @@ fn a_saved_ipv6_virtual_server_has_the_ipv6_mask_and_source() {
         ]
     );
     assert_eq!(read("/P/192.0.2.10:80"), [None, None]);
+}
+
+/// In the root folder, tmsh prints the option as disabled and names the hidden
+/// profile that holds it.
+#[test]
+fn the_hidden_profile_of_the_acme_challenge_is_the_option() {
+    let read = |hidden: &str| {
+        let text = format!(
+            "ltm virtual P/vs {{\n    acmev2-challenge disabled\n    destination P/10.0.0.1:80\n    profiles {{\n{hidden}        Common/http {{\n            context all\n        }}\n        Common/tcp {{\n            context all\n        }}\n    }}\n}}\n"
+        );
+        let plan = ReadPlan {
+            names: vec![keys()[0].clone()],
+            ..ReadPlan::default()
+        };
+        read_text(&text, "/", &plan, "tmsh").inputs.remove(0).input
+    };
+    let with = read("        Common/acme-http01 {\n            context clientside\n        }\n");
+    let without = read("");
+    assert_eq!(&*with.words["acmev2-challenge"], "enabled");
+    assert_eq!(&*without.words["acmev2-challenge"], "disabled");
+    let names = |input: &Input| -> Vec<_> { input.parts.iter().map(|p| p.name.clone()).collect() };
+    assert_eq!(names(&with), names(&without));
+    assert_eq!(names(&with).len(), 2);
 }
