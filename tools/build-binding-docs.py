@@ -178,7 +178,7 @@ EXAMPLE_FILES = {
         "bindings/python/examples/model/objects.py",
         "bindings/python/examples/estate/estate.py", "bindings/python/examples/layers.py",
         "bindings/python/examples/adaptor/observe.py", "bindings/python/examples/adaptor/object.py", "bindings/python/examples/driver/inspect_rest.py", "bindings/python/examples/orchestrator/rollout.py",
-        "bindings/python/examples/estate/typed_deploy.py",
+        "bindings/python/examples/estate/typed_deploy.py", "bindings/python/examples/estate/extension.py",
         "bindings/python/examples/adaptor/monitor_policy.py",
         "bindings/python/examples/estate.svg", "bindings/python/examples/canary.svg",
         "fixtures/checkout.scf",

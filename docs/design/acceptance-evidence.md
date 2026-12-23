@@ -22,9 +22,9 @@ The states are:
 | --- | --- | --- |
 | 1. Contracts | Open | There is no check of the native ABI version (G1). |
 | 2. Vertical slice | Fixtures complete | The slice does not run in each installed package. |
-| 3. Operation breadth | Open | Allocations have fixtures in Rust only (G4). Certificate installs, resets of counters, and a direct edit under a declaration have no test (G5, G6, G7). |
+| 3. Operation breadth | Open | Certificate installs, resets of counters, and a direct edit under a declaration have no test (G5, G6, G7). |
 | 4. Mixed-driver policy release | Open | The firewall-rule edit has fixtures only (G8, LAB-89). The staged release passes live in LAB-23, without a check of the serving population. |
-| 5. Customer estate extension | Started | Each case has a fixture in Rust. A binding is open (G4). |
+| 5. Customer estate extension | Fixture | Each case has a fixture in Rust and in Python. The drain of an address has no lab check. |
 | 6. Installed languages | Open | The installed checks of chunk 5 come first. Then G1 and the cases in the table below. |
 | 7. Estate boundaries | Open | The release strategy and the traffic control can be replaced in Rust only (G9). LAB-03 to LAB-06 have not run. |
 
@@ -74,7 +74,7 @@ The rows are the families of the [breadth matrix](api/conformance.md#breadth-of-
 | Run a task, make a snapshot, reset counters | [device_files.rs](../../crates/control/tests/device_files.rs) `encrypted_ucs_over_rest_requires_approval_and_proves_the_file_after_one_save`, [extensions.rs](../../crates/control/tests/extensions.rs) | Partial. **Gap G6**: a reset of counters has no operation |
 | Deploy a declaration | [declared_workload.rs](../../crates/control/tests/declared_workload.rs) | Fixture. Live in LAB-50 and LAB-51 |
 | A direct edit that overlaps a declaration | [iapps.rs](../../crates/control/tests/iapps.rs) `ordinary_native_edits_respect_the_engine_ownership_marker` covers an iApp and an object that exists | **Gap G7** for the Declarative API, and for a new object in the folder of an application |
-| Reserve or release an external resource | No provider interface and no test | **Gap G4** |
+| Reserve or release an external resource | [allocation.rs](../../crates/execution/tests/allocation.rs), [control allocation.rs](../../crates/control/tests/allocation.rs), and from Python in [test_extension.py](../../bindings/python/tests/estate/test_extension.py) | Fixture |
 | A mixed-driver path that qualifies, and one that is refused | [ordered.rs](../../crates/execution/tests/ordered.rs) | Fixture. Live in LAB-24 |
 
 ## Milestone 4, mixed-driver policy release
@@ -97,6 +97,7 @@ The rows are the families of the [breadth matrix](api/conformance.md#breadth-of-
 | All the parts together, with no write in the preview | [extension.rs](../../crates/control/tests/extension.rs) `a_service_goes_from_the_kind_of_the_customer_to_a_named_device_change` | Fixture |
 | An allocator: a race, a lost reservation reply, an allocation at execution, and a release after the drain | [allocation.rs](../../crates/execution/tests/allocation.rs) `the_loser_of_a_race_is_refused_and_gets_no_other_address`, `a_lost_reply_is_resolved_by_the_same_operation`, `an_expired_or_changed_reservation_stops_the_dependent_step` | Fixture |
 | An allocation in an estate stage | [control allocation.rs](../../crates/control/tests/allocation.rs) `an_address_selected_at_execution_serves_and_is_released_after_a_drain`, `a_lost_reservation_stops_the_stage_before_a_device_changes`, `a_commit_in_doubt_exposes_nothing_and_the_address_can_go_back` | Fixture. No lab check of the drain |
+| All the parts in Python: the kind and the rule, an allocator with its faults, the names and the drain | [test_extension.py](../../bindings/python/tests/estate/test_extension.py) with the program [extension.py](../../bindings/python/examples/estate/extension.py) | Fixture, from the source tree |
 | A provider of another version | [allocation.rs](../../crates/execution/tests/allocation.rs) `a_different_provider_or_version_cannot_use_the_reservation` | Fixture |
 
 ## Milestone 6, installed languages
@@ -141,7 +142,7 @@ manuals state.
 | G1 | The library exports no ABI version, and no binding compares one at load. [Async calls](async-calls.md#the-callback-abi) requires the check. An old library in a new package can crash or read a wrong field. | Code and tests in `bindings/` | Chunk 5 |
 | G2 | Closed. A test delays a commit until its run was cleaned up. | None | Chunks 1 and 2b |
 | G3 | Closed. A test recovers a run in a new process. | None | Chunks 1 and 2b |
-| G4 | The customer extension is complete in Rust. No binding has the allocation provider, the naming function or the names. | Code and fixtures in Python | 7b |
+| G4 | The customer extension is complete in Rust and Python. An allocator in Python is sync, because the estate transaction has no async form. No test runs it from the installed wheel. | The run from the wheel, with chunk 5 | 7b |
 | G5 | No install of a certificate, a key or a data group file with a switch of its reference. | Code or a limit, then a lab check | 3b |
 | G6 | No reset of counters as an operation without an inverse. | Code or a limit | Chunks 1 and 2b |
 | G7 | No test of a direct edit under a declaration, or of a create in the folder of an application. | Fixture, then a lab check of the marker that the device sets | 4b |
