@@ -125,7 +125,9 @@ class FirewallMatchingRule;
 class FirewallOnDemandCompilation;
 class FirewallOnDemandRuleDeploy;
 class FirewallPolicy;
+class FirewallPolicyEdit;
 class FirewallPolicyRules;
+class FirewallPolicyRulesEdit;
 class FirewallPortList;
 class FirewallPortMisusePolicy;
 class FirewallRuleList;
@@ -2427,17 +2429,19 @@ class FirewallOnDemandRuleDeploy : public ::bigip::model::Object {
 /**
  * security/firewall/policy.
  *
- * Kind `security/firewall/policy`. Access: read.
+ * Kind `security/firewall/policy`. Access: manage.
  */
 class FirewallPolicy : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/firewall/policy";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::manage;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit FirewallPolicy(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "FirewallPolicy") {}
+    /** Rules. Each part, by name. */
+    ::std::map<::std::string, FirewallPolicyRules> rules() const;
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** copy-from. @throws bigip::not_loaded_error If the load did not read it. */
@@ -2446,24 +2450,62 @@ class FirewallPolicy : public ::bigip::model::Object {
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** rules. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> rules() const { return text_("rules"); }
+};
+
+/**
+ * The changes to one `security/firewall/policy` in a transaction. Call a field to set it, and its `clear_` function
+ * to give it back its default. It borrows the transaction and the key.
+ */
+class FirewallPolicyEdit : public ::bigip::model::Edit {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "security/firewall/policy";
+    /**
+     * The changes to the object of a key, or with a path, to a part of it.
+     * @throws bigip::invalid_error If the key has another kind.
+     */
+    FirewallPolicyEdit(::bigip::Transaction &transaction, ::bigip::KeyView key, ::std::vector<::std::string> path = {})
+        : ::bigip::model::Edit(transaction, key, kind, "FirewallPolicyEdit", ::std::move(path)) {}
+    /** The edits of the parts of `rules`, by name. */
+    ::bigip::model::PartsEdit<FirewallPolicyRulesEdit> rules() const {
+        return parts_<FirewallPolicyRulesEdit>("rules");
+    }
+    /** Sets `app-service`. */
+    void app_service(::std::string_view value) { assign_("app-service", ::bigip::Value(value)); }
+    /** Gives `app-service` back its default. */
+    void clear_app_service() { unset_("app-service"); }
+    /** Sets `copy-from`. */
+    void copy_from(::std::string_view value) { assign_("copy-from", ::bigip::Value(value)); }
+    /** Gives `copy-from` back its default. */
+    void clear_copy_from() { unset_("copy-from"); }
+    /** Sets `description`. */
+    void description(::std::string_view value) { assign_("description", ::bigip::Value(value)); }
+    /** Gives `description` back its default. */
+    void clear_description() { unset_("description"); }
+    /** Sets `tm-partition`. */
+    void tm_partition(::std::string_view value) { assign_("tm-partition", ::bigip::Value(value)); }
+    /** Gives `tm-partition` back its default. */
+    void clear_tm_partition() { unset_("tm-partition"); }
 };
 
 /**
  * security/firewall/policy/rules.
  *
- * Kind `security/firewall/policy/rules`. Access: read.
+ * Kind `security/firewall/policy/rules`. Access: manage.
  */
 class FirewallPolicyRules : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "security/firewall/policy/rules";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::manage;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit FirewallPolicyRules(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "FirewallPolicyRules") {}
+    /** Source address lists. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::vector<::std::string>> source_address_lists() const {
+        return links_("source-address-lists");
+    }
     /** action. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> action() const { return text_("action"); }
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
@@ -2492,6 +2534,85 @@ class FirewallPolicyRules : public ::bigip::model::Object {
     ::std::optional<::std::string> status() const { return text_("status"); }
     /** virtual-server. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> virtual_server() const { return text_("virtual-server"); }
+};
+
+/**
+ * The changes to one `security/firewall/policy/rules` in a transaction. Call a field to set it, and its `clear_`
+ * function to give it back its default. It borrows the transaction and the key.
+ */
+class FirewallPolicyRulesEdit : public ::bigip::model::Edit {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "security/firewall/policy/rules";
+    /**
+     * The changes to the object of a key, or with a path, to a part of it.
+     * @throws bigip::invalid_error If the key has another kind.
+     */
+    FirewallPolicyRulesEdit(::bigip::Transaction &transaction, ::bigip::KeyView key,
+                            ::std::vector<::std::string> path = {})
+        : ::bigip::model::Edit(transaction, key, kind, "FirewallPolicyRulesEdit", ::std::move(path)) {}
+    /** Sets `source-address-lists`. */
+    void source_address_lists(const ::std::vector<::std::string_view> &names) {
+        assign_("source-address-lists", ::bigip::model::detail::names_value(names));
+    }
+    /** Gives `source-address-lists` back its default. */
+    void clear_source_address_lists() { unset_("source-address-lists"); }
+    /** Sets `action`. */
+    void action(::std::string_view value) { assign_("action", ::bigip::Value(value)); }
+    /** Gives `action` back its default. */
+    void clear_action() { unset_("action"); }
+    /** Sets `app-service`. */
+    void app_service(::std::string_view value) { assign_("app-service", ::bigip::Value(value)); }
+    /** Gives `app-service` back its default. */
+    void clear_app_service() { unset_("app-service"); }
+    /** Sets `description`. */
+    void description(::std::string_view value) { assign_("description", ::bigip::Value(value)); }
+    /** Gives `description` back its default. */
+    void clear_description() { unset_("description"); }
+    /** Sets `ip-protocol`. */
+    void ip_protocol(::std::string_view value) { assign_("ip-protocol", ::bigip::Value(value)); }
+    /** Gives `ip-protocol` back its default. */
+    void clear_ip_protocol() { unset_("ip-protocol"); }
+    /** Sets `irule`. */
+    void irule(::std::string_view value) { assign_("irule", ::bigip::Value(value)); }
+    /** Gives `irule` back its default. */
+    void clear_irule() { unset_("irule"); }
+    /** Sets `irule-sample-rate`. */
+    void irule_sample_rate(::std::int64_t value) { assign_("irule-sample-rate", ::bigip::Value(value)); }
+    /** Gives `irule-sample-rate` back its default. */
+    void clear_irule_sample_rate() { unset_("irule-sample-rate"); }
+    /** Sets `log`. */
+    void log(::std::string_view value) { assign_("log", ::bigip::Value(value)); }
+    /** Gives `log` back its default. */
+    void clear_log() { unset_("log"); }
+    /** Sets `place-after`. */
+    void place_after(::std::string_view value) { assign_("place-after", ::bigip::Value(value)); }
+    /** Gives `place-after` back its default. */
+    void clear_place_after() { unset_("place-after"); }
+    /** Sets `place-before`. */
+    void place_before(::std::string_view value) { assign_("place-before", ::bigip::Value(value)); }
+    /** Gives `place-before` back its default. */
+    void clear_place_before() { unset_("place-before"); }
+    /** Sets `rule-list`. */
+    void rule_list(::std::string_view value) { assign_("rule-list", ::bigip::Value(value)); }
+    /** Gives `rule-list` back its default. */
+    void clear_rule_list() { unset_("rule-list"); }
+    /** Sets `schedule`. */
+    void schedule(::std::string_view value) { assign_("schedule", ::bigip::Value(value)); }
+    /** Gives `schedule` back its default. */
+    void clear_schedule() { unset_("schedule"); }
+    /** Sets `service-policy`. */
+    void service_policy(::std::string_view value) { assign_("service-policy", ::bigip::Value(value)); }
+    /** Gives `service-policy` back its default. */
+    void clear_service_policy() { unset_("service-policy"); }
+    /** Sets `status`. */
+    void status(::std::string_view value) { assign_("status", ::bigip::Value(value)); }
+    /** Gives `status` back its default. */
+    void clear_status() { unset_("status"); }
+    /** Sets `virtual-server`. */
+    void virtual_server(::std::string_view value) { assign_("virtual-server", ::bigip::Value(value)); }
+    /** Gives `virtual-server` back its default. */
+    void clear_virtual_server() { unset_("virtual-server"); }
 };
 
 /**
@@ -4535,6 +4656,9 @@ class Zone : public ::bigip::model::Object {
     explicit Zone(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "Zone") {}
 };
 
+inline ::std::map<::std::string, FirewallPolicyRules> FirewallPolicy::rules() const {
+    return parts_<FirewallPolicyRules>();
+}
 } // namespace bigip::model::security
 
 #endif

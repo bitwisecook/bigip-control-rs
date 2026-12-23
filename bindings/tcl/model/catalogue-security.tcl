@@ -774,18 +774,19 @@
         }
     }
     FirewallPolicy {
-        kind security/firewall/policy access read
+        kind security/firewall/policy access manage
         fields {
+            rules {rules parts 1 clear_rules ::bigip::model::security::FirewallPolicyRules ::bigip::model::security::FirewallPolicyRulesEdit}
             app_service {app-service text 1 clear_app_service {} {}}
             copy_from {copy-from text 1 clear_copy_from {} {}}
             description {description text 1 clear_description {} {}}
             tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            rules {rules structure 1 clear_rules {} {}}
         }
     }
     FirewallPolicyRules {
-        kind security/firewall/policy/rules access read
+        kind security/firewall/policy/rules access manage
         fields {
+            source_address_lists {source-address-lists links 1 clear_source_address_lists {} {}}
             action {action text 1 clear_action {} {}}
             app_service {app-service text 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}

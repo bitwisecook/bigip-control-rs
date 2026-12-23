@@ -10,6 +10,7 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -17,14 +18,14 @@ import java.util.OptionalLong;
 /**
  * security/firewall/policy/rules.
  *
- * <p>Kind <code>security/firewall/policy/rules</code>. Access: read.
+ * <p>Kind <code>security/firewall/policy/rules</code>. Access: manage.
  */
 public final class FirewallPolicyRules extends TypedObject {
     /** The kind. */
     public static final String KIND = "security/firewall/policy/rules";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.READ;
+    public static final Access ACCESS = Access.MANAGE;
 
     /**
      * Reads an observation of an object of this kind.
@@ -44,6 +45,16 @@ public final class FirewallPolicyRules extends TypedObject {
      */
     public static Map<String, FirewallPolicyRules> allIn(View view) {
         return all(view, KIND, FirewallPolicyRules::new);
+    }
+
+    /**
+     * Source address lists.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<List<String>> sourceAddressLists() {
+        return readNames("source-address-lists");
     }
 
     /**
