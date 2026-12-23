@@ -375,7 +375,28 @@ fn local_statistics<'a>(reply: &'a Json, row: &str) -> Option<&'a Json> {
     (entries.len() == 1 && path.ends_with(row)).then(|| &value["nestedStats"]["entries"])
 }
 
+/// Whether the account reads the folder of the partition.
+pub(super) fn sees_partition<E: HttpExchange>(
+    driver: &RestDriver<E>,
+    call: &Call,
+    partition: &str,
+) -> Result<bool, Problem> {
+    let path = format!(
+        "/mgmt/tm/sys/folder/{}",
+        rest_name(&format!("/{partition}"))
+    );
+    match driver.get(call, &path) {
+        Ok(_) => Ok(true),
+        Err(problem) if matches!(problem.class, Class::NotFound | Class::Denied) => Ok(false),
+        Err(problem) => Err(problem),
+    }
+}
+
 impl<E: HttpExchange> Source for RestCodec<E> {
+    fn sees_partition(&self, call: &Call, partition: &str) -> Result<bool, Problem> {
+        sees_partition(&self.driver, call, partition)
+    }
+
     fn onboarding(&self) -> Option<&dyn crate::baseline::onboarding::OnboardingSource> {
         Some(self)
     }

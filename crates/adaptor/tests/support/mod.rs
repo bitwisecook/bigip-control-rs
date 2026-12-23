@@ -42,6 +42,9 @@ impl Case {
         if let Some(output) = self.tmsh.get(command) {
             return (output.clone(), String::new(), 0);
         }
+        if command.contains("list sys folder /P ") {
+            return ("sys folder /P { }\n".into(), String::new(), 0);
+        }
         // `cd / ; list ltm pool /P/gone all-properties`
         let name = command.split_whitespace().nth(5).unwrap_or_default();
         let error = format!("01020036:3: The requested object ({name}) was not found.\n");
@@ -423,6 +426,7 @@ impl HttpExchange for Device {
     fn exchange(&self, _: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
         let path = request.path.split('?').next().unwrap_or_default();
         let (status, body) = match (request.method.as_str(), path) {
+            ("GET", "/mgmt/tm/sys/folder/~P") => (200, json!({"fullPath": "/P"})),
             ("GET", path) => match self.0.rest.get(path) {
                 Some(reply) => (200, reply.clone()),
                 None => (

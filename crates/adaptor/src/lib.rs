@@ -260,6 +260,15 @@ pub trait Source: Send + Sync {
         Ok(None)
     }
 
+    /// Whether the account sees the objects of a partition. BIG-IP answers a
+    /// read in another partition as it does for an object that is absent.
+    ///
+    /// # Errors
+    /// The problem of the driver.
+    fn sees_partition(&self, _call: &Call, _partition: &str) -> Result<bool, Problem> {
+        Ok(true)
+    }
+
     /// Reads the plan.
     ///
     /// # Errors
@@ -1198,7 +1207,22 @@ pub(crate) fn read_codec(
         }
         batch = again;
     }
-    assemble(authority, batch, read)
+    let mut partitions = std::collections::BTreeMap::new();
+    let mut hidden = BTreeSet::new();
+    for key in &batch.absent {
+        let Some(partition) = codec::hidden_by(key) else {
+            continue;
+        };
+        let visible = match partitions.get(partition) {
+            Some(known) => *known,
+            None => source.sees_partition(call, partition)?,
+        };
+        partitions.insert(partition, visible);
+        if !visible {
+            hidden.insert(key.clone());
+        }
+    }
+    assemble_with(authority, batch, read, &hidden)
 }
 
 /// Makes the view of one batch that a codec read for `read`: the coverage,
@@ -1208,6 +1232,17 @@ pub(crate) fn read_codec(
 /// # Errors
 /// As [`view`]; `invalid` for an unknown kind.
 pub fn assemble(authority: &str, batch: Batch, read: &Read) -> Result<View, Problem> {
+    assemble_with(authority, batch, read, &BTreeSet::new())
+}
+
+/// As [`assemble`], where the account does not see the `hidden` keys, so a
+/// not-found does not show that they are absent.
+fn assemble_with(
+    authority: &str,
+    batch: Batch,
+    read: &Read,
+    hidden: &BTreeSet<ObjectRef>,
+) -> Result<View, Problem> {
     let kinds = kinds(read)?;
     let whole = read.whole || batch.reach == Reach::Archive;
     let coverage = if whole && batch.complete && batch.reach != Reach::Kinds {
@@ -1220,6 +1255,11 @@ pub fn assemble(authority: &str, batch: Batch, read: &Read) -> Result<View, Prob
         Coverage::Kinds(BTreeSet::new())
     };
     let mut observations = normalise(authority, &batch);
+    for observation in &mut observations {
+        if hidden.contains(&observation.key) {
+            observation.presence = Presence::Unknown(UnreadReason::NotVisible);
+        }
+    }
     annotate(authority, &mut observations, &batch.joined);
     let inputs = batch
         .inputs

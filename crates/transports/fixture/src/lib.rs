@@ -9,7 +9,7 @@
 //! A fault can drop the reply of one exchange after the device applied it, or
 //! refuse an exchange before it is sent.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::sync::{Arc, Mutex, MutexGuard};
 
@@ -229,6 +229,9 @@ pub struct State {
     pub log: Vec<(String, String)>,
     /// The number of commits that the device applied.
     pub commits: u32,
+    /// The partitions that the account does not see. Each object in one reads
+    /// as absent.
+    pub hidden: BTreeSet<String>,
     /// Users by name: the login shell, and the role in each partition.
     pub users: BTreeMap<String, (String, BTreeMap<String, String>)>,
     /// The WAF policies, by the identifier of the service.
@@ -1765,6 +1768,33 @@ impl State {
     }
 }
 
+impl State {
+    /// The hidden partition that a path or a command names, if any.
+    fn hidden_object(&self, text: &str) -> Option<String> {
+        let words = text.split(|c: char| !(c.is_ascii_alphanumeric() || "/_-.".contains(c)));
+        let names = |partition: &String| {
+            let name = format!("/{partition}");
+            words
+                .clone()
+                .any(|word| word.ends_with(&name) || word.contains(&format!("{name}/")))
+                .then_some(name)
+        };
+        self.hidden.iter().find_map(names)
+    }
+
+    /// The reply for an object in a hidden partition, or for a folder.
+    fn partition_reply(&self, request: &HttpRequest) -> Option<HttpReply> {
+        if let Some(name) = self.hidden_object(&request.path.replace('~', "/")) {
+            let text = format!("01020036:3: The requested object ({name}) was not found.");
+            return Some(error(404, &text));
+        }
+        let folder = request.path.strip_prefix("/mgmt/tm/sys/folder/")?;
+        let name = path_name(folder.split('?').next()?);
+        let body = json!({"kind": "tm:sys:folder:folderstate", "fullPath": name});
+        (request.method == "GET").then(|| reply(200, &body))
+    }
+}
+
 impl HttpExchange for Device {
     fn exchange(&self, call: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
         call.check()?;
@@ -1785,7 +1815,10 @@ impl HttpExchange for Device {
             Some(Point::Reply(status, message)) => return Ok(error(status, message)),
             _ => {}
         }
-        let reply = state.handle(request);
+        let reply = match state.partition_reply(request) {
+            Some(reply) => reply,
+            None => state.handle(request),
+        };
         drop(state);
         match point {
             Some(Point::AfterApply) => Err(lost_reply("the connection closed before the reply")),
@@ -2146,6 +2179,21 @@ impl Device {
             return self.tmsh_transaction(input);
         }
         let command = request.command.clone().unwrap_or_default();
+        if let Some(name) = self.state().hidden_object(&command) {
+            return TmshReply {
+                stdout: String::new(),
+                stderr: format!("01020036:3: The requested object ({name}) was not found."),
+                exit: Some(1),
+            };
+        }
+        if let Some((_, name)) = command.split_once("list sys folder /") {
+            let name = name.split(' ').next().unwrap_or_default();
+            return TmshReply {
+                stdout: format!("sys folder {name} {{\n    traffic-group none\n}}\n"),
+                stderr: String::new(),
+                exit: Some(0),
+            };
+        }
         if command == "show sys version" {
             return TmshReply {
                 stdout: "Sys::Version\nMain Package\n  Product     BIG-IP\n  Version     21.1.0.4\n  Build       0.0.3\n".into(),
