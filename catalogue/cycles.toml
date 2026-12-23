@@ -47,7 +47,7 @@ idempotent = "no"
 applier = "plan"
 active = "tm-generation"
 settle = "2"
-activation = "copy"
+activation = "in-place"
 traffic = "new-sessions"
 display = "Access profile"
 
