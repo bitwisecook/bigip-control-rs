@@ -679,7 +679,7 @@ fn json_expected(value: &Json) -> Option<Expected> {
     })
 }
 
-fn change_json(change: &Change) -> Json {
+pub(crate) fn change_json(change: &Change) -> Json {
     match change {
         Change::Set(value) => json!({"set": tagged(value)}),
         Change::Null => json!("null"),
@@ -1540,7 +1540,7 @@ fn verify_one(source: &dyn Source, call: &Call, unit: &Unit, attempt: &str) -> O
     let drift = unit
         .expect
         .iter()
-        .filter(|e| !shows(owner, e))
+        .filter(|e| !shows(owner, e) || unproven_absence(unit, owner, e))
         .map(|e| match &e.field {
             Some(field) => format!("{}.{field}", e.target),
             None => e.target.to_string(),
@@ -1556,6 +1556,20 @@ fn verify_one(source: &dyn Source, call: &Call, unit: &Unit, attempt: &str) -> O
             audit: None,
         },
     }
+}
+
+/// True for an entry that must be absent when the device does not show the
+/// object that had it, and the unit does not delete that object. An account
+/// gets the same answer for an object outside its partitions (LAB-61).
+fn unproven_absence(unit: &Unit, owner: Option<&Observation>, expect: &Expect) -> bool {
+    let absent = |e: &Expect| e.field.is_none() && e.expected == Expected::Absent;
+    let gone = owner.is_none_or(|o| o.presence != Presence::Present);
+    gone && expect.target.parent.is_some()
+        && absent(expect)
+        && !unit
+            .expect
+            .iter()
+            .any(|e| e.target == unit.key && absent(e))
 }
 
 /// True when a secret field of the after-image shows clear text.
@@ -2123,6 +2137,46 @@ mod tests {
             Some(Receipt::Rest { transaction: 3, ref queue, commit_sent: false }) if queue.is_empty()
         ));
         assert!(Receipt::from_json(&json!({"unknown": {}})).is_none());
+    }
+
+    #[test]
+    fn a_hidden_object_does_not_prove_that_its_entry_is_absent() {
+        let pool = ObjectRef::new("ltm/pool", "/P/checkout");
+        let delete = |target: ObjectRef| {
+            expect(&Operation {
+                target,
+                field: None,
+                change: Change::Delete,
+                inverse: Change::Irreversible,
+            })
+        };
+        let entry = delete(pool.clone().part("ltm/pool/members", "/P/web1:8443"));
+        let unit = |expect| Unit {
+            key: pool.clone(),
+            route: "r".into(),
+            guarantee: Guarantee::AtomicFenced,
+            baseline: None,
+            baseline_digest: "d".into(),
+            fence: "f".into(),
+            guard: vec![],
+            joined: vec![],
+            steps: vec![],
+            footprint: vec![],
+            expect,
+            needs: vec![],
+            operations: vec![],
+        };
+        let one = unit(vec![entry.clone()]);
+        assert!(unproven_absence(&one, None, &entry));
+        let provenance = bigip_object::Provenance {
+            source: "fixture".into(),
+            revision: None,
+            complete: true,
+        };
+        let shown = Observation::present("east-a", pool.clone(), provenance);
+        assert!(!unproven_absence(&one, Some(&shown), &entry));
+        let all = unit(vec![delete(pool.clone()), entry.clone()]);
+        assert!(!unproven_absence(&all, None, &entry));
     }
 
     #[test]
