@@ -263,17 +263,6 @@ fn compile_on(
             edits.push(edit);
         }
     }
-    for edit in &edits {
-        if let Edit::Ensure { key, .. } = edit
-            && edits
-                .iter()
-                .any(|other| matches!(other, Edit::Converge { .. }) && other.key() == key)
-        {
-            return Err(invalid(format!(
-                "{key} is in a table of the document and in a managed bridge"
-            )));
-        }
-    }
     Ok(Workload {
         application: document.application.clone(),
         owner: document.owner.clone(),
@@ -441,25 +430,11 @@ fn compile_component(
         }
         desired.insert(name.as_str().into(), spec_value(field, value, &mut links)?);
     }
-    let mut used = Vec::new();
     for (name, references) in &component.uses {
-        let slot = super::tables::slot(key, name);
-        if slot.is_none() && component.spec.contains_key(name) {
+        if component.spec.contains_key(name) {
             return Err(invalid(format!(
                 "{key}.{name} is set in both spec and uses"
             )));
-        }
-        if matches!(references, super::References::Other(_)) {
-            return Err(invalid(format!(
-                "{key}.{name} takes a component or a list of components, and a list means all of them"
-            )));
-        }
-        if let Some(slot) = slot {
-            let names = references.names().iter().map(String::as_str);
-            if let Desired::Value(Value::List(names)) = links.resolve(&slot, names)? {
-                used = names;
-            }
-            continue;
         }
         let field = field(name)?;
         desired.insert(
@@ -477,9 +452,7 @@ fn compile_component(
         desired,
     }];
     edits.extend(secret_edits);
-    let entries = super::tables::edits(key, &component.spec, &used, schema)?;
-    links.entry_targets(&entries);
-    edits.extend(entries);
+    edits.extend(super::tables::edits(key, &component.spec)?);
     Ok((edits, links.dependencies))
 }
 
@@ -487,14 +460,6 @@ fn compile_component(
 pub(super) fn literal(field: &Field, value: &Json) -> Result<Value, Problem> {
     let refuse = || invalid(format!("{} needs a literal value of its type", field.name));
     if secret::is_secret_field(&field.name) {
-        return Err(refuse());
-    }
-    if let Some(word) = value.as_str()
-        && field.keywords.iter().any(|keyword| &**keyword == word)
-    {
-        return Ok(word.into());
-    }
-    if matches!(field.form, Form::Monitors(_)) {
         return Err(refuse());
     }
     let value = match value {
@@ -515,10 +480,7 @@ fn spec_value(field: &Field, value: &Json, links: &mut Links<'_>) -> Result<Desi
         return Err(invalid(format!("{} requires a secret token", field.name)));
     }
     if let Some(source) = expression(value, "deferred") {
-        if matches!(
-            field.form,
-            Form::Link(_) | Form::Links(_) | Form::Monitors(_) | Form::Parts(_)
-        ) {
+        if matches!(field.form, Form::Link(_) | Form::Links(_) | Form::Parts(_)) {
             return Err(invalid(format!(
                 "{} takes no deferred input: use a component reference",
                 field.name
@@ -545,7 +507,7 @@ fn spec_value(field: &Field, value: &Json, links: &mut Links<'_>) -> Result<Desi
     if let Some(reference) = reference(value) {
         return links.resolve(field, [reference]);
     }
-    if matches!(field.form, Form::Links(_) | Form::Monitors(_))
+    if matches!(field.form, Form::Links(_))
         && let Some(values) = value.as_array()
     {
         let references = values
@@ -554,13 +516,6 @@ fn spec_value(field: &Field, value: &Json, links: &mut Links<'_>) -> Result<Desi
             .collect::<Option<Vec<_>>>()
             .ok_or_else(|| invalid(format!("{} requires component references", field.name)))?;
         return links.resolve(field, references);
-    }
-    let keyword = |text: &str| field.keywords.iter().any(|word| &**word == text);
-    if matches!(field.form, Form::Monitors(_)) && !value.as_str().is_some_and(keyword) {
-        return Err(invalid(format!(
-            "{} takes component references, and all of them must pass: a rule of at least N monitors is not supported",
-            field.name
-        )));
     }
     let candidate = match value {
         Json::String(text)
@@ -602,30 +557,12 @@ struct Links<'a> {
 }
 
 impl Links<'_> {
-    /// Puts the component that an entry names before the consumer, such as the
-    /// server of a DNS pool member.
-    fn entry_targets(&mut self, entries: &[Edit]) {
-        for target in entries
-            .iter()
-            .filter_map(|edit| super::tables::target(edit.key()))
-        {
-            let provider = self.inputs.keys.iter().find(|(id, key)| {
-                let placed = self.inputs.locations[*id];
-                **key == target && placed.is_none_or(|placed| placed == self.authority)
-            });
-            self.dependencies.extend(provider.map(|(id, _)| id.clone()));
-        }
-    }
-
     fn resolve<'a>(
         &mut self,
         field: &Field,
         targets: impl IntoIterator<Item = &'a str>,
     ) -> Result<Desired, Problem> {
-        if !matches!(
-            field.form,
-            Form::Link(_) | Form::Links(_) | Form::Monitors(_)
-        ) {
+        if !matches!(field.form, Form::Link(_) | Form::Links(_)) {
             return Err(invalid(format!(
                 "{} has no catalogue link slot",
                 field.name
@@ -671,11 +608,6 @@ impl Links<'_> {
             .extend(selected.iter().map(|name| (*name).into()));
         match field.form {
             Form::Links(_) => Ok(Desired::Value(Value::List(values))),
-            // Each monitor must pass.
-            Form::Monitors(_) if !values.is_empty() => {
-                let names: Vec<_> = values.iter().map(Value::to_string).collect();
-                Ok(Desired::Value(Value::Text(names.join(" and ").into())))
-            }
             _ if values.len() == 1 => Ok(Desired::Value(values.remove(0))),
             _ => Err(invalid(format!(
                 "component {} slot {} needs exactly one component, collected [{}]",

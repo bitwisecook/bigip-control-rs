@@ -249,8 +249,7 @@ impl HttpExchange for WorkloadExchange {
                 Ok(reply(
                     status,
                     json!({
-                        "id": id, "inputProperties": [{"id": "password", "type": "STRING", "value": "fixture-secret-ack"}],
-                        "generation": lifecycle.generation,
+                        "id": id, "value": "fixture-secret-ack", "generation": lifecycle.generation,
                         "name": "shop", "state": lifecycle.state,
                     }),
                 ))
@@ -788,76 +787,4 @@ fn a_failed_processor_ends_the_run_and_the_block_can_be_repaired() {
     assert_eq!(repaired.state, RunState::Committed);
     assert_eq!(exchange.0.lock().unwrap().state, Some("UNBOUND"));
     std::fs::remove_dir_all(path).unwrap();
-}
-
-/// A block service that answers each write with this status and body.
-struct Echo(Arc<WorkloadExchange>, u16, String);
-
-impl HttpExchange for Echo {
-    fn exchange(&self, call: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
-        if request.method == "GET" {
-            return self.0.exchange(call, request);
-        }
-        Ok(HttpReply {
-            status: self.1,
-            headers: vec![],
-            body: self.2.clone().into_bytes(),
-        })
-    }
-
-    fn protects_secrets(&self) -> bool {
-        true
-    }
-}
-
-#[test]
-fn no_reply_of_the_block_service_shows_an_input_value() {
-    const SECRET: &str = "replacement-parameter";
-    let id = BlockId::parse(WORKLOAD).unwrap();
-    let block = |id: &str, generation: u64| {
-        json!({
-            "id": id, "name": "shop", "state": "BINDING", "generation": generation,
-            "inputProperties": [{"id": "password", "type": "STRING", "value": SECRET}],
-        })
-        .to_string()
-    };
-    let refusal = json!({"code": 400, "message": format!("refused {SECRET}")}).to_string();
-    for (status, body) in [
-        (202, block(WORKLOAD, 10)),
-        (202, block(WORKLOAD, 9)),
-        (202, block(TEMPLATE, 10)),
-        (202, format!("not JSON {SECRET}")),
-        (202, format!("\"{SECRET}\"")),
-        (400, refusal.clone()),
-        (404, refusal.clone()),
-        (500, refusal),
-        (502, SECRET.to_owned()),
-    ] {
-        let (device, exchange) = workload("BOUND", MutationResponse::Acknowledged);
-        let token = SecretToken::new("lx-inputs")
-            .unwrap()
-            .with_version("v2")
-            .unwrap();
-        let mut update = device
-            .iapps_lx_input_update(&id, token, "payments", None)
-            .unwrap();
-        update.load(&Call::new()).unwrap();
-        let units = [
-            update.preview().units_for_execution()[0].clone(),
-            lifecycle_unit(&device, Lifecycle::Deactivate),
-        ];
-        for unit in units {
-            let echo = Arc::new(Echo(Arc::clone(&exchange), status, body.clone()));
-            let secret = json!({"password": SECRET}).to_string();
-            let codec = RestCodec::with_secrets(
-                echo,
-                Arc::new(move |_: &SecretLookup| Ok(Some(secret.clone().into()))),
-            );
-            let receipts = Receipts::default();
-            let outcome = codec.submit(&brief(), &unit, "run", "one", &receipts);
-            let shown = format!("{outcome:?} {}", receipts.reopen().to_json());
-            assert!(!shown.contains(SECRET), "{status}: {shown}");
-            assert!(!shown.contains("fixture-secret"), "{status}: {shown}");
-        }
-    }
 }

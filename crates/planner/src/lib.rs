@@ -353,9 +353,6 @@ pub struct Plan {
     /// The steps that have no inverse, each with its reason. The plan
     /// declares them, and a revert of the run refuses them.
     pub irreversible: Vec<Problem>,
-    /// The entries that the plan leaves alone, next to the ones that a table
-    /// of the edits lists: the members of a pool or the records of a group.
-    pub preserved: Vec<ObjectRef>,
 }
 
 impl Plan {
@@ -454,7 +451,6 @@ pub fn plan(baselines: &BTreeMap<ObjectRef, Observation>, edits: &[Edit]) -> Pla
         planner.edit(edit);
     }
     parts::check_places(baselines, &mut planner.plan);
-    planner.plan.preserved = parts::preserved(baselines, edits);
     planner.plan
 }
 

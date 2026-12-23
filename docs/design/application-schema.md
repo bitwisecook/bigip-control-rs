@@ -299,44 +299,6 @@ listener:
 
 `to` is an `asm/policy` component, `name` is the LTM policy, and `entry` is its rule. The plan requires that the rule names the WAF policy, that the virtual server has the LTM policy, and that it has the profile `/Common/websecurity`. This bridge can only be borrowed. No codec writes the rule, or the policies and the profiles of a virtual server. A tmsh or an archive read gives the rules only as text, so the plan reports the rule as not known and stops.
 
-A pool takes its health monitors through `uses`. A list means that all of them must pass, and their order has no meaning:
-
-```yaml
-backend:
-  kind: ltm/pool
-  role: edge
-  name: /P/backend
-  uses: {monitor: [web, port]}
-```
-
-A rule of at least N monitors is refused. The document has no form for it yet.
-
-A component lists the entries of its object as a map from the full name to the fields:
-
-```yaml
-backend:
-  kind: ltm/pool
-  role: edge
-  name: /P/backend
-  spec:
-    members:
-      /P/app-1:443: {address: 192.0.2.11, ratio: 3}
-    unlisted: preserve
-```
-
-| Kind | Map | Name of an entry |
-|---|---|---|
-| `ltm/pool` | `members` | `/P/node:443` |
-| `gtm/pool/*` | `members` | `/P/server:/P/virtual` |
-| `gtm/server` | `virtual-servers` | `/P/virtual`, or a name without a folder |
-| `gtm/wideip/*` | `pools` | `/P/pool` |
-
-- Each entry has its own edit. A field that an entry does not state stays as it is, and a null entry states no fields.
-- `unlisted: preserve` is the default and the only value. The preview names each entry that the plan leaves alone in `preserved`.
-- A wide IP can take its pools through `uses: {pools: [first, second]}`. Then each pool is made before the wide IP, and new pools go last in the listed order. A pool that is there keeps its place. `spec.pools` can give the fields of the same pools, such as `order` or `ratio`.
-- The server of a DNS pool member, and the pool of a wide IP, go first when the document has them.
-- An entry that is in a map and in a managed bridge is refused.
-
 ### Shapes
 
 A pack describes the contents of a kind with nine shapes. The core uses these shapes to validate, compare and render values, and to trace references. It has no rules for a specific policy language.

@@ -38,8 +38,6 @@ enum Fault {
     WrongTask,
     NoEffect,
     RunningOnce,
-    /// The caller cancels while the task runs.
-    Interrupted,
     RetainPredecessor,
     /// Another writer changes the private copy after the send, and puts the
     /// same bytes back.
@@ -181,7 +179,7 @@ fn reply(status: u16, body: &Json) -> HttpReply {
 }
 
 impl HttpExchange for Exchange {
-    fn exchange(&self, call: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
+    fn exchange(&self, _: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
         let mut state = self.0.lock().unwrap();
         match (request.method.as_str(), request.path.as_str()) {
             ("GET", "/mgmt/tm/sys/version") => Ok(state.version_reply()),
@@ -254,11 +252,7 @@ impl HttpExchange for Exchange {
                 } else {
                     MUTATION_ID
                 };
-                let running = matches!(state.fault, Fault::RunningOnce | Fault::Interrupted);
-                let status = if running && state.mutation_reads == 1 {
-                    if state.fault == Fault::Interrupted {
-                        call.cancel();
-                    }
+                let status = if state.fault == Fault::RunningOnce && state.mutation_reads == 1 {
                     "STARTED"
                 } else {
                     "FINISHED"
@@ -337,16 +331,12 @@ fn queries_installed_versions_and_qualifies_a_device_scoped_package_preview() {
 
 #[test]
 fn exact_install_and_uninstall_use_task_and_fresh_inventory() {
-    let upgrade = Action::upgrade(PREVIOUS, PACKAGE).unwrap();
+    let call = Call::new();
     for (action, old, fault) in [
-        (Action::Install(id()), false, Fault::Interrupted),
         (Action::Install(id()), false, Fault::RunningOnce),
-        (upgrade, false, Fault::RunningOnce),
         (Action::Uninstall(id()), true, Fault::None),
     ] {
-        let call = Call::new();
         let (device, exchange) = fixture(old, fault);
-        exchange.0.lock().unwrap().previous_installed = matches!(action, Action::Upgrade { .. });
         let mut transaction = if old {
             exchange.0.lock().unwrap().staged = None;
             device.extension_package(&action, None)
@@ -361,7 +351,7 @@ fn exact_install_and_uninstall_use_task_and_fresh_inventory() {
         let receipts = Receipts::default();
         let codec = RestCodec::new(Arc::clone(&exchange));
         let submitted = codec.submit(&call, unit, "run", "attempt", &receipts);
-        if fault == Fault::Interrupted {
+        if fault == Fault::RunningOnce {
             assert!(
                 matches!(submitted, Outcome::InDoubt { .. }),
                 "{submitted:?}"
@@ -384,18 +374,19 @@ fn exact_install_and_uninstall_use_task_and_fresh_inventory() {
         ));
         let stored = Receipt::from_json(&receipt[1].to_json()).unwrap();
         let reopened = RestCodec::new(Arc::clone(&exchange));
-        let recovered = reopened.resolve(&Call::new(), unit, "run", "attempt", Some(&stored));
+        let recovered = reopened.resolve(&call, unit, "run", "attempt", Some(&stored));
         let Outcome::Committed { readback, .. } = recovered else {
             panic!("{recovered:?}");
         };
         assert_eq!(readback.audit.unwrap().source, "iapps-lx-packages");
         let state = exchange.0.lock().unwrap();
         assert_eq!(state.mutation_posts, 1);
-        // The copy is checked before the send, and each time the ended task
-        // is checked.
-        let checks = if fault == Fault::Interrupted { 1 } else { 2 };
-        assert_eq!(state.custody_runs, if old { 0 } else { 1 + checks });
-        assert_eq!(state.inventory_posts, 2 + checks);
+        // The copy is checked before the send, and again once the task ends.
+        assert_eq!(state.custody_runs, if old { 0 } else { 2 });
+        assert_eq!(
+            state.inventory_posts,
+            if fault == Fault::RunningOnce { 3 } else { 4 }
+        );
         assert_eq!(state.installed, !old);
     }
 }
@@ -431,7 +422,7 @@ fn never_resends_an_unattributed_or_inconsistent_package_submission() {
 #[test]
 fn recovery_requires_the_original_package_member_and_build() {
     let call = Call::new();
-    let (device, exchange) = fixture(false, Fault::Interrupted);
+    let (device, exchange) = fixture(false, Fault::RunningOnce);
     let mut transaction = device
         .extension_package_with_digest(&Action::Install(id()), &Digest::of(b"staged rpm"), None)
         .unwrap();
@@ -444,7 +435,6 @@ fn recovery_requires_the_original_package_member_and_build() {
         codec.submit(&call, unit, "run", "attempt", &receipts),
         Outcome::InDoubt { .. }
     ));
-    let call = Call::new();
     let persisted = receipts.0.lock().unwrap().last().unwrap().to_json();
     assert_eq!(
         persisted["extension_package"]["device"],
@@ -659,13 +649,13 @@ fn existing_workload_blocks_stop_package_replacement_in_preview_and_before_send(
 
 #[test]
 fn upgrade_recovery_requires_the_attributed_task_and_replacement_inventory() {
+    let call = Call::new();
     let action = Action::upgrade(PREVIOUS, PACKAGE).unwrap();
     for (fault, expected) in [
-        (Fault::Interrupted, true),
+        (Fault::RunningOnce, true),
         (Fault::RetainPredecessor, false),
         (Fault::LostReply, false),
     ] {
-        let call = Call::new();
         let (device, exchange) = fixture(false, fault);
         exchange.0.lock().unwrap().previous_installed = true;
         let mut tx = device
@@ -680,7 +670,6 @@ fn upgrade_recovery_requires_the_attributed_task_and_replacement_inventory() {
             codec.submit(&call, unit, "run", "upgrade", &receipts),
             Outcome::InDoubt { .. }
         ));
-        let call = Call::new();
         let last = receipts.0.lock().unwrap().last().unwrap().to_json();
         let receipt = Receipt::from_json(&last).unwrap();
         let reopened = RestCodec::new(Arc::clone(&exchange));

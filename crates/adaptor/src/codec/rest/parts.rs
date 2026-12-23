@@ -40,6 +40,7 @@ fn place(owner: &ObjectRef, kind: &Kind) -> Result<Place, Problem> {
         }
         ["gtm", "wideip", _, "pools"] => Ok(Place::Inline("pools")),
         ["ltm", "data-group", "internal", "records"] => Ok(Place::Inline("records")),
+        ["security", "firewall", "policy", "rules"] => Ok(Place::Subcollection("rules", "rules")),
         _ => Err(unsupported(
             owner,
             format!("no REST route adds, changes or removes an entry of {path}"),
@@ -83,6 +84,7 @@ pub(super) fn into_create(
                 format!("{} is new, so it takes only new entries", op.target),
             ));
         };
+        crate::codec::firewall::check_entry(op)?;
         let word = match place(owner, &op.target.kind)? {
             Place::Subcollection(_, word) | Place::Inline(word) => word,
         };
@@ -127,6 +129,7 @@ pub(super) fn steps(object: &Observation, parts: &[&Operation]) -> Result<Vec<St
                 continue;
             }
         };
+        crate::codec::firewall::check_entry(op)?;
         let path = format!("{base}/{word}/{}", rest_name(name(op)));
         match (&op.change, op.field.as_deref()) {
             (Change::Create(fields), _) => adds.push(Step::Rest {
@@ -141,6 +144,7 @@ pub(super) fn steps(object: &Observation, parts: &[&Operation]) -> Result<Vec<St
             }),
             (change, Some(field)) => {
                 let (word, value) = rest_field(kind, &op.target, field, change)?;
+                let (word, value) = crate::codec::firewall::nested(&word, value);
                 match changes.iter_mut().find(|(at, _)| *at == path) {
                     Some((_, body)) => {
                         body.insert(word, value);

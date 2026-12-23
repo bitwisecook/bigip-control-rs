@@ -8,7 +8,6 @@ The tests of every language use these files.
 | `estate/` | An estate with two sites, its release plans and a rehearsal |
 | `secrets/` | Files with test secrets, and the value that each resolver must find |
 | `errors/` | What a program gets for each failure of each route, for the error tests of the bindings. `crates/control/tests/error_matrix.rs` writes it. |
-| `overlays/` | Private catalogues with capabilities that no device has qualified, for `tools/test-overlay-fixtures.sh`. They are no evidence of a device. |
 | `profiler/` | iRule traces, bytecode records and timing replies |
 | `archive-objects.scf`, `checkout.scf` | Saved configurations for the archive readers |
 

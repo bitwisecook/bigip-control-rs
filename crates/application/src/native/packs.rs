@@ -348,10 +348,6 @@ impl Scope<'_> {
         }
         made.uses.clear();
         for (slot, references) in &template.uses {
-            if matches!(references, References::Other(_)) {
-                made.uses.insert(slot.clone(), references.clone());
-                continue;
-            }
             let kept: Vec<_> = references
                 .names()
                 .iter()

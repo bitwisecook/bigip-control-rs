@@ -154,11 +154,7 @@ func TestACancelledContextSendsNothing(t *testing.T) {
 
 func TestADeadlineEndsAHeldWaitAndNotTheRun(t *testing.T) {
 	lab, driver, tx := heldTransaction(t, "late", 6)
-	// The deadline passes after the admission, while the exchange holds the write.
-	if err := tx.Load(context.Background()); err != nil {
-		t.Fatal(err)
-	}
-	ctx, cancel := context.WithTimeout(context.Background(), 300*time.Millisecond)
+	ctx, cancel := context.WithTimeout(context.Background(), 50*time.Millisecond)
 	defer cancel()
 	started := time.Now()
 	outcome, err := tx.Commit(ctx)
@@ -166,7 +162,7 @@ func TestADeadlineEndsAHeldWaitAndNotTheRun(t *testing.T) {
 		t.Fatal("a wait past its deadline gave an outcome")
 	}
 	named := expectWaitEnded(t, err, context.DeadlineExceeded)
-	if waited := time.Since(started); waited > 2*time.Second {
+	if waited := time.Since(started); waited > 500*time.Millisecond {
 		t.Fatalf("the wait took %v", waited)
 	}
 	expectOneCommit(t, lab, driver, tx, named, 6)

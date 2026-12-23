@@ -447,7 +447,6 @@ impl Source for Ordered {
             let more = ReadPlan {
                 names: wanted,
                 kinds: BTreeSet::new(),
-                last: plan.last,
             };
             let other = match driver.source.read(call, &more) {
                 Ok(other) => other,

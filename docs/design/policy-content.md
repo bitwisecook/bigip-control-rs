@@ -288,6 +288,15 @@ The same shape serves a rule list, the inline rules of the management port and a
 - A stored change does not prove that the device enforces it. The device compiles and deploys the rules after the commit, as [apply cycles](layers.md#apply-cycles) say. A change of a shared list changes every policy that uses it, so its footprint includes those policies and their contexts.
 - An enforced and a staged attachment are two different dependencies, each with its own rules of exposure. A policy that is not attached can have no compiled result yet.
 
+**What the code does.** A program can change the address lists in the source of a rule that exists, through REST and tmsh. The plan has two units: the fenced change of the rule, and the apply of the firewall.
+
+- In automatic mode, the apply waits until the firewall is `quiescent`. In on-demand mode, it starts the compile, and then the deploy, when each one waits for a `run`.
+- The preview refuses the edit when another change waits for the compiler.
+- A `run` whose reply was lost never goes again. When the rules are in effect later, the outcome is `Satisfied`, because another writer can start the same phase. When the device already waits for the deploy, a new attempt starts the deploy.
+- A compile that fails gives `Refused`, and the change stays stored.
+- No route adds, removes or moves a rule yet. No capability record exists, so `qualify` refuses each edit until the lab proves it. The names in the replies are those of 21.1.0.4 (LAB-84).
+- BIG-IP refuses a `run` when nothing waits for it. If another writer started the phase first, the apply waits for that run and the outcome is `Satisfied`.
+
 **What the lab proved.** The lab tested the automatic and the on-demand compile and deploy on the LTM contexts that it used, and the effect of a change to a shared list. These stay unproven: the global and route domain contexts, the effects of a NAT policy, principals with fewer rights, recovery from a failed compile, and synchronisation. The capability records say so until a lab test proves each one.
 
 ## Protocol security

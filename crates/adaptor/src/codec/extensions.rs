@@ -31,7 +31,6 @@ const TASKS: &str = "/mgmt/shared/iapp/package-management-tasks";
 /// that another account can use.
 const DIFFERS: i32 = 4;
 const FOLDER: i32 = 5;
-const QUERY_LIMIT: std::time::Duration = std::time::Duration::from_secs(10);
 
 impl<E: HttpExchange> RestCodec<E> {
     pub(super) fn extensions_read_into(
@@ -73,18 +72,23 @@ impl<E: HttpExchange> RestCodec<E> {
         let task = self.start_extension_task(call, &json!({"operation": "QUERY"}), "QUERY")?;
         // A query creates an asynchronous record but does not change
         // installed packages. Bound this read even when the Call has no deadline.
-        let reply = crate::task::wait(call, QUERY_LIMIT, unfinished, || {
-            self.extension_task(call, &task, "QUERY")
-        })?;
-        if unfinished(&reply) {
-            return Err(pending("the extension inventory query is still running"));
+        for check in 0..50 {
+            let reply = self.extension_task(call, &task, "QUERY")?;
+            match reply["status"].as_str() {
+                Some("FINISHED") => return inventory(&reply),
+                Some("CREATED" | "STARTED") if check < 49 => {
+                    #[cfg(not(target_family = "wasm"))]
+                    call.sleep(std::time::Duration::from_millis(200));
+                }
+                Some("CREATED" | "STARTED") => break,
+                _ => {
+                    return Err(bad_reply(
+                        "the package manager did not finish the inventory query",
+                    ));
+                }
+            }
         }
-        if reply["status"] != "FINISHED" {
-            return Err(bad_reply(
-                "the package manager did not finish the inventory query",
-            ));
-        }
-        inventory(&reply)
+        Err(pending("the extension inventory query is still running"))
     }
 
     fn start_extension_task(
@@ -343,10 +347,7 @@ impl<E: HttpExchange> RestCodec<E> {
         {
             return uncertain(receipt, safe_error(problem));
         }
-        let reply = crate::task::wait(call, crate::task::LIMIT, unfinished, || {
-            self.extension_task(call, task, operation(&action))
-        });
-        let reply = match reply {
+        let reply = match self.extension_task(call, task, operation(&action)) {
             Ok(reply) => reply,
             Err(problem) => return uncertain(receipt, problem),
         };
@@ -553,10 +554,6 @@ pub(super) fn unit(change: &ChangeSet) -> Result<Option<Unit>, Problem> {
 
 fn pending(message: &str) -> Problem {
     Problem::new(Class::Unavailable, "bigip.commit.unknown", message)
-}
-
-fn unfinished(reply: &Json) -> bool {
-    matches!(reply["status"].as_str(), Some("CREATED" | "STARTED"))
 }
 
 fn check_finished_task(reply: &Json, package: &model::PackageId) -> Result<(), Problem> {

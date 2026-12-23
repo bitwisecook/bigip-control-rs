@@ -354,8 +354,6 @@ class AdaptorTest(unittest.TestCase):
                     }}}}}).encode())
                 if route == ("GET", "/mgmt/tm/cm/device"):
                     return Response(200, (), b'{"items":[{"selfDevice":true,"machineId":"fixture"}]}')
-                if route == ("GET", "/mgmt/tm/sys/folder/~P"):
-                    return Response(200, (), b'{"fullPath":"/P"}')
                 if route == ("GET", collection):
                     names = [{"name": "shop", "partition": "P"}] if self.posts and not self.deletes else []
                     return Response(200, (), json.dumps(names).encode())

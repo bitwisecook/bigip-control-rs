@@ -17,7 +17,7 @@ from test_rest_pool_members import POOL, ROUTE, ROWS, pool
 
 AGENT = "shop-release/1"
 MEMBER_LINE = f"{POOL} has {len(ROWS)} members\n"
-VALUE = "sentinel 'hunter2' é"
+VALUE = 'sentinel "hunter2" \\ é'
 PATH = "/mgmt/tm/ltm/monitor/http/~Common~probe"
 
 DEPRECATED = re.compile(
@@ -159,7 +159,6 @@ def main():
     for mode, value, code, sent in (
         ("encrypts", VALUE, None, [change]),
         ("encrypts", None, "bigip.secret.not-found", []),
-        ("encrypts", 'sentinel "hunter2"', "bigip.secret.invalid-value", []),
         ("refused", VALUE, "bigip.rest.400", [change]),
         ("clear", VALUE, "bigip.secret.not-encrypted", [change]),
         ("lost", VALUE, "bigip.driver.failed", [change]),

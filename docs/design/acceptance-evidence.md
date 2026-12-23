@@ -147,33 +147,25 @@ manuals state.
 | G9 | The release strategy and the operation provider cannot be replaced, and the same-service scenario has no fixture. | Code and fixture | Not assigned |
 | G10 | The shared runtime cases of milestone 6 have no installed test. | Tests in each package | Chunk 5, then 7b |
 | G11 | No package check for Swift and Kotlin. | Package helper, and a macOS run | Chunk 5 |
-| G12 | Closed. The tests that need an overlay were counted as passed without a check. The workflow now runs them, and Cargo shows a test without its capability as ignored. | See the next section | 7b |
+| G12 | 15 fixture tests pass in CI without a check, because their capability is missing. | See the next section | Steward |
 
 ## Fixtures that need an overlay
 
-Some tests need a capability that no device has qualified. Cargo shows such a
-test as ignored, with the capability that it needs. Without an overlay this
-applies to 14 tests in [traffic.rs](../../crates/control/tests/traffic.rs), one in [onboarding.rs](../../crates/control/tests/onboarding.rs) and one in
-[slice.rs](../../crates/execution/tests/slice.rs). A few tests need an overlay without a capability, thus no single mode
-runs them all.
+Some tests need a capability that no device has qualified. Without it they
+return at once, and Cargo counts them as passed. This applies to 14 tests in
+[traffic.rs](../../crates/control/tests/traffic.rs) and one in [onboarding.rs](../../crates/control/tests/onboarding.rs). One more, in
+[slice.rs](../../crates/execution/tests/slice.rs), then checks only the refusal. The CI workflow does not set the
+overlay, so a green run does not cover them.
 
-The overlays are in [fixtures/overlays](../../fixtures/overlays). The Rust workflow runs the three modes after the
-workspace tests. To run them:
+On `b19f4bef` they pass with an overlay in each of the three modes:
 
-```sh
-tools/test-overlay-fixtures.sh             # all the modes
-tools/test-overlay-fixtures.sh sync-only   # one mode
-```
+| Mode | Capabilities | Result |
+| --- | --- | --- |
+| `sync-only` | The manual push | 86 passed, 0 failed |
+| `hold` | And the deferred writer and the group inverse | 86 passed, 0 failed |
+| `full` | And the independent inverse and the DO deployment | 86 passed, 0 failed |
 
-| Mode | Capabilities | Passed | Ignored |
-| --- | --- | --- | --- |
-| None | None | 71 | 16 |
-| `sync-only` | The config sync push | 76 | 11 |
-| `hold` | And the deferred group switch and the deferred group inverse | 81 | 6 |
-| `full` | And the independent inverse and the DO deployment | 83 | 4 |
-
-Each test is run in one mode or more. The counts are for `slice` of the
-executor, and for `traffic` and `onboarding`.
+Each mode ran the two `slice` targets, `traffic` and `onboarding`.
 
 ## Checks of 2026-12-23
 

@@ -653,3 +653,152 @@ fn a_provisioned_module_has_one_name_in_an_archive() {
         assert_eq!(refused.code, "bigip.key.invalid", "{name}");
     }
 }
+
+/// The text of `list security firewall policy ... all-properties` on
+/// 21.1.0.4 (LAB-84).
+const FIREWALL_POLICY: &str = "\
+security firewall policy /P/x {
+    app-service none
+    description none
+    partition P
+    rules {
+        r1 {
+            action accept
+            app-service none
+            classification-policy none
+            description none
+            ip-protocol tcp
+            irule none
+            irule-sample-rate 1
+            log no
+            protocol-inspection-profile none
+            rule-list none
+            rule-number none
+            schedule none
+            service-policy none
+            status enabled
+            uuid none
+            virtual-server none
+            destination {
+                address-lists none
+                addresses none
+                fqdns none
+                geo none
+                ipi-category none
+                port-lists none
+                ports {
+                    https {
+                        app-service none
+                        description none
+                    }
+                }
+                zones none
+            }
+            icmp none
+            source {
+                address-lists {
+                    /P/al
+                }
+                addresses {
+                    192.0.2.1 {
+                        app-service none
+                        description none
+                    }
+                    198.51.100.0/24 {
+                        app-service none
+                        description none
+                    }
+                }
+                fqdns none
+                geo none
+                identity {
+                    subscriber-groups none
+                    subscribers none
+                    user-groups none
+                    user-lists none
+                    users none
+                }
+                ipi-category none
+                port-lists none
+                ports {
+                    1024-2048 {
+                        app-service none
+                        description none
+                    }
+                }
+                vlans {
+                    external
+                }
+                zones none
+            }
+        }
+        r2 {
+            action drop
+            app-service none
+            classification-policy none
+            description none
+            ip-protocol any
+            irule none
+            irule-sample-rate 1
+            log no
+            protocol-inspection-profile none
+            rule-list none
+            rule-number none
+            schedule none
+            service-policy none
+            status enabled
+            uuid none
+            virtual-server none
+            destination {
+                address-lists none
+                addresses none
+                fqdns none
+                geo none
+                ipi-category none
+                port-lists none
+                ports none
+                zones none
+            }
+            icmp none
+            source {
+                address-lists none
+                addresses none
+                fqdns none
+                geo none
+                identity {
+                    subscriber-groups none
+                    subscribers none
+                    user-groups none
+                    user-lists none
+                    users none
+                }
+                ipi-category none
+                port-lists none
+                ports none
+                vlans none
+                zones none
+            }
+        }
+    }
+}
+";
+
+#[test]
+fn a_firewall_rule_from_text_has_the_address_lists_of_its_source() {
+    use bigip_adaptor::ReadPlan;
+    use bigip_adaptor::codec::tmsh::read_text;
+
+    let plan = ReadPlan {
+        names: vec![ObjectRef::new("security/firewall/policy", "/P/x")],
+        ..ReadPlan::default()
+    };
+    let batch = read_text(FIREWALL_POLICY, "/", &plan, "tmsh");
+    let rules: Vec<_> = batch.inputs[0]
+        .input
+        .parts
+        .iter()
+        .map(|rule| (rule.name.as_deref(), &*rule.lists["source-address-lists"]))
+        .collect();
+    let list: Box<str> = "/P/al".into();
+    assert_eq!(rules, [(Some("r1"), &[list][..]), (Some("r2"), &[][..])]);
+}

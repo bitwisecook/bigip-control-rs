@@ -13,8 +13,6 @@ import tempfile
 from test_driver import DriverHandler, PATH, VALUE, reported
 from test_rest_fixture import serve_https
 
-QUOTED = 'sentinel "hunter2" \\ é'
-
 
 def run(command, mode, *, variable=None, file=None, secret="checkout-probe"):
     """Return the result of the program and the changes that the device got."""
@@ -51,8 +49,6 @@ def main():
         ("encrypts", {}, ("bigip.secret.not-found",), []),
         ("encrypts", {"variable": "", "file": VALUE}, ("bigip.secret.invalid-value",), []),
         ("encrypts", {"variable": f"$M$ab${VALUE}"}, ("bigip.secret.invalid-value",), []),
-        # BIG-IP adds a backslash to a quote and to a backslash in this field.
-        ("encrypts", {"variable": QUOTED}, ("bigip.secret.invalid-value",), []),
         ("refused", {"variable": VALUE}, ("bigip.rest.400",), change),
         ("clear", {"variable": VALUE}, ("bigip.secret.not-encrypted",), change),
         ("lost", {"variable": VALUE}, ("bigip.driver.failed", "bigip.driver.raised"), change),

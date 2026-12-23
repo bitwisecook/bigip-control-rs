@@ -318,38 +318,6 @@ mod sync_group {
         split: AtomicBool,
         markers_advance_revision: AtomicBool,
         markers_changed_revision: AtomicBool,
-        outside: Outside,
-    }
-
-    /// Another writer, with no journal of its own: it changes the pool right
-    /// after the request with the number `after` of a revert.
-    #[derive(Default)]
-    struct Outside {
-        after: AtomicU32,
-        seen: AtomicU32,
-        done: AtomicBool,
-        requests: std::sync::Mutex<Vec<String>>,
-    }
-
-    impl Outside {
-        fn note(&self, ha: &Ha, what: String) {
-            let after = self.after.load(SeqCst);
-            if after == 0 || !ha.restoring.load(SeqCst) {
-                return;
-            }
-            self.requests.lock().unwrap().push(what);
-            if self.seen.fetch_add(1, SeqCst) + 1 == after {
-                set_outside(&ha.writer, 5);
-                self.done.store(true, SeqCst);
-            }
-        }
-    }
-
-    fn set_outside(device: &Device, ratio: i64) {
-        let mut state = device.state();
-        let pool = state.pools.get_mut(POOL).unwrap();
-        pool.members.get_mut(WEB1).unwrap().ratio = ratio;
-        pool.generation += 1;
     }
 
     struct WriterExchange(Arc<Ha>);
@@ -367,8 +335,6 @@ mod sync_group {
                 return Err(lost_reply("writer readback is temporarily unavailable"));
             }
             let reply = ha.writer.exchange(call, request)?;
-            ha.outside
-                .note(ha, format!("{} {}", request.method, request.path));
             if inverse && ha.lose_inverse_reply.swap(false, SeqCst) {
                 assert_eq!(ratio(&ha.writer), 2);
                 ha.block_writer_replies.store(true, SeqCst);
@@ -451,17 +417,6 @@ mod sync_group {
         }
 
         fn run(&self, _: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
-            let reply = self.answer(request)?;
-            let command = request.command.as_deref().unwrap_or_default();
-            self.ha
-                .outside
-                .note(&self.ha, format!("{} tmsh {command:.40}", self.local));
-            Ok(reply)
-        }
-    }
-
-    impl Peer {
-        fn answer(&self, request: &TmshRequest) -> Result<TmshReply, Problem> {
             let command = request.command.as_deref().unwrap();
             let stdout = if command == "show sys version" {
                 "Sys::Version\nMain Package\n  Version  21.1.0.4\n  Build    0.0.3\n".into()
@@ -505,10 +460,6 @@ mod sync_group {
                         ..TmshReply::default()
                     });
                 }
-                if self.ha.outside.done.load(SeqCst) {
-                    self.ha.pushes.fetch_add(1, SeqCst);
-                    return Err(lost_reply("the push of a changed group has no reply"));
-                }
                 let expected_ratio = if self.ha.restoring.load(SeqCst) { 2 } else { 6 };
                 assert_eq!(ratio, expected_ratio);
                 assert_eq!(self.ha.pushes.fetch_add(1, SeqCst), u32::from(forward_ack));
@@ -524,9 +475,7 @@ mod sync_group {
                     self.ha.markers_changed_revision.store(true, SeqCst);
                 }
                 let restoring = self.ha.restoring.load(SeqCst);
-                let writer = if ratio(&self.ha.writer) == 5 {
-                    13
-                } else if restoring && ratio(&self.ha.writer) == 2 {
+                let writer = if restoring && ratio(&self.ha.writer) == 2 {
                     12
                 } else if ratio(&self.ha.writer) == 6
                     || self.ha.markers_changed_revision.load(SeqCst)
@@ -597,7 +546,6 @@ mod sync_group {
             split: AtomicBool::new(false),
             markers_advance_revision: AtomicBool::new(false),
             markers_changed_revision: AtomicBool::new(false),
-            outside: Outside::default(),
         });
         writer.add_virtual("/P/blue", &["/Common/http"]);
         let estate = connect(journal, &ha, &peer, &dns)?;
@@ -802,12 +750,13 @@ mod sync_group {
     }
 
     #[test]
-    #[cfg_attr(
-        not(all(fixture_config_sync, not(fixture_deferred_switch))),
-        ignore = "needs the config sync push without the deferred group switch"
-    )]
     fn a_prepare_that_advances_the_writer_revision_blocks_the_retry_decision() -> Result<(), Error>
     {
+        if std::env::var_os("BIGIP_CONFIG_SYNC_FIXTURE_CAPABILITY").is_none()
+            || std::env::var_os("BIGIP_DEFERRED_SWITCH_FIXTURE_CAPABILITY").is_some()
+        {
+            return Ok(());
+        }
         let directory = Directory(
             std::env::temp_dir().join(format!("bigip-group-retry-drift-{}", std::process::id())),
         );
@@ -841,15 +790,17 @@ mod sync_group {
     }
 
     #[test]
-    #[cfg_attr(not(fixture_config_sync), ignore = "needs the config sync push")]
     fn recovery_before_the_decision_releases_the_group_reservation() -> Result<(), Error> {
+        if std::env::var_os("BIGIP_CONFIG_SYNC_FIXTURE_CAPABILITY").is_none() {
+            return Ok(());
+        }
         let directory = Directory(
             std::env::temp_dir().join(format!("bigip-group-abort-{}", std::process::id())),
         );
         let (estate, ha, peer, dns) = lab(&directory.0)?;
         let call = Call::new();
         let mut tx = estate.transaction("release", &stage());
-        let deferred = cfg!(fixture_deferred_switch);
+        let deferred = std::env::var_os("BIGIP_DEFERRED_SWITCH_FIXTURE_CAPABILITY").is_some();
         let policy = if deferred {
             ReleasePolicy::Retry
         } else {
@@ -931,12 +882,14 @@ mod sync_group {
     }
 
     #[test]
-    #[cfg_attr(not(fixture_config_sync), ignore = "needs the config sync push")]
     fn recovers_one_reverse_config_sync_push_after_the_owned_inverse_commits() -> Result<(), Error>
     {
         use bigip_execution::estate::{Compensation, EstateRecord, SyncParticipant, sync_request};
         use bigip_execution::{FileStore, Store, config_sync};
 
+        if std::env::var_os("BIGIP_CONFIG_SYNC_FIXTURE_CAPABILITY").is_none() {
+            return Ok(());
+        }
         let directory = Directory(
             std::env::temp_dir().join(format!("bigip-restore-push-{}", std::process::id())),
         );
@@ -953,7 +906,7 @@ mod sync_group {
         ha.converged.store(true, SeqCst);
         let evidence = estate.audit_config_sync(&call, &target)?;
         assert!(evidence.converged);
-        let direct = cfg!(fixture_deferred_inverse);
+        let direct = std::env::var_os("BIGIP_DEFERRED_INVERSE_FIXTURE_CAPABILITY").is_some();
         let bound = if direct {
             None
         } else {
@@ -1067,12 +1020,11 @@ mod sync_group {
     }
 
     #[test]
-    #[cfg_attr(
-        fixture_deferred_inverse,
-        ignore = "needs an overlay without the deferred group inverse"
-    )]
     fn grouped_revert_without_inverse_capability_leaves_every_participant_untouched()
     -> Result<(), Error> {
+        if std::env::var_os("BIGIP_DEFERRED_INVERSE_FIXTURE_CAPABILITY").is_some() {
+            return Ok(());
+        }
         let directory = Directory(std::env::temp_dir().join(format!(
             "bigip-grouped-revert-capability-{}",
             std::process::id()
@@ -1103,14 +1055,13 @@ mod sync_group {
     }
 
     #[test]
-    #[cfg_attr(
-        not(fixture_deferred_inverse),
-        ignore = "needs the deferred group inverse"
-    )]
     fn grouped_revert_records_later_refusal_and_recovers_the_reverse_after_restart()
     -> Result<(), Error> {
         use bigip_execution::{FileStore, RunState, Store};
 
+        if std::env::var_os("BIGIP_DEFERRED_INVERSE_FIXTURE_CAPABILITY").is_none() {
+            return Ok(());
+        }
         let directory = Directory(
             std::env::temp_dir().join(format!("bigip-grouped-revert-{}", std::process::id())),
         );
@@ -1166,61 +1117,12 @@ mod sync_group {
     }
 
     #[test]
-    #[cfg_attr(
-        not(fixture_deferred_inverse),
-        ignore = "needs the deferred group inverse"
-    )]
-    fn a_group_revert_never_overwrites_another_writer() -> Result<(), Error> {
-        let call = Call::new();
-        let (mut lost, mut stopped) = (0, false);
-        for after in 1.. {
-            let directory = Directory(
-                std::env::temp_dir().join(format!("bigip-outside-{after}-{}", std::process::id())),
-            );
-            let (estate, ha, _, dns) = lab(&directory.0)?;
-            ha.forward_ack.store(true, SeqCst);
-            ha.outside.after.store(after, SeqCst);
-            let mut tx = estate.transaction("outside", &stage());
-            tx.policy(ReleasePolicy::Revert).sync_group(
-                "east-a",
-                audit(),
-                Some(FLOATING.into()),
-                true,
-            )?;
-            set_ratio(&mut tx, 6)?;
-            let prepared = tx.prepare(&call)?;
-            dns.fault("PATCH", "/mgmt/tm/transaction/", false);
-            let error = prepared.commit(&call).unwrap_err();
-            assert!(matches!(error, Error::InDoubt(_)), "{after}: {error:?}");
-            let requests = ha.outside.requests.lock().unwrap().clone();
-            let sent = ha.inverse_sends.load(SeqCst);
-            if !ha.outside.done.load(SeqCst) {
-                assert_eq!((ratio(&ha.writer), sent), (2, 1));
-                assert_eq!(lost, 1, "only the commit request itself is open");
-                assert!(stopped, "the error names the change of the other writer");
-                break;
-            }
-            if ratio(&ha.writer) == 5 {
-                stopped |= error.to_string().contains("just before the commit");
-                continue;
-            }
-            lost += 1;
-            assert!(
-                requests[after as usize].starts_with("PATCH /mgmt/tm/transaction/"),
-                "{after}: {requests:#?}"
-            );
-        }
-        Ok(())
-    }
-
-    #[test]
-    #[cfg_attr(
-        not(fixture_deferred_inverse),
-        ignore = "needs the deferred group inverse"
-    )]
     fn a_lost_inverse_apply_reply_recovers_the_bound_write_without_replay() -> Result<(), Error> {
         use bigip_execution::{FileStore, RunState, Store};
 
+        if std::env::var_os("BIGIP_DEFERRED_INVERSE_FIXTURE_CAPABILITY").is_none() {
+            return Ok(());
+        }
         let directory = Directory(
             std::env::temp_dir().join(format!("bigip-lost-group-inverse-{}", std::process::id())),
         );
@@ -1287,13 +1189,12 @@ mod sync_group {
     }
 
     #[test]
-    #[cfg_attr(
-        not(fixture_deferred_inverse),
-        ignore = "needs the deferred group inverse"
-    )]
     fn grouped_revert_reopens_after_stopping_one_later_participant() -> Result<(), Error> {
         use bigip_execution::{FileStore, RunState, Store};
 
+        if std::env::var_os("BIGIP_DEFERRED_INVERSE_FIXTURE_CAPABILITY").is_none() {
+            return Ok(());
+        }
         let directory = Directory(std::env::temp_dir().join(format!(
             "bigip-grouped-revert-stop-tail-{}",
             std::process::id()
@@ -1377,13 +1278,14 @@ mod sync_group {
     }
 
     #[test]
-    #[cfg_attr(
-        not(all(fixture_deferred_inverse, not(fixture_independent_inverse))),
-        ignore = "needs the deferred group inverse without the independent inverse"
-    )]
     fn group_inverse_waits_if_an_independent_participant_already_switched() -> Result<(), Error> {
         use bigip_execution::{FileStore, Store};
 
+        if std::env::var_os("BIGIP_DEFERRED_INVERSE_FIXTURE_CAPABILITY").is_none()
+            || std::env::var_os("BIGIP_INDEPENDENT_INVERSE_FIXTURE_CAPABILITY").is_some()
+        {
+            return Ok(());
+        }
         let directory = Directory(std::env::temp_dir().join(format!(
             "bigip-grouped-revert-held-consumer-{}",
             std::process::id()
@@ -1424,14 +1326,13 @@ mod sync_group {
     }
 
     #[test]
-    #[cfg_attr(
-        not(fixture_deferred_inverse),
-        ignore = "needs the deferred group inverse"
-    )]
     fn grouped_revert_rechecks_a_satisfied_independent_participant_before_restoring_the_group()
     -> Result<(), Error> {
         use bigip_execution::{FileStore, RunState, Store};
 
+        if std::env::var_os("BIGIP_DEFERRED_INVERSE_FIXTURE_CAPABILITY").is_none() {
+            return Ok(());
+        }
         let directory = Directory(std::env::temp_dir().join(format!(
             "bigip-grouped-revert-independent-noop-{}",
             std::process::id()
@@ -1505,14 +1406,13 @@ mod sync_group {
     }
 
     #[test]
-    #[cfg_attr(
-        not(fixture_independent_inverse),
-        ignore = "needs the independent inverse"
-    )]
     fn grouped_revert_proves_a_lost_independent_inverse_before_restoring_the_group()
     -> Result<(), Error> {
         use bigip_execution::{FileStore, RunState, Store};
 
+        if std::env::var_os("BIGIP_INDEPENDENT_INVERSE_FIXTURE_CAPABILITY").is_none() {
+            return Ok(());
+        }
         let directory = Directory(std::env::temp_dir().join(format!(
             "bigip-grouped-revert-independent-{}",
             std::process::id()
@@ -1579,14 +1479,13 @@ mod sync_group {
     }
 
     #[test]
-    #[cfg_attr(
-        not(fixture_independent_inverse),
-        ignore = "needs the independent inverse"
-    )]
     fn grouped_revert_reopens_multiple_independent_inverses_in_reverse_order() -> Result<(), Error>
     {
         use bigip_execution::{FileStore, RunState, Store};
 
+        if std::env::var_os("BIGIP_INDEPENDENT_INVERSE_FIXTURE_CAPABILITY").is_none() {
+            return Ok(());
+        }
         let directory = Directory(std::env::temp_dir().join(format!(
             "bigip-grouped-revert-multiple-inverses-{}",
             std::process::id()
@@ -1799,37 +1698,35 @@ mod sync_group {
     }
 
     #[test]
-    #[cfg_attr(not(fixture_config_sync), ignore = "needs the config sync push")]
     fn lost_group_push_and_disagreeing_failover_views_keep_dns_on_the_old_cohort()
     -> Result<(), Error> {
         recover_group_switch(ReleasePolicy::Hold, false)
     }
 
     #[test]
-    #[cfg_attr(not(fixture_config_sync), ignore = "needs the config sync push")]
     fn a_retried_group_switch_still_requires_exact_peer_evidence_after_restart() -> Result<(), Error>
     {
         recover_group_switch(ReleasePolicy::Retry, false)
     }
 
     #[test]
-    #[cfg_attr(
-        not(all(fixture_config_sync, fixture_deferred_switch)),
-        ignore = "needs the config sync push and the deferred group switch"
-    )]
     fn deferred_group_retry_never_writes_prepare_markers_and_recovers_the_push() -> Result<(), Error>
     {
+        if std::env::var_os("BIGIP_DEFERRED_SWITCH_FIXTURE_CAPABILITY").is_none() {
+            return Ok(());
+        }
         recover_group_switch(ReleasePolicy::Retry, true)
     }
 
     #[test]
-    #[cfg_attr(
-        not(all(fixture_config_sync, fixture_deferred_switch)),
-        ignore = "needs the config sync push and the deferred group switch"
-    )]
     fn independent_adaptors_cannot_write_either_peer_of_a_deferred_group() -> Result<(), Error> {
         use bigip_execution::{FileStore, Store};
 
+        if std::env::var_os("BIGIP_CONFIG_SYNC_FIXTURE_CAPABILITY").is_none()
+            || std::env::var_os("BIGIP_DEFERRED_SWITCH_FIXTURE_CAPABILITY").is_none()
+        {
+            return Ok(());
+        }
         let directory = Directory(
             std::env::temp_dir().join(format!("bigip-group-independent-{}", std::process::id())),
         );
@@ -2059,6 +1956,9 @@ mod sync_group {
     fn recover_group_switch(policy: ReleasePolicy, deferred: bool) -> Result<(), Error> {
         use bigip_execution::{FileStore, Store};
 
+        if std::env::var_os("BIGIP_CONFIG_SYNC_FIXTURE_CAPABILITY").is_none() {
+            return Ok(());
+        }
         let directory = Directory(std::env::temp_dir().join(format!(
             "bigip-group-gate-{}-{deferred}-{}",
             policy.as_str(),

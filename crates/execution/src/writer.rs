@@ -27,8 +27,6 @@ pub enum LastWriter {
     },
     /// The generation is later than that of the last run, so no run of this
     /// journal made it. The writer is not known: another client, or the engine.
-    /// No device has shown yet that a restart keeps the generations. If it does
-    /// not, this is wrong after a restart.
     Outside {
         /// The last run of this journal that changed the instance.
         after: String,

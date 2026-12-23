@@ -28,17 +28,6 @@ enum {
     OP_ADOPT, OP_STATISTICS, OP_INVOKE, OP_INVOKE_DRIVERS
 };
 
-/*
- * The way of an async job back to its environment. Node.js frees the thread-safe function when the
- * environment closes, also while a job runs, so the thread of the job uses it only under the lock.
- */
-typedef struct {
-    pthread_mutex_t lock;
-    napi_threadsafe_function queue;
-    bool closed;
-    unsigned refs; /* the thread of the job, and the thread-safe function */
-} way;
-
 typedef struct {
     int op;
     wait_call *call; /* or NULL: the work runs on the thread of the job, with no limit */
@@ -69,7 +58,7 @@ typedef struct {
     bigip_error *error;
     void *out;
     /* the async form */
-    way *way;
+    napi_threadsafe_function queue;
     napi_deferred deferred;
     /* the sync form */
     hub *hub;
@@ -269,40 +258,13 @@ static void execute_and_release(job *self) {
     self->call = NULL;
 }
 
-static void way_release(way *self) {
-    pthread_mutex_lock(&self->lock);
-    const bool last = --self->refs == 0;
-    pthread_mutex_unlock(&self->lock);
-    if (last) {
-        pthread_mutex_destroy(&self->lock);
-        free(self);
-    }
-}
-
-/* Node.js calls this when the thread-safe function ends, also when its environment closes. */
-static void way_closed(napi_env env, void *data, void *hint) {
-    (void)env;
-    (void)hint;
-    way *self = data;
-    pthread_mutex_lock(&self->lock);
-    self->closed = true;
-    pthread_mutex_unlock(&self->lock);
-    way_release(self);
-}
-
 static void *async_job(void *data) {
     job *self = data;
     execute_and_release(self);
     /* The event loop can free the job as soon as it has it. */
-    way *back = self->way;
-    pthread_mutex_lock(&back->lock);
-    const bool sent =
-        !back->closed && napi_call_threadsafe_function(back->queue, self, napi_tsfn_nonblocking) == napi_ok;
-    /* A refused call already ended the use by this thread. */
-    if (sent) napi_release_threadsafe_function(back->queue, napi_tsfn_release);
-    pthread_mutex_unlock(&back->lock);
-    way_release(back);
-    if (!sent) job_free(NULL, self);
+    napi_threadsafe_function queue = self->queue;
+    napi_call_threadsafe_function(queue, self, napi_tsfn_blocking);
+    napi_release_threadsafe_function(queue, napi_tsfn_release);
     return NULL;
 }
 
@@ -383,27 +345,15 @@ static napi_value run_sync(napi_env env, job *self) {
 
 static napi_value run_async(napi_env env, job *self) {
     napi_value name, promise;
-    way *back = calloc(1, sizeof *back);
-    if (back == NULL) {
-        job_free(env, self);
-        napi_throw_error(env, NULL, "there is not sufficient memory");
-        return NULL;
-    }
-    pthread_mutex_init(&back->lock, NULL);
-    back->refs = 2;
     if (napi_create_string_utf8(env, "bigip-control call", NAPI_AUTO_LENGTH, &name) != napi_ok ||
-        napi_create_threadsafe_function(env, NULL, NULL, name, 0, 1, back, way_closed, NULL, job_done, &back->queue) !=
+        napi_create_threadsafe_function(env, NULL, NULL, name, 0, 1, NULL, NULL, NULL, job_done, &self->queue) !=
             napi_ok) {
-        pthread_mutex_destroy(&back->lock);
-        free(back);
         job_free(env, self);
         napi_throw_error(env, NULL, "Node.js refused a thread-safe function");
         return NULL;
     }
-    self->way = back;
     if (napi_create_promise(env, &self->deferred, &promise) != napi_ok) {
-        napi_release_threadsafe_function(back->queue, napi_tsfn_abort);
-        way_release(back);
+        napi_release_threadsafe_function(self->queue, napi_tsfn_abort);
         job_free(env, self);
         return NULL;
     }
@@ -412,8 +362,7 @@ static napi_value run_async(napi_env env, job *self) {
         napi_create_string_utf8(env, "the system refused a new thread", NAPI_AUTO_LENGTH, &message);
         napi_create_error(env, NULL, message, &error);
         napi_reject_deferred(env, self->deferred, error);
-        napi_release_threadsafe_function(back->queue, napi_tsfn_abort);
-        way_release(back);
+        napi_release_threadsafe_function(self->queue, napi_tsfn_abort);
         job_free(env, self);
     }
     return promise;

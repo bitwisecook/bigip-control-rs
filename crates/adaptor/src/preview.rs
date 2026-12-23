@@ -91,9 +91,6 @@ pub struct Preview {
     pub creation_claims: Option<CreationClaims>,
     /// The owner of the transaction.
     pub owner: Option<String>,
-    /// The entries next to the listed members or records, which the plan
-    /// leaves alone.
-    pub preserved: Vec<bigip_object::ObjectRef>,
     /// The internal units, for qualification and execution.
     pub(crate) raw: Vec<Unit>,
 }
@@ -124,7 +121,6 @@ impl Preview {
             })
             .collect();
         Self {
-            preserved: plan.preserved,
             differences: plan.differences,
             units: shown,
             requirements: plan.requirements,
@@ -338,10 +334,6 @@ impl Preview {
             .collect();
         if !entries.is_empty() {
             stored["entries"] = json!(entries);
-        }
-        if !self.preserved.is_empty() {
-            let keys = self.preserved.iter().map(crate::port::key_json);
-            stored["preserved"] = keys.collect();
         }
         if let Some(claims) = &self.creation_claims {
             stored["creation_claims"] = json!(claims);

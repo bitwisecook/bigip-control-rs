@@ -179,10 +179,13 @@ proc ::adaptor_test::an_exchange_in_tcl_carries_a_secret {} {
     }
 }
 
-# An exchange that holds the first write for `hold` ms. The write comes after the admission of the run.
+# An exchange that holds each write for `hold` ms, then gives the request to the fixture.
 proc ::adaptor_test::hold {lab hold request} {
     variable held
-    if {[dict get $request method] ne "GET" && [incr held] == 1} {after $hold}
+    if {[dict get $request method] ne "GET"} {
+        incr held
+        after $hold
+    }
     $lab answer $request
 }
 
@@ -192,14 +195,13 @@ proc ::adaptor_test::a_limit_ends_a_held_wait_and_not_the_run {} {
     variable web1
     variable held 0
     set lab [fixture]
-    set adaptor [::bigip::Adaptor open [dict create east-a [exchange_driver [list ::adaptor_test::hold $lab 600]]]]
+    set adaptor [::bigip::Adaptor open [dict create east-a [exchange_driver [list ::adaptor_test::hold $lab 200]]]]
     try {
         set device [$adaptor device east-a]
         set tx [$device transaction -request-id held-1]
         $tx set [$device key ltm/pool $pool] [list members $web1 ratio] 6
-        $tx load
         set before [clock milliseconds]
-        set options [refused {BIGIP CANCELLED bigip.wait.timeout} {$tx commit -timeout 300}]
+        set options [refused {BIGIP CANCELLED bigip.wait.timeout} {$tx commit -timeout 50}]
         if {$held == 0} {error "the exchange held no write"}
         set run [$tx run]
         if {$run eq {}} {error "the limit left no run"}

@@ -1,7 +1,0 @@
-[[input]]
-path = "../push.toml"
-form = "pack"
-
-[[input]]
-path = "../group.toml"
-form = "pack"
