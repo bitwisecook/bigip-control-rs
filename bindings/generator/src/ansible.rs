@@ -18,8 +18,9 @@
 //! - An option has no `default`. A task manages only the options that it
 //!   gives, and Ansible would give a default to each task. The description
 //!   tells the value that the device uses.
-//! - A parts field is a list of dicts, with the key `name` and a suboption for
-//!   each field of the part kind.
+//! - A parts field is a list of dicts, with the key `name`, `state`, which
+//!   adds or deletes the part, and a suboption for each field of the part kind.
+//!   A field with one of these names gets the suffix `_value`.
 
 use std::fmt::Write as _;
 
@@ -28,13 +29,9 @@ use serde_yaml_ng::{Mapping, Value};
 
 use crate::hosts::{self, Scope};
 
-/// The names that a module keeps: `name`, which identifies the object, and
-/// `state`.
+/// The names that a module and each of its parts keep: `name`, which
+/// identifies the object or the part, and `state`.
 const RESERVED: &[&str] = &["name", "state"];
-
-/// The names that the suboptions of a part keep: `name`, the key of the
-/// part.
-const PART_RESERVED: &[&str] = &["name"];
 
 /// The options of the modules.
 #[derive(Debug)]
@@ -142,7 +139,6 @@ pub(crate) fn options(interface: &Interface) -> Result<Options, String> {
 }
 
 fn options_of(interface: &Interface, kind: &Kind, part: bool) -> Result<Vec<Opt>, String> {
-    let reserved = if part { PART_RESERVED } else { RESERVED };
     let mut names = Scope::new(&kind.id);
     let mut out = Vec::new();
     if part {
@@ -160,7 +156,7 @@ fn options_of(interface: &Interface, kind: &Kind, part: bool) -> Result<Vec<Opt>
         });
     }
     for field in kind.fields.iter().filter(|f| f.editable()) {
-        let name = names.add(&field.id, hosts::field(&field.label, reserved))?;
+        let name = names.add(&field.id, hosts::field(&field.label, RESERVED))?;
         let (ty, elements, options, part_kind) = match field.form {
             Form::Parts => {
                 let part = hosts::part(interface, field)?;
@@ -311,17 +307,9 @@ fn documentation(module: &Module) -> Result<String, String> {
     );
     options.insert(
         "state".into(),
-        mapping([
-            (
-                "description",
-                texts([
-                    "V(present) makes the object have the options that the task gives. \
-                     V(absent) deletes it.",
-                ]),
-            ),
-            ("type", "str".into()),
-            ("choices", texts(["present", "absent"])),
-            ("default", "present".into()),
+        doc_state(&[
+            "V(present) makes the object have the options that the task gives. \
+             V(absent) deletes it.",
         ]),
     );
     for opt in &module.options {
@@ -419,6 +407,17 @@ fn render(module: &Module) -> Result<String, String> {
     ))
 }
 
+/// The option `state` in `DOCUMENTATION`. The runtime of the collection adds it
+/// to the `argument_spec` of the module and of each part.
+fn doc_state(description: &[&str]) -> Value {
+    mapping([
+        ("description", texts(description.iter().copied())),
+        ("type", "str".into()),
+        ("choices", texts(["present", "absent"])),
+        ("default", "present".into()),
+    ])
+}
+
 /// One option in `DOCUMENTATION`.
 fn doc_option(opt: &Opt) -> Value {
     let mut out = Mapping::new();
@@ -434,11 +433,21 @@ fn doc_option(opt: &Opt) -> Value {
         out.insert("required".into(), true.into());
     }
     if !opt.options.is_empty() {
-        let suboptions = opt
+        let mut suboptions: Mapping = opt
             .options
             .iter()
             .map(|sub| (Value::from(sub.name.as_str()), doc_option(sub)))
             .collect();
+        if opt.part.is_some() {
+            suboptions.insert(
+                "state".into(),
+                doc_state(&[
+                    "V(present) adds the part, or gives it the options of the task. \
+                     V(absent) deletes it.",
+                    "A part that the task does not list does not change.",
+                ]),
+            );
+        }
         out.insert("suboptions".into(), Value::Mapping(suboptions));
     }
     Value::Mapping(out)
@@ -537,8 +546,11 @@ mod tests {
             address.description.last().map(String::as_str),
             Some("Only a replacement of the object changes it.")
         );
-        // A part keeps only `name`, so its field `state` is an option.
-        assert!(option(&members.options, "state").is_some());
+        // The option `state` adds or deletes the member, so the field of that
+        // name gets a suffix.
+        let state = option(&members.options, "state_value").unwrap();
+        assert_eq!(state.field.as_deref(), Some("state"));
+        assert!(option(&members.options, "state").is_none());
     }
 
     #[test]
@@ -549,6 +561,7 @@ mod tests {
         assert!(pool.contains("module: ltm_pool\n"));
         assert!(pool.contains("KIND = \"ltm/pool\"\n"));
         assert!(pool.contains("\"part\": \"ltm/pool/members\""));
+        assert_eq!(pool.matches("default: present\n").count(), 2);
         assert!(pool.contains("\"load_balancing_mode\": {\"field\": \"load-balancing-mode\""));
         assert!(files.contains_key(std::path::Path::new("plugins/action/ltm_pool.py")));
         let catalogue = &files[std::path::Path::new("plugins/module_utils/_catalogue.py")];
