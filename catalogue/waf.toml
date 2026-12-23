@@ -562,6 +562,18 @@ default = "false"
 rest = "accessibleOnlyThroughTheHttpProtocol"
 display = "HttpOnly"
 
+[[kind.field]]
+name = "decode-value-as-base64"
+form = "text"
+rest = "decodeValueAsBase64"
+display = "Base64 decoding of the value"
+
+[[kind.field]]
+name = "mask-value-in-logs"
+form = "flag"
+rest = "maskValueInLogs"
+display = "Mask value in logs"
+
 [[kind]]
 id = "asm/policy/filetype"
 display = "File type"
