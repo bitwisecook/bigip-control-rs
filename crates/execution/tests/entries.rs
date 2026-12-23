@@ -564,6 +564,52 @@ fn the_pools_of_a_wide_ip_are_written_in_order() {
     assert_eq!(pools[1]["name"], "/P/two");
 }
 
+/// A wide IP closes the gap of a removed pool, so another pool has its place
+/// when the inverse gives it back.
+#[test]
+fn a_removed_pool_of_a_wide_ip_comes_back_to_each_place() {
+    let all = ["/P/a", "/P/b", "/P/c", "/P/d"];
+    for gone in [
+        &all[..1],
+        &all[1..2],
+        &all[3..],
+        &all[..2],
+        &[all[0], all[2]],
+    ] {
+        for with_new in [false, true] {
+            let device = Device::with_pool("/P/shared", &[]);
+            device.add_wide_ip("/P/www.example.net", &all.map(|pool| (pool, true)));
+            let names = || -> Vec<(String, i64)> {
+                let state = device.state();
+                let pools = &state.gtm["gtm/wideip/a"]["/P/www.example.net"]["pools"];
+                let pools = pools.as_array().unwrap().iter();
+                pools
+                    .map(|pool| {
+                        let name = pool["name"].as_str().unwrap();
+                        let name = name.rsplit('/').next().unwrap().to_owned();
+                        (name, pool["order"].as_i64().unwrap())
+                    })
+                    .collect()
+            };
+            let before = names();
+            let name = ObjectRef::new("gtm/wideip/a", "/P/www.example.net");
+            let pool = |pool: &str| name.clone().part("gtm/wideip/a/pools", pool);
+            let mut edits: Vec<_> = gone.iter().map(|p| Edit::Delete { key: pool(p) }).collect();
+            if with_new {
+                edits.push(add(pool("/P/new"), &[]));
+            }
+            let store = MemoryStore::default();
+            let record = run(&device, &store, "remove", &edits);
+            assert_eq!(record.state, RunState::Committed, "{record:#?}");
+            assert_eq!(names().len(), 4 - gone.len() + usize::from(with_new));
+            assert_eq!(names().last().unwrap().0 == "new", with_new);
+            let undo = run(&device, &store, "revert-remove", &inverse(&record));
+            assert_eq!(undo.state, RunState::Committed, "{gone:?}: {undo:#?}");
+            assert_eq!(names(), before, "{gone:?} {with_new}");
+        }
+    }
+}
+
 #[test]
 fn a_property_that_a_list_write_would_lose_stops_it() {
     for more in [json!({"appService": "/P/web.app/web"}), json!({"later": 5})] {

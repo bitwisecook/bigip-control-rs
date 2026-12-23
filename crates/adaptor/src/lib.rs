@@ -173,6 +173,21 @@ pub struct Joined {
     pub fields: std::collections::BTreeMap<ObjectRef, std::collections::BTreeMap<Box<str>, String>>,
     /// The batch of each other driver that the read asked, in order.
     pub others: Vec<Batch>,
+    /// The objects that another driver gave whole, present or absent, because
+    /// this one cannot reach their kind: the name of that driver.
+    pub objects: std::collections::BTreeMap<ObjectRef, String>,
+    /// What no driver gave.
+    pub unread: Unread,
+}
+
+/// The part of a plan that a read could not answer, with the reason. It says
+/// nothing about whether an object exists.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Unread {
+    /// The keys, which are unknown in the view.
+    pub names: BTreeMap<ObjectRef, Problem>,
+    /// The kinds. A load of a whole kind fails with the problem.
+    pub kinds: BTreeMap<Kind, Problem>,
 }
 
 /// How much of the configuration one read gives.
@@ -442,8 +457,14 @@ pub const CODE: &str = "code";
 #[must_use]
 pub fn normalise(authority: &str, batch: &Batch) -> Vec<Observation> {
     let schema = schema();
-    let provenance = |revision| Provenance {
-        source: batch.source.as_str().into(),
+    let provenance = |key: &ObjectRef, revision| Provenance {
+        source: batch
+            .joined
+            .objects
+            .get(key)
+            .unwrap_or(&batch.source)
+            .as_str()
+            .into(),
         revision,
         complete: batch.complete,
     };
@@ -454,7 +475,13 @@ pub fn normalise(authority: &str, batch: &Batch) -> Vec<Observation> {
             input.kind.clone(),
             input.name.as_deref().unwrap_or_default(),
         );
-        let mut observation = observe(authority, &key, input, schema, &provenance(native.revision));
+        let mut observation = observe(
+            authority,
+            &key,
+            input,
+            schema,
+            &provenance(&key, native.revision),
+        );
         observation.activation = batch.activations.get(&key).cloned();
         out.push(observation);
     }
@@ -471,10 +498,14 @@ pub fn normalise(authority: &str, batch: &Batch) -> Vec<Observation> {
         let mut absent = Observation::present(
             authority,
             key.clone(),
-            provenance(batch.epochs.get(key).copied()),
+            provenance(key, batch.epochs.get(key).copied()),
         );
         absent.presence = Presence::Absent;
         out.push(absent);
+    }
+    for (key, problem) in &batch.joined.unread.names {
+        let reason = UnreadReason::Failed(problem.to_string().into());
+        out.push(unknown(authority, key.clone(), &batch.source, reason));
     }
     out
 }
@@ -1400,6 +1431,9 @@ fn assemble_with(
     owners: &BTreeMap<ObjectRef, Box<str>>,
 ) -> Result<View, Problem> {
     let kinds = kinds(read)?;
+    if let Some(problem) = batch.joined.unread.kinds.values().next() {
+        return Err(problem.clone().operation("adaptor.load"));
+    }
     let whole = read.whole || batch.reach == Reach::Archive;
     let coverage = if whole && batch.complete && batch.reach != Reach::Kinds {
         Coverage::Everything

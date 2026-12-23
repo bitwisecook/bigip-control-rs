@@ -17,6 +17,7 @@ mod exchange;
 mod fixture;
 mod interface;
 mod key;
+mod logout;
 mod objects;
 mod observation;
 mod preview;
@@ -34,6 +35,7 @@ const ABI_VERSION: u32 = 1;
 
 #[pymodule(name = "_native")]
 fn native(module: &Bound<'_, PyModule>) -> PyResult<()> {
+    logout::in_background();
     module.add("ABI_VERSION", ABI_VERSION)?;
     module.add_function(wrap_pyfunction!(invoke_json, module)?)?;
     module.add_function(wrap_pyfunction!(driver::invoke_drivers, module)?)?;

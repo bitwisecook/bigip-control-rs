@@ -17,7 +17,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 from threading import Thread
 
-from test_rest_fixture import COLLECTION, TokenHandler
+from test_rest_fixture import COLLECTION, TokenHandler, check_logouts
 
 UNKNOWN = "is not trusted: no trusted certificate authority signed it"
 WRONG_NAME = "is not trusted: certificate not valid for name"
@@ -61,6 +61,7 @@ def serve(folder, issuer, handler):
         finally:
             server.shutdown()
             thread.join()
+    check_logouts(server)
 
 
 def main():

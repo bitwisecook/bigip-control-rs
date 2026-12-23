@@ -97,6 +97,7 @@ pub unsafe extern "C" fn bigip_connection_https(
             || Ok(https::Options::default()),
             |tls| unsafe { tls.options() },
         )?;
+        super::logout::in_background();
         Ok(ConnectionHandle(Connection::https(
             authority, account, &options,
         )?))

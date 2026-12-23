@@ -53,10 +53,14 @@ pub extern "C" fn bigip_adaptor_open(
     })
 }
 
-/// Frees an adaptor. A device, a transaction or a run that it gave stays
-/// usable. NULL is safe.
+/// Frees an adaptor, and gives back the tokens of its logins. A device, a
+/// transaction or a run that it gave stays usable. NULL is safe.
 #[unsafe(no_mangle)]
-pub extern "C" fn bigip_adaptor_free(_: Option<Box<AdaptorHandle>>) {}
+pub extern "C" fn bigip_adaptor_free(adaptor: Option<Box<AdaptorHandle>>) {
+    if let Some(adaptor) = adaptor {
+        adaptor.0.close();
+    }
+}
 
 /// The device of an authority. No I/O.
 ///

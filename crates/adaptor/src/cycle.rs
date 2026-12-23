@@ -346,19 +346,10 @@ pub fn arrange(
     units: Vec<Unit>,
     tmsh: bool,
 ) -> Result<Vec<Unit>, Problem> {
-    arrange_with(baselines, units, tmsh, &Choices::default())
+    arrange_with(baselines, units, tmsh, &BTreeMap::new())
 }
 
-/// What the program chose for the owners of a change.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct Choices {
-    /// The activation of an owner, in place of the setting of the catalogue.
-    pub activations: BTreeMap<ObjectRef, Mode>,
-    /// The copy that traffic uses, for each object that gets traffic back.
-    pub switch_back: BTreeMap<ObjectRef, ObjectRef>,
-}
-
-/// [`arrange`], with the choices of the program.
+/// [`arrange`], with the activation that the program set for some owners.
 ///
 /// # Errors
 /// As [`arrange`].
@@ -366,11 +357,10 @@ pub fn arrange_with(
     baselines: &BTreeMap<ObjectRef, Observation>,
     units: Vec<Unit>,
     tmsh: bool,
-    choices: &Choices,
+    activations: &BTreeMap<ObjectRef, Mode>,
 ) -> Result<Vec<Unit>, Problem> {
     let by_copy = |owner: &ObjectRef, cycle: &Cycle| {
-        let chosen = choices.activations.get(owner).copied();
-        chosen.unwrap_or(cycle.activation) == Mode::Copy
+        activations.get(owner).copied().unwrap_or(cycle.activation) == Mode::Copy
     };
     let mut out: Vec<Unit> = Vec::new();
     // Each owner with a revision, with the index after its last store.
@@ -455,11 +445,7 @@ pub fn arrange_with(
     // Insert each apply after its last store, from the end, so the indexes
     // hold.
     for (owner, cycle, ..) in &applies {
-        // A copy that a stopped run left has stores of this same change, and
-        // no traffic uses it.
-        if !copies.list.iter().any(|copy| copy.copy == *owner) {
-            pending(baselines, cycle, owner)?;
-        }
+        pending(baselines, cycle, owner)?;
     }
     applies.sort_by_key(|entry| std::cmp::Reverse(entry.3));
     for (owner, cycle, driver, at) in applies {
@@ -477,31 +463,10 @@ pub fn arrange_with(
         out.insert(at, apply);
         exposed_after(&mut out, &owner, at);
     }
-    out.extend(switches(baselines, &copies.list, choices, tmsh)?);
-    Ok(out)
-}
-
-/// The switch of each copy, and of each object that gets traffic back: the
-/// users, and the record of the generations.
-fn switches(
-    baselines: &BTreeMap<ObjectRef, Observation>,
-    copies: &[AccessCopy],
-    choices: &Choices,
-    tmsh: bool,
-) -> Result<Vec<Unit>, Problem> {
-    let mut out = Vec::new();
-    for copy in copies {
-        out.extend(access_switch(baselines, &copy.source, &copy.copy, tmsh));
-    }
-    for (original, copy) in &choices.switch_back {
-        if let Some(cycle) = cycle_of(&original.kind) {
-            pending(baselines, cycle, original)?;
-        }
-        if crate::codec::asm::is_waf(&original.kind) {
-            out.extend(waf_switch(baselines, copy, original, tmsh)?);
-        } else {
-            out.extend(access_switch(baselines, copy, original, tmsh));
-        }
+    // The switch of each copy: its virtual servers, and the record of its
+    // generations.
+    for copy in &copies.list {
+        out.extend(copy.switch(baselines, tmsh));
     }
     Ok(out)
 }
@@ -715,51 +680,51 @@ impl AccessCopy {
             }
         }
     }
-}
 
-/// The units of a switch of an access profile: each virtual server moves
-/// from one generation to the other, and the data group records them.
-fn access_switch(
-    baselines: &BTreeMap<ObjectRef, Observation>,
-    from: &ObjectRef,
-    to: &ObjectRef,
-    tmsh: bool,
-) -> Vec<Unit> {
-    let source = from.name.as_deref().unwrap_or_default();
-    let target = to.name.as_deref().unwrap_or_default();
-    let route = if tmsh {
-        crate::codec::tmsh::ROUTE
-    } else {
-        crate::codec::rest::OBJECT_ROUTE
-    };
-    let mut out: Vec<Unit> = crate::copy::access::access_users(baselines, source)
-        .into_iter()
-        .map(|server| {
-            let baseline = baselines.get(&server);
-            let digest = format!("{target} {}", baseline.map_or(0, |o| o.fields.len()));
-            Unit {
-                fence: fence_name(&server, &digest),
-                steps: crate::copy::access::retarget_steps(&server, source, target, tmsh),
-                footprint: vec![server.to_string()],
-                baseline: baseline.and_then(|o| o.provenance.revision),
-                route: route.into(),
-                guarantee: Guarantee::AtomicFenced,
-                guard: vec![],
-                joined: vec![],
-                baseline_digest: digest,
-                expect: vec![],
-                needs: vec![Need {
-                    kind: server.kind.path(),
-                    operation: "set-field".into(),
+    /// The units of the switch: each virtual server moves to the copy, and
+    /// the data group records the generations.
+    fn switch(&self, baselines: &BTreeMap<ObjectRef, Observation>, tmsh: bool) -> Vec<Unit> {
+        let source = self.source.name.as_deref().unwrap_or_default();
+        let copy = self.copy.name.as_deref().unwrap_or_default();
+        let route = if tmsh {
+            crate::codec::tmsh::ROUTE
+        } else {
+            crate::codec::rest::OBJECT_ROUTE
+        };
+        let mut out: Vec<Unit> = crate::copy::access::access_users(baselines, source)
+            .into_iter()
+            .map(|server| {
+                let baseline = baselines.get(&server);
+                let digest = format!("{copy} {}", baseline.map_or(0, |o| o.fields.len()));
+                Unit {
+                    fence: fence_name(&server, &digest),
+                    steps: crate::copy::access::retarget_steps(&server, source, copy, tmsh),
+                    footprint: vec![server.to_string()],
+                    baseline: baseline.and_then(|o| o.provenance.revision),
                     route: route.into(),
-                }],
-                operations: vec![],
-                key: server,
-            }
-        })
-        .collect();
-    out.push(crate::copy::generation_unit(from, target, source, tmsh));
-    out
+                    guarantee: Guarantee::AtomicFenced,
+                    guard: vec![],
+                    joined: vec![],
+                    baseline_digest: digest,
+                    expect: vec![],
+                    needs: vec![Need {
+                        kind: server.kind.path(),
+                        operation: "set-field".into(),
+                        route: route.into(),
+                    }],
+                    operations: vec![],
+                    key: server,
+                }
+            })
+            .collect();
+        out.push(crate::copy::generation_unit(
+            &self.source,
+            copy,
+            source,
+            tmsh,
+        ));
+        out
+    }
 }
 
 /// True for a full path in the partition.
@@ -785,7 +750,8 @@ fn waf_copied(
 ) -> Result<Vec<Unit>, Problem> {
     let source = unit.key.clone();
     let source_name = source.name.as_deref().unwrap_or_default().to_owned();
-    if crate::copy::waf_users(baselines, &source_name).is_empty() {
+    let users = crate::copy::waf_users(baselines, &source_name);
+    if users.is_empty() {
         return Err(blocker(
             "bigip.copy.cascade",
             format!(
@@ -798,22 +764,6 @@ fn waf_copied(
     let copy = ObjectRef::new(source.kind.clone(), &copy_name);
     let mut out = vec![crate::copy::waf_copy_unit(&source, &copy)];
     out.push(applied_in_task(rekeyed(unit, &source, &copy)));
-    out.extend(waf_switch(baselines, &source, &copy, tmsh)?);
-    Ok(out)
-}
-
-/// The units of a switch of a WAF policy: each LTM policy that enables one
-/// generation enables the other, and the data group records them.
-fn waf_switch(
-    baselines: &BTreeMap<ObjectRef, Observation>,
-    from: &ObjectRef,
-    to: &ObjectRef,
-    tmsh: bool,
-) -> Result<Vec<Unit>, Problem> {
-    let source_name = from.name.as_deref().unwrap_or_default();
-    let copy_name = to.name.as_deref().unwrap_or_default();
-    let users = crate::copy::waf_users(baselines, source_name);
-    let mut out = Vec::new();
     let ltm = owned_by(&Kind::new("ltm/policy"));
     let mut policies: Vec<&ObjectRef> = users.iter().map(|(p, ..)| p).collect();
     policies.dedup();
@@ -822,7 +772,7 @@ fn waf_switch(
             .iter()
             .filter(|(p, ..)| p == policy)
             .map(|(_, rule, action)| {
-                crate::copy::retarget_step(policy, rule, action, copy_name, tmsh)
+                crate::copy::retarget_step(policy, rule, action, &copy_name, tmsh)
             })
             .collect();
         let baseline = baselines.get(policy);
@@ -858,9 +808,9 @@ fn waf_switch(
         }
     }
     out.push(crate::copy::generation_unit(
-        from,
-        copy_name,
-        source_name,
+        &source,
+        &copy_name,
+        &source_name,
         tmsh,
     ));
     Ok(out)
@@ -887,6 +837,10 @@ fn rekeyed(mut unit: Unit, source: &ObjectRef, copy: &ObjectRef) -> Unit {
     unit
 }
 
+/// Refuses an owner whose stored changes, made by no plan of this session,
+/// are not in effect: the apply would put them into effect too. With no
+/// marker, the cycle counts as pending. An owner that the change makes has
+/// nothing stored.
 /// A WAF bulk unit with the apply of its policy as its last request.
 fn applied_in_task(mut unit: Unit) -> Unit {
     unit.steps.push(crate::codec::asm::apply_step());
@@ -898,10 +852,6 @@ fn applied_in_task(mut unit: Unit) -> Unit {
     unit
 }
 
-/// Refuses an owner whose stored changes, made by no plan of this session,
-/// are not in effect: the apply would put them into effect too. With no
-/// marker, the cycle counts as pending. An owner that the change makes has
-/// nothing stored.
 fn pending(
     baselines: &BTreeMap<ObjectRef, Observation>,
     cycle: &Cycle,

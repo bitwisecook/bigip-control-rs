@@ -645,6 +645,12 @@ facts = { class = "unsupported", advice = "never", template = "a {kind} connecti
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.content.ascii"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.content.file"
 facts = { class = "unsupported", advice = "never", template = "" }
 
@@ -1295,12 +1301,6 @@ part = "errors"
 record = "code"
 id = "bigip.rest.pages"
 facts = { class = "integrity", advice = "never", template = "the pages of a collection do not add up" }
-
-[[record]]
-part = "errors"
-record = "code"
-id = "bigip.revert.copy"
-facts = { class = "stale", advice = "never", template = "traffic no longer uses {copy}, so {key} cannot take its place again" }
 
 [[record]]
 part = "errors"

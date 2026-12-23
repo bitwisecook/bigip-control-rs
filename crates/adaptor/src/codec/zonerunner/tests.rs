@@ -966,3 +966,258 @@ fn a_lost_create_does_not_claim_an_object_of_another_writer() {
         );
     }
 }
+
+/// The shell of the device, as a carrier.
+struct Login(std::sync::Arc<Fake>);
+
+impl ShellCarrier for Login {
+    fn run(&self, call: &Call, request: &ShellRequest) -> Result<ShellReply, Problem> {
+        let command = &request.command;
+        let inner = command
+            .strip_prefix("{ ")
+            .and_then(|text| text.strip_suffix("; }"));
+        let input = request.input.as_deref().map(String::from_utf8_lossy);
+        let command = inner.filter(|_| input.is_some()).unwrap_or(command);
+        self.0.sh(call, command, input.as_deref(), RetryClass::Once)
+    }
+}
+
+struct NoTmsh;
+
+impl bigip_transport::TmshCarrier for NoTmsh {
+    fn run(
+        &self,
+        _: &Call,
+        request: &bigip_transport::TmshRequest,
+    ) -> Result<bigip_transport::TmshReply, Problem> {
+        panic!("tmsh has nothing of ZoneRunner: {request:?}")
+    }
+}
+
+/// iControl REST that answers each path with one failure.
+#[derive(Clone)]
+struct Failing(u16, &'static str, std::sync::Arc<Mutex<Vec<String>>>);
+
+impl bigip_transport::HttpExchange for Failing {
+    fn exchange(
+        &self,
+        _: &Call,
+        request: &bigip_transport::HttpRequest,
+    ) -> Result<bigip_transport::HttpReply, Problem> {
+        self.2.lock().expect("lock").push(request.path.clone());
+        Ok(bigip_transport::HttpReply {
+            status: self.0,
+            headers: vec![],
+            body: serde_json::json!({"code": self.0, "message": self.1})
+                .to_string()
+                .into_bytes(),
+        })
+    }
+}
+
+const UNREGISTERED: &str = "Public URI path not registered";
+
+fn rest(status: u16, text: &'static str) -> (Failing, crate::codec::rest::RestCodec<Failing>) {
+    let exchange = Failing(status, text, std::sync::Arc::default());
+    (
+        exchange.clone(),
+        crate::codec::rest::RestCodec::new(exchange),
+    )
+}
+
+fn driver<S: crate::Source + crate::port::Transactions + 'static>(
+    name: &str,
+    codec: S,
+) -> crate::ordered::Driver {
+    let codec = std::sync::Arc::new(codec);
+    crate::ordered::Driver {
+        name: name.into(),
+        source: codec.clone(),
+        transactions: codec,
+    }
+}
+
+/// REST first, then tmsh, on the device of `fake`.
+fn both(fake: &std::sync::Arc<Fake>) -> (Failing, crate::ordered::Ordered) {
+    let (exchange, rest) = rest(404, UNREGISTERED);
+    let tmsh = crate::codec::tmsh::TmshCodec::new(NoTmsh)
+        .with_shell(std::sync::Arc::new(Login(fake.clone())));
+    let drivers = vec![driver("rest", rest), driver("tmsh", tmsh)];
+    (exchange, crate::ordered::Ordered::new(drivers).unwrap())
+}
+
+fn load(source: &dyn crate::Source, read: &crate::Read) -> Result<bigip_object::View, Problem> {
+    crate::read_codec(&Call::new(), "lab", source, read)
+}
+
+#[test]
+fn with_rest_first_the_tmsh_driver_answers_for_zonerunner() {
+    let fake = std::sync::Arc::new(device());
+    let (exchange, ordered) = both(&fake);
+    let zone = |view| zone_ref(view, "zz-test.example.");
+    let here = [
+        options_ref(),
+        view_ref("external"),
+        zone("external"),
+        record("www.zz-test.example.", "A"),
+    ];
+    let gone = [
+        view_ref("other"),
+        zone("other"),
+        record("no.zz-test.example.", "A"),
+    ];
+    let keys = here.iter().chain(&gone).cloned();
+    let view = load(&ordered, &crate::Read::keys(keys)).unwrap();
+    for (keys, presence) in [
+        (&here[..], Presence::Present),
+        (&gone[..], Presence::Absent),
+    ] {
+        for key in keys {
+            let seen = view.observation(key).expect("an observation");
+            assert_eq!(seen.presence, presence, "{key}");
+            assert_eq!(&*seen.provenance.source, "tmsh", "{key}");
+        }
+    }
+    let alone = load(&Src(&fake), &crate::Read::keys(here.clone())).unwrap();
+    for key in &here {
+        let fields = |view: &bigip_object::View| view.observation(key).unwrap().fields.clone();
+        assert_eq!(fields(&view), fields(&alone), "{key}");
+    }
+    for key in &here {
+        let kind = key.kind.path();
+        let list = load(&ordered, &crate::Read::kind(&kind)).unwrap();
+        assert!(list.observation(key).is_some(), "{kind}");
+    }
+    let family = load(&ordered, &crate::Read::kind("zonerunner/record"));
+    assert_eq!(family.unwrap().observations().len(), 3);
+    assert_eq!(*exchange.2.lock().unwrap(), Vec::<String>::new());
+}
+
+#[test]
+fn with_rest_first_zonerunner_objects_are_kept_changed_and_deleted() {
+    let fake = std::sync::Arc::new(device());
+    let (_, ordered) = both(&fake);
+    let www = record("www.zz-test.example.", "A");
+    let external = view_ref("external");
+    let set = |key: &ObjectRef, field: &str, value: Value| bigip_planner::Edit::Set {
+        key: key.clone(),
+        path: bigip_planner::FieldPath::new([field]),
+        value,
+    };
+    let planned = |edits: &[bigip_planner::Edit]| {
+        let keys = edits.iter().map(|edit| edit.key().clone());
+        let view = load(&ordered, &crate::Read::keys(keys)).unwrap();
+        let preview = crate::appliance::preview(view.observations(), edits, Some(&ordered));
+        assert_eq!(preview.blockers, []);
+        let change = ChangeSet {
+            baselines: view.observations().values().cloned().collect(),
+            operations: bigip_planner::plan(view.observations(), edits).operations,
+        };
+        crate::port::Transactions::units(&ordered, &change).unwrap()
+    };
+    let same = [
+        set(&www, "data", text_value("192.0.2.10")),
+        set(&external, "match-clients", text_value("any")),
+    ];
+    assert_eq!(planned(&same), []);
+    let run = |edit: bigip_planner::Edit| {
+        for unit in planned(&[edit]) {
+            let outcome = crate::port::Transactions::submit(
+                &ordered,
+                &Call::new(),
+                &unit,
+                "r1",
+                "a1",
+                &Receipts::default(),
+            );
+            assert!(committed(&outcome), "{outcome:#?}");
+        }
+    };
+    let data = |key: &ObjectRef| {
+        let view = load(&ordered, &crate::Read::key(key.clone())).unwrap();
+        let seen = view.observation(key).cloned().unwrap();
+        (
+            seen.presence.clone(),
+            seen.field("data").value().map(ToString::to_string),
+        )
+    };
+    run(set(&www, "data", text_value("192.0.2.11")));
+    assert_eq!(data(&www), (Presence::Present, Some("192.0.2.11".into())));
+    run(bigip_planner::Edit::Delete { key: www.clone() });
+    assert_eq!(data(&www).0, Presence::Absent);
+    run(bigip_planner::Edit::Delete {
+        key: external.clone(),
+    });
+    assert_eq!(data(&external).0, Presence::Absent);
+}
+
+#[test]
+fn without_a_tmsh_driver_zonerunner_is_unknown_and_the_preview_is_blocked() {
+    let (_, rest) = rest(404, UNREGISTERED);
+    let key = view_ref("external");
+    let view = load(&rest, &crate::Read::key(key.clone())).unwrap();
+    assert!(matches!(
+        view.observation(&key).unwrap().presence,
+        Presence::Unknown(_)
+    ));
+    for edit in [
+        bigip_planner::Edit::Add {
+            key: key.clone(),
+            fields: BTreeMap::new(),
+        },
+        bigip_planner::Edit::Delete { key: key.clone() },
+    ] {
+        let preview = crate::appliance::preview(view.observations(), &[edit], Some(&rest));
+        assert_eq!(
+            preview.blockers[0].code,
+            "bigip.preview.incomplete-baseline"
+        );
+        let text = &preview.blockers[0].message;
+        assert!(text.contains("only a tmsh driver"), "{text}");
+    }
+    for kind in ["zonerunner/view", "zonerunner/record"] {
+        let refused = load(&rest, &crate::Read::kind(kind)).unwrap_err();
+        assert_eq!(refused.code, "bigip.zonerunner.driver");
+    }
+    // Configuration text never has it.
+    let text = crate::codec::tmsh::read_text(
+        "ltm pool /Common/p { }\n",
+        "/Common",
+        &ReadPlan {
+            names: vec![key.clone()],
+            ..ReadPlan::default()
+        },
+        "text",
+    );
+    assert_eq!(text.absent, []);
+    assert!(text.joined.unread.names.contains_key(&key));
+}
+
+#[test]
+fn a_kind_that_the_device_does_not_have_over_rest_is_never_absent() {
+    let mapper = "Found unexpected URI tmapi_mapper/ltm/pool/~Common~x";
+    let missing = "01020036:3: The requested object (/Common/x) was not found.";
+    for (kind, status, text, absent) in [
+        ("ltm/pool", 404, missing, true),
+        ("ltm/pool", 404, "not found", true),
+        ("ltm/pool", 404, UNREGISTERED, false),
+        ("ltm/pool", 400, mapper, false),
+        // The catalogue has no path of this kind, so only the message ID is proof.
+        ("ltm/profile/mssql", 404, "not found", false),
+        ("ltm/profile/mssql", 404, missing, true),
+    ] {
+        let key = ObjectRef::new(kind, "/Common/x");
+        let view = load(&rest(status, text).1, &crate::Read::key(key.clone())).unwrap();
+        let presence = &view.observation(&key).unwrap().presence;
+        assert_eq!(*presence == Presence::Absent, absent, "{kind} {text}");
+        assert_eq!(
+            matches!(presence, Presence::Unknown(_)),
+            !absent,
+            "{kind} {text}"
+        );
+    }
+    for (status, text) in [(404, UNREGISTERED), (400, mapper)] {
+        let refused = load(&rest(status, text).1, &crate::Read::kind("ltm/pool")).unwrap_err();
+        assert_eq!(refused.code, "bigip.rest.no-kind");
+    }
+}

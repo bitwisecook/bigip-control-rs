@@ -112,19 +112,6 @@ pub fn waf_copy_unit(source: &ObjectRef, copy: &ObjectRef) -> Unit {
     }
 }
 
-/// The original and its copy, for a unit that stages a copy.
-#[must_use]
-pub fn staged(unit: &Unit) -> Option<(ObjectRef, ObjectRef)> {
-    if ![WAF_COPY_ROUTE, access::ACCESS_COPY_ROUTE].contains(&unit.route.as_str()) {
-        return None;
-    }
-    let [Step::Rest { body, .. }] = unit.steps.as_slice() else {
-        return None;
-    };
-    let original = ObjectRef::new(unit.key.kind.clone(), body["source"].as_str()?);
-    Some((original, unit.key.clone()))
-}
-
 /// The unit that records `current` and `previous` for a logical resource,
 /// in the form that makes the data group. The codec picks the form that
 /// changes it when the data group exists.

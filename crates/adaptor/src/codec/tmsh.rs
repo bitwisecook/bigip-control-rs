@@ -86,8 +86,7 @@ pub struct TextFile<'a> {
 }
 
 /// Reads the objects of the plan in several files of one configuration, in
-/// the order that BIG-IP loads them. The definitions of one object are merged
-/// where a rule of BIG-IP is known.
+/// the order that BIG-IP loads them.
 #[must_use]
 pub fn read_files(files: &[TextFile<'_>], plan: &ReadPlan, source: &str) -> Batch {
     let mut inputs = vec![];
@@ -108,7 +107,6 @@ pub fn read_files(files: &[TextFile<'_>], plan: &ReadPlan, source: &str) -> Batc
         }
         inputs.extend(read.inputs);
     }
-    let inputs = tmsh::merge_definitions(inputs, crate::schema());
     let read = bigip_conf_tree::objects::ReadObjects { inputs, complete };
     let mut batch = Batch {
         inputs: vec![],
@@ -140,7 +138,11 @@ pub fn read_files(files: &[TextFile<'_>], plan: &ReadPlan, source: &str) -> Batc
             input: input.clone(),
             revision: None,
         }));
-        if batch.inputs.len() == before && read.complete {
+        if crate::codec::zonerunner::is_zonerunner(&key.kind) {
+            // The configuration text never has it.
+            let problem = crate::codec::zonerunner::unreached(&key.kind);
+            batch.joined.unread.names.insert(key.clone(), problem);
+        } else if batch.inputs.len() == before && read.complete {
             batch.absent.push(key.clone());
         }
     }
@@ -901,6 +903,8 @@ impl<C: TmshCarrier> Source for TmshCodec<C> {
         if let Some(tmui) = &self.tmui {
             tmui.read_into(call, plan, &mut batch)
                 .map_err(|problem| problem.operation("adaptor.load"))?;
+        } else {
+            crate::codec::tmui::leave_unread(plan, &mut batch.joined.unread);
         }
         // WAF policies come from the WAF service where the driver has one.
         let (waf_names, names): (Vec<&ObjectRef>, Vec<&ObjectRef>) = plan

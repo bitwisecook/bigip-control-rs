@@ -7,7 +7,8 @@
 //! The program gives the drivers of a device in order. For a read, the first driver that
 //! answers gives the batch; the adaptor uses the next driver only after a
 //! failure with `NotSent`. A field that the driver does not give comes from
-//! the next driver that gives it.
+//! the next driver that gives it, and so does an object of a kind that the
+//! driver cannot reach, such as `zonerunner/view` over REST.
 //!
 //! For a write, the first codec in the order that can carry a group of
 //! objects writes the group: its routes send the units, and the capability
@@ -21,9 +22,9 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
-use crate::cycle::Choices;
 use bigip_call::{Call, Class, Delivery, Problem};
-use bigip_object::{ObjectRef, Observation};
+use bigip_object::{Kind, ObjectRef, Observation};
+use bigip_planner::Activation;
 
 use crate::appliance::{Capability, capabilities};
 use crate::port::{ChangeSet, Outcome, Receipt, Recorder, Step, Transactions, Unit};
@@ -154,11 +155,13 @@ impl Ordered {
         index: usize,
         baselines: &BTreeMap<ObjectRef, Observation>,
         change: &ChangeSet,
-        choices: &Choices,
+        activations: &BTreeMap<ObjectRef, Activation>,
         strict: bool,
     ) -> Result<Vec<Unit>, Problem> {
         let driver = &self.drivers[index];
-        let units = driver.transactions.arrange(baselines, change, choices)?;
+        let units = driver
+            .transactions
+            .arrange(baselines, change, activations)?;
         let owned = |unit: &Unit| self.owner_index(unit) == index;
         let all = |unit: &Unit| owned(unit) && unit.joined.iter().all(owned);
         if units
@@ -469,7 +472,74 @@ impl Source for Ordered {
             join(&mut batch, &other);
             batch.joined.others.push(other);
         }
+        for driver in &self.drivers[next..] {
+            for more in unread_plans(&batch, plan.last) {
+                match driver.source.read(call, &more) {
+                    Ok(other) => answer(&mut batch, &more, other),
+                    Err(problem)
+                        if not_sent(&problem)
+                            || matches!(problem.class, Class::Refused | Class::Denied) =>
+                    {
+                        note(&mut batch, &more, &problem);
+                    }
+                    Err(problem) => return Err(problem),
+                }
+            }
+        }
         Ok(batch)
+    }
+}
+
+/// A plan for each module of what the batch left unread, so that a module that
+/// the next driver refuses does not hide another.
+fn unread_plans(batch: &Batch, last: bool) -> Vec<ReadPlan> {
+    let unread = &batch.joined.unread;
+    let module = |kind: &Kind| kind.as_str().split(' ').next().map(str::to_owned);
+    let mut plans: BTreeMap<Option<String>, ReadPlan> = BTreeMap::new();
+    for key in unread.names.keys() {
+        let plan = plans.entry(module(&key.kind)).or_default();
+        plan.names.push(key.clone());
+    }
+    for kind in unread.kinds.keys() {
+        let plan = plans.entry(module(kind)).or_default();
+        plan.kinds.insert(kind.clone());
+    }
+    plans
+        .into_values()
+        .map(|plan| ReadPlan { last, ..plan })
+        .collect()
+}
+
+/// Takes the answer of the next driver for what the batch left unread.
+fn answer(batch: &mut Batch, asked: &ReadPlan, other: Batch) {
+    let left = other.joined.unread;
+    let unread = &mut batch.joined.unread;
+    unread
+        .names
+        .retain(|key, _| !asked.names.contains(key) || left.names.contains_key(key));
+    unread
+        .kinds
+        .retain(|kind, _| !asked.kinds.contains(kind) || left.kinds.contains_key(kind));
+    let given = other.inputs.iter().filter_map(crate::key_of);
+    for key in given.chain(other.absent.iter().cloned()) {
+        batch.joined.objects.insert(key, other.source.clone());
+    }
+    batch.inputs.extend(other.inputs);
+    batch.absent.extend(other.absent);
+    batch.epochs.extend(other.epochs);
+    batch.activations.extend(other.activations);
+    batch.complete &= other.complete;
+    batch.supplied &= other.supplied;
+}
+
+/// Gives what stays unread the problem of the driver that was asked last.
+fn note(batch: &mut Batch, asked: &ReadPlan, problem: &Problem) {
+    let unread = &mut batch.joined.unread;
+    for key in &asked.names {
+        unread.names.insert(key.clone(), problem.clone());
+    }
+    for kind in &asked.kinds {
+        unread.kinds.insert(kind.clone(), problem.clone());
     }
 }
 
@@ -518,7 +588,7 @@ fn join(batch: &mut Batch, other: &Batch) {
 
 impl Transactions for Ordered {
     fn units(&self, change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
-        self.arrange(&BTreeMap::new(), change, &Choices::default())
+        self.arrange(&BTreeMap::new(), change, &BTreeMap::new())
     }
 
     /// The units of the first driver in the order of the drivers that
@@ -530,7 +600,7 @@ impl Transactions for Ordered {
         &self,
         baselines: &BTreeMap<ObjectRef, Observation>,
         change: &ChangeSet,
-        choices: &Choices,
+        activations: &BTreeMap<ObjectRef, Activation>,
     ) -> Result<Vec<Unit>, Problem> {
         if change
             .operations
@@ -540,7 +610,7 @@ impl Transactions for Ordered {
         {
             // Make the native preview even on a build whose capability has
             // not qualified. Appliance::qualify enforces the record.
-            return driver.transactions.arrange(baselines, change, choices);
+            return driver.transactions.arrange(baselines, change, activations);
         }
         if change
             .operations
@@ -548,7 +618,7 @@ impl Transactions for Ordered {
             .any(|op| op.target.kind.path() == bigip_planner::baseline::onboarding::KIND)
             && let Some(driver) = self.onboarding_driver()
         {
-            return driver.transactions.arrange(baselines, change, choices);
+            return driver.transactions.arrange(baselines, change, activations);
         }
         if change
             .operations
@@ -556,31 +626,16 @@ impl Transactions for Ordered {
             .any(|op| rest_engine_kind(&op.target.kind))
             && let Some(driver) = self.drivers.iter().find(|driver| driver.name == "rest")
         {
-            return driver.transactions.arrange(baselines, change, choices);
+            return driver.transactions.arrange(baselines, change, activations);
         }
         // One driver keeps the whole change in one switch: the first in the
         // order of the drivers that carries it.
         for index in 0..self.drivers.len() {
-            if let Ok(units) = self.carry(index, baselines, change, choices, true) {
+            if let Ok(units) = self.carry(index, baselines, change, activations, true) {
                 return Ok(units);
             }
         }
         let owners = owners(change);
-        if owners.is_empty() {
-            return self.carry(0, baselines, change, choices, false);
-        }
-        // The last group gives traffic back to the objects that it used.
-        let each = Choices {
-            switch_back: BTreeMap::new(),
-            ..choices.clone()
-        };
-        let choices = |end: usize| {
-            if end + 1 == owners.len() {
-                choices
-            } else {
-                &each
-            }
-        };
         let mut out = Vec::new();
         let mut start = 0;
         while start < owners.len() {
@@ -588,7 +643,7 @@ impl Transactions for Ordered {
             'drivers: for index in 0..self.drivers.len() {
                 for end in (start..owners.len()).rev() {
                     let part = subset(change, &owners[start..=end]);
-                    if let Ok(units) = self.carry(index, baselines, &part, choices(end), true) {
+                    if let Ok(units) = self.carry(index, baselines, &part, activations, true) {
                         group = Some((end, units));
                         break 'drivers;
                     }
@@ -600,10 +655,7 @@ impl Transactions for Ordered {
                 group
             } else {
                 let part = subset(change, &owners[start..=start]);
-                (
-                    start,
-                    self.carry(0, baselines, &part, choices(start), false)?,
-                )
+                (start, self.carry(0, baselines, &part, activations, false)?)
             };
             out.extend(units);
             start = end + 1;

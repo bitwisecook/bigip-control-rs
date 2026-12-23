@@ -59,6 +59,7 @@ func main() {
 		log.Fatal("usage: tmsh-change POOL DESCRIPTION")
 	}
 	err := run(context.Background(), os.Args[1], os.Args[2])
+	native.LogOut()
 	var failed *tmsh.TmshError
 	if errors.As(err, &failed) {
 		log.Fatalf("%s: %v", strings.ToLower(string(failed.Delivery)), failed)

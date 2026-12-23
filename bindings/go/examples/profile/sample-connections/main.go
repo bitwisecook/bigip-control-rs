@@ -10,6 +10,7 @@ import (
 	"strconv"
 
 	"example.org/bigip-layers/connect"
+	"github.com/bitwisecook/bigip-control-rs/bindings/go/adaptor/native"
 )
 
 func display(counter *uint64) string {
@@ -28,13 +29,14 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+	defer native.LogOut()
 	port, err := strconv.ParseUint(os.Args[1], 10, 16)
 	if err != nil {
-		log.Fatal(err)
+		connect.Fatal(err)
 	}
 	sample, err := driver.SampleConnections(context.Background(), connect.Providers(), uint16(port))
 	if err != nil {
-		log.Fatal(err)
+		connect.Fatal(err)
 	}
 	fmt.Println(sample.Device.Member, sample.Device.Version, sample.Device.Build)
 	if sample.Table.Warning != nil {

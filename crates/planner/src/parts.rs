@@ -108,8 +108,18 @@ pub(crate) fn append(
     Ok(())
 }
 
-/// A blocker for each entry that the plan puts in the place of another one.
-/// The device does not say which of the two comes first.
+/// Whether a new entry on a taken place gets it, and the others move up. The lab
+/// showed it for a wide IP, which also closes the gap of a removed pool. So the
+/// inverse of a removal can find its place taken. A DNS pool keeps the gap.
+fn inserts(kind: &Kind) -> bool {
+    matches!(
+        kind.path().split('/').collect::<Vec<_>>()[..],
+        ["gtm", "wideip", _, "pools"]
+    )
+}
+
+/// A blocker for each entry that the plan puts in the place of another one, if
+/// the device does not say which of the two comes first.
 pub(crate) fn check_places(baselines: &BTreeMap<ObjectRef, Observation>, plan: &mut Plan) {
     let mut checked = BTreeSet::new();
     let mut blockers = Vec::new();
@@ -136,11 +146,19 @@ pub(crate) fn check_places(baselines: &BTreeMap<ObjectRef, Observation>, plan: &
                         || op.field.as_deref() == Some(field))
             })
         };
+        let new = |key: &ObjectRef| {
+            inserts(&key.kind)
+                && plan
+                    .operations
+                    .iter()
+                    .any(|op| op.target == *key && matches!(op.change, Change::Create(_)))
+        };
         let mut taken: BTreeMap<i64, &ObjectRef> = BTreeMap::new();
         for (key, place) in &entries {
             let Some(place) = place else { continue };
             if let Some(other) = taken.insert(*place, key)
-                && (moved(key) || moved(other))
+                && (moved(key) && moved(other)
+                    || (moved(key) || moved(other)) && !(new(key) || new(other)))
             {
                 blockers.push(blocker(
                     Class::Conflict,
@@ -152,6 +170,55 @@ pub(crate) fn check_places(baselines: &BTreeMap<ObjectRef, Observation>, plan: &
         }
     }
     plan.blockers.extend(blockers);
+}
+
+/// Declares each removal of a member of a DNS pool that a revert cannot give
+/// its place back. The device keeps the gap of a removed member, but closes it when
+/// the same change adds one after it, and then another member has the place (LAB-96).
+pub(crate) fn declare_renumbered(baselines: &BTreeMap<ObjectRef, Observation>, plan: &mut Plan) {
+    let mut lost = Vec::new();
+    for (at, op) in plan.operations.iter().enumerate() {
+        let key = &op.target;
+        let (Change::Delete, Some(owner), Some(field)) =
+            (&op.change, key.parent.as_deref(), order_field(&key.kind))
+        else {
+            continue;
+        };
+        let added = plan.operations.iter().any(|other| {
+            other.target.parent == key.parent
+                && other.target.kind == key.kind
+                && matches!(other.change, Change::Create(_))
+        });
+        if inserts(&key.kind) || !added {
+            continue;
+        }
+        let places = |operations| places(baselines.get(owner), owner, &key.kind, field, operations);
+        let before = places(&[]);
+        let after = places(&plan.operations);
+        let mut left: Vec<_> = after.values().copied().collect();
+        left.sort_unstable();
+        let gap = left.iter().zip(0..).any(|(place, at)| *place != Some(at));
+        let own = before.get(key).copied().flatten();
+        let follows = before
+            .iter()
+            .any(|(other, place)| after.contains_key(other) && *place > own);
+        if gap && follows {
+            lost.push(at);
+        }
+    }
+    for at in lost {
+        let op = &mut plan.operations[at];
+        op.inverse = Change::Irreversible;
+        plan.irreversible.push(blocker(
+            Class::Unsupported,
+            "bigip.preview.irreversible",
+            format!(
+                "the removal of {} cannot be undone: the same change adds a member, so the device closes the gap and gives the place to another member",
+                op.target
+            ),
+            &op.target,
+        ));
+    }
 }
 
 /// The entries of each listed collection that no edit names.

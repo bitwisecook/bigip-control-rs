@@ -45,6 +45,14 @@ impl Adaptor {
         .map(Self)
     }
 
+    /// Gives back the tokens of the logins, as [`blocking::Adaptor::close`].
+    /// A plain drop waits for the devices in its thread, so close the adaptor
+    /// first in an async runtime.
+    pub async fn close(&self) {
+        let adaptor = self.0.clone();
+        pool::run(move || adaptor.close()).await;
+    }
+
     /// Registers a source of the customer. No I/O.
     pub fn add_source(&self, authority: &str, entry: Entry, place: Place) {
         self.0.add_source(authority, entry, place);

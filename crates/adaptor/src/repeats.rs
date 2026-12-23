@@ -1,9 +1,9 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-//! An object that one text defines two times, where the reader could not merge
-//! the definitions: no record of a device says what BIG-IP makes of them. The
-//! object is ambiguous when they differ.
+//! An object that one text defines two times. No record of a device says
+//! which definition BIG-IP uses, so the object is ambiguous when the
+//! definitions differ.
 
 use std::collections::BTreeMap;
 

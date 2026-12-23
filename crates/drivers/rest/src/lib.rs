@@ -23,6 +23,7 @@ use serde_json::{Value, json};
 
 #[cfg(not(target_family = "wasm"))]
 pub mod broker;
+pub mod logout;
 pub mod routes;
 mod session;
 
@@ -1247,6 +1248,27 @@ fn object_absence(reply: &HttpReply, path: &str, name: &str) -> bool {
         }
         _ => false,
     }
+}
+
+/// Whether a failed read shows that the device has no such kind over REST: no
+/// service has the path. A module that is not provisioned gives the same reply.
+#[must_use]
+pub fn is_no_kind(problem: &Problem) -> bool {
+    let unregistered = |text: &str| text.starts_with("Public URI path not registered");
+    problem.code == "bigip.rest.no-kind"
+        || (problem.native.status == Some(404)
+            && problem.native.text.as_deref().is_some_and(unregistered))
+}
+
+/// Whether a failed read of one object proves that it is absent. The device names
+/// the object with a message ID. Without one, a 404 is proof only for a
+/// `collection` that iControl REST has.
+#[must_use]
+pub fn proves_absence(problem: &Problem, collection: &str) -> bool {
+    problem.class == Class::NotFound
+        && !is_no_kind(problem)
+        && (problem.native.message_id.is_some()
+            || routes::RouteCatalogue::v21().endpoint(collection).is_some())
 }
 
 /// The native error of a reply with a failure status. A known role refusal

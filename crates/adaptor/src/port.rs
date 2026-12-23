@@ -295,6 +295,27 @@ pub struct Expect {
     pub expected: Expected,
 }
 
+impl Expect {
+    /// The stored form.
+    #[must_use]
+    pub fn to_json(&self) -> Json {
+        json!({
+            "target": key_json(&self.target), "field": self.field.as_deref(),
+            "expected": expected_json(&self.expected),
+        })
+    }
+
+    /// Reads the stored form.
+    #[must_use]
+    pub fn from_json(value: &Json) -> Option<Self> {
+        Some(Self {
+            target: json_key(&value["target"])?,
+            field: value["field"].as_str().map(Into::into),
+            expected: json_expected(&value["expected"])?,
+        })
+    }
+}
+
 /// One capability record that a unit needs before `qualify` lets it go.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Need {
@@ -558,10 +579,7 @@ impl Unit {
             "joined": self.joined.iter().map(Unit::to_json).collect::<Vec<_>>(),
             "steps": self.steps.iter().map(Step::to_json).collect::<Vec<_>>(),
             "footprint": self.footprint,
-            "expect": self.expect.iter().map(|e| json!({
-                "target": key_json(&e.target), "field": e.field.as_deref(),
-                "expected": expected_json(&e.expected),
-            })).collect::<Vec<_>>(),
+            "expect": self.expect.iter().map(Expect::to_json).collect::<Vec<_>>(),
             "needs": self.needs.iter().map(|n| json!([n.kind, n.operation, n.route])).collect::<Vec<_>>(),
             "operations": self.operations.iter().map(operation_json).collect::<Vec<_>>(),
         })
@@ -611,13 +629,7 @@ impl Unit {
                 .collect::<Option<_>>()?,
             expect: list(&value["expect"])?
                 .iter()
-                .map(|e| {
-                    Some(Expect {
-                        target: json_key(&e["target"])?,
-                        field: e["field"].as_str().map(Into::into),
-                        expected: json_expected(&e["expected"])?,
-                    })
-                })
+                .map(Expect::from_json)
                 .collect::<Option<_>>()?,
             needs: list(&value["needs"])?
                 .iter()
@@ -1665,8 +1677,63 @@ fn is_baseline(object: &Observation, unit: &Unit) -> bool {
         || unit.baseline_digest == crate::codec::rest::projection_digest(&object, &operations)
 }
 
+/// The places that the device gave to new entries in the order of a DNS pool
+/// or name, where they are not the places that the units sent: it closes the
+/// gap that a removed entry leaves (LAB-96). Read right after the commit. If
+/// anything else of an object is not as its unit left it, another writer can
+/// have moved the entries, so its places are not given.
+///
+/// # Errors
+/// The problem of a read.
+pub fn placed(source: &dyn Source, call: &Call, units: &[Unit]) -> Result<Vec<Expect>, Problem> {
+    let mut out = Vec::new();
+    for unit in units.iter().flat_map(Unit::each) {
+        let created = || {
+            unit.operations.iter().filter_map(|op| match &op.change {
+                Change::Create(fields) => Some((op, fields)),
+                _ => None,
+            })
+        };
+        let place = |op: &Operation| bigip_planner::parts::order_field(&op.target.kind);
+        if !created().any(|(op, _)| place(op).is_some()) {
+            continue;
+        }
+        let view = crate::read_once(call, "readback", source, &Read::keys([unit.key.clone()]))?;
+        let owner = view.observation(&unit.key);
+        let mut moved = Vec::new();
+        let mut same = unit.expect.iter().all(|e| shows(owner, e));
+        for (op, fields) in created() {
+            for (name, value) in fields {
+                let sent = Expect {
+                    target: op.target.clone(),
+                    field: Some(name.clone()),
+                    expected: Expected::Value(value.clone()),
+                };
+                if shows(owner, &sent) || unread(owner, &sent) {
+                    continue;
+                }
+                let got = locate(owner, &op.target).map(|entry| entry.field(name));
+                match got.as_ref().and_then(FieldState::value) {
+                    Some(got @ Value::Integer(_)) if place(op) == Some(&**name) => {
+                        moved.push(Expect {
+                            expected: Expected::Value(got.clone()),
+                            ..sent
+                        });
+                    }
+                    _ => same = false,
+                }
+            }
+        }
+        if same {
+            out.extend(moved);
+        }
+    }
+    Ok(out)
+}
+
 /// The targets that `inverse` writes and that no longer show what the
-/// committed `units` left there, in the order of the run.
+/// committed `units` left there, in the order of the run. `placed` has the
+/// places that [`placed`] gave after the commit.
 ///
 /// # Errors
 /// The problem of a read.
@@ -1674,6 +1741,7 @@ pub fn overtaken(
     source: &dyn Source,
     call: &Call,
     units: &[Unit],
+    placed: &[Expect],
     inverse: &[Unit],
 ) -> Result<Vec<String>, Problem> {
     let written: Vec<&Operation> = inverse
@@ -1695,10 +1763,15 @@ pub fn overtaken(
         for op in &unit.operations {
             let mut entries = vec![expect(op)];
             if let Change::Create(fields) = &op.change {
-                entries.extend(fields.iter().map(|(name, value)| Expect {
-                    target: op.target.clone(),
-                    field: Some(name.clone()),
-                    expected: Expected::Value(value.clone()),
+                entries.extend(fields.iter().map(|(name, value)| {
+                    let given = placed
+                        .iter()
+                        .find(|e| e.target == op.target && e.field.as_ref() == Some(name));
+                    given.cloned().unwrap_or_else(|| Expect {
+                        target: op.target.clone(),
+                        field: Some(name.clone()),
+                        expected: Expected::Value(value.clone()),
+                    })
                 }));
             }
             for entry in entries {
@@ -1932,10 +2005,10 @@ pub trait Transactions: Send + Sync {
         &self,
         baselines: &BTreeMap<ObjectRef, Observation>,
         change: &ChangeSet,
-        choices: &crate::cycle::Choices,
+        activations: &BTreeMap<ObjectRef, bigip_planner::Activation>,
     ) -> Result<Vec<Unit>, Problem> {
         let units = self.units(change)?;
-        crate::cycle::arrange_with(baselines, units, self.tmsh(), choices)
+        crate::cycle::arrange_with(baselines, units, self.tmsh(), activations)
     }
 
     /// True when this codec sends the unit: its route and the form of its
