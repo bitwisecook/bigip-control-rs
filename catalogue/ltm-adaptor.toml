@@ -5,7 +5,7 @@
 
 [source]
 name = "ltm-adaptor"
-origin = "Lab reads of 21.1.0.4: a saved configuration leaves out the session of a member that is user-enabled; the public tmsh reference gives the files of an SSL profile and of an external data group as names of file objects, and the defaults of connection-limit, rate-limit, allow-nat, min-active-members and address-status; LAB-94: tmsh and mcpd refuse another file for an external data group that exists, and REST answers 200 and keeps the old file; WB-076: the replies of tmsh and REST of 21.1.0.4 for client SSL profiles, nodes, iRules, cipher rules, cipher groups and tmsh scripts, after a create and after a change of each option"
+origin = "Lab reads of 21.1.0.4: a saved configuration leaves out the session of a member that is user-enabled; the public tmsh reference gives the files of an SSL profile and of an external data group as names of file objects, and the defaults of connection-limit, rate-limit, allow-nat, min-active-members and address-status; the other options of ltm/pool and ltm/virtual have the names of the tmsh help of 21.1.0.1, and the lab read their defaults on 21.1.0.4 (WB-075), where mask, source, translate-address and translate-port follow the destination of a new virtual server; LAB-94: tmsh and mcpd refuse another file for an external data group that exists, and REST answers 200 and keeps the old file; WB-076: the replies of tmsh and REST of 21.1.0.4 for client SSL profiles, nodes, iRules, cipher rules, cipher groups and tmsh scripts, after a create and after a change of each option"
 scope = "public"
 layer = "reviewed"
 
@@ -110,10 +110,130 @@ default = "0"
 rest = "minActiveMembers"
 display = "Priority group activation"
 
-# The defaults of these fields of a virtual server are not here: the public
-# tmsh reference gives none for auto-lasthop, the public tmsh and REST
-# references disagree on translate-address, and the default of mask depends on
-# the address family.
+[[kind.field]]
+name = "allow-snat"
+form = "text"
+keywords = ["yes", "no"]
+default = "yes"
+rest = "allowSnat"
+display = "Allow SNAT"
+
+[[kind.field]]
+name = "autoscale-group-id"
+form = "text"
+rest = "autoscaleGroupId"
+display = "Autoscale group ID"
+
+[[kind.field]]
+name = "gateway-failsafe-device"
+form = "link"
+to = ["cm/device"]
+rest = "gatewayFailsafeDevice"
+display = "Gateway failsafe device"
+
+[[kind.field]]
+name = "ignore-persisted-weight"
+form = "text"
+keywords = ["enabled", "disabled"]
+default = "disabled"
+rest = "ignorePersistedWeight"
+display = "Ignore persisted weight"
+
+[[kind.field]]
+name = "ip-tos-to-client"
+form = "text"
+default = "pass-through"
+rest = "ipTosToClient"
+display = "IP ToS to client"
+
+[[kind.field]]
+name = "ip-tos-to-server"
+form = "text"
+default = "pass-through"
+rest = "ipTosToServer"
+display = "IP ToS to server"
+
+[[kind.field]]
+name = "link-qos-to-client"
+form = "text"
+default = "pass-through"
+rest = "linkQosToClient"
+display = "Link QoS to client"
+
+[[kind.field]]
+name = "link-qos-to-server"
+form = "text"
+default = "pass-through"
+rest = "linkQosToServer"
+display = "Link QoS to server"
+
+[[kind.field]]
+name = "min-up-members"
+form = "integer"
+default = "0"
+rest = "minUpMembers"
+display = "Minimum up members"
+
+[[kind.field]]
+name = "min-up-members-action"
+form = "text"
+keywords = ["failover", "reboot", "restart-all"]
+default = "failover"
+rest = "minUpMembersAction"
+display = "Minimum up members action"
+
+[[kind.field]]
+name = "min-up-members-checking"
+form = "text"
+keywords = ["enabled", "disabled"]
+default = "disabled"
+rest = "minUpMembersChecking"
+display = "Minimum up members checking"
+
+[[kind.field]]
+name = "queue-depth-limit"
+form = "integer"
+default = "0"
+rest = "queueDepthLimit"
+display = "Queue depth limit"
+
+[[kind.field]]
+name = "queue-on-connection-limit"
+form = "text"
+keywords = ["enabled", "disabled"]
+default = "disabled"
+rest = "queueOnConnectionLimit"
+display = "Queue on connection limit"
+
+[[kind.field]]
+name = "queue-time-limit"
+form = "integer"
+default = "0"
+rest = "queueTimeLimit"
+display = "Queue time limit"
+
+[[kind.field]]
+name = "reselect-tries"
+form = "integer"
+default = "0"
+rest = "reselectTries"
+display = "Reselect tries"
+
+[[kind.field]]
+name = "service-down-action"
+form = "text"
+keywords = ["none", "drop", "reselect", "reset"]
+default = "none"
+rest = "serviceDownAction"
+display = "Service down action"
+
+[[kind.field]]
+name = "slow-ramp-time"
+form = "integer"
+default = "10"
+rest = "slowRampTime"
+display = "Slow ramp time"
+
 [[kind]]
 id = "ltm/virtual"
 
@@ -124,6 +244,235 @@ keywords = ["yes", "no"]
 default = "yes"
 rest = "addressStatus"
 display = "Address status"
+
+[[kind.field]]
+name = "auto-lasthop"
+form = "text"
+keywords = ["default", "enabled", "disabled"]
+default = "default"
+rest = "autoLasthop"
+display = "Auto last hop"
+
+[[kind.field]]
+name = "cmp-enabled"
+form = "text"
+keywords = ["yes", "no"]
+default = "yes"
+rest = "cmpEnabled"
+display = "CMP enabled"
+
+[[kind.field]]
+name = "connection-limit"
+form = "integer"
+default = "0"
+rest = "connectionLimit"
+display = "Connection limit"
+
+[[kind.field]]
+name = "eviction-protected"
+form = "text"
+keywords = ["enabled", "disabled"]
+default = "disabled"
+rest = "evictionProtected"
+display = "Eviction protected"
+
+[[kind.field]]
+name = "fallback-persistence"
+form = "link"
+to = ["ltm/persistence/cookie", "ltm/persistence/dest-addr", "ltm/persistence/hash", "ltm/persistence/host", "ltm/persistence/msrdp", "ltm/persistence/sip", "ltm/persistence/source-addr", "ltm/persistence/ssl", "ltm/persistence/universal"]
+rest = "fallbackPersistence"
+display = "Fallback persistence profile"
+
+[[kind.field]]
+name = "flow-eviction-policy"
+form = "link"
+to = ["ltm/eviction-policy"]
+rest = "flowEvictionPolicy"
+display = "Flow eviction policy"
+
+[[kind.field]]
+name = "fw-enforced-policy"
+form = "link"
+to = ["security/firewall/policy"]
+rest = "fwEnforcedPolicy"
+display = "Enforced firewall policy"
+
+[[kind.field]]
+name = "fw-staged-policy"
+form = "link"
+to = ["security/firewall/policy"]
+rest = "fwStagedPolicy"
+display = "Staged firewall policy"
+
+[[kind.field]]
+name = "gtm-score"
+form = "integer"
+default = "0"
+rest = "gtmScore"
+display = "GTM score"
+
+[[kind.field]]
+name = "last-hop-pool"
+form = "link"
+to = ["ltm/pool"]
+rest = "lastHopPool"
+display = "Last hop pool"
+
+[[kind.field]]
+name = "mask"
+form = "text"
+keywords = ["any", "any6"]
+display = "Mask"
+
+[[kind.field]]
+name = "mirror"
+form = "text"
+keywords = ["enabled", "disabled"]
+default = "disabled"
+display = "Connection mirroring"
+
+[[kind.field]]
+name = "nat64"
+form = "text"
+keywords = ["enabled", "disabled"]
+default = "disabled"
+display = "NAT64"
+
+[[kind.field]]
+name = "per-flow-request-access-policy"
+form = "link"
+to = ["apm/policy/access-policy"]
+rest = "perFlowRequestAccessPolicy"
+display = "Per flow request access policy"
+
+[[kind.field]]
+name = "rate-class"
+form = "link"
+to = ["net/rate-shaping/class"]
+rest = "rateClass"
+display = "Rate class"
+
+# A number of connections each second, or the word `disabled`.
+[[kind.field]]
+name = "rate-limit"
+form = "text"
+default = "disabled"
+rest = "rateLimit"
+display = "Connection rate limit"
+
+[[kind.field]]
+name = "rate-limit-dst-mask"
+form = "integer"
+default = "0"
+rest = "rateLimitDstMask"
+display = "Rate limit destination mask"
+
+[[kind.field]]
+name = "rate-limit-mode"
+form = "text"
+keywords = ["object", "object-source", "object-destination", "object-source-destination", "source", "destination", "source-destination"]
+default = "object"
+rest = "rateLimitMode"
+display = "Rate limit mode"
+
+[[kind.field]]
+name = "rate-limit-src-mask"
+form = "integer"
+default = "0"
+rest = "rateLimitSrcMask"
+display = "Rate limit source mask"
+
+[[kind.field]]
+name = "serverssl-use-sni"
+form = "text"
+keywords = ["enabled", "disabled"]
+default = "disabled"
+rest = "serversslUseSni"
+display = "Server SSL uses SNI"
+
+[[kind.field]]
+name = "service-down-immediate-action"
+form = "text"
+keywords = ["none", "drop", "reset"]
+default = "none"
+rest = "serviceDownImmediateAction"
+display = "Service down immediate action"
+
+[[kind.field]]
+name = "service-policy"
+form = "link"
+to = ["net/service-policy"]
+rest = "servicePolicy"
+display = "Service policy"
+
+[[kind.field]]
+name = "source-port"
+form = "text"
+keywords = ["change", "preserve", "preserve-strict"]
+default = "preserve"
+rest = "sourcePort"
+display = "Source port"
+
+[[kind.field]]
+name = "translate-address"
+form = "text"
+keywords = ["enabled", "disabled"]
+rest = "translateAddress"
+display = "Translate address"
+
+[[kind.field]]
+name = "translate-port"
+form = "text"
+keywords = ["enabled", "disabled"]
+rest = "translatePort"
+display = "Translate port"
+
+[[kind.field]]
+name = "transparent-nexthop"
+form = "link"
+to = ["net/vlan", "net/vlan-group", "net/tunnels/tunnel"]
+rest = "transparentNexthop"
+display = "Transparent next hop"
+
+# The type of a virtual server: each is a word without a value. A change has no way
+# back to a standard virtual server, so only a create sets it.
+[[kind.field]]
+name = "dhcp-relay"
+form = "flag"
+default = "false"
+replace-only = true
+rest = "dhcpRelay"
+display = "DHCP relay"
+
+[[kind.field]]
+name = "internal"
+form = "flag"
+default = "false"
+replace-only = true
+display = "Internal"
+
+[[kind.field]]
+name = "ip-forward"
+form = "flag"
+default = "false"
+replace-only = true
+rest = "ipForward"
+display = "IP forwarding"
+
+[[kind.field]]
+name = "l2-forward"
+form = "flag"
+default = "false"
+replace-only = true
+rest = "l2Forward"
+display = "Layer 2 forwarding"
+
+[[kind.field]]
+name = "reject"
+form = "flag"
+default = "false"
+replace-only = true
+display = "Reject"
 
 [[kind]]
 id = "ltm/profile/client-ssl"

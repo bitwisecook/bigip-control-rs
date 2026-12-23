@@ -3398,16 +3398,10 @@ fn the_translation_leaves_a_pool_and_comes_back_to_it() {
     let to_pool = set("/P/addresses");
     assert_eq!(native()["pool"], "/P/addresses");
     to_pool.revert(&call).unwrap();
-    assert_eq!(
-        native(),
-        serde_json::json!({"type": "none", "pool": "none"})
-    );
+    assert_eq!(native(), serde_json::json!({"type": "none"}));
     set("/P/addresses");
     let away = set("automap");
-    assert_eq!(
-        native(),
-        serde_json::json!({"type": "automap", "pool": "none"})
-    );
+    assert_eq!(native(), serde_json::json!({"type": "automap"}));
     away.revert(&call).unwrap();
     assert_eq!(native()["pool"], "/P/addresses");
 }

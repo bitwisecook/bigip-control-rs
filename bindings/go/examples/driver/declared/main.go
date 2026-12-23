@@ -12,6 +12,7 @@ import (
 
 	"example.org/bigip-layers/connect"
 	bigip "github.com/bitwisecook/bigip-control-rs/bindings/go"
+	"github.com/bitwisecook/bigip-control-rs/bindings/go/adaptor/native"
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/driver/declared"
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/model"
 )
@@ -46,6 +47,7 @@ func run(application model.ObjectPath) error {
 	if err != nil {
 		return err
 	}
+	defer native.LogOut()
 	ctx, client, providers := context.Background(), bigip.Client{}, connect.Providers()
 	plan, err := declared.PlanDeclared(ctx, client, shop(application, "before"), shop(application, "after"))
 	if err != nil {

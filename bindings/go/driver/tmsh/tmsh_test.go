@@ -31,10 +31,12 @@ func TestTmshChange(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	defer https.Close()
 	shell, err := native.ShellOverREST(https)
 	if err != nil {
 		t.Fatal(err)
 	}
+	defer shell.Close()
 	driver := native.TmshDriver{Connection: shell}
 	providers := native.Providers{Credentials: func(context.Context, string, string) ([]byte, error) {
 		return []byte("fixture"), nil

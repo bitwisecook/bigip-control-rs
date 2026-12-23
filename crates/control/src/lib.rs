@@ -64,6 +64,7 @@ pub mod baseline {
     pub use bigip_planner::baseline::{software, software_boot};
 }
 pub use bigip_call::clock;
+pub use bigip_driver_rest::logout;
 /// Allocations from an allocator outside the journal, such as an IPAM.
 pub mod allocation {
     #[doc(inline)]

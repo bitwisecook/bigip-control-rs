@@ -245,6 +245,9 @@ fn read_set(set: &ConfigSet, asked: &ReadPlan) -> Batch {
     #[cfg(feature = "certificates")]
     let certificates = bigip_driver_archive::certificates::files(set);
     for native in &mut batch.inputs {
+        if set.format != Format::Qkview {
+            crate::codec::listener::fill_saved(&mut native.input);
+        }
         not_given(&mut native.input, set.format);
         #[cfg(feature = "certificates")]
         certificate::fill(&mut native.input, &certificates);

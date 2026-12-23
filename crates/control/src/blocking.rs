@@ -38,6 +38,7 @@ use bigip_adaptor::{Appliance, Bound, ObservationSource, Preview, Read, Source, 
 use bigip_call::credential::CredentialProvider;
 use bigip_call::secret::SecretToken;
 use bigip_call::{Call, Class, Conflict, Error, Problem, RunRef};
+use bigip_driver_rest::logout;
 use bigip_execution::allocation::{AllocationProvider, Binding};
 use bigip_execution::{
     AuditPolicy, Claim, Executor, FileStore, Gate, LastWriter, MemoryStore, PARALLEL, RunRecord,
@@ -217,6 +218,7 @@ struct Registered {
     place: Place,
     /// The writes in parallel of this process on the appliance.
     gate: Arc<Gate>,
+    connections: Vec<Connection>,
 }
 
 struct Shared {
@@ -225,7 +227,15 @@ struct Shared {
     allocators: BTreeMap<String, Arc<dyn AllocationProvider>>,
 }
 
+impl Drop for Shared {
+    fn drop(&mut self) {
+        let devices = std::mem::take(&mut self.devices);
+        logout::together(|| drop(devices));
+    }
+}
+
 /// The one front door. It holds the devices, the providers and the journal.
+/// See [`Adaptor::close`] for the end of its logins.
 #[derive(Clone)]
 pub struct Adaptor(Arc<Shared>);
 
@@ -291,6 +301,7 @@ impl Adaptor {
                     appliance,
                     place: Place::Any,
                     gate: Arc::new(Gate::default()),
+                    connections: entry.connections(),
                 },
             );
         }
@@ -299,6 +310,31 @@ impl Adaptor {
             store: providers.store,
             allocators: providers.allocators,
         })))
+    }
+
+    /// Gives back the token of each iControl REST login of the adaptor, also
+    /// while the program keeps a device or a connection. One that the program
+    /// still uses logs in again, and its last drop gives that token back.
+    /// While a write runs, the token goes back when the write ends.
+    ///
+    /// It waits for the devices for about 2 seconds at most, and gives no
+    /// error. A token of a device that does not answer expires there. A drop
+    /// of the last clone of the adaptor, its devices and its connections does
+    /// the same.
+    pub fn close(&self) {
+        let devices: Vec<_> = self
+            .0
+            .devices
+            .read()
+            .unwrap_or_else(PoisonError::into_inner)
+            .values()
+            .map(|r| (Arc::clone(&r.gate), r.connections.clone()))
+            .collect();
+        logout::together(|| {
+            for (gate, connections) in devices {
+                gate.when_idle(move || connections.iter().for_each(Connection::log_out));
+            }
+        });
     }
 
     /// Registers a source of the customer for the reads of an authority, with
@@ -319,15 +355,17 @@ impl Adaptor {
             |r| r.appliance.with_reads(reads.clone()),
         );
         // A new source keeps the gate, so the writes that run now still hold it.
-        let gate = devices
-            .get(authority)
-            .map_or_else(|| Arc::new(Gate::default()), |r| Arc::clone(&r.gate));
+        let (gate, connections) = devices.get(authority).map_or_else(
+            || (Arc::new(Gate::default()), Vec::new()),
+            |r| (Arc::clone(&r.gate), r.connections.clone()),
+        );
         devices.insert(
             authority.into(),
             Registered {
                 appliance: Arc::new(appliance),
                 place,
                 gate,
+                connections,
             },
         );
     }

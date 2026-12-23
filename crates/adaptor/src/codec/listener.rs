@@ -7,6 +7,7 @@
 //! field `snat`: `none`, `automap` or the name of a SNAT pool. Its profiles are
 //! entries.
 
+use std::borrow::Cow;
 use std::collections::{BTreeMap, BTreeSet};
 
 use bigip_call::{Class, Problem};
@@ -14,11 +15,17 @@ use bigip_conf_tree::{objects::quote, tmsh};
 use bigip_object::{
     Field, FieldState, Form, Input, Kind, KindSchema, ObjectRef, Observation, Schema, Value,
 };
-use bigip_planner::{Change, Operation};
+use bigip_planner::rule_text::takes_none;
+use bigip_planner::{Change, Desired, Edit, FieldPath, Operation, Plan};
 use serde_json::{Value as Json, json};
 
 const VIRTUAL: &str = "ltm/virtual";
-const SNAT: &str = "snat";
+const ADDRESS: &str = "ltm/virtual-address";
+const HOST6: &str = "ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff";
+pub(crate) const SNAT: &str = "snat";
+/// The old name for a translation with a SNAT pool. A read gives it beside
+/// `snat`, and a plan writes it as `snat`.
+pub(crate) const SNATPOOL: &str = "snatpool";
 /// The native names of the translation: in tmsh, then in REST.
 const NATIVE: [&str; 2] = ["source-address-translation", "sourceAddressTranslation"];
 const PROFILES: &str = "profiles";
@@ -28,12 +35,14 @@ pub(crate) fn kinds(catalogue: &Schema) -> Vec<KindSchema> {
     let snat = Field::new(SNAT, Form::Link(vec![Kind::new("ltm/snatpool")]))
         .keywords(&["none", "automap"])
         .omitted("none");
+    let snatpool = Field::new(SNATPOOL, Form::Link(vec![Kind::new("ltm/snatpool")]));
     let ssl = vec![
         Field::new("description", Form::Text),
         Field::new("alert-timeout", Form::Text).named("alert-timeout", "alertTimeout"),
     ];
     [
-        (VIRTUAL, vec![snat]),
+        (VIRTUAL, vec![snat, snatpool]),
+        (ADDRESS, vec![]),
         ("ltm/profile/client-ssl", ssl.clone()),
         ("ltm/profile/server-ssl", ssl),
     ]
@@ -41,12 +50,55 @@ pub(crate) fn kinds(catalogue: &Schema) -> Vec<KindSchema> {
     .filter_map(|(kind, fields)| {
         let known = catalogue.get(&Kind::new(kind))?;
         let new = fields.into_iter().filter(|f| known.get(&f.name).is_none());
-        Some(new.fold(known.clone(), KindSchema::field))
+        let mut known = new.fold(known.clone(), KindSchema::field);
+        // The public reference gives these a fixed default, but the device takes
+        // it from the destination and the type when it makes the object.
+        for field in &mut known.fields {
+            if has_no_fixed_default(kind, &field.name) {
+                field.omitted = None;
+            }
+        }
+        Some(known)
     })
     // The catalogue also has a field `null` here, which is no property.
     .chain([KindSchema::new("ltm/virtual/profiles")
         .field(Field::new("context", Form::Text).omitted("all"))])
     .collect()
+}
+
+/// Whether the device takes the default of the field from the other fields of a new
+/// object. The public reference names one fixed value for it.
+#[must_use]
+pub fn has_no_fixed_default(kind: &str, field: &str) -> bool {
+    match kind {
+        VIRTUAL => matches!(
+            field,
+            "mask" | "source" | "translate-address" | "translate-port"
+        ),
+        ADDRESS => field == "mask",
+        _ => false,
+    }
+}
+
+/// Gives the values for IPv6 that a saved configuration leaves out. It always has
+/// those for IPv4.
+pub(crate) fn fill_saved(input: &mut Input) {
+    let (address, left_out): (_, &[_]) = match input.kind.path().as_str() {
+        VIRTUAL => ("destination", &[("mask", HOST6), ("source", "::/0")]),
+        ADDRESS => ("address", &[("mask", HOST6)]),
+        _ => return,
+    };
+    let given = input.words.get(address).map(AsRef::as_ref);
+    let address: &str = given.or(input.name.as_deref()).unwrap_or_default();
+    if address.matches(':').count() < 2 && !address.contains("any6") {
+        return;
+    }
+    for (name, value) in left_out {
+        let words = &mut input.words;
+        words
+            .entry((*name).into())
+            .or_insert_with(|| (*value).into());
+    }
 }
 
 fn is_virtual(kind: &Kind) -> bool {
@@ -65,6 +117,9 @@ pub(crate) fn flat(kind: &Kind, reply: &Json) -> Option<Json> {
         _ => native.clone(),
     };
     let mut reply = reply.clone();
+    if snat.as_str().is_some_and(|name| name.starts_with('/')) {
+        reply[SNATPOOL] = snat.clone();
+    }
     reply[SNAT] = snat;
     Some(reply)
 }
@@ -83,6 +138,10 @@ pub(crate) fn from_tmsh(input: &mut Input, folder: &str) {
         return;
     }
     let Some([text]) = input.lists.get(NATIVE[0]).map(Vec::as_slice) else {
+        // An old configuration has only the name of the SNAT pool.
+        if let Some(pool) = input.words.get(SNATPOOL).cloned() {
+            input.words.entry(SNAT.into()).or_insert(pool);
+        }
         return;
     };
     let inside = text.trim().strip_prefix('{');
@@ -107,7 +166,106 @@ pub(crate) fn from_tmsh(input: &mut Input, folder: &str) {
             return;
         }
     };
+    if word.starts_with('/') {
+        input.words.insert(SNATPOOL.into(), word.clone().into());
+    }
     input.words.insert(SNAT.into(), word.into());
+}
+
+/// The edits with `snatpool` as `snat`, so that one field has the translation. An
+/// edit that takes the SNAT pool away leaves another translation as it is. With
+/// a value for both, `snatpool` stays, and the codec refuses it.
+pub(crate) fn one_translation<'e>(
+    edits: &'e [Edit],
+    baselines: &BTreeMap<ObjectRef, Observation>,
+) -> Cow<'e, [Edit]> {
+    let is = |path: &FieldPath, name: &str| matches!(&*path.0, [one] if **one == *name);
+    let names = |edit: &Edit, name: &str| match edit {
+        Edit::Set { path, .. } | Edit::Clear { path, .. } => is(path, name),
+        Edit::Add { fields, .. } | Edit::Ensure { fields, .. } => fields.contains_key(name),
+        Edit::Converge { managed, .. } => managed.contains(name),
+        _ => false,
+    };
+    let old = |edit: &Edit| is_virtual(&edit.key().kind) && names(edit, SNATPOOL);
+    if !edits.iter().any(old) {
+        return Cow::Borrowed(edits);
+    }
+    let none = Value::from("none");
+    let mut out = Vec::new();
+    for edit in edits {
+        if !old(edit) {
+            out.push(edit.clone());
+            continue;
+        }
+        let key = edit.key();
+        let both = edits.iter().any(|it| it.key() == key && names(it, SNAT));
+        let has_pool = baselines
+            .get(key)
+            .is_some_and(|seen| seen.field(SNATPOOL).value().is_some());
+        let mut edit = edit.clone();
+        let kept = match &mut edit {
+            Edit::Set { path, value, .. } => {
+                let gone = *value == none;
+                if !both {
+                    *path = FieldPath::new([SNAT]);
+                }
+                !gone || has_pool && !both
+            }
+            Edit::Clear { path, .. } => {
+                *path = FieldPath::new([SNAT]);
+                has_pool && !both
+            }
+            Edit::Add { fields, .. } | Edit::Ensure { fields, .. } => {
+                if fields.get(SNATPOOL) == Some(&none) {
+                    fields.remove(SNATPOOL);
+                } else if let (false, Some(value)) = (both, fields.remove(SNATPOOL)) {
+                    fields.insert(SNAT.into(), value);
+                }
+                true
+            }
+            Edit::Converge {
+                desired, managed, ..
+            } => {
+                let value = desired
+                    .get(SNATPOOL)
+                    .filter(|want| **want != Desired::Value(none.clone()))
+                    .cloned();
+                if value.is_none() || !both {
+                    desired.remove(SNATPOOL);
+                    managed.remove(SNATPOOL);
+                }
+                if !both && (value.is_some() || has_pool) {
+                    managed.insert(SNAT.into());
+                    desired.extend(value.map(|value| (SNAT.into(), value)));
+                }
+                true
+            }
+            _ => true,
+        };
+        if kept {
+            out.push(edit);
+        }
+    }
+    Cow::Owned(out)
+}
+
+/// Leaves out of a create what a new virtual server or pool has anyway: an option
+/// with the word `none`, and a type that is not set, which has no word for that.
+pub(crate) fn leave_out(plan: &mut Plan) {
+    for op in &mut plan.operations {
+        let kind = &op.target.kind;
+        let Change::Create(fields) = &mut op.change else {
+            continue;
+        };
+        let known = crate::schema().get(kind);
+        fields.retain(|name, value| match value {
+            Value::Flag(false) if is_virtual(kind) => !known
+                .and_then(|known| known.get(name))
+                .is_some_and(|field| field.fixed),
+            Value::Text(word) => &**word != "none" || !takes_none(kind, name),
+            _ => true,
+        });
+    }
 }
 
 /// The type of the translation, and its pool.
@@ -117,7 +275,7 @@ fn translation<'c>(
     name: &str,
     change: &'c Change,
 ) -> Option<Result<(&'c str, Option<&'c str>), Problem>> {
-    if !is_virtual(kind) || name != SNAT && !NATIVE.contains(&name) {
+    if !is_virtual(kind) || ![SNAT, SNATPOOL].contains(&name) && !NATIVE.contains(&name) {
         return None;
     }
     let refused = || {

@@ -920,14 +920,18 @@ impl Planner<'_> {
         let same = match &change {
             Change::Set(value) => rule_text::shows(&object.key.kind, &field, &before, value),
             Change::Null => before == FieldState::ExplicitNull,
-            _ => matches!(
-                before,
+            _ => match &before {
                 FieldState::Unset
-                    | FieldState::Known {
-                        origin: Origin::Default { .. },
-                        ..
-                    }
-            ),
+                | FieldState::Known {
+                    origin: Origin::Default { .. },
+                    ..
+                } => true,
+                // A device can show a default as it shows a value.
+                FieldState::Known { value, .. } => {
+                    self.default_of(&object.key.kind, &field).as_ref() == Some(value)
+                }
+                _ => false,
+            },
         };
         if !same {
             let inverse = if object.fields.contains_key(DECLARED_PROTECTED) {
@@ -962,6 +966,11 @@ impl Planner<'_> {
             },
             baseline: baseline.provenance.revision,
         });
+    }
+
+    fn default_of(&self, kind: &bigip_object::Kind, field: &str) -> Option<Value> {
+        let field = self.schema?.get(kind)?.get(field)?;
+        Some(field.form.read(field.omitted.as_deref()?))
     }
 
     /// A secret field: written again unless the journal records this token

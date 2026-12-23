@@ -555,6 +555,19 @@ fn the_profiles_and_the_translation_of_a_virtual_server_change_on_their_own() {
     );
 }
 
+/// An old configuration names the SNAT pool without the block.
+#[test]
+fn a_snat_pool_reads_the_same_from_its_old_name() {
+    let old = LISTENER.split("    source-address").next().unwrap();
+    let old = format!("{old}    snatpool P/addresses\n}}\n");
+    for text in [LISTENER, &old] {
+        for field in ["snat", "snatpool"] {
+            let same = [set("ltm/virtual", "/P/shop", field, "/P/addresses".into())];
+            assert_eq!(plan(&baselines_of(text, &same), &same).operations, []);
+        }
+    }
+}
+
 /// tmsh refuses these lists without a verb.
 #[test]
 fn the_vlans_of_a_virtual_server_and_the_members_of_a_snat_pool_have_a_verb() {

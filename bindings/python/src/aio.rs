@@ -18,6 +18,7 @@ use std::thread;
 use bigip_control::Call;
 use bigip_control::Error as CoreError;
 use bigip_control::blocking;
+use bigip_control::logout;
 use pyo3::prelude::*;
 
 use crate::connection::{PyProviders, drivers_of};
@@ -190,7 +191,7 @@ impl AsyncAdaptor {
         ready(py, slf.into_any())
     }
 
-    #[expect(clippy::unused_self, reason = "the protocol of a context manager")]
+    /// Gives back the tokens of the logins.
     fn __aexit__<'py>(
         &self,
         py: Python<'py>,
@@ -198,7 +199,16 @@ impl AsyncAdaptor {
         _value: Option<&Bound<'py, PyAny>>,
         _trace: Option<&Bound<'py, PyAny>>,
     ) -> PyResult<Bound<'py, PyAny>> {
-        ready(py, false.into_pyobject(py)?.to_owned().into_any().unbind())
+        let adaptor = self.0.clone();
+        spawn(
+            py,
+            move |_| {
+                adaptor.close();
+                logout::wait();
+                Ok(false)
+            },
+            |py, answer| Ok(answer.into_pyobject(py)?.to_owned().into_any().unbind()),
+        )
     }
 }
 

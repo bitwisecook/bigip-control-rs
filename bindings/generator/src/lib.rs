@@ -251,7 +251,12 @@ pub struct Kind {
 
 impl Kind {
     fn of(entry: &KindEntry) -> Self {
-        let fields: Vec<Field> = entry.fields.iter().filter_map(Field::of).collect();
+        let mut fields: Vec<Field> = entry.fields.iter().filter_map(Field::of).collect();
+        for field in &mut fields {
+            if bigip_adaptor::has_no_fixed_default(&entry.id, &field.id) {
+                field.default = None;
+            }
+        }
         let access = if entry.reviewed {
             Access::Manage
         } else if fields.is_empty() {

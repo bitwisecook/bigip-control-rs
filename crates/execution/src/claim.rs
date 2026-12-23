@@ -7,7 +7,7 @@
 //! changes no field.
 
 use bigip_call::{Class, Problem};
-use bigip_object::{Form, ObjectRef};
+use bigip_object::{Form, ObjectRef, Value};
 use bigip_planner::{Edit, FieldPath};
 use serde::{Deserialize, Serialize};
 use serde_json::Value as Json;
@@ -226,7 +226,8 @@ fn path(edit: &Edit) -> Option<&FieldPath> {
 }
 
 /// The fields of an object that an edit can change. An entry is in the field
-/// that has its kind.
+/// that has its kind. A new object has the default of a field also without it, so
+/// a revert can give back what the device showed.
 fn fields(object: &ObjectRef, edit: &Edit) -> Vec<String> {
     let key = edit.key();
     let entry = std::iter::successors(Some(key), |key| key.parent.as_deref())
@@ -242,9 +243,25 @@ fn fields(object: &ObjectRef, edit: &Edit) -> Vec<String> {
         ];
     }
     match edit {
-        Edit::Add { fields, .. } | Edit::Ensure { fields, .. } => {
-            fields.keys().map(ToString::to_string).collect()
+        Edit::Add { key, fields } => {
+            let known = bigip_adaptor::schema().get(&key.kind);
+            let is_default = |name: &str, value: &Value| {
+                let field = known.and_then(|known| known.get(name));
+                field.is_some_and(|field| {
+                    field
+                        .omitted
+                        .as_deref()
+                        .map(|text| field.form.read(text))
+                        .as_ref()
+                        == Some(value)
+                })
+            };
+            let given = fields
+                .iter()
+                .filter(|(name, value)| !is_default(name, value));
+            given.map(|(name, _)| name.to_string()).collect()
         }
+        Edit::Ensure { fields, .. } => fields.keys().map(ToString::to_string).collect(),
         Edit::Converge { managed, .. } => managed.iter().map(ToString::to_string).collect(),
         _ => path(edit)
             .and_then(|path| path.0.first())
