@@ -195,6 +195,49 @@ fn rest_supplies_the_gate_and_needs_a_shell_for_services() {
     );
 }
 
+/// REST after a module change: no connection, or a proxy without its service.
+struct NoRest(bool);
+
+impl HttpExchange for NoRest {
+    fn exchange(&self, _: &Call, _: &HttpRequest) -> Result<HttpReply, Problem> {
+        if self.0 {
+            return Ok(HttpReply {
+                status: 503,
+                headers: vec![],
+                body: b"Service Unavailable".to_vec(),
+            });
+        }
+        Err(Problem::new(
+            Class::Unavailable,
+            "bigip.transport.not-sent",
+            "refused",
+        ))
+    }
+}
+
+#[test]
+fn the_shell_names_the_service_that_keeps_rest_away() {
+    for proxy in [false, true] {
+        let device = device([
+            Driver::from(RestDriver::new(Connection::exchange(NoRest(proxy)))),
+            shell(
+                READY,
+                &[
+                    ("mcpd", "mcpd run (pid 5912) 3 days\n"),
+                    ("httpd", "httpd down 12 seconds, normally up\n"),
+                    ("restjavad", "restjavad run (pid 6100) 40 days\n"),
+                ],
+            ),
+        ]);
+        let report = device
+            .service_readiness(&Call::new(), Purpose::Rest)
+            .unwrap();
+        assert!(report.baseline.configuration_ready());
+        assert_eq!(report.waiting(), [Service::Httpd]);
+        assert!(!report.ready());
+    }
+}
+
 /// The replies of 21.1.0.4 build 0.0.3 in LAB-29.
 #[test]
 fn each_reply_of_the_device_has_one_state() {

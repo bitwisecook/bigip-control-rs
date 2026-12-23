@@ -873,6 +873,11 @@ impl Device {
     /// Creates a device transaction for a single module's provisioning level.
     /// The preview describes device-wide effects before a caller can submit.
     ///
+    /// A commit means that the device has the level and accepts configuration.
+    /// It does not mean that REST answers: the web server can stay down after a
+    /// module change. Before a REST request, ask [`Self::service_readiness`]
+    /// for `Purpose::Rest`, with an SSH driver.
+    ///
     /// # Errors
     /// `invalid` when the module is not a bare device module name.
     pub fn provisioning(
