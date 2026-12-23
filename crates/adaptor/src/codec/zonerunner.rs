@@ -58,6 +58,15 @@ pub fn is_zonerunner(kind: &Kind) -> bool {
     kind.as_str().starts_with("zonerunner ")
 }
 
+/// The problem of a source that has nothing of `ZoneRunner`.
+pub(crate) fn unreached(kind: &Kind) -> Problem {
+    Problem::new(
+        Class::Unsupported,
+        "bigip.zonerunner.driver",
+        format!("only a tmsh driver of the device gives {}", kind.path()),
+    )
+}
+
 /// True for a unit of `ZoneRunner`.
 #[must_use]
 pub fn owns(unit: &Unit) -> bool {
