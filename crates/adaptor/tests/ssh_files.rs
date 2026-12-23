@@ -16,13 +16,15 @@ use std::{
 };
 
 use bigip_adaptor::files::ssh_collection::{Collect, SshConnection, SshError, fetch};
+use bigip_call::Call;
+use bigip_transport::FileCarrier;
 use russh::{
     Channel, ChannelId,
     keys::{PrivateKey, ssh_key::private::Ed25519Keypair},
     server::{self, Auth, ChannelOpenHandle, Msg, Server as _, Session},
 };
 use russh_sftp::protocol::{
-    Data, FileAttributes, Handle, OpenFlags, SftpHandle, SftpString, Status, StatusCode,
+    Attrs, Data, FileAttributes, Handle, OpenFlags, SftpHandle, SftpString, Status, StatusCode,
 };
 
 const ADMINISTRATOR_FILE: &str = "/var/local/ucs/bigip-a.ucs";
@@ -32,6 +34,8 @@ const ADMINISTRATOR_FILE: &str = "/var/local/ucs/bigip-a.ucs";
 enum Fault {
     Save,
     Read,
+    /// SFTP refuses the read, and the shell gives the file.
+    SftpRead,
     SlowRead,
     Delete,
 }
@@ -56,8 +60,32 @@ impl Device {
         self.state().files.keys().cloned().collect()
     }
 
+    /// Returns the exit status and the output.
+    fn run(&self, command: &str) -> (u32, Vec<u8>) {
+        if let ("stat" | "dd", Some(path)) = (
+            command.split(' ').next().unwrap(),
+            command.split('\'').nth(1),
+        ) {
+            return self.read(command, path);
+        }
+        (self.save(command), Vec::new())
+    }
+
+    fn read(&self, command: &str, path: &str) -> (u32, Vec<u8>) {
+        let state = self.state();
+        if state.fault == Some(Fault::Read) {
+            return (1, Vec::new());
+        }
+        let file = &state.files[path];
+        let Some(skip) = command.split("skip=").nth(1) else {
+            return (0, format!("{}\n", file.len()).into_bytes());
+        };
+        let skip: usize = skip.split(' ').next().unwrap().parse().unwrap();
+        (0, file.chunks(4 * 1024 * 1024).nth(skip).unwrap().to_vec())
+    }
+
     /// Returns the exit status.
-    fn run(&self, command: &str) -> u32 {
+    fn save(&self, command: &str) -> u32 {
         let mut state = self.state();
         state.commands.push(command.into());
         if state.fault == Some(Fault::Save) {
@@ -189,9 +217,12 @@ impl server::Handler for Connection {
         command: &[u8],
         session: &mut Session,
     ) -> impl Future<Output = Result<(), russh::Error>> + Send {
-        let status = self.device.run(std::str::from_utf8(command).unwrap());
+        let (status, output) = self.device.run(std::str::from_utf8(command).unwrap());
         ready((|| {
             session.channel_success(channel)?;
+            for part in output.chunks(32 * 1024) {
+                session.data(channel, part.to_vec())?;
+            }
             session.exit_status_request(channel, status)?;
             session.eof(channel)?;
             session.close(channel)
@@ -241,14 +272,37 @@ impl russh_sftp::server::Handler for Files {
         _: FileAttributes,
     ) -> impl Future<Output = Result<Handle, StatusCode>> + Send {
         let state = self.0.state();
-        ready(if state.fault == Some(Fault::Read) {
-            Err(StatusCode::PermissionDenied)
-        } else if state.files.contains_key(&text(&path)) {
-            let handle = path.into();
-            Ok(Handle { id, handle })
-        } else {
-            Err(StatusCode::NoSuchFile)
-        })
+        ready(
+            if matches!(state.fault, Some(Fault::Read | Fault::SftpRead)) {
+                Err(StatusCode::Failure)
+            } else if state.files.contains_key(&text(&path)) {
+                let handle = path.into();
+                Ok(Handle { id, handle })
+            } else {
+                Err(StatusCode::NoSuchFile)
+            },
+        )
+    }
+
+    fn stat(
+        &mut self,
+        id: u32,
+        path: SftpString,
+    ) -> impl Future<Output = Result<Attrs, StatusCode>> + Send {
+        let state = self.0.state();
+        ready(
+            state
+                .files
+                .get(&text(&path))
+                .map(|file| Attrs {
+                    id,
+                    attrs: FileAttributes {
+                        size: Some(file.len() as u64),
+                        ..FileAttributes::empty()
+                    },
+                })
+                .ok_or(StatusCode::NoSuchFile),
+        )
     }
 
     async fn read(
@@ -331,6 +385,28 @@ fn a_copy_that_fails_or_is_too_slow_still_deletes_the_file() {
             "tmsh save sys config file snapshot no-passphrase",
         ]
     );
+}
+
+#[test]
+fn a_file_that_sftp_refuses_comes_through_the_shell() {
+    let device = Device::default();
+    let (connection, _hosts) = device.serve();
+    device.state().fault = Some(Fault::SftpRead);
+    let name = "snapshot".parse().unwrap();
+    let copied = fetch(&connection, Collect::Both, &name, None).unwrap();
+    assert_eq!(copied.scf, "scf/snapshot.scf");
+    assert_eq!(copied.ucs.as_deref(), Some(&b"ucs/snapshot.ucs"[..]));
+
+    // More than one part, through the carrier of a session.
+    let large: Vec<u8> = (0..5_000_000_u32).map(|n| n.to_le_bytes()[1]).collect();
+    let path = ADMINISTRATOR_FILE.to_owned();
+    device.state().files.insert(path, large.clone());
+    let call = Call::new();
+    let get = |limit| FileCarrier::get(&connection, &call, ADMINISTRATOR_FILE, limit);
+    assert!(get(u64::MAX).unwrap() == large);
+    assert_eq!(get(1024).unwrap_err().code, "bigip.file.limit");
+    device.state().fault = Some(Fault::Read);
+    assert_eq!(get(u64::MAX).unwrap_err().code, "bigip.transport.ssh");
 }
 
 #[test]

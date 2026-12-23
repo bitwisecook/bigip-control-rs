@@ -140,3 +140,16 @@ fn a_cut_ssh_connection_is_a_lost_reply_and_not_a_success() {
         }
     }
 }
+
+#[test]
+fn a_cut_during_the_probe_of_the_login_shell_is_a_lost_connection() {
+    let log = Log::default();
+    let (ssh, _hosts) = serve_cut(Login::Bash, Cut::Probe, log);
+    let request = ShellRequest::new("touch /tmp/x");
+    let problem = ShellCarrier::run(&ssh, &Call::new(), &request).unwrap_err();
+    assert!(
+        problem.message.contains("connection was lost"),
+        "{problem:?}"
+    );
+    assert_eq!(problem.delivery, Delivery::NotSent);
+}

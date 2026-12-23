@@ -14,7 +14,7 @@ use std::str::FromStr;
 use std::time::Duration;
 
 use bigip_transport_ssh::{
-    Deadline, Disconnect, Session, connect, delete_files, run, run_command, sftp_download,
+    Deadline, Disconnect, Session, connect, delete_files, download, run, run_command,
 };
 pub use bigip_transport_ssh::{SshConnection, SshError};
 
@@ -96,8 +96,9 @@ async fn collect_file(
         error => kept(error),
     })?;
     let copied = deadline
-        .apply(sftp_download(session, &save.written_to))
-        .await;
+        .apply(download(session, &save.written_to, u64::MAX))
+        .await
+        .map(Option::unwrap_or_default);
     let paths: Vec<&str> = [save.written_to.as_str()]
         .into_iter()
         .chain(save.also_written.iter().map(String::as_str))

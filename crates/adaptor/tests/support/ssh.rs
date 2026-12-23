@@ -54,6 +54,8 @@ pub enum Cut {
     Connection,
     /// The channel closes without an exit status.
     Channel,
+    /// As `Channel`, and also for the probe of the login shell.
+    Probe,
 }
 
 /// Starts a server that cuts each request except the probe of the login
@@ -190,9 +192,12 @@ impl Connection {
         command: Option<&str>,
         session: &mut Session,
     ) -> Result<(), russh::Error> {
-        match self.cut.filter(|_| command != Some("true")) {
+        match self
+            .cut
+            .filter(|cut| *cut == Cut::Probe || command != Some("true"))
+        {
             Some(Cut::Connection) => return Err(russh::Error::Disconnect),
-            Some(Cut::Channel) => return session.close(channel),
+            Some(Cut::Channel | Cut::Probe) => return session.close(channel),
             None => {}
         }
         let (status, output, errors) = self.run(command);

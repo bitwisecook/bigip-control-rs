@@ -590,6 +590,12 @@ pub async fn has_tmsh_login(session: &Session) -> Result<bool, SshError> {
     if finished.status == Some(0) && finished.stderr.is_empty() {
         return Ok(false);
     }
+    if finished.status.is_none() {
+        return Err(SshError::Output {
+            command: PROBE.into(),
+            fault: "the connection was lost before the login shell answered",
+        });
+    }
     let message = finished.message();
     if message.contains("unexpected argument") && message.contains("\"true\"") {
         return Ok(true);
@@ -678,6 +684,83 @@ pub async fn sftp_download(session: &Session, remote_path: &str) -> Result<Vec<u
     let mut bytes = Vec::new();
     file.read_to_end(&mut bytes).await?;
     Ok(bytes)
+}
+
+/// Copies a file over SFTP, or through the shell when the SFTP server refuses
+/// the read, as BIG-IP does in its folders of archives. `None` is a file that
+/// is larger than the limit. Only a bash login has both.
+///
+/// # Errors
+/// Returns an error if the transfer fails: the refusal of SFTP if the shell
+/// cannot read the file either.
+pub async fn download(
+    session: &Session,
+    path: &str,
+    limit: u64,
+) -> Result<Option<Vec<u8>>, SshError> {
+    use russh_sftp::client::error::Error::Status;
+
+    let copied = async {
+        let size = sftp(session).await?.metadata(path).await?.size;
+        if size.unwrap_or(0) > limit {
+            return Ok(None);
+        }
+        sftp_download(session, path).await.map(Some)
+    };
+    match copied.await {
+        Err(SshError::Transfer(Status(status))) if status.status_code != StatusCode::NoSuchFile => {
+            shell_download(session, path, limit)
+                .await?
+                .ok_or(SshError::Transfer(Status(status)))
+        }
+        copied => copied,
+    }
+}
+
+/// Copies a file with `dd`, in parts under the limit of the output. The outer
+/// `None` is a file that the shell cannot read.
+async fn shell_download(
+    session: &Session,
+    path: &str,
+    limit: u64,
+) -> Result<Option<Option<Vec<u8>>>, SshError> {
+    const PART: usize = 4 * 1024 * 1024;
+    let path = shell_quote(path);
+    let read = async |command: String| {
+        let finished = exchange_bytes(session, Some(&command), None).await?;
+        match finished.status {
+            Some(status) => Ok((status == 0).then_some(finished.stdout)),
+            None => Err(SshError::Output {
+                command,
+                fault: "the channel closed without an exit status",
+            }),
+        }
+    };
+    let Some(size) = read(format!("stat -L -c %s -- {path}")).await? else {
+        return Ok(None);
+    };
+    let size = String::from_utf8_lossy(&size).trim().parse::<u64>();
+    let Ok(size) = size else {
+        return Ok(None);
+    };
+    if size > limit {
+        return Ok(Some(None));
+    }
+    let mut bytes = Vec::new();
+    for index in 0..size.div_ceil(PART as u64) {
+        let command = format!("dd if={path} bs={PART} skip={index} count=1 2>/dev/null");
+        let Some(part) = read(command).await? else {
+            return Ok(None);
+        };
+        bytes.extend_from_slice(&part);
+    }
+    if bytes.len() as u64 != size {
+        return Err(SshError::Output {
+            command: format!("dd if={path}"),
+            fault: "the file changed during the copy",
+        });
+    }
+    Ok(Some(Some(bytes)))
 }
 
 /// Writes a file over SFTP, and replaces a file at the path.
@@ -822,12 +905,7 @@ impl Login<'_> {
         call.check()?;
         let bytes = run(Deadline::after(limit(call)).apply(async {
             let session = connect_with(self).await?;
-            let sftp = sftp(&session).await?;
-            let size = sftp.metadata(path).await?.size.unwrap_or(0);
-            if size > limit_bytes {
-                return Ok(None);
-            }
-            sftp_download(&session, path).await.map(Some)
+            download(&session, path, limit_bytes).await
         }))
         .map_err(|error| match &error {
             SshError::Transfer(russh_sftp::client::error::Error::Status(status))
