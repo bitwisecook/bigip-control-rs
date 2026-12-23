@@ -102,6 +102,7 @@ pub fn read_files(files: &[TextFile<'_>], plan: &ReadPlan, source: &str) -> Batc
             text_parts(input, file.folder);
             full_parent(input, file.folder);
             crate::codec::listener::from_tmsh(input, file.folder);
+            crate::codec::script::from_tmsh(input);
             crate::codec::firewall::tmsh_rules(input, file.folder);
             crate::codec::bare_names(input, file.folder);
         }
@@ -1278,32 +1279,42 @@ fn merge_stanza(object: &Observation, ops: &[&Operation]) -> Result<Option<Strin
         kind.as_str(),
         quote(key.name.as_deref().unwrap_or_default())
     );
+    let mut options = String::new();
     for (name, value) in fields {
         let change = Change::Set(value.clone());
         if let Some(setting) = crate::codec::listener::tmsh_setting(kind, key, name, &change, true)
         {
             // A file has a list without the verb of a command.
             let setting = setting?.replacen(" add {", " {", 1);
-            let _ = writeln!(stanza, "    {setting}");
+            let _ = writeln!(options, "    {setting}");
             continue;
         }
         if let Some(word) = flag_word(kind, key, name, &change) {
-            let _ = writeln!(stanza, "    {}", word?);
+            let _ = writeln!(options, "    {}", word?);
             continue;
         }
         let text = match value {
             Value::Text(text) => quote_field(kind.as_str(), name, text).into_owned(),
             other => tmsh_value(kind, key, name, other)?,
         };
-        let _ = writeln!(stanza, "    {} {text}", tmsh_name(kind, name));
+        let _ = writeln!(options, "    {} {text}", tmsh_name(kind, name));
     }
+    let mut body = String::new();
     if let Some(code) = code {
-        let Value::Text(body) = code else {
+        let Value::Text(text) = code else {
             return Err(path_needed("the code is not text"));
         };
-        stanza.push_str(body.trim_end_matches('\n'));
-        stanza.push('\n');
+        body.push_str(text.trim_end_matches('\n'));
+        body.push('\n');
     }
+    // tmsh writes the options of a script after its code, and those of an
+    // iRule before it.
+    let parts = if crate::codec::script::is_script(kind) {
+        [body, options]
+    } else {
+        [options, body]
+    };
+    stanza.extend(parts);
     stanza.push_str("}\n");
     Ok(Some(stanza))
 }

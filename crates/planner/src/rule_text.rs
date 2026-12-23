@@ -9,16 +9,17 @@ use std::collections::BTreeSet;
 
 use bigip_object::{Address, Endpoint, FieldState, Kind, Value};
 
-/// True when both values are the same text of an iRule, apart from the
-/// whitespace before the first word and after the last one. The text between
-/// them compares exactly, with its line ends. Also true for two monitor rules
+/// True when both values are the same text of an iRule or a tmsh script, apart
+/// from the whitespace before the first word and after the last one. The text
+/// between them compares exactly, with its line ends. Also true for two monitor rules
 /// that need the same monitors, and for text that is the written form of the
 /// other value. For another field, true when the values are equal.
 #[must_use]
 pub fn same(kind: &Kind, field: &str, one: &Value, other: &Value) -> bool {
     match (one, other) {
         (Value::Text(one), Value::Text(other))
-            if kind.path() == "ltm/rule" && matches!(field, "code" | "definition") =>
+            if matches!(kind.path().as_str(), "ltm/rule" | "cli/script")
+                && matches!(field, "code" | "definition") =>
         {
             one.trim_ascii() == other.trim_ascii()
         }

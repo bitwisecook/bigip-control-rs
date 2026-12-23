@@ -14,6 +14,7 @@ pub(crate) mod iapps_lx;
 pub(crate) mod listener;
 pub(crate) mod onboarding;
 pub mod rest;
+pub(crate) mod script;
 pub mod tmsh;
 pub mod tmui;
 pub mod zonerunner;
