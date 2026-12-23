@@ -1,0 +1,628 @@
+# WAF controls of the Security menu that have a field in the catalogue.
+# Origin: LAB-45, page templates of BIG-IP VE 21.1.0.4 build 0.0.3, 2026-12-23. For tests; not part of the public catalogue.
+
+[source]
+name = "waf-gui-21.1.0.4"
+origin = "LAB-45, page templates of 21.1.0.4 build 0.0.3"
+scope = "private"
+layer = "reviewed"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/clone-policy-modal/newPolicy-applicationLanguage"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "clone-policy-modal"
+control = "$ctrl.newPolicy.applicationLanguage"
+field = "asm/policy#application-language"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/clone-policy-modal/newPolicy-description"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "clone-policy-modal"
+control = "$ctrl.newPolicy.description"
+field = "asm/policy#description"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/clone-policy-modal/newPolicy-type"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "clone-policy-modal"
+control = "$ctrl.newPolicy.type"
+field = "asm/policy#type"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/cookie-modal/cookie-accessibleOnlyThroughTheHttpProtocol"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "cookie-modal"
+control = "$ctrl.cookie.accessibleOnlyThroughTheHttpProtocol"
+field = "asm/policy/cookie#accessible-only-through-the-http-protocol"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/cookie-modal/cookie-displayInsertSameSiteAttribute"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "cookie-modal"
+control = "$ctrl.cookie.displayInsertSameSiteAttribute"
+field = "asm/policy/cookie#insert-same-site-attribute"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/cookie-modal/cookie-enforcementType"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "cookie-modal"
+control = "$ctrl.cookie.enforcementType"
+field = "asm/policy/cookie#enforcement-type"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/cookie-modal/cookie-insertSameSiteEnabled"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "cookie-modal"
+control = "$ctrl.cookie.insertSameSiteEnabled"
+field = "asm/policy/cookie#insert-same-site-attribute"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/cookie-modal/cookie-name"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "cookie-modal"
+control = "$ctrl.cookie.name"
+field = "asm/policy/cookie#name"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/cookie-modal/cookie-performStaging"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "cookie-modal"
+control = "$ctrl.cookie.performStaging"
+field = "asm/policy/cookie#perform-staging"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/cookie-modal/cookie-securedOverHttpsConnection"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "cookie-modal"
+control = "$ctrl.cookie.securedOverHttpsConnection"
+field = "asm/policy/cookie#secured-over-https-connection"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/cookie-modal/cookie-type"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "cookie-modal"
+control = "$ctrl.cookie.type"
+field = "asm/policy/cookie#type"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/createPolicy/newPolicy-applicationLanguage"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "createPolicy"
+control = "$ctrl.newPolicy.applicationLanguage"
+field = "asm/policy#application-language"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/createPolicy/newPolicy-caseInsensitive"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "createPolicy"
+control = "$ctrl.newPolicy.caseInsensitive"
+field = "asm/policy#case-insensitive"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/createPolicy/newPolicy-description"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "createPolicy"
+control = "$ctrl.newPolicy.description"
+field = "asm/policy#description"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/createPolicy/newPolicy-enablePassiveMode"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "createPolicy"
+control = "$ctrl.newPolicy.enablePassiveMode"
+field = "asm/policy#enable-passive-mode"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/createPolicy/newPolicy-enforcementMode"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "createPolicy"
+control = "$ctrl.newPolicy.enforcementMode"
+field = "asm/policy#enforcement-mode"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/createPolicy/newPolicy-protocolIndependent"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "createPolicy"
+control = "$ctrl.newPolicy.protocolIndependent"
+field = "asm/policy#protocol-independent"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/createPolicy/newPolicy-type"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "createPolicy"
+control = "$ctrl.newPolicy.type"
+field = "asm/policy#type"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/file-type-modal/fileType-checkPostDataLength"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "file-type-modal"
+control = "$ctrl.fileType.checkPostDataLength"
+field = "asm/policy/filetype#check-post-data-length"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/file-type-modal/fileType-checkQueryStringLength"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "file-type-modal"
+control = "$ctrl.fileType.checkQueryStringLength"
+field = "asm/policy/filetype#check-query-string-length"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/file-type-modal/fileType-checkRequestLength"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "file-type-modal"
+control = "$ctrl.fileType.checkRequestLength"
+field = "asm/policy/filetype#check-request-length"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/file-type-modal/fileType-checkUrlLength"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "file-type-modal"
+control = "$ctrl.fileType.checkUrlLength"
+field = "asm/policy/filetype#check-url-length"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/file-type-modal/fileType-name"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "file-type-modal"
+control = "$ctrl.fileType.name"
+field = "asm/policy/filetype#name"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/file-type-modal/fileType-performStaging"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "file-type-modal"
+control = "$ctrl.fileType.performStaging"
+field = "asm/policy/filetype#perform-staging"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/file-type-modal/fileType-postDataLength"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "file-type-modal"
+control = "$ctrl.fileType.postDataLength"
+field = "asm/policy/filetype#post-data-length"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/file-type-modal/fileType-queryStringLength"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "file-type-modal"
+control = "$ctrl.fileType.queryStringLength"
+field = "asm/policy/filetype#query-string-length"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/file-type-modal/fileType-requestLength"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "file-type-modal"
+control = "$ctrl.fileType.requestLength"
+field = "asm/policy/filetype#request-length"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/file-type-modal/fileType-responseCheck"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "file-type-modal"
+control = "$ctrl.fileType.responseCheck"
+field = "asm/policy/filetype#response-check"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/file-type-modal/fileType-type"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "file-type-modal"
+control = "$ctrl.fileType.type"
+field = "asm/policy/filetype#type"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/file-type-modal/fileType-urlLength"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "file-type-modal"
+control = "$ctrl.fileType.urlLength"
+field = "asm/policy/filetype#url-length"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/generalSettings/policy-applicationLanguage"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "generalSettings"
+control = "$ctrl.policy.applicationLanguage"
+field = "asm/policy#application-language"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/generalSettings/policy-description"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "generalSettings"
+control = "$ctrl.policy.description"
+field = "asm/policy#description"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/generalSettings/policy-enablePassiveMode"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "generalSettings"
+control = "$ctrl.policy.enablePassiveMode"
+field = "asm/policy#enable-passive-mode"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/generalSettings/policy-enforcementMode"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "generalSettings"
+control = "$ctrl.policy.enforcementMode"
+field = "asm/policy#enforcement-mode"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/generalSettings/policy-protocolIndependent"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "generalSettings"
+control = "$ctrl.policy.protocolIndependent"
+field = "asm/policy#protocol-independent"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/host-name-modal/hostName-includeSubdomains"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "host-name-modal"
+control = "$ctrl.hostName.includeSubdomains"
+field = "asm/policy/host-name#include-subdomains"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/host-name-modal/hostName-name"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "host-name-modal"
+control = "$ctrl.hostName.name"
+field = "asm/policy/host-name#name"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/hostNamesForm/newHostName-includeSubdomains"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "hostNamesForm"
+control = "$ctrl.newHostName.includeSubdomains"
+field = "asm/policy/host-name#include-subdomains"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/hostNamesForm/newHostName-name"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "hostNamesForm"
+control = "$ctrl.newHostName.name"
+field = "asm/policy/host-name#name"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/http-header-modal/httpHeader-allowRepeatedOccurrences"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "http-header-modal"
+control = "$ctrl.httpHeader.allowRepeatedOccurrences"
+field = "asm/policy/header#allow-repeated-occurrences"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/http-header-modal/httpHeader-checkSignatures"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "http-header-modal"
+control = "$ctrl.httpHeader.checkSignatures"
+field = "asm/policy/header#check-signatures"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/http-header-modal/httpHeader-mandatory"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "http-header-modal"
+control = "$ctrl.httpHeader.mandatory"
+field = "asm/policy/header#mandatory"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/http-header-modal/httpHeader-maskValueInLogs"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "http-header-modal"
+control = "$ctrl.httpHeader.maskValueInLogs"
+field = "asm/policy/header#mask-value-in-logs"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/http-header-modal/httpHeader-name"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "http-header-modal"
+control = "$ctrl.httpHeader.name"
+field = "asm/policy/header#name"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/method-modal/method-actAsMethod"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "method-modal"
+control = "$ctrl.method.actAsMethod"
+field = "asm/policy/method#act-as-method"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/method-modal/method-name"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "method-modal"
+control = "$ctrl.method.name"
+field = "asm/policy/method#name"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/methodsForm/newMethod-actAsMethod"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "methodsForm"
+control = "$ctrl.newMethod.actAsMethod"
+field = "asm/policy/method#act-as-method"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/methodsForm/newMethod-name"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "methodsForm"
+control = "$ctrl.newMethod.name"
+field = "asm/policy/method#name"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_object_details/check-negsig"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_object_details"
+control = "check_negsig"
+field = "asm/policy/url#attack-signatures-check"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_object_details/flg-clickjacking-protection"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_object_details"
+control = "flg_clickjacking_protection"
+field = "asm/policy/url#clickjacking-protection"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_object_details/flg-is-staging"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_object_details"
+control = "flg_is_staging"
+field = "asm/policy/url#perform-staging"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_object_details/object-description"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_object_details"
+control = "object_description"
+field = "asm/policy/url#description"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_param_details/flg-allow-repeated-parameter-name"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_param_details"
+control = "flg_allow_repeated_parameter_name"
+field = "asm/policy/parameter#allow-repeated-parameter-name"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_param_details/flg-is-sensitive"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_param_details"
+control = "flg_is_sensitive"
+field = "asm/policy/parameter#sensitive-parameter"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_param_details/flg-is-staging"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_param_details"
+control = "flg_is_staging"
+field = "asm/policy/parameter#perform-staging"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_param_details/flg-null-value"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_param_details"
+control = "flg_null_value"
+field = "asm/policy/parameter#allow-empty-value"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_param_details/param-level"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_param_details"
+control = "param_level"
+field = "asm/policy/parameter#level"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/pl_param_details/parameter-location"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "pl_param_details"
+control = "parameter_location"
+field = "asm/policy/parameter#parameter-location"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/url-editor/getterSetters-name"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "url-editor"
+control = "$ctrl.getterSetters.name"
+field = "asm/policy/url#name"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/url-editor/url-method"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "url-editor"
+control = "$ctrl.url.method"
+field = "asm/policy/url#method"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/url-editor/url-protocol"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "url-editor"
+control = "$ctrl.url.protocol"
+field = "asm/policy/url#protocol"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/url-editor/url-type"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "url-editor"
+control = "$ctrl.url.type"
+field = "asm/policy/url#type"
