@@ -30,7 +30,8 @@ adaptor = Adaptor.open({"east": RestDriver(connection)}, Providers(credentials=l
 device = adaptor.device("east")
 if sys.argv[2] == "keep":
     sys.keep = connection, adaptor, device
-device.load(keys=[device.key("ltm/pool", "/Common/web")])
+timeout = 0.5 if sys.argv[2] == "timeout" else None
+device.load(keys=[device.key("ltm/pool", "/Common/web")], timeout=timeout)
 """
 
 
@@ -38,6 +39,8 @@ class Device(ThreadingHTTPServer):
     """A device that logs in, takes tokens back after `delay`, and refuses each read."""
 
     delay = 0.0
+    read_delay = 0.0
+    login_delay = 0.0
 
     def __init__(self, folder: Path) -> None:
         super().__init__(("127.0.0.1", 0), Handler)
@@ -73,10 +76,12 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def do_GET(self) -> None:
+        time.sleep(self.server.read_delay)
         self.answer(500, {"code": 500, "message": "broken"})
 
     def do_POST(self) -> None:
         self.rfile.read(int(self.headers["Content-Length"]))
+        time.sleep(self.server.login_delay)
         with self.server.lock:
             self.server.logins += 1
             token = f"T{self.server.logins}"
@@ -141,6 +146,25 @@ class Logout(unittest.TestCase):
         while self.device.valid and time.monotonic() < end:
             time.sleep(0.05)
         self.assertEqual((self.device.logins, self.device.valid), (1, set()))
+
+    def test_a_read_that_timed_out_keeps_no_token(self) -> None:
+        self.device.read_delay = 3
+        with Adaptor.open(self.device.drivers(), providers()) as adaptor:
+            east = adaptor.device("east")
+            with self.assertRaises(TimeoutError):
+                east.load(keys=[east.key("ltm/pool", "/Common/web")], timeout=0.5)
+        self.assertEqual((self.device.logins, self.device.valid), (1, set()))
+
+    def test_the_exit_after_a_timeout_keeps_no_token(self) -> None:
+        for logins, (login, read) in enumerate(((0.0, 3.0), (1.0, 0.0)), 1):
+            self.device.login_delay, self.device.read_delay = login, read
+            ended = subprocess.run(
+                [sys.executable, "-c", PROGRAM, self.device.authority, "timeout"],
+                env=dict(os.environ), capture_output=True, text=True,
+            )
+            self.assertEqual(ended.returncode, 1, ended.stderr)
+            self.assertIn("Timeout", ended.stderr)
+            self.assertEqual((self.device.logins, self.device.valid), (logins, set()))
 
     def test_the_exit_of_the_program_waits(self) -> None:
         self.device.delay = 0.5
