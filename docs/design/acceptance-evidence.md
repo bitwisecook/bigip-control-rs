@@ -146,7 +146,7 @@ manuals state.
 | G6 | No reset of counters as an operation without an inverse. | Code or a limit | Chunks 1 and 2b |
 | G7 | No test of a direct edit under a declaration, or of a create in the folder of an application. | Fixture, then a lab check of the marker that the device sets | 4b |
 | G8 | The firewall-rule edit has code and fixtures, and no live record. | LAB-89, with AFM provisioned | Chunks 1 and 2b |
-| G9 | No binding has the release strategy, the traffic control or the limit for parallel work. The scenario in Rust does not import the policy of a security team or an egress path. | Code and fixture in Python | 7b, after G4 |
+| G9 | No binding has the release strategy, the traffic control or the limit for parallel work. The scenario in Rust does not import the policy of a security team or an egress path, and the exclusion of DNS is an input that nothing derives from the addresses. | Code and fixture in Python | 7b, after G4 |
 | G10 | The shared runtime cases of milestone 6 have no installed test. | Tests in each package | Chunk 5, then 7b |
 | G11 | No package check for Swift and Kotlin. | Package helper, and a macOS run | Chunk 5 |
 | G12 | Closed. The tests that need an overlay were counted as passed without a check. The workflow now runs them, and Cargo shows a test without its capability as ignored. | See the next section | 7b |
