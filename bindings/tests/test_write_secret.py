@@ -10,10 +10,10 @@ import subprocess
 import sys
 import tempfile
 
-from test_driver import DriverHandler, PATH, VALUE as QUOTED, reported
+from test_driver import DriverHandler, PATH, VALUE, reported
 from test_rest_fixture import serve_https
 
-VALUE = "sentinel 'hunter2' é"
+QUOTED = 'sentinel "hunter2" \\ é'
 
 
 def run(command, mode, *, variable=None, file=None, secret="checkout-probe"):
