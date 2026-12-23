@@ -14,6 +14,7 @@ use serde_json::{Value as Json, json};
 const INFO: &str = "/mgmt/shared/declarative-onboarding/info";
 const LATEST: &str = "/mgmt/shared/declarative-onboarding?statusCodes=experimental";
 const INSPECT: &str = "/mgmt/shared/declarative-onboarding/inspect";
+const CONFIG: &str = "/mgmt/shared/declarative-onboarding/config";
 const ID: &str = "d7b29a78-374f-4d15-ae25-90e23bfc312c";
 const TASK: &str = "/mgmt/shared/declarative-onboarding/task/d7b29a78-374f-4d15-ae25-90e23bfc312c";
 
@@ -93,6 +94,7 @@ fn device_preview_includes_omitted_classes_entries_and_properties() {
                 "currentProvision": { "class": "Provision", "ltm": "nominal", "asm": "minimal" }
             })),
         ),
+        (CONFIG, 404, json!({"message": "not found"})),
     ]);
     let call = Call::new();
     let extension = device.onboarding_extension(&call).unwrap();
@@ -124,6 +126,7 @@ fn device_preview_includes_omitted_classes_entries_and_properties() {
     let debug = format!("{plan:?}");
     assert!(!debug.contains("fixture-licence"));
     assert!(!debug.contains("edge.example.org"));
+    assert_eq!(plan.side_effects, None);
     let restores = plan.possible_restores.unwrap();
     assert_eq!(restores[&Entry::Common], ["hostname".into()].into());
     assert_eq!(
@@ -174,6 +177,7 @@ fn separates_an_explicit_empty_history_from_ambiguous_history() {
         let (device, _) = fixture(vec![
             (LATEST, status, reply),
             (INSPECT, 200, inspection(json!({}))),
+            (CONFIG, 200, json!([])),
         ]);
         let plan = device.onboarding_preview(&Call::new(), &desired).unwrap();
         assert_eq!(plan.previous, history);
@@ -303,6 +307,7 @@ fn does_not_treat_failed_inspection_as_readback() {
         let (device, _) = fixture(vec![
             (LATEST, 200, json!([])),
             (INSPECT, 200, failed_inspection(code)),
+            (CONFIG, 200, json!([])),
         ]);
         let preview = device
             .onboarding_preview(&Call::new(), &declaration(json!({})))
@@ -398,7 +403,8 @@ fn a_deployment_does_not_need_an_inspection() {
     let baseline = |inspected: Option<u16>| {
         let mut replies = empty_baseline();
         if let Some(code) = inspected {
-            *replies.last_mut().unwrap() = (INSPECT, 200, failed_inspection(code));
+            let inspected = replies.iter_mut().find(|reply| reply.0 == INSPECT);
+            *inspected.unwrap() = (INSPECT, 200, failed_inspection(code));
         }
         replies
     };
@@ -554,6 +560,7 @@ fn empty_baseline() -> Vec<ScriptedReply> {
         (LATEST, 200, json!([])),
         (TASKS, 200, json!([])),
         (INSPECT, 200, inspection(json!({}))),
+        (CONFIG, 200, json!([])),
     ]
 }
 
@@ -648,6 +655,7 @@ fn qualified_deployment_settles_through_the_public_run_api_after_restart() {
             }),
         ),
         (INSPECT, 200, observed),
+        (CONFIG, 200, json!([])),
     ]);
     let exchange = deployment_exchange(replies, false, document.clone());
     let open = |providers| {
@@ -1033,4 +1041,179 @@ fn deployment_rechecks_scope_and_appliance_after_secret_resolution() {
         assert_eq!(exchange.posts.load(SeqCst), 0);
         assert!(exchange.reads.0.lock().unwrap().is_empty());
     }
+}
+
+/// The case of LAB-07, in the form of DO 1.47.0: DO recorded the device before another tool made a VLAN
+/// with a self IP and turned a module off.
+fn recorded_device(vlans: Json) -> Vec<ScriptedReply> {
+    let object = |name: &str, partition: &str| json!({"name": name, "partition": partition});
+    let level = |name: &str, level: &str| json!({"name": name, "level": level});
+    vec![
+        (
+            CONFIG,
+            200,
+            json!([{
+                "id": "fixture-machine",
+                "result": {"class": "Result", "code": 200, "status": "OK"},
+                "parsed": true,
+                "Common": {
+                    "hostname": "fixture-host",
+                    "Provision": {"ltm": "nominal", "pem": "minimum", "asm": "none"},
+                    "VLAN": {"internal": {"tag": 10}, "removed": {"tag": 20}},
+                    "SelfIp": {},
+                    "Route": {}
+                }
+            }]),
+        ),
+        (VLANS, 200, vlans),
+        (
+            "/mgmt/tm/net/self",
+            200,
+            json!({"kind": "self", "items": [
+                object("lab-self", "Common"), object("tenant-self", "tenant-a")
+            ]}),
+        ),
+        ("/mgmt/tm/net/route", 200, json!({"kind": "route"})),
+        (
+            "/mgmt/tm/sys/provision",
+            200,
+            json!({"items": [level("ltm", "nominal"), level("pem", "none"), level("asm", "none")]}),
+        ),
+    ]
+}
+
+const VLANS: &str = "/mgmt/tm/net/vlan";
+
+fn vlans(names: &[&str]) -> Json {
+    let items = names
+        .iter()
+        .map(|name| json!({"name": name, "partition": "Common"}))
+        .collect::<Vec<_>>();
+    json!({"items": items})
+}
+
+fn recorded_baseline(names: &[&str]) -> Vec<ScriptedReply> {
+    let mut replies = empty_baseline();
+    replies.pop();
+    replies.extend(recorded_device(vlans(names)));
+    replies
+}
+
+fn advisory(objects: Json) -> Json {
+    let mut document = declaration(objects);
+    document["async"] = json!(true);
+    document["Common"]["text"] = json!({"class": "DbVariables", "ui.advisory.text": "x"});
+    document
+}
+
+/// The notes about effects outside the document.
+fn notes(document: &Json, replies: Vec<ScriptedReply>) -> Vec<String> {
+    let (device, exchange) = deploy_fixture(replies, false, document.clone());
+    let mut transaction = device
+        .onboarding_deployment(document, document_token(), None)
+        .unwrap();
+    transaction.load(&Call::new()).unwrap();
+    let preview = transaction.preview();
+    assert!(preview.is_ready(), "{:?}", preview.blockers);
+    assert_eq!(exchange.reads.0.lock().unwrap().len(), 0);
+    let notes = preview.irreversible[1..].iter();
+    notes.map(|note| note.message.clone()).collect()
+}
+
+#[test]
+fn the_preview_names_what_do_changes_outside_the_document() {
+    let now = ["internal", "lab-vlan"];
+    let [note] = &notes(&advisory(json!({})), recorded_baseline(&now))[..] else {
+        panic!("expected one note");
+    };
+    assert_eq!(
+        note,
+        "DO puts back its original configuration for what the document does not name, so it can \
+         remove VLAN /Common/lab-vlan, create VLAN /Common/removed, \
+         remove SelfIp /Common/lab-self, change module pem from none to minimum"
+    );
+    // What the document names is no effect outside it.
+    let named = advisory(json!({
+        "lab-vlan": {"class": "VLAN", "tag": 30},
+        "removed": {"class": "VLAN", "tag": 20},
+        "lab-self": {"class": "SelfIp", "vlan": "lab-vlan"},
+        "modules": {"class": "Provision", "pem": "none"}
+    }));
+    assert_eq!(
+        notes(&named, recorded_baseline(&now)),
+        [""; 0].map(str::to_owned)
+    );
+}
+
+#[test]
+fn an_unreadable_record_of_do_is_said_in_the_preview() {
+    for (status, reply) in [
+        (404, json!({"message": "not found"})),
+        (200, json!([{"id": "a"}, {"id": "b"}])),
+        (200, json!([{"id": "a", "Common": {"VLAN": {}}}])),
+    ] {
+        let mut replies = empty_baseline();
+        *replies.last_mut().unwrap() = (CONFIG, status, reply);
+        let notes = notes(&advisory(json!({})), replies);
+        assert_eq!(notes.len(), 1);
+        assert!(notes[0].contains("is unknown"), "{notes:?}");
+    }
+}
+
+#[test]
+fn the_device_preview_gives_the_effects_as_values() {
+    use bigip_control::baseline::onboarding::SideEffect;
+
+    let mut replies = vec![
+        (LATEST, 200, json!([])),
+        (INSPECT, 200, failed_inspection(412)),
+    ];
+    replies.extend(recorded_device(vlans(&["internal", "removed", "lab-vlan"])));
+    let (device, _) = fixture(replies);
+    let preview = device
+        .onboarding_preview(&Call::new(), &advisory(json!({})))
+        .unwrap();
+    assert!(!format!("{preview:?}").contains("fixture-host"));
+    let effects = preview.side_effects.unwrap();
+    assert_eq!(
+        effects[0],
+        SideEffect::Remove {
+            class: "VLAN".into(),
+            name: "lab-vlan".into()
+        }
+    );
+    assert_eq!(effects.len(), 3);
+}
+
+#[test]
+fn a_vlan_that_appears_after_the_preview_stops_the_deployment() {
+    use bigip_adaptor::{
+        codec::rest::RestCodec,
+        port::{Outcome, Proof, Transactions},
+    };
+
+    let document = advisory(json!({}));
+    let mut replies = recorded_baseline(&["internal", "removed"]);
+    replies.extend(recorded_baseline(&["internal", "removed", "late"]));
+    let (device, exchange) = deploy_fixture(replies, false, document.clone());
+    let call = Call::new();
+    let mut transaction = device
+        .onboarding_deployment(&document, document_token(), None)
+        .unwrap();
+    transaction.load(&call).unwrap();
+    let preview = transaction.preview();
+    let codec = RestCodec::with_secrets(Arc::clone(&exchange), document_resolver(document));
+    let unit = &preview.units_for_execution()[0];
+    let outcome = codec.submit(&call, unit, "run", "attempt", &NoJournal);
+    assert!(
+        matches!(
+            outcome,
+            Outcome::NotCommitted {
+                proof: Proof::Stale,
+                ..
+            }
+        ),
+        "{outcome:?}"
+    );
+    assert_eq!(exchange.posts.load(SeqCst), 0);
 }

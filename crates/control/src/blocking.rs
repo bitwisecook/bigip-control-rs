@@ -811,6 +811,14 @@ impl Device {
     /// The reviewed declaration supplies the schema and scope. The versioned
     /// token names the immutable document to send through the secret resolver.
     ///
+    /// DO also changes what the document does not name: it puts back the
+    /// configuration that it recorded at its first deployment. So it can
+    /// remove a VLAN that another tool made after that. `irreversible` of the
+    /// preview names each VLAN, self IP, route and module that DO can change
+    /// in this way, and no other class. To keep an object, name it in
+    /// the document. A change of these objects after the preview makes the
+    /// submission stale.
+    ///
     /// The run waits for the task of the device until the deadline of the
     /// call, or 10 minutes without a deadline. A run that stops before the
     /// task ends is in doubt, and a later `outcome` reads the same task.

@@ -52,8 +52,8 @@ pub mod baseline {
     /// Declarative Onboarding evidence for the device baseline.
     pub mod onboarding {
         pub use bigip_adaptor::baseline::onboarding::{
-            Entry, Extension, Footprint, History, InspectionFailure, Preview, Task, TaskId,
-            TaskState,
+            Entry, Extension, Footprint, History, InspectionFailure, Preview, SideEffect, Task,
+            TaskId, TaskState,
         };
     }
     pub use bigip_adaptor::baseline::{file_objects, first_contact, ha, license, services};

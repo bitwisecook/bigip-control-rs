@@ -3,12 +3,16 @@
 
 //! Device-wide scope and possible restores for Declarative Onboarding.
 
+mod original;
+
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 
 use bigip_call::{Class, secret::SecretToken};
 use bigip_object::{ObjectRef, Observation, Value};
 use serde::{Deserialize, Serialize};
+
+pub use original::{COMPARED, Inventory, Original, SideEffect};
 
 use crate::{Change, Edit, FieldPath, Operation, Plan, Requirement, blocker};
 
@@ -80,6 +84,10 @@ pub struct Preview {
     /// Previously managed entries or properties that the device may restore.
     /// None means prior ownership is unknown.
     pub possible_restores: Option<Footprint>,
+    /// What DO can change on the device outside the document: VLANs, self
+    /// IPs, routes and modules only. None means that the configuration that
+    /// DO puts back is unknown.
+    pub side_effects: Option<Vec<SideEffect>>,
 }
 
 impl Preview {
@@ -90,7 +98,9 @@ impl Preview {
         requested: Footprint,
         previous: History,
         observed: Result<Footprint, InspectionFailure>,
+        original: &Original,
     ) -> Self {
+        let side_effects = original.side_effects(&requested);
         let old = match &previous {
             History::Applied(footprint) => Some(footprint),
             _ => None,
@@ -124,6 +134,7 @@ impl Preview {
             observed,
             known_classes,
             possible_restores,
+            side_effects,
         }
     }
 
@@ -140,6 +151,8 @@ pub const KIND: &str = "sys/declarative-onboarding";
 pub const STATE: &str = "state";
 /// The part of the state with the refusal of DO to inspect the device.
 pub const INSPECTION: &str = "inspection";
+/// The part of the state with the configuration that DO puts back.
+pub const ORIGINAL: &str = "original";
 /// The field carrying the scope of the reviewed document.
 pub const SCOPE: &str = "scope";
 /// The field for the reference to the protected DO document.
@@ -169,12 +182,45 @@ pub fn deployment(scope: String, token: SecretToken) -> [Edit; 2] {
     ]
 }
 
-fn failed_inspection(state: &Value) -> Option<InspectionFailure> {
-    let Value::Text(state) = state else {
-        return None;
+fn json(value: &Value) -> serde_json::Value {
+    let Value::Text(text) = value else {
+        return serde_json::Value::Null;
     };
-    let state: serde_json::Value = serde_json::from_str(state).ok()?;
-    InspectionFailure::deserialize(&state[INSPECTION]).ok()
+    serde_json::from_str(text).unwrap_or_default()
+}
+
+/// The entries of a reviewed scope.
+fn requested(scope: &serde_json::Value) -> Footprint {
+    let entry = |entry: &serde_json::Value| {
+        let class = entry["class"].as_str()?.to_owned();
+        let key = match entry["name"].as_str() {
+            Some(name) => Entry::Object {
+                name: name.into(),
+                class,
+            },
+            None => Entry::Common,
+        };
+        Some((key, BTreeSet::deserialize(&entry["properties"]).ok()?))
+    };
+    let entries = scope["entries"].as_array();
+    entries.into_iter().flatten().filter_map(entry).collect()
+}
+
+/// The effects outside the document, for the reader of the preview.
+fn side_effects(state: &serde_json::Value, scope: &Value) -> Option<String> {
+    let original = Original::deserialize(&state[ORIGINAL]).unwrap_or_default();
+    let Some(effects) = original.side_effects(&requested(&json(scope))) else {
+        return Some(
+            "the original configuration of DO is unknown, so a VLAN, self IP, route or module that DO removes or resets is not shown".into(),
+        );
+    };
+    let effects: Vec<_> = effects.iter().map(ToString::to_string).collect();
+    (!effects.is_empty()).then(|| {
+        format!(
+            "DO puts back its original configuration for what the document does not name, so it can {}",
+            effects.join(", ")
+        )
+    })
 }
 
 pub(crate) fn plan(baselines: &BTreeMap<ObjectRef, Observation>, edits: &[Edit]) -> Plan {
@@ -259,9 +305,13 @@ pub(crate) fn plan(baselines: &BTreeMap<ObjectRef, Observation>, edits: &[Edit])
         )
     };
     let mut irreversible = vec![effect(
-        "DO can restore omitted baseline properties, save configuration, restart services or interrupt contact; its native effects and inverse are incomplete".into(),
+        "DO can restore omitted baseline properties, save configuration, restart services or interrupt contact; its native effects and inverse are incomplete, and only VLANs, self IPs, routes and modules are compared".into(),
     )];
-    if let Some(failure) = failed_inspection(state) {
+    let state = json(state);
+    if let Change::Set(scope) = &operations[0].change {
+        irreversible.extend(side_effects(&state, scope).map(effect));
+    }
+    if let Ok(failure) = InspectionFailure::deserialize(&state[INSPECTION]) {
         irreversible.push(effect(format!(
             "{failure}, so a change that another writer made outside DO is not found"
         )));

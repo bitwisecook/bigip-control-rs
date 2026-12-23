@@ -26,6 +26,8 @@ const DEPLOY: &str = "/mgmt/shared/declarative-onboarding";
 const INFO: &str = "/mgmt/shared/declarative-onboarding/info";
 const LATEST: &str = "/mgmt/shared/declarative-onboarding?statusCodes=experimental";
 const INSPECT: &str = "/mgmt/shared/declarative-onboarding/inspect";
+const CONFIG: &str = "/mgmt/shared/declarative-onboarding/config";
+const PROVISION: &str = "/mgmt/tm/sys/provision";
 const TASK: &str = "/mgmt/shared/declarative-onboarding/task";
 
 impl<E: HttpExchange> OnboardingSource for RestCodec<E> {
@@ -59,7 +61,8 @@ impl<E: HttpExchange> OnboardingSource for RestCodec<E> {
             Err(problem) => return Err(problem),
         };
         let observed = self.inspect_onboarding(call)?;
-        Ok(Preview::new(requested, previous, observed))
+        let original = self.original_configuration(call)?;
+        Ok(Preview::new(requested, previous, observed, &original))
     }
 
     fn task(&self, call: &Call, id: &TaskId) -> Result<Task, Problem> {
@@ -112,6 +115,46 @@ impl<E: HttpExchange> RestCodec<E> {
             .ok_or_else(|| bad_reply("DO inspection did not return a local Device declaration"))
     }
 
+    /// The configuration that DO recorded, with the same objects of the device
+    /// now. The device is read without DO, which refuses to inspect some
+    /// valid configurations.
+    fn original_configuration(&self, call: &Call) -> Result<plan::Original, Problem> {
+        let recorded = match self.onboarding_get(call, CONFIG) {
+            Ok(reply) => reply,
+            Err(problem) if problem.native.status == Some(404) => {
+                return Ok(plan::Original::Unknown);
+            }
+            Err(problem) => return Err(problem),
+        };
+        if recorded.as_array().is_some_and(Vec::is_empty) {
+            return Ok(plan::Original::Unrecorded);
+        }
+        let Some(original) = singleton(&recorded).and_then(recorded_inventory) else {
+            return Ok(plan::Original::Unknown);
+        };
+        let mut current = plan::Inventory::default();
+        for (class, path) in plan::COMPARED {
+            let names = items(&self.onboarding_get(call, path)?)?
+                .iter()
+                .filter(|item| item["partition"] == "Common" && item.get("subPath").is_none())
+                .map(|item| item["name"].as_str().map(str::to_owned))
+                .collect::<Option<_>>()
+                .ok_or_else(|| bad_reply("a network object has no name"))?;
+            current.objects.insert(class.into(), names);
+        }
+        current.modules = items(&self.onboarding_get(call, PROVISION)?)?
+            .iter()
+            .map(|item| {
+                Some((
+                    item["name"].as_str()?.into(),
+                    item["level"].as_str()?.into(),
+                ))
+            })
+            .collect::<Option<_>>()
+            .ok_or_else(|| bad_reply("a module has no name or level"))?;
+        Ok(plan::Original::Recorded { original, current })
+    }
+
     pub(super) fn onboarding_read(
         &self,
         call: &Call,
@@ -150,6 +193,7 @@ impl<E: HttpExchange> RestCodec<E> {
             )
         })?;
         let observed = self.inspect_onboarding(call)?;
+        let original = self.original_configuration(call)?;
         self.driver
             .verify_appliance(call, &device, DEPLOY)
             .map_err(safe_error)?;
@@ -161,6 +205,7 @@ impl<E: HttpExchange> RestCodec<E> {
             "previous_task": marker,
             "previous": scope_json(&prior),
             "observed": observed.as_ref().ok().map(scope_json),
+            plan::ORIGINAL: original,
         });
         if let Err(failure) = observed {
             state[plan::INSPECTION] = json!(failure);
@@ -689,6 +734,38 @@ fn footprint(declaration: &Json) -> Option<Footprint> {
         }
     }
     Some(footprint)
+}
+
+/// The items of a native collection. An empty collection has none.
+fn items(reply: &Json) -> Result<&[Json], Problem> {
+    match reply.get("items") {
+        Some(items) => items.as_array().map(Vec::as_slice),
+        None => reply["kind"].is_string().then_some(&[][..]),
+    }
+    .ok_or_else(|| bad_reply("the device returned no collection"))
+}
+
+/// The names and the modules of a configuration that DO recorded. A class
+/// without an object is empty or absent.
+fn recorded_inventory(reply: &Json) -> Option<plan::Inventory> {
+    let common = reply["Common"].as_object()?;
+    let mut inventory = plan::Inventory::default();
+    for (class, _) in plan::COMPARED {
+        let names = match common.get(class) {
+            None => continue,
+            Some(Json::Array(none)) if none.is_empty() => continue,
+            Some(objects) => objects.as_object()?.keys(),
+        };
+        let name = |name: &String| name.strip_prefix("/Common/").unwrap_or(name).to_owned();
+        let names = names.map(name).collect();
+        inventory.objects.insert(class.into(), names);
+    }
+    // Without its modules, the record is not one that this code knows.
+    let modules = common.get("Provision")?.as_object()?.iter();
+    inventory.modules = modules
+        .map(|(module, level)| Some((module.clone(), level.as_str()?.into())))
+        .collect::<Option<_>>()?;
+    Some(inventory)
 }
 
 fn bad_reply(message: &str) -> Problem {
