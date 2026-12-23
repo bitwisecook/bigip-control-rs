@@ -54,6 +54,14 @@ header in the folder [bigip](../bigip): `model.h`, `secret.h`, `transport.h`,
 one layer header if your program uses only that layer. The examples and the
 tests are in folders with the same names as the layers.
 
+## Check the version of the library
+
+The headers and the library must come from the same release. Call
+`bigip_abi_check(BIGIP_ABI_VERSION, &error)` first. If the library is older or
+newer, the call fails with the code `bigip.abi.version`. C++, Go and Swift do
+this check before the first connection. The other bindings do it when they load
+their native module.
+
 ## Open an adaptor and change a pool
 
 [`control.h`](../bigip/control.h) is the front door. Make a connection to each

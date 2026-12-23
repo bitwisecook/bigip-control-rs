@@ -6,6 +6,7 @@ package io.github.bitwisecook.bigip.model;
 import java.util.Arrays;
 import java.util.List;
 import java.util.OptionalInt;
+import io.github.bitwisecook.bigip.NativeLibrary;
 import io.github.bitwisecook.bigip.NativeText;
 
 /**
@@ -44,7 +45,7 @@ public record MonitorPolicy(Mode mode, OptionalInt minimum, List<String> monitor
     }
 
     private static final class Native {
-        static { System.loadLibrary("bigip_control_jni"); }
+        static { NativeLibrary.load(); }
 
         /** Returns the monitors, and writes the mode and the minimum. */
         private static native byte[][] parse(byte[] source, int[] numbers);

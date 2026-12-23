@@ -11,6 +11,7 @@ Every verb for one device is on the device, and ``device.transaction()`` is the 
 
 import json
 
+from bigip_control import _abi as _abi
 from bigip_control.secret import _encode
 from bigip_control._native import (
     Endpoint,

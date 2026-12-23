@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
+import io.github.bitwisecook.bigip.NativeLibrary;
 import io.github.bitwisecook.bigip.NativeText;
 import io.github.bitwisecook.bigip.secret.SecretException.Reason;
 
@@ -91,7 +92,7 @@ public final class SecretMap {
     }
 
     private static final class Native {
-        static { System.loadLibrary("bigip_control_jni"); }
+        static { NativeLibrary.load(); }
 
         // The JSON, the name and the kind of each source, null, and the name of each secret.
         private static native byte[][] parse(byte[] text);

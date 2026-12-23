@@ -1317,7 +1317,18 @@ static void private_authorities_need_a_certificate_and_verification(void) {
     bigip_connection_free(connection);
 }
 
+static void the_library_refuses_headers_of_another_version(void) {
+    bigip_error *error = NULL;
+    assert(bigip_abi_version() == BIGIP_ABI_VERSION);
+    assert(bigip_abi_check(BIGIP_ABI_VERSION, &error) == BIGIP_SUCCEEDED && error == NULL);
+    assert(bigip_abi_check(BIGIP_ABI_VERSION + 1, NULL) == BIGIP_FAILED);
+    assert(bigip_abi_check(BIGIP_ABI_VERSION + 1, &error) == BIGIP_FAILED);
+    assert(strcmp(bigip_error_class(error), "unsupported") == 0);
+    expect_code(error, "bigip.abi.version");
+}
+
 int main(void) {
+    the_library_refuses_headers_of_another_version();
     private_authorities_need_a_certificate_and_verification();
     a_load_gives_a_typed_view();
     a_transaction_commits_and_reverts();

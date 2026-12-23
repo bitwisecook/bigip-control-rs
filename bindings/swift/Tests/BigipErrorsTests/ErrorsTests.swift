@@ -6,6 +6,7 @@
 // retry answer, the fields and the cause against the table.
 
 import BigipErrors
+import CBigip
 import Foundation
 import Testing
 
@@ -120,6 +121,13 @@ private func optionalText(_ value: Any?, _ key: String) -> String? {
                 #expect(made.cause?.detail.errorClass == cause["class"] as? String, "\(name)")
             }
         }
+    }
+
+    @Test func theLibraryRefusesHeadersOfAnotherVersion() {
+        let version = UInt32(BIGIP_ABI_VERSION)
+        #expect(bigip_abi_version() == version && bigip_abi_check(version, nil) == 0)
+        let refused = #expect(throws: BigipError.self) { try attempt { bigip_abi_check(version + 1, $0) } }
+        #expect(refused?.code == "bigip.abi.version")
     }
 
     @Test func aTextThatIsNotARecordGivesNoError() {

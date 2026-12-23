@@ -205,6 +205,17 @@ func (m *memory) release() {
 }
 
 // failure returns the error of the taxonomy for a C error, and frees it.
+// checkABI tells whether the linked library is from the release of the headers.
+var checkABI = sync.OnceValue(func() error { return abiError(C.BIGIP_ABI_VERSION) })
+
+func abiError(version C.uint32_t) error {
+	var problem *C.bigip_error
+	if C.bigip_abi_check(version, &problem) != C.BIGIP_SUCCEEDED {
+		return failure(problem)
+	}
+	return nil
+}
+
 func failure(problem *C.bigip_error) error {
 	if problem == nil {
 		return &bigip.Error{Code: "bigip.go.fault", Class: bigip.ClassInternal, Message: "the library failed without an error"}

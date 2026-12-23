@@ -3,11 +3,12 @@
 
 package io.github.bitwisecook.bigip.adaptor;
 
+import io.github.bitwisecook.bigip.NativeLibrary;
 import io.github.bitwisecook.bigip.errors.BigipException;
 
 /** The native calls. Each one that fails throws the exception of {@link #error}. */
 final class Native {
-    static { System.loadLibrary("bigip_control_jni"); }
+    static { NativeLibrary.load(); }
 
     private Native() {}
 

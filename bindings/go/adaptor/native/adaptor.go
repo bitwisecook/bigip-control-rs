@@ -70,6 +70,9 @@ type Adaptor struct{ h *handle }
 
 // Open opens an adaptor for the drivers of each authority.
 func Open(ctx context.Context, drivers Drivers, providers Providers) (*Adaptor, error) {
+	if err := checkABI(); err != nil {
+		return nil, err
+	}
 	table, err := drivers.table()
 	if err != nil {
 		return nil, err
