@@ -1,6 +1,9 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
+use std::path::PathBuf;
+use std::process::Command;
+use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, Mutex};
 
 use bigip_adaptor::{
@@ -25,6 +28,7 @@ const QUERY_ID: &str = "96167cfe-de71-4ef8-93e5-5171510a4d31";
 const MUTATION_ID: &str = "53bb5df0-7d55-466f-89ae-c248d1bc0106";
 const PACKAGE: &str = "example-worker-1.2.0-0001.noarch";
 const PREVIOUS: &str = "example-worker-1.1.0-0001.noarch";
+const DOWNLOADS: &str = "/var/config/rest/downloads";
 const BLOCKS: &str = "/mgmt/shared/iapp/blocks";
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -35,6 +39,13 @@ enum Fault {
     NoEffect,
     RunningOnce,
     RetainPredecessor,
+    /// Another writer changes the private copy after the send, and puts the
+    /// same bytes back.
+    RewriteCopy,
+    /// Another writer replaces the upload after the send.
+    ReplaceUpload,
+    /// The device has no shell for the account.
+    NoShell,
 }
 
 struct State {
@@ -46,7 +57,9 @@ struct State {
     mutation_posts: usize,
     inventory_posts: usize,
     staged: Option<&'static [u8]>,
-    digest_reads: usize,
+    custody_runs: usize,
+    /// The scratch folder that stands for the uploads of the device.
+    downloads: PathBuf,
     blocks: Json,
     member: &'static str,
     build: &'static str,
@@ -65,24 +78,94 @@ impl State {
         )
     }
 
-    fn staged_digest_reply(&mut self, request: &HttpRequest) -> HttpReply {
-        let body: Json = serde_json::from_slice(&request.body).unwrap();
-        let arguments = body["utilCmdArgs"].as_str().unwrap();
-        let path = format!("/var/config/rest/downloads/{PACKAGE}.rpm");
-        assert!(arguments.contains(&format!("sha256sum -- '{path}'")));
-        assert_eq!(self.mutation_posts, 0);
-        self.digest_reads += 1;
-        let output = match self.staged {
-            Some(bytes) => {
-                format!("{}  {path}\n\n__bigip_shell_status=0\n", Digest::of(bytes))
-            }
-            None => "sha256sum: No such file\n\n__bigip_shell_status=1\n".into(),
-        };
+    fn inventory_reply(&self) -> HttpReply {
+        let mut entries = Vec::new();
+        if self.installed {
+            entries.push(
+                json!({"name": "example-worker", "version": "1.2.0", "release": "0001",
+                            "arch": "noarch", "packageName": PACKAGE, "tags": ["IAPP"]}),
+            );
+        }
+        if self.previous_installed {
+            entries.push(
+                json!({"name": "example-worker", "version": "1.1.0", "release": "0001",
+                            "arch": "noarch", "packageName": PREVIOUS, "tags": ["IAPP"]}),
+            );
+        }
         reply(
             200,
-            &json!({"kind": "tm:util:bash:runstate", "commandResult": output}),
+            &json!({"operation": "QUERY", "id": QUERY_ID, "status": "FINISHED", "queryResponse": entries}),
         )
     }
+
+    /// Runs the real script on the scratch folder, so the test covers its guards.
+    fn shell(&mut self, request: &HttpRequest) -> HttpReply {
+        let body: Json = serde_json::from_slice(&request.body).unwrap();
+        self.custody_runs += 1;
+        if self.fault == Fault::NoShell {
+            return reply(
+                403,
+                &json!({"code": 403, "message": "Authorization failed: private-fixture-value"}),
+            );
+        }
+        let upload = self.downloads.join(format!("{PACKAGE}.rpm"));
+        match self.staged {
+            Some(bytes) => std::fs::write(&upload, bytes).unwrap(),
+            None => drop(std::fs::remove_file(&upload)),
+        }
+        let script = body["utilCmdArgs"]
+            .as_str()
+            .unwrap()
+            .strip_prefix("-c \"")
+            .and_then(|script| script.strip_suffix('"'))
+            .unwrap()
+            .replace("\\\"", "\"")
+            .replace(r"\\", r"\")
+            .replace(DOWNLOADS, self.downloads.to_str().unwrap());
+        let out = Command::new("bash").args(["-c", &script]).output().unwrap();
+        reply(
+            200,
+            &json!({
+                "kind": "tm:util:bash:runstate",
+                "commandResult": String::from_utf8(out.stdout).unwrap()
+            }),
+        )
+    }
+
+    fn copy(&self) -> PathBuf {
+        self.downloads.join(format!(
+            "bigip-control-{}/{PACKAGE}.rpm",
+            Digest::of(b"staged rpm")
+        ))
+    }
+
+    /// What another writer does between the send and the end of the task.
+    fn interfere(&mut self) {
+        match self.fault {
+            Fault::RewriteCopy => {
+                let copy = self.copy();
+                std::fs::remove_file(&copy).unwrap();
+                std::fs::write(&copy, b"other rpm").unwrap();
+                std::fs::write(&copy, b"staged rpm").unwrap();
+            }
+            Fault::ReplaceUpload => self.staged = Some(b"other rpm"),
+            _ => {}
+        }
+    }
+}
+
+impl Drop for State {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.downloads);
+    }
+}
+
+fn scratch() -> PathBuf {
+    static NEXT: AtomicU32 = AtomicU32::new(0);
+    let next = NEXT.fetch_add(1, Ordering::Relaxed);
+    let path = std::env::temp_dir().join(format!("bigip-rpm-{}-{next}", std::process::id()));
+    std::fs::create_dir_all(&path).unwrap();
+    path
 }
 
 struct Exchange(Mutex<State>);
@@ -106,7 +189,7 @@ impl HttpExchange for Exchange {
                     "items": [{"selfDevice": "true", "machineId": state.member}]
                 }),
             )),
-            ("POST", "/mgmt/tm/util/bash") => Ok(state.staged_digest_reply(request)),
+            ("POST", "/mgmt/tm/util/bash") => Ok(state.shell(request)),
             ("GET", BLOCKS) => Ok(reply(200, &state.blocks)),
             ("POST", TASKS) => {
                 let body: Json = serde_json::from_slice(&request.body).unwrap();
@@ -127,7 +210,10 @@ impl HttpExchange for Exchange {
                         body,
                         json!({
                             "operation": "INSTALL",
-                            "packageFilePath": format!("/var/config/rest/downloads/{PACKAGE}.rpm")
+                            "packageFilePath": format!(
+                                "{DOWNLOADS}/bigip-control-{}/{PACKAGE}.rpm",
+                                Digest::of(b"staged rpm")
+                            )
                         }),
                     ),
                     Some("UNINSTALL") => {
@@ -141,6 +227,7 @@ impl HttpExchange for Exchange {
                 let operation = if installing { "INSTALL" } else { "UNINSTALL" };
                 state.mutation = Some(operation);
                 state.mutation_posts += 1;
+                state.interfere();
                 if state.fault != Fault::NoEffect {
                     state.installed = installing;
                     if installing && state.fault != Fault::RetainPredecessor {
@@ -157,25 +244,7 @@ impl HttpExchange for Exchange {
                     &json!({"operation": operation, "id": MUTATION_ID, "status": "CREATED"}),
                 ))
             }
-            ("GET", QUERY) => {
-                let mut entries = Vec::new();
-                if state.installed {
-                    entries.push(
-                        json!({"name": "example-worker", "version": "1.2.0", "release": "0001",
-                            "arch": "noarch", "packageName": PACKAGE, "tags": ["IAPP"]}),
-                    );
-                }
-                if state.previous_installed {
-                    entries.push(
-                        json!({"name": "example-worker", "version": "1.1.0", "release": "0001",
-                            "arch": "noarch", "packageName": PREVIOUS, "tags": ["IAPP"]}),
-                    );
-                }
-                Ok(reply(
-                    200,
-                    &json!({"operation": "QUERY", "id": QUERY_ID, "status": "FINISHED", "queryResponse": entries}),
-                ))
-            }
+            ("GET", QUERY) => Ok(state.inventory_reply()),
             ("GET", MUTATION) => {
                 state.mutation_reads += 1;
                 let id = if state.fault == Fault::WrongTask {
@@ -208,7 +277,8 @@ fn fixture(installed: bool, fault: Fault) -> (Device, Arc<Exchange>) {
         mutation_posts: 0,
         inventory_posts: 0,
         staged: Some(b"staged rpm"),
-        digest_reads: 0,
+        custody_runs: 0,
+        downloads: scratch(),
         blocks: json!({"items": []}),
         member: "local",
         build: "0.0.3",
@@ -298,8 +368,9 @@ fn exact_install_and_uninstall_use_task_and_fresh_inventory() {
             Receipt::ExtensionPackage {
                 sent: true,
                 task: None,
-                device: Some(_)
-            }
+                device: Some(_),
+                custody
+            } if custody.is_some() != old
         ));
         let stored = Receipt::from_json(&receipt[1].to_json()).unwrap();
         let reopened = RestCodec::new(Arc::clone(&exchange));
@@ -310,7 +381,8 @@ fn exact_install_and_uninstall_use_task_and_fresh_inventory() {
         assert_eq!(readback.audit.unwrap().source, "iapps-lx-packages");
         let state = exchange.0.lock().unwrap();
         assert_eq!(state.mutation_posts, 1);
-        assert_eq!(state.digest_reads, usize::from(!old));
+        // The copy is checked before the send, and again once the task ends.
+        assert_eq!(state.custody_runs, if old { 0 } else { 2 });
         assert_eq!(
             state.inventory_posts,
             if fault == Fault::RunningOnce { 3 } else { 4 }
@@ -469,7 +541,8 @@ fn install_requires_digest_evidence_before_it_records_a_possible_submission() {
         assert!(receipts.0.lock().unwrap().is_empty());
         let state = exchange.0.lock().unwrap();
         assert_eq!(state.mutation_posts, 0);
-        assert_eq!(state.digest_reads, usize::from(reviewed));
+        assert_eq!(state.custody_runs, usize::from(reviewed));
+        assert!(!state.copy().exists());
     }
 }
 
@@ -620,5 +693,142 @@ fn upgrade_recovery_requires_the_attributed_task_and_replacement_inventory() {
         } else {
             assert_eq!(tx.preview().units, []);
         }
+    }
+}
+
+fn install_unit(device: &Device) -> bigip_adaptor::port::Unit {
+    let mut tx = device
+        .extension_package_with_digest(&Action::Install(id()), &Digest::of(b"staged rpm"), None)
+        .unwrap();
+    tx.load(&Call::new()).unwrap();
+    let preview = tx.preview();
+    assert!(
+        preview.irreversible[0].message.contains(
+            "a private copy of the RPM stays in /var/config/rest/downloads/bigip-control-"
+        )
+    );
+    preview.units_for_execution()[0].clone()
+}
+
+#[test]
+fn a_change_after_the_digest_check_never_settles_as_the_reviewed_bytes() {
+    let call = Call::new();
+    for (fault, committed) in [(Fault::ReplaceUpload, true), (Fault::RewriteCopy, false)] {
+        let (device, exchange) = fixture(false, fault);
+        let unit = install_unit(&device);
+        let receipts = Receipts::default();
+        let codec = RestCodec::new(Arc::clone(&exchange));
+        let first = codec.submit(&call, &unit, "run", "attempt", &receipts);
+        let receipt =
+            Receipt::from_json(&receipts.0.lock().unwrap().last().unwrap().to_json()).unwrap();
+        let again = codec.resolve(&call, &unit, "run", "attempt", Some(&receipt));
+        for outcome in [first, again] {
+            assert_eq!(
+                matches!(outcome, Outcome::Committed { .. }),
+                committed,
+                "{outcome:?}"
+            );
+            assert_eq!(matches!(outcome, Outcome::InDoubt { .. }), !committed);
+        }
+        assert_eq!(exchange.0.lock().unwrap().mutation_posts, 1);
+    }
+}
+
+#[test]
+fn an_older_receipt_without_custody_evidence_stays_in_doubt() {
+    let call = Call::new();
+    let (device, exchange) = fixture(false, Fault::None);
+    let unit = install_unit(&device);
+    let receipts = Receipts::default();
+    let codec = RestCodec::new(Arc::clone(&exchange));
+    assert!(matches!(
+        codec.submit(&call, &unit, "run", "attempt", &receipts),
+        Outcome::Committed { .. }
+    ));
+    let mut older = receipts.0.lock().unwrap().last().unwrap().to_json();
+    older["extension_package"]
+        .as_object_mut()
+        .unwrap()
+        .remove("custody");
+    let older = Receipt::from_json(&older).unwrap();
+    assert!(matches!(
+        codec.resolve(&call, &unit, "run", "attempt", Some(&older)),
+        Outcome::InDoubt { .. }
+    ));
+    assert_eq!(exchange.0.lock().unwrap().mutation_posts, 1);
+}
+
+#[cfg(unix)]
+#[test]
+fn a_private_folder_that_others_can_use_or_a_missing_shell_stops_the_send() {
+    use std::os::unix::fs::{DirBuilderExt, symlink};
+
+    let call = Call::new();
+    let refused = |exchange: &Arc<Exchange>, unit| {
+        let receipts = Receipts::default();
+        let outcome =
+            RestCodec::new(Arc::clone(exchange)).submit(&call, unit, "run", "attempt", &receipts);
+        let Outcome::NotCommitted { cause, .. } = outcome else {
+            panic!("{outcome:?}");
+        };
+        assert!(!format!("{cause:?}").contains("private-fixture-value"));
+        assert!(receipts.0.lock().unwrap().is_empty());
+        assert_eq!(exchange.0.lock().unwrap().mutation_posts, 0);
+        cause
+    };
+    let (device, exchange) = fixture(false, Fault::None);
+    let unit = install_unit(&device);
+    let copy = exchange.0.lock().unwrap().copy();
+    let folder = copy.parent().unwrap().to_owned();
+
+    std::fs::DirBuilder::new()
+        .mode(0o755)
+        .create(&folder)
+        .unwrap();
+    assert_eq!(refused(&exchange, &unit).code, "bigip.file.shell");
+    std::fs::remove_dir(&folder).unwrap();
+    let elsewhere = folder.with_file_name("elsewhere");
+    std::fs::DirBuilder::new()
+        .mode(0o700)
+        .create(&elsewhere)
+        .unwrap();
+    symlink(&elsewhere, &folder).unwrap();
+    assert_eq!(refused(&exchange, &unit).code, "bigip.file.shell");
+    std::fs::remove_file(&folder).unwrap();
+
+    // An earlier copy with other bytes is refused and stays for review.
+    std::fs::DirBuilder::new()
+        .mode(0o700)
+        .create(&folder)
+        .unwrap();
+    std::fs::write(&copy, b"other rpm").unwrap();
+    assert_eq!(refused(&exchange, &unit).code, "bigip.file.digest");
+    assert_eq!(std::fs::read(&copy).unwrap(), b"other rpm");
+
+    let (device, exchange) = fixture(false, Fault::NoShell);
+    let unit = install_unit(&device);
+    assert_eq!(refused(&exchange, &unit).class, Class::Denied);
+}
+
+#[test]
+fn a_name_that_looks_like_the_package_is_no_evidence_of_ownership() {
+    let (device, exchange) = fixture(true, Fault::None);
+    let call = Call::new();
+    // The block, its template and its processor all have the name of another
+    // package or of this one. The device does not say which RPM owns them.
+    for name in ["example-worker", "unrelated-worker"] {
+        exchange.0.lock().unwrap().blocks = json!({"items": [
+            {"id": QUERY_ID, "name": name, "state": "TEMPLATE"},
+            {"id": MUTATION_ID, "name": format!("{name}-instance"), "state": "BOUND",
+             "baseReference": {"link": format!("https://localhost{BLOCKS}/{QUERY_ID}")},
+             "configProcessorReference": {
+                 "link": format!("https://localhost/mgmt/shared/iapp/processors/{name}")
+             }}
+        ]});
+        let mut tx = device.extension_package(&Action::Uninstall(id()), None);
+        tx.load(&call).unwrap();
+        let blocked = tx.preview().blockers[0].clone();
+        assert_eq!(blocked.code, "bigip.ownership.other");
+        assert!(blocked.message.contains("cannot be ruled out"));
     }
 }

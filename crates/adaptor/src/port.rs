@@ -943,6 +943,9 @@ pub enum Receipt {
         task: Option<crate::baseline::TaskId>,
         /// The member and build before submission. Older receipts lack this evidence.
         device: Option<DeviceIdentity>,
+        /// The file identity and change time of the private RPM copy, read
+        /// after its digest matched. A removal and an older receipt have none.
+        custody: Option<String>,
         /// True once this may have been submitted.
         sent: bool,
     },
@@ -1117,8 +1120,14 @@ impl Receipt {
                 "sent": true, "replacement_device": device,
             }}),
             Self::DeclarationRetirement { device } => json!({"declaration_retirement": device}),
-            Self::ExtensionPackage { task, device, sent } => json!({"extension_package": {
-                "task": task.as_ref().map(crate::baseline::TaskId::as_str), "device": device, "sent": sent,
+            Self::ExtensionPackage {
+                task,
+                device,
+                custody,
+                sent,
+            } => json!({"extension_package": {
+                "task": task.as_ref().map(crate::baseline::TaskId::as_str), "device": device,
+                "custody": custody, "sent": sent,
             }}),
             Self::Iapp { sent, acknowledged } => json!({"iapp": {
                 "sent": sent, "acknowledged": acknowledged,
@@ -1221,6 +1230,7 @@ impl Receipt {
                     id => Some(crate::baseline::TaskId::parse(id.as_str()?).ok()?),
                 },
                 device: read_appliance_identity(&body["device"]),
+                custody: body["custody"].as_str().map(str::to_owned),
                 sent: sent("sent")?,
             },
             "iapp" => Self::Iapp {
