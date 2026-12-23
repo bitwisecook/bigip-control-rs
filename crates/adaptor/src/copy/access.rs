@@ -11,6 +11,7 @@ use std::collections::BTreeMap;
 use bigip_object::{FieldState, ObjectRef, Observation, Presence, Value};
 use serde_json::{Value as Json, json};
 
+use crate::copy::logical_name;
 use crate::port::{Expected, Guarantee, Need, Step, Unit};
 
 /// The route of the stage of a copy of an access profile.
@@ -110,6 +111,39 @@ pub fn retarget_steps(virtual_server: &ObjectRef, from: &str, to: &str, tmsh: bo
             body: json!({"name": to, "context": "all"}),
         },
     ]
+}
+
+/// The access profile that the steps of [`retarget_steps`] take away from a
+/// virtual server. The two profiles are generations of one logical profile.
+#[must_use]
+pub fn replaces(steps: &[Step]) -> Option<String> {
+    let (from, to) = match steps {
+        [Step::Tmsh { command }] => {
+            let words = bigip_conf_tree::tmsh::words(command);
+            let after = |verb: &str| {
+                let found = words
+                    .windows(4)
+                    .find(|w| w[0] == "profiles" && w[1] == verb && w[2] == "{");
+                found.map(|w| w[3].clone())
+            };
+            (after("delete")?, after("add")?)
+        }
+        [
+            Step::Rest {
+                method: delete,
+                path,
+                ..
+            },
+            Step::Rest {
+                method: post, body, ..
+            },
+        ] if delete == "DELETE" && post == "POST" => {
+            let (_, from) = path.split_once("/profiles/")?;
+            (from.replace('~', "/"), body["name"].as_str()?.to_owned())
+        }
+        _ => return None,
+    };
+    (from != to && logical_name(&from) == logical_name(&to)).then_some(from)
 }
 
 /// The new names of the objects that a copy renames, by full path.
@@ -286,6 +320,20 @@ mod tests {
         assert_eq!(path, "/mgmt/tm/apm/policy/policy-item/~P~ent_g1?ver=1");
         assert_eq!(body["rules"][0]["nextItem"], "/P/ent_g1");
         assert_eq!(body["items"][0]["name"], "ent_g1");
+    }
+
+    #[test]
+    fn a_move_to_another_generation_replaces_the_profile() {
+        let server = ObjectRef::new("ltm/virtual", "/P/vs");
+        let copy = crate::copy::copy_name("/P/portal", &"a".repeat(64));
+        for tmsh in [false, true] {
+            let replaced =
+                |from: &str, to: &str| replaces(&retarget_steps(&server, from, to, tmsh));
+            assert_eq!(replaced("/P/portal", &copy).as_deref(), Some("/P/portal"));
+            // A revert moves it back, with the same effect.
+            assert_eq!(replaced(&copy, "/P/portal"), Some(copy.clone()));
+            assert_eq!(replaced("/P/http1", "/P/http2"), None);
+        }
     }
 
     #[test]
