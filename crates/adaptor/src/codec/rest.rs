@@ -41,7 +41,7 @@ pub(crate) fn object_path(key: &ObjectRef) -> String {
     }
 }
 
-use super::{extensions, iapps, iapps_lx, onboarding};
+use super::{extensions, iapps, iapps_lx, onboarding, script};
 use crate::baseline::first_contact::{self, Probe};
 use crate::codec::zonerunner::{is_zonerunner, unreached};
 use crate::port::{
@@ -1128,6 +1128,11 @@ fn steps(object: &Observation, ops: &[&Operation]) -> Result<(Vec<Step>, Vec<Nee
             path: format!("/mgmt/tm/{}", kind.path()),
             body: Json::Object(body),
         });
+    } else if !fields.is_empty() && script::is_script(kind) {
+        for op in &fields {
+            need(op, script::REPLACE_ROUTE);
+        }
+        out.extend(script::steps(object, &fields, rest_identity(key)?, &path)?);
     } else if !fields.is_empty() {
         let mut body = serde_json::Map::new();
         for op in &fields {
@@ -1197,6 +1202,12 @@ pub(crate) fn projection_digest(object: &Observation, ops: &[&Operation]) -> Str
         && let Some((word, _)) = code_to_keep(object, own)
     {
         hash.update(format!("{word}{}", state_text(&object.field(crate::CODE))));
+    }
+    // A change of a script writes each of its fields again.
+    if script::is_script(&object.key.kind) && ops.iter().any(|op| op.field.is_some()) {
+        for (name, state) in &object.fields {
+            hash.update(format!("{name}{}", state_text(state)));
+        }
     }
     if ops.iter().any(|op| op.target.parent.is_some()) {
         for (name, member) in &object.parts {
@@ -1672,6 +1683,7 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
         }
         let routes = [
             OBJECT_ROUTE,
+            script::REPLACE_ROUTE,
             ROUTE,
             MEMBER_ROUTE,
             PART_ROUTE,
@@ -2101,7 +2113,7 @@ mod typed_writes {
 
     #[test]
     fn a_change_of_another_field_sends_the_code_again() {
-        for (kind, name) in [("ltm/rule", "/P/redirect"), ("cli/script", "/P/drain")] {
+        for (kind, name) in [("ltm/rule", "/P/redirect"), ("gtm/rule", "/P/dns")] {
             let key = ObjectRef::new(kind, name);
             let flag = |on: bool| Change::Set(Value::Text(on.to_string().into()));
             let change = |object: &Observation, after: bool| ChangeSet {
