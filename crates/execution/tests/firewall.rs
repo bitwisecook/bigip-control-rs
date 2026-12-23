@@ -2,8 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 //! An edit of the source of a firewall rule, over REST and tmsh, in
-//! automatic and on-demand mode. No device has qualified the route, so the
-//! tests take the preview and not `qualify`, which refuses it.
+//! automatic and on-demand mode.
 
 use std::collections::BTreeMap;
 use std::sync::Arc;
@@ -74,8 +73,10 @@ impl Bench {
 
     fn drive(&self) -> RunRecord {
         let preview = self.preview();
-        let unproven = "bigip.qualify.capability";
-        assert!(preview.blockers.iter().all(|one| one.code == unproven));
+        assert!(preview.is_ready(), "{:?}", preview.blockers);
+        let preview = (self.appliance)
+            .qualify(&Call::new(), &preview, &edits())
+            .unwrap();
         let executor = Executor::new(&self.store, &self.appliance);
         let run = executor.admit("edit", &preview, &edits()).unwrap();
         executor.drive(&Call::new(), &run).unwrap()
@@ -133,8 +134,13 @@ fn the_edit_is_in_effect_when_the_run_commits() {
 fn an_edit_without_a_capability_record_is_refused_and_nothing_is_sent() {
     for tmsh in [false, true] {
         let bench = Bench::new(tmsh, [false; 2]);
-        let preview = bench.preview();
-        let refused = bench.appliance.qualify(&Call::new(), &preview, &edits());
+        let [Edit::Set { key, path, .. }] = edits() else {
+            unreachable!()
+        };
+        let clear = [Edit::Clear { key, path }];
+        let view = bench.appliance.load(&Call::new(), &[policy()]).unwrap();
+        let preview = bench.appliance.preview(&view, &clear);
+        let refused = bench.appliance.qualify(&Call::new(), &preview, &clear);
         assert_eq!(refused.unwrap_err().code, "bigip.qualify.capability");
         let state = bench.device.state();
         assert_eq!(
