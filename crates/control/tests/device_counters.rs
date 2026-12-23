@@ -14,7 +14,8 @@ use bigip_control::driver::tmsh::TmshDriver;
 use bigip_control::transport::Connection;
 use bigip_control::{Call, Class, Delivery, Problem};
 use bigip_execution::{AttemptRecord, Executor, FileStore, RunState, Store as _};
-use bigip_transport::{TmshCarrier, TmshReply, TmshRequest};
+use bigip_transport::{HttpExchange, HttpReply, HttpRequest, TmshCarrier, TmshReply, TmshRequest};
+use serde_json::json;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Reply {
@@ -28,6 +29,8 @@ struct State {
     connections: u64,
     exists: bool,
     member: &'static str,
+    /// False for an account of one partition: tmsh lists no device to it.
+    lists_devices: bool,
     sent: Vec<String>,
     receipts: Vec<Receipt>,
 }
@@ -47,6 +50,7 @@ fn fixture(reply: Reply, traffic: u64) -> Arc<Fixture> {
             connections: 152_214,
             exists: true,
             member: "02:00:00:00:00:01",
+            lists_devices: true,
             sent: vec![],
             receipts: vec![],
         }),
@@ -103,6 +107,9 @@ impl TmshCarrier for Fixture {
                     "Sys::Version\nMain Package\n  Version  21.1.0.4\n  Build    0.0.3\n".into(),
                 ));
             }
+            "list /cm device recursive self-device base-mac" if !state.lists_devices => {
+                return Ok(answer(String::new()));
+            }
             "list /cm device recursive self-device base-mac" => {
                 return Ok(answer(format!(
                     "cm device /Common/a.example {{\n self-device true\n base-mac {}\n}}\n",
@@ -142,6 +149,27 @@ impl Recorder for Fixture {
     fn receipt(&self, _: &str, receipt: &Receipt) -> Result<(), Problem> {
         self.state.lock().unwrap().receipts.push(receipt.clone());
         Ok(())
+    }
+}
+
+/// The REST answers of 21.1.0.4 to a manager of one partition.
+struct Rest(Arc<Fixture>);
+
+impl HttpExchange for Rest {
+    fn exchange(&self, _: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
+        assert_eq!(request.method, "GET", "{}", request.path);
+        let member = self.0.state.lock().unwrap().member;
+        let body = match &*request.path {
+            "/mgmt/tm/cm/device?$select=selfDevice,baseMac" => {
+                json!({"items": [{"selfDevice": "true", "baseMac": member}]})
+            }
+            path => panic!("unexpected GET {path}"),
+        };
+        Ok(HttpReply {
+            status: 200,
+            headers: vec![],
+            body: body.to_string().into_bytes(),
+        })
     }
 }
 
@@ -208,6 +236,31 @@ fn a_reset_needs_consent_and_a_capability_record() {
         );
         assert_eq!(fixture.state.lock().unwrap().sent, [] as [String; 0]);
     }
+}
+
+#[test]
+fn a_manager_of_one_partition_gets_the_local_device_over_rest() {
+    let call = Call::new();
+    let fixture = fixture(Reply::Acknowledge, 0);
+    let listed = unit(&fixture, Counted::Virtual);
+    fixture.state.lock().unwrap().lists_devices = false;
+
+    let Outcome::NotCommitted { cause, .. } = submit(&fixture, &listed) else {
+        panic!("an empty list is no answer");
+    };
+    assert!(cause.message.contains("add a REST driver"), "{cause}");
+    assert_eq!(fixture.state.lock().unwrap().sent, [] as [String; 0]);
+
+    let codec = TmshCodec::new(fixture.clone()).with_rest(Arc::new(Rest(fixture.clone())));
+    let outcome = codec.submit(&call, &listed, "run", "attempt", &*fixture);
+    assert!(matches!(outcome, Outcome::Committed { .. }), "{outcome:?}");
+    let state = fixture.state.lock().unwrap();
+    assert_eq!(state.sent, [KINDS[0].1]);
+    let receipt = state.receipts[0].to_json();
+    assert!(
+        receipt.to_string().contains("baseMac:02:00:00:00:00:01"),
+        "{receipt}"
+    );
 }
 
 #[test]

@@ -211,6 +211,15 @@ impl std::fmt::Debug for Secrets {
     }
 }
 
+/// The REST interface of the device of a tmsh codec.
+struct SameDevice(bigip_driver_rest::RestDriver<std::sync::Arc<dyn bigip_transport::HttpExchange>>);
+
+impl std::fmt::Debug for SameDevice {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("SameDevice")
+    }
+}
+
 /// The tmsh codec over one carrier.
 #[derive(Debug)]
 pub struct TmshCodec<C> {
@@ -219,6 +228,7 @@ pub struct TmshCodec<C> {
     asm: Option<crate::codec::asm::AsmCodec<std::sync::Arc<dyn bigip_transport::HttpExchange>>>,
     shell: Option<crate::codec::zonerunner::Carried>,
     tmui: Option<crate::codec::tmui::TmuiCodec>,
+    rest: Option<SameDevice>,
 }
 
 /// The shell through tmsh: `run util bash -c`, which gives exit status 0
@@ -504,7 +514,21 @@ impl<C: TmshCarrier> TmshCodec<C> {
             asm: None,
             shell: None,
             tmui: None,
+            rest: None,
         }
+    }
+
+    /// The codec with the REST interface of the same device. Through tmsh, an
+    /// account of one partition gets an empty list of devices, so a device
+    /// step then reads over REST which device this is.
+    #[must_use]
+    pub fn with_rest(
+        mut self,
+        exchange: std::sync::Arc<dyn bigip_transport::HttpExchange>,
+    ) -> Self {
+        let driver = bigip_driver_rest::RestDriver::new(exchange);
+        self.rest = Some(SameDevice(driver.with_classifier(crate::classify)));
+        self
     }
 
     /// The codec with the tmui driver of the same device, for the items that

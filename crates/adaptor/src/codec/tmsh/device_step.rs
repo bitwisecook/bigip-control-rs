@@ -577,7 +577,7 @@ impl<C: TmshCarrier> TmshCodec<C> {
     }
 
     fn step_device(&self, call: &Call) -> Result<DeviceIdentity, Problem> {
-        self.local_device(call)
+        self.local_device_of_step(call)
     }
 
     fn verify_step_device(&self, call: &Call, device: &DeviceIdentity) -> Result<(), Problem> {
