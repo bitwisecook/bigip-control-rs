@@ -495,6 +495,33 @@ fn absent_part(owner: &Observation, key: &ObjectRef) -> Observation {
     absent
 }
 
+/// The blocker for a field that the read did not give.
+fn unread(key: &ObjectRef, path: &FieldPath, reason: &UnreadReason) -> Problem {
+    let why = match reason {
+        UnreadReason::Unsupported => {
+            ": the source does not give it; if it depends on another setting, change that setting in an earlier commit"
+        }
+        _ => "",
+    };
+    blocker(
+        Class::Stale,
+        "bigip.preview.incomplete-baseline",
+        format!("{key} {path} was not read{why}"),
+        key,
+    )
+}
+
+/// The blocker for an object that the read gave neither as present nor as
+/// absent, such as one in a partition that the account does not see.
+fn unproved(key: &ObjectRef) -> Problem {
+    blocker(
+        Class::Stale,
+        "bigip.preview.incomplete-baseline",
+        format!("the read did not prove if {key} is present or absent"),
+        key,
+    )
+}
+
 struct Planner<'a> {
     baselines: &'a BTreeMap<ObjectRef, Observation>,
     plan: Plan,
@@ -532,6 +559,12 @@ impl Planner<'_> {
                 ));
                 return;
             }
+            if let Some(owner) = self.baselines.get(root(key))
+                && matches!(owner.presence, Presence::Unknown(_))
+            {
+                self.plan.blockers.push(unproved(&owner.key));
+                return;
+            }
             let Some(part) = part_baseline(self.baselines, key).or_else(with_owner) else {
                 self.plan.requirements.push(Requirement::Read(key.clone()));
                 return;
@@ -539,6 +572,12 @@ impl Planner<'_> {
             derived = part;
             &derived
         };
+        if matches!(baseline.presence, Presence::Unknown(_))
+            && !matches!(edit, Edit::Activation { .. })
+        {
+            self.plan.blockers.push(unproved(key));
+            return;
+        }
         if !edit.is_requirement()
             && let Some(owner) = iapps::owner(self.baselines, baseline)
         {
@@ -811,13 +850,8 @@ impl Planner<'_> {
         }
         let before = object.field(&field);
         match &before {
-            FieldState::Unread(_) => {
-                self.plan.blockers.push(blocker(
-                    Class::Stale,
-                    "bigip.preview.incomplete-baseline",
-                    format!("{key} {path} was not read"),
-                    key,
-                ));
+            FieldState::Unread(reason) => {
+                self.plan.blockers.push(unread(key, path, reason));
                 return;
             }
             FieldState::Opaque(_) => {
@@ -980,12 +1014,7 @@ impl Planner<'_> {
                 format!("{key} exists already"),
                 key,
             )),
-            Presence::Unknown(_) => self.plan.blockers.push(blocker(
-                Class::Stale,
-                "bigip.preview.incomplete-baseline",
-                format!("the read did not prove that {key} is absent"),
-                key,
-            )),
+            Presence::Unknown(_) => self.plan.blockers.push(unproved(key)),
         }
     }
 
@@ -1040,12 +1069,7 @@ impl Planner<'_> {
                 self.object_difference(baseline, Proposed::Absent, true);
             }
             Presence::Absent => self.object_difference(baseline, Proposed::Absent, false),
-            Presence::Unknown(_) => self.plan.blockers.push(blocker(
-                Class::Stale,
-                "bigip.preview.incomplete-baseline",
-                format!("the read did not prove that {key} is present"),
-                key,
-            )),
+            Presence::Unknown(_) => self.plan.blockers.push(unproved(key)),
         }
     }
 

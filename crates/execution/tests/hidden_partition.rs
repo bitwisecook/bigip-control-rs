@@ -13,8 +13,8 @@ use bigip_adaptor::codec::tmsh::TmshCodec;
 use bigip_adaptor::{Appliance, Bound, Writes};
 use bigip_call::Call;
 use bigip_execution::{Executor, MemoryStore, RunState};
-use bigip_object::{ObjectRef, Presence, UnreadReason};
-use bigip_planner::Edit;
+use bigip_object::{ObjectRef, Presence, UnreadReason, Value};
+use bigip_planner::{Edit, FieldPath};
 use bigip_transport_fixture::{Device, Point};
 
 const POOL: &str = "/P/checkout";
@@ -77,6 +77,53 @@ fn a_create_needs_a_partition_that_the_account_sees() {
         assert_eq!(presence(false), (Presence::Absent, false), "{route}");
         let hidden = Presence::Unknown(UnreadReason::NotVisible);
         assert_eq!(presence(true), (hidden, true), "{route}");
+    }
+}
+
+#[test]
+fn no_edit_in_a_hidden_partition_says_that_the_object_is_absent() {
+    let device = Device::with_pool(POOL, &[("web1:80", 1)]);
+    device.state().hidden.insert("P".into());
+    let pool = ObjectRef::new("ltm/pool", POOL);
+    let member = pool.clone().part("ltm/pool/members", "/P/web1:80");
+    let path = |field: &str| FieldPath::new([field]);
+    let value = Value::from("text");
+    let edits = [
+        Edit::Set {
+            key: pool.clone(),
+            path: path("description"),
+            value,
+        },
+        Edit::Clear {
+            key: pool.clone(),
+            path: path("description"),
+        },
+        Edit::Delete { key: pool.clone() },
+        Edit::Ensure {
+            key: pool.clone(),
+            fields: BTreeMap::new(),
+        },
+        Edit::RequirePresent { key: pool.clone() },
+        Edit::Add {
+            key: member.clone(),
+            fields: BTreeMap::new(),
+        },
+        Edit::Delete { key: member },
+    ];
+    for (route, appliance) in appliances(&device) {
+        let view = appliance
+            .load(&Call::new(), std::slice::from_ref(&pool))
+            .unwrap();
+        for edit in &edits {
+            let preview = appliance.preview(&view, std::slice::from_ref(edit));
+            let codes: Vec<_> = preview.blockers.iter().map(|b| &*b.code).collect();
+            assert_eq!(
+                codes,
+                ["bigip.preview.incomplete-baseline"],
+                "{route}: {edit:?}"
+            );
+            assert!(preview.requirements.is_empty(), "{route}: {edit:?}");
+        }
     }
 }
 

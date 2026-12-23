@@ -38,7 +38,7 @@ pub struct Policies {
     next_part: u64,
 }
 
-const POLICIES: &str = "/mgmt/tm/asm/policies";
+pub(crate) const POLICIES: &str = "/mgmt/tm/asm/policies";
 /// The settings resources that a build can have. A policy without one of them
 /// answers as a build that does not know the route.
 const SETTINGS: [&str; 10] = [
@@ -156,7 +156,13 @@ impl Policies {
             return Some(Ok(reply));
         }
         if let Some(settings) = policy.fields.get(tail).filter(|value| value.is_object()) {
-            return Some(Ok(settings.clone()));
+            let mut settings = settings.clone();
+            // While data guard is off, the device gives no other field of it.
+            if tail == "data-guard" && settings["enabled"] == false {
+                settings =
+                    json!({"enabled": false, "enforcementMode": settings["enforcementMode"]});
+            }
+            return Some(Ok(settings));
         }
         if SETTINGS.contains(&tail) {
             return Some(Err((
@@ -425,7 +431,7 @@ fn policy_json(id: &str, policy: &Policy) -> Value {
 }
 
 /// The full path in a filter such as `fullPath eq '/P/wp'`, encoded.
-fn filter_path(query: &str) -> Option<String> {
+pub(crate) fn filter_path(query: &str) -> Option<String> {
     let (_, text) = form_urlencoded::parse(query.as_bytes()).find(|(key, _)| key == "$filter")?;
     let start = text.find('\'')? + 1;
     let end = text[start..].find('\'')? + start;

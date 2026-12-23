@@ -108,6 +108,16 @@ adds = "security/bot-defense/asm-profile"
 on = "ltm/virtual"
 display = "The device puts the profile ASM_<policy> on each virtual server that uses the LTM policy"
 
+# A switch puts a copy of the access profile, with another name, on the
+# virtual server. In LAB-79 the device then ended each open session of a
+# profile with the scope `profile`: "Session invalidated due to profile scope
+# mismatch". A revert does the same.
+[[switch-effect]]
+kind = "apm/profile/access"
+name = "open-sessions"
+on = "ltm/virtual"
+display = "The switch ends each open session of an access profile with the scope profile, and the users log in again"
+
 # The access kinds, with the fields that the adaptor reviews.
 
 [[kind]]

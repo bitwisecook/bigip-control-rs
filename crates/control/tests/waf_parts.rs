@@ -61,15 +61,15 @@ fn device() -> Device {
             "pathParameterHandling": "as-parameters", "triggerAsmIruleEvent": "disabled",
             "trustXff": false, "enableEventCorrelation": true,
             "allowedResponseCodes": [400, 404]},
-        "data-guard": {"enabled": false, "creditCardNumbers": true, "usSocialSecurityNumbers": true,
+        "data-guard": {"enabled": true, "creditCardNumbers": true, "usSocialSecurityNumbers": true,
             "customPatterns": false, "exceptionPatterns": false, "fileContentDetection": false,
             "maskData": true, "enforcementMode": "ignore-urls-in-list",
             "lastCcnDigitsToExpose": 4, "lastSsnDigitsToExpose": 4,
             "firstCustomCharactersToExpose": 0, "lastCustomCharactersToExpose": 0},
         "csrf-protection": {"enabled": false, "expirationTimeInSeconds": 600, "sslOnly": false},
         "behavioral-enforcement": {"enableBehavioralEnforcement": false},
-        "cookie-settings": {"maximumCookieHeaderLength": 8192},
-        "header-settings": {"maximumHttpHeaderLength": 8192},
+        "cookie-settings": {"maximumCookieHeaderLength": "8192"},
+        "header-settings": {"maximumHttpHeaderLength": "8192"},
         "database-protection": {"databaseProtectionEnabled": false, "userSource": "apm"},
         "antivirus": {"inspectHttpUploads": false},
         "policy-builder": {"fullyAutomatic": false, "learningMode": "manual"},
@@ -212,6 +212,12 @@ fn revert(outcome: &blocking::CommitOutcome) {
 /// Sets each field to its first or its second value.
 fn set_all(tx: &mut blocking::Transaction, key: &ObjectRef, at: usize) {
     for field in writable(&key.kind) {
+        // The device gives the details of data guard only while it is on.
+        let at = if &*field.name == "data-guard-enabled" {
+            0
+        } else {
+            at
+        };
         tx.set(key, &[&field.name], values(field)[at].clone());
     }
 }
@@ -317,6 +323,38 @@ fn a_signature_set_that_the_device_does_not_have_is_not_sent() {
 }
 
 #[test]
+fn a_policy_that_the_account_does_not_see_is_not_absent() {
+    for (carrier, device, adaptor) in carriers() {
+        let partition = POLICY.trim_start_matches('/').split('/').next().unwrap();
+        device.state().hidden.insert(partition.to_owned());
+        let url = policy().part("asm/policy/url", "https:/new");
+        let edits: [&dyn Fn(&mut blocking::Transaction); 4] = [
+            &|tx| tx.set(&policy(), &["description"], Value::Text("two".into())),
+            &|tx| tx.add(&url, [("method".to_owned(), Value::Text("GET".into()))]),
+            &|tx| tx.set(&url, &["method"], Value::Text("GET".into())),
+            &|tx| tx.delete(&url),
+        ];
+        for (at, edit) in edits.iter().enumerate() {
+            let mut tx = adaptor.device("east-a").unwrap().transaction(None);
+            edit(&mut tx);
+            let refused = tx.commit(&Call::new()).unwrap_err();
+            let problem = refused.problem();
+            assert_eq!(
+                problem.code, "bigip.preview.incomplete-baseline",
+                "{carrier} {at}"
+            );
+            assert!(
+                !device
+                    .state()
+                    .log
+                    .iter()
+                    .any(|(_, path)| path.contains("/bulk"))
+            );
+        }
+    }
+}
+
+#[test]
 fn a_build_without_a_settings_resource_keeps_the_other_fields() {
     for (carrier, device, adaptor) in carriers() {
         {
@@ -339,5 +377,38 @@ fn a_build_without_a_settings_resource_keeps_the_other_fields() {
         let state = device.state();
         let bulk = |(method, path): &&(String, String)| method == "POST" && path.contains("/bulk");
         assert_eq!(state.log.iter().filter(bulk).count(), 0, "{carrier}");
+    }
+}
+
+#[test]
+fn the_details_of_data_guard_need_an_earlier_commit_that_switches_it_on() {
+    for (carrier, device, adaptor) in carriers() {
+        let commit = |fields: &[(&str, bool)]| {
+            let mut tx = adaptor.device("east-a").unwrap().transaction(None);
+            for (name, value) in fields {
+                tx.set(&policy(), &[name], Value::Flag(*value));
+            }
+            tx.commit(&Call::new())
+        };
+        let (on, mask) = ("data-guard-enabled", "data-guard-mask-data");
+        assert!(
+            commit(&[(on, false), (mask, false)])
+                .unwrap()
+                .is_committed()
+        );
+        // The device does not give the other fields now, so the plan has no
+        // earlier value for them.
+        let refused = commit(&[(on, true), (mask, true)]).unwrap_err();
+        let problem = refused.problem();
+        assert_eq!(problem.code, "bigip.preview.incomplete-baseline");
+        assert!(problem.message.contains("earlier commit"), "{problem:?}");
+        let held = || device.state().waf.by_id[ID].fields["data-guard"].clone();
+        assert_eq!(held()["enabled"], false, "{carrier}");
+        assert!(commit(&[(on, true)]).unwrap().is_committed());
+        assert!(commit(&[(mask, true)]).unwrap().is_committed());
+        assert_eq!(
+            (&held()["enabled"], &held()["maskData"]),
+            (&json!(true), &json!(true))
+        );
     }
 }

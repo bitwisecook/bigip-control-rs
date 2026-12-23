@@ -89,7 +89,10 @@ display = "Changes not applied"
 # The next fields are in settings resources of the policy. The REST name has
 # the last word of the route before the `/`. The names come from the pages of
 # the GUI, and most of them are also in the public schema of the declarative
-# policy. No default is here, because the template of a policy sets it.
+# policy. LAB-91 shows the names and the types that 21.1.0.4 gives for `general`,
+# `cookie-settings`, `header-settings`, `policy-builder` and
+# `signature-settings`. The other resources have no full lab reply. No default is
+# here, because the template of a policy sets it.
 
 [[kind.field]]
 name = "enforcement-readiness-period"
@@ -134,15 +137,16 @@ form = "flag"
 rest = "behavioral-enforcement/enableBehavioralEnforcement"
 display = "Behavioural enforcement"
 
+# The device gives the two lengths as text, such as "8192".
 [[kind.field]]
 name = "maximum-cookie-header-length"
-form = "integer"
+form = "text"
 rest = "cookie-settings/maximumCookieHeaderLength"
 display = "Maximum cookie header length"
 
 [[kind.field]]
 name = "maximum-http-header-length"
-form = "integer"
+form = "text"
 rest = "header-settings/maximumHttpHeaderLength"
 display = "Maximum HTTP header length"
 
@@ -189,6 +193,9 @@ form = "flag"
 rest = "signature-settings/signatureStaging"
 display = "Signature staging"
 
+# While data guard is off, 21.1.0.4 gives only `enabled`, `enforcementMode` and
+# `enforcementUrls` (LAB-91). So a change of another field needs an earlier
+# commit that switches it on.
 [[kind.field]]
 name = "data-guard-enabled"
 form = "flag"
