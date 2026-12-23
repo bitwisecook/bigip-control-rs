@@ -209,7 +209,8 @@ impl<C: TmshCarrier> TmshDriver<C> {
         Ok(reply)
     }
 
-    /// Runs one request with the retry class of its operation.
+    /// Runs one request with the retry class of its operation. A reply without
+    /// an exit status is a lost reply, not a success.
     ///
     /// # Errors
     /// As [`Self::list`].
@@ -223,13 +224,17 @@ impl<C: TmshCarrier> TmshDriver<C> {
         loop {
             call.check()?;
             self.breaker.check().map_err(|p| p.source(SOURCE))?;
-            match self.carrier.run(call, request) {
+            let reply = self.carrier.run(call, request);
+            match reply.and_then(TmshReply::finished) {
                 Ok(reply)
                     if reply.exit.is_some_and(|code| code != 0)
                         || !reply.stderr.trim().is_empty() =>
                 {
                     self.breaker.record(false);
                     let mut problem = native_error(&reply, class).source(SOURCE);
+                    if absent_route(request.command.as_deref(), &problem) {
+                        problem.class = Class::NotFound;
+                    }
                     (self.classify)(&mut problem);
                     return Err(problem);
                 }
@@ -327,6 +332,29 @@ pub fn native_error(reply: &TmshReply, step: RetryClass) -> Problem {
         })
 }
 
+/// Whether tmsh says that the one route of a `list` is not there. This reply
+/// has no message ID, so only the exact text for the requested name counts.
+fn absent_route(command: Option<&str>, problem: &Problem) -> bool {
+    let Some(command) = command.and_then(|text| text.rsplit(';').next()) else {
+        return false;
+    };
+    let words = bigip_conf_tree::tmsh::words(command);
+    let [list, module, kind, name, ..] = words.as_slice() else {
+        return false;
+    };
+    let plain = |name: &str| name.trim_start_matches('/').to_owned();
+    let found = problem
+        .native
+        .text
+        .as_deref()
+        .and_then(|text| text.strip_prefix("route not found: "));
+    list == "list"
+        && plain(module) == "net"
+        && kind == "route"
+        && !name.contains(['*', '?', '[', '@'])
+        && found.is_some_and(|found| plain(found) == plain(name))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -386,12 +414,20 @@ mod tests {
 
     #[test]
     fn a_secret_transaction_shows_no_text_and_keeps_the_facts() {
-        let (result, sent) = send(true, Ok(TmshReply::default()));
+        let done = TmshReply {
+            exit: Some(0),
+            ..TmshReply::default()
+        };
+        let (result, sent) = send(true, Ok(done.clone()));
         assert_eq!((result, sent), (Ok(()), 1));
+
+        let (result, sent) = send(true, Ok(TmshReply::default()));
+        let problem = result.unwrap_err();
+        assert_eq!((problem.delivery, sent), (Delivery::MaybeDelivered, 1));
 
         let refusal = TmshReply {
             stdout: "transaction failed: 01070734:3: bad password (dummy-one)\n".into(),
-            ..TmshReply::default()
+            ..done
         };
         let problem = send(true, Ok(refusal)).0.unwrap_err();
         assert_eq!(problem.class, Class::Refused);

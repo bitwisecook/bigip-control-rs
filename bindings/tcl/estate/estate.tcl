@@ -34,7 +34,7 @@ oo::class create ::bigip::Estate {
         package require bigip::native 1.0
         set data [::bigip::_invoke [list invoke_drivers [::bigip::_driver_handles $drivers]] \
             estate_preview_drivers connected_estate \
-            [dict create manifest $manifest drivers [::bigip::value dict]] $args]
+            [dict create manifest $manifest] $args]
         return [my result $manifest EstatePreview $data]
     }
 

@@ -46,10 +46,10 @@ test("a rehearsal runs each action and gives each failure its fields", () => {
     throw new Error("expected a failure");
   };
   const blocked = failure({ current: shop("other", "/Common/other") });
-  assert.deepEqual([blocked.outcome, blocked.delivery, blocked.blockers[0].reason], ["blocked", "NotSent", "absent"]);
-  assert.deepEqual(failure({ fault: "refuse" }), { outcome: "refused", application: "/Common/shop", delivery: "Answered" });
+  assert.deepEqual([blocked.outcome, blocked.delivery, blocked.blockers[0].reason], ["blocked", "not-sent", "absent"]);
+  assert.deepEqual(failure({ fault: "refuse" }), { outcome: "refused", application: "/Common/shop", delivery: "answered" });
   const lost = failure({ fault: "lose_response" });
-  assert.deepEqual([lost.outcome, lost.delivery, lost.observed.resources.length], ["uncertain", "MaybeDelivered", 2]);
+  assert.deepEqual([lost.outcome, lost.delivery, lost.observed.resources.length], ["uncertain", "maybe-delivered", 2]);
 });
 
 test("an object can have other fields", () => {

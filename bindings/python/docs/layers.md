@@ -4,33 +4,31 @@
 
 | Layer | Input | Result |
 | --- | --- | --- |
-| Driver | Connection settings or a snapshot path | An adaptor connection with the read functions of that driver. |
-| Adaptor | A qualified path such as `/Common/checkout` | A handle with read-only properties. `virtual.destination.address` is a Python IP address if the destination is an IP address. `virtual.pool` is a pool handle if the driver confirms the link. |
+| Driver | A connection or a snapshot path | The reads and writes of one interface. It has no journal and no policy. |
+| Adaptor | One driver, or drivers in order, for each authority | A `Device` for each authority. `device.load` gives an immutable view of typed observations, and `device.transaction` changes them. |
 | Estate | A `Manifest` and an authority-to-driver map or fixture | A preview in dependency order, a list of blockers, or the outcome of a transaction. A manifest records writers, site roles, object identities, desired values and the publication dependency. |
-| Application | A `Release` with that topology, two revisions, the ingress targets and a strategy | A plan in stages. Each stage has the weights before and after the change at each site, and the ordered estate steps. The package changes traffic only in the fixture. |
+| Application | A `Release` with that topology, two revisions, the ingress targets and a strategy | A plan in stages. Each stage has the weights before and after the change at each site, and the ordered estate steps. `Estate(adaptor).transaction` carries out a stage. |
 
-Give the driver details only when you build the adaptor. A handle uses the same
-driver for its properties and for its linked objects. The path, folder and partition
-are subclasses of `str`. An endpoint gives a native IP address. It keeps the
-difference between no route domain or port and an explicit zero.
+Give the driver details only when you open the adaptor. All the reads and changes of a
+device use its drivers. The path, folder and partition are subclasses of `str`. An
+endpoint gives a native IP address. It keeps the difference between no route domain or
+port and an explicit zero.
 
-- `pool.members` gives the member names and the optional endpoints.
-- `pool.destinations` gives the resolved endpoints.
-- `handle.id` gives the identity for an estate. The identity contains the authority,
+- `ltm.Pool(view.get(key))` gives the typed fields of an object.
+- `objects.View.from_observations(view)` gives typed objects with their links.
+- `ObjectId` gives the identity for an estate. The identity contains the authority,
   partition, kind and path. It has no connection. Thus you can put it in a manifest,
   print it in a diagnostic, or compare it between reads.
 
-If the driver cannot establish a property, the adaptor raises
-`ProjectionUnavailableError`. An optional link is `None` only if the driver confirms
-that the link does not exist. The reads of pool members and of the monitor policy are
-independent. If the driver can establish only the policy, `pool.monitor_policy` gives
-a value.
+If the driver did not read a field, a typed class raises `NotLoadedError`. A field is
+`None` only if the driver confirms that it is not set.
 
-For a route that the managed objects do not cover, select its catalogue path on
-`appliance.rest`. That interface returns the native HTTP status, headers and body.
-The [REST reference](../../../reference/python/rest/index.html) gives the request
-parameters. The [managed object reference](../../../reference/python/objects/index.html)
-gives the properties of each kind.
+For a route that the typed classes do not cover, use
+`bigip_control.driver.rest.Route` with the same driver. It returns the native HTTP
+status, headers and body. The [REST reference](../../../reference/python/rest/index.html)
+gives the request parameters. The
+[managed object reference](../../../reference/python/objects/index.html) gives the
+component of each object.
 
 ## Adaptor to estate
 
@@ -38,7 +36,7 @@ Create a `Manifest` from `Authority`, `ServingPath` and `DesiredObject` instance
 desired value is a `PoolConfiguration`, `ListenerConfiguration`,
 `MonitorConfiguration`, `RuleConfiguration` or `DNSConfiguration`. A desired
 destination is the same `Endpoint` type that the `destination` property of a virtual
-server returns. Give a desired linked object as its handle or as its identity. The
+server returns. Give a desired linked object as its identity. The
 estate converts these values when you call an operation.
 
 `Estate.preview()` returns Python objects for the planned steps and the read
@@ -93,4 +91,4 @@ for stage in plan.stages:
         print(site, [(target.target.name, target.basis_points) for target in allocation.after])
 ```
 
-[Two-site release input](../../../fixtures/estate/checkout-two-site-release.json) · [Run promotion and compensation in the fixture](stack-examples.md#traffic-allocation-and-application-releases)
+[Two-site release input](../../../fixtures/estate/checkout-two-site-release.json) · [Commit and revert a canary](stack-examples.md#commit-and-revert-a-canary-on-simulated-devices)

@@ -422,8 +422,20 @@ fn unequal(after: &Expect, state: &FieldState, value: &Value) -> Standing {
         // field without evidence can have another form.
         form == crate::content::ContentForm::Unknown && words(got) == words(&value.to_string())
     };
+    // The device removes blank lines and the spaces around the lines of a
+    // script.
+    let lines = |text: &str| -> Vec<String> {
+        let lines = text.lines().map(str::trim).filter(|line| !line.is_empty());
+        lines.map(str::to_owned).collect()
+    };
     match state {
         FieldState::Unread(_) => Standing::NotProven,
+        FieldState::Known {
+            value: Value::Text(got),
+            ..
+        } if is_code(after) && matches!(value, Value::Text(want) if lines(got) == lines(want)) => {
+            Standing::AnotherForm
+        }
         FieldState::Known { value: got, .. } if same(&got.to_string()) => Standing::AnotherForm,
         FieldState::Opaque(got) if same(got) => Standing::AnotherForm,
         FieldState::Unset if matches!(&*value.to_string(), "" | "none" | "{ }") => Standing::After,

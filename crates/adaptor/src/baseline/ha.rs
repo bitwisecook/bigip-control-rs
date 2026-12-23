@@ -9,6 +9,10 @@ use bigip_call::{Class, Problem};
 use bigip_conf_tree::{tmsh, value::ObjectPath};
 use serde::{Deserialize, Serialize};
 
+pub use bigip_planner::baseline::device_groups::GroupKind;
+
+const LOCAL_ONLY: &str = "/Common/traffic-group-local-only";
+
 /// The capability tuple for the manual device-group push.
 pub const PUSH_ROUTE: &str = "route:tmsh-config-sync:1";
 /// The device-group kind in the capability catalogue.
@@ -87,26 +91,33 @@ impl TrafficStatus {
     }
 }
 
-pub(crate) fn traffic_status(group: &str, text: &str) -> Result<TrafficStatus, Problem> {
+/// The state of each device in each traffic group of one report.
+pub(crate) fn traffic_groups(
+    text: &str,
+) -> Result<BTreeMap<String, BTreeMap<String, String>>, Problem> {
     let report = tmsh::show::field_fmt(text);
     if !report.complete || report.sections.is_empty() {
         return Err(incomplete());
     }
-    let mut members = BTreeMap::new();
+    let mut groups: BTreeMap<String, BTreeMap<String, String>> = BTreeMap::new();
     for section in report.sections {
         let field = |key| {
             let mut matching = section.fields.iter().filter(|field| field.path == key);
             let value = matching.next()?.value.as_str();
             matching.next().is_none().then_some(value)
         };
-        let (Some(name), Some(state), Some(reported_group)) = (
+        // This group never moves, and it can have a row without a device.
+        if field("traffic-group").map(full_path).as_deref() == Some(LOCAL_ONLY) {
+            continue;
+        }
+        let (Some(name), Some(state), Some(group)) = (
             field("device-name"),
             field("failover-state"),
             field("traffic-group"),
         ) else {
             return Err(incomplete());
         };
-        let name = full_path(name);
+        let (name, group) = (full_path(name), full_path(group));
         let header = tmsh::words(&section.header);
         let [module, kind, object] = header.as_slice() else {
             return Err(incomplete());
@@ -114,29 +125,30 @@ pub(crate) fn traffic_status(group: &str, text: &str) -> Result<TrafficStatus, P
         let (header_group, header_device) = object.split_once(':').ok_or_else(incomplete)?;
         if module != "cm"
             || kind != "traffic-group"
-            || full_path(reported_group) != group
             || full_path(header_group) != group
             || full_path(header_device) != name
             || !full_name(&name)
-            || members.insert(name, state.to_owned()).is_some()
+            || groups
+                .entry(group)
+                .or_default()
+                .insert(name, state.to_owned())
+                .is_some()
         {
             return Err(incomplete());
         }
     }
-    Ok(TrafficStatus {
-        group: group.into(),
-        members,
-    })
+    Ok(groups)
 }
 
-/// Configured device-group kind recognised by the baseline.
-#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
-#[serde(rename_all = "kebab-case")]
-pub enum GroupKind {
-    /// A group that synchronises configuration only.
-    SyncOnly,
-    /// A group that synchronises configuration and can move traffic groups.
-    SyncFailover,
+pub(crate) fn traffic_status(group: &str, text: &str) -> Result<TrafficStatus, Problem> {
+    let mut groups = traffic_groups(text)?;
+    match (groups.remove(group), groups.is_empty()) {
+        (Some(members), true) => Ok(TrafficStatus {
+            group: group.into(),
+            members,
+        }),
+        _ => Err(incomplete()),
+    }
 }
 
 /// A reviewed group and its expected management authorities.

@@ -132,7 +132,7 @@ class FixtureTest(unittest.TestCase):
 
 
 class LegacyTest(unittest.TestCase):
-    """The deprecated types are types of the hierarchy for one minor version."""
+    """The errors of one layer are types of the hierarchy."""
 
     def test_bridge_change_keeps_the_error_record_and_delivery(self) -> None:
         from bigip_control._protocol import result
@@ -142,33 +142,25 @@ class LegacyTest(unittest.TestCase):
             result({"version": 1, "error": {
                 "code": "bigip.read.failed", "class": "unavailable", "delivery": "not-sent",
                 "retry": {"advice": "never"}, "message": "the device did not answer",
-                "native": {"status": 503}, "detail": {"tmsh": {"delivery": "NotSent"}},
+                "native": {"status": 503}, "detail": {"tmsh": {"delivery": "not-sent"}},
             }})
         error = failed.exception
         self.assertEqual(error.code, "bigip.read.failed")
         self.assertEqual(error.delivery, Delivery.NOT_SENT)
         self.assertEqual(error.native.status, 503)
 
-    def test_each_deprecated_type_is_a_type_of_the_taxonomy(self) -> None:
-        from bigip_control.adaptor import DriverError
+    def test_each_type_of_a_layer_is_a_type_of_the_taxonomy(self) -> None:
+        from bigip_control._protocol import result
         from bigip_control.driver.declared import DeclarationError, DeclarationReason
-        from bigip_control.driver.tmsh import ChangeError, Delivery
         from bigip_control.model.objects import EditError, NotRecognisedError, PlanBlockedError
 
-        driver = DriverError("no", "Rejected", "Answered", "driver_error")
-        self.assertIsInstance(driver, errors.BigipError)
-        self.assertIsInstance(driver, RuntimeError)
-        self.assertEqual((driver.class_, driver.code, driver.taxonomy_code), ("refused", "driver_error", "bigip.read.failed"))
-        self.assertFalse(driver.retryable())
-        denied = DriverError("no", None, None, "denied")
-        self.assertEqual(denied.class_, "denied")
-        declaration = DeclarationError("bad", next(iter(DeclarationReason)), {})
-        self.assertIsInstance(declaration, errors.InvalidError)
-        self.assertIsInstance(declaration, ValueError)
-        change = ChangeError(Delivery.MAYBE_DELIVERED, "not confirmed")
-        self.assertIsInstance(change, errors.BigipError)
-        self.assertIs(change.delivery, Delivery.MAYBE_DELIVERED)
-        self.assertFalse(change.retryable())
+        with self.assertRaises(errors.DeniedError):
+            result({"error": record("denied", "bigip.protocol.denied")})
+        with self.assertRaises(DeclarationError) as declared:
+            result({"error": record("invalid", detail={"reason": "path", "path": "shop"})})
+        self.assertIsInstance(declared.exception, errors.InvalidError)
+        self.assertIs(declared.exception.reason, DeclarationReason.PATH)
+        self.assertEqual(declared.exception.fields, {"path": "shop"})
         for made, kind in (
             (EditError("refused"), errors.InvalidError),
             (NotRecognisedError("odd"), errors.InvalidError),

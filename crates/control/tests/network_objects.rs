@@ -40,6 +40,10 @@ struct State {
 }
 
 struct Fixture {
+    /// The error text for an absent object.
+    missing: &'static str,
+    /// The reply to a read of the folder of the object, if it is visible.
+    folder: Option<&'static str>,
     read: &'static str,
     reply: Reply,
     protected: bool,
@@ -49,6 +53,8 @@ struct Fixture {
 impl Fixture {
     fn new(read: &'static str, before: Option<&str>, after: &str, reply: Reply) -> Arc<Self> {
         Arc::new(Self {
+            missing: "01020036:3: The requested object (/Common/x) was not found.",
+            folder: None,
             read,
             reply,
             protected: true,
@@ -99,8 +105,14 @@ impl TmshCarrier for Fixture {
             command if command == self.read => match &state.text {
                 Some(text) => text.clone(),
                 None => {
+                    return Ok(failure(self.missing));
+                }
+            },
+            "cd / ; list sys folder /Tenant all-properties" => match self.folder {
+                Some(text) => text.into(),
+                None => {
                     return Ok(failure(
-                        "01020036:3: The requested object (/Common/x) was not found.",
+                        "01020036:3: The requested folder (/Tenant) was not found.",
                     ));
                 }
             },
@@ -422,6 +434,8 @@ fn a_changed_object_or_unprotected_carrier_sends_nothing() {
         }
     ));
     let open = Arc::new(Fixture {
+        missing: "",
+        folder: None,
         read: READ_VLAN,
         reply: Reply::Acknowledge,
         protected: false,
@@ -588,4 +602,85 @@ fn a_receipt_without_its_appliance_stays_in_doubt() {
     }
     assert!(codec.revoke(&call, &unit, Some(&saved)).is_err());
     assert_eq!(fixture.sent().len(), 1);
+}
+
+/// Reads one absent object with this reply of the device.
+fn absent(
+    read: &'static str,
+    object: &NetworkObject,
+    missing: &'static str,
+    folder: Option<&'static str>,
+) -> Result<Observed, Problem> {
+    let mut fixture = Arc::into_inner(Fixture::new(read, None, "", Reply::Acknowledge)).unwrap();
+    fixture.missing = missing;
+    fixture.folder = folder;
+    device(&Arc::new(fixture))
+        .network_object(&Call::new(), object)
+        .map_err(|error| error.problem().clone())
+}
+
+/// The replies of 21.1.0.4 build 0.0.3 in LAB-30.
+#[test]
+fn each_reply_for_an_absent_object_shows_its_absence() {
+    let self_ip = self_ip(AllowService::None);
+    for (read, object, text) in [
+        (
+            READ_VLAN,
+            &vlan(),
+            "01020036:3: The requested VLAN (/Common/client) was not found.",
+        ),
+        (
+            READ_SELF,
+            &self_ip,
+            "01020036:3: The requested self IP (/Common/client-self) was not found.",
+        ),
+        (
+            READ_ROUTE,
+            &route("192.0.2.1"),
+            "route not found: /Common/default",
+        ),
+        (
+            READ_ROUTE,
+            &route("192.0.2.1"),
+            "route not found: Common/default",
+        ),
+    ] {
+        assert_eq!(absent(read, object, text, None), Ok(Observed::Absent));
+    }
+}
+
+#[test]
+fn a_reply_about_something_else_is_not_an_absence() {
+    let route = route("192.0.2.1");
+    for text in [
+        "route not found: /Common/other",
+        "route not found: default",
+        "route not found: /Common/default or its gateway",
+        "route not found:",
+        "Error: route not found: /Common/default",
+    ] {
+        let problem = absent(READ_ROUTE, &route, text, None).unwrap_err();
+        assert_eq!(problem.class, Class::Refused, "{text}");
+    }
+    let vlan_reply = absent(READ_VLAN, &vlan(), "route not found: /Common/client", None);
+    assert_eq!(vlan_reply.unwrap_err().class, Class::Refused);
+}
+
+#[test]
+fn an_absence_needs_a_folder_that_the_account_can_read() {
+    const READ: &str = "cd / ; list /net route /Tenant/r all-properties";
+    let route = NetworkObject::Route {
+        name: "/Tenant/r".into(),
+        network: "10.0.0.0/8".into(),
+        gateway: "192.0.2.1".into(),
+    };
+    let read = |folder| absent(READ, &route, "route not found: /Tenant/r", folder);
+    assert_eq!(
+        read(Some("sys folder Tenant {\n device-group none\n}\n")),
+        Ok(Observed::Absent)
+    );
+    for folder in [None, Some(""), Some("sys folder Other {\n}\n")] {
+        let problem = read(folder).unwrap_err();
+        assert_eq!(problem.code, "bigip.preview.incomplete-baseline");
+    }
 }

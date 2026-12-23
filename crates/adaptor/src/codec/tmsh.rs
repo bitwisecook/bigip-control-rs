@@ -32,7 +32,9 @@ use crate::port::{
 };
 use crate::{Batch, DeviceIdentity, Native, ReadPlan, Source};
 
+mod device_groups;
 pub(crate) mod device_step;
+mod failover;
 mod license;
 mod network;
 mod network_objects;
@@ -95,6 +97,7 @@ pub fn read_files(files: &[TextFile<'_>], plan: &ReadPlan, source: &str) -> Batc
         };
         for input in &mut read.inputs {
             dns_parts(input, file.folder);
+            crate::codec::bare_names(input, file.folder);
         }
         inputs.extend(read.inputs);
     }
@@ -165,7 +168,16 @@ fn dns_parts(input: &mut Input, folder: &str) {
             Input::new(kind.clone(), name)
         };
         for tmsh::Setting { key, value } in tmsh::settings(&block.body) {
-            if known.is_some_and(|known| known.get(&key).is_some()) {
+            let flag = known.and_then(|known| {
+                known.fields.iter().find_map(|field| {
+                    let (opposite, _) = field.opposite.as_ref()?;
+                    let on = *field.tmsh == *key;
+                    (on || **opposite == *key).then(|| (field.name.as_ref(), on))
+                })
+            });
+            if let Some((name, on)) = flag {
+                part.words.insert(name.into(), on.to_string().into());
+            } else if known.is_some_and(|known| known.get(&key).is_some()) {
                 part.words.insert(key.into(), value.into());
             } else {
                 part.lists.entry(key.into()).or_default().push(value.into());
@@ -268,7 +280,7 @@ impl<C: TmshCarrier> TmshCodec<C> {
         }
         let sent = self.driver.merge(call, stanza);
         match sent.map_err(crate::port::commit_error) {
-            Ok(_) => crate::port::verify(self, call, unit, attempt),
+            Ok(_) => self.acknowledged(call, unit, "", attempt),
             Err(cause) if cause.delivery == Delivery::NotSent => Outcome::NotCommitted {
                 proof: Proof::NotSent,
                 cause,
@@ -340,6 +352,9 @@ impl<C: TmshCarrier> TmshCodec<C> {
                 }
             }
             Err(problem) if problem.class == Class::NotFound => {
+                if key.kind.path() == "net/route" {
+                    self.covers_folder_of(call, key.name.as_deref().unwrap_or_default())?;
+                }
                 if !provisioning {
                     batch.epochs.insert(key.clone(), self.epoch(call, key)?);
                 }
@@ -348,6 +363,48 @@ impl<C: TmshCarrier> TmshCodec<C> {
             Err(problem) => return Err(problem),
         }
         Ok(())
+    }
+
+    /// Checks that the account can read the folder of an object, so that a
+    /// not-found shows its absence. Every role reads `/Common`.
+    ///
+    /// # Errors
+    /// Incomplete evidence when the folder was not read.
+    fn covers_folder_of(&self, call: &Call, name: &str) -> Result<(), Problem> {
+        let folder = name.rsplit_once('/').map_or("", |(folder, _)| folder);
+        if folder == "/Common" {
+            return Ok(());
+        }
+        let unread = || {
+            Problem::new(
+                Class::Stale,
+                "bigip.preview.incomplete-baseline",
+                format!("the account did not read the folder of {name}, so the object can exist"),
+            )
+        };
+        let text = match self.driver.list(call, "sys folder", Some(&quote(folder))) {
+            Ok(text) => text,
+            Err(problem)
+                if matches!(
+                    problem.class,
+                    Class::NotFound | Class::Refused | Class::Denied
+                ) =>
+            {
+                return Err(unread());
+            }
+            Err(problem) => return Err(problem),
+        };
+        let (stanzas, complete) = tmsh::stanzas(&text);
+        let found = stanzas.iter().any(|stanza| {
+            matches!(tmsh::words(&stanza.header).as_slice(), [module, kind, found]
+                if module == "sys" && kind == "folder"
+                    && found.trim_start_matches('/') == folder.trim_start_matches('/'))
+        });
+        if complete && found {
+            Ok(())
+        } else {
+            Err(unread())
+        }
     }
 
     /// The copies that the data group of generations of a copy names.
@@ -635,7 +692,7 @@ impl<C: TmshCarrier> Source for TmshCodec<C> {
         &self,
         call: &Call,
         services: &[crate::baseline::services::Service],
-    ) -> Result<Option<crate::baseline::services::States>, Problem> {
+    ) -> Result<Option<crate::baseline::services::Report>, Problem> {
         self.read_services(call, services).map(Some)
     }
 
@@ -1092,7 +1149,7 @@ fn commands(object: &Observation, ops: &[&Operation]) -> Result<Vec<String>, Pro
         .copied()
         .partition(|op| op.target.parent.is_some());
     if own.iter().any(|op| op.change == Change::Delete) {
-        if ops.len() > 1 {
+        if own.len() > 1 || parts.iter().any(|op| op.change != Change::Delete) {
             return Err(Problem::new(
                 Class::Invalid,
                 "bigip.units.delete",
@@ -1123,6 +1180,10 @@ fn commands(object: &Observation, ops: &[&Operation]) -> Result<Vec<String>, Pro
             (_, None) => {}
         }
     }
+    let mut entries = entry_clauses(object, &parts)?;
+    if verb == "create" {
+        settings.append(&mut entries);
+    }
     let mut out = Vec::new();
     if verb == "create" || !settings.is_empty() {
         out.push(format!(
@@ -1130,43 +1191,116 @@ fn commands(object: &Observation, ops: &[&Operation]) -> Result<Vec<String>, Pro
             settings.join(" ")
         ));
     }
-    if !parts.is_empty() {
-        let member_kind = Kind::new(crate::MEMBER);
-        let mut members: Vec<(String, Vec<String>)> = Vec::new();
-        for op in &parts {
-            let member = op.target.name.as_deref().unwrap_or_default();
-            if !object.parts.contains_key(member) {
-                return Err(Problem::new(
-                    Class::Invalid,
-                    "bigip.units.member",
-                    format!("{member} is not in the baseline"),
-                )
-                .target(key.to_string()));
-            }
-            let field_name = op
-                .field
-                .as_deref()
-                .ok_or_else(|| unsupported(key, "no codec adds or removes a member yet".into()))?;
-            let setting = format!(
-                "{} {}",
-                tmsh_name(&member_kind, field_name),
-                tmsh_change(&member_kind, key, field_name, &op.change)?
-            );
-            match members.iter_mut().find(|(m, _)| m == member) {
-                Some((_, settings)) => settings.push(setting),
-                None => members.push((member.to_owned(), vec![setting])),
-            }
-        }
-        let members: Vec<String> = members
-            .iter()
-            .map(|(m, settings)| format!("{} {{ {} }}", quote(m), settings.join(" ")))
-            .collect();
-        out.push(format!(
-            "modify {component} {name} members modify {{ {} }}",
-            members.join(" ")
-        ));
-    }
+    out.extend(
+        entries
+            .into_iter()
+            .map(|clause| format!("modify {component} {name} {clause}")),
+    );
     Ok(out)
+}
+
+/// The word of the collection, the verb, and each entry with its settings.
+type Clause = (String, &'static str, Vec<(String, Vec<String>)>);
+
+/// The clauses that change the entries of an object, such as
+/// `members add { NAME { ratio 2 } }`. A delete comes first, because a new
+/// entry can take the place of an old one.
+fn entry_clauses(object: &Observation, parts: &[&Operation]) -> Result<Vec<String>, Problem> {
+    let owner = &object.key;
+    let mut clauses: Vec<Clause> = Vec::new();
+    for op in parts {
+        let kind = &op.target.kind;
+        let name = op.target.name.as_deref().unwrap_or_default();
+        let (verb, settings) = match (&op.change, op.field.as_deref()) {
+            (Change::Create(fields), _) => {
+                let settings = fields
+                    .iter()
+                    .map(|(field, value)| {
+                        entry_setting(kind, &op.target, field, &Change::Set(value.clone()))
+                    })
+                    .collect::<Result<_, _>>()?;
+                ("add", settings)
+            }
+            (Change::Delete, _) => ("delete", vec![]),
+            (change, field) => {
+                if !object.parts.values().any(|part| part.key == op.target) {
+                    return Err(Problem::new(
+                        Class::Invalid,
+                        "bigip.units.member",
+                        format!("{name} is not in the baseline"),
+                    )
+                    .target(owner.to_string()));
+                }
+                let field = field.unwrap_or_default();
+                ("modify", vec![entry_setting(kind, owner, field, change)?])
+            }
+        };
+        let path = kind.path();
+        let supported = path == crate::MEMBER
+            || crate::codec::dns_entries(&owner.kind).is_some_and(|(_, part)| part == *kind);
+        if !supported {
+            return Err(unsupported(
+                owner,
+                format!("no tmsh route changes an entry of {path}"),
+            ));
+        }
+        let word = path.rsplit('/').next().unwrap_or_default();
+        let at = clauses
+            .iter()
+            .position(|(w, v, _)| w == word && *v == verb)
+            .unwrap_or_else(|| {
+                clauses.push((word.to_owned(), verb, vec![]));
+                clauses.len() - 1
+            });
+        let entries = &mut clauses[at].2;
+        match entries.iter_mut().find(|(entry, _)| entry == name) {
+            Some((_, all)) => all.extend(settings),
+            None => entries.push((name.to_owned(), settings)),
+        }
+    }
+    clauses.sort_by_key(|(_, verb, _)| match *verb {
+        "delete" => 0,
+        "modify" => 1,
+        _ => 2,
+    });
+    Ok(clauses
+        .into_iter()
+        .map(|(word, verb, entries)| {
+            let entries: Vec<String> = entries
+                .iter()
+                .map(|(name, settings)| match verb {
+                    "delete" => quote(name).into_owned(),
+                    _ if settings.is_empty() => format!("{} {{ }}", quote(name)),
+                    _ => format!("{} {{ {} }}", quote(name), settings.join(" ")),
+                })
+                .collect();
+            format!("{word} {verb} {{ {} }}", entries.join(" "))
+        })
+        .collect())
+}
+
+/// One setting of an entry. A flag with two keywords is one of them.
+fn entry_setting(
+    kind: &Kind,
+    key: &ObjectRef,
+    name: &str,
+    change: &Change,
+) -> Result<String, Problem> {
+    if let Some(known) = field(kind, name)
+        && let Some((opposite, _)) = &known.opposite
+    {
+        let on = match change {
+            Change::Set(Value::Flag(on)) => *on,
+            Change::Clear => known.omitted.as_deref() != Some("false"),
+            _ => return Err(unsupported(key, format!("{name} takes only true or false"))),
+        };
+        return Ok(if on { &known.tmsh } else { opposite }.to_string());
+    }
+    Ok(format!(
+        "{} {}",
+        tmsh_name(kind, name),
+        tmsh_change(kind, key, name, change)?
+    ))
 }
 
 fn provisioning_step(op: &Operation) -> Option<Step> {
@@ -1293,12 +1427,15 @@ pub fn units(change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
         let footprint = ops
             .iter()
             .map(|op| match (&op.field, &op.target.parent) {
-                (Some(f), Some(_)) => format!(
-                    "{name}.members.{}.{f}",
-                    op.target.name.as_deref().unwrap_or_default()
-                ),
+                (field, Some(_)) => {
+                    let kind = op.target.kind.path();
+                    let word = kind.rsplit('/').next().unwrap_or_default();
+                    let entry = op.target.name.as_deref().unwrap_or_default();
+                    let field = field.as_deref().map(|f| format!(".{f}"));
+                    format!("{name}.{word}.{entry}{}", field.unwrap_or_default())
+                }
                 (Some(f), None) => format!("{name}.{f}"),
-                (None, _) => name.to_owned(),
+                (None, None) => name.to_owned(),
             })
             .collect();
         let digest = crate::port::baseline_digest(object);
@@ -1588,6 +1725,44 @@ impl<C: TmshCarrier> TmshCodec<C> {
                 .and_then(|data| crate::port::read_fence_record_data(&data)),
             _ => fence_record(&text),
         })
+    }
+
+    /// The outcome of tmsh input that ended with no sign of a failure. tmsh
+    /// gives exit status 0 for any input, so the content decides for a merge,
+    /// and the fence for a transaction whose change the readback does not
+    /// show.
+    fn acknowledged(&self, call: &Call, unit: &Unit, run: &str, attempt: &str) -> Outcome {
+        let outcome = crate::port::verify(self, call, unit, attempt);
+        let Outcome::Committed { readback, .. } = &outcome else {
+            return outcome;
+        };
+        if unit.fence_form() == Fence::None {
+            let unfenced = crate::audit::Settled::Unfenced;
+            return unit
+                .each()
+                .map(|one| crate::audit::audit(self, call, one, attempt, unfenced.clone()))
+                .find(|audited| !matches!(audited, Outcome::Committed { .. }))
+                .unwrap_or(outcome);
+        }
+        if readback.drift.is_empty() {
+            return outcome;
+        }
+        match self.read_fence(call, unit) {
+            Ok(Some((winner, winner_run))) if winner == attempt || winner_run == run => outcome,
+            Ok(Some((winner, _))) => Outcome::LostRace { winner },
+            fence => Outcome::InDoubt {
+                next_check: next_check(),
+                receipt: Some(Receipt::Tmsh { submit_sent: true }),
+                cause: fence.err().unwrap_or_else(|| {
+                    Problem::new(
+                        Class::Unavailable,
+                        "bigip.commit.unknown",
+                        "tmsh reported no failure, and the device shows neither the change nor its fence",
+                    )
+                    .delivered(Delivery::MaybeDelivered)
+                }),
+            },
+        }
     }
 
     fn by_fence(
@@ -2124,7 +2299,7 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
         };
         drop(lines);
         match sent.map_err(crate::port::commit_error) {
-            Ok(()) => crate::port::verify(self, call, unit, attempt),
+            Ok(()) => self.acknowledged(call, unit, run, attempt),
             Err(cause) if cause.delivery == Delivery::NotSent => Outcome::NotCommitted {
                 proof: Proof::NotSent,
                 cause,
@@ -2475,7 +2650,7 @@ mod write_tests {
 
     /// tmsh that fails each merge, and then holds what `store` gives.
     struct FailedMerge {
-        failure: Problem,
+        failure: Result<bigip_transport::TmshReply, Problem>,
         store: Store,
         rule: std::sync::Mutex<Option<String>>,
         merges: std::sync::atomic::AtomicUsize,
@@ -2493,7 +2668,7 @@ mod write_tests {
                 self.merges
                     .fetch_add(1, std::sync::atomic::Ordering::SeqCst);
                 *rule = (self.store)(stanza);
-                return Err(self.failure.clone());
+                return self.failure.clone();
             }
             let found = rule.is_some();
             Ok(bigip_transport::TmshReply {
@@ -2540,21 +2715,50 @@ mod write_tests {
         let call = Call::new();
         // The device applies it, applies nothing, or another writer makes a
         // rule with the same name.
-        let stores: [(Store, bool); 3] = [
+        let stores: [(Store, bool); 4] = [
             (|stanza| Some(stanza.to_owned()), true),
+            // As the device stores it, without the blanks at the line ends.
+            (|stanza| Some(stanza.replace("{\n", "{  \n\n")), true),
             (|_| None, false),
             (|stanza| Some(stanza.replace("hit", "other")), false),
         ];
+        let lost = bigip_transport::lost_reply("the connection closed before the reply");
+        let failed =
+            bigip_driver_rest::native_error(500, b"internal error", bigip_call::RetryClass::Once);
         let failures = [
-            bigip_driver_rest::native_error(500, b"internal error", bigip_call::RetryClass::Once),
-            bigip_transport::lost_reply("the connection closed before the reply"),
+            (failed.code.clone(), Err(failed)),
+            (lost.code.clone(), Err(lost.clone())),
+            // A cut connection: no output and no exit status.
+            (lost.code, Ok(bigip_transport::TmshReply::default())),
         ];
-        for ((store, committed), failure) in stores
+        // An exit status of 0 is no proof, so the content decides at once.
+        for (store, committed) in stores {
+            let device = FailedMerge {
+                failure: Ok(bigip_transport::TmshReply {
+                    exit: Some(0),
+                    ..bigip_transport::TmshReply::default()
+                }),
+                store,
+                rule: std::sync::Mutex::default(),
+                merges: std::sync::atomic::AtomicUsize::default(),
+            };
+            let receipts = Receipts(std::sync::Mutex::default());
+            let sent = TmshCodec::new(&device).submit(&call, &unit, "run", "attempt", &receipts);
+            match sent {
+                Outcome::Committed { .. } => assert!(committed),
+                Outcome::InDoubt { cause, .. } => {
+                    assert!(!committed);
+                    assert_eq!(cause.code, "bigip.audit.in-doubt");
+                }
+                other => panic!("{other:?}"),
+            }
+        }
+        for ((store, committed), (code, failure)) in stores
             .into_iter()
             .flat_map(|store| failures.clone().map(|failure| (store, failure)))
         {
             let device = FailedMerge {
-                failure: failure.clone(),
+                failure,
                 store,
                 rule: std::sync::Mutex::default(),
                 merges: std::sync::atomic::AtomicUsize::default(),
@@ -2563,9 +2767,9 @@ mod write_tests {
             let receipts = Receipts(std::sync::Mutex::default());
             let sent = codec.submit(&call, &unit, "run", "attempt", &receipts);
             let Outcome::InDoubt { cause, .. } = sent else {
-                panic!("{} does not prove a refusal: {sent:?}", failure.code);
+                panic!("{code} does not prove a refusal: {sent:?}");
             };
-            assert_eq!(cause.code, failure.code);
+            assert_eq!(cause.code, code);
             assert_eq!(cause.delivery, Delivery::MaybeDelivered);
             let receipt = receipts.0.lock().unwrap().clone();
             match codec.resolve(&call, &unit, "run", "attempt", receipt.as_ref()) {
@@ -2579,7 +2783,7 @@ mod write_tests {
                     assert_eq!(cause.code, "bigip.audit.in-doubt");
                     assert!(cause.message.contains("/P/redirect"), "{}", cause.message);
                 }
-                other => panic!("{}: {other:?}", failure.code),
+                other => panic!("{code}: {other:?}"),
             }
             assert_eq!(device.merges.load(std::sync::atomic::Ordering::SeqCst), 1);
         }

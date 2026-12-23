@@ -10,21 +10,22 @@
 
 ```python
 import sys
-from bigip_control import Graph, invoke
+from bigip_control import Adaptor, ArchiveDriver, Connection, invoke
+from bigip_control.model.objects import View
 
 # Pass the checkout.scf fixture as the first argument.
-response = invoke("monitor_policy", "min 1 of { /Common/tcp /Common/https }")
-print(response)
-graph = Graph.from_archive(sys.argv[1], format="scf", authority="east")
-print(graph.virtual_server("/Common/checkout").destination.address)
+print(invoke("monitor_policy", "min 1 of { /Common/tcp /Common/https }"))
+device = Adaptor.open({"east": ArchiveDriver(Connection.file(sys.argv[1]))}).device("east")
+view = View.from_observations(device.load("ltm/virtual", follow=["default-pool"]))
+print(view.ltm.virtuals["/Common/checkout"].destination.ip)
 ```
 
-`invoke` runs in the Python process and returns an envelope with a result or an error. The typed graph uses `ipaddress` values. `FixtureRollout` runs promotion and rollback in memory. The [package README](../README.md) has the fixture example.
+`invoke` runs in the Python process and returns an envelope with a result or an error.
+The typed views use `ipaddress` values.
 
-The [managed adaptor](adaptor.md#managed-object-handles) gives handles for virtual
-servers, pools, iRules, monitors and DNS objects. The
-[REST route interface](reference/adaptor/rest.md) gives the native status, headers
-and body on the same connection.
+The [managed adaptor](adaptor.md) reads the objects of a device into typed views and
+changes them in transactions. The [REST route interface](reference/adaptor/rest.md)
+gives the native status, headers and body of any route.
 
 [How the adaptor, estate and application layers fit together](layers.md)
 
@@ -42,85 +43,10 @@ and body on the same connection.
 
 Run one version 1 request and return its response envelope.
 
-## `Graph`
-
-`from_archive(path, *, format, authority=Ellipsis, passphrase=None)`
-
-Open a supported archive and read its configuration members into a graph.
-
-`from_scf(source, *, authority=Ellipsis)`
-
-Build an immutable view of the configuration text.
-
-`pool_link(virtual_server)`
-
-Return the link to the configured default pool, also if the link is unresolved.
-
-`pool_links(virtual_server)`
-
-Return the pool links of the virtual server and of its iRules and policies.
-
-`pools(virtual_server)`
-
-Return each resolved pool one time, in the order of its first link.
-
-## `FixtureRollout`
-
-`apply(*, reject_site=None, fail_verification_site=None)`
-
-Apply one stage. The rollout advances to the next stage only after the verification of the current stage.
-
-`from_json(manifest)`
-
-Prepare a release on a simulated estate with all traffic on blue.
-
-`rollback()`
-
-Restore the allocation from the start of the current stage and report the pending objects.
-
-## Graph example
-
-This script reads an SCF configuration from a string.
-
-```python
-from bigip_control import Graph
-
-graph = Graph.from_scf("""
-ltm pool /Common/backend {
-    monitor min 1 of { /Common/tcp /Common/https }
-    members { /Common/192.0.2.20:8443 { } }
-}
-ltm virtual /Common/checkout {
-    destination /Common/[2001:db8::10%0]:any
-    pool /Common/backend
-}
-""", authority="east")
-vs = graph.virtual_server("/Common/checkout")
-pool = graph.pool("/Common/backend")
-assert vs.pool.path == pool.path
-```
-
 ## API reference
 
 - [`Endpoint`](endpoint.md)
-- [`FixtureRollout`](fixture-rollout.md)
-- [`Graph`](graph.md)
-- [`GraphObject`](graph-object.md)
-- [`ManagedObjectId`](managed-object-id.md)
-- [`Pool`](pool.md)
-- [`PoolLink`](pool-link.md)
-- [`PoolMember`](pool-member.md)
-- [`PoolMonitorMode`](pool-monitor-mode.md)
-- [`PoolMonitorPolicy`](pool-monitor-policy.md)
-- [`RolloutMode`](rollout-mode.md)
-- [`RolloutOutcome`](rollout-outcome.md)
-- [`TrafficWeights`](traffic-weights.md)
-- [`UnresolvedReferenceError`](unresolved-reference-error.md)
-- [`VirtualServer`](virtual-server.md)
-- [`WriteReceipt`](write-receipt.md)
 - [`invoke`](invoke.md)
-
-The [package README](../README.md) shows archive reads, and promotion in stages with compensation.
 
 [Python management examples](stack-examples.md).
 
@@ -132,7 +58,7 @@ contains native IP values and separate counters for the two legs of a connection
 
 <!-- example: source bindings/python/examples/profile/sample_connections.py -->
 
-[Python API reference](../../../python-api/api/bigip_control.adaptor.Adaptor.html#bigip_control.adaptor.Adaptor.sample_connections)
+[Python API reference](../../../python-api/api/bigip_control.profile.connections.sample_connections.html)
 
 ## Plan a declared application
 
@@ -148,12 +74,13 @@ Use a checked workload transaction to change an application.
 [Python workload transaction](reference/adaptor/index.md#plan-onboarding-and-workloads)
 
 `declared.compare` compares a declaration with a saved response. `declared.rehearse`
-runs a plan on a device in memory. A `DeclarationError` has the `reason`, and an
-`ApplyError` has the `outcome`.
+runs a plan on a device in memory. `declared.applications`, `declared.application` and
+`declared.check` read a device through a `RestDriver`. A `DeclarationError` has the
+`reason`, and an `ApplyError` has the `outcome`.
 
 <!-- example: source bindings/python/examples/driver/declared.py -->
 
-[Python API reference](../../../python-api/api/bigip_control.adaptor.Adaptor.html#bigip_control.adaptor.Adaptor.check_declared) · [Rules and limits](../../protocol/docs/declared.md)
+[Python API reference](../../../python-api/api/bigip_control.driver.declared.check.html) · [Rules and limits](../../protocol/docs/declared.md)
 
 ## Use secrets
 
@@ -205,20 +132,19 @@ A `SecretValue` clears its memory at the end of a `with` block. `reveal` returns
 
 ## Use any tmsh component
 
-`Adaptor.tmsh` reads any component of tmsh, and a `bigip_control.driver.tmsh.Writer` changes the
-device. [Example and rules](adaptor.md#use-any-tmsh-component)
+`bigip_control.driver.tmsh.read` reads any component of tmsh, and a `Writer` changes the device. [Example and rules](adaptor.md#use-any-tmsh-component)
 
 ## Write an exchange in Python
 
 To send iControl REST requests with your own HTTP client, make a subclass of
 `transport.Exchange` with a `send` method. It gets a `Request` and returns a
 `rest.Response`. The library makes the requests, checks the answers and puts the value
-of each secret in the request, from the `secrets` of your exchange.
+of each secret in the request. `Providers.secrets` supplies the values.
 
 ```python
 class SessionExchange(transport.Exchange):
-    def __init__(self, session, origin, secrets=None):
-        self.session, self.origin, self.secrets = session, origin, secrets
+    def __init__(self, session, origin):
+        self.session, self.origin = session, origin
 
     def send(self, request):
         answer = self.session.request(
@@ -228,8 +154,9 @@ class SessionExchange(transport.Exchange):
 
 session = requests.Session()
 session.auth = (user, password)
-exchange = SessionExchange(session, "https://bigip.shop.example", EnvSecretResolver())
-adaptor = Adaptor.open({"shop": RestDriver(Connection.exchange(exchange))})
+exchange = SessionExchange(session, "https://bigip.shop.example")
+providers = Providers.in_memory().secrets(EnvSecretResolver())
+adaptor = Adaptor.open({"shop": RestDriver(Connection.exchange(exchange))}, providers)
 ```
 
 Send each request one time. If `send` raises an exception, the library reports that the
@@ -245,30 +172,30 @@ through it.
 
 Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Then run
 `python pool_members.py /Common/backend` with the qualified path of the pool. Each
-named member has a link to its pool, and an optional address, route domain and
-port. If the adaptor cannot make sure that the collection is complete, it raises an
-error.
+line has the name of a member, its address, its route domain and its port. If the
+driver cannot make sure that the collection is complete, the member list is not known
+and the script stops.
 
-To read the members and the monitor policy in one typed observation, pass
-`--with-monitor`. The script then calls `ManagedPool.read_configuration`.
+One load reads the members and the monitor. To print the monitor policy and the
+revision too, pass `--with-monitor`.
 
 <!-- example: source bindings/python/examples/adaptor/pool_members.py -->
 
-[Python API reference](../../../python-api/api/bigip_control.adaptor.ManagedPool.html#bigip_control.adaptor.ManagedPool.members)
+[Python API reference](../../../python-api/api/bigip_control.Device.html#bigip_control.Device.load)
 
 ## Read TCP monitor timing
 
 Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Then run
-`python monitor_timing.py /Common/tcp-check`. The timing object contains the
-interval, the timeout and the revision of one read.
+`python monitor_timing.py /Common/tcp-check`. The script prints the interval, the
+timeout and the revision of one read.
 
 <!-- example: source bindings/python/examples/adaptor/monitor_timing.py -->
 
 ## Read a virtual server's configuration
 
 Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Then run
-`python virtual_configuration.py /Common/frontend`. The managed read returns the
-listener, the optional pool and the ordered iRule links with one revision. An empty
+`python virtual_configuration.py /Common/frontend`. One load reads the
+listener, the optional pool and the ordered iRules with one revision. An empty
 iRule list and an unset pool are valid results.
 
 To read through tmsh on the HTTPS connection, run

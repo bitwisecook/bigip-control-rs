@@ -14,11 +14,25 @@ pub mod tmsh;
 pub mod tmui;
 pub mod zonerunner;
 
-use bigip_object::{Field, Form, Kind};
+use bigip_object::{Field, Form, Input, Kind};
 
-/// The kinds whose objects are in no partition, among those that a field of
-/// the catalogue refers to. A bare name of one, such as `1.1`, is its full name.
-const NO_FOLDER: [&str; 2] = ["net/interface", "asm/signature-sets"];
+/// The kinds whose objects are in no partition. A bare name of one, such as
+/// `1.1`, is its full name. LAB-55 and LAB-59 show each one except the
+/// signature sets. `sys/provision` is also bare on a device, but its key here
+/// is `/MODULE`, which a journal keeps.
+const NO_FOLDER: [&str; 11] = [
+    "asm/signature-sets",
+    "auth/partition",
+    "auth/user",
+    "net/interface",
+    "net/trunk",
+    "sys/db",
+    "sys/disk/logical-disk",
+    "sys/management-ip",
+    "sys/service",
+    "sys/software/image",
+    "sys/software/volume",
+];
 
 fn in_no_folder(kinds: &[Kind]) -> bool {
     !kinds.is_empty() && kinds.iter().all(|kind| NO_FOLDER.contains(&&*kind.path()))
@@ -39,6 +53,31 @@ pub(crate) fn is_short(field: &Field, text: &str) -> bool {
             .any(|word| short(word) && !word.bytes().all(|byte| byte.is_ascii_digit())),
         Form::Link(kinds) | Form::Links(kinds) => !in_no_folder(kinds) && short(text),
         _ => false,
+    }
+}
+
+/// Takes away the folder that the text reader puts before the bare name of an
+/// object that is in no partition, and before each reference to one.
+pub(crate) fn bare_names(input: &mut Input, folder: &str) {
+    let prefix = format!("{}/", folder.trim_end_matches('/'));
+    let bare = |name: &mut Box<str>| {
+        if let Some(short) = name.strip_prefix(&prefix) {
+            *name = short.into();
+        }
+    };
+    if in_no_folder(std::slice::from_ref(&input.kind)) {
+        input.name.iter_mut().for_each(bare);
+    }
+    let known = crate::schema().get(&input.kind);
+    for field in known.into_iter().flat_map(|known| &known.fields) {
+        if in_no_folder(field.form.targets()) {
+            input.words.get_mut(&*field.name).into_iter().for_each(bare);
+            let names = input.lists.get_mut(&*field.name);
+            names.into_iter().flatten().for_each(bare);
+        }
+    }
+    for part in &mut input.parts {
+        bare_names(part, folder);
     }
 }
 

@@ -9,7 +9,11 @@ use pyo3::prelude::*;
 
 pub(crate) fn raise(py: Python<'_>, error: &CoreError) -> PyErr {
     // The record of the core, as every binding has it: one format.
-    let text = bigip_control::record::record(error).to_string();
+    raise_record(py, &bigip_control::record::record(error).to_string())
+}
+
+/// The exception of one error record.
+pub(crate) fn raise_record(py: Python<'_>, text: &str) -> PyErr {
     let made = py
         .import("json")
         .and_then(|json| json.getattr("loads")?.call1((text,)))

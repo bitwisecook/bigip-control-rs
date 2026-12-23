@@ -506,16 +506,6 @@ struct DraftInput {
     preview: Option<Allowed>,
 }
 
-/// Loads a view for a binding that keeps it in this process.
-///
-/// # Errors
-/// Returns the same errors as the `object_view` operation.
-#[cfg(not(target_family = "wasm"))]
-pub fn load(mut input: serde_json::Value) -> Result<View, Failure> {
-    let driver = crate::adaptor::source::take_driver(&mut input)?;
-    crate::adaptor::native::object_view(input, driver)
-}
-
 pub(crate) fn draft(input: serde_json::Value) -> Result<serde_json::Value, Failure> {
     let input: DraftInput = serde_json::from_value(input)?;
     let schema = bigip_adaptor::schema();

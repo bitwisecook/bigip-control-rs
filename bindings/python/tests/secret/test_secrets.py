@@ -10,8 +10,10 @@ import unittest
 from unittest.mock import patch
 
 from bigip_control import estate
-from bigip_control.adaptor import Adaptor, DriverError, ObservationState
+from bigip_control import BigipError, Connection, InvalidError, Providers, RestDriver
 from bigip_control.driver.declared import Declaration, Resource, plan
+from bigip_control.driver.rest import Route
+from bigip_control.model import ObjectId
 from bigip_control.transport import Exchange
 from bigip_control.driver.rest import Response
 from bigip_control.secret import (
@@ -53,7 +55,7 @@ class TokenTest(unittest.TestCase):
             return Declaration("/Common/shop", [Resource("tm:ltm:monitor:http", {"name": "web", "password": password})])
 
         plan(None, monitor(PROBE))
-        with self.assertRaises(DriverError) as raised:
+        with self.assertRaises(InvalidError) as raised:
             plan(None, monitor(VALUE))
         self.assertNotIn(VALUE, str(raised.exception))
 
@@ -75,7 +77,7 @@ class MapTest(unittest.TestCase):
 
     def test_an_error_does_not_repeat_the_map(self):
         for text in (f"{MAP}password = '{VALUE}'", f"token = {VALUE}"):
-            with self.assertRaises(DriverError) as raised:
+            with self.assertRaises(InvalidError) as raised:
                 SecretMap.loads(text)
             self.assertNotIn(VALUE, str(raised.exception))
 
@@ -212,21 +214,22 @@ class Device(Exchange):
 
 class DriverTest(unittest.TestCase):
     def test_a_driver_in_python_reads_and_keeps_its_exception(self):
-        adaptor = Adaptor(driver=Device())
-        answer = adaptor.rest["/mgmt/tm/sys/version"].get()
-        self.assertEqual(answer.status, 200)
-        # An object that is not there is absent, not a failure of the driver.
-        absent = adaptor.virtual_server("/Common/absent")
-        self.assertIs(absent.observe("pool").state, ObservationState.ABSENT)
+        def route(device, template="/mgmt/tm/sys/version"):
+            return Route(RestDriver(Connection.exchange(device)), template)
+
+        self.assertEqual(route(Device()).get().status, 200)
+        # An object that is not there is an answer, not a failure of the driver.
+        absent = route(Device(), "/mgmt/tm/ltm/virtual/{resource-id}").get("/Common/absent")
+        self.assertEqual(absent.status, 404)
 
         class Offline(Device):
             def send(self, request):
                 raise ConnectionError(VALUE)
 
-        with self.assertRaises(DriverError) as raised:
-            Adaptor(driver=Offline())
+        with self.assertRaises(BigipError) as raised:
+            route(Offline()).get()
         self.assertIsInstance(raised.exception.__cause__, ConnectionError)
-        self.assertEqual(raised.exception.delivery, "MaybeDelivered")
+        self.assertEqual(raised.exception.delivery, "maybe-delivered")
         self.assertNotIn(VALUE, str(raised.exception))
 
 
@@ -234,15 +237,13 @@ class ThreadTest(unittest.TestCase):
     def test_other_threads_continue_during_a_call_to_a_device(self):
         # The server is a thread of this program, and its handler closes each connection.
         # If the call stops the other threads, it gets no answer and ends at its timeout.
-        from bigip_control import Connection, Providers, RestDriver
-
         with TCPServer(("127.0.0.1", 0), BaseRequestHandler) as server:
             Thread(target=server.serve_forever, daemon=True).start()
             driver = RestDriver(Connection.https(f"127.0.0.1:{server.server_address[1]}", "admin"))
             providers = Providers(credentials=lambda authority, account: "fixture")
             start = monotonic()
-            with self.assertRaises(DriverError):
-                estate.inspect_rest(driver, "GET", "/mgmt/tm/sys/version", providers=providers)
+            with self.assertRaises(BigipError):
+                Route(driver, "/mgmt/tm/sys/version", providers=providers).get()
             duration = monotonic() - start
             server.shutdown()
         self.assertLess(duration, 4)
@@ -256,7 +257,7 @@ class EstateTest(unittest.TestCase):
         virtual["desired"]["password"] = located
         self.assertEqual(estate.secrets(manifest), {"east": (located,)})
         virtual["desired"]["password"] = SecretToken("kv/shop/probe#password")
-        with self.assertRaisesRegex(DriverError, "add a source to give a location"):
+        with self.assertRaisesRegex(InvalidError, "add a source to give a location"):
             estate.secrets(manifest)
 
     def test_a_rehearsal_asks_the_map_of_each_agent(self):
@@ -267,7 +268,7 @@ class EstateTest(unittest.TestCase):
         def blockers(token, agents):
             virtual["desired"]["password"] = token
             fixture = estate.FixtureBackend(
-                tuple(estate.ObservedObject(estate.ObjectId(**row["id"]),
+                tuple(estate.ObservedObject(ObjectId(**row["id"]),
                                             estate._observation(row["observation"])) for row in document["observed"]),
                 agents=agents,
             )

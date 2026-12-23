@@ -323,8 +323,8 @@ foreach {pair detail} [list {{} {}} {reason no_declaration} \
 if {![[[$app rehearse_declared $plan] comparison] confirmed]} {
     error "unexpected rehearsal"
 }
-foreach {choice outcome delivery} [list [list current [shop other /Common/other]] blocked NotSent \
-        {fault refuse} refused Answered {fault lose_response} uncertain MaybeDelivered] {
+foreach {choice outcome delivery} [list [list current [shop other /Common/other]] blocked not-sent \
+        {fault refuse} refused answered {fault lose_response} uncertain maybe-delivered] {
     if {![catch {$app rehearse_declared $plan $choice} message options]} {
         error "expected the outcome $outcome"
     }

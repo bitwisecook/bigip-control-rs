@@ -109,7 +109,7 @@ impl Shell for Carried {
         let mut tries = 3;
         loop {
             tries -= 1;
-            match self.0.run(call, &request) {
+            match self.0.run(call, &request).and_then(ShellReply::finished) {
                 Err(problem)
                     if tries > 0
                         && (class == RetryClass::Read || problem.delivery == Delivery::NotSent) => {

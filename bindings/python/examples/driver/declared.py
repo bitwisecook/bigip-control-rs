@@ -3,9 +3,9 @@
 from os import environ
 import sys
 
-from bigip_control import Connection, Providers, RestDriver
-from bigip_control.adaptor import Adaptor
-from bigip_control.driver.declared import Declaration, Resource, plan
+from bigip_control import BigipError, Connection, Providers, RestDriver
+from bigip_control.driver import declared
+from bigip_control.driver.declared import Declaration, Resource
 
 
 def shop(application, description):
@@ -28,19 +28,21 @@ connection = Connection.https(
 )
 driver = RestDriver(connection)
 providers = Providers(credentials=lambda authority, account: environ["BIGIP_PASSWORD"])
-device = Adaptor(driver=driver, providers=providers)
-change = plan(shop(application, "before"), shop(application, "after"))
+change = declared.plan(shop(application, "before"), shop(application, "after"))
 
-found = device.declared_applications()
-print(found.device.member, found.device.version, found.device.build)
-print(*found.applications, sep="\n")
-observed = device.declared_application(application).application
-for resource in observed.resources if observed is not None else ():
-    print(resource.kind, resource.path)
-for step in change.changes:
-    print(step.resource.kind, step.resource.name, *step.properties)
-check = device.check_declared(change)
-print("ready", str(check.ready).lower())
-print(*check.blockers, sep="\n")
-for doubt in check.comparison.unconfirmed if check.comparison is not None else ():
-    print(doubt.resource.kind, doubt.resource.name, doubt.property)
+try:
+    found = declared.applications(driver, providers=providers)
+    print(found.device.member, found.device.version, found.device.build)
+    print(*found.applications, sep="\n")
+    observed = declared.application(driver, application, providers=providers).application
+    for resource in observed.resources if observed is not None else ():
+        print(resource.kind, resource.path)
+    for step in change.changes:
+        print(step.resource.kind, step.resource.name, *step.properties)
+    check = declared.check(driver, change, providers=providers)
+    print("ready", str(check.ready).lower())
+    print(*check.blockers, sep="\n")
+    for doubt in check.comparison.unconfirmed if check.comparison is not None else ():
+        print(doubt.resource.kind, doubt.resource.name, doubt.property)
+except BigipError as error:
+    sys.exit(f"{error.code}: {error.message}")

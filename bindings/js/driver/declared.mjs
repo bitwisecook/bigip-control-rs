@@ -239,7 +239,7 @@ export class DeclaredPlan {
  * @typedef {object} ApplyFailure
  * @property {"blocked"|"refused"|"uncertain"|"not_sent"} outcome `refused` means that a read shows the same
  * application. After `uncertain`, read the application before you do anything else.
- * @property {"NotSent"|"MaybeDelivered"|"Answered"} delivery How far the request came.
+ * @property {"not-sent"|"maybe-delivered"|"answered"} delivery How far the request came.
  * @property {string} [application] Path of the application. `not_sent` does not have it.
  * @property {DeclaredBlocker[]} [blockers] Reasons that prevent the plan, for `blocked`.
  * @property {object|null} [observed] Application after the change, for `uncertain`. It is null if the

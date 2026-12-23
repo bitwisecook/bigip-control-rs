@@ -277,7 +277,7 @@ impl Source for Ordered {
         &self,
         call: &Call,
         services: &[crate::baseline::services::Service],
-    ) -> Result<Option<crate::baseline::services::States>, Problem> {
+    ) -> Result<Option<crate::baseline::services::Report>, Problem> {
         let mut failure = None;
         for driver in &self.drivers {
             match driver.source.service_states(call, services) {

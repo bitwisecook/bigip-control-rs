@@ -1,22 +1,21 @@
 # SPDX-License-Identifier: MIT
 
-"""Read the REST catalogue fixture through the installed Python adaptor."""
+"""Read the REST catalogue fixture through the installed Python driver."""
 
 from os import environ
 import sys
 
 from bigip_control import Connection, Providers, RestDriver
-from bigip_control.adaptor import Adaptor
+from bigip_control.driver.rest import Route
 
 
 def main():
     authority = f'127.0.0.1:{environ["BIGIP_REST_FIXTURE_PORT"]}'
     driver = RestDriver(Connection.https(authority, "reader", verify_tls=False))
     providers = Providers(credentials=lambda authority, account: "fixture")
-    rest = Adaptor(driver=driver, providers=providers).rest
     for line in sys.stdin:
         probe, method, template, *parameters = line.rstrip("\n").split("\t")
-        route = rest[template]
+        route = Route(driver, template, providers=providers)
         response = getattr(route, method.lower())(*parameters, query={
             "$select": "fullPath,generation", "name": "a & b", "probe": probe,
         })

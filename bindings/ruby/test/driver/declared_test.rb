@@ -59,9 +59,9 @@ end
 
 raise "wrong rehearsal" unless plan.rehearse.comparison.confirmed?
 {
-  { current: shop("other", application: "/Common/other") } => [:blocked, "NotSent", [:absent], false],
-  { fault: :refuse } => [:refused, "Answered", [], false],
-  { fault: :lose_response } => [:uncertain, "MaybeDelivered", [], true]
+  { current: shop("other", application: "/Common/other") } => [:blocked, "not-sent", [:absent], false],
+  { fault: :refuse } => [:refused, "answered", [], false],
+  { fault: :lose_response } => [:uncertain, "maybe-delivered", [], true]
 }.each do |options, expected|
   error = refused(BigIP::DeclaredApplyError) { plan.rehearse(**options) }
   found = [error.outcome, error.delivery, error.blockers.map(&:reason), !error.observed.nil?]

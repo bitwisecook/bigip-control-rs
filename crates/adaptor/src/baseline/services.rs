@@ -3,7 +3,9 @@
 
 //! Evidence that the services a next step needs are running.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
+
+use bigip_call::Problem;
 
 use super::Readiness;
 
@@ -59,6 +61,15 @@ pub enum ServiceState {
 /// The reported state of each service that was read.
 pub type States = BTreeMap<Service, ServiceState>;
 
+/// What one source read about the services.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Report {
+    /// The state of each service that was asked for.
+    pub states: States,
+    /// The services that the device did not show to this account.
+    pub refused: BTreeSet<Service>,
+}
+
 /// What the next step does with the device.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Purpose {
@@ -104,6 +115,9 @@ pub struct ServiceReadiness {
     pub baseline: Readiness,
     /// The reported state of each service that was read.
     pub services: States,
+    /// Why some services are unknown, when the role of the account cannot
+    /// read them.
+    pub refusal: Option<Problem>,
 }
 
 impl ServiceReadiness {
@@ -125,7 +139,13 @@ impl ServiceReadiness {
     }
 }
 
-/// Reads one supervisor row, such as `restnoded    run (pid 6209) 40 days`.
+/// Whether the device refused the read. It says so with exit status 0.
+pub(crate) fn needs_root(text: &str) -> bool {
+    text.trim() == "You must be root to run this command."
+}
+
+/// Reads one supervisor row, such as `restnoded    run (pid 6209) 40 days`,
+/// or the form of the web server, `httpd (pid 6209) is running...`.
 pub(crate) fn state(service: Service, text: &str) -> ServiceState {
     let mut rows = text.lines().filter(|line| !line.trim().is_empty());
     let (Some(row), None) = (rows.next(), rows.next()) else {
@@ -134,6 +154,17 @@ pub(crate) fn state(service: Service, text: &str) -> ServiceState {
     let mut words = row.split_ascii_whitespace();
     if words.next() != Some(service.as_str()) {
         return ServiceState::Unknown;
+    }
+    if service == Service::Httpd
+        && let Some(pid) = row
+            .strip_prefix("httpd (pid ")
+            .and_then(|rest| rest.trim_end().strip_suffix(") is running..."))
+    {
+        return if pid.trim().parse::<u32>().is_ok_and(|pid| pid != 0) {
+            ServiceState::Running
+        } else {
+            ServiceState::Unknown
+        };
     }
     match words.next().map(|word| word.trim_end_matches(',')) {
         Some("run")

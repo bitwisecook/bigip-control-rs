@@ -2,13 +2,11 @@
 
 """Plan blue/green and canary application releases."""
 
-import json
 from collections.abc import Mapping, Sequence
 from dataclasses import asdict, dataclass
 
-from bigip_control import FixtureRollout
 from bigip_control._protocol import request
-from bigip_control.adaptor import ObjectId
+from bigip_control.model import ObjectId
 from bigip_control.estate import ManifestInput, _identity, _manifest_input
 
 
@@ -93,11 +91,6 @@ def _release_input(release: Release | Mapping[str, object]) -> dict[str, object]
             "rollout": rollout,
         }
     return dict(release)
-
-
-def rehearse(release: Release) -> FixtureRollout:
-    """Open a fixture in memory with all traffic on blue."""
-    return FixtureRollout.from_json(json.dumps(_release_input(release)))
 
 
 def plan(release: Release | Mapping[str, object]) -> ReleasePlan:

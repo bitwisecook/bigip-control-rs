@@ -943,6 +943,9 @@ pub enum Receipt {
         task: Option<crate::baseline::TaskId>,
         /// The member and build before submission. Older receipts lack this evidence.
         device: Option<DeviceIdentity>,
+        /// The file identity and change time of the private RPM copy, read
+        /// after its digest matched. A removal and an older receipt have none.
+        custody: Option<String>,
         /// True once this may have been submitted.
         sent: bool,
     },
@@ -1117,8 +1120,14 @@ impl Receipt {
                 "sent": true, "replacement_device": device,
             }}),
             Self::DeclarationRetirement { device } => json!({"declaration_retirement": device}),
-            Self::ExtensionPackage { task, device, sent } => json!({"extension_package": {
-                "task": task.as_ref().map(crate::baseline::TaskId::as_str), "device": device, "sent": sent,
+            Self::ExtensionPackage {
+                task,
+                device,
+                custody,
+                sent,
+            } => json!({"extension_package": {
+                "task": task.as_ref().map(crate::baseline::TaskId::as_str), "device": device,
+                "custody": custody, "sent": sent,
             }}),
             Self::Iapp { sent, acknowledged } => json!({"iapp": {
                 "sent": sent, "acknowledged": acknowledged,
@@ -1221,6 +1230,7 @@ impl Receipt {
                     id => Some(crate::baseline::TaskId::parse(id.as_str()?).ok()?),
                 },
                 device: read_appliance_identity(&body["device"]),
+                custody: body["custody"].as_str().map(str::to_owned),
                 sent: sent("sent")?,
             },
             "iapp" => Self::Iapp {
@@ -1550,15 +1560,7 @@ fn verify_one(source: &dyn Source, call: &Call, unit: &Unit, attempt: &str) -> O
 
 /// True when a secret field of the after-image shows clear text.
 fn shows_clear(owner: Option<&Observation>, expect: &Expect) -> bool {
-    let mut object = owner;
-    let mut chain = vec![&expect.target];
-    while let Some(parent) = chain.last().and_then(|k| k.parent.as_deref()) {
-        chain.push(parent);
-    }
-    chain.pop();
-    for key in chain.iter().rev() {
-        object = object.and_then(|o| o.parts.get(key.name.as_deref().unwrap_or_default()));
-    }
+    let object = locate(owner, &expect.target);
     let field = expect.field.as_deref().unwrap_or_default();
     object.is_some_and(
         |o| matches!(o.field(field), FieldState::Opaque(text) if &*text == crate::CLEAR),
@@ -1578,7 +1580,12 @@ pub(crate) fn locate<'a>(
     chain.pop();
     let mut object = owner;
     for key in chain.iter().rev() {
-        object = object.and_then(|o| o.parts.get(key.name.as_deref().unwrap_or_default()));
+        object = object.and_then(|o| {
+            o.parts
+                .get(key.name.as_deref().unwrap_or_default())
+                .filter(|part| part.key.kind == key.kind)
+                .or_else(|| o.parts.values().find(|part| part.key == **key))
+        });
     }
     object
 }

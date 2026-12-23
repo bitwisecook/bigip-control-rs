@@ -1,7 +1,6 @@
 # Sample a connection table
 
-Send `connection_sample` with a native REST `driver` and an integer
-`listener_port`. The response contains the `device` that answered, and a `table`.
+Send `connection_sample` on a REST driver, with an integer `listener_port`. The response contains the `device` that answered, and a `table`.
 The table has its `query`, its `connections` and an API `warning` if there is one.
 
 If the driver refuses the read, the operation returns a typed error. It also

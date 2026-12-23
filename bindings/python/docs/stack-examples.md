@@ -2,27 +2,23 @@
 
 [Python manual](index.md)
 
-## Typed model, graph and archives
+## Typed views of a snapshot
 
-[Typed model, graph and archives](../../../docs/guides/model-and-archives.md)
+[Typed model and archives](../../../docs/guides/model-and-archives.md)
 
 ```python
-from bigip_control import Graph
+from bigip_control import Adaptor, ArchiveDriver, Connection
+from bigip_control.model.objects import View
 
-graph = Graph.from_scf("""
-ltm pool /Common/App/backend {
-    members { /Common/App/192.0.2.20:8443 { } }
-}
-ltm virtual /Common/App/checkout {
-    destination /Common/App/[2001:db8::10%0]:any
-    pool /Common/App/backend
-}
-""", authority="east")
-virtual = graph.virtual_server("/Common/App/checkout")
-assert virtual.destination.route_domain == 0
-for link in graph.pool_links(virtual):
-    print(link.parent.path, link.parent_prop, link.reference, link.target.path)
+driver = ArchiveDriver(Connection.file("east.ucs"))
+device = Adaptor.open({"east": driver}).device("east")
+view = View.from_observations(device.load("ltm/virtual", follow=["default-pool", "rules"]))
+for path, virtual in view.ltm.virtuals.items():
+    pool = virtual.links.default_pool
+    print(path, virtual.destination, pool.path, pool.reason)
 ```
+
+A link has a `reason` if the view does not contain its target.
 
 ## Traffic allocation and application releases
 
@@ -31,3 +27,10 @@ for link in graph.pool_links(virtual):
 [Traffic allocation and application releases](../../../docs/guides/application.md)
 
 <!-- example: source bindings/python/examples/orchestrator/rollout.py -->
+
+## Commit and revert a canary on simulated devices
+
+`FixtureDevice` answers iControl REST in memory, so the same code runs without a
+BIG-IP. Run `python layers.py --typed`.
+
+<!-- example: source bindings/python/examples/layers.py -->

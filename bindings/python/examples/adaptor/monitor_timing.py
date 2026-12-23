@@ -3,8 +3,8 @@
 import argparse
 from os import environ
 
-from bigip_control import Connection, Providers, RestDriver
-from bigip_control.adaptor import Adaptor
+from bigip_control import Adaptor, Connection, Providers, RestDriver
+from bigip_control.model import ltm
 
 parser = argparse.ArgumentParser(description="Read a BIG-IP TCP monitor's probe timing")
 parser.add_argument("monitor", help="Qualified TCP monitor path")
@@ -18,5 +18,13 @@ connection = Connection.https(
 )
 driver = RestDriver(connection)
 providers = Providers(credentials=lambda authority, account: environ["BIGIP_PASSWORD"])
-timing = Adaptor(driver=driver, providers=providers).monitor(args.monitor).read_timing()
-print(timing.interval, timing.timeout, timing.revision)
+device = Adaptor.open({"site": driver}, providers).device("site")
+
+key = device.key("ltm/monitor/tcp", args.monitor)
+observation = device.load(keys=[key]).get(key)
+if observation is None or observation.presence != "present":
+    raise SystemExit(f"{args.monitor} is not present")
+monitor = ltm.MonitorTcp(observation)
+if monitor.interval is None or monitor.timeout is None:
+    raise SystemExit(f"{args.monitor} has no timing")
+print(monitor.interval, monitor.timeout, observation.revision)

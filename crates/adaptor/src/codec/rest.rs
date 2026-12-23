@@ -23,10 +23,12 @@ use serde_json::{Value as Json, json};
 mod access_copy;
 mod cycle;
 mod managed;
+mod parts;
 mod reply;
 
 pub use cycle::{ACCESS_APPLY_ROUTE, WAF_BULK_ROUTE, access_apply_unit, waf_bulk_unit};
 pub use managed::ManagedReads;
+pub use parts::PART_ROUTE;
 pub use reply::{ReplyError, read_object};
 
 /// The REST path of an object.
@@ -532,7 +534,9 @@ impl<E: HttpExchange> RestCodec<E> {
             }
             bigip_planner::baseline::network_objects::KIND
             | bigip_planner::baseline::license::KIND
-            | bigip_planner::baseline::trust::KIND => {
+            | bigip_planner::baseline::trust::KIND
+            | bigip_planner::baseline::device_groups::KIND
+            | bigip_planner::baseline::failover::KIND => {
                 return Err(Problem::new(
                     Class::Unsupported,
                     "bigip.connection.carrier",
@@ -918,7 +922,7 @@ fn steps(object: &Observation, ops: &[&Operation]) -> Result<(Vec<Step>, Vec<Nee
             route: route.into(),
         });
     };
-    let (parts, own): (Vec<&Operation>, Vec<&Operation>) = ops
+    let (entries, own): (Vec<&Operation>, Vec<&Operation>) = ops
         .iter()
         .copied()
         .partition(|op| op.target.parent.is_some());
@@ -930,7 +934,7 @@ fn steps(object: &Observation, ops: &[&Operation]) -> Result<(Vec<Step>, Vec<Nee
     let delete = own.iter().find(|op| op.change == Change::Delete);
     let fields: Vec<&&Operation> = own.iter().filter(|op| op.field.is_some()).collect();
     if let Some(op) = delete {
-        if own.len() > 1 || !parts.is_empty() {
+        if own.len() > 1 || entries.iter().any(|op| op.change != Change::Delete) {
             return Err(Problem::new(
                 Class::Invalid,
                 "bigip.units.delete",
@@ -957,6 +961,10 @@ fn steps(object: &Observation, ops: &[&Operation]) -> Result<(Vec<Step>, Vec<Nee
             let (word, value) = rest_field(kind, key, name, &op.change)?;
             body.insert(word, value);
         }
+        parts::into_create(key, &entries, &mut body)?;
+        for op in &entries {
+            need(op, PART_ROUTE);
+        }
         out.push(Step::Rest {
             method: "POST".into(),
             path: format!("/mgmt/tm/{}", kind.path()),
@@ -976,20 +984,22 @@ fn steps(object: &Observation, ops: &[&Operation]) -> Result<(Vec<Step>, Vec<Nee
             body: Json::Object(body),
         });
     }
-    if !parts.is_empty() {
-        if parts.iter().any(|op| op.field.is_none()) {
-            return Err(unsupported(
-                key,
-                "no codec adds or removes a member yet".into(),
-            ));
+    if entries.is_empty() || create.is_some() {
+        return Ok((out, needs));
+    }
+    if parts::needed(key, &entries) {
+        for op in &entries {
+            need(op, PART_ROUTE);
         }
-        for op in &parts {
+        out.extend(parts::steps(object, &entries)?);
+    } else {
+        for op in &entries {
             need(op, ROUTE);
         }
         out.push(Step::Rest {
             method: "PATCH".into(),
             path,
-            body: members(object, &parts)?,
+            body: members(object, &entries)?,
         });
     }
     Ok((out, needs))
@@ -1079,6 +1089,7 @@ fn projection_digest(object: &Observation, ops: &[&Operation]) -> String {
         for (name, member) in &object.parts {
             hash.update(name.as_bytes());
             let mut fields = vec!["ratio", "session"];
+            fields.extend(bigip_planner::parts::order_field(&member.key.kind));
             fields.extend(ops.iter().filter_map(|op| op.field.as_deref()));
             fields.sort_unstable();
             fields.dedup();
@@ -1143,7 +1154,14 @@ pub fn units(change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
             };
             footprint.extend(write);
         }
-        if ops.iter().any(|op| op.target.parent.is_some()) {
+        let entries: Vec<&Operation> = ops
+            .iter()
+            .copied()
+            .filter(|op| op.target.parent.is_some())
+            .collect();
+        if parts::needed(owner, &entries) {
+            footprint.extend(parts::footprint(object, &entries));
+        } else if !entries.is_empty() {
             footprint.extend(object.parts.keys().map(|m| format!("{name}.members.{m}")));
         }
         needs.sort();
@@ -1500,6 +1518,7 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
             OBJECT_ROUTE,
             ROUTE,
             MEMBER_ROUTE,
+            PART_ROUTE,
             crate::codec::declared::ROUTE,
             onboarding::ROUTE,
             extensions::ROUTE,
@@ -1511,7 +1530,8 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
             crate::copy::access::ACCESS_COPY_ROUTE,
             crate::copy::GENERATION_ROUTE,
         ];
-        (routes.contains(&unit.route.as_str()) && !unit.steps.iter().any(Step::is_tmsh))
+        (unit.route.split('+').all(|route| routes.contains(&route))
+            && !unit.steps.iter().any(Step::is_tmsh))
             || (crate::codec::tmui::owns(unit) && self.tmui.is_some())
     }
 

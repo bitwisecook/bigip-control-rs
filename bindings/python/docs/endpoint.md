@@ -2,28 +2,15 @@
 
 [Python manual](index.md#api-reference)
 
-The destination of a virtual server or the endpoint of a pool member. An IP address has an `ipaddress` type from the standard library.
+The destination of a virtual server or the endpoint of a pool member, in the configuration values of an estate manifest. An IP address has an `ipaddress` type from the standard library.
 
 ## Example
 
 ```python
-from bigip_control import Graph
+from bigip_control import Endpoint
 
-graph = Graph.from_scf("""
-ltm pool /Common/backend {
-    monitor min 1 of { /Common/tcp /Common/https }
-    members { /Common/192.0.2.20:8443 { } }
-}
-ltm virtual /Common/checkout {
-    destination /Common/192.0.2.10:443
-    pool /Common/backend
-}
-""", authority="east")
-vs = graph.virtual_server("/Common/checkout")
-
-endpoint = vs.destination
-if endpoint is not None:
-    print(endpoint.address, endpoint.route_domain, endpoint.port)
+endpoint = Endpoint.parse("/Common/App/[2001:db8::10%7]:443")
+print(endpoint.address, endpoint.route_domain, endpoint.port, endpoint.folder)
 ```
 
 ## address

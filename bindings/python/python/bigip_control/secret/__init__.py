@@ -100,7 +100,7 @@ class SecretError(_errors.BigipError):
         reason = SecretReason(reason)
         class_ = _CLASS.get(reason.value, "invalid")
         code = f"bigip.secret.{reason.value.replace('_', '-')}"
-        record = _errors._legacy(class_, code, message)
+        record = _errors._local(class_, code, message)
         _errors.BigipError.__init__(self, record)
         self.reason = reason
 
@@ -193,12 +193,12 @@ class SecretMap:
     """
 
     def __init__(self, fields: Mapping[str, object]) -> None:
-        """Use the fields that the TOML text has. Raises :class:`.adaptor.DriverError`."""
+        """Use the fields that the TOML text has. Raises :class:`.errors.InvalidError`."""
         self._fields = _request("secret_map", dict(fields))
 
     @classmethod
     def loads(cls, text: str) -> SecretMap:
-        """Read the map from TOML text. Raises :class:`.adaptor.DriverError`."""
+        """Read the map from TOML text. Raises :class:`.errors.InvalidError`."""
         found = cls.__new__(cls)
         found._fields = _request("secret_map", text)
         return found

@@ -1,0 +1,268 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+//! The entries of an object in REST. A subcollection takes one request for
+//! each entry, so the other entries do not change. A wide IP has its pools
+//! in the object, so a change writes the whole list in its order.
+
+use std::collections::BTreeMap;
+
+use bigip_call::Problem;
+use bigip_driver_rest::rest_name;
+use bigip_object::{FieldState, Kind, ObjectRef, Observation, Presence, Value};
+use bigip_planner::{Change, Operation, parts::order_field};
+use serde_json::{Map, Value as Json, json};
+
+use super::{object_path, rest_change, rest_field, unsupported};
+use crate::port::Step;
+
+/// The route of a create, a change or a delete of the entries of one object
+/// through a fenced REST transaction.
+pub const PART_ROUTE: &str = "route:rest-part:1";
+
+/// Where REST has the entries of a kind.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Place {
+    /// A subcollection under the object, with its name in a create.
+    Subcollection(&'static str, &'static str),
+    /// A list in the object.
+    Inline(&'static str),
+}
+
+fn place(owner: &ObjectRef, kind: &Kind) -> Result<Place, Problem> {
+    let path = kind.path();
+    match path.split('/').collect::<Vec<_>>()[..] {
+        ["ltm", "pool", "members"] | ["gtm", "pool", _, "members"] => {
+            Ok(Place::Subcollection("members", "members"))
+        }
+        ["gtm", "server", "virtual-servers"] => {
+            Ok(Place::Subcollection("virtual-servers", "virtualServers"))
+        }
+        ["gtm", "wideip", _, "pools"] => Ok(Place::Inline("pools")),
+        _ => Err(unsupported(
+            owner,
+            format!("no REST route adds, changes or removes an entry of {path}"),
+        )),
+    }
+}
+
+/// True when an operation makes or removes an entry, or changes an entry of
+/// an object that the whole-pool write does not carry.
+pub(super) fn needed(owner: &ObjectRef, parts: &[&Operation]) -> bool {
+    !parts.is_empty()
+        && (owner.kind.path() != crate::POOL || parts.iter().any(|op| op.field.is_none()))
+}
+
+fn name(op: &Operation) -> &str {
+    op.target.name.as_deref().unwrap_or_default()
+}
+
+/// The body of a new entry.
+fn entry(op: &Operation, fields: &BTreeMap<Box<str>, Value>) -> Result<Map<String, Json>, Problem> {
+    let mut body = Map::from_iter([("name".to_owned(), json!(name(op)))]);
+    for (field, value) in fields {
+        let change = Change::Set(value.clone());
+        let (word, value) = rest_field(&op.target.kind, &op.target, field, &change)?;
+        body.insert(word, value);
+    }
+    Ok(body)
+}
+
+/// Adds the entries of a new object to the body of its create.
+pub(super) fn into_create(
+    owner: &ObjectRef,
+    parts: &[&Operation],
+    body: &mut Map<String, Json>,
+) -> Result<(), Problem> {
+    let mut lists: BTreeMap<&str, Vec<(Option<i64>, Json)>> = BTreeMap::new();
+    for op in parts {
+        let Change::Create(fields) = &op.change else {
+            return Err(unsupported(
+                owner,
+                format!("{} is new, so it takes only new entries", op.target),
+            ));
+        };
+        let word = match place(owner, &op.target.kind)? {
+            Place::Subcollection(_, word) | Place::Inline(word) => word,
+        };
+        lists
+            .entry(word)
+            .or_default()
+            .push((position(op, fields), Json::Object(entry(op, fields)?)));
+    }
+    for (word, mut list) in lists {
+        list.sort_by_key(|(position, _)| *position);
+        body.insert(
+            word.into(),
+            list.into_iter().map(|(_, entry)| entry).collect(),
+        );
+    }
+    Ok(())
+}
+
+fn position(op: &Operation, fields: &BTreeMap<Box<str>, Value>) -> Option<i64> {
+    match fields.get(order_field(&op.target.kind)?) {
+        Some(Value::Integer(position)) => Some(*position),
+        _ => None,
+    }
+}
+
+/// The steps of the operations on the entries of an object that exists: the
+/// deletes first, because a new entry can take the place of an old one.
+pub(super) fn steps(object: &Observation, parts: &[&Operation]) -> Result<Vec<Step>, Problem> {
+    let owner = &object.key;
+    let base = object_path(owner);
+    let (mut deletes, mut adds) = (Vec::new(), Vec::new());
+    let mut changes: Vec<(String, Map<String, Json>)> = Vec::new();
+    let mut inline: Vec<(&Kind, &str)> = Vec::new();
+    for op in parts {
+        let kind = &op.target.kind;
+        let word = match place(owner, kind)? {
+            Place::Subcollection(word, _) => word,
+            Place::Inline(word) => {
+                if !inline.contains(&(kind, word)) {
+                    inline.push((kind, word));
+                }
+                continue;
+            }
+        };
+        let path = format!("{base}/{word}/{}", rest_name(name(op)));
+        match (&op.change, op.field.as_deref()) {
+            (Change::Create(fields), _) => adds.push(Step::Rest {
+                method: "POST".into(),
+                path: format!("{base}/{word}"),
+                body: Json::Object(entry(op, fields)?),
+            }),
+            (Change::Delete, _) => deletes.push(Step::Rest {
+                method: "DELETE".into(),
+                path,
+                body: Json::Null,
+            }),
+            (change, Some(field)) => {
+                let (word, value) = rest_field(kind, &op.target, field, change)?;
+                match changes.iter_mut().find(|(at, _)| *at == path) {
+                    Some((_, body)) => {
+                        body.insert(word, value);
+                    }
+                    None => changes.push((path, Map::from_iter([(word, value)]))),
+                }
+            }
+            (change, None) => {
+                rest_change(kind, &op.target, "", change)?;
+            }
+        }
+    }
+    let mut out = deletes;
+    out.extend(changes.into_iter().map(|(path, body)| Step::Rest {
+        method: "PATCH".into(),
+        path,
+        body: Json::Object(body),
+    }));
+    out.extend(adds);
+    for (kind, word) in inline {
+        out.push(Step::Rest {
+            method: "PATCH".into(),
+            path: base.clone(),
+            body: json!({ word: list(object, kind, parts)? }),
+        });
+    }
+    Ok(out)
+}
+
+/// The whole list of the entries of one kind after the operations, in order.
+fn list(object: &Observation, kind: &Kind, parts: &[&Operation]) -> Result<Json, Problem> {
+    let mut entries: BTreeMap<&ObjectRef, BTreeMap<Box<str>, Value>> = BTreeMap::new();
+    for part in object.parts.values().filter(|part| part.key.kind == *kind) {
+        let mut fields = BTreeMap::new();
+        for (field, state) in &part.fields {
+            match state {
+                FieldState::Known { value, .. } => {
+                    fields.insert(field.clone(), value.clone());
+                }
+                FieldState::Unset => {}
+                _ => {
+                    return Err(unsupported(
+                        &object.key,
+                        format!("{} {field} would be lost in a write of the list", part.key),
+                    ));
+                }
+            }
+        }
+        entries.insert(&part.key, fields);
+    }
+    for op in parts.iter().filter(|op| op.target.kind == *kind) {
+        match (&op.change, op.field.as_deref()) {
+            (Change::Create(fields), _) => {
+                entries.insert(&op.target, fields.clone());
+            }
+            (Change::Delete, _) => {
+                entries.remove(&op.target);
+            }
+            (Change::Set(value), Some(field)) => {
+                entries
+                    .entry(&op.target)
+                    .or_default()
+                    .insert(field.into(), value.clone());
+            }
+            (Change::Clear, Some(field)) => {
+                entries.entry(&op.target).or_default().remove(field);
+            }
+            _ => {
+                return Err(unsupported(
+                    &object.key,
+                    format!("{} takes a value or a clear", op.target),
+                ));
+            }
+        }
+    }
+    let order = order_field(kind);
+    let mut list = Vec::new();
+    for (key, fields) in entries {
+        let place = match order.and_then(|field| fields.get(field)) {
+            Some(Value::Integer(place)) => Some(*place),
+            _ if order.is_some() => {
+                return Err(unsupported(
+                    &object.key,
+                    format!("{key} has no place in the list"),
+                ));
+            }
+            _ => None,
+        };
+        let mut body = Map::from_iter([("name".to_owned(), json!(key.name))]);
+        for (field, value) in fields {
+            let (word, value) = rest_field(kind, key, &field, &Change::Set(value))?;
+            body.insert(word, value);
+        }
+        list.push((place, Json::Object(body)));
+    }
+    list.sort_by_key(|(place, _)| *place);
+    Ok(list.into_iter().map(|(_, entry)| entry).collect())
+}
+
+/// The entries that the steps write: those of the operations, or each one
+/// for a write of the whole list.
+pub(super) fn footprint(object: &Observation, parts: &[&Operation]) -> Vec<String> {
+    let owner = object.key.name.as_deref().unwrap_or_default();
+    let mut out = Vec::new();
+    let mut add = |key: &ObjectRef| {
+        let kind = key.kind.path();
+        let word = kind.rsplit('/').next().unwrap_or_default();
+        let write = format!("{owner}.{word}.{}", key.name.as_deref().unwrap_or_default());
+        if !out.contains(&write) {
+            out.push(write);
+        }
+    };
+    for op in parts {
+        if matches!(place(&object.key, &op.target.kind), Ok(Place::Inline(_)))
+            && object.presence == Presence::Present
+        {
+            object
+                .parts
+                .values()
+                .filter(|part| part.key.kind == op.target.kind)
+                .for_each(|part| add(&part.key));
+        }
+        add(&op.target);
+    }
+    out
+}

@@ -352,7 +352,7 @@ extension Cli {
 
         /// Definition.
         public var definition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "definition") }
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "code") }
         }
 
         /// app-service.
@@ -439,10 +439,10 @@ extension Cli {
 
         /// Sets `definition`.
         public func set(definition value: Swift.String) throws(BigipErrors.BigipError) {
-            try _target.set("definition", .text(value))
+            try _target.set("code", .text(value))
         }
         /// Gives `definition` back its default.
-        public func clearDefinition() throws(BigipErrors.BigipError) { try _target.clear("definition") }
+        public func clearDefinition() throws(BigipErrors.BigipError) { try _target.clear("code") }
 
         /// Sets `app-service`.
         public func set(appService value: Swift.String) throws(BigipErrors.BigipError) {

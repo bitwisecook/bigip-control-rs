@@ -138,8 +138,10 @@ pub fn invoke_value(operation: &str) {
         with tempfile.TemporaryDirectory() as work:
             protocol = Path(work) / "protocol.rs"
             protocol.write_text(source)
-            with patch.object(coverage, "PROTOCOL", protocol):
-                self.assertEqual(coverage.operations(), {"monitor_policy", "endpoint_parse", "rest_bind"})
+            with patch.object(coverage, "PROTOCOL", (protocol,)):
+                self.assertEqual(coverage.operations(), {
+                    "connected_only", "monitor_policy", "endpoint_parse", "rest_bind",
+                })
 
 
 class CoverageTest(unittest.TestCase):

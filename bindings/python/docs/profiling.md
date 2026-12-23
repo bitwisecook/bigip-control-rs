@@ -16,7 +16,7 @@ count. A dash means that the response does not contain the counter.
 Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Then run
 `python bindings/python/examples/profile/sample_timing.py /Common/checkout`. The script
 prints the verified device, the warning from the appliance and the event counters. The
-read uses the iControl REST connection of the adaptor.
+read uses the `RestDriver` that you give to `profile.sample_timing`.
 
 <!-- example: source bindings/python/examples/profile/sample_timing.py -->
 

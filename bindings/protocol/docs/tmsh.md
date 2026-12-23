@@ -10,7 +10,7 @@ operations, over SSH and over iControl REST. An archive and a browser have none.
 | Language | Read | Change |
 | --- | --- | --- |
 | Rust | `driver::tmsh::query::Query::run` | `tmsh::Writer` |
-| Python | `Adaptor.tmsh` | `tmsh.Writer` |
+| Python | `tmsh.read` | `tmsh.Writer` |
 | Go | `TmshDriver.Read` | `TmshDriver.Writer` |
 | JavaScript, TypeScript | `TmshDriver.read` | `TmshDriver.writer` |
 | Ruby | `TmshDriver#read` | `TmshDriver#writer` |
@@ -91,9 +91,9 @@ A failed change has one of these values, and the message of the device or of the
 
 | Delivery | Meaning |
 | --- | --- |
-| `NotSent` | The device did not get the change. |
-| `Answered` | The device refused the change. |
-| `MaybeDelivered` | The result is not known. Read the objects before you send another change. |
+| `not-sent` | The device did not get the change. |
+| `answered` | The device refused the change. |
+| `maybe-delivered` | The result is not known. Read the objects before you send another change. |
 
 The envelope has it in `error.detail.tmsh.delivery`. An error without this field is an
 invalid request, which the library did not send.

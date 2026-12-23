@@ -1,12 +1,13 @@
 # SPDX-License-Identifier: MIT
 
-"""Read catalogued REST routes on the connection of an adaptor."""
+"""Read catalogued REST routes on the connection of a REST driver."""
 
 import json
+from base64 import b64decode
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 
-from bigip_control._native import ManagedSession, NativeDriverError
+from bigip_control._native import Providers, RestDriver
 
 QueryValue = str | int | bool
 
@@ -50,20 +51,33 @@ class Response:
 
 @dataclass(frozen=True)
 class Route:
-    """A route template of the catalogue. The path parameters of each call are in template order."""
+    """A route template of the catalogue, on a driver.
 
-    _session: ManagedSession = field(repr=False)
+    The path parameters of each call are in template order. The ``providers`` give the password
+    of the account. ``timeout`` is the limit of one call in seconds; after it, the call raises
+    ``TimeoutError`` and sends nothing more::
+
+        reply = Route(driver, "/mgmt/tm/ltm/pool/{resource-id}", providers=providers).get("/Common/web")
+
+    A response with any status is a result. A call raises a
+    :class:`~bigip_control.errors.BigipError` if the device does not answer, or if another
+    device answers during the call.
+    """
+
+    driver: RestDriver = field(repr=False)
     template: str
+    providers: Providers | None = field(default=None, kw_only=True, repr=False)
+    timeout: float | None = field(default=None, kw_only=True)
 
     def _inspect(self, method: str, parameters: tuple[str, ...], query: Mapping[str, QueryValue]) -> Response:
-        from bigip_control.adaptor import DriverError
+        from bigip_control._protocol import call
 
-        pairs = list(_query_values(query).items())
-        try:
-            status, headers, content = self._session.inspect(method, self.template, list(parameters), pairs)
-        except NativeDriverError as error:
-            raise DriverError(*error.args) from error
-        return Response(status, tuple(headers), content)
+        reply = call(self.driver, "rest_inspect", {
+            "method": method, "route": self.template, "parameters": parameters, "query": _query_values(query),
+        }, self.providers, self.timeout)
+        encoded = reply["body"] if reply["encoding"] == "base64" else reply.get("body_base64", "")
+        headers = tuple((name, value) for name, value in reply["headers"])
+        return Response(reply["status"], headers, b64decode(encoded))
 
     def request_target(self, *parameters: str, query: Mapping[str, QueryValue] | None = None) -> str:
         """Encode the request target of this route. Opens no connection."""
@@ -102,13 +116,3 @@ class Route:
     def options(self, *parameters: str, query: Mapping[str, QueryValue] | None = None) -> Response:
         """Send an OPTIONS request. The response gives the methods that the appliance supports."""
         return self._inspect("OPTIONS", parameters, query or {})
-
-
-@dataclass(frozen=True)
-class RestClient:
-    """The REST routes of a connected adaptor. Index it with a route template."""
-
-    _session: ManagedSession = field(repr=False)
-
-    def __getitem__(self, template: str) -> Route:
-        return Route(self._session, template)

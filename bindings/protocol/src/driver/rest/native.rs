@@ -10,17 +10,14 @@ use bigip_driver_rest::{
     RestDriver,
     routes::{EndpointPath, InspectMethod},
 };
-use bigip_transport::HttpReply;
+use bigip_transport::{HttpExchange, HttpReply};
 use serde::Deserialize;
 use serde_json::{Value, json};
 
 use super::bind_route;
 use crate::{
     Failure,
-    adaptor::{
-        session::Session,
-        source::{Source, rest_read_failure},
-    },
+    adaptor::{operations::rest_read_failure, session::Session},
     driver::pinned_rest::read_pinned,
 };
 
@@ -35,12 +32,10 @@ struct InspectInput {
     query: BTreeMap<String, String>,
 }
 
-pub(crate) fn inspect(input: Value, source: impl Source) -> Result<Value, Failure> {
+pub(crate) fn inspect(input: Value, transport: impl HttpExchange) -> Result<Value, Failure> {
     let input: InspectInput = serde_json::from_value(input)?;
     let endpoint = bind_route(&input.route, &input.parameters, &input.query)?;
-    // Keep the response limit of the previous native inspection entry point.
-    let driver =
-        RestDriver::new(source.rest_exchange("route inspection", Some(256 * 1024 * 1024))?);
+    let driver = RestDriver::new(transport);
     let call = Call::new();
     let identity = driver
         .appliance_identity(&call)
@@ -93,9 +88,9 @@ fn inspection_result(response: &HttpReply) -> Value {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{Code, invoke_value, invoke_value_over};
+    use crate::{Code, invoke_value_over};
     use bigip_control::http::Uri;
-    use bigip_transport::{HttpExchange, HttpReply, HttpRequest};
+    use bigip_transport::HttpRequest;
     use std::sync::{Arc, Mutex};
 
     struct Peer {
@@ -223,7 +218,7 @@ mod tests {
     }
 
     #[test]
-    fn inspect_rejects_mutations_and_uncatalogued_routes_without_opening_a_connection() {
+    fn inspect_rejects_mutations_and_uncatalogued_routes_without_a_request() {
         for input in [
             request("POST", "/mgmt/tm/ltm/virtual", &json!([]), &json!({})),
             request(
@@ -239,12 +234,14 @@ mod tests {
                 &json!({}),
             ),
         ] {
-            let mut input = input;
-            input["driver"] = json!({
-                "kind":"rest", "host":"test.invalid", "username":"reader", "password":"fixture",
-            });
-            let failure = invoke_value("rest_inspect", input).unwrap_err();
+            let requests = Arc::new(Mutex::new(Vec::new()));
+            let peer = Peer {
+                requests: requests.clone(),
+                changes: false,
+            };
+            let failure = invoke_value_over("rest_inspect", input, peer).unwrap_err();
             assert_eq!(failure.code, Code::InvalidRequest);
+            assert!(requests.lock().unwrap().is_empty());
         }
     }
 }

@@ -11,7 +11,7 @@ any binding.
 | Language | Native documentation tool | Entry point and member links |
 | --- | --- | --- |
 | Rust | `cargo doc --locked --workspace --no-deps` | `target/doc/bigip_control/index.html`, with separate items and Rustdoc anchors such as `estate/struct.Plan.html#method.build`. |
-| Python | Sphinx autosummary and autodoc | [Published Sphinx manual](https://bitwisecook.github.io/bigip-control-rs/python-api/index.html), with a page for each public symbol and member anchors such as `api/bigip_control.Graph.html#bigip_control.Graph.pool_links`. |
+| Python | Sphinx autosummary and autodoc | [Published Sphinx manual](https://bitwisecook.github.io/bigip-control-rs/python-api/index.html), with a page for each public symbol and member anchors such as `api/bigip_control.Device.html#bigip_control.Device.load`. |
 | Go | `cd bindings/go && go doc -all ./adaptor/native`, or the folder of another layer package | The [published Go package reference](https://bitwisecook.github.io/bigip-control-rs/go-api/index.html) uses the same Go documentation comments. It has a folder for each layer package, such as `go-api/adaptor/native/Adaptor.html`. `go test ./...` runs the native examples. |
 | C and C++ | `cd bindings && doxygen c/Doxyfile` | `doxygen-output/html/index.html` and `cpp_binding.html`. The header and namespace pages link functions and enumerators. |
 | Tcl | Tcllib doctools | Use `html` for browser links or `nroff` for the package manpage. |

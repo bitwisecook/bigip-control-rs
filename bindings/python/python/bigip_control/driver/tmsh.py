@@ -3,8 +3,7 @@
 
 """tmsh, the command line of BIG-IP.
 
-A :class:`Query` reads any component with :meth:`.adaptor.Adaptor.tmsh`, and a
-:class:`Command` changes the device with a :class:`Writer`::
+A :class:`Query` reads any component with :func:`read`, and a :class:`Command` changes the device with a :class:`Writer`::
 
     with_member = Command(Verb.MODIFY, "ltm pool", "/Common/web", arguments=[
         "members", "add", ["192.0.2.1:80", ["description", "web server 1"]]])
@@ -22,17 +21,13 @@ after an option such as ``password``. Only SSH permits it.
 from __future__ import annotations
 
 from collections.abc import Callable, Iterable, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from enum import Enum
-import json
 from typing import Any, TypeAlias, Union
 
-from bigip_control import transport
 from bigip_control import errors as _errors
-from bigip_control._native import ArchiveDriver, NativeDriverError, Providers, TmshDriver
-from bigip_control._native import invoke_over as _invoke_over
-from bigip_control._native import invoke_tmsh as _invoke_tmsh
-from bigip_control.secret import SecretSource, SecretToken, SecretValue, _encode, resolve
+from bigip_control._native import Providers, TmshDriver
+from bigip_control.secret import SecretError, SecretSource, SecretToken, SecretValue, resolve
 
 Argument: TypeAlias = Union[str, SecretToken, Sequence["Argument"]]
 
@@ -90,32 +85,24 @@ class Delivery(str, Enum):
     """How far a change came."""
 
     #: The device did not get the change.
-    NOT_SENT = "NotSent"
+    NOT_SENT = "not-sent"
     #: The result is not known. Read the objects before you send another change.
-    MAYBE_DELIVERED = "MaybeDelivered"
+    MAYBE_DELIVERED = "maybe-delivered"
     #: The device refused the change.
-    ANSWERED = "Answered"
+    ANSWERED = "answered"
 
 
 class ChangeError(_errors.BigipError):
     """The device did not confirm a change. The message has no value of a secret.
 
-    It is a :class:`~bigip_control.errors.BigipError` of the class ``unavailable``, and is
-    never retryable. For one minor version ``delivery`` is a :class:`Delivery`. If your own
-    driver raised an exception, it is the ``__cause__``.
+    ``class_`` and ``code`` tell why. If your own exchange raised an exception, it is the
+    ``__cause__``.
     """
 
-    def __init__(self, delivery: Delivery, message: str, *, _record: _errors._Record | None = None) -> None:
-        super().__init__(_record or _errors._legacy("unavailable", "bigip.driver.failed", message, delivery.value))
-        self._change_delivery = delivery
-
     @property
-    def delivery(self) -> Delivery:  # type: ignore[override]
+    def delivery(self) -> Delivery:
         """How far the change came."""
-        return self._change_delivery
-
-    def __str__(self) -> str:
-        return self.message
+        return Delivery(self._record.delivery)
 
 
 def _arguments(arguments: Iterable[Argument]) -> tuple[Argument, ...]:
@@ -240,36 +227,27 @@ class Output:
 
 
 def _request(
-    driver: transport.Driver | TmshDriver,
-    operation: str,
-    fields: dict[str, object],
-    providers: Providers | None,
+    driver: TmshDriver, operation: str, fields: dict[str, object], providers: Providers | None,
+    timeout: float | None = None,
 ) -> Any:
-    from bigip_control._protocol import result
-    from bigip_control.adaptor import DriverError
+    from bigip_control._protocol import call
 
-    if isinstance(driver, TmshDriver):
-        envelope = json.dumps({"version": 1, "operation": operation, "input": fields}, default=_encode)
-        return result(json.loads(_invoke_tmsh(driver, envelope, providers)))
-    if providers is not None:
-        raise TypeError("providers require a TmshDriver")
-    if not isinstance(driver, transport.Exchange):
-        raise TypeError("expected a TmshDriver or Exchange")
-    envelope = json.dumps({"version": 1, "operation": operation, "input": fields}, default=_encode)
-    answer, cause = _invoke_over(driver, envelope)
-    try:
-        return result(json.loads(answer))
-    except (ChangeError, DriverError) as error:
-        raise error from cause
+    if not isinstance(driver, TmshDriver):
+        raise TypeError("expected a TmshDriver")
+    return call(driver, operation, fields, providers, timeout)
 
 
 def read(
-    driver: transport.Driver | TmshDriver, query: Query, *, providers: Providers | None = None,
+    driver: TmshDriver, query: Query, *, providers: Providers | None = None, timeout: float | None = None,
 ) -> Output:
-    """Read through a new connection. See :meth:`.adaptor.Adaptor.tmsh`."""
-    if isinstance(driver, ArchiveDriver):
-        raise TypeError("an archive has no tmsh")
-    output = _request(driver, "tmsh_read", {"query": query._wire()}, providers)
+    """Read any component of tmsh: its configuration, its state or its manual page.
+
+    The driver has an SSH or a shell-over-REST connection, and the ``providers`` give the
+    password of its account. ``timeout`` is the limit of the read in seconds; after it, the read
+    raises ``TimeoutError``. Raises a :class:`~bigip_control.errors.BigipError` if the query is
+    not valid or tmsh refuses it.
+    """
+    output = _request(driver, "tmsh_read", {"query": query._wire()}, providers, timeout)
     entries = output["entries"]
     return Output(
         output["text"], tuple(output["warnings"]), tuple(output["options"]),
@@ -277,12 +255,6 @@ def read(
             Entry(entry["header"], entry["name"], entry["body"],
                   tuple((name, value) for name, value in entry["settings"]))
             for entry in entries))
-
-
-def _delivery(error: _errors.BigipError) -> Delivery:
-    """The delivery of the record. Without one that is known, the result is not known."""
-    known = {"not-sent": Delivery.NOT_SENT, "answered": Delivery.ANSWERED}
-    return known.get(error._record.delivery, Delivery.MAYBE_DELIVERED)
 
 
 def _tokens(arguments: Iterable[Argument]) -> Iterable[SecretToken]:
@@ -296,11 +268,10 @@ def _tokens(arguments: Iterable[Argument]) -> Iterable[SecretToken]:
 class Writer:
     """Changes a device through tmsh.
 
-    Each method sends its change one time. Use your own :class:`.transport.Exchange` or give a
-    :class:`~bigip_control.TmshDriver` an SSH or shell-over-REST connection. The ``providers`` supply its
-    login credentials, and ``secrets`` resolves tokens in its commands. It does not read the objects before or
-    after, and it does not save the configuration. To save it, run :attr:`Verb.SAVE` with the
-    component ``sys config``.
+    Each method sends its change one time. The driver has an SSH or a shell-over-REST connection.
+    The ``providers`` give the password of its account, and ``secrets`` resolves the tokens in the
+    commands. The writer does not read the objects before or after, and it does not save the
+    configuration. To save it, run :attr:`Verb.SAVE` with the component ``sys config``.
 
     ``limit`` is the longest time for one change, in seconds. Over iControl REST, a request also
     has the limit of its connection.
@@ -313,22 +284,20 @@ class Writer:
     __slots__ = ("_driver", "_providers", "_secrets", "limit")
 
     def __init__(
-        self, driver: TmshDriver | transport.Exchange, *,
+        self, driver: TmshDriver, *,
         limit: float = 30.0, providers: Providers | None = None, secrets: SecretSource | None = None,
     ) -> None:
-        if not isinstance(driver, (TmshDriver, transport.Exchange)):
-            raise TypeError("expected a TmshDriver or Exchange")
+        if not isinstance(driver, TmshDriver):
+            raise TypeError("expected a TmshDriver")
         if not 0 < limit < float("inf"):
             raise ValueError("the limit must be a positive number of seconds")
-        if not isinstance(driver, TmshDriver) and (providers is not None or secrets is not None):
-            raise TypeError("providers and secrets require a TmshDriver")
         self._driver = driver
         self._providers = providers
         self._secrets = secrets
         self.limit = limit
 
     def read(self, query: Query) -> Output:
-        """Read any component. Raises :class:`.adaptor.DriverError` if tmsh refuses the query."""
+        """Read any component. See :func:`read`."""
         return read(self._driver, query, providers=self._providers)
 
     def run(self, command: Command) -> str:
@@ -357,14 +326,12 @@ class Writer:
         is the same, this sends nothing and returns False. A merge does not remove a member of a
         list. Another user can change the object between the read and the merge.
         """
-        from bigip_control.adaptor import DriverError
-
         if not name:
             raise ValueError("an edit needs the name of an object")
         try:
             current = self.read(Query(component, name, without_defaults=True)).text
-        except DriverError as error:
-            raise ChangeError(Delivery.NOT_SENT, str(error)) from error
+        except _errors.BigipError as error:
+            raise ChangeError(replace(error._record, delivery=Delivery.NOT_SENT.value)) from error
         text = edit(current)
         if text == current:
             return False
@@ -372,26 +339,21 @@ class Writer:
         return True
 
     def _change(self, change: dict[str, object], commands: Iterable[Command]) -> str:
-        from bigip_control.adaptor import DriverError
-
-        driver = self._driver
-        if isinstance(driver, TmshDriver):
-            resolver = self._secrets
-        else:
-            resolver = driver.secrets
         tokens = dict.fromkeys(token for command in commands for token in _tokens(command.arguments))
         values: list[SecretValue] = []
         try:
             for token in tokens:
-                values.append(resolve(resolver, token))
+                values.append(resolve(self._secrets, token))
             secrets = [{"token": token, "value": value.reveal()} for token, value in zip(tokens, values)]
             output: str = _request(
-                driver, "tmsh_change", {"change": change, "limit_seconds": self.limit, "secrets": secrets},
+                self._driver, "tmsh_change", {"change": change, "limit_seconds": self.limit, "secrets": secrets},
                 self._providers,
             )["output"]
             return output
-        except DriverError as error:
-            raise ChangeError(_delivery(error), str(error)) from error.__cause__
+        except _errors.BigipError as error:
+            if isinstance(error, (ChangeError, SecretError)):
+                raise
+            raise ChangeError(error._record) from error.__cause__
         finally:
             for value in values:
                 value.clear()

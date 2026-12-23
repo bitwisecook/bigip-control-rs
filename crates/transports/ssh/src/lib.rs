@@ -555,7 +555,8 @@ pub async fn exchange(
 /// Runs a command, and fails on an exit status other than 0.
 ///
 /// # Errors
-/// Returns [`SshError::Command`] for a failure of the command.
+/// Returns [`SshError::Command`] for a failure of the command, and
+/// [`SshError::Output`] if the connection ended before the command did.
 pub async fn run_command(session: &Session, command: &str) -> Result<(), SshError> {
     let finished = exchange(session, command, Some(command), None).await?;
     match finished.status {
@@ -564,7 +565,11 @@ pub async fn run_command(session: &Session, command: &str) -> Result<(), SshErro
             status,
             output: finished.message(),
         }),
-        _ => Ok(()),
+        Some(_) => Ok(()),
+        None => Err(SshError::Output {
+            command: command.into(),
+            fault: "the channel closed without an exit status",
+        }),
     }
 }
 
@@ -743,7 +748,14 @@ fn exchange_admitted(
             .await
             .map(Ok)
     }));
-    finished.map_err(|error| problem(&error, sent.get()))?
+    let finished = finished.map_err(|error| problem(&error, sent.get()))??;
+    // The channel also ends without an error when the connection drops.
+    if finished.status.is_none() {
+        return Err(bigip_transport::lost_reply(
+            "the SSH channel closed without an exit status",
+        ));
+    }
+    Ok(finished)
 }
 
 /// Starts a command, or the login shell if there is none, with bytes as its

@@ -72,7 +72,15 @@ macro_rules! for_kind {
                 $then
             }
             super::trust::KIND => {
-                type $step = super::trust::AddPeer;
+                type $step = super::trust::TrustStep;
+                $then
+            }
+            super::device_groups::KIND => {
+                type $step = super::device_groups::GroupStep;
+                $then
+            }
+            super::failover::KIND => {
+                type $step = super::failover::FailoverStep;
                 $then
             }
             _ => $otherwise,
@@ -103,7 +111,11 @@ pub fn incomplete(message: impl Into<String>) -> Problem {
 pub fn is_step(kind: &Kind) -> bool {
     matches!(
         kind.path().as_str(),
-        super::network_objects::KIND | super::license::KIND | super::trust::KIND
+        super::network_objects::KIND
+            | super::license::KIND
+            | super::trust::KIND
+            | super::device_groups::KIND
+            | super::failover::KIND
     )
 }
 
@@ -112,7 +124,11 @@ pub fn is_step(kind: &Kind) -> bool {
 pub fn is_route(route: &str) -> bool {
     matches!(
         route,
-        super::network_objects::ROUTE | super::license::ROUTE | super::trust::ROUTE
+        super::network_objects::ROUTE
+            | super::license::ROUTE
+            | super::trust::ROUTE
+            | super::device_groups::ROUTE
+            | super::failover::ROUTE
     )
 }
 

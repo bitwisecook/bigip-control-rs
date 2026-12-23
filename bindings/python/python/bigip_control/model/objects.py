@@ -20,12 +20,10 @@ from typing import TYPE_CHECKING, Any, ClassVar, Generic, TypeVar, Union, cast, 
 
 from bigip_control.model import addresses
 from bigip_control import errors as _errors
-from bigip_control import transport
-from bigip_control._native import NativeDriverError, ObjectDraft, ObjectView
+from bigip_control._native import ObjectDraft, ObjectView
 from bigip_control.model import ObjectPath
 
 if TYPE_CHECKING:
-    from bigip_control import Providers
     from bigip_control import View as ObservationView
 
 T = TypeVar("T")
@@ -79,7 +77,7 @@ class LinkError(_errors.NotFoundError):
         arrow = "" if target is None else f" -> {target}"
         message = f"{start}{arrow}: {reason.value.replace('_', ' ')}"
         code = f"bigip.link.{reason.value.replace('_', '-')}"
-        super().__init__(_errors._legacy("not-found", code, message))
+        super().__init__(_errors._local("not-found", code, message))
 
     @property
     def target(self) -> str | None:  # type: ignore[override]
@@ -98,7 +96,7 @@ class NotRecognisedError(_errors.InvalidError):
     """The type of a field does not support the configured value. It is a ``ValueError``."""
 
     def __init__(self, message: str) -> None:
-        super().__init__(_errors._legacy("invalid", "bigip.view.not-recognised", message))
+        super().__init__(_errors._local("invalid", "bigip.view.not-recognised", message))
 
     def __str__(self) -> str:
         return self.message
@@ -108,7 +106,7 @@ class EditError(_errors.InvalidError):
     """A draft rejected a change. The draft is unchanged. It is a ``ValueError``."""
 
     def __init__(self, message: str) -> None:
-        super().__init__(_errors._legacy("invalid", "bigip.edit.refused", message))
+        super().__init__(_errors._local("invalid", "bigip.edit.refused", message))
 
     def __str__(self) -> str:
         return self.message
@@ -133,7 +131,7 @@ class PlanBlockedError(_errors.InvalidError, RuntimeError):
 
     def __init__(self, message: str, reason: str, objects: tuple[ObjectRef, ...]) -> None:
         code = f"bigip.plan.{reason.replace('_', '-')}"
-        super().__init__(_errors._legacy("invalid", code, message))
+        super().__init__(_errors._local("invalid", code, message))
         self.reason = reason
         self.objects = objects
 
@@ -229,50 +227,6 @@ class View(_Source):
     def from_observations(cls, view: ObservationView) -> View:
         """Provide typed objects and drafts for a view loaded by ``device.load``."""
         return cls(ObjectView.from_observations(view))
-
-    @classmethod
-    def load(
-        cls,
-        driver: transport.Driver,
-        kind: str,
-        *,
-        authority: str = "default",
-        follow: Iterable[str] = (),
-        whole: bool = False,
-        providers: Providers | None = None,
-    ) -> View:
-        """Read all the objects of a kind, and the objects on the ``follow`` paths.
-
-        An example of a path is ``default-pool.members.node``.
-
-        Set ``whole`` only if the account or the text file covers all the partitions
-        of the full configuration. Without it, the reason for an absent object is
-        ``NOT_LOADED``, and a deletion is not safe. A UCS archive always covers the
-        full configuration. A live device cannot prove that an object is unused,
-        because the load does not read all the kinds.
-        """
-        from bigip_control import Adaptor, ArchiveDriver, RestDriver, TmshDriver
-
-        if isinstance(follow, str):
-            raise TypeError("follow must be an iterable of paths")
-        follow = [path.replace("_", "-") for path in follow]
-        if isinstance(driver, (RestDriver, TmshDriver)):
-            device = Adaptor.open({authority: driver}, providers).device(authority)
-            return cls.from_observations(device.load(kind, follow=follow, whole=whole))
-        if isinstance(driver, ArchiveDriver):
-            return cls._native(lambda: ObjectView.load_archive(driver, authority, kind, follow, whole, providers))
-        if isinstance(driver, transport.Exchange):
-            return cls._native(lambda: ObjectView.load_over(driver, authority, kind, follow, whole))
-        raise TypeError("expected a REST, tmsh, or archive driver")
-
-    @classmethod
-    def _native(cls, load: Callable[[], ObjectView]) -> View:
-        try:
-            return cls(load())
-        except NativeDriverError as error:
-            from bigip_control.adaptor import DriverError
-
-            raise DriverError(*error.args) from error.__cause__ or error
 
     def draft(self) -> Draft:
         """Return a new draft of this view."""
@@ -827,8 +781,8 @@ class Draft(_Source):
     def _apply(self, change: str, **details: object) -> None:
         try:
             self._native.apply(json.dumps({"edit": change, **details}))
-        except NativeDriverError as error:
-            raise EditError(error.args[0]) from None
+        except _errors.BigipError as error:
+            raise EditError(error.message) from None
         self.__dict__.pop("_state", None)
         self.__dict__.pop("_users_of", None)
 

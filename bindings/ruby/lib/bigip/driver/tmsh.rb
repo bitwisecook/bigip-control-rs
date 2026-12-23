@@ -8,10 +8,10 @@ module BigIP
   class TmshError < BindingError
     # How far the change came:
     #
-    # ["NotSent"] The device did not get it.
-    # ["MaybeDelivered"] The result is not known. Read the objects before you send another
-    #                    change.
-    # ["Answered"] The device refused it.
+    # ["not-sent"] The device did not get it.
+    # ["maybe-delivered"] The result is not known. Read the objects before you send another
+    #                     change.
+    # ["answered"] The device refused it.
     attr_reader :delivery
 
     def initialize(code, message, delivery, record = nil)
@@ -21,8 +21,7 @@ module BigIP
 
     # A failure of the library, with the delivery of its record. Without one, the result is not known.
     def self.of(error) # :nodoc:
-      delivery = { "not-sent" => "NotSent", "answered" => "Answered" }
-                 .fetch(error.record&.fetch("delivery", nil), "MaybeDelivered")
+      delivery = error.record&.fetch("delivery", nil) || "maybe-delivered"
       new(error.code, error.message, delivery, error.record)
     end
   end
@@ -220,7 +219,7 @@ module BigIP
       current = begin
         @driver.read(TmshQuery.new(component, name: name, without_defaults: true), providers: @providers).text
       rescue BindingError => error
-        raise TmshError.new(error.code, error.message, "NotSent", error.record)
+        raise TmshError.new(error.code, error.message, "not-sent", error.record)
       end
       text = yield current
       return false if text == current

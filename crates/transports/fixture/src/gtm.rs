@@ -44,6 +44,116 @@ pub fn object(kind: &str, full_path: &str, generation: u64, fields: &Value) -> V
     object
 }
 
+/// The entries of an object that REST has in a subcollection: the segment of
+/// the route, the word in the body of a create, and the kind of an entry.
+fn entries(kind: &str) -> Option<(&'static str, &'static str, &'static str)> {
+    match kind {
+        "gtm/server" => Some((
+            "virtual-servers",
+            "virtualServers",
+            "tm:gtm:server:virtual-servers:virtual-serversstate",
+        )),
+        "gtm/pool/a" => Some(("members", "members", "tm:gtm:pool:a:members:membersstate")),
+        _ => None,
+    }
+}
+
+fn entry(state: &str, body: &Value) -> Value {
+    let mut entry = body.clone();
+    if let Some(entry) = entry.as_object_mut() {
+        entry.insert("kind".into(), json!(state));
+        entry.insert("fullPath".into(), body["name"].clone());
+        if entry.get("disabled") != Some(&json!(true)) {
+            entry.insert("enabled".into(), json!(true));
+        }
+    }
+    entry
+}
+
+/// Refuses a pool member that no server of the device has.
+fn member_exists(objects: &Objects, body: &Value) -> Result<(), (u16, String)> {
+    let name = body["name"].as_str().unwrap_or_default();
+    let known = objects
+        .get("gtm/server")
+        .into_iter()
+        .flatten()
+        .any(|(server, object)| {
+            object["virtualServersReference"]["items"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .any(|entry| {
+                    entry["name"]
+                        .as_str()
+                        .is_some_and(|e| format!("{server}:{e}") == name)
+                })
+        });
+    known.then_some(()).ok_or_else(|| {
+        (
+            400,
+            format!("01020036:3: The requested GTM pool member ({name}) has no virtual server."),
+        )
+    })
+}
+
+/// A write of one entry in a subcollection.
+fn apply_entry(
+    objects: &mut Objects,
+    method: &str,
+    (kind, owner, tail): (&str, &str, &str),
+    body: &Value,
+    generation: u64,
+) -> Option<Result<Value, (u16, String)>> {
+    let (segment, word, state) = entries(kind)?;
+    let name = tail.strip_prefix(segment)?.trim_start_matches('/');
+    if method == "POST"
+        && kind != "gtm/server"
+        && let Err(refused) = member_exists(objects, body)
+    {
+        return Some(Err(refused));
+    }
+    let Some(object) = objects.get_mut(kind).and_then(|of| of.get_mut(owner)) else {
+        return Some(Err((404, format!("{owner} was not found"))));
+    };
+    let reference = &mut object[format!("{word}Reference")];
+    if reference["items"].is_null() {
+        *reference = json!({"isSubcollection": true, "items": []});
+    }
+    let items = reference["items"].as_array_mut()?;
+    let name = super::path_name(name);
+    let at = items.iter().position(|item| {
+        item["name"]
+            == if method == "POST" {
+                body["name"].clone()
+            } else {
+                json!(name)
+            }
+    });
+    let answer = match (method, at) {
+        ("POST", Some(_)) => Err((409, format!("01020066:3: {} already exists", body["name"]))),
+        ("POST", None) => {
+            items.push(entry(state, body));
+            Ok(json!({}))
+        }
+        ("DELETE", Some(at)) => {
+            items.remove(at);
+            Ok(json!({}))
+        }
+        ("PATCH", Some(at)) => {
+            for (field, value) in body.as_object().into_iter().flatten() {
+                items[at][field] = value.clone();
+            }
+            Ok(json!({}))
+        }
+        (_, None) => Err((404, format!("01020036:3: {name} was not found"))),
+        _ => Err((405, format!("{method} is not allowed on an entry"))),
+    };
+    if answer.is_ok() {
+        object["generation"] = json!(generation);
+    }
+    Some(answer)
+}
+
 /// The kind and the full path of a REST route under `/mgmt/tm/`, or the
 /// kind alone for a collection.
 #[must_use]
@@ -71,6 +181,20 @@ pub fn apply(
     generation: u64,
 ) -> Option<Result<Value, (u16, String)>> {
     let (kind, name) = self::route(route)?;
+    if let Some((owner, tail)) = name.as_deref().and_then(|_| {
+        let rest = route.strip_prefix("/mgmt/tm/")?.strip_prefix(kind)?;
+        rest.trim_start_matches('/').split_once('/')
+    }) {
+        let owner = super::path_name(owner);
+        return apply_entry(objects, method, (kind, &owner, tail), body, generation);
+    }
+    if let ("POST", "gtm/pool/a") = (method, kind) {
+        for member in body["members"].as_array().into_iter().flatten() {
+            if let Err(refused) = member_exists(objects, member) {
+                return Some(Err(refused));
+            }
+        }
+    }
     let of_kind = objects.entry(kind.into()).or_default();
     Some(match (method, name) {
         ("POST", None) => {
@@ -87,7 +211,20 @@ pub fn apply(
             if of_kind.contains_key(&full_path) {
                 return Some(Err((409, format!("{full_path} already exists"))));
             }
-            let created = object(kind, &full_path, generation, body);
+            let mut created = object(kind, &full_path, generation, body);
+            if let Some((_, word, state)) = entries(kind) {
+                let items: Vec<Value> = body[word]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .map(|item| entry(state, item))
+                    .collect();
+                created[format!("{word}Reference")] =
+                    json!({"isSubcollection": true, "items": items});
+                if let Some(created) = created.as_object_mut() {
+                    created.remove(word);
+                }
+            }
             of_kind.insert(full_path, created.clone());
             Ok(created)
         }
