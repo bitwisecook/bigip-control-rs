@@ -514,7 +514,9 @@ static void the_inputs_of_an_iapp_give_a_warning(void) {
     assert(bigip_transaction_load(tx, NULL, NULL) == BIGIP_SUCCEEDED);
     bigip_preview *preview = NULL;
     assert(bigip_transaction_preview(tx, &preview, NULL) == BIGIP_SUCCEEDED);
-    assert(bigip_preview_ready(preview) && bigip_preview_warning_count(preview) == 1);
+    /* No lab record permits an iApp service, so the preview is not ready. */
+    assert(!bigip_preview_ready(preview) && bigip_preview_blocker_count(preview) == 1);
+    assert(bigip_preview_warning_count(preview) == 1);
     const bigip_error *warning = bigip_preview_warning_at(preview, 0);
     assert(strcmp(bigip_error_target(warning), "sys application service /P/shop.app/shop") == 0);
     assert(strstr(bigip_error_message(warning), "a double quote or a backslash") != NULL);

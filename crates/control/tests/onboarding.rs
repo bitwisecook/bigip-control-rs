@@ -1,6 +1,8 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
+mod unproven;
+
 use std::sync::{Arc, Mutex, atomic::Ordering::SeqCst};
 
 use bigip_control::baseline::onboarding::{Entry, Footprint, History, TaskId, TaskState};
@@ -444,7 +446,7 @@ fn a_deployment_does_not_need_an_inspection() {
             .unwrap();
         transaction.load(&call).unwrap();
         let preview = transaction.preview();
-        assert!(preview.is_ready(), "{:?}", preview.blockers);
+        unproven::check(&preview);
         let notes = &preview.irreversible[1..];
         assert_eq!(notes.len(), usize::from(first.is_some()));
         assert!(notes.iter().all(|note| {
@@ -806,7 +808,7 @@ fn deployment_preview_keeps_only_reviewed_scope_and_requires_live_evidence() {
     assert_eq!(transaction.preview().requirements.len(), 1);
     transaction.load(&call).unwrap();
     let preview = transaction.preview();
-    assert!(preview.is_ready(), "{:?}", preview.blockers);
+    unproven::check(&preview);
     let [unit] = preview.units_for_execution() else {
         panic!("wrong units: {preview:?}");
     };
@@ -1175,7 +1177,7 @@ fn notes(document: &Json, replies: Vec<ScriptedReply>) -> Vec<String> {
         .unwrap();
     transaction.load(&Call::new()).unwrap();
     let preview = transaction.preview();
-    assert!(preview.is_ready(), "{:?}", preview.blockers);
+    unproven::check(&preview);
     assert_eq!(exchange.reads.0.lock().unwrap().len(), 0);
     let notes = preview.irreversible[1..].iter();
     notes.map(|note| note.message.clone()).collect()
@@ -1330,7 +1332,7 @@ fn communities_are_counted_and_their_strings_are_hidden() {
             .unwrap();
         transaction.load(&Call::new()).unwrap();
         let preview = transaction.preview();
-        assert!(preview.is_ready(), "{:?}", preview.blockers);
+        unproven::check(&preview);
         let note = &preview.irreversible[1].message;
         for effect in effects {
             assert!(note.contains(effect), "{note}");

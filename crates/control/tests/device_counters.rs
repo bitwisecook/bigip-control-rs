@@ -3,6 +3,8 @@
 
 //! Resets of counters against one fixture device.
 
+mod unproven;
+
 use std::sync::{Arc, Mutex};
 
 use bigip_adaptor::codec::tmsh::TmshCodec;
@@ -164,7 +166,7 @@ fn unit(fixture: &Arc<Fixture>, kind: Counted) -> Unit {
     let mut tx = device(fixture).reset_counters(&reset(kind), None).unwrap();
     tx.load(&Call::new()).unwrap();
     let preview = tx.preview();
-    assert!(preview.is_ready(), "{:?}", preview.blockers);
+    unproven::check(&preview);
     preview.units_for_execution()[0].clone()
 }
 

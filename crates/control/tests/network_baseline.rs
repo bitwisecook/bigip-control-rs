@@ -1,6 +1,8 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
+mod unproven;
+
 use std::sync::atomic::{AtomicU8, Ordering::SeqCst};
 use std::sync::{Arc, Mutex};
 
@@ -124,7 +126,7 @@ fn draft_unit(fixture: &Arc<Fixture>) -> Unit {
     let mut tx = device(fixture).network_baseline(&settings(), None).unwrap();
     tx.load(&Call::new()).unwrap();
     let preview = tx.preview();
-    assert!(preview.is_ready(), "{:?}", preview.blockers);
+    unproven::check(&preview);
     preview.units_for_execution()[0].clone()
 }
 
@@ -154,7 +156,7 @@ fn the_preview_manages_only_selected_lists_and_reports_effects() {
     let mut tx = device.network_baseline(&settings(), None).unwrap();
     tx.load(&call).unwrap();
     let preview = tx.preview();
-    assert!(preview.is_ready(), "{:?}", preview.blockers);
+    unproven::check(&preview);
     assert_eq!(preview.units[0].native, CHANGE);
     assert_eq!(preview.units[0].writes, ["device.management.dns.search"]);
     assert!(preview.units_for_execution()[0].device_wide());

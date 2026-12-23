@@ -66,7 +66,8 @@ fn run(device: &Device, store: &MemoryStore, request: &str, edits: &[Edit]) -> R
     let appliance = appliance(device);
     let call = Call::new();
     let planned = preview(device, edits);
-    assert_eq!(planned.blockers, vec![]);
+    let unproven = "bigip.qualify.capability";
+    assert!(planned.blockers.iter().all(|one| one.code == unproven));
     let fresh = appliance.refresh(&call, &planned, edits).unwrap();
     let executor = Executor::new(store, &appliance);
     let run = executor.admit(request, &fresh, edits).unwrap();
@@ -604,6 +605,12 @@ fn the_entries_of_an_ltm_pool_are_qualified_and_those_of_a_dns_pool_are_not() {
         key: dns_member("/P/edge:/P/a"),
     }];
     let planned = preview(&device, &edits);
+    assert!(
+        !planned.is_ready(),
+        "the preview says what the commit would"
+    );
+    let said = &planned.blockers[0].message;
+    assert!(said.contains("remove-part of gtm/pool/a through"), "{said}");
     let refused = appliance(&device)
         .qualify(&Call::new(), &planned, &edits)
         .unwrap_err();

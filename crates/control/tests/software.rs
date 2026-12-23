@@ -1,6 +1,8 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
+mod unproven;
+
 use std::sync::atomic::{AtomicU8, Ordering::SeqCst};
 use std::sync::{Arc, Mutex};
 
@@ -154,7 +156,7 @@ fn draft_unit(fixture: &Arc<Fixture>) -> Unit {
         .unwrap();
     transaction.load(&Call::new()).unwrap();
     let preview = transaction.preview();
-    assert!(preview.is_ready(), "{:?}", preview.blockers);
+    unproven::check(&preview);
     preview.units_for_execution()[0].clone()
 }
 
@@ -173,7 +175,7 @@ fn the_preview_requires_an_explicitly_inactive_target_and_a_qualified_write_rout
     assert_eq!(install.preview().requirements.len(), 1);
     install.load(&call).unwrap();
     let preview = install.preview();
-    assert!(preview.is_ready(), "{:?}", preview.blockers);
+    unproven::check(&preview);
     assert_eq!(preview.units[0].native, COMMAND);
     assert_eq!(preview.units[0].writes, ["device.software.volume.HD1.2"]);
     assert!(preview.units_for_execution()[0].device_wide());
@@ -215,7 +217,7 @@ fn only_a_new_volume_is_created() {
         install.preview()
     };
     let new = preview("HD1.2");
-    assert!(new.is_ready(), "{:?}", new.blockers);
+    unproven::check(&new);
     assert_eq!(new.units[0].native, format!("{COMMAND} create-volume"));
     assert!(
         new.irreversible[0]
@@ -615,7 +617,7 @@ fn boot_recovery_requires_durable_acknowledgement_same_scope_and_a_new_boot_inst
         let call = Call::new();
         transaction.load(&call).unwrap();
         let preview = transaction.preview();
-        assert!(preview.is_ready(), "{:?}", preview.blockers);
+        unproven::check(&preview);
         let unit = &preview.units_for_execution()[0];
         assert!(unit.device_wide());
         assert_eq!(preview.units[0].native, REBOOT);

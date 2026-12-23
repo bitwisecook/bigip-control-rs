@@ -141,11 +141,10 @@ impl Ordered {
     /// each unit that it joins. The version and the build are checked by
     /// `qualify`, against the identity of the device.
     fn recorded(&self, unit: &Unit) -> bool {
-        unit.needs.iter().all(|need| {
-            self.capabilities.iter().any(|c| {
-                c.route == need.route && c.operation == need.operation && c.kind == need.kind
-            })
-        }) && unit.joined.iter().all(|u| self.recorded(u))
+        unit.needs
+            .iter()
+            .all(|need| self.capabilities.iter().any(|record| record.covers(need)))
+            && unit.joined.iter().all(|u| self.recorded(u))
     }
 
     /// The units of `change` through one driver, when that driver sends

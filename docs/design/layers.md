@@ -665,7 +665,7 @@ The [equivalence cases](api/adapter.md#equivalence-cases) are one test suite. Ea
 - It reads two times and compares revisions, as now, for every source that has revisions.
 - `observe` is a `load` of one key with a projection. It gives the `Observation` that the planner uses, so the planner keeps its interface.
 - `extend` reads only the kinds that are missing.
-- `preview` calls the planner and the codecs, and does no I/O. It uses the baseline that the view or the transaction already holds, and gives each input that it does not have as a requirement. `load` reads. `qualify` reads again and checks, but gives no authority to write. Admission in the durable journal comes before the first effect, and a `prepare` that stages or locks is an effect.
+- `preview` calls the planner and the codecs, and does no I/O. It uses the baseline that the view or the transaction already holds, and gives each input that it does not have as a requirement. An operation without a capability record for any version is a blocker, so the preview is not ready. A view does not have the version of the device, so only `qualify` refuses a record for another version. `load` reads. `qualify` reads again and checks, but gives no authority to write. Admission in the durable journal comes before the first effect, and a `prepare` that stages or locks is an effect.
 
 ### Writes
 

@@ -1,6 +1,8 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
+mod unproven;
+
 mod settled;
 
 use std::sync::{Arc, Mutex};
@@ -317,7 +319,7 @@ fn bound_and_transitional_blocks_cannot_be_deleted_and_unqualified_writes_are_re
         .unwrap();
     tx.load(&call).unwrap();
     let preview = tx.preview();
-    assert!(preview.is_ready(), "{:?}", preview.blockers);
+    unproven::check(&preview);
     assert_eq!(preview.units[0].writes, [BLOCK]);
     assert_eq!(preview.inverse()[0].change, Change::Irreversible);
     assert!(!tx.stored().to_string().contains("fixture-secret"));
@@ -399,7 +401,7 @@ fn activation_requires_a_bound_generation_and_an_attributed_acknowledgement() {
             .unwrap();
         tx.load(&call).unwrap();
         let preview = tx.preview();
-        assert!(preview.is_ready(), "{:?}", preview.blockers);
+        unproven::check(&preview);
         assert_eq!(preview.units[0].writes, [BLOCK]);
         assert_eq!(preview.inverse()[0].change, Change::Irreversible);
         let unit = &preview.units_for_execution()[0];
@@ -476,7 +478,7 @@ fn input_update_requires_the_acknowledged_generation_in_steady_state() {
             .unwrap();
         tx.load(&call).unwrap();
         let preview = tx.preview();
-        assert!(preview.is_ready(), "{:?}", preview.blockers);
+        unproven::check(&preview);
         assert_eq!(preview.units[0].writes, [BLOCK]);
         assert_eq!(preview.inverse()[0].change, Change::Irreversible);
         tx.accept_irreversible();
@@ -768,7 +770,7 @@ fn a_failed_processor_ends_the_run_and_the_block_can_be_repaired() {
             .iapps_lx_lifecycle(&id, action, "payments", None)
             .unwrap();
         tx.load(&call).unwrap();
-        assert_eq!(tx.preview().blockers, []);
+        unproven::check(&tx.preview());
         let codec = RestCodec::new(Arc::clone(&exchange));
         settled::settle(&store, codec, &tx, "payments", request)
     };
