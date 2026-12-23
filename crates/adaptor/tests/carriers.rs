@@ -136,7 +136,7 @@ fn a_cut_ssh_connection_is_a_lost_reply_and_not_a_success() {
             drop(seen);
             // An empty output is not an empty configuration.
             let soon = Call::within(std::time::Duration::from_millis(500));
-            assert!(driver.list(&soon, "ltm pool", None).is_err());
+            assert!(driver.list_all(&soon, "ltm pool").is_err());
         }
     }
 }

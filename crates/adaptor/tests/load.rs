@@ -878,3 +878,63 @@ fn a_kind_without_a_name_loads_by_its_kind_and_by_its_key() {
     let failed = bigip_adaptor::load(&Call::new(), "east-a", &source, &Read::kind("sys/dns"));
     assert_eq!(failed.unwrap_err().class, Class::Invalid);
 }
+
+/// A device where some kinds take `recursive` as the name of an object.
+struct NoRecursion;
+
+impl TmshCarrier for NoRecursion {
+    fn run(&self, _call: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
+        let command = request.command.as_deref().unwrap_or_default();
+        let answer = match command {
+            "cd /; list sys folder recursive one-line" => {
+                "sys folder / { }\nsys folder T/App { }\n"
+            }
+            "cd /; list ltm data-group internal */* all-properties" => {
+                "ltm data-group internal Common/hosts {\n    records {\n        a { data 1 }\n    }\n    type string\n}\n"
+            }
+            "cd /; list ltm data-group internal */*/* all-properties" => {
+                "ltm data-group internal T/App/ports {\n    records none\n    type integer\n}\n"
+            }
+            "cd /; list sys provision all-properties" => {
+                "sys provision asm {\n    level none\n}\nsys provision ltm {\n    level nominal\n}\n"
+            }
+            "cd /Common; list net stp all-properties" => "net stp cist {\n    priority 61440\n}\n",
+            _ if command.contains('*') || command.contains(" recursive ") => {
+                return Ok(TmshReply {
+                    stderr: "01020036:3: The requested object (/recursive) was not found.".into(),
+                    exit: Some(1),
+                    ..TmshReply::default()
+                });
+            }
+            _ => "",
+        };
+        Ok(TmshReply {
+            stdout: answer.into(),
+            exit: Some(0),
+            ..TmshReply::default()
+        })
+    }
+}
+
+#[test]
+fn a_kind_that_refuses_recursive_loads_with_the_names_of_its_objects() {
+    let source = Bound::Codec(Arc::new(TmshCodec::new(NoRecursion)));
+    for (kind, names) in [
+        (
+            "ltm/data-group/internal",
+            &["/Common/hosts", "/T/App/ports"][..],
+        ),
+        ("sys/provision", &["asm", "ltm"]),
+        ("net/stp", &["/Common/cist"]),
+        ("cm/cert", &[]),
+    ] {
+        let view = bigip_adaptor::load(&Call::new(), "east", &source, &Read::kind(kind)).unwrap();
+        let mut found: Vec<_> = view
+            .observations()
+            .keys()
+            .map(|key| key.name.as_deref().unwrap().to_owned())
+            .collect();
+        found.sort();
+        assert_eq!(found, names, "{kind}");
+    }
+}
