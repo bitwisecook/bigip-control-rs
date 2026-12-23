@@ -625,9 +625,9 @@ impl<E: HttpExchange> RestDriver<E> {
         accept: impl Fn(&HttpReply) -> bool,
     ) -> Result<HttpReply, Problem> {
         let mut tries = bigip_call::Retrying::new(call, class);
+        self.breaker.check().map_err(|p| p.source(SOURCE))?;
         loop {
             call.check()?;
-            self.breaker.check().map_err(|p| p.source(SOURCE))?;
             let problem = match self.exchange.exchange(call, request) {
                 Ok(reply) if (200..300).contains(&reply.status) || accept(&reply) => {
                     self.breaker.record(false);
@@ -643,7 +643,10 @@ impl<E: HttpExchange> RestDriver<E> {
                         if tries.again_not_acted(&problem, retry_after(&reply.headers)) {
                             continue;
                         }
-                    } else if problem.class == Class::Unavailable && tries.again(&problem, None) {
+                    } else if problem.class == Class::Unavailable
+                        && tries.again(&problem, None)
+                        && self.breaker.check().is_ok()
+                    {
                         // A gateway error or a restart of the REST service:
                         // only a read goes again.
                         continue;
@@ -652,7 +655,8 @@ impl<E: HttpExchange> RestDriver<E> {
                 }
                 Err(problem) => {
                     self.breaker.record(problem.class == Class::Unavailable);
-                    if tries.again(&problem, None) {
+                    // A pause that starts here does not hide the failure.
+                    if tries.again(&problem, None) && self.breaker.check().is_ok() {
                         continue;
                     }
                     problem
@@ -828,9 +832,9 @@ impl<E: HttpExchange> RestDriver<E> {
     pub fn get_all(&self, call: &Call, paths: &[String]) -> Result<Vec<Value>, Problem> {
         let requests: Vec<HttpRequest> = paths.iter().map(|p| HttpRequest::new("GET", p)).collect();
         let mut tries = bigip_call::Retrying::new(call, steps::READ.class);
+        self.breaker.check().map_err(|p| p.source(SOURCE))?;
         loop {
             call.check()?;
-            self.breaker.check().map_err(|p| p.source(SOURCE))?;
             match self.exchange.batch(call, &requests) {
                 Ok(replies) => {
                     self.breaker.record(false);
@@ -838,7 +842,7 @@ impl<E: HttpExchange> RestDriver<E> {
                 }
                 Err(problem) => {
                     self.breaker.record(problem.class == Class::Unavailable);
-                    if !tries.again(&problem, None) {
+                    if !tries.again(&problem, None) || self.breaker.check().is_err() {
                         return Err(tries.fail(problem).source(SOURCE));
                     }
                 }
@@ -1549,8 +1553,12 @@ mod tests {
             1.0,
             Duration::ZERO,
         ));
-        for _ in 0..2 {
-            let _ = driver.transaction(&call, 7);
+        // The second call starts the pause, and still gives its own failure.
+        for tries in [3, 2] {
+            let problem = driver.transaction(&call, 7).unwrap_err();
+            assert_eq!(problem.message, "reset");
+            assert_eq!(problem.delivery, Delivery::MaybeDelivered);
+            assert_eq!(problem.native.attempts.len(), tries);
         }
         let paused = driver.transaction(&call, 7).unwrap_err();
         assert_eq!(paused.code, "bigip.session.unavailable");

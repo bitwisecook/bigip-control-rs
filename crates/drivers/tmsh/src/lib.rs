@@ -299,9 +299,9 @@ impl<C: TmshCarrier> TmshDriver<C> {
         strict: bool,
     ) -> Result<TmshReply, Problem> {
         let mut tries = bigip_call::Retrying::new(call, class);
+        self.breaker.check().map_err(|p| p.source(SOURCE))?;
         loop {
             call.check()?;
-            self.breaker.check().map_err(|p| p.source(SOURCE))?;
             let reply = self.carrier.run(call, request);
             match reply.and_then(TmshReply::finished) {
                 Ok(reply)
@@ -325,7 +325,7 @@ impl<C: TmshCarrier> TmshDriver<C> {
                         .record(problem.class == bigip_call::Class::Unavailable);
                     // A new session sends the full input again: the folder,
                     // and a transaction whose submit was not sent.
-                    if !tries.again(&problem, None) {
+                    if !tries.again(&problem, None) || self.breaker.check().is_err() {
                         return Err(tries.fail(problem).source(SOURCE));
                     }
                 }
