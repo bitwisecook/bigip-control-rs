@@ -1266,8 +1266,18 @@ pub fn is_no_kind(problem: &Problem) -> bool {
 pub fn proves_absence(problem: &Problem, collection: &str) -> bool {
     problem.class == Class::NotFound
         && !is_no_kind(problem)
-        && (problem.native.message_id.is_some()
-            || routes::RouteCatalogue::v21().endpoint(collection).is_some())
+        && (problem.native.message_id.is_some() || is_collection(collection))
+}
+
+#[cfg(not(target_family = "wasm"))]
+fn is_collection(path: &str) -> bool {
+    routes::RouteCatalogue::v21().endpoint(path).is_some()
+}
+
+/// A WebAssembly build does not have the route catalogue.
+#[cfg(target_family = "wasm")]
+fn is_collection(_: &str) -> bool {
+    false
 }
 
 /// The native error of a reply with a failure status. A known role refusal
