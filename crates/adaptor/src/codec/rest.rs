@@ -300,6 +300,8 @@ impl<E: HttpExchange> RestCodec<E> {
 pub fn native(kind: &bigip_object::Kind, reply: &Json) -> Result<Native, Problem> {
     let unfit =
         |error: ReplyError| Problem::new(Class::Invalid, "bigip.rest.reply", error.to_string());
+    let flat = crate::codec::firewall::flat(kind, reply);
+    let reply = flat.as_ref().unwrap_or(reply);
     let mut input = read_object(kind, reply, crate::schema()).map_err(unfit)?;
     // The rules of an LTM policy, and the actions of each rule, are parts
     // too, so a staged copy finds the actions that name a WAF policy. The
@@ -520,6 +522,7 @@ impl<E: HttpExchange> Source for RestCodec<E> {
             self.read_kind(call, kind, &plan.names, &mut batch)
                 .map_err(|problem| problem.operation("adaptor.load"))?;
         }
+        crate::codec::firewall::activations(self, call, &mut batch);
         Ok(batch)
     }
 }
@@ -1530,6 +1533,53 @@ impl<E: HttpExchange> RestCodec<E> {
     }
 }
 
+impl<E: HttpExchange> crate::codec::firewall::Compiler for RestCodec<E> {
+    fn source(&self) -> &'static str {
+        "rest"
+    }
+
+    fn state(&self, call: &Call) -> Result<crate::codec::firewall::State, Problem> {
+        fn texts<'j>(value: &'j Json, out: &mut Vec<&'j str>) {
+            match value {
+                Json::String(text) => out.push(text),
+                Json::Array(items) => items.iter().for_each(|item| texts(item, out)),
+                Json::Object(fields) => fields.values().for_each(|field| texts(field, out)),
+                _ => {}
+            }
+        }
+        let path = "/mgmt/tm/security/firewall/current-state/stats";
+        let reply = self.driver.get(call, path)?;
+        let mut words = Vec::new();
+        texts(&reply["entries"], &mut words);
+        crate::codec::firewall::State::find(words)
+            .ok_or_else(|| crate::codec::firewall::unreadable("the state"))
+    }
+
+    fn on_demand(
+        &self,
+        call: &Call,
+        phase: crate::codec::firewall::Phase,
+    ) -> Result<bool, Problem> {
+        let path = format!("/mgmt/tm/{}", phase.component().replace(' ', "/"));
+        let reply = self.driver.get(call, &path)?;
+        crate::codec::firewall::mode(reply["mode"].as_str())
+    }
+
+    fn start(&self, call: &Call, step: &Step) -> Result<(), Problem> {
+        let Step::Rest { method, path, body } = step else {
+            return Err(crate::codec::firewall::unreadable("a REST step"));
+        };
+        let mut request = bigip_transport::HttpRequest::new(method, path);
+        request.body = body.to_string().into_bytes();
+        request
+            .headers
+            .push(("Content-Type".into(), "application/json".into()));
+        self.driver
+            .send(call, &request, crate::steps::FIREWALL_RUN.class)
+            .map(|_| ())
+    }
+}
+
 impl<E: HttpExchange> Transactions for RestCodec<E> {
     fn carries_secrets(&self) -> Result<(), Problem> {
         self.driver.carries_secrets()
@@ -1551,6 +1601,7 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
             iapps_lx::ROUTE,
             WAF_BULK_ROUTE,
             ACCESS_APPLY_ROUTE,
+            crate::codec::firewall::ROUTE,
             crate::copy::WAF_COPY_ROUTE,
             crate::copy::access::ACCESS_COPY_ROUTE,
             crate::copy::GENERATION_ROUTE,
@@ -1638,6 +1689,7 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
                 | iapps_lx::ROUTE
                 | WAF_BULK_ROUTE
                 | ACCESS_APPLY_ROUTE
+                | crate::codec::firewall::ROUTE
                 | crate::copy::WAF_COPY_ROUTE
                 | crate::copy::access::ACCESS_COPY_ROUTE
         );
@@ -1654,6 +1706,9 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
             crate::copy::WAF_COPY_ROUTE => self.asm().stage_copy(call, unit, attempt),
             crate::copy::access::ACCESS_COPY_ROUTE => self.stage_access_copy(call, unit, attempt),
             ACCESS_APPLY_ROUTE => self.apply_submit(call, unit, run, attempt, recorder),
+            crate::codec::firewall::ROUTE => {
+                crate::codec::firewall::submit(self, call, unit, attempt, recorder)
+            }
             _ => self.transaction_submit(call, unit, run, attempt, recorder),
         }
     }
@@ -1698,6 +1753,9 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
                 attempt,
             ),
             ACCESS_APPLY_ROUTE => self.apply_resolve(call, unit, run, attempt, receipt),
+            crate::codec::firewall::ROUTE => {
+                crate::codec::firewall::resolve(self, call, unit, attempt, receipt)
+            }
             _ => self.transaction_resolve(call, unit, run, attempt, receipt),
         }
     }
