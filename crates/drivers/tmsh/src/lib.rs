@@ -59,44 +59,77 @@ impl<C: TmshCarrier> TmshDriver<C> {
         &self.carrier
     }
 
-    /// Runs `list` of one component, from the root folder. tmsh then writes
-    /// each name relative to `/`, such as `Tenant/pool`.
+    /// Runs `list` of one object, from the root folder. tmsh then writes each
+    /// name relative to `/`, such as `Tenant/pool`. An empty name is for the
+    /// one object of a kind without names, such as `sys dns`.
     ///
     /// `name` is tmsh text: put the quotes of tmsh around it first, with the
     /// one implementation in the text reader.
     ///
     /// # Errors
     /// The problem of the carrier, or the native error output.
-    pub fn list(
-        &self,
-        call: &Call,
-        component: &str,
-        name: Option<&str>,
-    ) -> Result<String, Problem> {
-        let mut command = format!("cd / ; list {component}");
-        match name {
-            // The one object of a kind without names, such as `sys dns`.
-            Some("") => {}
-            Some(name) => {
-                command.push(' ');
-                command.push_str(name);
-            }
-            // In the root folder, `list` without a name gives only the
-            // objects of the root folder, which has none: `recursive` gives
-            // the objects of every folder.
-            None => command.push_str(" recursive"),
-        }
-        command.push_str(" all-properties");
-        self.run(
+    pub fn list(&self, call: &Call, component: &str, name: &str) -> Result<String, Problem> {
+        let space = if name.is_empty() { "" } else { " " };
+        self.list_text(
             call,
-            &TmshRequest {
-                command: Some(command),
-                input: None,
-                secret: false,
-            },
-            steps::LIST.class,
+            format!("cd / ; list {component}{space}{name} all-properties"),
         )
-        .map(|reply| reply.stdout)
+    }
+
+    /// Runs `list` of every object of a component, in all folders.
+    ///
+    /// In the root folder, `list` gives only the objects of that folder, so the
+    /// command has `recursive`. Some components take that word as the name of an
+    /// object (`cm cert`, `ltm data-group internal`). For these, the driver
+    /// sends one command for each level of folders, so a change between two
+    /// commands is possible.
+    ///
+    /// # Errors
+    /// As [`Self::list`].
+    pub fn list_all(&self, call: &Call, component: &str) -> Result<Listing, Problem> {
+        let recursive = self.list_text(
+            call,
+            format!("cd / ; list {component} recursive all-properties"),
+        );
+        let refused = match &recursive {
+            Ok(text) => query::recursive_as_name(text),
+            Err(problem) => refusal(problem).is_some_and(query::refuses_an_option),
+        };
+        let (true, Ok(component)) = (refused, component.parse()) else {
+            return recursive.map(Listing::from);
+        };
+        let query = query::Query::list(component).by_level();
+        query
+            .read_with_folder(
+                |command| match self.list_text(call, command.tmsh_command()) {
+                    Ok(text) => Ok(Ok(text)),
+                    Err(problem) => match refusal(&problem) {
+                        Some(text) if query::is_about_command(text) => Ok(Err(text.into())),
+                        _ => Err(problem),
+                    },
+                },
+            )
+            .map(|(output, folder)| Listing {
+                text: output.text,
+                folder: folder.into(),
+            })
+            .map_err(|mut problem| {
+                if problem.native.source.is_none() {
+                    problem = problem.source(SOURCE);
+                    (self.classify)(&mut problem);
+                }
+                problem
+            })
+    }
+
+    fn list_text(&self, call: &Call, command: String) -> Result<String, Problem> {
+        let request = TmshRequest {
+            command: Some(command),
+            input: None,
+            secret: false,
+        };
+        self.run(call, &request, steps::LIST.class)
+            .map(|reply| reply.stdout)
     }
 
     /// Runs commands as one `cli transaction`, sent as input, in a folder.
@@ -299,6 +332,43 @@ impl<C: TmshCarrier> TmshDriver<C> {
             }
         }
     }
+}
+
+/// The objects of one component.
+#[derive(Clone, PartialEq, Eq)]
+pub struct Listing {
+    /// The configuration text.
+    pub text: String,
+    /// The folder that a short name in the text is relative to.
+    pub folder: String,
+}
+
+/// The text of a command in the root folder.
+impl From<String> for Listing {
+    fn from(text: String) -> Self {
+        Self {
+            text,
+            folder: "/".into(),
+        }
+    }
+}
+
+/// Configuration can contain secrets, so this does not show it.
+impl std::fmt::Debug for Listing {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("Listing")
+            .field("bytes", &self.text.len())
+            .field("folder", &self.folder)
+            .finish_non_exhaustive()
+    }
+}
+
+/// The text of a refusal that tmsh gave.
+fn refusal(problem: &Problem) -> Option<&str> {
+    (problem.code == "bigip.tmsh.error")
+        .then_some(problem.native.text.as_deref())
+        .flatten()
 }
 
 /// The input of one `cli transaction` in a folder.

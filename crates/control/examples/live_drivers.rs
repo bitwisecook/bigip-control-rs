@@ -77,7 +77,7 @@ fn teardown(shell: &Shell) {
         .expect("shell");
     let (left, _, _) = shell
         .run(&format!(
-            "tmsh -q list auth partition {PARTITION} 2>&1; tmsh -q -c 'cd /; list ltm data-group internal recursive one-line' 2>&1 | grep -c bigip_fence_ || true\n"
+            "tmsh -q list auth partition {PARTITION} 2>&1; tmsh -q -c 'cd /; list ltm data-group internal /*/* one-line' 2>&1 | grep -c bigip_fence_ || true\n"
         ))
         .expect("shell");
     record(
