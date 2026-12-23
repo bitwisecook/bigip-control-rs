@@ -109,6 +109,8 @@ class Inventory:
                     part.set("rate-limit", FieldState.explicit("disabled"))
                     part.set("address", FieldState.opaque(node.rsplit("/", 1)[-1]))
                     part.set("description", FieldState.unset())
+                    part.set("fqdn", FieldState.explicit("none"))
+                    part.set("fqdn-autopopulate", FieldState.explicit("disabled"))
                     part.set("monitor", FieldState.explicit("default"))
                     part.set("node", FieldState.explicit(node))
                     part.set("priority-group", FieldState.explicit(0))
@@ -317,7 +319,7 @@ class AdaptorTest(unittest.TestCase):
             self.assertEqual(device.software_inventory()["images"][0]["name"], image)
             tx = device.software_install(image, digest, "HD1.2")
             tx.load()
-            self.assertEqual([b.code for b in tx.preview().blockers], ["bigip.qualify.capability"])
+            self.assertEqual(tx.preview().blockers, [])
 
         async def check_async():
             async with AsyncAdaptor.open(drivers) as adaptor:
@@ -326,7 +328,7 @@ class AdaptorTest(unittest.TestCase):
                 self.assertIs(inventory["volumes"][1]["active"], False)
                 tx = device.software_install(image, digest, "HD1.2")
                 await tx.load()
-                self.assertEqual([b.code for b in tx.preview().blockers], ["bigip.qualify.capability"])
+                self.assertEqual(tx.preview().blockers, [])
 
         asyncio.run(check_async())
 

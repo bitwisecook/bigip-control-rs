@@ -70,7 +70,7 @@ fn entry(op: &Operation, fields: &BTreeMap<Box<str>, Value>) -> Result<Map<Strin
         }
         let change = Change::Set(value.clone());
         let (word, value) = rest_field(&op.target.kind, &op.target, field, &change)?;
-        body.insert(word, value);
+        crate::codec::node::insert(&mut body, word, value);
     }
     Ok(body)
 }

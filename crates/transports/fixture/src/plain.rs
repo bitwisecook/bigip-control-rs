@@ -251,8 +251,10 @@ pub(crate) fn defaults(kind: &str, object: &mut Value) {
             object.remove(&name);
         }
     }
-    if object.contains_key("secret") {
-        object.insert("secret".into(), json!("$M$fixture"));
+    for secret in ["secret", "passphrase", "proxyCaPassphrase"] {
+        if object.contains_key(secret) {
+            object.insert(secret.into(), json!("$M$fixture"));
+        }
     }
     if object
         .get("fqdn")
@@ -286,7 +288,7 @@ pub(crate) fn without_value(command: &str) -> Option<String> {
     let [
         "create" | "modify",
         rest @ ..,
-        option @ ("passphrase" | "secret"),
+        option @ ("passphrase" | "proxy-ca-passphrase" | "secret"),
     ] = &words[..]
     else {
         return None;

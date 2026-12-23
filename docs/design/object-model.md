@@ -155,6 +155,8 @@ The source sets what the model can prove:
 | A text file | Nothing, unless the caller uses `whole` to state that the text is the full configuration. Text that the parser did not fully understand never counts. |
 | A live device | Only the kinds that were read, and only if the caller uses `whole` to state that the account sees every partition |
 
+Text can define one object more than once. BIG-IP merges the definitions in load order, and the reader does the same where a test on a device gave the rule: a later value wins, a field that it leaves out stays, the members of a pool and the `vlans` of a virtual server are joined, and the place of an iRule in `rules` is its priority. In every other case the object is ambiguous: its presence is unknown, and a plan cannot change it.
+
 **Only the catalogue decides which fields are links.** The model does not guess from the name of a field, because each wrong guess looks like a broken configuration. A name without a target is often not an error. It can be a built-in object, or an address that BIG-IP creates.
 
 **No single source shows every link.** A REST read shows only the kinds that it asks for. Configuration text shows the pool that an LTM policy selects, but the catalogue does not describe that field as a link. Thus the model finds the pool only as a name in text. Combine the sources, and take the link rules from the catalogue.

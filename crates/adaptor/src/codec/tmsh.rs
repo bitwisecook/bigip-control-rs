@@ -86,7 +86,8 @@ pub struct TextFile<'a> {
 }
 
 /// Reads the objects of the plan in several files of one configuration, in
-/// the order that BIG-IP loads them.
+/// the order that BIG-IP loads them. The definitions of one object are merged
+/// where a rule of BIG-IP is known.
 #[must_use]
 pub fn read_files(files: &[TextFile<'_>], plan: &ReadPlan, source: &str) -> Batch {
     let mut inputs = vec![];
@@ -115,6 +116,7 @@ pub fn read_files(files: &[TextFile<'_>], plan: &ReadPlan, source: &str) -> Batc
         }
         inputs.extend(read.inputs);
     }
+    let inputs = tmsh::merge_definitions(inputs, crate::schema());
     let read = bigip_conf_tree::objects::ReadObjects { inputs, complete };
     let mut batch = Batch {
         inputs: vec![],
@@ -1501,6 +1503,7 @@ fn entry_clauses(object: &Observation, parts: &[&Operation]) -> Result<Vec<Strin
                         entry_setting(kind, &op.target, field, &Change::Set(value.clone()), true)
                     })
                     .collect::<Result<_, _>>()?;
+                let settings = crate::codec::node::joined(kind, settings);
                 // The entry of the parent goes away with the first own one.
                 let verb =
                     if crate::codec::ssl::inherits(object) && crate::codec::ssl::is_entry(kind) {
@@ -1591,7 +1594,8 @@ fn entry_setting(
     if let Some(setting) = crate::codec::firewall::tmsh_setting(kind, name, &value) {
         return Ok(setting);
     }
-    Ok(format!("{} {value}", tmsh_name(kind, name)))
+    Ok(crate::codec::node::tmsh_setting(kind, name, &value)
+        .unwrap_or_else(|| format!("{} {value}", tmsh_name(kind, name))))
 }
 
 fn provisioning_step(op: &Operation) -> Option<Step> {
