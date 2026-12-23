@@ -944,7 +944,7 @@ export class ClientsslOcspStaplingResponses extends $kinds.KindObject {
 export class DataGroupExternal extends $kinds.KindObject {
   static readonly KIND: "ltm/data-group/external";
   static readonly ACCESS: "manage";
-  /** File. */
+  /** File. Only a replacement of the object changes it. */
   get externalFileName(): string | null;
   /** app-service. */
   get appService(): string | null;
@@ -962,7 +962,7 @@ export class DataGroupExternal extends $kinds.KindObject {
  */
 export class DataGroupExternalEdit extends $kinds.KindEdit {
   static readonly KIND: "ltm/data-group/external";
-  /** File. */
+  /** File. Only a replacement of the object changes it. */
   get externalFileName(): never;
   set externalFileName(value: $kinds.LinkInput);
   /** Clears `external-file-name`. */

@@ -1461,7 +1461,8 @@ class DataGroupExternal : public ::bigip::model::Object {
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit DataGroupExternal(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "DataGroupExternal") {}
-    /** File. @throws bigip::not_loaded_error If the load did not read it. */
+    /** File. Only a replacement of the object changes it. @throws bigip::not_loaded_error If the load did not read it.
+     */
     ::std::optional<::std::string> external_file_name() const { return text_("external-file-name"); }
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }

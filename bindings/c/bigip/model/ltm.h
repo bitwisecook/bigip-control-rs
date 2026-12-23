@@ -4526,7 +4526,7 @@ static inline bool bigip_ltm_data_group_external_of(const bigip_observation *obs
                                                     bigip_ltm_data_group_external *object) {
     return bigip_model_of(observation, "ltm/data-group/external", &object->observation);
 }
-/** File. */
+/** File. Only a replacement of the object changes it. */
 static inline bigip_got
 bigip_ltm_data_group_external_get_external_file_name(bigip_ltm_data_group_external object,
                                                      const char **value) {

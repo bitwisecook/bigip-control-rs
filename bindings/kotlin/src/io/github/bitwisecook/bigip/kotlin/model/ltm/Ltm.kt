@@ -1288,7 +1288,7 @@ val ClientsslOcspStaplingResponses.clientsslProfile: String?
 val ClientsslOcspStaplingResponses.virtual: String?
     get() = virtual().orElse(null)
 
-/** File. */
+/** File. Only a replacement of the object changes it. */
 val DataGroupExternal.externalFileName: String?
     get() = externalFileName().orElse(null)
 
@@ -1312,7 +1312,7 @@ val DataGroupExternal.type: String?
 fun Transaction.edit(target: DataGroupExternal): DataGroupExternalEdit =
     edit(target.key(), ::DataGroupExternalEdit)
 
-/** File. */
+/** File. Only a replacement of the object changes it. */
 var DataGroupExternalEdit.externalFileName: String
     get() = writeOnly("external-file-name")
     set(value) = setExternalFileName(value)

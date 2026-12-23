@@ -1182,7 +1182,7 @@ class DataGroupExternal(Object):
     ACCESS: ClassVar[str]
     @property
     def external_file_name(self) -> str | None:
-        """File."""
+        """File. Only a replacement of the object changes it."""
     @property
     def app_service(self) -> str | None:
         """app-service."""
@@ -1206,7 +1206,7 @@ class DataGroupExternalEdit(Edit):
     def external_file_name(self) -> str | None: ...
     @external_file_name.setter
     def external_file_name(self, value: Object | str) -> None:
-        """File."""
+        """File. Only a replacement of the object changes it."""
     def clear_external_file_name(self) -> None:
         """Clears ``external-file-name``."""
     @property

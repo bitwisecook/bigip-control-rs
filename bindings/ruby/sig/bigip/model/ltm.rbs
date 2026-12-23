@@ -1116,7 +1116,7 @@ module BigIP
         KIND: String
         ACCESS: String
 
-        # File.
+        # File. Only a replacement of the object changes it.
         def external_file_name: () -> String?
 
         # app-service.
@@ -1137,7 +1137,7 @@ module BigIP
       class DataGroupExternalEdit < ::BigIP::Model::KindEdit
         KIND: String
 
-        # File.
+        # File. Only a replacement of the object changes it.
         def external_file_name=: ((::BigIP::Model::KindObject | String) value) -> (::BigIP::Model::KindObject | String)
         # Clears <tt>external-file-name</tt>.
         def clear_external_file_name: () -> self

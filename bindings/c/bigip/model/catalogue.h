@@ -13,7 +13,7 @@
 
 /** The digest of the compiled catalogue of the headers. */
 #define BIGIP_MODEL_CATALOGUE                                                                      \
-    "sha256:f7ccec78c028d02bb2dae91daf369e8e0cf6a76967381ad87fca9c1d2ee314aa"
+    "sha256:215892561cea796a523f41ecd0d00bcad0179dfbca4d6d05e1e7ed956ef53f92"
 
 #include "access.h"
 #include "adc.h"

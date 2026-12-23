@@ -2508,7 +2508,7 @@ read_kind! {
 }
 
 impl<'v> DataGroupExternal<'v> {
-    /// File.
+    /// File. Only a replacement of the object changes it.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -2558,7 +2558,7 @@ edit_kind! {
 impl DataGroupExternalEdit<'_> {
     /// Sets `external-file-name`.
     ///
-    /// File.
+    /// File. Only a replacement of the object changes it.
     pub fn set_external_file_name(&mut self, path: &str) -> &mut Self {
         self.0.set("external-file-name", link(path));
         self

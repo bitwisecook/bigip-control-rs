@@ -40,7 +40,7 @@ public final class DataGroupExternalEdit extends Edit {
     }
 
     /**
-     * Sets: File.
+     * Sets: File. Only a replacement of the object changes it.
      *
      * @param value the value. Null is refused: call <code>clearExternalFileName</code>
      */
