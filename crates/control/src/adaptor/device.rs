@@ -483,6 +483,20 @@ impl Device {
             .map(|tx| Transaction(Arc::new(Mutex::new(tx))))
     }
 
+    /// Drafts a reset of the counters of one object.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::reset_counters`].
+    pub fn reset_counters(
+        &self,
+        reset: &crate::baseline::counters::CounterReset,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        self.0
+            .reset_counters(reset, request_id)
+            .map(|tx| Transaction(Arc::new(Mutex::new(tx))))
+    }
+
     /// Reads the staged image and boot volume inventory through tmsh.
     ///
     /// # Errors

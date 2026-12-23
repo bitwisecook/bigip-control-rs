@@ -1070,6 +1070,9 @@ pub enum Receipt {
         device: Option<DeviceIdentity>,
         /// The command returned its expected acknowledgement.
         acknowledged: bool,
+        /// What the step read just before the command, if only a comparison
+        /// can show its result.
+        witness: Option<String>,
     },
     /// One command outside a transaction.
     Single {
@@ -1203,9 +1206,10 @@ impl Receipt {
             Self::DeviceStep {
                 device,
                 acknowledged,
+                witness,
             } => json!({"single": {
                 "step": DEVICE_RECEIPT_STEP, "sent": true,
-                "device_step": {"device": device, "acknowledged": acknowledged},
+                "device_step": {"device": device, "acknowledged": acknowledged, "witness": witness},
             }}),
             Self::Single { step, sent } => json!({"single": {"step": step, "sent": sent}}),
             Self::Form { at, sent } => json!({"form": {"at": at, "sent": sent}}),
@@ -1334,6 +1338,7 @@ fn read_single_receipt(body: &Json) -> Option<Receipt> {
             acknowledged: body["step"].as_u64() == Some(DEVICE_RECEIPT_STEP)
                 && body["sent"].as_bool() == Some(true)
                 && step["acknowledged"].as_bool() == Some(true),
+            witness: step["witness"].as_str().map(Into::into),
         });
     }
     Some(Receipt::Single {
