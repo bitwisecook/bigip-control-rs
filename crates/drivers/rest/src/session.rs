@@ -122,13 +122,17 @@ struct Token {
     process: u32,
 }
 
-/// The requests that run now, and the tokens to revoke when none runs.
+/// The requests that run now, and the tokens to revoke.
 #[derive(Default)]
 struct Used {
     requests: usize,
+    /// The requests of these that log in or write. A close waits for them, and
+    /// not for a read: a program can end while a read that it gave up runs.
+    held: usize,
+    /// The tokens that a login replaced. They go back when no request runs.
     retired: Vec<Token>,
-    /// A close came while a request used the token.
-    closed: bool,
+    /// A close that waits.
+    closed: Option<logout::Running>,
 }
 
 /// An exchange that adds the credentials of one account to each request. Its
@@ -158,21 +162,23 @@ impl<E: HttpExchange> fmt::Debug for Session<E> {
 impl<E: HttpExchange + 'static> logout::Close for Tokens<E> {
     fn close(&self) {
         let mut used = lock(&self.used);
-        used.closed = true;
+        used.closed.get_or_insert_with(logout::Running::new);
         self.revoke(used);
     }
 }
 
 impl<E: HttpExchange + 'static> Tokens<E> {
-    /// Revokes the retired tokens, and after a close the current one, if no
-    /// request can use one.
+    /// Revokes the tokens that no request needs: the current one only after a
+    /// close.
     fn revoke(&self, mut used: MutexGuard<'_, Used>) {
-        if used.requests > 0 {
+        if used.held > 0 || (used.requests > 0 && used.closed.is_none()) {
             return;
         }
         let mut tokens = std::mem::take(&mut used.retired);
-        if std::mem::take(&mut used.closed) {
-            // Only a request holds this lock, and none runs.
+        // `exit` counts it until the logouts below started.
+        let closed = used.closed.take();
+        if closed.is_some() {
+            // Only a login holds this lock, and none runs.
             tokens.extend(lock(&self.token).take());
         }
         drop(used);
@@ -212,8 +218,8 @@ impl<E: HttpExchange> Session<E> {
         }
     }
 
-    /// Gives back the token of the login, if it is still valid. While a
-    /// request runs, the last one to end does it. A later request logs in
+    /// Gives back the token of the login, if it is still valid. While a login
+    /// or a write runs, the last one to end does it. A later request logs in
     /// again. It waits for the device for at most [`logout::LIMIT`], and gives
     /// no error. A token that the program supplied stays as it is.
     pub fn close(&self) {
@@ -355,11 +361,34 @@ impl Drop for InUse<'_> {
     }
 }
 
+/// A login or a write.
+struct Held<'a>(&'a Mutex<Used>);
+
+impl<'a> Held<'a> {
+    fn new(used: &'a Mutex<Used>) -> Self {
+        lock(used).held += 1;
+        Self(used)
+    }
+}
+
+impl Drop for Held<'_> {
+    fn drop(&mut self) {
+        lock(self.0).held -= 1;
+    }
+}
+
 impl<E: HttpExchange> HttpExchange for Session<E> {
     fn exchange(&self, call: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
         let in_use = InUse::new(&self.tokens.used);
         let send = |renew: bool| -> Result<HttpReply, Problem> {
+            let held = Held::new(&self.tokens.used);
             let (name, value) = self.header(call, renew)?;
+            let _write = if matches!(request.method.as_str(), "GET" | "HEAD" | "OPTIONS") {
+                drop(held);
+                None
+            } else {
+                Some(held)
+            };
             let mut request = request.clone();
             request.headers.retain(|(header, _)| {
                 !header.eq_ignore_ascii_case("authorization")
@@ -368,17 +397,20 @@ impl<E: HttpExchange> HttpExchange for Session<E> {
             request.headers.push((name, value));
             self.exchange.exchange(call, &request)
         };
-        let mut reply = send(false)?;
-        if reply.status == 401 && self.credentials.logs_in() {
+        let mut reply = send(false);
+        if self.credentials.logs_in() && reply.as_ref().is_ok_and(|reply| reply.status == 401) {
             // The device did not act on a request that it refused for its
             // token, so the session sends it again with a new one.
-            reply = send(true).map_err(|problem| problem.delivered(Delivery::NotSent))?;
+            reply = send(true).map_err(|problem| problem.delivered(Delivery::NotSent));
         }
-        // The device answered, so it can take back a token that a login
-        // replaced. After an error, the next request or the close does it.
         drop(in_use);
-        self.tokens.revoke(lock(&self.tokens.used));
-        Ok(reply)
+        let used = lock(&self.tokens.used);
+        // After an error, the next request or the close gives back a token that
+        // a login replaced.
+        if reply.is_ok() || used.closed.is_some() {
+            self.tokens.revoke(used);
+        }
+        reply
     }
 
     fn page_path(&self, link: &str) -> Option<String> {
