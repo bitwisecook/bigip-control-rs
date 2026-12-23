@@ -118,6 +118,14 @@ id = "resource-admin#cm/device-trust"
 [record.facts]
 operations = "set-field"
 
+[[record]]
+part = "roles"
+record = "grant"
+id = "resource-admin#sys/provision"
+
+[record.facts]
+operations = "set-field"
+
 # Manager.
 
 [[record]]
