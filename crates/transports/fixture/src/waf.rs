@@ -14,7 +14,8 @@ use serde_json::{Map, Value, json};
 pub struct Policy {
     /// The full path.
     pub full_path: String,
-    /// The fields of the policy, by REST name.
+    /// The fields of the policy, by REST name. An object is a settings
+    /// resource, such as `general`.
     pub fields: Map<String, Value>,
     /// The parts by the last word of their route, such as `urls`.
     pub parts: BTreeMap<String, Vec<Value>>,
@@ -38,6 +39,18 @@ pub struct Policies {
 }
 
 pub(crate) const POLICIES: &str = "/mgmt/tm/asm/policies";
+/// The settings resources that a build can have. A policy without one of them
+/// answers as a build that does not know the route.
+const SETTINGS: [&str; 8] = [
+    "antivirus",
+    "behavioral-enforcement",
+    "cookie-settings",
+    "database-protection",
+    "general",
+    "header-settings",
+    "policy-builder",
+    "signature-settings",
+];
 const SIGNATURE_SETS: &str = "/mgmt/tm/asm/signature-sets";
 
 /// The identifier at the end of the link of a reference.
@@ -133,7 +146,21 @@ impl Policies {
             return Some(Err((404, format!("Could not find the policy {id}"))));
         };
         if tail.is_empty() {
-            return Some(Ok(policy_json(id, policy)));
+            let mut reply = policy_json(id, policy);
+            // The settings have routes of their own.
+            if let Some(fields) = reply.as_object_mut() {
+                fields.retain(|_, value| !value.is_object());
+            }
+            return Some(Ok(reply));
+        }
+        if let Some(settings) = policy.fields.get(tail).filter(|value| value.is_object()) {
+            return Some(Ok(settings.clone()));
+        }
+        if SETTINGS.contains(&tail) {
+            return Some(Err((
+                404,
+                format!("Public URI path not registered: {route}"),
+            )));
         }
         let items = policy.parts.get(tail).cloned().unwrap_or_default();
         Some(Ok(json!({"items": items})))
@@ -180,6 +207,13 @@ impl Policies {
             .ok_or_else(|| format!("Policy {id} not found"))?;
         match (method, segment, part) {
             ("PATCH", None, None) => merge(&mut policy.fields, body)?,
+            ("PATCH", Some(segment), None) => {
+                let settings = policy
+                    .fields
+                    .get_mut(segment)
+                    .and_then(Value::as_object_mut);
+                merge(settings.ok_or("Could not find the settings")?, body)?;
+            }
             ("POST", Some(segment), None) => {
                 let items = policy.parts.entry(segment.into()).or_default();
                 let key = key_of(segment, body);
