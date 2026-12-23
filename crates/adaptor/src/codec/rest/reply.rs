@@ -84,7 +84,14 @@ pub fn read_object(kind: &Kind, item: &Value, schema: &Schema) -> Result<Input, 
     for (key, value) in fields {
         if !ENVELOPE.contains(&key.as_str()) && !used.contains(key) {
             let mut texts = vec![];
-            keep_text(value, &mut texts);
+            if has_keys(value) {
+                // The keys give the values their meaning, such as those of the
+                // `fqdn` of a node.
+                texts.push(plain_reply(value).to_string().into());
+                keep_escaped(value, &mut input.unread);
+            } else {
+                keep_text(value, &mut texts);
+            }
             if !texts.is_empty() {
                 input.lists.insert(key.as_str().into(), texts);
             }
@@ -211,6 +218,48 @@ pub(super) fn link_name(item: &Value) -> Option<String> {
     }
 }
 
+/// True for an object with a value, or a list with one in it. The address of
+/// another reply, the mark of a subcollection and an empty list are no values.
+fn has_keys(value: &Value) -> bool {
+    let empty = |value: &Value| value.as_array().is_some_and(Vec::is_empty);
+    match value {
+        Value::Object(fields) => fields
+            .iter()
+            .any(|(key, value)| !is_address(key) && key != "isSubcollection" && !empty(value)),
+        Value::Array(items) => items.iter().any(has_keys),
+        _ => false,
+    }
+}
+
+/// These keys give the address of a reply, which is not configuration.
+fn is_address(key: &str) -> bool {
+    matches!(key, "kind" | "link" | "selfLink")
+}
+
+/// The value without the addresses of replies.
+fn plain_reply(value: &Value) -> Value {
+    match value {
+        Value::Object(fields) => fields
+            .iter()
+            .filter(|(key, _)| !is_address(key))
+            .map(|(key, value)| (key.clone(), plain_reply(value)))
+            .collect(),
+        Value::Array(items) => items.iter().map(plain_reply).collect(),
+        value => value.clone(),
+    }
+}
+
+/// Keeps each text that JSON writes with an escape. The view searches words,
+/// and an escape can hide the start of a name.
+fn keep_escaped(value: &Value, texts: &mut Vec<Box<str>>) {
+    let mut all = vec![];
+    keep_text(value, &mut all);
+    texts.extend(
+        all.into_iter()
+            .filter(|text| text.contains(|c: char| c.is_control() || matches!(c, '"' | '\\'))),
+    );
+}
+
 /// Skips the addresses of other replies, because they are not configuration.
 fn keep_text(value: &Value, texts: &mut Vec<Box<str>>) {
     match value {
@@ -220,7 +269,7 @@ fn keep_text(value: &Value, texts: &mut Vec<Box<str>>) {
         Value::Array(items) => items.iter().for_each(|item| keep_text(item, texts)),
         Value::Object(fields) => {
             for (key, value) in fields {
-                if !matches!(key.as_str(), "kind" | "link" | "selfLink") {
+                if !is_address(key) {
                     keep_text(value, texts);
                 }
             }
@@ -268,6 +317,33 @@ mod tests {
             inverse: Change::Clear,
         };
         super::super::projection_digest(seen, &[&change])
+    }
+
+    #[test]
+    fn a_value_that_no_one_described_keeps_its_keys() {
+        let kind = Kind::new("ltm/node");
+        let reply = json!({
+            "fullPath": "/P/web", "generation": 1,
+            "fqdn": {"addressFamily": "ipv4", "autopopulate": "disabled", "tmName": "web.example"},
+            "listReference": {"link": "https://localhost/x", "isSubcollection": true, "items": []},
+            "entriesReference": {"link": "https://localhost/y", "items": [
+                {"kind": "k", "selfLink": "https://localhost/z", "name": "a", "note": "first\n/P/pool"}]},
+            "words": ["one", "two"],
+        });
+        let input = read_object(&kind, &reply, crate::schema()).unwrap();
+        let text = |name: &str| input.lists[name].join("|");
+        assert_eq!(
+            serde_json::from_str::<Value>(&text("fqdn")).unwrap(),
+            reply["fqdn"]
+        );
+        assert_eq!(
+            serde_json::from_str::<Value>(&text("entriesReference")).unwrap(),
+            json!({"items": [{"name": "a", "note": "first\n/P/pool"}]})
+        );
+        // An escape would hide the name from a search of the words.
+        assert_eq!(input.unread, ["first\n/P/pool".into()]);
+        assert_eq!(text("listReference"), "true");
+        assert_eq!(text("words"), "one|two");
     }
 
     #[test]
