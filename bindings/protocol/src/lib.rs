@@ -246,7 +246,7 @@ impl From<bigip_control::Problem> for Failure {
             Kind::Internal => Code::InternalError,
             _ => Code::DriverError,
         };
-        let message = format!("{}: {}", problem.code, problem.message);
+        let message = format!("{}: {}", problem.code, problem.explained());
         Self::new(code, message).with_error(&problem.into())
     }
 }

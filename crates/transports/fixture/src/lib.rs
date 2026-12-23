@@ -2313,18 +2313,24 @@ fn tmsh_monitor_line(state: &mut State, line: &str, verb: &str, name: &str) -> R
 }
 
 impl Device {
-    /// Runs the lines of a `cli transaction` that the fixture models: every
-    /// line or none. Another line fails the transaction.
+    /// Runs the lines of a `cli transaction` that the fixture models. As on
+    /// the device, a line with a syntax error is not in the transaction, and
+    /// `submit` commits the others. An error of the configuration shows at the
+    /// `submit` and changes nothing. Without a `submit`, nothing changes.
     fn tmsh_transaction(&self, input: &str) -> TmshReply {
         let mut state = self.state();
         let saved = (
             state.data_groups.clone(),
             state.pools.clone(),
             state.monitors.clone(),
+            state.firewall.clone(),
+            state.generation,
         );
         let mut folder = "/Common".to_owned();
         let mut inside = false;
+        let mut submitted = false;
         let mut failure = None;
+        let mut stdout = String::new();
         for line in input.lines() {
             let words = tmsh::words(line);
             let words: Vec<&str> = words.iter().map(String::as_str).collect();
@@ -2337,7 +2343,10 @@ impl Device {
                     inside = true;
                     Ok(())
                 }
-                ["submit", "cli", "transaction"] => break,
+                ["submit", "cli", "transaction"] => {
+                    submitted = true;
+                    break;
+                }
                 [verb, "ltm", "data-group", "internal", name, rest @ ..] if inside => {
                     tmsh_group_line(&mut state, &folder, line, verb, name, rest)
                 }
@@ -2361,18 +2370,32 @@ impl Device {
                 _ if inside => Err(format!("Syntax Error: the fixture does not model {line}")),
                 _ => Ok(()),
             };
-            if let Err(message) = result {
-                failure = Some(message);
-                break;
+            match result {
+                Err(message) if message.starts_with("Syntax Error") => {
+                    let _ = writeln!(stdout, "{message}");
+                }
+                result => {
+                    if inside && !line.is_empty() && !line.starts_with("create cli") {
+                        stdout.push_str("Command added to the current transaction\n");
+                    }
+                    failure = failure.or(result.err());
+                }
             }
         }
-        let stdout = if let Some(message) = failure {
-            (state.data_groups, state.pools, state.monitors) = saved;
-            format!("transaction failed: {message}\n")
-        } else {
+        if submitted && failure.is_none() {
             state.commits += 1;
-            String::new()
-        };
+        } else {
+            (
+                state.data_groups,
+                state.pools,
+                state.monitors,
+                state.firewall,
+                state.generation,
+            ) = saved;
+        }
+        if let Some(message) = failure.filter(|_| submitted) {
+            let _ = writeln!(stdout, "transaction failed: {message}");
+        }
         TmshReply {
             stdout,
             stderr: String::new(),

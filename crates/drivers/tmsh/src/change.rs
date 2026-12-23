@@ -736,6 +736,36 @@ impl<T: ChangeTransport> Writer<T> {
         self.send(&change, &command.secrets())
     }
 
+    /// Sends a change, and reads the answer to an input. tmsh gives the status
+    /// 0 for each input, and writes a failed `submit` to the output. After a
+    /// line that it does not take, a `submit` commits the other lines, so this
+    /// refusal is not certain.
+    fn confirmed(&self, change: &Change) -> Result<String, ChangeError> {
+        let input = change.input.as_deref();
+        let reply = match self.transport.apply(change) {
+            Ok(output) if input.is_some() && crate::failed(&output) => {
+                Err(change.refused(output.trim()))
+            }
+            reply => reply,
+        };
+        match reply {
+            Err(ChangeError::Refused { message, .. })
+                if input.is_some_and(|input| input.ends_with(crate::SUBMIT))
+                    && message.contains(crate::SYNTAX)
+                    && !message.contains(crate::FAILED) =>
+            {
+                let reason = format!(
+                    "tmsh did not take a line of the transaction, and it possibly committed the others: {message}"
+                );
+                Err(change.uncertain(
+                    Problem::new(Class::Unavailable, "bigip.commit.unknown", reason)
+                        .delivered(Delivery::MaybeDelivered),
+                ))
+            }
+            reply => reply,
+        }
+    }
+
     /// Sends a change. A message of tmsh can repeat a part of the command, also
     /// in a form that is not the exact value, such as with other quotes or
     /// escapes. Thus a refusal of a command with a secret gives fixed text only,
@@ -747,7 +777,7 @@ impl<T: ChangeTransport> Writer<T> {
                     .replace(secret, "(secret)")
             })
         };
-        match self.transport.apply(change) {
+        match self.confirmed(change) {
             Ok(output) => Ok(without_secrets(output)),
             Err(ChangeError::Refused { change, .. }) if !secrets.is_empty() => {
                 Err(ChangeError::Refused {
@@ -777,7 +807,10 @@ impl<T: ChangeTransport> Writer<T> {
         }
     }
 
-    /// Runs the commands in one transaction. Only `create`, `modify` and
+    /// Runs the commands in one transaction. tmsh goes on after a line that it
+    /// does not take, and a `submit` then commits the others. Thus the writer
+    /// first sends the commands without the `submit`, in a session that ends,
+    /// and sends the transaction only if tmsh took each one. Only `create`, `modify` and
     /// `delete` of one object, and `publish` of an LTM policy, can be in it,
     /// because tmsh can run other commands immediately.
     ///
@@ -806,7 +839,7 @@ impl<T: ChangeTransport> Writer<T> {
             .iter()
             .flat_map(|command| command.secrets())
             .collect();
-        let change = self.prepare(summary, || {
+        let lines = || {
             let mut input = String::from("create cli transaction\n");
             for command in &commands {
                 if !command.fits_transaction() {
@@ -828,31 +861,53 @@ impl<T: ChangeTransport> Writer<T> {
                 input += &line;
                 input.push('\n');
             }
-            if let Some(command) = commands.iter().find(|command| command.creates_a_draft_in(commands.iter().map(AsRef::as_ref))) {
+            if let Some(command) = commands
+                .iter()
+                .find(|command| command.creates_a_draft_in(commands.iter().map(AsRef::as_ref)))
+            {
                 // On 21.1.0.4 the device refuses a create and a publish of one LTM
                 // policy in one transaction.
                 return Err(invalid(
                     "transaction",
-                    format!("it cannot create and publish one LTM policy, so create it first: {command}"),
+                    format!(
+                        "it cannot create and publish one LTM policy, so create it first: {command}"
+                    ),
                 ));
             }
-            let has_secret = !secrets.is_empty();
             if commands.is_empty() {
                 return Err(invalid("transaction", "it has no commands"));
             }
-            input += match mode {
-                Mode::Validate => "submit cli transaction validate-only\n",
-                Mode::Apply => "submit cli transaction\n",
-            };
-            Ok(Parts {
-                command: FROM_INPUT.into(),
-                input: Some(input.clone()),
-                tmsh_input: Some(input),
-                tmsh_command: None,
-                has_secret,
+            Ok(input)
+        };
+        let prepare = |end: &str| {
+            self.prepare(summary.clone(), || {
+                let input = lines()? + end;
+                Ok(Parts {
+                    command: FROM_INPUT.into(),
+                    input: Some(input.clone()),
+                    tmsh_input: Some(input),
+                    tmsh_command: None,
+                    has_secret: !secrets.is_empty(),
+                })
             })
-        })?;
-        self.send(&change, &secrets).map(|_| ())
+        };
+        if mode == Mode::Validate {
+            let change = prepare("submit cli transaction validate-only\n")?;
+            return self.send(&change, &secrets).map(drop);
+        }
+        let rehearsal = prepare("")?;
+        let output = self
+            .send(&rehearsal, &secrets)
+            .map_err(|error| match error {
+                ChangeError::Uncertain { reason, .. } => {
+                    rehearsal.not_sent(reason.delivered(Delivery::NotSent))
+                }
+                error => error,
+            })?;
+        if output.matches(crate::TAKEN).count() != commands.len() {
+            return Err(rehearsal.refused(output.trim()));
+        }
+        self.send(&prepare(crate::SUBMIT)?, &secrets).map(drop)
     }
 
     /// Merges configuration text, such as the stanzas of an SCF, into the

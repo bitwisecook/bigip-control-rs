@@ -528,7 +528,7 @@ impl EstateTransaction {
                         record.first_failure = Some((
                             participant.label(),
                             problem.code.clone(),
-                            problem.message.clone(),
+                            problem.explained(),
                         ));
                         failure = Some(error);
                     }
@@ -806,7 +806,8 @@ impl PreparedEstate {
             {
                 let label = participant.label();
                 let problem = error.problem();
-                self.record.failed(&label, &problem.code, &problem.message);
+                self.record
+                    .failed(&label, &problem.code, &problem.explained());
                 self.prepared.clear();
                 abort(&self.adaptor, &mut self.record, call, false)?;
                 return Err(error);
@@ -824,7 +825,7 @@ impl PreparedEstate {
         if let Err(error) = &kept {
             let problem = error.problem();
             self.record
-                .failed("allocation", &problem.code, &problem.message);
+                .failed("allocation", &problem.code, &problem.explained());
             self.prepared.clear();
             abort(&self.adaptor, &mut self.record, call, false)?;
         }
@@ -1084,7 +1085,7 @@ fn switch_all(
             && group_retry_safe
         {
             let problem = error.problem();
-            record.failed(&label, &problem.code, &problem.message);
+            record.failed(&label, &problem.code, &problem.explained());
             record.participants[index].phase = Phase::Refused;
             store.put_estate(record)?;
             outcome = retry(adaptor, record, index, call);
@@ -1117,7 +1118,7 @@ fn switch_all(
                 }
                 record.participants[index].phase = Phase::Refused;
                 let problem = error.problem();
-                record.failed(&label, &problem.code, &problem.message);
+                record.failed(&label, &problem.code, &problem.explained());
                 store.put_estate(record)?;
                 let revert = record.policy == ReleasePolicy::Revert;
                 return refuse(adaptor, record, call, index, &done, &error, revert);
@@ -1314,7 +1315,7 @@ fn begin_group_restore(
     participant.phase = Phase::Refused;
     let label = participant.label();
     let problem = failure.problem();
-    record.failed(&label, &problem.code, &problem.message);
+    record.failed(&label, &problem.code, &problem.explained());
     record.compensation = Some(Compensation {
         refused_participant: index,
     });

@@ -312,7 +312,11 @@ fn a_refused_switch_preserves_the_prior_group_and_does_not_replay_either_write()
     let tmsh_writes: Vec<_> = log
         .iter()
         .enumerate()
-        .filter(|(_, (method, command))| method == "TMSH" && command.contains("modify ltm pool"))
+        .filter(|(_, (method, command))| {
+            method == "TMSH"
+                && command.contains("modify ltm pool")
+                && command.contains("submit cli transaction")
+        })
         .map(|(index, _)| index)
         .collect();
     let rest_writes: Vec<_> = log

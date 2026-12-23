@@ -2022,9 +2022,9 @@ impl<'a> Executor<'a> {
         let (done, total) = (record.done, record.units.len());
         let fail = |record: &mut RunRecord, p: &Problem| {
             let message = if done > 0 {
-                format!("after {done} of {total} units committed: {}", p.message)
+                format!("after {done} of {total} units committed: {}", p.explained())
             } else {
-                p.message.clone()
+                p.explained()
             };
             record.cause = Some((p.code.clone(), message));
             record.cause_class = Some(p.class.as_str().to_owned());

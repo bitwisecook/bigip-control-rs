@@ -145,6 +145,36 @@ writer.transaction(&[change], Mode::Validate)?;
 - `Command::to_file` writes the output of a `show` to a file in `/shared` on the
   device. tmsh accepts it only for some components, such as `sys connection`.
 
+## Find a run that an earlier build reported as refused
+
+Builds before `bigip-control-v1` could report a tmsh transaction as `refused`
+when the device had committed a part of it. This needs a line that tmsh did not
+accept. A run that this affected left its marker, a data group with a name that
+starts with `bigip_fence_`, on the device. A run that the device really refused
+has no marker. Committed runs have markers too, so compare them with the journal:
+
+```bash
+# The markers of the refused runs, from the journal directory
+jq -r 'select(.state == "refused") | . as $run | .units[] | (., .joined[]?)
+    | select(.fence != "") | [(.fence | split("/")[-1]), $run.id, $run.authority]
+    | @tsv' JOURNAL/*.json | sort > refused.tsv
+
+# The markers on the device, in bash on the BIG-IP
+tmsh -q -c 'cd /; list ltm data-group internal recursive one-line' |
+    grep -o 'bigip_fence_[0-9a-f_]*' | sort -u > markers.txt
+
+# Each line is a run that changed the device
+join -t $'\t' refused.tsv markers.txt
+```
+
+The record in the marker holds the ID of its run, in hexadecimal if the marker is
+a record of `bigip_fences`. If it names another run, that run changed the device.
+
+For each such run, read its objects again and compare them with the plan. The
+journal does not change. Plan the missing part as a new change, or delete what
+the run made. Then delete the marker. Without a journal, look in `/var/log/audit`
+for a `Syntax Error` and a later `submit cli transaction` from the same `pid`.
+
 ## Commands, artefacts and qualification
 
 The appliance layer owns job intent, deadlines, readback and artefact

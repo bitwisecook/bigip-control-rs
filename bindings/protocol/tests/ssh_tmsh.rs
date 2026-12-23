@@ -101,6 +101,10 @@ impl Device {
         if refuses {
             return Answer(Some(1), "", "Syntax Error: unexpected argument \"tmsh\"\n");
         }
+        if input.starts_with("create cli transaction") {
+            let Answer(status, _, errors) = self.answer;
+            return Answer(status, "Command added to the current transaction\n", errors);
+        }
         self.answer
     }
 
@@ -357,10 +361,12 @@ fn a_change_has_the_form_for_the_login_shell() {
         assert_eq!(writer.run(&delete()).unwrap(), "done");
         writer.transaction(&[delete()], Mode::Apply).unwrap();
         writer.merge("ltm pool a { }\n", Mode::Apply).unwrap();
-        let received = device.received();
-        assert_eq!(received.len(), 3, "each change is sent one time");
+        let mut received = device.received();
+        assert_eq!(received.len(), 4, "only the transaction has a rehearsal");
+        let rehearsal = received.remove(1);
         let transaction =
             "create cli transaction\ndelete ltm pool /Common/web\nsubmit cli transaction\n";
+        assert_eq!(rehearsal.1 + "submit cli transaction\n", transaction);
         assert_eq!(received[1].1, transaction);
         if login == Login::Shell {
             let command = "tmsh -q delete ltm pool /Common/web";
