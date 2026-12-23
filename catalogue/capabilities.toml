@@ -419,7 +419,7 @@ route = "route:rest-part:1"
 version = "21.1.0.4"
 
 # The same objects over tmsh (WB-059). An iRule goes in by a merge, which is no
-# transaction. The profiles of a virtual server over tmsh have no record yet.
+# transaction.
 [[capability]]
 id = "ltm/virtual#create@tmsh-transaction"
 operation = "create"
@@ -528,6 +528,30 @@ version = "21.1.0.4"
 id = "ltm/profile/client-ssl#delete@tmsh-transaction"
 operation = "delete"
 kind = "ltm/profile/client-ssl"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/virtual#add-part@tmsh-transaction"
+operation = "add-part"
+kind = "ltm/virtual"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/virtual#remove-part@tmsh-transaction"
+operation = "remove-part"
+kind = "ltm/virtual"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/virtual#set-member-field@tmsh-transaction"
+operation = "set-member-field"
+kind = "ltm/virtual"
 driver = "tmsh"
 route = "route:tmsh-transaction:1"
 version = "21.1.0.4"

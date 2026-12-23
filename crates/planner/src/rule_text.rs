@@ -48,9 +48,22 @@ pub fn same(kind: &Kind, field: &str, one: &Value, other: &Value) -> bool {
             let endpoint = |text: &str| text.parse::<Endpoint>().ok();
             one == other || endpoint(one).is_some_and(|it| Some(it) == endpoint(other))
         }
+        (Value::List(one), Value::List(other)) if is_set(kind, field) => {
+            let names = |all: &[Value]| all.iter().map(Value::to_string).collect::<BTreeSet<_>>();
+            names(one) == names(other)
+        }
         (Value::Text(text), typed) | (typed, Value::Text(text)) => reads_as(text, typed),
         _ => one == other,
     }
+}
+
+/// Whether the order of a list has no meaning. The device sorts these names.
+/// The order of the rules of a virtual server has a meaning.
+fn is_set(kind: &Kind, field: &str) -> bool {
+    matches!(
+        (kind.path().as_str(), field),
+        ("ltm/virtual", "vlans") | ("ltm/snatpool", "members")
+    )
 }
 
 /// Whether text is the written form of a typed value. A program can give the

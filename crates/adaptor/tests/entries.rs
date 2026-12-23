@@ -5,6 +5,7 @@
 
 use std::collections::BTreeMap;
 
+use bigip_adaptor::appliance::preview;
 use bigip_adaptor::codec::tmsh::{read_text, units};
 use bigip_adaptor::port::{ChangeSet, Step};
 use bigip_adaptor::{Read, ReadPlan, assemble};
@@ -583,4 +584,110 @@ fn the_vlans_of_a_virtual_server_and_the_members_of_a_snat_pool_have_a_verb() {
     };
     let command = "modify ltm virtual /P/shop { vlans replace-all-with { /P/a /P/b } }".into();
     assert_eq!(units(&change).unwrap()[0].steps, [Step::Tmsh { command }]);
+}
+
+fn names(all: &[&str]) -> Value {
+    Value::List(all.iter().map(|name| (*name).into()).collect())
+}
+
+fn set(kind: &str, name: &str, field: &str, value: Value) -> Edit {
+    Edit::Set {
+        key: owner(kind, name),
+        path: FieldPath::new([field]),
+        value,
+    }
+}
+
+const SNAT_POOL: &str = "\
+ltm snatpool /P/pool {
+    members {
+        /P/192.0.2.1
+        /P/2001:db8::1
+    }
+}
+";
+
+#[test]
+fn a_bare_address_of_a_snat_pool_is_in_the_partition_of_the_pool() {
+    let members = |all: &[&str]| [set("ltm/snatpool", "/P/pool", "members", names(all))];
+    let preview = |edits: &[Edit]| preview(&baselines_of(SNAT_POOL, edits), edits, None);
+
+    // The device sorts the addresses, and writes IPv6 in the short form.
+    let same = preview(&members(&["2001:DB8:0::1", "192.0.2.1"]));
+    assert_eq!((same.units.len(), same.blockers), (0, vec![]));
+
+    let changed = preview(&members(&["192.0.2.9"]));
+    assert_eq!(changed.blockers, []);
+    assert!(changed.units[0].native.contains("/P/192.0.2.9"));
+
+    let new = [add(
+        owner("ltm/snatpool", "/P/new"),
+        &[("members", names(&["192.0.2.9"]))],
+    )];
+    assert!(preview(&new).units[0].native.contains("/P/192.0.2.9"));
+
+    // No source shows the folder of an address of a pool in a folder.
+    let nested = [add(
+        owner("ltm/snatpool", "/P/app/new"),
+        &[("members", names(&["192.0.2.9"]))],
+    )];
+    assert_eq!(&*preview(&nested).blockers[0].code, "bigip.units.name");
+}
+
+#[test]
+fn a_reference_without_its_folder_is_refused() {
+    let refused = [
+        set("ltm/virtual", "/P/shop", "vlans", names(&["external"])),
+        set("ltm/virtual", "/P/shop", "rules", names(&["/P/r", "r"])),
+        set("ltm/virtual", "/P/shop", "default-pool", "web".into()),
+        set("ltm/pool", "/P/web", "monitor", "http".into()),
+        add(on_a_profile("http"), &[]),
+        add(
+            owner("ltm/profile/http", "/P/h"),
+            &[("defaults-from", "http".into())],
+        ),
+    ];
+    for edit in refused {
+        let text = format!("{DEVICE}{LISTENER}");
+        let edits = [edit];
+        let seen = baselines_of(&text, &edits);
+        let blockers = preview(&seen, &edits, None).blockers;
+        let codes: Vec<_> = blockers.iter().map(|b| &*b.code).collect();
+        assert_eq!(codes, ["bigip.units.name"], "{edits:?}: {blockers:?}");
+        assert!(blockers[0].message.contains("such as /Common/"));
+    }
+}
+
+#[test]
+fn a_list_of_vlans_without_its_flag_gives_a_warning() {
+    const ENABLED: &str = "\
+ltm virtual /P/shop {
+    destination /P/192.0.2.10:443
+    vlans {
+        /P/a
+        /P/b
+    }
+    vlans-enabled
+}
+";
+    let warnings = |text: &str, edits: &[Edit]| {
+        let preview = preview(&baselines_of(text, edits), edits, None);
+        assert_eq!(preview.blockers, []);
+        preview.warnings.len()
+    };
+    let list = |all: &[&str]| set("ltm/virtual", "/P/shop", "vlans", names(all));
+    let flag = |on| set("ltm/virtual", "/P/shop", "vlans-enabled", Value::Flag(on));
+    assert_eq!(warnings(LISTENER, &[list(&["/P/a"])]), 1);
+    assert_eq!(warnings(LISTENER, &[list(&["/P/a"]), flag(true)]), 0);
+    assert_eq!(warnings(ENABLED, &[list(&["/P/a"])]), 0);
+    assert_eq!(warnings(ENABLED, &[list(&["/P/a"]), flag(false)]), 1);
+    // The order of the names has no meaning.
+    assert_eq!(warnings(ENABLED, &[list(&["/P/b", "/P/a"])]), 0);
+    let same = [list(&["/P/b", "/P/a"])];
+    assert_eq!(plan(&baselines_of(ENABLED, &same), &same).operations, []);
+    let new = |fields: &[(&str, Value)]| [add(owner("ltm/virtual", "/P/new"), fields)];
+    let vlans = ("vlans", names(&["/P/a"]));
+    assert_eq!(warnings("", &new(std::slice::from_ref(&vlans))), 1);
+    let both = new(&[vlans, ("vlans-enabled", Value::Flag(true))]);
+    assert_eq!(warnings("", &both), 0);
 }

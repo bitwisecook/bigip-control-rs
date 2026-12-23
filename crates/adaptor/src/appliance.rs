@@ -1092,9 +1092,7 @@ pub fn preview(
     if let Some(codec) = codec {
         preview_with(baselines, edits, codec)
     } else {
-        let mut plan = plan_with(baselines, edits, Some(crate::schema()));
-        refuse_fixed(&mut plan);
-        declare_one_way(&mut plan);
+        let (mut plan, warnings) = planned(baselines, edits);
         let activations = activations(edits, &mut plan);
         let change = change(baselines, &plan);
         let units = if change
@@ -1112,8 +1110,25 @@ pub fn preview(
                 plan.blockers.push(problem);
                 vec![]
             });
-        in_place(Preview::new(plan, units), baselines, &activations)
+        let mut preview = in_place(Preview::new(plan, units), baselines, &activations);
+        preview.warnings.extend(warnings);
+        preview
     }
+}
+
+/// The plan with the rules of BIG-IP on top of those of the planner, and its
+/// warnings.
+fn planned(
+    baselines: &BTreeMap<ObjectRef, Observation>,
+    edits: &[Edit],
+) -> (bigip_planner::Plan, Vec<Problem>) {
+    let edits = crate::full_names::complete(edits);
+    let mut plan = plan_with(baselines, &edits, Some(crate::schema()));
+    refuse_fixed(&mut plan);
+    crate::full_names::refuse_short(&mut plan);
+    declare_one_way(&mut plan);
+    let warnings = crate::codec::listener::excluded_vlans(&plan.operations, baselines);
+    (plan, warnings)
 }
 
 /// Refuses a change of a field that the device takes only at creation. REST
@@ -1172,9 +1187,7 @@ fn preview_with(
     edits: &[Edit],
     codec: &dyn Transactions,
 ) -> Preview {
-    let mut plan = plan_with(baselines, edits, Some(crate::schema()));
-    refuse_fixed(&mut plan);
-    declare_one_way(&mut plan);
+    let (mut plan, warnings) = planned(baselines, edits);
     let activations = activations(edits, &mut plan);
     let units = codec.arrange(baselines, &change(baselines, &plan), &activations);
     let units: Vec<Unit> = match units {
@@ -1187,6 +1200,7 @@ fn preview_with(
     let groups = groups(&units, codec);
     let mut preview = in_place(Preview::new(plan, units), baselines, &activations);
     preview.groups = groups;
+    preview.warnings.extend(warnings);
     preview
 }
 
