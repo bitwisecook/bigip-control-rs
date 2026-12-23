@@ -11,7 +11,7 @@ use bigip_call::{Class, Problem};
 use bigip_object::ObjectRef;
 use bigip_planner::Change;
 
-use crate::claim::{Claim, Creation, claim_id};
+use crate::claim::{Claim, Creation, claim_id, owned_object};
 use crate::{Executor, RunRecord, now, store_problem};
 
 /// Include only explicit managed objects. Generated staging objects and
@@ -20,11 +20,13 @@ fn managed_keys(record: &RunRecord) -> BTreeSet<ObjectRef> {
     record
         .edits
         .iter()
-        .filter(|edit| matches!(edit["op"].as_str(), Some("converge" | "add")))
+        .filter(|edit| matches!(edit["op"].as_str(), Some("converge" | "add" | "ensure")))
         .filter_map(|edit| json_key(&edit["key"]))
         .collect()
 }
 
+/// The objects that a unit creates for the workload, each entry after the
+/// object that has it.
 fn creates<'a>(
     unit: &'a Unit,
     managed: &'a BTreeSet<ObjectRef>,
@@ -32,9 +34,7 @@ fn creates<'a>(
     unit.each()
         .flat_map(|one| one.operations.iter().map(move |op| (op, one.guarantee)))
         .filter(move |(op, _)| {
-            op.target.parent.is_none()
-                && matches!(op.change, Change::Create(_))
-                && managed.contains(&op.target)
+            matches!(op.change, Change::Create(_)) && managed.contains(&op.target)
         })
         .map(|(op, guarantee)| (&op.target, guarantee))
 }
@@ -64,6 +64,14 @@ impl Executor<'_> {
                     "claiming a new workload object needs a device fence",
                 )
                 .target(key.to_string()));
+            }
+            // A claim on the object includes each entry in it.
+            if key.parent.is_some() {
+                let object = owned_object(key);
+                if let Some(claim) = self.store.get_claim(&claim_id(&record.authority, object))? {
+                    claim.check(object, Some(owner), Some(&record.id))?;
+                    continue;
+                }
             }
             let id = claim_id(&record.authority, key);
             if let Some(claim) = self.store.get_claim(&id)? {
@@ -134,7 +142,7 @@ impl Executor<'_> {
             }
             CreationClaims::Release { run } => {
                 for op in unit.each().flat_map(|one| &one.operations) {
-                    if op.target.parent.is_none() && matches!(op.change, Change::Delete) {
+                    if matches!(op.change, Change::Delete) {
                         let id = claim_id(&record.authority, &op.target);
                         if let Some(claim) = self.store.get_claim(&id)?
                             && claim

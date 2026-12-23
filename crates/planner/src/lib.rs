@@ -117,6 +117,15 @@ pub enum Edit {
         /// The fields that the host manages.
         managed: BTreeSet<Box<str>>,
     },
+    /// Make an object or an entry that is absent. One that is present must
+    /// have these values, and it never changes: a different value is a
+    /// blocker. So an entry in an object that others share is made one time.
+    Ensure {
+        /// The object or the entry.
+        key: ObjectRef,
+        /// Its fields.
+        fields: BTreeMap<Box<str>, Value>,
+    },
     /// Verify that a dependency is present without claiming or changing it.
     RequirePresent {
         /// The borrowed object.
@@ -176,6 +185,7 @@ impl Edit {
             | Self::Secret { key, .. }
             | Self::Converge { key, .. }
             | Self::Activation { key, .. }
+            | Self::Ensure { key, .. }
             | Self::RequirePresent { key } => key,
         }
     }
@@ -411,7 +421,7 @@ pub fn plan(baselines: &BTreeMap<ObjectRef, Observation>, edits: &[Edit]) -> Pla
     for edit in edits {
         let key = edit.key();
         if key.parent.is_some()
-            && matches!(edit, Edit::Add { .. } | Edit::Converge { .. })
+            && parts::makes(edit)
             && baselines
                 .get(root(key))
                 .is_some_and(|owner| owner.presence == Presence::Absent)
@@ -523,11 +533,57 @@ impl Planner<'_> {
             Edit::Converge {
                 desired, managed, ..
             } => self.converge(baseline, desired, managed),
+            Edit::Ensure { fields, .. } => self.ensure(baseline, fields),
             Edit::RequirePresent { .. } => {
                 self.present(baseline);
             }
             // The adaptor reads it when it arranges the units.
             Edit::Activation { .. } => {}
+        }
+    }
+
+    fn ensure(&mut self, baseline: &Observation, fields: &BTreeMap<Box<str>, Value>) {
+        if baseline.presence == Presence::Absent {
+            self.add(baseline, fields);
+            return;
+        }
+        let key = &baseline.key;
+        for (field, value) in fields {
+            let before = baseline.field(field);
+            let same = before
+                .value()
+                .is_some_and(|now| rule_text::same(&key.kind, field, now, value));
+            if !same {
+                self.plan.blockers.push(if matches!(before, FieldState::Unread(_)) {
+                    blocker(
+                        Class::Stale,
+                        "bigip.preview.incomplete-baseline",
+                        format!("{key} {field} was not read"),
+                        key,
+                    )
+                } else {
+                    blocker(
+                        Class::Conflict,
+                        "bigip.preview.exists",
+                        format!(
+                            "{key} is present with another {field}, and this plan only makes it when it is absent"
+                        ),
+                        key,
+                    )
+                });
+            }
+            self.plan.differences.push(Difference {
+                key: key.clone(),
+                path: FieldPath::new([field.as_ref()]),
+                before,
+                proposed: Proposed::Value(value.clone()),
+                classification: if same {
+                    Classification::NoChange
+                } else {
+                    Classification::ManagedChange
+                },
+                baseline: baseline.provenance.revision,
+            });
         }
     }
 

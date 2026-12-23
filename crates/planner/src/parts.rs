@@ -22,11 +22,19 @@ pub fn order_field(kind: &Kind) -> Option<&'static str> {
     }
 }
 
+/// Whether an edit makes its object when it is absent.
+pub(crate) fn makes(edit: &Edit) -> bool {
+    matches!(
+        edit,
+        Edit::Add { .. } | Edit::Converge { .. } | Edit::Ensure { .. }
+    )
+}
+
 /// The objects that the edits can make.
 pub(crate) fn made(edits: &[Edit]) -> BTreeSet<&ObjectRef> {
     edits
         .iter()
-        .filter(|edit| matches!(edit, Edit::Add { .. } | Edit::Converge { .. }))
+        .filter(|edit| makes(edit))
         .map(Edit::key)
         .collect()
 }
@@ -178,5 +186,69 @@ pub(crate) fn implied(kind: &Kind, name: &str, text: &str) -> bool {
         // A status that the monitor gives, and not a setting.
         "state" => matches!(text, "up" | "down" | "unchecked" | "checking"),
         _ => false,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use bigip_object::{FieldState, Provenance};
+
+    use super::*;
+    use crate::plan;
+
+    fn server(entries: &[(&str, &str)]) -> BTreeMap<ObjectRef, Observation> {
+        let provenance = Provenance {
+            source: "fixture".into(),
+            revision: Some(1),
+            complete: true,
+        };
+        let key = ObjectRef::new("gtm/server", "/P/edge");
+        let mut owner = Observation::present("dns", key.clone(), provenance.clone());
+        for (name, destination) in entries {
+            let mut part = Observation::present("dns", entry(name), provenance.clone());
+            let value = FieldState::explicit(*destination);
+            part.fields.insert("destination".into(), value);
+            owner.parts.insert((*name).into(), part);
+        }
+        BTreeMap::from([(key, owner)])
+    }
+
+    fn entry(name: &str) -> ObjectRef {
+        ObjectRef::new("gtm/server", "/P/edge").part("gtm/server/virtual-servers", name)
+    }
+
+    fn ensure(name: &str, destination: &str) -> Edit {
+        Edit::Ensure {
+            key: entry(name),
+            fields: BTreeMap::from([("destination".into(), destination.into())]),
+        }
+    }
+
+    #[test]
+    fn an_ensured_entry_is_made_one_time_and_never_changed() {
+        let baselines = server(&[("/P/a", "192.0.2.1:80")]);
+        let made = plan(&baselines, &[ensure("/P/b", "192.0.2.2:80")]);
+        assert_eq!(made.blockers, []);
+        assert_eq!(made.operations.len(), 1);
+        assert_eq!(made.operations[0].inverse, Change::Delete);
+
+        let same = plan(&baselines, &[ensure("/P/a", "192.0.2.1:80")]);
+        assert_eq!((same.blockers.len(), same.operations.len()), (0, 0));
+
+        let other = plan(&baselines, &[ensure("/P/a", "192.0.2.9:80")]);
+        assert_eq!(other.operations, []);
+        assert_eq!(other.blockers[0].code, "bigip.preview.exists");
+        assert!(other.blockers[0].message.contains("destination"));
+    }
+
+    #[test]
+    fn an_ensured_entry_needs_its_object() {
+        let mut baselines = server(&[]);
+        for owner in baselines.values_mut() {
+            owner.presence = Presence::Absent;
+        }
+        let plan = plan(&baselines, &[ensure("/P/a", "192.0.2.1:80")]);
+        assert_eq!(plan.operations, []);
+        assert_eq!(plan.blockers[0].code, "bigip.preview.absent");
     }
 }

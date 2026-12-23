@@ -8,9 +8,12 @@
 
 use bigip_call::{Class, Problem};
 use bigip_object::ObjectRef;
+use bigip_planner::{Edit, FieldPath};
 use serde::{Deserialize, Serialize};
 use serde_json::Value as Json;
 use sha2::{Digest as _, Sha256};
+
+use crate::Store;
 
 /// The run whose native transaction creates this ownership claim.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -118,6 +121,97 @@ pub fn owned_object(key: &ObjectRef) -> &ObjectRef {
         key = parent;
     }
     key
+}
+
+/// The claims on the entries of an object. A claim on the object itself is not
+/// one of them.
+///
+/// # Errors
+/// The problem of the store.
+pub fn claims_inside(
+    store: &dyn Store,
+    authority: &str,
+    object: &ObjectRef,
+) -> Result<Vec<(ObjectRef, Claim)>, Problem> {
+    let mut found: Vec<_> = store
+        .claims()?
+        .into_iter()
+        .filter(|claim| claim.authority == authority)
+        .filter_map(|claim| Some((claim.object()?, claim)))
+        .filter(|(key, _)| key.parent.is_some() && owned_object(key) == object)
+        .collect();
+    found.sort_by(|one, other| one.0.cmp(&other.0));
+    Ok(found)
+}
+
+/// The path of an edit of a field, if the edit has one.
+fn path(edit: &Edit) -> Option<&FieldPath> {
+    match edit {
+        Edit::Set { path, .. }
+        | Edit::Pending { path, .. }
+        | Edit::Clear { path, .. }
+        | Edit::Secret { path, .. } => Some(path),
+        _ => None,
+    }
+}
+
+/// Whether an edit can change an entry: an edit of the entry, a delete of an
+/// object that has it, or a path through it.
+fn touches(edit: &Edit, entry: &ObjectRef) -> bool {
+    let key = edit.key();
+    let mut parents = std::iter::successors(Some(entry), |key| key.parent.as_deref());
+    key == entry
+        || matches!(edit, Edit::Delete { .. }) && parents.any(|parent| parent == key)
+        || entry.parent.as_deref() == Some(key)
+            && path(edit).is_some_and(|path| path.0.get(1) == entry.name.as_ref())
+}
+
+/// A problem for each claim that stops the edits of an owner: a claim of
+/// another owner, or a reservation of another run, on an object that they
+/// change or on an entry in it.
+///
+/// # Errors
+/// The problem of the store.
+pub fn claims_against(
+    store: &dyn Store,
+    authority: &str,
+    edits: &[Edit],
+    owner: Option<&str>,
+    run: Option<&str>,
+) -> Result<Vec<Problem>, Problem> {
+    let mut objects: std::collections::BTreeMap<&ObjectRef, Vec<&Edit>> =
+        std::collections::BTreeMap::new();
+    for edit in edits {
+        if !matches!(edit, Edit::RequirePresent { .. }) {
+            let object = owned_object(edit.key());
+            objects.entry(object).or_default().push(edit);
+        }
+    }
+    let mut found = Vec::new();
+    for (object, edits) in objects {
+        if let Some(claim) = store.get_claim(&claim_id(authority, object))?
+            && let Err(problem) = claim.check(object, owner, run)
+        {
+            found.push(problem);
+            continue;
+        }
+        let inside = edits.iter().any(|edit| {
+            edit.key().parent.is_some()
+                || matches!(edit, Edit::Delete { .. })
+                || path(edit).is_some_and(|path| path.0.len() > 1)
+        });
+        if !inside {
+            continue;
+        }
+        for (entry, claim) in claims_inside(store, authority, object)? {
+            if edits.iter().any(|edit| touches(edit, &entry))
+                && let Err(problem) = claim.check(&entry, owner, run)
+            {
+                found.push(problem);
+            }
+        }
+    }
+    Ok(found)
 }
 
 /// The problem of an object that another owner claims.

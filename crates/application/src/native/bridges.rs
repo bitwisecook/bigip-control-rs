@@ -7,13 +7,14 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use bigip_call::Problem;
-use bigip_object::ObjectRef;
+use bigip_object::{Kind, ObjectRef, Schema, Value};
 use bigip_planner::Edit;
 use serde::Deserialize;
+use serde_json::Value as Json;
 
 use super::{
-    Workload,
-    compile::{Inputs, full_path},
+    Management, Workload,
+    compile::{Inputs, full_path, literal},
     dimensions::{Instance, render_name},
     invalid,
 };
@@ -33,10 +34,27 @@ pub(super) struct Declared {
     pub name: String,
     /// The name of the entry. The default is the native path of `to`.
     pub entry: Option<String>,
+    /// Whether the stage makes the entry and the member when they are absent.
+    #[serde(default = "borrowed")]
+    management: Management,
+    /// The fields of the entry. The default for `destination` is the
+    /// destination of `to`.
+    #[serde(default)]
+    spec: BTreeMap<String, Json>,
+    /// The fields of the member.
+    #[serde(default)]
+    member: BTreeMap<String, Json>,
 }
 
+fn borrowed() -> Management {
+    Management::Borrowed
+}
+
+/// The fields of one entry.
+type Fields = BTreeMap<Box<str>, Value>;
+
 /// One resolved bridge. The plan reads the two objects on the authority of the
-/// consumer, and does not write them.
+/// consumer. It makes an absent one only for a managed bridge.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Bridge {
     /// The component instance that needs the other end.
@@ -51,17 +69,57 @@ pub struct Bridge {
     pub authority: String,
     /// The native object at the other end.
     pub target: ObjectRef,
+    /// The fields of the object between the ends and of the member, for a
+    /// managed bridge: the stage makes each of them that is absent.
+    pub creates: Option<[Fields; 2]>,
 }
 
 impl Bridge {
-    pub(super) fn required(&self) -> [Edit; 2] {
-        [&self.through, &self.member].map(|key| Edit::RequirePresent { key: key.clone() })
+    /// The edit of the object between the ends, which goes before those of
+    /// the consumer, and the edit of the member, which goes after them.
+    pub(super) fn edits(&self) -> [Edit; 2] {
+        let keys = [self.through.clone(), self.member.clone()];
+        match &self.creates {
+            None => keys.map(|key| Edit::RequirePresent { key }),
+            Some([entry, member]) => {
+                let [through, consumer] = keys;
+                [(through, entry), (consumer, member)].map(|(key, fields)| Edit::Ensure {
+                    key,
+                    fields: fields.clone(),
+                })
+            }
+        }
     }
+}
+
+/// The literal fields of an entry of a kind.
+fn fields(schema: &Schema, kind: &Kind, spec: &BTreeMap<String, Json>) -> Result<Fields, Problem> {
+    let known = schema
+        .get(kind)
+        .ok_or_else(|| invalid(format!("the catalogue has no kind {}", kind.path())))?;
+    spec.iter()
+        .map(|(name, value)| {
+            let field = known
+                .get(name)
+                .filter(|field| !field.device)
+                .ok_or_else(|| invalid(format!("{} has no writable field {name}", kind.path())))?;
+            Ok((name.as_str().into(), literal(field, value)?))
+        })
+        .collect()
+}
+
+/// The destination of a virtual server as a DNS server names it: without the
+/// partition. A route domain has no meaning on another device.
+fn destination(target: &Instance<'_>) -> Option<Json> {
+    let text = target.component.spec.get("destination")?.as_str()?;
+    let address = text.rsplit('/').next()?;
+    (!address.is_empty() && !address.contains('%')).then(|| address.into())
 }
 
 pub(super) fn resolve(
     consumer: &Instance<'_>,
     inputs: &Inputs<'_>,
+    schema: &Schema,
     authority: &str,
 ) -> Result<Vec<Bridge>, Problem> {
     let id = &consumer.id;
@@ -76,6 +134,16 @@ pub(super) fn resolve(
                 declared.through
             )));
         }
+        let managed = match declared.management {
+            Management::Managed => true,
+            Management::Borrowed if declared.spec.is_empty() && declared.member.is_empty() => false,
+            Management::Borrowed => {
+                return Err(refuse(
+                    "a borrowed bridge writes no fields: remove them, or make it managed".into(),
+                ));
+            }
+            _ => return Err(refuse("management is managed or borrowed".into())),
+        };
         let targets: Vec<_> = inputs
             .instances
             .get(declared.to.as_str())
@@ -105,12 +173,32 @@ pub(super) fn resolve(
             if found.iter().any(|bridge| bridge.through == through) {
                 return Err(refuse(format!("{through} is the bridge of two targets")));
             }
+            let member = key.clone().part(
+                format!("{kind}/members").as_str(),
+                &format!("{server}:{entry}"),
+            );
+            let creates = if managed {
+                let mut spec = declared.spec.clone();
+                if !spec.contains_key("destination") {
+                    let address = destination(target).ok_or_else(|| {
+                        refuse(format!(
+                            "{through} needs a destination, because {} gives no literal address",
+                            target.id
+                        ))
+                    })?;
+                    spec.insert("destination".into(), address);
+                }
+                Some([
+                    fields(schema, &through.kind, &spec)?,
+                    fields(schema, &member.kind, &declared.member)?,
+                ])
+            } else {
+                None
+            };
             found.push(Bridge {
                 consumer: id.clone(),
-                member: key.clone().part(
-                    format!("{kind}/members").as_str(),
-                    &format!("{server}:{entry}"),
-                ),
+                member,
+                creates,
                 through,
                 provider: target.id.clone(),
                 // A borrowed target without a role is on the consumer.

@@ -13,7 +13,7 @@ use bigip_adaptor::codec::rest::RestCodec;
 use bigip_adaptor::port::Unit;
 use bigip_adaptor::{Appliance, Bound, Preview, Writes};
 use bigip_call::Call;
-use bigip_execution::{Executor, MemoryStore, RunRecord, RunState};
+use bigip_execution::{Claim, Executor, MemoryStore, RunRecord, RunState, Store, claims_against};
 use bigip_object::{ObjectRef, Value};
 use bigip_planner::{Change, Edit, FieldPath};
 use bigip_transport_fixture::{Device, Point, gtm};
@@ -401,4 +401,56 @@ fn no_device_has_qualified_a_change_of_the_entries() {
     assert_eq!(refused.code, "bigip.qualify.capability");
     assert!(refused.message.contains("add-part of ltm/pool"));
     assert_eq!(writes(&device), []);
+}
+
+fn claim(key: &ObjectRef, owner: &str) -> Claim {
+    Claim {
+        authority: "east-a".into(),
+        key: bigip_adaptor::port::key_json(key),
+        owner: owner.into(),
+        managed: vec![],
+        revision: None,
+        digest: String::new(),
+        actor: owner.into(),
+        approval: "test".into(),
+        at: 0,
+        creation: None,
+    }
+}
+
+#[test]
+fn a_claim_of_an_entry_stops_each_edit_that_reaches_it() {
+    let store = MemoryStore::default();
+    let pool = ObjectRef::new("ltm/pool", POOL);
+    let ours = member("/P/web1:8443");
+    store.put_claim(&claim(&ours, "payments"), None).unwrap();
+    let ratio = |name: &str| Edit::Set {
+        key: pool.clone(),
+        path: FieldPath::new(["members", name, "ratio"]),
+        value: 2.into(),
+    };
+    let mode = Edit::Set {
+        key: pool.clone(),
+        path: FieldPath::new(["load-balancing-mode"]),
+        value: "ratio-member".into(),
+    };
+    let delete = |key: &ObjectRef| Edit::Delete { key: key.clone() };
+    let against = |edit: Edit, owner: &str| {
+        let found = claims_against(&store, "east-a", &[edit], Some(owner), None).unwrap();
+        found.into_iter().map(|p| p.code).collect::<Vec<_>>()
+    };
+    let other = ["bigip.ownership.other"];
+    for edit in [delete(&ours), delete(&pool), ratio("/P/web1:8443")] {
+        assert_eq!(against(edit.clone(), "search"), other, "{edit:?}");
+        assert_eq!(against(edit, "payments"), [""; 0]);
+    }
+    for edit in [delete(&member("/P/web2:8443")), ratio("/P/web2:8443"), mode] {
+        assert_eq!(against(edit.clone(), "search"), [""; 0], "{edit:?}");
+    }
+    let required = Edit::RequirePresent { key: ours.clone() };
+    assert_eq!(against(required, "search"), [""; 0]);
+
+    // A claim on the pool includes each entry in it.
+    store.put_claim(&claim(&pool, "search"), None).unwrap();
+    assert_eq!(against(delete(&member("/P/web2:8443")), "payments"), other);
 }

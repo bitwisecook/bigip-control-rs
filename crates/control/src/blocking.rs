@@ -1641,6 +1641,10 @@ impl Device {
             if let Some(old) = &old {
                 old.check(key, Some(&adoption.owner), None)?;
             }
+            // A claim on the object includes each entry in it.
+            for (entry, claim) in bigip_execution::claims_inside(&**store, &self.authority, key)? {
+                claim.check(&entry, Some(&adoption.owner), None)?;
+            }
             let claim = Claim {
                 authority: self.authority.clone(),
                 key: bigip_adaptor::port::key_json(key),
@@ -1672,7 +1676,8 @@ impl Device {
         Ok(writes.into_iter().map(|(claim, _)| claim).collect())
     }
 
-    /// The ownership claim of each key, or none. Reads the store only.
+    /// The ownership claim of each key, or none. An entry without its own claim
+    /// has the claim of its object. Reads the store only.
     ///
     /// # Errors
     /// The problem of the store.
@@ -1681,14 +1686,14 @@ impl Device {
         Ok(keys
             .iter()
             .map(|key| {
-                store
-                    .get_claim(&bigip_execution::claim_id(
-                        &self.authority,
-                        bigip_execution::owned_object(key),
-                    ))
-                    .map(|claim| claim.filter(|claim| claim.pending_run().is_none()))
+                let get = |key| store.get_claim(&bigip_execution::claim_id(&self.authority, key));
+                let claim = match get(key)? {
+                    None => get(bigip_execution::owned_object(key))?,
+                    claim => claim,
+                };
+                Ok(claim.filter(|claim| claim.pending_run().is_none()))
             })
-            .collect::<Result<_, _>>()?)
+            .collect::<Result<_, Problem>>()?)
     }
 
     /// Ends the management of objects by their owner, and leaves each object
@@ -1726,7 +1731,7 @@ impl Device {
                 run.edits.iter().any(|edit| {
                     edit["op"] != "require-present"
                         && bigip_adaptor::port::json_key(&edit["key"])
-                            .is_some_and(|k| bigip_execution::owned_object(&k) == key)
+                            .is_some_and(|k| k == *key || bigip_execution::owned_object(&k) == key)
                 })
             }) {
                 return Err(Problem::new(
@@ -2008,6 +2013,7 @@ impl Transaction {
     fn attach_intent(&self, mut preview: Preview) -> Preview {
         preview.typed_intent.clone_from(&self.typed_intent);
         preview.creation_claims.clone_from(&self.creation_claims);
+        preview.owner.clone_from(&self.owner);
         preview
     }
 
@@ -2034,26 +2040,14 @@ impl Transaction {
     /// Reads the claim of each object that the edits change, and keeps a
     /// blocker for each one of another owner.
     fn read_claims(&mut self) -> Result<(), Error> {
-        let store = &self.device.adaptor.0.store;
-        let mut objects: Vec<&ObjectRef> = self
-            .edits
-            .iter()
-            .filter(|edit| !matches!(edit, Edit::RequirePresent { .. }))
-            .map(|edit| bigip_execution::owned_object(edit.key()))
-            .collect();
-        objects.sort();
-        objects.dedup();
         let run = bigip_execution::run_id(&self.request_id);
-        let mut claimed = Vec::new();
-        for key in objects {
-            if let Some(claim) =
-                store.get_claim(&bigip_execution::claim_id(&self.device.authority, key))?
-                && let Err(problem) = claim.check(key, self.owner(), Some(&run))
-            {
-                claimed.push(problem);
-            }
-        }
-        self.claimed = claimed;
+        self.claimed = bigip_execution::claims_against(
+            &*self.device.adaptor.0.store,
+            &self.device.authority,
+            &self.edits,
+            self.owner(),
+            Some(&run),
+        )?;
         Ok(())
     }
 

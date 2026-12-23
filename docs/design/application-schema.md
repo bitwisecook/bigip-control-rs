@@ -258,9 +258,33 @@ answers:
 
 `to` is an `ltm/virtual` component. `name` is the DNS server, and `entry` is the name of its entry. The default for `entry` is the native path of the target. The names can use the dimensions of both ends. Each aligned target has one bridge, and two targets cannot share one.
 
-The entry and the pool member must exist: the plan requires both on the authority of the pool, and writes neither. If one is missing or cannot be read, a stage stops before any participant takes a lock. `Workload::bridges` lists each bridge with its two ends. A stage must switch the authority of the target before the authority of the pool, and `authority_order` gives such an order. A stage without the target's authority is accepted, and the author must make sure that the target serves.
+`management` tells who makes the entry and the pool member:
 
-The concrete form has no other bridge kind, and does not create an entry or a member.
+- **`borrowed`**, the default. Both must exist. The plan requires both on the authority of the pool, and writes neither.
+- **`managed`**. The stage makes each one that is absent, and claims it for the owner of the workload. It never changes one that is present.
+
+```yaml
+bridges:
+  - to: entry
+    through: gtm/server/virtual-servers
+    name: '/Common/edge-{site}'
+    management: managed
+    spec: {destination: '192.0.2.10:443'}
+    member: {ratio: 2}
+```
+
+`spec` has the fields of the entry, and `member` has the fields of the pool member. The default for `destination` is the address in the `spec` of the target. Give it when the target is borrowed, or when the DNS server sees another address. Two pools can use one entry if they give it the same fields.
+
+These rules apply to a managed bridge:
+
+- The DNS server must exist. The workload does not make a server.
+- The entry goes before the pool that names it, in one transaction of the DNS authority. A new member goes after the last one, unless `member` gives `member-order`.
+- If the entry is present with the same fields, the stage writes nothing and claims nothing. If a field is different, the plan has a blocker.
+- A claim of another owner on the entry, or on its server, stops the stage. While the entry has a claim, another owner cannot delete or adopt the server.
+- The preview lists each new entry in `entries`, with its owner and its inverse. A revert removes only what the run made, and releases those claims.
+- No device has qualified these writes, so the stage stops at the capability check until a lab record exists.
+
+If an object of the bridge is missing and the stage cannot make it, or if it cannot be read, a stage stops before any participant takes a lock. `Workload::bridges` lists each bridge with its two ends. A stage must switch the authority of the target before the authority of the pool, and `authority_order` gives such an order. A stage without the target's authority is accepted, and the author must make sure that the target serves.
 
 ### Shapes
 
