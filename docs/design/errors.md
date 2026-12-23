@@ -196,7 +196,7 @@ A Declarative Onboarding task that failed settles a deployment as `refused`, cod
 
 - The message of the task ends in `rolled back`.
 - The version, the identity, the objects of the DO inspection, and the VLANs, self
-  IPs, routes and modules are the same as before the send.
+  IPs, routes, tunnels and modules are the same as before the send.
 
 Otherwise the deployment stays in doubt, because a rollback of DO can leave objects
 behind. Its run then stops each other deployment in the same journal with

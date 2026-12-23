@@ -902,8 +902,9 @@ fn items(reply: &Json) -> Result<&[Json], Problem> {
 fn recorded_inventory(reply: &Json) -> Option<plan::Inventory> {
     let common = reply["Common"].as_object()?;
     let mut inventory = plan::Inventory::default();
-    for (class, _) in plan::COMPARED {
-        let names = match common.get(class) {
+    let compared = plan::COMPARED.map(|(class, _)| (class, class));
+    for (class, recorded) in compared.into_iter().chain(plan::UNTESTED) {
+        let names = match common.get(recorded) {
             None => continue,
             Some(Json::Array(none)) if none.is_empty() => continue,
             Some(objects) => objects.as_object()?.keys(),

@@ -98,6 +98,7 @@ fn device_preview_includes_omitted_classes_entries_and_properties() {
         (VLANS, 200, json!({"kind": "vlan"})),
         (SELF_IPS, 200, json!({"kind": "self"})),
         (ROUTES, 200, json!({"kind": "route"})),
+        (TUNNELS, 200, tunnels(&[])),
         (MODULES, 200, json!({"kind": "provision"})),
     ]);
     let call = Call::new();
@@ -560,11 +561,12 @@ impl HttpExchange for DeploymentExchange {
 }
 
 /// The network objects and the modules of a device without any.
-fn empty_device() -> [ScriptedReply; 4] {
+fn empty_device() -> [ScriptedReply; 5] {
     [
         (VLANS, 200, json!({"kind": "vlan"})),
         (SELF_IPS, 200, json!({"kind": "self"})),
         (ROUTES, 200, json!({"kind": "route"})),
+        (TUNNELS, 200, tunnels(&[])),
         (MODULES, 200, json!({"kind": "provision"})),
     ]
 }
@@ -1097,6 +1099,7 @@ fn recorded_device(vlans: Json) -> Vec<ScriptedReply> {
             ]}),
         ),
         (ROUTES, 200, json!({"kind": "route"})),
+        (TUNNELS, 200, tunnels(&[])),
         (
             MODULES,
             200,
@@ -1108,8 +1111,14 @@ fn recorded_device(vlans: Json) -> Vec<ScriptedReply> {
 const ADVISORY: &str = "/mgmt/tm/sys/db/ui.advisory.text";
 const VLANS: &str = "/mgmt/tm/net/vlan";
 const SELF_IPS: &str = "/mgmt/tm/net/self";
+const TUNNELS: &str = "/mgmt/tm/net/tunnels/tunnel";
 const ROUTES: &str = "/mgmt/tm/net/route";
 const MODULES: &str = "/mgmt/tm/sys/provision";
+
+/// BIG-IP has two tunnels of its own.
+fn tunnels(names: &[&str]) -> Json {
+    vlans(&[&["http-tunnel", "socks-tunnel"], names].concat())
+}
 
 fn vlans(names: &[&str]) -> Json {
     let items = names
@@ -1196,6 +1205,34 @@ fn a_document_with_one_vlan_can_remove_each_other_vlan() {
         assert!(!last.contains("VLAN /Common/internal"), "{notes:?}");
         assert!(!last.contains("create"), "{notes:?}");
     }
+}
+
+#[test]
+fn a_document_with_one_tunnel_or_trunk_names_the_others() {
+    // The first deployment, so DO has no record.
+    let base = |observed: Json| {
+        let mut replies = empty_baseline();
+        replies[3] = (INSPECT, 200, observed);
+        replies[8] = (TUNNELS, 200, tunnels(&["old", "new"]));
+        replies
+    };
+    let document = advisory(json!({
+        "new": {"class": "Tunnel", "tunnelType": "vxlan"},
+        "added": {"class": "Trunk"}
+    }));
+    let trunk = inspection(json!({
+        "uplink": {"class": "Trunk"},
+        "currentNTP": {"class": "NTP", "timezone": "Etc/UTC"}
+    }));
+    let [note] = &notes(&document, base(trunk))[..] else {
+        panic!("expected one note");
+    };
+    assert!(
+        note.ends_with("so it can remove Tunnel /Common/old, possibly remove Trunk /Common/uplink"),
+        "{note}"
+    );
+    let notes = notes(&document, base(failed_inspection(412)));
+    assert!(notes[0].contains("of the classes Trunk, "), "{notes:?}");
 }
 
 #[test]

@@ -12,7 +12,7 @@ use bigip_call::{Class, secret::SecretToken};
 use bigip_object::{ObjectRef, Observation, Value};
 use serde::{Deserialize, Serialize};
 
-pub use original::{COMPARED, Inventory, Original, Record, SideEffect};
+pub use original::{COMPARED, Inventory, Original, Record, SideEffect, UNTESTED};
 
 use crate::{Change, Edit, FieldPath, Operation, Plan, Requirement, blocker};
 
@@ -85,7 +85,8 @@ pub struct Preview {
     /// None means prior ownership is unknown.
     pub possible_restores: Option<Footprint>,
     /// What DO can change on the device outside the document: VLANs, self
-    /// IPs, routes and modules only.
+    /// IPs, routes, tunnels and modules, and the objects of [`UNTESTED`] from
+    /// the inspection of DO.
     pub side_effects: Vec<SideEffect>,
     /// False if the configuration that DO puts back is unknown. Then the side
     /// effects have only the classes that the document names.
@@ -105,7 +106,7 @@ impl Preview {
         observed: Result<Footprint, InspectionFailure>,
         original: &Original,
     ) -> Self {
-        let side_effects = original.side_effects(&requested);
+        let side_effects = original.side_effects(&requested, observed.as_ref().ok());
         let old = match &previous {
             History::Applied(footprint) => Some(footprint),
             _ => None,
@@ -212,6 +213,10 @@ pub fn variables(requested: &Footprint) -> BTreeSet<&str> {
 /// The entries of a reviewed scope.
 #[must_use]
 pub fn requested(scope: &serde_json::Value) -> Footprint {
+    entries(&scope["entries"])
+}
+
+fn entries(entries: &serde_json::Value) -> Footprint {
     let entry = |entry: &serde_json::Value| {
         let class = entry["class"].as_str()?.to_owned();
         let key = match entry["name"].as_str() {
@@ -223,17 +228,27 @@ pub fn requested(scope: &serde_json::Value) -> Footprint {
         };
         Some((key, BTreeSet::deserialize(&entry["properties"]).ok()?))
     };
-    let entries = scope["entries"].as_array();
+    let entries = entries.as_array();
     entries.into_iter().flatten().filter_map(entry).collect()
 }
 
 /// The effects outside the document, for the reader of the preview.
 fn side_effects(state: &serde_json::Value, scope: &Value) -> Vec<String> {
     let original = Original::deserialize(&state[ORIGINAL]).unwrap_or_default();
-    let effects = original.side_effects(&requested(&json(scope)));
+    let requested = requested(&json(scope));
+    let inspected = state["observed"].is_array();
+    let observed = inspected.then(|| entries(&state["observed"]));
+    let effects = original.side_effects(&requested, observed.as_ref());
     let mut notes = vec![];
+    let untested = original::untested(&requested);
+    if !inspected && !untested.is_empty() {
+        notes.push(format!(
+            "DO possibly deletes each other object in Common of the classes {}, and these objects are not known, because DO could not inspect the device",
+            untested.join(", ")
+        ));
+    }
     if original.record == Record::Unknown {
-        notes.push("the original configuration of DO is unknown, so a VLAN, self IP, route or module that DO removes or resets is not shown if the document names nothing of its class".into());
+        notes.push("the original configuration of DO is unknown, so a VLAN, self IP, route, tunnel or module that DO removes or resets is not shown if the document names nothing of its class".into());
     }
     if !effects.is_empty() {
         let effects: Vec<_> = effects.iter().map(ToString::to_string).collect();
@@ -337,7 +352,7 @@ pub(crate) fn plan(baselines: &BTreeMap<ObjectRef, Observation>, edits: &[Edit])
         )
     };
     let mut irreversible = vec![effect(
-        "DO can restore omitted baseline properties, save configuration, restart services or interrupt contact; its native effects and inverse are incomplete, and only VLANs, self IPs, routes and modules are compared".into(),
+        "DO can restore omitted baseline properties, save configuration, restart services or interrupt contact; its native effects and inverse are incomplete, and only VLANs, self IPs, routes, tunnels and modules are compared in full".into(),
     )];
     let state = json(state);
     if let Change::Set(scope) = &operations[0].change {
