@@ -728,6 +728,8 @@ impl bigip_control::ObservationSource for Inventory {
                 let names = found.map(|p| &p.members).into_iter().flatten();
                 let names = names.map(|(name, _)| Value::Text(name.as_str().into()));
                 pool.fields.extend([
+                    ("allow-nat".into(), text("yes")),
+                    ("min-active-members".into(), FieldState::explicit(0)),
                     ("description".into(), FieldState::Unset),
                     ("load-balancing-mode".into(), text("round-robin")),
                     (
@@ -745,6 +747,8 @@ impl bigip_control::ObservationSource for Inventory {
                     let (node, _) = name.rsplit_once(':').unwrap_or_default();
                     let address = node.rsplit('/').next().unwrap_or_default();
                     part.fields.extend([
+                        ("connection-limit".into(), FieldState::explicit(0)),
+                        ("rate-limit".into(), text("disabled")),
                         ("address".into(), FieldState::Opaque(address.into())),
                         ("description".into(), FieldState::Unset),
                         ("monitor".into(), text("default")),

@@ -127,17 +127,17 @@ pub fn read_files(files: &[TextFile<'_>], plan: &ReadPlan, source: &str) -> Batc
     }
     for key in &plan.names {
         let name = key.name.as_deref().filter(|name| !name.is_empty());
-        match read
+        let before = batch.inputs.len();
+        let found = read
             .inputs
             .iter()
-            .find(|i| i.kind == key.kind && i.name.as_deref() == name)
-        {
-            Some(input) => batch.inputs.push(Native {
-                input: input.clone(),
-                revision: None,
-            }),
-            None if read.complete => batch.absent.push(key.clone()),
-            None => {}
+            .filter(|i| i.kind == key.kind && i.name.as_deref() == name);
+        batch.inputs.extend(found.map(|input| Native {
+            input: input.clone(),
+            revision: None,
+        }));
+        if batch.inputs.len() == before && read.complete {
+            batch.absent.push(key.clone());
         }
     }
     batch
