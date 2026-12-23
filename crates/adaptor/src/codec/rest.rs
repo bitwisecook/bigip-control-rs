@@ -344,6 +344,7 @@ pub fn native(kind: &bigip_object::Kind, reply: &Json) -> Result<Native, Problem
         let items = match word {
             "pools" | "records" => &reply[word],
             crate::codec::ssl::ENTRIES => &reply[crate::codec::ssl::PROPERTY],
+            "policies" => &reply["policiesReference"]["items"],
             "profiles" => &reply["profilesReference"]["items"],
             "virtual-servers" => &reply["virtualServersReference"]["items"],
             "devices" => &reply["devicesReference"]["items"],
@@ -1105,7 +1106,7 @@ fn steps(object: &Observation, ops: &[&Operation]) -> Result<(Vec<Step>, Vec<Nee
     let mut needs = Vec::new();
     let mut need = |op: &Operation, route: &str| {
         needs.push(Need {
-            kind: kind.path(),
+            kind: crate::codec::recorded_kind(op),
             operation: operation_name(op).into(),
             route: route.into(),
         });

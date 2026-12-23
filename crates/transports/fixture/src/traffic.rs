@@ -4,6 +4,7 @@
 //! The plain options of a pool and of a virtual server, in REST and in tmsh.
 
 use std::fmt::Write as _;
+use std::iter::Peekable;
 
 use bigip_conf_tree::{objects, tmsh};
 use bigip_transport::TmshReply;
@@ -85,8 +86,8 @@ pub(crate) fn fields(object: Value) -> Map<String, Value> {
 pub(crate) fn keep(options: &mut Map<String, Value>, body: &Value) {
     for (field, value) in body.as_object().into_iter().flatten() {
         match field.as_str() {
-            "name" | "partition" | "subPath" | "profiles" | "members" | "destination"
-            | "enabled" | "disabled" | "loadBalancingMode" | "monitor" => {}
+            "name" | "partition" | "subPath" | "profiles" | "policies" | "members"
+            | "destination" | "enabled" | "disabled" | "loadBalancingMode" | "monitor" => {}
             _ if value == "none" && !field.ends_with("Action") => {
                 options.remove(field);
             }
@@ -169,8 +170,68 @@ const BARE: [&str; 9] = [
     "vlans-enabled",
 ];
 
+/// The entries of a list such as `add { /P/a { } /P/b { context all } }`, after its
+/// verb. A delete gives only names.
+fn entries<'w>(words: &mut Peekable<impl Iterator<Item = &'w str>>) -> Vec<Value> {
+    let mut all = Vec::new();
+    words.next_if_eq(&"{");
+    while let Some(name) = words.next().filter(|word| *word != "}") {
+        let mut entry = Map::new();
+        if words.next_if_eq(&"{").is_some() {
+            entry = settings(words);
+        }
+        entry.insert("name".into(), json!(name));
+        all.push(Value::Object(entry));
+    }
+    all
+}
+
+/// The LTM policies of a virtual server.
+pub(crate) fn policies(fields: &mut Map<String, Value>) -> &mut Vec<Value> {
+    let empty = || json!({"link": "x", "isSubcollection": true, "items": []});
+    let list = fields.entry("policiesReference").or_insert_with(empty);
+    list["items"].as_array_mut().expect("a list")
+}
+
+pub(crate) fn attach(all: &mut Vec<Value>, name: &str) -> Result<(), String> {
+    if all.iter().any(|item| item["fullPath"] == name) {
+        return Err(format!("01020066:3: the policy {name} is there already"));
+    }
+    let (partition, short) = name[1..].split_once('/').unwrap_or(("Common", name));
+    all.push(json!({"name": short, "partition": partition, "fullPath": name}));
+    Ok(())
+}
+
+pub(crate) fn detach(all: &mut Vec<Value>, name: &str) -> Result<(), String> {
+    let before = all.len();
+    all.retain(|item| item["fullPath"] != name);
+    if all.len() == before {
+        return Err(format!("01020036:3: the policy {name} was not found"));
+    }
+    Ok(())
+}
+
+/// The line `modify ltm virtual NAME policies add { ... }`, or its `delete`.
+pub(crate) fn policy_line(state: &mut State, name: &str, words: &[&str]) -> Result<(), String> {
+    let fields = state.virtual_fields.get_mut(name);
+    let fields = fields.ok_or_else(|| format!("01020036:3: {name} was not found"))?;
+    let all = policies(fields);
+    for entry in entries(&mut words[1..].iter().copied().peekable()) {
+        let policy = entry["name"].as_str().unwrap_or_default();
+        match words[0] {
+            "add" => attach(all, policy)?,
+            "delete" => detach(all, policy)?,
+            verb => return Err(format!("Syntax Error: {verb}")),
+        }
+    }
+    state.generation += 1;
+    Ok(())
+}
+
 /// The settings of one block, to its end.
-pub(crate) fn settings<'w>(words: &mut impl Iterator<Item = &'w str>) -> Map<String, Value> {
+pub(crate) fn settings<'w>(
+    words: &mut Peekable<impl Iterator<Item = &'w str>>,
+) -> Map<String, Value> {
     let mut all = Map::new();
     while let Some(name) = words.next().filter(|word| *word != "}") {
         if name == "members" {
@@ -181,6 +242,8 @@ pub(crate) fn settings<'w>(words: &mut impl Iterator<Item = &'w str>) -> Map<Str
         }
         let value = if BARE.contains(&name) {
             json!(true)
+        } else if matches!(name, "policies" | "profiles") && words.next_if_eq(&"add").is_some() {
+            Value::Array(entries(words))
         } else {
             match words.next().unwrap_or_default() {
                 "{" => Value::Object(settings(words)),
@@ -206,7 +269,7 @@ pub(crate) fn line(
     let mut body = json!({});
     if verb != "delete" {
         let inside = words.get(5..words.len() - 1).unwrap_or_default();
-        body = Value::Object(settings(&mut inside.iter().map(String::as_str)));
+        body = Value::Object(settings(&mut inside.iter().map(String::as_str).peekable()));
     }
     let (method, path) = match verb {
         "create" => {
@@ -243,6 +306,15 @@ impl Device {
                 blocks,
                 "    source-address-translation {{\n        pool {pool}\n        type {kind}\n    }}"
             );
+        }
+        let attached = object["policiesReference"]["items"].take();
+        if let Some(all) = attached.as_array().filter(|all| !all.is_empty()) {
+            blocks.push_str("    policies {\n");
+            for item in all {
+                let policy = item["fullPath"].as_str().unwrap_or_default();
+                let _ = writeln!(blocks, "        {} {{ }}", policy.trim_start_matches('/'));
+            }
+            blocks.push_str("    }\n");
         }
         let mut items = object["profilesReference"]["items"].take();
         // In the root folder, tmsh does not find its hidden profile.

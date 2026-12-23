@@ -3184,6 +3184,40 @@ fn a_document_describes_a_whole_https_application() {
     );
 }
 
+/// The LTM policies of a virtual server are entries, from `uses` and from `spec`.
+#[test]
+fn a_document_attaches_ltm_policies_and_waits_for_a_record() {
+    let (device, fixture) = fixture();
+    for name in ["/P/routing", "/P/headers"] {
+        fixture.add_ltm_policy(name, &[]);
+    }
+    let text = HTTPS_APPLICATION
+        .replace(
+            "  listener:\n",
+            "  routing: {kind: ltm/policy, role: edge, name: /P/routing, management: borrowed}\n  listener:\n",
+        )
+        .replace(
+            "      snat: automap\n",
+            "      snat: automap\n      policies: {/P/headers: null}\n",
+        )
+        .replace(
+            "      rules: redirect\n",
+            "      rules: redirect\n      policies: routing\n",
+        );
+    let mut tx = device.workload(&workload(&text), Some("https")).unwrap();
+    tx.load(&Call::new()).unwrap();
+    let preview = tx.preview();
+    let listener = &preview.units.last().unwrap().native;
+    assert!(
+        listener.contains(r#""policies":[{"name":"/P/routing"},{"name":"/P/headers"}]"#),
+        "{listener}"
+    );
+    let [problem] = &preview.blockers[..] else {
+        panic!("{:?}", preview.blockers);
+    };
+    assert!(problem.message.contains("add-part of ltm/virtual/policies"));
+}
+
 #[test]
 fn an_https_application_is_made_changed_and_reverted() {
     let call = Call::new();

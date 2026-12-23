@@ -1,9 +1,10 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-//! Tables: the records of a data group, the members of a pool, the profiles of a
-//! virtual server, the devices and the virtual servers of a DNS server, and the
-//! pools of a wide IP. Each of them is one entry with its own edit, so the entries of other writers stay.
+//! Tables: the records of a data group, the members of a pool, the profiles and
+//! LTM policies of a virtual server, the devices and the virtual servers of a DNS
+//! server, and the pools of a wide IP. Each of them is one entry with its own edit,
+//! so the entries of other writers stay.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -16,6 +17,7 @@ use serde_json::{Map, Value as Json};
 use super::compile::{full_path, literal};
 use super::invalid;
 
+const POLICIES: &str = "policies";
 const PROFILES: &str = "profiles";
 /// The kinds of the profiles of a virtual server.
 const PROFILE_KINDS: [&str; 3] = ["ltm/profile/*", "apm/profile/*", "security/*"];
@@ -28,7 +30,7 @@ fn tables(kind: &Kind) -> &'static [&'static str] {
     let path = kind.path();
     match path.split('/').collect::<Vec<_>>()[..] {
         ["ltm", "data-group", "internal"] => &["records"],
-        ["ltm", "virtual"] => &[PROFILES],
+        ["ltm", "virtual"] => &[POLICIES, PROFILES],
         ["ltm", "pool"] | ["gtm", "pool", _] => &["members"],
         ["gtm", "server"] => &["devices", "virtual-servers"],
         ["gtm", "wideip", _] => &["pools"],
@@ -42,12 +44,16 @@ pub(super) fn is_table_field(key: &ObjectRef, field: &str) -> bool {
     tables.contains(&field) || field == "unlisted" && !tables.is_empty()
 }
 
-/// The pools that a wide IP can name through `uses`, and the profiles that a
-/// virtual server can name.
+/// The pools that a wide IP can name through `uses`, and the profiles and LTM
+/// policies that a virtual server can name.
 pub(super) fn slot(key: &ObjectRef, field: &str) -> Option<Field> {
     let path = key.kind.path();
     if path == "ltm/virtual" && field == PROFILES {
         let kinds = PROFILE_KINDS.map(Kind::new).to_vec();
+        return Some(Field::new(field, Form::Links(kinds)));
+    }
+    if path == "ltm/virtual" && field == POLICIES {
+        let kinds = vec![Kind::new("ltm/policy")];
         return Some(Field::new(field, Form::Links(kinds)));
     }
     let record = path.strip_prefix("gtm/wideip/")?;
@@ -57,13 +63,13 @@ pub(super) fn slot(key: &ObjectRef, field: &str) -> Option<Field> {
     })
 }
 
-/// The edits of the entries that a component lists. `used` has the names that
-/// it takes through `uses`, in their order, and they go first. `components` are
-/// the objects of the document.
+/// The edits of the entries that a component lists. `used` has, for each table, the
+/// names that it takes through `uses`, in their order, and they go first.
+/// `components` are the objects of the document.
 pub(super) fn edits(
     key: &ObjectRef,
     spec: &BTreeMap<String, Json>,
-    used: &[Value],
+    used: &BTreeMap<&str, Vec<Value>>,
     components: &[&ObjectRef],
     schema: &Schema,
 ) -> Result<Vec<Edit>, Problem> {
@@ -81,9 +87,10 @@ pub(super) fn edits(
             )));
         }
     }
-    let used: Vec<String> = used.iter().map(ToString::to_string).collect();
     let mut edits = Vec::new();
     for word in words {
+        let used = used.get(word).into_iter().flatten();
+        let used: Vec<String> = used.map(ToString::to_string).collect();
         let empty = Map::new();
         let listed = match spec.get(*word) {
             None => &empty,
@@ -229,6 +236,7 @@ pub(super) fn target(entry: &ObjectRef) -> Option<(Vec<Kind>, &str)> {
         ["gtm", "wideip", record, "pools"] => {
             Some((vec![Kind::new(&format!("gtm/pool/{record}"))], name))
         }
+        ["ltm", "virtual", "policies"] => Some((vec![Kind::new("ltm/policy")], name)),
         ["ltm", "virtual", "profiles"] => Some((PROFILE_KINDS.map(Kind::new).to_vec(), name)),
         _ => None,
     }
