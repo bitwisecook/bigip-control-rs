@@ -23,6 +23,7 @@ use serde_json::{Value, json};
 
 #[cfg(not(target_family = "wasm"))]
 pub mod broker;
+pub mod logout;
 pub mod routes;
 mod session;
 

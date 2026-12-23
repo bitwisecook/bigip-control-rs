@@ -10,7 +10,8 @@
 //! processes. Virtual transactions also use locks on the device.
 
 use std::collections::BTreeSet;
-use std::sync::{Condvar, Mutex, PoisonError};
+use std::fmt;
+use std::sync::{Condvar, Mutex, OnceLock, PoisonError};
 use std::time::Duration;
 
 use bigip_call::{Call, Problem};
@@ -30,11 +31,20 @@ struct Held {
 }
 
 /// The gate of one appliance.
-#[derive(Debug)]
 pub struct Gate {
     limit: usize,
     held: Mutex<Held>,
     freed: Condvar,
+    idle: OnceLock<Box<dyn Fn() + Send + Sync>>,
+}
+
+impl fmt::Debug for Gate {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("Gate")
+            .field("limit", &self.limit)
+            .field("held", &self.held)
+            .finish_non_exhaustive()
+    }
 }
 
 impl Default for Gate {
@@ -51,6 +61,16 @@ impl Gate {
             limit: limit.max(1),
             held: Mutex::new(Held::default()),
             freed: Condvar::new(),
+            idle: OnceLock::new(),
+        }
+    }
+
+    /// Runs work now if no unit runs, and each time that the last unit ends.
+    /// A second call keeps the work of the first.
+    pub fn when_idle(&self, work: impl Fn() + Send + Sync + 'static) {
+        let work = self.idle.get_or_init(|| Box::new(work));
+        if self.running() == 0 {
+            work();
         }
     }
 
@@ -133,7 +153,12 @@ impl Drop for Pass<'_> {
         } else {
             held.exclusive = false;
         }
+        let idle = held.running == 0;
+        drop(held);
         self.gate.freed.notify_all();
+        if idle && let Some(work) = self.gate.idle.get() {
+            work();
+        }
     }
 }
 
@@ -205,5 +230,29 @@ mod tests {
         );
         drop(exclusive);
         assert!(gate.enter(&Call::new(), "/P/api").is_ok());
+    }
+
+    #[test]
+    fn idle_work_runs_after_each_last_unit() {
+        use std::sync::Arc;
+        use std::sync::atomic::{AtomicUsize, Ordering};
+
+        let gate = Gate::default();
+        let ran = Arc::new(AtomicUsize::new(0));
+        let count = Arc::clone(&ran);
+        let call = Call::new();
+        let (one, two) = (
+            gate.enter(&call, "a").unwrap(),
+            gate.enter(&call, "b").unwrap(),
+        );
+        gate.when_idle(move || {
+            count.fetch_add(1, Ordering::SeqCst);
+        });
+        drop(one);
+        assert_eq!(ran.load(Ordering::SeqCst), 0);
+        drop(two);
+        assert_eq!(ran.load(Ordering::SeqCst), 1);
+        drop(gate.enter_exclusive(&call).unwrap());
+        assert_eq!(ran.load(Ordering::SeqCst), 2);
     }
 }

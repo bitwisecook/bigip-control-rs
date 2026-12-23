@@ -9,6 +9,7 @@ import (
 	"cmp"
 	"context"
 	"fmt"
+	"log"
 	"net"
 	"os"
 
@@ -54,6 +55,12 @@ func Providers() native.Providers {
 	return native.Providers{Credentials: func(context.Context, string, string) ([]byte, error) {
 		return []byte(os.Getenv("BIGIP_PASSWORD")), nil
 	}}
+}
+
+// Fatal ends an example with an error, and gives back the tokens of its logins.
+func Fatal(err error) {
+	native.LogOut()
+	log.Fatal(err)
 }
 
 // Load reads objects of one device.
