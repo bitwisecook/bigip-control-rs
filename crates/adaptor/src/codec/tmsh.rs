@@ -19,10 +19,10 @@ pub use projected::managed_read;
 
 use std::fmt::Write as _;
 
-use bigip_conf_tree::objects::{quote, read_objects};
+use bigip_conf_tree::objects::{quote, quote_field, read_objects};
 use bigip_conf_tree::tmsh;
 use bigip_driver_tmsh::{Listing, TmshDriver};
-use bigip_object::{Form, Input, Kind, ObjectRef, Observation, Value};
+use bigip_object::{Form, Input, Kind, ObjectRef, Observation, Value, unescape};
 use bigip_planner::{Change, Operation};
 use bigip_secrets::{SecretResolver, zeroize::Zeroizing};
 use bigip_transport::{TmshCarrier, TmshRequest};
@@ -208,7 +208,8 @@ fn read_entries(input: &mut Input, folder: &str, field: &str, kind: &Kind) {
             if let Some((name, on)) = flag {
                 part.words.insert(name.into(), on.to_string().into());
             } else if known.is_some_and(|known| known.get(&key).is_some()) {
-                part.words.insert(key.into(), tmsh::unquote(&value).into());
+                let text = unescape(tmsh::unquote(&value));
+                part.words.insert(key.into(), text.into());
             } else {
                 part.lists.entry(key.into()).or_default().push(value.into());
             }
@@ -1114,10 +1115,7 @@ fn tmsh_value(kind: &Kind, key: &ObjectRef, name: &str, value: &Value) -> Result
             )
             .target(key.to_string()));
         }
-        other => {
-            let _ = kind;
-            quote(&other.to_string()).into_owned()
-        }
+        other => quote_field(kind.as_str(), name, &other.to_string()).into_owned(),
     })
 }
 
@@ -1135,7 +1133,7 @@ fn tmsh_change(
                 .ok_or_else(|| unsupported(key, format!("the catalogue does not know {name}")))?;
             match (&known.form, known.omitted.as_deref()) {
                 (Form::Links(_), _) => Ok("none".into()),
-                (_, Some(text)) => Ok(quote(text).into_owned()),
+                (_, Some(text)) => Ok(quote_field(kind.as_str(), name, text).into_owned()),
                 _ if known.keywords.iter().any(|k| &**k == "none")
                     || crate::codec::clears_with_none(kind, name) =>
                 {
@@ -1287,7 +1285,7 @@ fn merge_stanza(object: &Observation, ops: &[&Operation]) -> Result<Option<Strin
             continue;
         }
         let text = match value {
-            Value::Text(text) => quote(text).into_owned(),
+            Value::Text(text) => quote_field(kind.as_str(), name, text).into_owned(),
             other => tmsh_value(kind, key, name, other)?,
         };
         let _ = writeln!(stanza, "    {} {text}", tmsh_name(kind, name));
@@ -2882,6 +2880,53 @@ mod write_tests {
         );
         // A merge that makes a new object stages it.
         assert!(check_merge(&merged[0]).is_ok());
+    }
+
+    /// The stored forms are from 21.1.0.4, through tmsh and REST.
+    #[test]
+    fn text_with_escapes_is_the_same_after_a_write_on_each_carrier() {
+        let read = |kind: &Kind, tmsh: &str, rest: &str, field: &str| {
+            let text = format!("{} /P/x {{\n    {field} \"{tmsh}\"\n}}\n", kind.as_str());
+            let from_tmsh = read_objects(&text, "/", crate::schema()).inputs.remove(0);
+            let reply = serde_json::json!({"fullPath": "/P/x", (field): rest});
+            let from_rest = crate::codec::rest::read_object(kind, &reply, crate::schema()).unwrap();
+            [from_tmsh, from_rest].map(|input| input.words[field].to_string())
+        };
+        let monitor = Kind::new("ltm/monitor/http");
+        let pool = Kind::new("ltm/pool");
+        for (kind, field, value, sent, stored) in [
+            (&monitor, "send", r"GET /\r\n", r"GET /\r\n", r"GET /\r\n"),
+            (
+                &monitor,
+                "send",
+                r"GET /\\r\\n",
+                r"GET /\\r\\n",
+                r"GET /\\r\\n",
+            ),
+            (&monitor, "recv", r"a\?b c", r"a\?b c", r"a\?b c"),
+            (&pool, "description", r"a \d+", r"a \d+", r"a \\d+"),
+            (&pool, "description", r"a \\d+", r"a \\\\d+", r"a \\\\d+"),
+            (&pool, "description", "a b?", "a b?", r"a b\?"),
+            (&pool, "description", r"a b\?", r"a b\\?", r"a b\\\?"),
+        ] {
+            let key = ObjectRef::new(kind.as_str(), "/P/x");
+            let set = Change::Set(Value::Text(value.into()));
+            assert_eq!(
+                tmsh_change(kind, &key, field, &set).unwrap(),
+                format!("\"{sent}\"")
+            );
+            let body = crate::codec::rest::rest_change(kind, &key, field, &set).unwrap();
+            assert_eq!(body, serde_json::json!(sent));
+            assert_eq!(read(kind, stored, stored, field), [value, value], "{value}");
+        }
+    }
+
+    #[test]
+    fn the_data_of_a_record_is_read_without_its_escapes() {
+        let text = "ltm data-group internal /P/d {\n    records {\n        k {\n            data a\\\\d\\?\n        }\n    }\n    type string\n}\n";
+        let mut input = read_objects(text, "/", crate::schema()).inputs.remove(0);
+        text_parts(&mut input, "/");
+        assert_eq!(&*input.parts[0].words["data"], r"a\d?");
     }
 
     type Store = fn(&str) -> Option<String>;

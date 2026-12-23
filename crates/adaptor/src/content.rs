@@ -11,8 +11,8 @@ use std::collections::BTreeMap;
 use std::sync::OnceLock;
 
 use bigip_call::{Advice, Class, Problem};
-use bigip_object::Value;
 use bigip_object::catalogue::{Catalogue, Part, Record};
+use bigip_object::{Kind, Value};
 use bigip_planner::{Change, Operation};
 
 /// The form of a text field.
@@ -214,16 +214,28 @@ impl Content {
                 .any(|item| matches!(item, Value::Text(text) if text.contains('"'))),
             _ => false,
         };
+        // The text of a monitor keeps its backslashes, so it can hold a quote
+        // with one before it.
+        let verbatim = bigip_object::is_verbatim(&Kind::new(kind), field);
+        let quoted = match value {
+            Value::Text(text) if verbatim => !bigip_conf_tree::objects::is_quotable(text),
+            _ => quoted,
+        };
         // A declaration is a JSON document, which goes as the body.
         let document = field == crate::codec::declared::FIELD;
         if quoted && form != ContentForm::Script && field != crate::CODE && !document {
             if let Some(problem) = no_field(kind, field) {
                 return Err(problem);
             }
+            let message = if verbatim {
+                "put a backslash before each double quote, and an even number of backslashes at the end"
+            } else {
+                "BIG-IP does not keep a double quote in this field"
+            };
             let mut problem = Problem::new(
                 Class::Invalid,
                 "bigip.content.quote",
-                format!("{kind} field {field}: BIG-IP does not keep a double quote in this field"),
+                format!("{kind} field {field}: {message}"),
             );
             problem.retry = Advice::Never;
             return Err(problem);
@@ -379,6 +391,19 @@ mod tests {
     use bigip_object::ObjectRef;
 
     use super::*;
+
+    #[test]
+    fn the_text_of_a_monitor_can_have_a_quote_with_a_backslash() {
+        for (text, accepted) in [
+            (r#"Host: \"a\"\r\n"#, true),
+            (r"end\\", true),
+            (r"end\", false),
+            (r#"a\\"b"#, false),
+        ] {
+            let checked = content().check("ltm/monitor/http", "send", &Value::Text(text.into()));
+            assert_eq!(checked.is_ok(), accepted, "{text}");
+        }
+    }
 
     #[test]
     fn a_double_quote_is_refused_except_in_a_script_body() {

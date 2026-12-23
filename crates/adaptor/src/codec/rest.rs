@@ -15,7 +15,7 @@ use std::sync::Arc;
 use bigip_call::secret::SecretToken;
 use bigip_call::{Call, Class, Delivery, Problem};
 use bigip_driver_rest::{RestDriver, rest_name};
-use bigip_object::{Form, Kind, ObjectRef, Observation, Value};
+use bigip_object::{Form, Kind, ObjectRef, Observation, Value, escape, is_verbatim};
 use bigip_planner::{Change, Operation};
 use bigip_transport::HttpExchange;
 use serde_json::{Value as Json, json};
@@ -844,6 +844,14 @@ fn rest_value(kind: &Kind, key: &ObjectRef, name: &str, value: &Value) -> Result
             }
         },
         Value::List(items) => json!(items.iter().map(ToString::to_string).collect::<Vec<_>>()),
+        Value::Text(text)
+            if known.is_some_and(|f| f.form == Form::Text)
+                && !is_verbatim(kind, name)
+                && crate::content::content().form(&kind.path(), name)
+                    != crate::content::ContentForm::Script =>
+        {
+            json!(escape(text))
+        }
         other => json!(other.to_string()),
     })
 }
