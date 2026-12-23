@@ -834,6 +834,40 @@ fn a_revert_knows_an_empty_list_and_a_short_parent() {
 }
 
 #[test]
+fn a_create_refuses_each_field_that_a_later_plan_cannot_read() {
+    let blocked = |kind: &str, fields: &[(&str, Value)]| -> Vec<(String, String)> {
+        let edits = [add(owner(kind, "/P/new"), fields)];
+        let plan = preview(&baselines_of("", &edits), &edits, None);
+        let blockers = plan.blockers.into_iter();
+        blockers.map(|b| (b.code, b.message)).collect()
+    };
+    let text = || Value::from("text");
+    let found = blocked(
+        "ltm/pool",
+        &[
+            ("description", text()),
+            ("no-such-option", text()),
+            ("other-option", text()),
+        ],
+    );
+    let fields = ["no-such-option", "other-option"];
+    assert_eq!(found.len(), fields.len(), "{found:?}");
+    for ((code, message), field) in found.iter().zip(fields) {
+        assert_eq!(code, "bigip.preview.incomplete-baseline");
+        let reason = format!("the catalogue has no field {field} of ltm/pool");
+        assert!(message.ends_with(&reason), "{message}");
+    }
+
+    let [(code, message)] = &blocked("ltm/pool", &[("loadBalancingMode", text())])[..] else {
+        panic!("one blocker for the native name");
+    };
+    assert_eq!(code, "bigip.preview.path");
+    assert!(message.ends_with(" load-balancing-mode"), "{message}");
+
+    assert_eq!(blocked("ltm/rule", &[("code", text())]), []);
+}
+
+#[test]
 fn a_preview_refuses_an_irule_with_other_text_than_ascii() {
     let edits = [add(
         owner("ltm/rule", "/P/new"),

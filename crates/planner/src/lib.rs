@@ -11,7 +11,7 @@ use std::fmt;
 use bigip_call::secret::{SecretToken, is_secret_field};
 use bigip_call::{Class, Problem};
 use bigip_object::{
-    FieldState, ObjectRef, Observation, Origin, Presence, Schema, UnreadReason, Value,
+    FieldState, Kind, ObjectRef, Observation, Origin, Presence, Schema, UnreadReason, Value,
 };
 
 pub mod baseline;
@@ -226,6 +226,9 @@ pub fn root(mut key: &ObjectRef) -> &ObjectRef {
     }
     key
 }
+
+/// The name under which an observation keeps the code of a kind with code.
+const CODE: &str = "code";
 
 /// The field of an observed Declarative API application that names the
 /// protected inputs which its readback does not give. It is absent when there
@@ -804,6 +807,18 @@ impl Planner<'_> {
         }
     }
 
+    /// Whether a kind of the catalogue has neither this field nor entries with
+    /// its name. A later plan could not read back what a create gives it.
+    fn unreadable(&self, kind: &Kind, field: &str) -> bool {
+        self.schema.is_some_and(|schema| {
+            schema.get(kind).is_some_and(|known| {
+                known.get(field).is_none() && (field != CODE || known.code.is_none())
+            }) && schema
+                .get(&Kind::new(&format!("{}/{field}", kind.path())))
+                .is_none()
+        })
+    }
+
     /// The blocker for a field with no value in the baseline. `object` is the
     /// object or the part that has the field.
     fn unread(
@@ -1028,6 +1043,13 @@ impl Planner<'_> {
         }
         match baseline.presence {
             Presence::Absent => {
+                // The operation stays in the plan, so that the checks of the
+                // adaptor report their problems too.
+                let unknown = fields.keys().filter(|f| self.unreadable(&key.kind, f));
+                let unknown: Vec<_> = unknown
+                    .map(|f| self.unread(key, &FieldPath::new([f.as_ref()]), key, f))
+                    .collect();
+                self.plan.blockers.extend(unknown);
                 let mut fields = fields.clone();
                 if let Err(problem) =
                     parts::append(self.baselines, &self.plan.operations, key, &mut fields)
