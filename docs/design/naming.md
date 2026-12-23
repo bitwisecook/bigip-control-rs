@@ -68,6 +68,8 @@ naming:
       labels: {application: "app.lowerAscii()", port: "port"}
 ```
 
+**State.** The Rust `NamingPolicy` trait is there, with the `render` and `recognise` operations of this section. `names_for_placement` names a native document after placement, and `Document::with_names` uses the names. The reader of the YAML rules, temporary names and the comparison with other deployments are open. The transaction itself refuses to change an object of another owner.
+
 Placeholders use the [expression language](planning.md#how-to-write-an-extension) of the planner. They can read the logical ID, dimensions, labels and normalised fields. If the convention of an organisation is in an IPAM, a CMDB or a naming service, register a `NamingPolicy` extension instead.
 
 - A missing value is an error. A name that is too long or contains an invalid character is also an error. Only an explicit rule can make a name shorter, such as a fixed-length prefix with a digest.

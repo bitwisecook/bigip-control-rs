@@ -3,7 +3,9 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use bigip_application::native::{Document, SiteTarget, Workload};
+use bigip_application::native::{
+    Document, NameFacts, Names, NamingPolicy, SitePlacement, SiteTarget, Workload,
+};
 
 use crate::{Class, Problem, estate::Placement};
 
@@ -24,6 +26,33 @@ pub fn compile_for_placement(
     placement: &Placement,
     bindings: &PlacementAuthorities,
 ) -> Result<BTreeMap<String, Workload>, Problem> {
+    let resolved = targets(document, placement, bindings)?;
+    document.compile_sites(bigip_adaptor::schema(), &resolved)
+}
+
+/// Names the components of a document on the selected units of an estate
+/// placement. Give the result to [`Document::with_names`] before
+/// [`compile_for_placement`], and keep it as `bound` for the next release.
+///
+/// # Errors
+/// As [`Document::names`], or as [`compile_for_placement`] for the placement.
+pub fn names_for_placement(
+    document: &Document,
+    placement: &Placement,
+    bindings: &PlacementAuthorities,
+    policy: &dyn NamingPolicy,
+    facts: &NameFacts,
+    bound: &Names,
+) -> Result<Names, Problem> {
+    let resolved = targets(document, placement, bindings)?;
+    document.names(bigip_adaptor::schema(), &resolved, policy, facts, bound)
+}
+
+fn targets(
+    document: &Document,
+    placement: &Placement,
+    bindings: &PlacementAuthorities,
+) -> Result<SitePlacement, Problem> {
     if document.application() != placement.application {
         return Err(invalid(
             "the workload and estate placement name different applications",
@@ -70,12 +99,13 @@ pub fn compile_for_placement(
                 Ok(SiteTarget {
                     authority: name.clone(),
                     labels: unit.labels.clone(),
+                    folder: unit.folder.clone(),
                 })
             })
             .collect::<Result<Vec<_>, _>>()?;
         resolved.insert(role.to_owned(), targets);
     }
-    document.compile_sites(bigip_adaptor::schema(), &resolved)
+    Ok(resolved)
 }
 
 fn invalid(message: impl Into<String>) -> Problem {

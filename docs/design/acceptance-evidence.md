@@ -24,7 +24,7 @@ The states are:
 | 2. Vertical slice | Fixtures almost complete | A late submission after cleanup and a recovery in a new process have no test (G2, G3). The slice does not run in each installed package. |
 | 3. Operation breadth | Open | Allocations have fixtures in Rust only (G4). Certificate installs, resets of counters, and a direct edit under a declaration have no test (G5, G6, G7). |
 | 4. Mixed-driver policy release | Open | The firewall-rule edit has no apply cycle, capability or test (G8). The staged release passes live in LAB-23, without a check of the serving population. |
-| 5. Customer estate extension | Started | An allocation has fixtures from the reservation to the release. The `VipPool` example, a naming function and a binding are open (G4). |
+| 5. Customer estate extension | Started | Each case has a fixture in Rust. A binding is open (G4). |
 | 6. Installed languages | Open | The installed checks of chunk 5 come first. Then G1 and the cases in the table below. |
 | 7. Estate boundaries | Open | The release strategy and the operation provider cannot be replaced (G9). LAB-03 to LAB-06 have not run. |
 
@@ -91,9 +91,10 @@ The rows are the families of the [breadth matrix](api/conformance.md#breadth-of-
 
 | Case | Evidence | State |
 | --- | --- | --- |
-| A kind of the customer | [native_workload.rs](../../crates/control/tests/native_workload.rs) `a_composite_kind_expands_before_its_dimensions_and_names_its_origin` | Fixture for a composite kind. No `VipPool`, and no snapshot round trip with it |
-| A placement rule | [rules.rs](../../crates/estate/tests/estate/rules.rs) `a_rule_of_the_user_gets_the_facts_of_the_change`, [placement.rs](../../crates/estate/tests/estate/placement.rs) `the_host_can_answer_all_questions` | Fixture |
-| A brownfield naming policy | [adopt.rs](../../crates/control/tests/adopt.rs) keeps the name of an adopted object | Partial. A function of the customer cannot give names |
+| A kind of the customer | [custom.rs](../../crates/estate/tests/estate/custom.rs) `a_kind_of_the_user_stays_in_a_snapshot_without_its_code`, [native_workload.rs](../../crates/control/tests/native_workload.rs) `a_composite_kind_expands_before_its_dimensions_and_names_its_origin` | Fixture |
+| A placement rule | [rules.rs](../../crates/estate/tests/estate/rules.rs) `a_rule_of_the_user_gets_the_facts_of_the_change`, [placement.rs](../../crates/estate/tests/estate/placement.rs) `the_host_can_answer_all_questions`, and with the kind of the customer in [custom.rs](../../crates/estate/tests/estate/custom.rs) | Fixture |
+| A brownfield naming policy | [extension.rs](../../crates/control/tests/extension.rs) `a_bound_name_stays_when_the_policy_or_its_facts_change`, `a_different_explicit_name_is_a_conflict_and_the_same_name_is_not`, `a_name_that_is_not_safe_is_refused` | Fixture |
+| All the parts together, with no write in the preview | [extension.rs](../../crates/control/tests/extension.rs) `a_service_goes_from_the_kind_of_the_customer_to_a_named_device_change` | Fixture |
 | An allocator: a race, a lost reservation reply, an allocation at execution, and a release after the drain | [allocation.rs](../../crates/execution/tests/allocation.rs) `the_loser_of_a_race_is_refused_and_gets_no_other_address`, `a_lost_reply_is_resolved_by_the_same_operation`, `an_expired_or_changed_reservation_stops_the_dependent_step` | Fixture |
 | An allocation in an estate stage | [control allocation.rs](../../crates/control/tests/allocation.rs) `an_address_selected_at_execution_serves_and_is_released_after_a_drain`, `a_lost_reservation_stops_the_stage_before_a_device_changes`, `a_commit_in_doubt_exposes_nothing_and_the_address_can_go_back` | Fixture. No lab check of the drain |
 | A provider of another version | [allocation.rs](../../crates/execution/tests/allocation.rs) `a_different_provider_or_version_cannot_use_the_reservation` | Fixture |
@@ -140,7 +141,7 @@ manuals state.
 | G1 | The library exports no ABI version, and no binding compares one at load. [Async calls](async-calls.md#the-callback-abi) requires the check. An old library in a new package can crash or read a wrong field. | Code and tests in `bindings/` | Chunk 5 |
 | G2 | No test delays a request until after its run was cleaned up. | Fixture | Chunks 1 and 2b |
 | G3 | No repeatable test recovers a run in a new process. | Fixture | Chunks 1 and 2b |
-| G4 | The allocation provider is complete in Rust. The `VipPool` kind, a naming function of the customer and a binding are open. | Code and fixtures in the control package and Python | 7b |
+| G4 | The customer extension is complete in Rust. No binding has the allocation provider, the naming function or the names. | Code and fixtures in Python | 7b |
 | G5 | No install of a certificate, a key or a data group file with a switch of its reference. | Code or a limit, then a lab check | 3b |
 | G6 | No reset of counters as an operation without an inverse. | Code or a limit | Chunks 1 and 2b |
 | G7 | No test of a direct edit under a declaration, or of a create in the folder of an application. | Fixture, then a lab check of the marker that the device sets | 4b |

@@ -16,6 +16,7 @@ pub(super) struct Instance<'a> {
     pub id: String,
     pub component: &'a Component,
     pub bindings: Bindings,
+    /// Empty if the document gives no name.
     pub native_name: String,
 }
 

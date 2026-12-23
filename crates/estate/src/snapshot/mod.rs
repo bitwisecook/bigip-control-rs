@@ -20,9 +20,9 @@ use std::{
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 
 use crate::{
-    Amounts, Answer, Authority, AuthorityKind, Carries, Configures, Device, DnsZone, Error, Folder,
-    Interface, Labels, Limit, Link, Listener, Lookup, Nat, Network, Over, Role, Route, Rule, Snat,
-    Unit, Violation, call::Answers, field::Known,
+    Amounts, Answer, Authority, AuthorityKind, Carries, Configures, Custom, Device, DnsZone, Error,
+    Folder, Interface, Labels, Limit, Link, Listener, Lookup, Nat, Network, Over, Role, Route,
+    Rule, Snat, Unit, Violation, call::Answers, field::Known,
 };
 use plane::Plane;
 use set::Set;
@@ -51,6 +51,7 @@ pub struct Snapshot {
     targets: HashMap<(usize, usize), Set>,
     limits: Vec<Scoped<Limit>>,
     folders: Vec<Scoped<Folder>>,
+    customs: Vec<Scoped<Custom>>,
     planes: HashMap<String, Plane>,
     networks: Vec<Network>,
     interfaces: Vec<Interface>,
@@ -132,6 +133,12 @@ impl Snapshot {
     pub fn devices(&self, name: &str) -> Vec<&str> {
         let devices = self.names.get(name).into_iter().flat_map(Set::iter);
         devices.map(|device| self.name(device)).collect()
+    }
+
+    /// The things of one kind of the user, in the order of the definition.
+    pub fn customs(&self, kind: &str) -> impl Iterator<Item = &Custom> {
+        let customs = self.customs.iter().map(|custom| &custom.item);
+        customs.filter(move |custom| custom.kind == kind)
     }
 
     /// Asks a `lookup` function of the estate. Returns `None` if the estate has
@@ -254,6 +261,12 @@ impl Snapshot {
             free,
             application: application.to_owned(),
             floating: members.floating,
+            customs: self
+                .customs
+                .iter()
+                .filter(|custom| custom.applies_to(&members.devices))
+                .map(|custom| custom.item.clone())
+                .collect(),
             ..Unit::default()
         }
     }
