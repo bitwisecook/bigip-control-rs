@@ -117,7 +117,8 @@ pub const WHOLE_DEVICE: &str = "all-partitions";
 
 /// The partition that a key of a device step is in. Its name is not a path of
 /// the device: a network object or a file has its type first, such as
-/// `/self/Common/web`, and a setting of the device has one word, such as
+/// `/self/Common/web`, a reset of counters has the kind of its object first,
+/// and a setting of the device has one word, such as
 /// `/ntp`. A setting is in no partition, so it needs a role for the whole
 /// device. The value is `None` for a key of another kind.
 #[must_use]
@@ -126,6 +127,10 @@ pub fn partition(key: &ObjectRef) -> Option<&str> {
     if kind == network_objects::KIND || kind == file_objects::KIND {
         let name = key.name.as_deref()?.strip_prefix('/')?;
         return name.split('/').nth(1);
+    }
+    if kind == counters::KIND {
+        let name = key.name.as_deref()?.strip_prefix('/')?;
+        return name.split('/').nth(2);
     }
     let device = step::is_step(&key.kind)
         || [

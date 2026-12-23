@@ -200,6 +200,16 @@ id = "manager#ltm/virtual-address"
 [record.facts]
 operations = "*"
 
+# `reset-stats` of a virtual server, a pool and an iRule (LAB-90).
+
+[[record]]
+part = "roles"
+record = "grant"
+id = "manager#sys/counters/step"
+
+[record.facts]
+operations = "*"
+
 # Application editor.
 
 [[record]]

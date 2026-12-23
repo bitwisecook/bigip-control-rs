@@ -110,8 +110,12 @@ impl DeviceStep for CounterReset {
                 self.name
             )));
         }
+        let members = match self.kind {
+            Counted::Pool => " and of its members",
+            Counted::Virtual | Counted::Rule => "",
+        };
         Ok(Review::Change(format!(
-            "the counters of {} {} go to 0 on this device, and nothing brings the old values back; read them first if a report or an alarm needs them",
+            "the counters of {} {}{members} go to 0 on this device, and nothing brings the old values back; read them first if a report or an alarm needs them",
             self.kind.kind(),
             self.name
         )))
