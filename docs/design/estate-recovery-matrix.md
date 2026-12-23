@@ -23,15 +23,10 @@ A recovery may record compensation for the independent participant after a fresh
 
 ## Verification command
 
-The audited group fixtures require their opt-in private fixture capabilities. Use an exact fixture overlay containing the manual push, deferred writer, deferred group inverse, and independent inverse entries for the representative switch. Run the existing traffic suite with:
+The audited group fixtures need private capabilities, which the overlays in [fixtures/overlays](../../fixtures/overlays) give. Run them with:
 
 ```sh
-BIGIP_PRIVATE_CATALOGUE=/path/to/fixture-overlay \
-BIGIP_CONFIG_SYNC_FIXTURE_CAPABILITY=1 \
-BIGIP_DEFERRED_SWITCH_FIXTURE_CAPABILITY=1 \
-BIGIP_DEFERRED_INVERSE_FIXTURE_CAPABILITY=1 \
-BIGIP_INDEPENDENT_INVERSE_FIXTURE_CAPABILITY=1 \
-cargo test --locked --offline -p bigip-control --test traffic
+tools/test-overlay-fixtures.sh
 ```
 
-Also run the hold fixture with an overlay lacking the independent inverse entry and omit `BIGIP_INDEPENDENT_INVERSE_FIXTURE_CAPABILITY`. An unset fixture flag can skip the associated case. This matrix was verified by inspecting the audited fixture sources. The empty-plan follow-up passed the 24-case traffic suite with the opt-in overlay. The multiple-independent-inverse follow-up passed the 25-case traffic suite with the opt-in overlay. Multi-unit independent inverses remain open. Live multiple-independent-inverse qualification requires two independent writable authorities and an eligible following participant that can produce a definitive native refusal. A combined live DNS trial also needs an eligible independent GTM writer and scratch delegation.
+The `hold` mode has no independent inverse, and the `full` mode has all the entries. Cargo shows a test without its capability as ignored. This matrix was verified by inspecting the audited fixture sources. The empty-plan follow-up passed the 24-case traffic suite with the opt-in overlay. The multiple-independent-inverse follow-up passed the 25-case traffic suite with the opt-in overlay. Multi-unit independent inverses remain open. Live multiple-independent-inverse qualification requires two independent writable authorities and an eligible following participant that can produce a definitive native refusal. A combined live DNS trial also needs an eligible independent GTM writer and scratch delegation.

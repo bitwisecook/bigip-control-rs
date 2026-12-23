@@ -446,12 +446,10 @@ fn deployment_exchange(
 }
 
 #[test]
+#[cfg_attr(not(fixture_do), ignore = "needs the DO deployment")]
 fn qualified_deployment_settles_through_the_public_run_api_after_restart() {
     use bigip_execution::{FileStore, RunState, Store};
 
-    if std::env::var_os("BIGIP_DO_FIXTURE_CAPABILITY").is_none() {
-        return;
-    }
     let path = std::env::temp_dir().join(format!("bigip-do-public-run-{}", std::process::id()));
     let directory = FixtureDirectory(path);
     // Load the draft, qualify it, requalify at execution, and check again
@@ -594,7 +592,7 @@ fn deployment_preview_keeps_only_reviewed_scope_and_requires_live_evidence() {
     assert_eq!(preview.irreversible.len(), 1);
     assert!(!transaction.stored().to_string().contains("fixture-licence"));
     transaction.accept_irreversible();
-    if std::env::var_os("BIGIP_DO_FIXTURE_CAPABILITY").is_none() {
+    if cfg!(not(fixture_do)) {
         let failure = transaction.submit(&call).unwrap_err();
         assert_eq!(failure.problem().code, "bigip.qualify.capability");
     }
