@@ -154,6 +154,43 @@ fn connections_keep_each_endpoint_and_leg_and_allow_a_missing_origin() {
 }
 
 #[test]
+fn an_idle_listener_has_no_connections_and_a_broken_reply_is_an_error() {
+    let link = format!("https://localhost{CONNECTIONS}&ver=21.1.0");
+    let idle = json!({"kind": CONNECTION_STATS_KIND, "selfLink": link});
+    let with = |name: &str, value: Value| {
+        let mut body = idle.clone();
+        body[name] = value;
+        body
+    };
+    let no_link = json!({"kind": CONNECTION_STATS_KIND});
+    let broken = [
+        no_link,
+        with("kind", json!("tm:sys:other:stats")),
+        with("entries", Value::Null),
+        with("message", json!("the statistics are not ready")),
+    ];
+    let query = ConnectionQuery {
+        listener_port: 19_960,
+    };
+    let call = Call::new();
+    let read = |body: Value| {
+        let fixture = Fixture::new([(CONNECTIONS, 200, body)]);
+        let samples = RestSamples::connect(&call, &fixture).unwrap();
+        samples.connections(&call, query)
+    };
+    let sample = read(idle.clone()).unwrap();
+    assert_eq!(sample.table.connections, [] as [Connection; 0]);
+    assert_eq!(sample.table.warning.as_deref(), Some("fixture warning"));
+    for body in broken {
+        assert_eq!(
+            read(body.clone()).unwrap_err().code,
+            "bigip.rest.reply",
+            "{body}"
+        );
+    }
+}
+
+#[test]
 fn timing_rejects_foreign_links_reports_role_denial_and_checks_the_peer() {
     let call = Call::new();
     let rule = RULE.parse().unwrap();

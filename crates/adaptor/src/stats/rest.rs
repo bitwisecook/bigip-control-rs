@@ -114,6 +114,13 @@ impl<E: HttpExchange> RestSamples<E> {
             if body.get("kind")?.as_str()? != CONNECTION_STATS_KIND {
                 return None;
             }
+            if no_connections(body) {
+                return Some(ConnectionTable {
+                    query,
+                    connections: Vec::new(),
+                    warning,
+                });
+            }
             connection_table(query, decode_connections(body, port, warning)?)
         })?;
         Ok(ConnectionSample {
@@ -150,6 +157,17 @@ impl<E: HttpExchange> RestSamples<E> {
         self.driver.verify_appliance(call, &self.identity, path)?;
         Ok(value)
     }
+}
+
+/// Whether the reply has only its kind and its link: BIG-IP leaves out
+/// `entries` when no connection matches.
+fn no_connections(body: &serde_json::Value) -> bool {
+    let Some(fields) = body.as_object() else {
+        return false;
+    };
+    let link = fields.get("selfLink").and_then(|link| link.as_str());
+    link.is_some_and(|link| link.contains("/mgmt/tm/sys/connection"))
+        && fields.keys().all(|key| key == "kind" || key == "selfLink")
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
