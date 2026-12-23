@@ -32,8 +32,8 @@ pub enum Artefact {
     Scf {
         /// The file name.
         name: FileName,
-        /// The passphrase, as a secret reference. Without one, the file has
-        /// no passphrase.
+        /// Not supported: with a passphrase, the operation is refused before
+        /// anything is sent. Use the UCS.
         passphrase: Option<SecretToken>,
     },
     /// A qkview, with `run util qkview`.
@@ -118,8 +118,8 @@ impl Artefact {
     /// What the operation does.
     ///
     /// # Errors
-    /// `invalid` for a UCS name without `.ucs`, a capture without its
-    /// limits, or a filter with other characters.
+    /// `invalid` for a UCS name without `.ucs`, an SCF with a passphrase, a
+    /// capture without its limits, or a filter with other characters.
     pub fn plan(&self) -> Result<Plan, Problem> {
         let shared = Area::new("shared-tmp");
         Ok(match self {
@@ -141,19 +141,20 @@ impl Artefact {
                     saves: true,
                 }
             }
-            Self::Scf { name, passphrase } => Plan {
+            Self::Scf {
+                passphrase: Some(_),
+                ..
+            } => {
+                return Err(invalid(
+                    "bigip.artefact.passphrase",
+                    "an SCF is not supported with a passphrase; use the UCS".into(),
+                ));
+            }
+            Self::Scf { name, .. } => Plan {
                 utility: "scf",
                 area: Area::new("scf"),
-                command: format!(
-                    "save sys config file {}{}",
-                    name.as_str(),
-                    if passphrase.is_some() {
-                        ""
-                    } else {
-                        " no-passphrase"
-                    }
-                ),
-                passphrase: passphrase.clone(),
+                command: format!("save sys config file {} no-passphrase", name.as_str()),
+                passphrase: None,
                 saves: false,
             },
             Self::Qkview { name } => Plan {
@@ -218,10 +219,7 @@ impl Artefact {
             Self::Ucs {
                 passphrase: None,
                 ..
-            } | Self::Scf {
-                passphrase: None,
-                ..
-            }
+            } | Self::Scf { .. }
         )
     }
 
@@ -244,7 +242,8 @@ impl Artefact {
 ///
 /// # Errors
 /// `denied`, code `bigip.artefact.passphrase`, for a UCS or an SCF without a
-/// passphrase on a device that does not permit its export; `conflict`, code
+/// passphrase on a device that does not permit its export; `invalid`, with the
+/// same code, for an SCF with a passphrase; `conflict`, code
 /// `bigip.artefact.exists`, when tmsh would write over an archive beside an SCF;
 /// `denied`, code `bigip.access.utility`, when no role of the account can
 /// run the utility; `denied`, code `bigip.artefact.save`, for a save without
@@ -455,19 +454,11 @@ fn save_tmsh<C: TmshCarrier>(
             let text = value.reveal_text().map_err(|_| {
                 invalid("bigip.secret.resolve", "the passphrase is not text".into())
             })?;
-            let (permitted, message) = if plan.utility == "ucs" {
-                (
-                    super::is_ucs_passphrase(text),
-                    "the passphrase of a UCS cannot be empty, and it cannot have a quote, a dollar sign, a backslash or a control character",
-                )
-            } else {
-                (
-                    super::is_passphrase(text),
-                    "a passphrase cannot be empty or have a control character",
-                )
-            };
-            if !permitted {
-                return Err(invalid("bigip.artefact.passphrase", message.into()));
+            if !super::is_passphrase(text) {
+                return Err(invalid(
+                    "bigip.artefact.passphrase",
+                    "the passphrase of a UCS cannot be empty, and it cannot have a quote, a dollar sign, a backslash or a control character".into(),
+                ));
             }
             line.push_str(" passphrase ");
             line.push_str(&quote(text));

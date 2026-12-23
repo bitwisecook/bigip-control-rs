@@ -572,6 +572,13 @@ fn an_artefact_states_its_command_and_its_limits() {
         scf.plan().unwrap().command,
         "save sys config file s no-passphrase"
     );
+    let scf = Artefact::Scf {
+        name: name("s"),
+        passphrase: Some(SecretToken::new("scf-pass").unwrap()),
+    };
+    let refused = scf.plan().unwrap_err();
+    assert_eq!(refused.code, "bigip.artefact.passphrase");
+    assert!(refused.message.contains("use the UCS"));
     let capture = |count, filter: &str| Artefact::Capture {
         name: name("p.pcap"),
         interface: "0.0".into(),
@@ -642,25 +649,25 @@ fn a_passphrase_goes_only_in_the_input_and_never_shows() {
     let call = Call::default();
     let admin = admin_tmsh();
     let transfer = every_carrier(&disk, &admin);
-    let scf = Artefact::Scf {
-        name: FileName::new("c").unwrap(),
-        passphrase: Some(SecretToken::new("scf-pass").unwrap()),
+    let ucs = |name: &str| Artefact::Ucs {
+        name: FileName::new(name).unwrap(),
+        passphrase: Some(SecretToken::new("ucs-pass").unwrap()),
     };
     let resolver = |_: &bigip_call::secret::SecretLookup| {
         Ok::<_, bigip_secrets::ResolverError>(Some(SecretValue::from(String::from("dummy pass"))))
     };
     let made = artefact::make(
         &call,
-        &scf,
+        &ucs("c.ucs"),
         disk.clone(),
         &transfer,
         &admin,
         Some(&resolver),
-        false,
+        true,
     )
     .unwrap();
-    assert_eq!(made.file.path.as_ref(), "/var/local/scf/c");
-    // The archive beside the text is gone, and a file that was there stays.
+    assert_eq!(made.file.path.as_ref(), "/var/local/ucs/c.ucs");
+    // A file that was beside an SCF stays.
     let names = |disk: &Disk| {
         disk.files
             .lock()
@@ -669,7 +676,7 @@ fn a_passphrase_goes_only_in_the_input_and_never_shows() {
             .cloned()
             .collect::<Vec<_>>()
     };
-    assert_eq!(names(&disk), ["/var/local/scf/c"]);
+    assert_eq!(names(&disk), ["/var/local/ucs/c.ucs"]);
     let mine = "/var/local/scf/mine.scf.tar";
     disk.files.lock().unwrap().insert(mine.into(), vec![]);
     let scf = Artefact::Scf {
@@ -682,55 +689,48 @@ fn a_passphrase_goes_only_in_the_input_and_never_shows() {
     assert_eq!(taken.code, "bigip.artefact.exists");
     assert_eq!(taken.target.as_deref(), Some(mine));
     assert_eq!(disk.inputs.lock().unwrap().len(), sent);
-    assert_eq!(names(&disk), ["/var/local/scf/c", mine]);
+    assert_eq!(names(&disk), [mine, "/var/local/ucs/c.ucs"]);
     disk.files.lock().unwrap().clear();
     let (input, secret) = disk.inputs.lock().unwrap()[0].clone();
-    assert_eq!(input, "save sys config file c passphrase \"dummy pass\"\n");
+    assert_eq!(
+        input,
+        "save sys ucs /var/local/ucs/c.ucs passphrase \"dummy pass\"\n"
+    );
     assert!(secret);
 
-    // A line break would start a second command.
-    let broken = |_: &bigip_call::secret::SecretLookup| {
-        Ok::<_, bigip_secrets::ResolverError>(Some(SecretValue::from(String::from("a\nb"))))
-    };
-    let two = Artefact::Scf {
-        name: FileName::new("two").unwrap(),
-        passphrase: Some(SecretToken::new("scf-pass").unwrap()),
-    };
-    let refused = artefact::make(
-        &call,
-        &two,
-        disk.clone(),
-        &transfer,
-        &admin,
-        Some(&broken),
-        false,
-    )
-    .unwrap_err();
-    assert_eq!(refused.code, "bigip.artefact.passphrase");
-    assert_eq!(disk.inputs.lock().unwrap().len(), sent);
-    // A refusal that repeats the line does not show the passphrase.
-    let refusing = |passphrase| {
-        let scf = Artefact::Scf {
-            name: FileName::new("d").unwrap(),
-            passphrase,
+    // A line break would start a second command, and the device refuses the
+    // other characters.
+    for text in ["a\nb", "a'b", "a\"b", "a$b", "a\\b"] {
+        let broken = |_: &bigip_call::secret::SecretLookup| {
+            Ok::<_, bigip_secrets::ResolverError>(Some(SecretValue::from(String::from(text))))
         };
-        let carrier = Arc::new(Echo);
-        artefact::make(
+        let refused = artefact::make(
             &call,
-            &scf,
-            carrier,
+            &ucs("two.ucs"),
+            disk.clone(),
             &transfer,
             &admin,
-            Some(&resolver),
-            false,
+            Some(&broken),
+            true,
         )
-        .unwrap_err()
+        .unwrap_err();
+        assert_eq!(refused.code, "bigip.artefact.passphrase");
+        assert_eq!(disk.inputs.lock().unwrap().len(), sent);
+    }
+    // A refusal that repeats the line does not show the passphrase.
+    let refusing = |artefact: &Artefact| {
+        let carrier = Arc::new(Echo);
+        let resolver = Some(&resolver as &dyn bigip_secrets::SecretResolver);
+        artefact::make(&call, artefact, carrier, &transfer, &admin, resolver, true).unwrap_err()
     };
-    let hidden = refusing(Some(SecretToken::new("scf-pass").unwrap()));
+    let hidden = refusing(&ucs("d.ucs"));
     assert!(!format!("{hidden:?}").contains("dummy pass"), "{hidden:?}");
     assert_eq!(hidden.code, "bigip.tmsh.error");
     assert_eq!(hidden.native.message_id.as_deref(), Some("01070734"));
-    let shown = refusing(None);
+    let shown = refusing(&Artefact::Scf {
+        name: FileName::new("d").unwrap(),
+        passphrase: None,
+    });
     assert!(shown.native.text.unwrap().contains("save sys config"));
 }
 
@@ -742,9 +742,18 @@ fn an_archive_is_judged_by_its_file_and_not_by_the_text_of_other_programs() {
     let resolver = |_: &bigip_call::secret::SecretLookup| {
         Ok::<_, bigip_secrets::ResolverError>(Some(SecretValue::from(String::from("dummy pass"))))
     };
-    let scf = |secret: bool| Artefact::Scf {
-        name: FileName::new("a.scf").unwrap(),
-        passphrase: secret.then(|| SecretToken::new("scf-pass").unwrap()),
+    let artefact = |secret: bool| {
+        if secret {
+            Artefact::Ucs {
+                name: FileName::new("a.ucs").unwrap(),
+                passphrase: Some(SecretToken::new("ucs-pass").unwrap()),
+            }
+        } else {
+            Artefact::Scf {
+                name: FileName::new("a.scf").unwrap(),
+                passphrase: None,
+            }
+        }
     };
     let archive = "/var/local/scf/a.scf";
     // The export variable, a passphrase, the text, whether the save makes
@@ -764,12 +773,12 @@ fn an_archive_is_judged_by_its_file_and_not_by_the_text_of_other_programs() {
         let transfer = every_carrier(&disk, &admin);
         let made = artefact::make(
             &call,
-            &scf(secret),
+            &artefact(secret),
             saver,
             &transfer,
             &admin,
             Some(&resolver),
-            false,
+            true,
         );
         let files: Vec<_> = disk.files.lock().unwrap().keys().cloned().collect();
         (made, files, disk.inputs.lock().unwrap().len())
@@ -784,7 +793,7 @@ fn an_archive_is_judged_by_its_file_and_not_by_the_text_of_other_programs() {
 
     let (made, files, _) = run("false", true, SOCKET, true, None);
     assert_eq!(made.unwrap().warnings, [""; 0]);
-    assert_eq!(files, [archive]);
+    assert_eq!(files, ["/var/local/ucs/a.ucs"]);
     let (made, ..) = run("true", false, "gpg: a new line\n", true, None);
     assert_eq!(made.unwrap().warnings, ["gpg: a new line"]);
     let (made, ..) = run("false", true, "gpg: dummy pass\n", true, None);

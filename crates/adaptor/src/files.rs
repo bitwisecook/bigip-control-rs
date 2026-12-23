@@ -603,16 +603,14 @@ impl fmt::Debug for Transfer {
     }
 }
 
-/// Whether tmsh can take the text as the passphrase of an archive in one line
+/// Whether tmsh can take the text as the passphrase of a UCS in one line
 /// of input. A line break would start a second command.
+///
+/// BIG-IP 21.1.0.4 refuses the four other characters in the lab, and possibly
+/// more.
 fn is_passphrase(text: &str) -> bool {
-    !text.is_empty() && !text.chars().any(char::is_control)
-}
-
-/// As [`is_passphrase`], for a UCS. BIG-IP 21.1.0.4 refuses these characters in
-/// the lab, and possibly others.
-fn is_ucs_passphrase(text: &str) -> bool {
-    is_passphrase(text) && !text.contains(['\'', '"', '$', '\\'])
+    !text.is_empty()
+        && !text.contains(|c: char| c.is_control() || matches!(c, '\'' | '"' | '$' | '\\'))
 }
 
 fn quote(path: &str) -> String {

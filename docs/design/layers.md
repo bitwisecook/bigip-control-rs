@@ -1436,18 +1436,18 @@ An **area** is a named folder of the device, such as the upload folder, the arch
 | Artefact | Make | Get back | Who |
 |---|---|---|---|
 | UCS | `save sys ucs`, through tmsh or REST | The archive route of REST, SFTP or the shell | Administrator |
-| SCF | `save sys config file`, with a passphrase or `no-passphrase` | SFTP or the shell | Administrator |
+| SCF | `save sys config file`, with `no-passphrase` | SFTP or the shell | Administrator |
 | qkview | `run util qkview`, or the qkview task of REST | The download of the task, SFTP or the shell | Administrator |
 | Packet capture | `run util tcpdump`, or the shell through REST. A count, a size and a time limit are necessary. | File transfer | Administrator |
 
 - Each artefact operation returns a reference to the file, its size and its digest. A second operation gets it back, removes it, or opens it as a source, for example a UCS as an archive source.
 - `save sys ucs` first saves the running configuration, with the unsaved changes of all partitions. Thus `qualify` treats it as a save. A change of provisioning can also save the configuration.
-- `save sys config file` also writes a `.tar` file with the files that the configuration refers to, which can be large. This file has no passphrase, also when the text has one. The adaptor removes it through the device shell. When a file with that name is there before, the adaptor refuses to start (`bigip.artefact.exists`), because the device would write over it. The reference is only for the text.
-- BIG-IP refuses to export a UCS or an SCF without a passphrase while the db variable `security.configexport` is `false`. The adaptor reads the variable first. It then refuses with `bigip.artefact.passphrase`, makes nothing, and never changes the variable.
+- `save sys config file` also writes a `.tar` file with the files that the configuration refers to, which can be large. The adaptor removes it through the device shell. When a file with that name is there before, the adaptor refuses to start (`bigip.artefact.exists`), because the device would write over it. The reference is only for the text.
+- BIG-IP refuses to export a UCS or an SCF without a passphrase while the db variable `security.configexport` is `false`. The adaptor reads the variable first. It then refuses with `bigip.artefact.passphrase`, makes nothing, and never changes the variable. An SCF is not supported with a passphrase, so use the UCS on such a device.
 - The new file and its digest are the evidence of a save. Text of other programs, such as `tar`, is a warning in the reference. Text without a new file, or a message of the device, is a refusal, and the adaptor then removes each new file.
 - A call with no deadline gives an artefact one hour, because a UCS can take longer than the 30 seconds of one exchange.
 - A passphrase is a secret reference, as for other secrets.
-- A passphrase has no control character, because a line break would start a second tmsh command. The passphrase of a UCS also has no quote, dollar sign or backslash, because BIG-IP 21.1.0.4 refuses them as unsafe. Other characters are not tested.
+- A passphrase has no control character, because a line break would start a second tmsh command. It also has no quote, dollar sign or backslash, because BIG-IP 21.1.0.4 refuses them as unsafe. Other characters are not tested.
 - `files::ssh_collection::fetch` gets an SCF, a UCS or both over SSH, and gives their configuration text. It takes the passphrase of a UCS as a value. An SCF is not supported with a passphrase; use the UCS. An administrator can have a bash or a tmsh login, because each command goes to the device shell.
 
 ### Statistics
