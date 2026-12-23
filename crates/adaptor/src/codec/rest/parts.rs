@@ -216,6 +216,7 @@ fn list(object: &Observation, kind: &Kind, parts: &[&Operation]) -> Result<Json,
         }
     }
     let order = order_field(kind);
+    in_places(&mut entries, order, parts);
     let mut list = Vec::new();
     for (key, fields) in entries {
         let place = match order.and_then(|field| fields.get(field)) {
@@ -237,6 +238,41 @@ fn list(object: &Observation, kind: &Kind, parts: &[&Operation]) -> Result<Json,
     }
     list.sort_by_key(|(place, _)| *place);
     Ok(list.into_iter().map(|(_, entry)| entry).collect())
+}
+
+/// Gives the entries the places from 0 without a gap, and puts each new entry
+/// before the one that has its place. The device stores such a list as sent. In
+/// a list with a place twice, it keeps the place of the first of the two.
+fn in_places(
+    entries: &mut BTreeMap<&ObjectRef, BTreeMap<Box<str>, Value>>,
+    order: Option<&str>,
+    parts: &[&Operation],
+) {
+    let Some(order) = order else { return };
+    let created = |key: &ObjectRef| {
+        parts
+            .iter()
+            .any(|op| op.target == *key && matches!(op.change, Change::Create(_)))
+    };
+    let mut places: Vec<(i64, ObjectRef)> = Vec::new();
+    for (key, fields) in &*entries {
+        // The caller refuses a list with an entry without a place.
+        let Some(Value::Integer(place)) = fields.get(order) else {
+            return;
+        };
+        places.push((*place, (*key).clone()));
+    }
+    places.sort();
+    let (new, mut all): (Vec<_>, Vec<_>) = places.into_iter().partition(|(_, key)| created(key));
+    for (place, key) in new {
+        let at = usize::try_from(place).unwrap_or_default().min(all.len());
+        all.insert(at, (place, key));
+    }
+    for (at, (_, key)) in all.iter().enumerate() {
+        if let (Some(fields), Ok(at)) = (entries.get_mut(key), i64::try_from(at)) {
+            fields.insert(order.into(), Value::Integer(at));
+        }
+    }
 }
 
 /// The entries that the steps write: those of the operations, or each one
