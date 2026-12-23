@@ -164,7 +164,7 @@ fn the_approved_writes_are_capability_records() {
         "set-field",
         bigip_adaptor::codec::rest::OBJECT_ROUTE
     ));
-    assert_eq!(routes.len(), 96);
+    assert_eq!(routes.len(), 110);
     // The attach of a WAF policy changes the profiles of a virtual server.
     let effects = catalogue().switch_effects();
     assert!(effects.iter().any(|e| &*e.kind == "asm/policy"
@@ -174,7 +174,7 @@ fn the_approved_writes_are_capability_records() {
 }
 
 #[test]
-fn the_objects_of_a_native_application_come_and_go_over_rest() {
+fn the_objects_of_a_native_application_come_and_go_over_both_drivers() {
     let routes = bigip_adaptor::appliance::capabilities();
     for kind in [
         "ltm/virtual",
@@ -186,12 +186,21 @@ fn the_objects_of_a_native_application_come_and_go_over_rest() {
         "ltm/profile/client-ssl",
     ] {
         for operation in ["create", "delete"] {
-            let record = |c: &&bigip_adaptor::appliance::Capability| {
-                c.kind == kind && c.operation == operation
+            let mut found: Vec<_> = routes
+                .iter()
+                .filter(|c| c.kind == kind && c.operation == operation)
+                .map(|c| &*c.route)
+                .collect();
+            found.sort_unstable();
+            let tmsh = match (kind, operation) {
+                ("ltm/rule", "create") => bigip_adaptor::codec::tmsh::MERGE_ROUTE,
+                _ => bigip_adaptor::codec::tmsh::ROUTE,
             };
-            let found: Vec<_> = routes.iter().filter(record).collect();
-            assert_eq!(found.len(), 1, "{operation} of {kind}");
-            assert_eq!(found[0].route, bigip_adaptor::codec::rest::OBJECT_ROUTE);
+            assert_eq!(
+                found,
+                [bigip_adaptor::codec::rest::OBJECT_ROUTE, tmsh],
+                "{operation} of {kind}"
+            );
         }
     }
 }
