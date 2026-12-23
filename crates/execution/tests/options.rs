@@ -461,8 +461,8 @@ fn a_member_that_big_ip_made_from_a_domain_name_stays_with_the_device() {
             },
         ] {
             let refused = plan_all(codec, &pool, &[edit]);
-            let codes = codes(&refused.blockers);
-            assert_eq!(codes, ["bigip.ownership.other"], "{what}");
+            let found = codes(&refused.blockers);
+            assert_eq!(found, ["bigip.ownership.other"], "{what}");
         }
 
         // A list of the members that a host manages does not count it.
