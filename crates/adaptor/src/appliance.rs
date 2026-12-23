@@ -1133,10 +1133,16 @@ fn in_place(
     baselines: &BTreeMap<ObjectRef, Observation>,
     activations: &BTreeMap<ObjectRef, bigip_planner::Activation>,
 ) -> Preview {
-    for (owner, mode) in activations {
-        if *mode != bigip_planner::Activation::InPlace {
-            continue;
-        }
+    // The setting of the catalogue counts for an owner without a choice.
+    let by_default = baselines.keys().filter(|key| {
+        !activations.contains_key(key)
+            && crate::cycle::owned_by(&key.kind)
+                .is_some_and(|cycle| cycle.activation == bigip_planner::Activation::InPlace)
+    });
+    let chosen = activations
+        .iter()
+        .filter(|(_, mode)| **mode == bigip_planner::Activation::InPlace);
+    for owner in chosen.map(|(owner, _)| owner).chain(by_default) {
         let name = owner.name.as_deref().unwrap_or_default();
         let used = baselines.get(owner).is_some_and(crate::copy::attached)
             || !crate::copy::access::access_users(baselines, name).is_empty();
