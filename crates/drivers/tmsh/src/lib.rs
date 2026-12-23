@@ -388,12 +388,20 @@ mod tests {
 
     #[test]
     fn a_secret_transaction_shows_no_text_and_keeps_the_facts() {
-        let (result, sent) = send(true, Ok(TmshReply::default()));
+        let done = TmshReply {
+            exit: Some(0),
+            ..TmshReply::default()
+        };
+        let (result, sent) = send(true, Ok(done.clone()));
         assert_eq!((result, sent), (Ok(()), 1));
+
+        let (result, sent) = send(true, Ok(TmshReply::default()));
+        let problem = result.unwrap_err();
+        assert_eq!((problem.delivery, sent), (Delivery::MaybeDelivered, 1));
 
         let refusal = TmshReply {
             stdout: "transaction failed: 01070734:3: bad password (dummy-one)\n".into(),
-            ..TmshReply::default()
+            ..done
         };
         let problem = send(true, Ok(refusal)).0.unwrap_err();
         assert_eq!(problem.class, Class::Refused);

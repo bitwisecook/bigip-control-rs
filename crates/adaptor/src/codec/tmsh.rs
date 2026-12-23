@@ -1591,18 +1591,24 @@ impl<C: TmshCarrier> TmshCodec<C> {
     }
 
     /// The outcome of tmsh input that ended with no sign of a failure. tmsh
-    /// gives exit status 0 for any input, so when the readback does not show
-    /// the change, the fence or the content decides.
+    /// gives exit status 0 for any input, so the content decides for a merge,
+    /// and the fence for a transaction whose change the readback does not
+    /// show.
     fn acknowledged(&self, call: &Call, unit: &Unit, run: &str, attempt: &str) -> Outcome {
         let outcome = crate::port::verify(self, call, unit, attempt);
         let Outcome::Committed { readback, .. } = &outcome else {
             return outcome;
         };
+        if unit.fence_form() == Fence::None {
+            let unfenced = crate::audit::Settled::Unfenced;
+            return unit
+                .each()
+                .map(|one| crate::audit::audit(self, call, one, attempt, unfenced.clone()))
+                .find(|audited| !matches!(audited, Outcome::Committed { .. }))
+                .unwrap_or(outcome);
+        }
         if readback.drift.is_empty() {
             return outcome;
-        }
-        if unit.fence_form() == Fence::None {
-            return crate::audit::audit(self, call, unit, attempt, crate::audit::Settled::Unfenced);
         }
         match self.read_fence(call, unit) {
             Ok(Some((winner, winner_run))) if winner == attempt || winner_run == run => outcome,
@@ -2572,8 +2578,10 @@ mod write_tests {
         let call = Call::new();
         // The device applies it, applies nothing, or another writer makes a
         // rule with the same name.
-        let stores: [(Store, bool); 3] = [
+        let stores: [(Store, bool); 4] = [
             (|stanza| Some(stanza.to_owned()), true),
+            // As the device stores it, without the blanks at the line ends.
+            (|stanza| Some(stanza.replace("{\n", "{  \n\n")), true),
             (|_| None, false),
             (|stanza| Some(stanza.replace("hit", "other")), false),
         ];
@@ -2586,6 +2594,28 @@ mod write_tests {
             // A cut connection: no output and no exit status.
             (lost.code, Ok(bigip_transport::TmshReply::default())),
         ];
+        // An exit status of 0 is no proof, so the content decides at once.
+        for (store, committed) in stores {
+            let device = FailedMerge {
+                failure: Ok(bigip_transport::TmshReply {
+                    exit: Some(0),
+                    ..bigip_transport::TmshReply::default()
+                }),
+                store,
+                rule: std::sync::Mutex::default(),
+                merges: std::sync::atomic::AtomicUsize::default(),
+            };
+            let receipts = Receipts(std::sync::Mutex::default());
+            let sent = TmshCodec::new(&device).submit(&call, &unit, "run", "attempt", &receipts);
+            match sent {
+                Outcome::Committed { .. } => assert!(committed),
+                Outcome::InDoubt { cause, .. } => {
+                    assert!(!committed);
+                    assert_eq!(cause.code, "bigip.audit.in-doubt");
+                }
+                other => panic!("{other:?}"),
+            }
+        }
         for ((store, committed), (code, failure)) in stores
             .into_iter()
             .flat_map(|store| failures.clone().map(|failure| (store, failure)))

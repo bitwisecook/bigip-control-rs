@@ -1916,9 +1916,26 @@ fn tmsh_pool_line(
     Ok(())
 }
 
-/// One `modify ltm monitor http <name> { <option> <value> }` line of a `cli
+/// One `create`, `modify` or `delete ltm monitor http <name>` line of a `cli
 /// transaction`. A refusal repeats the value, as a worst case.
-fn tmsh_monitor_line(state: &mut State, line: &str, name: &str) -> Result<(), String> {
+fn tmsh_monitor_line(state: &mut State, line: &str, verb: &str, name: &str) -> Result<(), String> {
+    match verb {
+        "create" if state.monitors.contains_key(name) => {
+            return Err(format!(
+                "01020066:3: The requested monitor ({name}) already exists."
+            ));
+        }
+        "create" => {
+            let monitor = Monitor {
+                interval: 5,
+                password: None,
+                generation: 0,
+            };
+            state.monitors.insert(name.to_owned(), monitor);
+        }
+        "delete" if state.monitors.remove(name).is_some() => return Ok(()),
+        _ => {}
+    }
     let settings = tmsh::stanzas(line)
         .0
         .first()
@@ -1981,9 +1998,14 @@ impl Device {
                 ["modify", "ltm", "pool", name, rest @ ..] if inside => {
                     tmsh_pool_line(&mut state, &folder, line, name, rest)
                 }
-                ["modify", "ltm", "monitor", "http", name, ..] if inside => {
-                    tmsh_monitor_line(&mut state, line, name)
-                }
+                [
+                    verb @ ("create" | "modify" | "delete"),
+                    "ltm",
+                    "monitor",
+                    "http",
+                    name,
+                    ..,
+                ] if inside => tmsh_monitor_line(&mut state, line, verb, name),
                 [] => Ok(()),
                 _ if inside => Err(format!("Syntax Error: the fixture does not model {line}")),
                 _ => Ok(()),
