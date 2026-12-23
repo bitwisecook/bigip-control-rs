@@ -880,6 +880,38 @@ impl Planner<'_> {
         });
     }
 
+    /// Why no edit can change the field: the read did not give a value to compare.
+    fn without_value(
+        &self,
+        baseline: &Observation,
+        path: &FieldPath,
+        object: &Observation,
+        field: &str,
+        before: &FieldState,
+    ) -> Option<Problem> {
+        let key = &baseline.key;
+        let opaque = |message: String| {
+            let code = "bigip.preview.opaque";
+            Some(blocker(Class::Unsupported, code, message, key))
+        };
+        if !matches!(before, FieldState::Unread(_) | FieldState::Opaque(_)) {
+            return None;
+        }
+        let entry = bigip_object::Kind::new(&format!("{}/{field}", object.key.kind.path()));
+        if object.parts.values().any(|part| part.key.kind == entry) {
+            return opaque(format!(
+                "{key} {path} is a collection that no edit replaces: add or delete each entry, of the kind {}",
+                entry.path()
+            ));
+        }
+        if matches!(before, FieldState::Unread(_)) {
+            return Some(self.unread(key, path, &object.key, field));
+        }
+        opaque(format!(
+            "{key} {path} has a value that the catalogue does not understand"
+        ))
+    }
+
     fn field(&mut self, baseline: &Observation, path: &FieldPath, edit: &FieldEdit<'_>) {
         if !self.present(baseline) {
             return;
@@ -910,22 +942,9 @@ impl Planner<'_> {
             return;
         }
         let before = object.field(&field);
-        match &before {
-            FieldState::Unread(_) => {
-                let blocker = self.unread(key, path, &object.key, &field);
-                self.plan.blockers.push(blocker);
-                return;
-            }
-            FieldState::Opaque(_) => {
-                self.plan.blockers.push(blocker(
-                    Class::Unsupported,
-                    "bigip.preview.opaque",
-                    format!("{key} {path} has a value that the catalogue does not understand"),
-                    key,
-                ));
-                return;
-            }
-            _ => {}
+        if let Some(blocker) = self.without_value(baseline, path, object, &field, &before) {
+            self.plan.blockers.push(blocker);
+            return;
         }
         let same = match &change {
             Change::Set(value) => rule_text::shows(&object.key.kind, &field, &before, value),

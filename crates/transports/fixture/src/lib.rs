@@ -2576,6 +2576,9 @@ impl Device {
         if let Some(text) = fixed_answer(&command) {
             return shown(text);
         }
+        if let Some(rest) = command.strip_prefix("cd / ; list asm policy ") {
+            return self.state().waf.tmsh_policy(rest);
+        }
         if let ["modify", "ltm", "monitor", "http", name, option] =
             command.split(' ').collect::<Vec<_>>().as_slice()
         {

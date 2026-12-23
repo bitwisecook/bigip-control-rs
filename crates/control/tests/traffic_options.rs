@@ -497,7 +497,14 @@ fn a_change_of_the_profiles_never_writes_the_whole_list() -> Result<(), Error> {
         let list = Value::List(vec!["/Common/tcp".into(), "/Common/http".into()]);
         let mut tx = lab.draft(|tx| tx.set(&lab.key, &["profiles"], list));
         tx.load(&lab.call)?;
-        assert!(!tx.preview().is_ready());
+        let [problem] = &tx.preview().blockers[..] else {
+            panic!("{:?}", tx.preview().blockers);
+        };
+        assert_eq!(problem.code, "bigip.preview.opaque");
+        assert!(
+            problem.message.contains("ltm/virtual/profiles"),
+            "{problem}"
+        );
     }
     Ok(())
 }

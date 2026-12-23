@@ -38,6 +38,42 @@ pub struct Policies {
     next_part: u64,
 }
 
+impl Policies {
+    /// The answer to `list asm policy` in the root folder. With `all-properties`,
+    /// tmsh finds only a policy in `/Common` (WB-077).
+    pub(crate) fn tmsh_policy(&self, rest: &str) -> bigip_transport::TmshReply {
+        let (name, options) = rest.split_once(' ').unwrap_or((rest, ""));
+        let shown = |policy: &&Policy| {
+            (name == "recursive" || policy.full_path == name)
+                && (options != "all-properties" || policy.full_path.starts_with("/Common/"))
+        };
+        let stdout: String = self
+            .by_id
+            .values()
+            .filter(shown)
+            .map(|policy| &policy.full_path[1..])
+            .flat_map(|name| {
+                [
+                    "asm policy ",
+                    name,
+                    " {\n    active\n    encoding utf-8\n}\n",
+                ]
+            })
+            .collect();
+        let missing = stdout.is_empty() && name != "recursive";
+        let stderr = if missing {
+            format!("The requested ASM policy ({name}) was not found")
+        } else {
+            String::new()
+        };
+        bigip_transport::TmshReply {
+            stdout,
+            stderr,
+            exit: Some(missing.into()),
+        }
+    }
+}
+
 pub(crate) const POLICIES: &str = "/mgmt/tm/asm/policies";
 /// The settings resources that a build can have. A policy without one of them
 /// answers as a build that does not know the route.

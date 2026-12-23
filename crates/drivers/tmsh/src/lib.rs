@@ -73,7 +73,7 @@ impl<C: TmshCarrier> TmshDriver<C> {
         let space = if name.is_empty() { "" } else { " " };
         self.list_text(
             call,
-            format!("cd / ; list {component}{space}{name} all-properties"),
+            format!("cd / ; list {component}{space}{name}{}", options(component)),
         )
     }
 
@@ -90,7 +90,7 @@ impl<C: TmshCarrier> TmshDriver<C> {
     pub fn list_all(&self, call: &Call, component: &str) -> Result<Listing, Problem> {
         let recursive = self.list_text(
             call,
-            format!("cd / ; list {component} recursive all-properties"),
+            format!("cd / ; list {component} recursive{}", options(component)),
         );
         let refused = match &recursive {
             Ok(text) => query::recursive_as_name(text),
@@ -384,7 +384,8 @@ impl<C: TmshCarrier> TmshDriver<C> {
                 {
                     self.breaker.record(false);
                     let mut problem = native_error(&reply, class).source(SOURCE);
-                    if absent_route(request.command.as_deref(), &problem) {
+                    let command = request.command.as_deref();
+                    if absent_route(command, &problem) || absent_policy(command, &problem) {
                         problem.class = Class::NotFound;
                     }
                     (self.classify)(&mut problem);
@@ -568,6 +569,36 @@ fn without_progress(text: &str) -> String {
     if kept.is_empty() { text.trim() } else { kept }.into()
 }
 
+/// The option that makes `list` give each setting. With it, tmsh does not find a WAF
+/// policy outside `/Common` (WB-077), so a WAF policy is listed without it.
+fn options(component: &str) -> &'static str {
+    match component {
+        "asm policy" => "",
+        _ => " all-properties",
+    }
+}
+
+/// Whether tmsh says that the one WAF policy of a `list` is not there. This reply
+/// has no message ID. With an option, tmsh says it of a policy outside `/Common`
+/// that is there, so that reply does not count.
+fn absent_policy(command: Option<&str>, problem: &Problem) -> bool {
+    let Some(command) = command.and_then(|text| text.rsplit(';').next()) else {
+        return false;
+    };
+    let words = bigip_conf_tree::tmsh::words(command);
+    let [list, module, kind, name] = words.as_slice() else {
+        return false;
+    };
+    let text = problem.native.text.as_deref().unwrap_or_default();
+    let found = text
+        .strip_prefix("The requested ASM policy (")
+        .and_then(|text| text.split_once(") was not found"));
+    let plain = |name: &str| name.trim_start_matches('/').to_owned();
+    (&**list, &**module, &**kind) == ("list", "asm", "policy")
+        && !name.contains(['*', '?', '[', '@'])
+        && found.is_some_and(|(found, _)| plain(found) == plain(name))
+}
+
 /// Whether tmsh says that the one route of a `list` is not there. This reply
 /// has no message ID, so only the exact text for the requested name counts.
 fn absent_route(command: Option<&str>, problem: &Problem) -> bool {
@@ -594,6 +625,20 @@ fn absent_route(command: Option<&str>, problem: &Problem) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_policy_is_absent_only_after_a_list_without_an_option() {
+        let problem = Problem::new(Class::Refused, "bigip.tmsh.error", "refused").native(Native {
+            text: Some("The requested ASM policy (/P/a) was not found".into()),
+            ..Native::default()
+        });
+        let absent = |command: &str| absent_policy(Some(command), &problem);
+        assert!(absent("cd / ; list asm policy /P/a"));
+        assert!(absent("cd / ; list asm policy P/a"));
+        assert!(!absent("cd / ; list asm policy /P/a all-properties"));
+        assert!(!absent("cd / ; list asm policy /P/b"));
+        assert_eq!(options("asm policy"), "");
+    }
 
     #[test]
     fn a_failed_submit_on_the_output_is_a_refusal() {

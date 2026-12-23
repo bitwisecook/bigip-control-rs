@@ -108,6 +108,10 @@ pub fn read_files(files: &[TextFile<'_>], plan: &ReadPlan, source: &str) -> Batc
             crate::codec::script::from_tmsh(input);
             crate::codec::firewall::tmsh_rules(input, file.folder);
             crate::codec::bare_names(input, file.folder);
+            // tmsh knows a WAF policy, but not its settings and parts.
+            if input.kind.path() == "asm/policy" {
+                crate::codec::leave_ungiven(input);
+            }
         }
         inputs.extend(read.inputs);
     }
