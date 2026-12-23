@@ -68,7 +68,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "description") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -112,7 +112,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "host") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -166,7 +166,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "description") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -285,7 +285,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "login-attribute") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -441,7 +441,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "nonce") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -596,7 +596,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "idle-timeout") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -655,7 +655,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "description") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -704,7 +704,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "description") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -810,7 +810,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "group-member-key") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -901,7 +901,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "description") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -952,7 +952,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "description") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -1011,7 +1011,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "encryption") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -1090,7 +1090,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "app-service") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -1199,7 +1199,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "app-service") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -1301,7 +1301,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "description") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -1398,7 +1398,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "irule-event") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -1466,7 +1466,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "flow-bundling") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -1540,7 +1540,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "message") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -1590,7 +1590,7 @@ extension Ltm {
             }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -1646,7 +1646,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "im-version") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -1818,7 +1818,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "description") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -1862,7 +1862,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "irule-event") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -1918,7 +1918,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.flag(observation, Self.kind, "enabled") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -2007,7 +2007,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "mode") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -2135,7 +2135,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "description") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -2225,7 +2225,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "description") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -2640,7 +2640,7 @@ extension Ltm {
             }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -2754,7 +2754,7 @@ extension Ltm {
             }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -2876,7 +2876,7 @@ extension Ltm {
             }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -3249,7 +3249,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "app-service") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -3298,7 +3298,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "app-service") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -3367,7 +3367,7 @@ extension Ltm {
             }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -3428,7 +3428,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "low-water") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -3725,7 +3725,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "description") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -3759,7 +3759,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "description") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -3793,7 +3793,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "description") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -3827,7 +3827,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "description") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -3861,7 +3861,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "description") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -3895,7 +3895,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "description") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -3929,7 +3929,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "description") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -3968,7 +3968,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "file-name") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -4088,7 +4088,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "description") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -4175,7 +4175,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "mode") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -8963,7 +8963,7 @@ extension Ltm {
             }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -9105,7 +9105,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "app-service") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -9331,7 +9331,7 @@ extension Ltm {
             }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -9428,7 +9428,7 @@ extension Ltm {
             }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -9585,7 +9585,7 @@ extension Ltm {
             }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -9672,7 +9672,7 @@ extension Ltm {
             }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -9778,7 +9778,7 @@ extension Ltm {
             }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -9914,7 +9914,7 @@ extension Ltm {
             }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -10028,7 +10028,7 @@ extension Ltm {
             }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -10110,7 +10110,7 @@ extension Ltm {
             }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -10192,7 +10192,7 @@ extension Ltm {
             }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -10271,7 +10271,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.flag(observation, Self.kind, "legacy") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -10325,7 +10325,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "app-service") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -12082,7 +12082,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "app-service") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -12751,7 +12751,7 @@ extension Ltm {
             }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -12907,7 +12907,7 @@ extension Ltm {
             }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -12978,7 +12978,7 @@ extension Ltm {
             }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -13037,7 +13037,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "description") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -13493,7 +13493,7 @@ extension Ltm {
             }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -14210,7 +14210,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "mode") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -14283,7 +14283,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "mode") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -14400,7 +14400,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "parent-avp") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -14557,7 +14557,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "log-profile") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -14668,7 +14668,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "log-publisher") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -14852,7 +14852,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "mss-override") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -15024,7 +15024,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "mss-override") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -15247,7 +15247,7 @@ extension Ltm {
             }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -15344,7 +15344,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "log-publisher") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -15424,7 +15424,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "ingress-max") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -15477,7 +15477,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "description") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -15589,7 +15589,7 @@ extension Ltm {
             }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -15770,7 +15770,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "min-size") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -15834,7 +15834,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "description") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -15923,7 +15923,7 @@ extension Ltm {
             }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -16017,7 +16017,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "host") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -16102,7 +16102,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "mpi-channel") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -16170,7 +16170,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "idle-timeout") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -16231,7 +16231,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "log-publisher") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -16328,7 +16328,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ip6-prefix") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -16468,7 +16468,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "description") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -16588,7 +16588,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "netflow-version") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -16759,7 +16759,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "dns-resolver") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -16893,7 +16893,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "max-size") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -17005,7 +17005,7 @@ extension Ltm {
             }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -17099,7 +17099,7 @@ extension Ltm {
             }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -17143,7 +17143,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "description") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -17211,7 +17211,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "description") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -17318,7 +17318,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "internal-virtual") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -17395,7 +17395,7 @@ extension Ltm {
             }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -17555,7 +17555,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "internal-virtual") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -17659,7 +17659,7 @@ extension Ltm {
             }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -17778,7 +17778,7 @@ extension Ltm {
             }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -17935,7 +17935,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "out-streams") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -18067,7 +18067,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "description") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -18242,7 +18242,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ocsp") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -18863,7 +18863,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "max-size") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -18987,7 +18987,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "description") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -19038,7 +19038,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "dns-resolver") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -19094,7 +19094,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "description") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -19153,7 +19153,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "listen-port") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -19371,7 +19371,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "field9") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -19420,7 +19420,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "description") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -19775,7 +19775,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "nagle") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -20053,7 +20053,7 @@ extension Ltm {
             }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -20145,7 +20145,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "log-publisher") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -20189,7 +20189,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "idle-timeout") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -20310,7 +20310,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "no-checksum") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -20458,7 +20458,7 @@ extension Ltm {
             }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -20487,7 +20487,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "defaults-from") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -20531,7 +20531,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "masking") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -20584,7 +20584,7 @@ extension Ltm {
             }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -20860,7 +20860,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "mirror") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -20963,7 +20963,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ip-idle-timeout") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -21024,7 +21024,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "description") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -21087,7 +21087,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "load-status") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -21181,7 +21181,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "mode") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -21237,7 +21237,7 @@ extension Ltm {
             }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -21311,7 +21311,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "mode") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -21413,7 +21413,7 @@ extension Ltm {
             }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -21794,7 +21794,7 @@ extension Ltm {
             }
         }
 
-        /// tm-partition. Administrative partition indicated by this property. Default: `Common`.
+        /// tm-partition. Administrative partition indicated by this property.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
@@ -22497,7 +22497,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "mask") }
         }
 
-        /// tm-partition. Default: `Common`.
+        /// tm-partition.
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }

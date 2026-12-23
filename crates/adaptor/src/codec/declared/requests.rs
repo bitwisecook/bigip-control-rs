@@ -142,7 +142,11 @@ impl<E: HttpExchange> Requests<E> {
     pub fn read(&self, call: &Call, application: &str) -> Result<Option<Value>, Problem> {
         match self.rest.get(call, &application_path(application)) {
             Ok(reply) => Ok(Some(reply)),
-            Err(problem) if problem.class == Class::NotFound => Ok(None),
+            Err(problem)
+                if problem.class == Class::NotFound && !bigip_driver_rest::is_no_kind(&problem) =>
+            {
+                Ok(None)
+            }
             Err(problem) => Err(problem),
         }
     }

@@ -86,7 +86,8 @@ pub struct TextFile<'a> {
 }
 
 /// Reads the objects of the plan in several files of one configuration, in
-/// the order that BIG-IP loads them.
+/// the order that BIG-IP loads them. The definitions of one object are merged
+/// where a rule of BIG-IP is known.
 #[must_use]
 pub fn read_files(files: &[TextFile<'_>], plan: &ReadPlan, source: &str) -> Batch {
     let mut inputs = vec![];
@@ -115,6 +116,7 @@ pub fn read_files(files: &[TextFile<'_>], plan: &ReadPlan, source: &str) -> Batc
         }
         inputs.extend(read.inputs);
     }
+    let inputs = tmsh::merge_definitions(inputs, crate::schema());
     let read = bigip_conf_tree::objects::ReadObjects { inputs, complete };
     let mut batch = Batch {
         inputs: vec![],
@@ -146,9 +148,7 @@ pub fn read_files(files: &[TextFile<'_>], plan: &ReadPlan, source: &str) -> Batc
             input: input.clone(),
             revision: None,
         }));
-        if crate::codec::zonerunner::is_zonerunner(&key.kind) {
-            // The configuration text never has it.
-            let problem = crate::codec::zonerunner::unreached(&key.kind);
+        if let Some(problem) = crate::codec::not_in_text(&key.kind) {
             batch.joined.unread.names.insert(key.clone(), problem);
         } else if batch.inputs.len() == before && read.complete {
             batch.absent.push(key.clone());
@@ -381,6 +381,12 @@ impl<C: TmshCarrier> TmshCodec<C> {
         }
         if key.kind.path() == bigip_planner::baseline::software_boot::KIND {
             return self.read_software_boot_into(call, key, batch);
+        }
+        if crate::codec::is_service_kind(&key.kind)
+            && let Some(problem) = crate::codec::not_in_text(&key.kind)
+        {
+            batch.joined.unread.names.insert(key.clone(), problem);
+            return Ok(());
         }
         let provisioning = key.kind.path() == bigip_planner::baseline::PROVISION;
         let kind = key.kind.as_str();
