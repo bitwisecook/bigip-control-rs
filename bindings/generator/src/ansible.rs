@@ -30,8 +30,9 @@ use serde_yaml_ng::{Mapping, Value};
 use crate::hosts::{self, Scope};
 
 /// The names that a module and each of its parts keep: `name`, which
-/// identifies the object or the part, and `state`.
-const RESERVED: &[&str] = &["name", "state"];
+/// identifies the object or the part, `state`, and the acceptance of a change
+/// that cannot be undone.
+const RESERVED: &[&str] = &["name", "state", "accept_irreversible"];
 
 /// The options of the modules.
 #[derive(Debug)]
@@ -312,6 +313,20 @@ fn documentation(module: &Module) -> Result<String, String> {
              V(absent) deletes it.",
         ]),
     );
+    options.insert(
+        "accept_irreversible".into(),
+        mapping([
+            (
+                "description",
+                texts([
+                    "Accept a change that the library cannot undo, such as the delete of a pool with members. \
+                     Without it, the library refuses that change.",
+                ]),
+            ),
+            ("type", "bool".into()),
+            ("default", false.into()),
+        ]),
+    );
     for opt in &module.options {
         options.insert(opt.name.as_str().into(), doc_option(opt));
     }
@@ -562,6 +577,7 @@ mod tests {
         assert!(pool.contains("KIND = \"ltm/pool\"\n"));
         assert!(pool.contains("\"part\": \"ltm/pool/members\""));
         assert_eq!(pool.matches("default: present\n").count(), 2);
+        assert_eq!(pool.matches("  accept_irreversible:\n").count(), 1);
         assert!(pool.contains("\"load_balancing_mode\": {\"field\": \"load-balancing-mode\""));
         assert!(files.contains_key(std::path::Path::new("plugins/action/ltm_pool.py")));
         let catalogue = &files[std::path::Path::new("plugins/module_utils/_catalogue.py")];
