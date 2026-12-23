@@ -448,7 +448,7 @@ pub fn schema() -> &'static Schema {
                 .chain(codec::dns::kinds(&catalogue))
                 .chain(codec::listener::kinds(&catalogue))
                 .chain(codec::node::kinds(&catalogue))
-                .chain([codec::ssl::kind()])
+                .chain([codec::ssl::kind(), codec::ltm_policy::kind(&catalogue)])
                 .map(|mut known| {
                     let kind = known.kind.path();
                     for field in &mut known.fields {

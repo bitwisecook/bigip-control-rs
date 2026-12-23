@@ -1,0 +1,257 @@
+{
+    "kind": "tm:ltm:policy:policystate",
+    "name": "shop",
+    "partition": "P",
+    "fullPath": "/P/shop",
+    "generation": 19115,
+    "selfLink": "https://bigip.example.com/mgmt/tm/ltm/policy/~P~shop?expandSubcollections=true&ver=21.1.0.4",
+    "controls": [
+        "forwarding",
+        "asm"
+    ],
+    "lastModified": "2026-12-23T22:52:26Z",
+    "requires": [
+        "http"
+    ],
+    "status": "published",
+    "strategy": "/Common/first-match",
+    "strategyReference": {
+        "link": "https://bigip.example.com/mgmt/tm/ltm/policy-strategy/~Common~first-match?ver=21.1.0.4"
+    },
+    "references": {},
+    "rulesReference": {
+        "link": "https://bigip.example.com/mgmt/tm/ltm/policy/~P~shop/rules?ver=21.1.0.4",
+        "isSubcollection": true,
+        "items": [
+            {
+                "kind": "tm:ltm:policy:rules:rulesstate",
+                "name": "first",
+                "fullPath": "first",
+                "generation": 19114,
+                "selfLink": "https://bigip.example.com/mgmt/tm/ltm/policy/~P~shop/rules/first?ver=21.1.0.4",
+                "ordinal": 1,
+                "actionsReference": {
+                    "link": "https://bigip.example.com/mgmt/tm/ltm/policy/~P~shop/rules/first/actions?ver=21.1.0.4",
+                    "isSubcollection": true,
+                    "items": [
+                        {
+                            "kind": "tm:ltm:policy:rules:actions:actionsstate",
+                            "name": "0",
+                            "fullPath": "0",
+                            "generation": 19114,
+                            "selfLink": "https://bigip.example.com/mgmt/tm/ltm/policy/~P~shop/rules/first/actions/0?ver=21.1.0.4",
+                            "code": 0,
+                            "expirySecs": 0,
+                            "forward": true,
+                            "length": 0,
+                            "offset": 0,
+                            "pool": "/P/shop_pool",
+                            "poolReference": {
+                                "link": "https://bigip.example.com/mgmt/tm/ltm/pool/~P~shop_pool?ver=21.1.0.4"
+                            },
+                            "port": 0,
+                            "request": true,
+                            "select": true,
+                            "status": 0,
+                            "timeout": 0,
+                            "vlanId": 0
+                        },
+                        {
+                            "kind": "tm:ltm:policy:rules:actions:actionsstate",
+                            "name": "1",
+                            "fullPath": "1",
+                            "generation": 19114,
+                            "selfLink": "https://bigip.example.com/mgmt/tm/ltm/policy/~P~shop/rules/first/actions/1?ver=21.1.0.4",
+                            "code": 0,
+                            "expirySecs": 0,
+                            "httpHeader": true,
+                            "insert": true,
+                            "length": 0,
+                            "tmName": "X-Shop",
+                            "offset": 0,
+                            "port": 0,
+                            "request": true,
+                            "status": 0,
+                            "timeout": 0,
+                            "value": "yes",
+                            "vlanId": 0
+                        },
+                        {
+                            "kind": "tm:ltm:policy:rules:actions:actionsstate",
+                            "name": "2",
+                            "fullPath": "2",
+                            "generation": 19114,
+                            "selfLink": "https://bigip.example.com/mgmt/tm/ltm/policy/~P~shop/rules/first/actions/2?ver=21.1.0.4",
+                            "asm": true,
+                            "code": 0,
+                            "enable": true,
+                            "expirySecs": 0,
+                            "length": 0,
+                            "offset": 0,
+                            "policy": "/P/waf",
+                            "port": 0,
+                            "request": true,
+                            "status": 0,
+                            "timeout": 0,
+                            "vlanId": 0
+                        }
+                    ]
+                },
+                "conditionsReference": {
+                    "link": "https://bigip.example.com/mgmt/tm/ltm/policy/~P~shop/rules/first/conditions?ver=21.1.0.4",
+                    "isSubcollection": true,
+                    "items": [
+                        {
+                            "kind": "tm:ltm:policy:rules:conditions:conditionsstate",
+                            "name": "0",
+                            "fullPath": "0",
+                            "generation": 19114,
+                            "selfLink": "https://bigip.example.com/mgmt/tm/ltm/policy/~P~shop/rules/first/conditions/0?ver=21.1.0.4",
+                            "caseInsensitive": true,
+                            "equals": true,
+                            "external": true,
+                            "host": true,
+                            "httpHost": true,
+                            "index": 0,
+                            "present": true,
+                            "remote": true,
+                            "request": true,
+                            "values": [
+                                "shop.example.com"
+                            ]
+                        },
+                        {
+                            "kind": "tm:ltm:policy:rules:conditions:conditionsstate",
+                            "name": "1",
+                            "fullPath": "1",
+                            "generation": 19114,
+                            "selfLink": "https://bigip.example.com/mgmt/tm/ltm/policy/~P~shop/rules/first/conditions/1?ver=21.1.0.4",
+                            "caseInsensitive": true,
+                            "external": true,
+                            "httpUri": true,
+                            "index": 0,
+                            "path": true,
+                            "present": true,
+                            "remote": true,
+                            "request": true,
+                            "startsWith": true,
+                            "values": [
+                                "/cart",
+                                "/checkout"
+                            ]
+                        }
+                    ]
+                }
+            },
+            {
+                "kind": "tm:ltm:policy:rules:rulesstate",
+                "name": "second",
+                "fullPath": "second",
+                "generation": 19114,
+                "selfLink": "https://bigip.example.com/mgmt/tm/ltm/policy/~P~shop/rules/second?ver=21.1.0.4",
+                "ordinal": 2,
+                "actionsReference": {
+                    "link": "https://bigip.example.com/mgmt/tm/ltm/policy/~P~shop/rules/second/actions?ver=21.1.0.4",
+                    "isSubcollection": true,
+                    "items": [
+                        {
+                            "kind": "tm:ltm:policy:rules:actions:actionsstate",
+                            "name": "0",
+                            "fullPath": "0",
+                            "generation": 19114,
+                            "selfLink": "https://bigip.example.com/mgmt/tm/ltm/policy/~P~shop/rules/second/actions/0?ver=21.1.0.4",
+                            "code": 0,
+                            "expirySecs": 0,
+                            "httpReply": true,
+                            "length": 0,
+                            "location": "https://www.example.com/",
+                            "offset": 0,
+                            "port": 0,
+                            "redirect": true,
+                            "request": true,
+                            "status": 0,
+                            "timeout": 0,
+                            "vlanId": 0
+                        },
+                        {
+                            "kind": "tm:ltm:policy:rules:actions:actionsstate",
+                            "name": "1",
+                            "fullPath": "1",
+                            "generation": 19114,
+                            "selfLink": "https://bigip.example.com/mgmt/tm/ltm/policy/~P~shop/rules/second/actions/1?ver=21.1.0.4",
+                            "asm": true,
+                            "code": 0,
+                            "disable": true,
+                            "expirySecs": 0,
+                            "length": 0,
+                            "offset": 0,
+                            "port": 0,
+                            "request": true,
+                            "status": 0,
+                            "timeout": 0,
+                            "vlanId": 0
+                        }
+                    ]
+                },
+                "conditionsReference": {
+                    "link": "https://bigip.example.com/mgmt/tm/ltm/policy/~P~shop/rules/second/conditions?ver=21.1.0.4",
+                    "isSubcollection": true,
+                    "items": [
+                        {
+                            "kind": "tm:ltm:policy:rules:conditions:conditionsstate",
+                            "name": "0",
+                            "fullPath": "0",
+                            "generation": 19114,
+                            "selfLink": "https://bigip.example.com/mgmt/tm/ltm/policy/~P~shop/rules/second/conditions/0?ver=21.1.0.4",
+                            "caseInsensitive": true,
+                            "equals": true,
+                            "external": true,
+                            "host": true,
+                            "httpHost": true,
+                            "index": 0,
+                            "not": true,
+                            "present": true,
+                            "remote": true,
+                            "request": true,
+                            "values": [
+                                "shop.example.com"
+                            ]
+                        }
+                    ]
+                }
+            },
+            {
+                "kind": "tm:ltm:policy:rules:rulesstate",
+                "name": "third",
+                "fullPath": "third",
+                "generation": 19114,
+                "selfLink": "https://bigip.example.com/mgmt/tm/ltm/policy/~P~shop/rules/third?ver=21.1.0.4",
+                "ordinal": 3,
+                "actionsReference": {
+                    "link": "https://bigip.example.com/mgmt/tm/ltm/policy/~P~shop/rules/third/actions?ver=21.1.0.4",
+                    "isSubcollection": true,
+                    "items": [
+                        {
+                            "kind": "tm:ltm:policy:rules:actions:actionsstate",
+                            "name": "0",
+                            "fullPath": "0",
+                            "generation": 19114,
+                            "selfLink": "https://bigip.example.com/mgmt/tm/ltm/policy/~P~shop/rules/third/actions/0?ver=21.1.0.4",
+                            "asm": true,
+                            "code": 0,
+                            "disable": true,
+                            "expirySecs": 0,
+                            "length": 0,
+                            "offset": 0,
+                            "port": 0,
+                            "request": true,
+                            "status": 0,
+                            "timeout": 0,
+                            "vlanId": 0
+                        }
+                    ]
+                }
+            }
+        ]
+    }
+}

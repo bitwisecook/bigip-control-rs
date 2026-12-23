@@ -350,11 +350,10 @@ pub fn old_copies(listed: &Json, logical: &str, keep: &[String]) -> Vec<String> 
         .collect()
 }
 
-/// The draft that a unit of the prepare made, if it is one: the unit
-/// that makes the draft of a published owner.
+/// The draft that a unit made or wrote and did not publish, if it is one.
 #[must_use]
 pub fn made_draft(unit: &Unit) -> Option<ObjectRef> {
-    if !unit.needs.iter().any(|n| n.operation == "create-draft") {
+    if !unit.operations.is_empty() || unit.needs.iter().any(|n| n.operation == "publish") {
         return None;
     }
     crate::cycle::cycle_of(&unit.key.kind)?.draft_of(&unit.key)
