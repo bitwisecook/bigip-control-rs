@@ -2301,6 +2301,12 @@ fn a_bridge_refuses_fields_that_it_cannot_write() {
 #[test]
 fn a_managed_bridge_shows_each_entry_and_needs_a_qualified_device() {
     let west = dns_fixture();
+    west.state().replies.insert(
+        "/mgmt/tm/sys/version".into(),
+        serde_json::json!({"entries": {"0": {"nestedStats": {"entries": {
+            "Version": {"description": "21.1.0.4"}, "Build": {"description": "0.0.9"}
+        }}}}}),
+    );
     let device = dns_device(&west, Providers::in_memory());
     let mut tx = device.workload(&managed_bridge(), Some("bridge")).unwrap();
     tx.load(&Call::new()).unwrap();
@@ -2318,16 +2324,12 @@ fn a_managed_bridge_shows_each_entry_and_needs_a_qualified_device() {
         })
         .collect();
     assert_eq!(shown, ["/P/listener-new", "/P/edge-blue:/P/listener-new"]);
-    if option_env!("BIGIP_PRIVATE_CATALOGUE").is_some() {
-        return;
-    }
     let refused = tx.commit(&Call::new()).unwrap_err();
     assert_eq!(refused.problem().code, "bigip.qualify.capability");
     assert_only_reads(&[&west]);
 }
 
 #[test]
-#[ignore = "needs BIGIP_PRIVATE_CATALOGUE with add-part and remove-part of gtm/server and gtm/pool/a on route:rest-part:1"]
 fn a_managed_bridge_is_made_one_time_recovered_and_reverted() {
     let journal = std::env::temp_dir().join(format!("bigip-bridge-make-{}", std::process::id()));
     std::fs::create_dir(&journal).unwrap();
@@ -2404,7 +2406,6 @@ fn a_managed_bridge_is_made_one_time_recovered_and_reverted() {
 /// The entry of the server and the member of the pool are in one transaction,
 /// so a member that the device refuses leaves no entry and no claim.
 #[test]
-#[ignore = "needs BIGIP_PRIVATE_CATALOGUE with add-part and remove-part of gtm/server and gtm/pool/a on route:rest-part:1"]
 fn a_refused_member_leaves_no_entry_and_a_repeat_makes_both() {
     use bigip_transport_fixture::Point;
     let call = Call::new();
@@ -3058,7 +3059,6 @@ fn a_table_of_entries_refuses_what_it_cannot_name_or_write() {
 }
 
 #[test]
-#[ignore = "needs BIGIP_PRIVATE_CATALOGUE with add-part and remove-part of gtm/server and gtm/pool/a on route:rest-part:1"]
 fn a_listed_member_is_made_one_time_and_a_revert_keeps_the_others() {
     let call = Call::new();
     let west = dns_fixture();
@@ -3441,7 +3441,6 @@ components:
 }
 
 #[test]
-#[ignore = "needs BIGIP_PRIVATE_CATALOGUE with add-part and remove-part of gtm/server and gtm/pool/a on route:rest-part:1"]
 fn one_commit_that_adds_and_removes_a_dns_member_is_reverted() {
     let call = Call::new();
     let west = dns_fixture();

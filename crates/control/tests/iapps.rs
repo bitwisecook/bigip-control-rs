@@ -36,6 +36,7 @@ enum WriteFault {
 }
 
 struct State {
+    build: &'static str,
     exists: bool,
     lost_reply: bool,
     deletes: u32,
@@ -116,6 +117,7 @@ fn fixture(lost_reply: bool) -> (Device, Arc<Exchange>) {
 
 fn fixture_with(exists: bool, lost_reply: bool) -> (Device, Arc<Exchange>) {
     let exchange = Arc::new(Exchange(Mutex::new(State {
+        build: "0.0.3",
         exists,
         lost_reply,
         deletes: 0,
@@ -177,7 +179,7 @@ impl HttpExchange for Exchange {
                 200,
                 &json!({
                     "entries": {"version": {"nestedStats": {"entries": {
-                        "Version": {"description": "21.1.0.4"}, "Build": {"description": "0.0.3"}
+                        "Version": {"description": "21.1.0.4"}, "Build": {"description": state.build}
                     }}}}
                 }),
             ),
@@ -284,6 +286,7 @@ fn ordinary_native_edits_respect_the_engine_ownership_marker() {
 #[test]
 fn retirement_preview_names_the_folder_and_declines_live_qualification_without_evidence() {
     let (device, exchange) = fixture(false);
+    exchange.0.lock().unwrap().build = "0.0.9";
     let call = Call::new();
     let mut transaction = device
         .iapp_retirement(&Name::parse("/P/shop").unwrap(), "payments", Some("retire"))
