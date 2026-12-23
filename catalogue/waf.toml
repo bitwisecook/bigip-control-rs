@@ -255,6 +255,27 @@ form = "integer"
 rest = "data-guard/lastSsnDigitsToExpose"
 display = "Data guard: last digits of a social security number to show"
 
+# While CSRF protection is off, 21.1.0.4 gives only `enabled`. A switch to on
+# gives the expiration `disabled` (LAB-95).
+[[kind.field]]
+name = "csrf-protection-enabled"
+form = "flag"
+rest = "csrf-protection/enabled"
+display = "CSRF protection"
+
+[[kind.field]]
+name = "csrf-expiration-time"
+form = "integer"
+rest = "csrf-protection/expirationTimeInSeconds"
+keywords = ["disabled"]
+display = "CSRF token expiration, in seconds"
+
+[[kind.field]]
+name = "csrf-ssl-only"
+form = "flag"
+rest = "csrf-protection/sslOnly"
+display = "CSRF protection for HTTPS only"
+
 [[kind.field]]
 name = "urls"
 form = "parts"

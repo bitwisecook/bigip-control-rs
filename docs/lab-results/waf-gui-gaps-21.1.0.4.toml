@@ -67,16 +67,6 @@ controls = [
 
 [[gap]]
 verdict = "setting"
-part = "csrf-protection"
-page = "csrfProtectionForm"
-controls = [
-  "csrf.config.enabled",
-  "csrf.config.expirationTimeInSeconds",
-  "csrf.config.sslOnly",
-]
-
-[[gap]]
-verdict = "setting"
 part = "csrf-url"
 page = "csrf-url-modal"
 controls = [
