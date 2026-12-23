@@ -826,3 +826,63 @@ build = "21.1.0.4-0.0.3"
 page = "createPolicy"
 control = "$ctrl.newPolicy['signature-settings'].signatureStaging"
 field = "asm/policy#signature-staging"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/http-header-modal/httpHeader-autoDetectBinaryValue"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "http-header-modal"
+control = "$ctrl.httpHeader.autoDetectBinaryValue"
+field = "asm/policy/header#auto-detect-binary-value"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/http-header-modal/httpHeader-decodeValueAsBase64"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "http-header-modal"
+control = "$ctrl.httpHeader.decodeValueAsBase64"
+field = "asm/policy/header#decode-value-as-base64"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/http-header-modal/httpHeader-htmlNormalization"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "http-header-modal"
+control = "$ctrl.httpHeader.htmlNormalization"
+field = "asm/policy/header#html-normalization"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/http-header-modal/httpHeader-normalizationViolations"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "http-header-modal"
+control = "$ctrl.httpHeader.normalizationViolations"
+field = "asm/policy/header#normalization-violations"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/http-header-modal/httpHeader-percentDecoding"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "http-header-modal"
+control = "$ctrl.httpHeader.percentDecoding"
+field = "asm/policy/header#percent-decoding"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/http-header-modal/httpHeader-urlNormalization"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "http-header-modal"
+control = "$ctrl.httpHeader.urlNormalization"
+field = "asm/policy/header#url-normalization"
