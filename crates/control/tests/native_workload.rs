@@ -1734,12 +1734,12 @@ fn a_preview_is_ready_only_when_each_create_has_a_record() {
     };
     assert_eq!(blockers(NATIVE_APPLICATION), <[String; 0]>::default());
     let other = format!(
-        "{NATIVE_APPLICATION}  answers:\n    kind: gtm/rule\n    role: edge\n    name: /P/answers\n"
+        "{NATIVE_APPLICATION}  answers:\n    kind: ltm/cipher/group\n    role: edge\n    name: /P/answers\n"
     );
     let found = blockers(&other);
     assert_eq!(found.len(), 1, "{found:?}");
     assert!(
-        found[0].contains("no capability record for create of gtm/rule"),
+        found[0].contains("no capability record for create of ltm/cipher/group"),
         "{found:?}"
     );
     assert_eq!(fixture.state().commits, 0);

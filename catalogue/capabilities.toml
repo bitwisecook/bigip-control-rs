@@ -1022,3 +1022,110 @@ driver = "tmui"
 route = "route:gui-form:1"
 version = "21.1.0.4"
 build = "0.0.3"
+
+# Four more kinds of one object, with a stale change refused, over REST through
+# Terraform and Ansible (LAB-27). No run has a clear of a field.
+[[capability]]
+id = "ltm/profile/server-ssl#create@rest-object"
+operation = "create"
+kind = "ltm/profile/server-ssl"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/profile/server-ssl#set-field@rest-object"
+operation = "set-field"
+kind = "ltm/profile/server-ssl"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/profile/server-ssl#delete@rest-object"
+operation = "delete"
+kind = "ltm/profile/server-ssl"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "net/tunnels/tunnel#create@rest-object"
+operation = "create"
+kind = "net/tunnels/tunnel"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "net/tunnels/tunnel#set-field@rest-object"
+operation = "set-field"
+kind = "net/tunnels/tunnel"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "net/tunnels/tunnel#delete@rest-object"
+operation = "delete"
+kind = "net/tunnels/tunnel"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/cipher/rule#create@rest-object"
+operation = "create"
+kind = "ltm/cipher/rule"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/cipher/rule#set-field@rest-object"
+operation = "set-field"
+kind = "ltm/cipher/rule"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/cipher/rule#delete@rest-object"
+operation = "delete"
+kind = "ltm/cipher/rule"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "gtm/rule#create@rest-object"
+operation = "create"
+kind = "gtm/rule"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "gtm/rule#set-field@rest-object"
+operation = "set-field"
+kind = "gtm/rule"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "gtm/rule#delete@rest-object"
+operation = "delete"
+kind = "gtm/rule"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+# A field of an imported Access policy, with the apply of it (LAB-27).
+[[capability]]
+id = "apm/policy/access-policy#set-field@rest-object"
+operation = "set-field"
+kind = "apm/policy/access-policy"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
