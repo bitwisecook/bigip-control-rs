@@ -317,6 +317,8 @@ def go_package(package, scratch, env):
     (layout / "fixtures").symlink_to(ROOT / "fixtures")
     (layout / "bindings/tests").symlink_to(BINDING / "tests")
     run("go", "test", "./...", cwd=module, env=installed_env)
+    # The module does not ship its test programs.
+    shutil.copytree(BINDING / "go/internal/test/errormatrix", module / "internal/test/errormatrix")
     faults = scratch / "error-matrix"
     run("go", "build", "-o", faults, "./internal/test/errormatrix", cwd=module, env=installed_env)
     check_fault_table("go", faults, env=installed_env)
