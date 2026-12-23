@@ -1,95 +1,122 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-use std::sync::Arc;
+//! Reads a virtual server with its pool, monitors and iRules from an archive.
 
-use bigip_adaptor::{
-    codec::archive::{ArchiveCodec, ManagedArchive},
-    projection::Projected,
+use std::error::Error;
+
+use bigip_adaptor::projection::{MonitorPolicy, pool_monitor};
+use bigip_control::{
+    Call, Read,
+    blocking::{Adaptor, Driver, Providers},
+    driver::archive::{ArchiveDriver, parse_format},
+    transport::Connection,
 };
-use bigip_control::{Call, ObjectId, driver::archive::parse_format, transport::file::File};
-use serde_json::{Value, json};
+use bigip_object::{FieldState, ObjectRef, Observation, Value, View};
 
-fn main() -> Result<(), Box<dyn std::error::Error>> {
+fn find<'v>(view: &'v View, kind: &str, name: &str) -> Result<&'v Observation, Box<dyn Error>> {
+    let key = ObjectRef::new(kind, name);
+    let found = view.observation(&key);
+    Ok(found.ok_or_else(|| format!("{key} was not read"))?)
+}
+
+/// The text of a field. The view keeps the code of an iRule as the archive
+/// wrote it.
+fn text(object: &Observation, field: &str) -> Result<String, Box<dyn Error>> {
+    match object.field(field) {
+        FieldState::Known { value, .. } => Ok(value.to_string()),
+        FieldState::Opaque(text) => Ok(text.into()),
+        _ => Err(format!("{} has no {field}", object.key).into()),
+    }
+}
+
+fn name(object: &Observation) -> &str {
+    object.key.name.as_deref().unwrap_or_default()
+}
+
+/// Shows the mode of a wide IP or a DNS pool, and the names of its entries.
+fn answers(object: &Observation, mode: &str) -> Result<(), Box<dyn Error>> {
+    print!("{} {}", object.key.kind.path(), text(object, mode)?);
+    for part in object.parts.values() {
+        print!(" {}", name(part));
+    }
+    println!();
+    Ok(())
+}
+
+fn main() -> Result<(), Box<dyn Error>> {
     let mut args = std::env::args().skip(1);
-    let usage = "usage: archive_topology scf|ucs|qkview path [folder]";
+    let usage = "usage: archive_topology scf|ucs|qkview PATH [FOLDER]";
     let format = parse_format(&args.next().ok_or(usage)?)?;
     let path = args.next().ok_or(usage)?;
     let folder = args.next().unwrap_or_else(|| "/Tenant/App".to_owned());
-    folder
-        .split('/')
-        .nth(1)
-        .filter(|value| !value.is_empty())
-        .ok_or("expected a partition-qualified folder")?;
-    let codec = ArchiveCodec::new(Arc::new(File::new(path))).format(format);
-    let archive = ManagedArchive::open(&Call::new(), &codec)?;
-    let observe = |kind: &str, name: &str, fields: Value| {
-        let id = ObjectId::new("snapshot", kind, &format!("{folder}/{name}"));
-        archive.observe(&id, &fields)
-    };
-    let read = |kind, name: &str, fields| -> Result<Value, Box<dyn std::error::Error>> {
-        match observe(kind, name, fields)? {
-            Projected::Present { value, .. } => Ok(value),
-            _ => Err(format!("{folder}/{name}: requested fields are unavailable").into()),
-        }
-    };
-    let virtual_server = read(
-        "ltm/virtual",
-        "checkout",
-        json!({"destination":null,"pool":null,"rule_paths":null}),
-    )?;
-    let pool = read(
-        "ltm/pool",
-        "backend",
-        json!({"members":null,"member_endpoints":null,"monitor_policy":null}),
-    )?;
-    let rule = read("ltm/rule", "policy", json!({"source":null}))?;
-    let monitor = read(
-        "ltm/monitor/tcp",
-        "check",
-        json!({"type":null,"interval":null,"timeout":null}),
-    )?;
-    let wide_ip = read(
-        "gtm/wideip/*",
-        "checkout.example.test",
-        json!({"pools":null,"record_type":null}),
-    )?;
-    let dns_pool = read(
-        "gtm/pool/*",
-        "dns",
-        json!({"record_type":null,"members":null}),
-    )?;
+    let driver = ArchiveDriver::new(Connection::file(path));
+    let driver = Driver::archive(&driver, Some(format), None);
+    let adaptor = Adaptor::open([("archive", driver)], Providers::in_memory())?;
+    let device = adaptor.device("archive")?;
+    let call = Call::new();
 
-    for field in [
-        &virtual_server["destination"],
-        &virtual_server["pool"],
-        &virtual_server["rule_paths"][0],
-        &rule["source"],
-        &pool["members"][0],
-        &pool["member_endpoints"][0]["name"],
-        &pool["member_endpoints"][0]["endpoint"],
-        &pool["monitor_policy"]["mode"],
-        &monitor["type"],
-        &monitor["interval"],
-        &monitor["timeout"],
-        &wide_ip["pools"][0],
-        &wide_ip["record_type"],
-        &dns_pool["record_type"],
-        &dns_pool["members"][0],
-    ] {
-        match field {
-            Value::String(value) => println!("{value}"),
-            Value::Number(value) => println!("{value}"),
-            _ => return Err("snapshot projection has an unexpected value".into()),
+    let read = Read::kind("ltm/virtual")
+        .follow("default-pool.monitor")
+        .follow("rules");
+    let view = device.load(&call, read)?;
+    let server = find(&view, "ltm/virtual", &format!("{folder}/checkout"))?;
+    println!("{}", text(server, "destination")?);
+    let pool = find(&view, "ltm/pool", &text(server, "default-pool")?)?;
+    println!("{}", name(pool));
+    if let Some(Value::List(rules)) = server.field("rules").value() {
+        for rule in rules {
+            let rule = find(&view, "ltm/rule", &rule.to_string())?;
+            println!("{}", name(rule));
+            println!("{}", text(rule, "code")?);
         }
     }
-    let omitted = match observe("ltm/virtual", "without-rules", json!({"rule_paths":null}))? {
-        Projected::Present { .. } => "present",
-        Projected::Unknown => "unknown",
-        Projected::Absent => {
-            return Err("unexpected observation for omitted iRule attachments".into());
-        }
+    for member in pool.parts.values() {
+        println!("{} {}", name(member), text(member, "node")?);
+    }
+    let policy = pool_monitor(&view, name(pool)).ok_or("the monitor policy was not read")?;
+    let (mode, monitors) = match policy {
+        MonitorPolicy::Inherit => ("inherit", Vec::new()),
+        MonitorPolicy::Disabled => ("disabled", Vec::new()),
+        MonitorPolicy::AllOf(monitors) => ("all_of", monitors),
+        MonitorPolicy::AtLeast { monitors, .. } => ("at_least", monitors),
     };
-    println!("{omitted}");
+    println!("{mode}");
+    // A monitor name does not tell its kind.
+    for monitor in view.observations().values() {
+        let kind = monitor.key.kind.path();
+        if let Some(kind) = kind.strip_prefix("ltm/monitor/")
+            && monitors
+                .iter()
+                .any(|used| used.to_string() == name(monitor))
+        {
+            println!(
+                "{kind} {} {}",
+                text(monitor, "interval")?,
+                text(monitor, "timeout")?
+            );
+        }
+    }
+
+    let wide_ip = format!("{folder}/checkout.example.test");
+    let key = ObjectRef::new("gtm/wideip/a", &wide_ip);
+    let dns = device.load(&call, Read::key(key))?;
+    answers(find(&dns, "gtm/wideip/a", &wide_ip)?, "pool-lb-mode")?;
+    let dns = device.load(&call, Read::kind("gtm/pool/a"))?;
+    for object in dns.observations().values() {
+        if object.key.kind.path() == "gtm/pool/a" {
+            answers(object, "load-balancing-mode")?;
+        }
+    }
+
+    // A QKView can leave data out. Then the field is unread.
+    let omitted = find(&view, "ltm/virtual", &format!("{folder}/without-rules"))?;
+    println!(
+        "{}",
+        match omitted.field("rules") {
+            FieldState::Unset => "no rules",
+            _ => "rules are unread",
+        }
+    );
     Ok(())
 }

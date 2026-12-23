@@ -39,8 +39,8 @@ use bigip_call::credential::CredentialProvider;
 use bigip_call::secret::SecretToken;
 use bigip_call::{Call, Class, Conflict, Error, Problem, RunRef};
 use bigip_execution::{
-    AuditPolicy, Claim, Executor, FileStore, Gate, MemoryStore, RunRecord, RunState, Store,
-    problem_of,
+    AuditPolicy, Claim, Executor, FileStore, Gate, LastWriter, MemoryStore, RunRecord, RunState,
+    Store, problem_of,
 };
 use bigip_object::{ObjectRef, Value};
 use bigip_planner::{Change, Desired, Edit, FieldPath};
@@ -564,9 +564,16 @@ impl Device {
     ///
     /// # Errors
     /// `invalid` for a kind that is not catalogued or a name that is not a
-    /// full path.
+    /// full path. A `sys/provision` object is in no partition: its name is the
+    /// module, such as `ltm`, and the old form `/ltm` gives the same key.
     pub fn key(&self, kind: &str, path: &str) -> Result<ObjectRef, Error> {
         let kind = bigip_object::Kind::new(kind);
+        if kind.path() == bigip_planner::baseline::PROVISION {
+            let key = ObjectRef::new(kind.clone(), path);
+            let module = bigip_planner::baseline::module(&key)
+                .ok_or_else(|| bigip_adaptor::no_module(&key))?;
+            return Ok(ObjectRef::new(kind, module));
+        }
         if bigip_adaptor::schema().get(&kind).is_none() || !path.starts_with('/') {
             return Err(Problem::new(
                 Class::Invalid,
@@ -1327,6 +1334,51 @@ impl Device {
             .iapp_service(call, name)?)
     }
 
+    /// Who last wrote the iApp service, when the journal proves it. It says
+    /// nothing about the objects that the service made. None for a service that
+    /// is absent.
+    ///
+    /// # Errors
+    /// As [`Self::iapp_service`], or the problem of the store.
+    pub fn iapp_last_writer(
+        &self,
+        call: &Call,
+        name: &crate::application::iapps::Name,
+    ) -> Result<Option<LastWriter>, Error> {
+        let key = ObjectRef::new(bigip_planner::iapps::SERVICE, &name.service());
+        let service = self.iapp_service(call, name)?;
+        service
+            .map(|service| self.last_writer(&key, service.generation))
+            .transpose()
+    }
+
+    /// Who last wrote the iApps LX block, when the journal proves it. None for a
+    /// block that is absent.
+    ///
+    /// # Errors
+    /// As [`Self::iapps_lx_block`], or the problem of the store.
+    pub fn iapps_lx_last_writer(
+        &self,
+        call: &Call,
+        id: &crate::application::iapps_lx::BlockId,
+    ) -> Result<Option<LastWriter>, Error> {
+        let key = ObjectRef::new(crate::application::iapps_lx::KIND, &format!("/{id}"));
+        let block = self.iapps_lx_block(call, id)?;
+        block
+            .map(|block| self.last_writer(&key, block.generation))
+            .transpose()
+    }
+
+    fn last_writer(&self, key: &ObjectRef, generation: Option<u64>) -> Result<LastWriter, Error> {
+        let store = self.adaptor.0.store.as_ref();
+        Ok(bigip_execution::last_writer(
+            store,
+            &self.authority,
+            key,
+            generation,
+        )?)
+    }
+
     /// Reads the generation and prerequisite evidence of an installed template.
     ///
     /// # Errors
@@ -1641,6 +1693,10 @@ impl Device {
             if let Some(old) = &old {
                 old.check(key, Some(&adoption.owner), None)?;
             }
+            // A claim on the object includes each entry in it.
+            for (entry, claim) in bigip_execution::claims_inside(&**store, &self.authority, key)? {
+                claim.check(&entry, Some(&adoption.owner), None)?;
+            }
             let claim = Claim {
                 authority: self.authority.clone(),
                 key: bigip_adaptor::port::key_json(key),
@@ -1672,7 +1728,8 @@ impl Device {
         Ok(writes.into_iter().map(|(claim, _)| claim).collect())
     }
 
-    /// The ownership claim of each key, or none. Reads the store only.
+    /// The ownership claim of each key, or none. An entry without its own claim
+    /// has the claim of its object. Reads the store only.
     ///
     /// # Errors
     /// The problem of the store.
@@ -1681,14 +1738,14 @@ impl Device {
         Ok(keys
             .iter()
             .map(|key| {
-                store
-                    .get_claim(&bigip_execution::claim_id(
-                        &self.authority,
-                        bigip_execution::owned_object(key),
-                    ))
-                    .map(|claim| claim.filter(|claim| claim.pending_run().is_none()))
+                let get = |key| store.get_claim(&bigip_execution::claim_id(&self.authority, key));
+                let claim = match get(key)? {
+                    None => get(bigip_execution::owned_object(key))?,
+                    claim => claim,
+                };
+                Ok(claim.filter(|claim| claim.pending_run().is_none()))
             })
-            .collect::<Result<_, _>>()?)
+            .collect::<Result<_, Problem>>()?)
     }
 
     /// Ends the management of objects by their owner, and leaves each object
@@ -1711,22 +1768,25 @@ impl Device {
             .collect();
         let mut claims = Vec::new();
         for key in keys {
-            let claim = store
-                .get_claim(&bigip_execution::claim_id(&self.authority, key))?
-                .ok_or_else(|| {
-                    Problem::new(
-                        Class::NotFound,
-                        "bigip.ownership.none",
-                        format!("{key} has no ownership claim"),
-                    )
-                    .target(key.to_string())
-                })?;
+            let id = bigip_execution::claim_id(&self.authority, key);
+            let claim = store.get_claim(&id)?.ok_or_else(|| {
+                Problem::new(
+                    Class::NotFound,
+                    "bigip.ownership.none",
+                    format!("{key} has no ownership claim"),
+                )
+                .target(key.to_string())
+            })?;
             claim.check(key, Some(&adoption.owner), None)?;
             if let Some(run) = active.iter().find(|run| {
                 run.edits.iter().any(|edit| {
-                    edit["op"] != "require-present"
-                        && bigip_adaptor::port::json_key(&edit["key"])
-                            .is_some_and(|k| bigip_execution::owned_object(&k) == key)
+                    let claimed =
+                        |key: &ObjectRef| bigip_execution::claim_id(&self.authority, key) == id;
+                    !matches!(
+                        edit["op"].as_str(),
+                        Some("require-present" | "require-link")
+                    ) && bigip_adaptor::port::json_key(&edit["key"])
+                        .is_some_and(|k| claimed(&k) || claimed(bigip_execution::owned_object(&k)))
                 })
             }) {
                 return Err(Problem::new(
@@ -2008,6 +2068,7 @@ impl Transaction {
     fn attach_intent(&self, mut preview: Preview) -> Preview {
         preview.typed_intent.clone_from(&self.typed_intent);
         preview.creation_claims.clone_from(&self.creation_claims);
+        preview.owner.clone_from(&self.owner);
         preview
     }
 
@@ -2034,26 +2095,14 @@ impl Transaction {
     /// Reads the claim of each object that the edits change, and keeps a
     /// blocker for each one of another owner.
     fn read_claims(&mut self) -> Result<(), Error> {
-        let store = &self.device.adaptor.0.store;
-        let mut objects: Vec<&ObjectRef> = self
-            .edits
-            .iter()
-            .filter(|edit| !matches!(edit, Edit::RequirePresent { .. }))
-            .map(|edit| bigip_execution::owned_object(edit.key()))
-            .collect();
-        objects.sort();
-        objects.dedup();
         let run = bigip_execution::run_id(&self.request_id);
-        let mut claimed = Vec::new();
-        for key in objects {
-            if let Some(claim) =
-                store.get_claim(&bigip_execution::claim_id(&self.device.authority, key))?
-                && let Err(problem) = claim.check(key, self.owner(), Some(&run))
-            {
-                claimed.push(problem);
-            }
-        }
-        self.claimed = claimed;
+        self.claimed = bigip_execution::claims_against(
+            &*self.device.adaptor.0.store,
+            &self.device.authority,
+            &self.edits,
+            self.owner(),
+            Some(&run),
+        )?;
         Ok(())
     }
 

@@ -18,6 +18,7 @@ use bigip_object::{
     Coverage, Field, FieldState, Form, Input, Kind, KindSchema, ObjectRef, Observation, Origin,
     Presence, Provenance, Schema, UnreadReason, Value,
 };
+use bigip_planner::baseline::{PROVISION, module};
 
 /// The call and the problem of each function here.
 pub use bigip_call::{Call, Class as ProblemClass, Delivery as ProblemDelivery, Problem};
@@ -49,6 +50,9 @@ pub mod steps {
     /// The delete of a staged copy of a WAF policy.
     pub const WAF_COPY_DELETE: Step = Step::new("adaptor:waf-copy-delete", RetryClass::Idempotent);
 
+    /// The start of the compile or the deploy of the firewall.
+    pub const FIREWALL_RUN: Step = Step::new("adaptor:firewall-run", RetryClass::Once);
+
     /// Every step.
     pub const ALL: &[Step] = &[
         ACCESS_READ,
@@ -60,6 +64,7 @@ pub mod steps {
         WAF_TASK,
         WAF_TASK_DELETE,
         WAF_COPY_DELETE,
+        FIREWALL_RUN,
     ];
 }
 
@@ -87,7 +92,7 @@ pub(crate) const EXISTS_ID: &str = "01020066";
 pub(crate) const MISSING_ID: &str = "01020036";
 
 pub use appliance::{Appliance, Capability, Writes};
-pub use preview::{CreationClaims, Preview, UnitPreview, stored_digest};
+pub use preview::{CreationClaims, NewEntry, Preview, UnitPreview, stored_digest};
 
 /// The kind of a pool, in catalogue form.
 pub const POOL: &str = "ltm/pool";
@@ -383,7 +388,7 @@ pub fn schema() -> &'static Schema {
         let wide_ip_pools: Vec<_> = catalogue
             .kinds()
             .filter(|known| known.kind.path().starts_with("gtm/wideip/"))
-            .filter_map(|known| codec::dns_entries(&known.kind))
+            .filter_map(|known| codec::text_entries(&known.kind))
             .map(|(_, kind)| {
                 ["order", "ratio"]
                     .into_iter()
@@ -396,7 +401,7 @@ pub fn schema() -> &'static Schema {
         let dns_members: Vec<_> = catalogue
             .kinds()
             .filter(|known| known.kind.path().starts_with("gtm/pool/"))
-            .filter_map(|known| codec::dns_entries(&known.kind))
+            .filter_map(|known| codec::text_entries(&known.kind))
             .map(|(_, kind)| {
                 KindSchema::new(kind.as_str())
                     .field(
@@ -413,6 +418,8 @@ pub fn schema() -> &'static Schema {
                     .field(Field::new("monitor", Form::Text))
             })
             .collect();
+        let records = KindSchema::new("ltm/data-group/internal/records")
+            .field(Field::new("data", Form::Text));
         let mut schema = Schema::new(
             catalogue
                 .kinds()
@@ -424,6 +431,7 @@ pub fn schema() -> &'static Schema {
                     software,
                     software_boot,
                     network,
+                    records,
                 ])
                 .chain(steps)
                 .chain(iapps)
@@ -545,6 +553,9 @@ fn compare(
             && !opaque(kept)
             && !opaque(state)
             && !kept.same_value(state)
+            && !kept.value().zip(state.value()).is_some_and(|(one, other)| {
+                bigip_planner::rule_text::same(&theirs.key.kind, name, one, other)
+            })
         {
             mine.differences
                 .entry(name.clone())
@@ -1117,7 +1128,8 @@ impl From<&Vec<ObjectRef>> for Read {
 /// The kinds that a read reads in full.
 ///
 /// # Errors
-/// `invalid` for a kind or a link that the catalogue does not know.
+/// `invalid` for a kind or a link that the catalogue does not know, or for a
+/// provisioning key that names no module.
 pub fn kinds(read: &Read) -> Result<BTreeSet<Kind>, Problem> {
     let schema = schema();
     let unknown = |what: String| {
@@ -1127,6 +1139,11 @@ pub fn kinds(read: &Read) -> Result<BTreeSet<Kind>, Problem> {
             format!("{what} is not known"),
         )
     };
+    for key in &read.names {
+        if key.kind.path() == PROVISION && module(key).is_none() {
+            return Err(no_module(key));
+        }
+    }
     let mut from: BTreeSet<Kind> = read.names.iter().map(|key| key.kind.clone()).collect();
     from.extend(read.kind.clone());
     let mut kinds: BTreeSet<Kind> = read.kind.iter().cloned().collect();
@@ -1168,6 +1185,53 @@ pub fn kinds(read: &Read) -> Result<BTreeSet<Kind>, Problem> {
     Ok(kinds)
 }
 
+/// The problem of a provisioning key that names no module.
+#[must_use]
+pub fn no_module(key: &ObjectRef) -> Problem {
+    Problem::new(
+        Class::Invalid,
+        "bigip.key.invalid",
+        format!("{key} names no module: a module is in no partition, so use a name such as ltm"),
+    )
+}
+
+/// The key that a source gives for a requested key.
+fn source_key(key: &ObjectRef) -> ObjectRef {
+    match module(key) {
+        Some(name) => ObjectRef::new(key.kind.clone(), name),
+        None => key.clone(),
+    }
+}
+
+/// Answers each request in the old form `/ltm` under that name, because the
+/// digests of a stored run include it.
+fn answer_old_names(batch: &mut Batch, plan: &ReadPlan, asked: &[ObjectRef]) {
+    for old in asked {
+        let new = source_key(old);
+        if new == *old {
+            continue;
+        }
+        let keep = asked.contains(&new) || in_kinds(&plan.kinds, &new.kind);
+        let found = |native: &Native| key_of(native).as_ref() == Some(&new);
+        if let Some(native) = batch.inputs.iter().find(|native| found(native)) {
+            let mut native = native.clone();
+            native.input.name.clone_from(&old.name);
+            batch.inputs.retain(|native| keep || !found(native));
+            batch.inputs.push(native);
+        }
+        if batch.absent.contains(&new) {
+            batch.absent.retain(|key| keep || *key != new);
+            batch.absent.push(old.clone());
+        }
+    }
+}
+
+/// The key of a native record.
+fn key_of(native: &Native) -> Option<ObjectRef> {
+    let name = native.input.name.as_deref()?;
+    Some(ObjectRef::new(native.input.kind.clone(), name))
+}
+
 /// The limit of reads for a device that changes during each read.
 const ATTEMPTS: usize = 4;
 
@@ -1182,7 +1246,7 @@ pub(crate) fn read_codec(
     type Revisions = BTreeSet<(Kind, Option<Box<str>>, Option<u64>)>;
     let kinds = kinds(read)?;
     let plan = ReadPlan {
-        names: read.names.clone(),
+        names: read.names.iter().map(source_key).collect(),
         kinds: kinds.clone(),
     };
     let revisions = |batch: &Batch| -> Revisions {
@@ -1207,6 +1271,7 @@ pub(crate) fn read_codec(
         }
         batch = again;
     }
+    answer_old_names(&mut batch, &plan, &read.names);
     let mut partitions = std::collections::BTreeMap::new();
     let mut hidden = BTreeSet::new();
     for key in &batch.absent {

@@ -91,20 +91,22 @@ pub fn provision(module: &str, level: ProvisionLevel) -> Result<Edit, Problem> {
         ));
     }
     Ok(Edit::Set {
-        key: ObjectRef::new(PROVISION, &format!("/{module}")),
+        key: ObjectRef::new(PROVISION, module),
         path: FieldPath::new(["level"]),
         value: Value::from(level.as_str()),
     })
 }
 
-fn module(key: &ObjectRef) -> Option<&str> {
+/// The module that a provisioning key names. A module is in no partition, so
+/// its name is bare, such as `ltm`. The old form `/ltm` names the same module,
+/// because a stored run can hold it.
+#[must_use]
+pub fn module(key: &ObjectRef) -> Option<&str> {
     if !key.kind.is(&bigip_object::Kind::new(PROVISION)) || key.parent.is_some() {
         return None;
     }
-    key.name
-        .as_deref()?
-        .strip_prefix('/')
-        .filter(|name| module_name(name))
+    let name = key.name.as_deref()?;
+    Some(name.strip_prefix('/').unwrap_or(name)).filter(|name| module_name(name))
 }
 
 fn check_provisioning(edit: &Edit) -> bool {

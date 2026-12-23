@@ -189,13 +189,18 @@ fn compile_on(
         let placed = inputs.locations[&instance.id];
         if placed == Some(authority) || (placed.is_none() && include_all_borrowed) {
             let (mut edits, mut requires) = compile_component(schema, instance, inputs, authority)?;
-            for bridge in super::bridges::resolve(instance, inputs, authority)? {
-                edits.extend(bridge.required());
+            // The entry of a server goes before the pool that names it.
+            let mut before = Vec::new();
+            for bridge in super::bridges::resolve(instance, inputs, schema, authority)? {
+                let (first, last) = bridge.edits();
+                before.extend(first);
+                edits.extend(last);
                 if bridge.authority == authority {
                     requires.insert(bridge.provider.clone());
                 }
                 bridges.push(bridge);
             }
+            edits.splice(0..0, before);
             borrowed.extend(requires.iter().cloned());
             components.insert(instance.id.clone(), (instance, edits, requires));
         }
@@ -241,7 +246,22 @@ fn compile_on(
                 .as_ref()
                 .map(|content| content.artifact.clone()),
         });
-        edits.extend(component_edits);
+        for edit in component_edits {
+            // Two components can use one entry, if both give it the same fields.
+            if let Edit::Ensure { key, .. } = &edit
+                && let Some(other) = edits
+                    .iter()
+                    .find(|other| matches!(other, Edit::Ensure { key: other, .. } if other == key))
+            {
+                if *other != edit {
+                    return Err(invalid(format!(
+                        "two components give {key} different fields on {authority}"
+                    )));
+                }
+                continue;
+            }
+            edits.push(edit);
+        }
     }
     Ok(Workload {
         application: document.application.clone(),
@@ -388,6 +408,9 @@ fn compile_component(
     let mut desired = BTreeMap::new();
     let mut secret_edits = Vec::new();
     for (name, value) in &component.spec {
+        if super::tables::is_table_field(key, name) {
+            continue;
+        }
         let field = field(name)?;
         if let Some((_, token)) = secrets.iter().find(|(pointer, _)| {
             pointer == &format!("/{}", name.replace('~', "~0").replace('/', "~1"))
@@ -429,7 +452,27 @@ fn compile_component(
         desired,
     }];
     edits.extend(secret_edits);
+    edits.extend(super::tables::edits(key, &component.spec)?);
     Ok((edits, links.dependencies))
+}
+
+/// The value of a field that takes no reference and no input.
+pub(super) fn literal(field: &Field, value: &Json) -> Result<Value, Problem> {
+    let refuse = || invalid(format!("{} needs a literal value of its type", field.name));
+    if secret::is_secret_field(&field.name) {
+        return Err(refuse());
+    }
+    let value = match value {
+        Json::String(text) => field.form.read(text),
+        Json::Number(number) => Value::Integer(number.as_i64().ok_or_else(refuse)?),
+        Json::Bool(flag) => Value::Flag(*flag),
+        _ => return Err(refuse()),
+    };
+    field
+        .form
+        .accepts(&value)
+        .then_some(value)
+        .ok_or_else(refuse)
 }
 
 fn spec_value(field: &Field, value: &Json, links: &mut Links<'_>) -> Result<Desired, Problem> {

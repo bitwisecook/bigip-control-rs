@@ -1,24 +1,188 @@
 # Acceptance evidence
 
 This matrix supports the [release checklist](../plan.md#acceptance-and-release)
-and the [design milestones](layers.md#milestones). The initial review covers
-published control main at
-`3b93a691c410aa94d00c368044201ea5069781ea5af4a3d774eacbb2ba7b6125`, with
-the `bigip-shared-object-v1` and `bigip-connections-v1` sibling pins.
-Historical results are attributed below. A source reference identifies a
-repeatable check to run on the next pinned candidate.
+and the [design milestones](layers.md#milestones). It lists each case that a
+milestone names, the test that shows it, and the gap if there is none. The
+review of 2026-12-23 used control `b19f4bef`, `bigip-shared-object-v2` and
+`bigip-connections-v1.1`. The sections after the matrix keep earlier results
+with their revisions.
 
-## Milestones
+The states are:
 
-| Milestone | Evidence available | Evidence required to close |
+- **Fixture**: a test in this repository shows the case against simulated
+  replies. It is not evidence of a device.
+- **Live**: a lab record shows the case on BIG-IP 21.1.0.4 build 0.0.3. The
+  [lab results](../lab-results/2026-12-23.md) have the details.
+- **Partial**: some of the case has a test. The text says which part is open.
+- **Gap**: there is no test, or no code.
+
+## Summary
+
+| Milestone | State | What holds it open |
 | --- | --- | --- |
-| 1. Contracts | The [execution contract](execution-contracts.md) and [conformance cases](api/conformance.md) define effects, footprints, capabilities, providers and recovery. The [binding protocol](../../bindings/protocol/docs/README.md) documents versioned requests. The [C secret tests](../../bindings/c/tests/secret/secrets_test.c) cover protected resolution. | Review contract parity and provider registration and lifetime. Record connected negotiation, including refusal of an incompatible ABI, and protected resolution from installed packages. |
-| 2. Vertical slice | [Execution fixtures](../../crates/execution/tests/slice.rs) cover lost commit acknowledgement, no repeat dispatch, drift, and fence readback after a service restart. [Python fixtures](../../bindings/python/tests/adaptor/test_slice.py) exercise the public adaptor. | Record the complete [vertical-slice contract](layers.md#first-one-vertical-slice), including partial reads and aliases, wider and overlapping footprints, lease reacquisition, late submission after cleanup, cancellation, and recovery in a new process. Repeat the required cases through installed bindings. |
-| 3. Operation breadth | The [plan](../plan.md#drivers-and-checked-execution) records scoped manual ConfigSync and an ordered tmsh pool and REST monitor fixture with intermediate readback and a final digest. The [workload record](../plan.md#workload-management) includes Declarative API retirement with one-DELETE recovery through both hosts. | Fill the [breadth matrix](api/conformance.md#breadth-of-operations) across direct, virtual transaction and estate paths as applicable. Include shared tables, staged artefact switches, task attribution, scoped save or sync, rename and reverse dependencies, declaration overlap, and both qualified mixed-driver effects and refusal. |
-| 4. Mixed-driver policy release | The [traffic transcript](#lab-evidence) records HTTP reaching a changed native workload after a journaled ConfigSync. The ordered fixture supplies driver readback evidence. | Exercise LTM and WAF or Access as one staged release and verify the serving population. Capture the qualified publish and switch, fault and revert cases, and parity of the firewall-rule source edit from Rust, an installed binding and an estate stage. Include automatic and on-demand mode, incomplete shared context, and route refusal. |
-| 5. Customer estate extension | The [VipPool design](planning.md#prove-both-boundaries-with-one-service) specifies a kind, placement, allocator and brownfield naming policy. | Exercise the same extension in Rust and one binding. Record round trip, preview without effects, allocation race and lost reservation reply, adopted name and execution-time allocation, verified drain and release, and provider-version mismatch. |
-| 6. Installed languages | The [plan](../plan.md#sdks-hosts-and-the-remaining-compatibility-paths) records an installed Node.js ARM64 consumer with package-name imports, exact integers, callback classification, protected input, cancellation before send and durable recovery. [Package automation](../../tools/package-bindings.py) supplies per-language consumer checks. | Record outcomes by package, platform and runtime. Exercise native source or transport, rule and deployer or secret provider, link refusal, no-I/O navigation, callback teardown and reentrancy, redaction, cancellation with recovery, unknown states, endpoint equality and hash, partial-batch retry and ABI mismatch. |
-| 7. Estate boundaries | The [recovery matrix](estate-recovery-matrix.md) records fixture and exact-build live coverage. The isolated pair showed single-push recovery and observed serving readiness after failover, abort and reopening before the durable decision, and same-host journal exclusion across processes. A [published fixture](../plan.md#drivers-and-checked-execution) records reverse order and single dispatch for multiple independent inverses after restart. | Run the [same-service scenario](planning.md#prove-both-boundaries-with-one-service) with replaceable release strategy and operation provider. Verify independent participants, delegated DNS or allocation, the actual serving cohorts, bounded dispatch and unresolved-dependency compensation. The recorded pair has no provisioned GTM writer. Native following-participant refusal requires an independent eligible guest. |
+| 1. Contracts | Open | There is no check of the native ABI version (G1). |
+| 2. Vertical slice | Fixtures almost complete | A late submission after cleanup and a recovery in a new process have no test (G2, G3). The slice does not run in each installed package. |
+| 3. Operation breadth | Open | Allocations have no code (G4). Certificate installs, resets of counters, and a direct edit under a declaration have no test (G5, G6, G7). |
+| 4. Mixed-driver policy release | Open | The firewall-rule edit has no apply cycle, capability or test (G8). The staged release passes live in LAB-23, without a check of the serving population. |
+| 5. Customer estate extension | Not started | There is no allocator, no reservation and no `VipPool` example (G4). |
+| 6. Installed languages | Open | The installed checks of chunk 5 come first. Then G1 and the cases in the table below. |
+| 7. Estate boundaries | Open | The release strategy and the operation provider cannot be replaced (G9). LAB-03 to LAB-06 have not run. |
+
+## Milestone 1, contracts
+
+| Case | Evidence | State |
+| --- | --- | --- |
+| One lifecycle for a run: preview, admission, attempt, outcome | [slice.rs](../../crates/execution/tests/slice.rs), [prepare.rs](../../crates/execution/tests/prepare.rs) | Fixture |
+| A write without a capability record is refused | [entries.rs](../../crates/execution/tests/entries.rs) `no_device_has_qualified_a_change_of_the_entries`, [ssh_secrets.rs](../../crates/execution/tests/ssh_secrets.rs) `the_public_catalogue_does_not_qualify_the_route` | Fixture |
+| Durable submission: an equal request finds the same run, and another preview does not replace it | [slice.rs](../../crates/execution/tests/slice.rs) `concurrent_admissions_do_not_replace_a_run_with_another_preview` | Fixture |
+| Registration and lifetime of a provider | C, Go, Java, Node.js and Python have tests for callbacks in the source tree. The [callback contract](async-calls.md#the-callback-abi) also asks for a failed registration, a close with calls pending and a late result. | Partial. No table shows each case in each language |
+| Version of the wire protocol | Version 999 gives `bigip.protocol.version`, from a C package on macOS ARM64 at `3b93a691` | Partial. The check was made by hand and no test repeats it |
+| Version of the native ABI, also with an old library in an installed package | No exported function gives a version, and no binding compares one | **Gap G1** |
+| Protected resolver callback | [ssh_secrets.rs](../../crates/execution/tests/ssh_secrets.rs), [control slice.rs](../../crates/control/tests/slice.rs) `a_secret_is_not_sent_without_a_verified_transport_or_a_resolver` | Fixture |
+
+## Milestone 2, vertical slice
+
+| Case | Evidence | State |
+| --- | --- | --- |
+| The same pool from an archive, REST and tmsh | [slice.rs](../../crates/execution/tests/slice.rs) `archive_rest_and_tmsh_give_the_same_view`, [equivalence.rs](../../crates/adaptor/tests/equivalence.rs) | Fixture |
+| Partial read | [slice.rs](../../crates/execution/tests/slice.rs) `an_incomplete_baseline_is_refused_before_anything_is_sent`, [load.rs](../../crates/adaptor/tests/load.rs) `nothing_is_proved_unless_the_source_is_whole` | Fixture |
+| Aliases of a name | [load.rs](../../crates/adaptor/tests/load.rs) `tmsh_names_without_the_first_slash_are_full_and_an_interface_has_no_folder`, [loaded_views.rs](../../crates/control/tests/loaded_views.rs) `an_archive_completes_a_short_name_in_the_folder_that_it_states` | Fixture |
+| Wider native footprint | [slice.rs](../../crates/execution/tests/slice.rs) `the_preview_is_pure_and_shows_the_whole_pool_footprint`, `a_qualified_edit_commits_once_and_keeps_the_other_members` | Fixture |
+| Overlapping units and writers | [slice.rs](../../crates/execution/tests/slice.rs) `an_overlapping_writer_before_qualification_gives_stale`, `an_unsettled_device_run_holds_its_footprint_after_reopening_the_journal` | Fixture. Live in LAB-20 |
+| A lock that went old and was taken again | [prepare.rs](../../crates/execution/tests/prepare.rs) `a_switch_after_a_steal_fails_as_a_whole`, `a_lock_near_its_expiry_is_renewed_before_the_next_unit` | Fixture |
+| A submission that arrives after the cleanup of its run | The steal test covers the lock only. No fixture delays a request until after the cleanup | **Gap G2** |
+| Lost reply, no second send | [slice.rs](../../crates/execution/tests/slice.rs) `a_lost_reply_of_the_commit_resumes_and_is_never_sent_again`, [faults.rs](../../crates/control/tests/faults.rs) `a_commit_is_never_sent_two_times_at_any_point` | Fixture. Live in LAB-20, LAB-46 and LAB-62 |
+| Cancellation before and after admission | [test_async.py](../../bindings/python/tests/adaptor/test_async.py), [wait_test.go](../../bindings/go/adaptor/native/wait_test.go), [call.test.mjs](../../bindings/js/test/adaptor/call.test.mjs) | Fixture, in the source tree |
+| Recovery in a new process | The tests open the journal again in the same process. [journal_gate.rs](../../crates/execution/src/journal_gate.rs) uses separate processes, for the lock only | Partial. Live in `estate-namespace-live-2026-12-21.txt`. **Gap G3** for a test that repeats |
+| The same edit from an estate stage | [control slice.rs](../../crates/control/tests/slice.rs) `an_estate_stage_runs_the_same_edit_on_each_device_with_the_same_preview` | Fixture |
+| A source of the customer, with the write through REST | [control slice.rs](../../crates/control/tests/slice.rs) `a_customer_source_gives_the_same_view_and_preview_and_the_write_goes_through_rest`, [test_adaptor.py](../../bindings/python/tests/adaptor/test_adaptor.py) `test_a_customer_source_gives_the_same_view_and_preview_and_rest_writes` | Fixture. The Python case does not run from the installed wheel |
+
+## Milestone 3, breadth of operations
+
+The rows are the families of the [breadth matrix](api/conformance.md#breadth-of-operations).
+
+| Case | Evidence | State |
+| --- | --- | --- |
+| Read, list and compare | [load.rs](../../crates/adaptor/tests/load.rs) `a_device_that_changes_is_read_again`, `a_whole_archive_proves_what_is_missing` | Fixture |
+| Create, adopt, transfer and retire | [adopt.rs](../../crates/control/tests/adopt.rs), [creates.rs](../../crates/adaptor/tests/creates.rs), [estate main.rs](../../crates/orchestrator/tests/estate/main.rs) `retirement_rechecks_ownership_and_incoming_references_before_sweeping` | Partial. A claim can be given up and taken by another owner. A transfer in one step has no code |
+| Patch fields, keyed collections and ordered lists | [entries.rs](../../crates/execution/tests/entries.rs), [adaptor rest.rs](../../crates/adaptor/src/codec/rest.rs) `the_irules_of_a_virtual_server_are_replaced_and_cleared_in_order` | Fixture for pools and DNS. Live qualification is LAB-64 to LAB-69. **Gap G8** for an ordered firewall rule |
+| Replace, move scope, rename, share a dependency | [draft_order](../../crates/control/tests/draft_order/main.rs) `a_rename_copies_or_moves`, `two_objects_cannot_share_an_address_even_briefly` | Partial. The tests cover the order of the plan. No test commits a rename through a driver |
+| Publish, apply or import a policy or source | [cycle_paths.rs](../../crates/execution/tests/cycle_paths.rs), [copies.rs](../../crates/execution/tests/copies.rs), [cycle_revert.rs](../../crates/control/tests/cycle_revert.rs) | Fixture. Live in LAB-22 and LAB-23 |
+| Install a certificate, a key or a data group file | [device_files.rs](../../crates/control/tests/device_files.rs) covers the upload and the digest | **Gap G5.** No test imports the file and switches a reference to it |
+| Live traffic and controls | [slice.rs](../../crates/execution/tests/slice.rs) `an_operator_disable_after_admission_is_kept_by_a_new_attempt`, [estate main.rs](../../crates/orchestrator/tests/estate/main.rs) `estate_withdraws_publication_and_waits_for_drain_before_restoring_sites` | Fixture |
+| Save, sync, fail over or restore | [config_sync.rs](../../crates/execution/tests/config_sync.rs), [traffic.rs](../../crates/control/tests/traffic.rs), [device_ha.rs](../../crates/control/tests/device_ha.rs) | Partial. A restore as a boundary for old baselines has no test. Saves of a partition are open in LAB-18, failover in LAB-70 |
+| Run a task, make a snapshot, reset counters | [device_files.rs](../../crates/control/tests/device_files.rs) `encrypted_ucs_over_rest_requires_approval_and_proves_the_file_after_one_save`, [extensions.rs](../../crates/control/tests/extensions.rs) | Partial. **Gap G6**: a reset of counters has no operation |
+| Deploy a declaration | [declared_workload.rs](../../crates/control/tests/declared_workload.rs) | Fixture. Live in LAB-50 and LAB-51 |
+| A direct edit that overlaps a declaration | [iapps.rs](../../crates/control/tests/iapps.rs) `ordinary_native_edits_respect_the_engine_ownership_marker` covers an iApp and an object that exists | **Gap G7** for the Declarative API, and for a new object in the folder of an application |
+| Reserve or release an external resource | No provider interface and no test | **Gap G4** |
+| A mixed-driver path that qualifies, and one that is refused | [ordered.rs](../../crates/execution/tests/ordered.rs) | Fixture. Live in LAB-24 |
+
+## Milestone 4, mixed-driver policy release
+
+| Case | Evidence | State |
+| --- | --- | --- |
+| An LTM draft, a WAF copy and an Access copy in one prepare, switch and finish | [copies.rs](../../crates/execution/tests/copies.rs), [switch.rs](../../crates/execution/tests/switch.rs), [cycle_revert.rs](../../crates/control/tests/cycle_revert.rs) | Fixture. Live in LAB-23 |
+| Foreign edit, a lost start of a task, an incomplete readback | [cycle_runs.rs](../../crates/execution/tests/cycle_runs.rs) `a_change_of_another_writer_that_waits_for_an_apply_refuses_the_plan`, [waf_runs.rs](../../crates/execution/tests/waf_runs.rs) | Fixture. Live in LAB-23, and in LAB-20 for the tasks |
+| Qualified revert | [cycle_revert.rs](../../crates/control/tests/cycle_revert.rs) | Fixture. Live for the WAF inverse in LAB-22 |
+| The population that serves | HTTP reached the changed workload after a ConfigSync, in `estate-traffic-live-2026-12-21.txt` | Partial. LAB-23 did not send traffic through the changed policies. This goes to LAB-28 |
+| The source of a firewall rule, from Rust, a binding and an estate stage, in automatic and on-demand mode | `security/firewall/policy` has no cycle in [cycles.toml](../../catalogue/cycles.toml) and no record in [capabilities.toml](../../catalogue/capabilities.toml) | **Gap G8** |
+
+## Milestone 5, customer estate extension
+
+| Case | Evidence | State |
+| --- | --- | --- |
+| A kind of the customer | [native_workload.rs](../../crates/control/tests/native_workload.rs) `a_composite_kind_expands_before_its_dimensions_and_names_its_origin` | Fixture for a composite kind. No `VipPool`, and no snapshot round trip with it |
+| A placement rule | [rules.rs](../../crates/estate/tests/estate/rules.rs) `a_rule_of_the_user_gets_the_facts_of_the_change`, [placement.rs](../../crates/estate/tests/estate/placement.rs) `the_host_can_answer_all_questions` | Fixture |
+| A brownfield naming policy | [adopt.rs](../../crates/control/tests/adopt.rs) keeps the name of an adopted object | Partial. A function of the customer cannot give names |
+| An allocator: a race, a lost reservation reply, an allocation at execution, and a release after the drain | The [interface](api/intent.md#allocations-outside-the-journal) is a design only | **Gap G4** |
+| A provider of another version | No provider has a version | **Gap G4** |
+
+## Milestone 6, installed languages
+
+The table shows what the package helper proves at `b19f4bef`. Chunk 5 adds
+checks for errors, lifecycle, secrets and cancellation. This section changes
+when they land.
+
+| Case | Evidence | State |
+| --- | --- | --- |
+| A transport of the caller | C, C++, Go, Java, JavaScript and Ruby run `test_driver.py` or a native fixture from the package | Partial. The Python wheel runs only two example commands |
+| A secret provider | C, C++, Java, JavaScript and Ruby run `test_secrets.py` from the package | Partial |
+| Durable recovery with the journal opened again | [native.mjs](../../bindings/js/test/installed/native.mjs), and the Go suite from a downloaded module | Partial |
+| ABI mismatch | None | **Gap G1** |
+| Teardown and reentrancy of callbacks | A Node.js Worker that closes during a wait, in the source tree | **Gap G10** for the packages |
+| Equality and hash of an endpoint across layers | None. Java compares a whole pool | **Gap G10** |
+| Retry classes of a partial batch | None | **Gap G10** |
+| Refusal of a wrong link | The compiler refuses it in the typed languages. No test shows that it does | **Gap G10** |
+| Swift and Kotlin | The package helper does not build them | **Gap G11** |
+| Hosted package matrix | The `packages` job runs only for a tag or by hand. No run by hand is recorded | Open. Start it for the release candidate |
+
+## Milestone 7, estate boundaries
+
+| Case | Evidence | State |
+| --- | --- | --- |
+| A new coordinator before and after the decision | [control slice.rs](../../crates/control/tests/slice.rs) `a_coordinator_that_stops_before_the_decision_leaves_a_run_that_recovery_aborts` and the case after it | Fixture. Live in `estate-restart-before-live-2026-12-21.txt` |
+| A group that needs evidence of sync | [traffic.rs](../../crates/control/tests/traffic.rs), with the [recovery matrix](estate-recovery-matrix.md) | Fixture, with the overlay below. Live in `estate-group-revert-live-2026-12-21.txt` |
+| A compensation that keeps unresolved dependencies | [traffic.rs](../../crates/control/tests/traffic.rs) `grouped_revert_reopens_multiple_independent_inverses_in_reverse_order` | Fixture, with the overlay. Live is LAB-05 |
+| Independent peers | [control slice.rs](../../crates/control/tests/slice.rs) `a_refusal_after_the_decision_switches_back_the_participants_that_switched` | Fixture. Live is LAB-03 and LAB-04 |
+| A delegated DNS and the cohort that serves | [traffic.rs](../../crates/control/tests/traffic.rs) `the_switch_of_the_wide_ip_moves_the_traffic_after_every_device` | Fixture. Live is LAB-06 |
+| A release strategy of the customer, and an operation provider | The [strategy](../../crates/orchestrator/src/application.rs) is a closed list: blue/green and canary | **Gap G9** |
+| One service through three estates | No fixture has the [same-service scenario](planning.md#prove-both-boundaries-with-one-service) | **Gap G9** |
+| Bounded dispatch of work | No test counts the work in progress | **Gap G9** |
+
+## Gaps
+
+A gap closes with a test, or with a limit that the owner accepts and the
+manuals state.
+
+| ID | What is missing | What closes it | Proposed owner |
+| --- | --- | --- | --- |
+| G1 | The library exports no ABI version, and no binding compares one at load. [Async calls](async-calls.md#the-callback-abi) requires the check. An old library in a new package can crash or read a wrong field. | Code and tests in `bindings/` | Chunk 5 |
+| G2 | No test delays a request until after its run was cleaned up. | Fixture | Chunks 1 and 2b |
+| G3 | No repeatable test recovers a run in a new process. | Fixture | Chunks 1 and 2b |
+| G4 | No allocation provider: reserve, inspect, commit, release. Without it milestone 5 cannot start. | Design is ready. New code in the estate, the executor and one binding | Not assigned |
+| G5 | No install of a certificate, a key or a data group file with a switch of its reference. | Code or a limit, then a lab check | Not assigned |
+| G6 | No reset of counters as an operation without an inverse. | Code or a limit | Not assigned |
+| G7 | No test of a direct edit under a declaration, or of a create in the folder of an application. | Fixture, then a lab check of the marker that the device sets | 4b |
+| G8 | No firewall policy cycle, capability or edit. | Code, then a lab check with AFM provisioned | Not assigned |
+| G9 | The release strategy and the operation provider cannot be replaced, and the same-service scenario has no fixture. | Code and fixture | Not assigned |
+| G10 | The shared runtime cases of milestone 6 have no installed test. | Tests in each package | Chunk 5, then 7b |
+| G11 | No package check for Swift and Kotlin. | Package helper, and a macOS run | Chunk 5 |
+| G12 | 15 fixture tests pass in CI without a check, because their capability is missing. | See the next section | Steward |
+
+## Fixtures that need an overlay
+
+Some tests need a capability that no device has qualified. Without it they
+return at once, and Cargo counts them as passed. This applies to 14 tests in
+[traffic.rs](../../crates/control/tests/traffic.rs) and one in [onboarding.rs](../../crates/control/tests/onboarding.rs). One more, in
+[slice.rs](../../crates/execution/tests/slice.rs), then checks only the refusal. The CI workflow does not set the
+overlay, so a green run does not cover them.
+
+On `b19f4bef` they pass with an overlay in each of the three modes:
+
+| Mode | Capabilities | Result |
+| --- | --- | --- |
+| `sync-only` | The manual push | 86 passed, 0 failed |
+| `hold` | And the deferred writer and the group inverse | 86 passed, 0 failed |
+| `full` | And the independent inverse and the DO deployment | 86 passed, 0 failed |
+
+Each mode ran the two `slice` targets, `traffic` and `onboarding`.
+
+## Checks of 2026-12-23
+
+These checks ran on `b19f4bef`, on Linux x86-64 with Rust 1.100.1.
+
+| Check | Result |
+| --- | --- |
+| `cargo test --workspace --all-features` | All 987 tests pass. Six of them first failed on the machine, for want of clang-format 23.1.8, ruff 0.12.9 and the Perl module URI, and passed alone after the install. |
+| `check-layers`, `check-errors`, `check-links` | Pass |
+| Overlay fixtures | Pass in the three modes above |
+| Hosted [Rust workflow](https://github.com/bitwisecook/bigip-control-rs/actions/runs/51226510412) | Passed |
+| Hosted [Management bindings](https://github.com/bitwisecook/bigip-control-rs/actions/runs/51226510285) | Failed at "Check native Rust archive projections", so no later step ran |
+
+Four Rust examples fail the shared harnesses, because `dd0d1739` removed the
+expected text that they print: `archive_topology`, `pool_members`,
+`monitor_timing` and `virtual_configuration`. The other 14 checks of the Rust
+steps pass on this machine.
 
 ## Release candidate verification
 

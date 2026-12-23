@@ -7,6 +7,7 @@ pub mod asm;
 pub mod declared;
 mod exact;
 pub(crate) mod extensions;
+pub mod firewall;
 pub(crate) mod iapps;
 pub(crate) mod iapps_lx;
 pub(crate) mod onboarding;
@@ -19,9 +20,8 @@ use bigip_object::{Field, Form, Input, Kind};
 
 /// The kinds whose objects are in no partition. A bare name of one, such as
 /// `1.1`, is its full name. LAB-55 and LAB-59 show each one except the
-/// signature sets. `sys/provision` is also bare on a device, but its key here
-/// is `/MODULE`, which a journal keeps.
-const NO_FOLDER: [&str; 11] = [
+/// signature sets.
+const NO_FOLDER: [&str; 12] = [
     "asm/signature-sets",
     "auth/partition",
     "auth/user",
@@ -30,6 +30,7 @@ const NO_FOLDER: [&str; 11] = [
     "sys/db",
     "sys/disk/logical-disk",
     "sys/management-ip",
+    bigip_planner::baseline::PROVISION,
     "sys/service",
     "sys/software/image",
     "sys/software/volume",
@@ -100,11 +101,12 @@ pub(crate) fn bare_names(input: &mut Input, folder: &str) {
     }
 }
 
-/// The entries of a DNS object that the catalogue has only as text: the native
+/// The entries of an object that the catalogue has only as text: the native
 /// field and the kind of each entry. Each codec reads them as parts.
-pub(crate) fn dns_entries(kind: &Kind) -> Option<(&'static str, Kind)> {
+pub(crate) fn text_entries(kind: &Kind) -> Option<(&'static str, Kind)> {
     let path = kind.path();
     let field = match path.split('/').collect::<Vec<_>>()[..] {
+        ["ltm", "data-group", "internal"] => "records",
         ["gtm", "server"] => "virtual-servers",
         ["gtm", "pool", _] => "members",
         ["gtm", "wideip", _] => "pools",

@@ -62,15 +62,18 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
   - [x] Compile site instances from selected estate unit labels and reviewed role-to-authority bindings. [Native workload fixtures](../crates/control/tests/native_workload.rs) verify local links and refuse missing or ambiguous placement and cross-authority links.
   - [x] In fixtures, cover inventory-derived dimensions, bridges to existing DNS entries, pack expansion, iRule artefacts and deferred inputs. A deferred input or a missing bridge entry stops the stage before a write.
   - [x] In fixtures, create and remove the entries of pools, DNS servers and wide IPs on REST and tmsh, with an inverse. The writes stay refused until the lab qualifies them (LAB-64 to LAB-69).
-  - [ ] Create bridge entries, add other bridge kinds and content formats, and qualify iRule creation and live readiness.
+  - [x] In fixtures, a managed bridge makes the DNS server entry and the pool member, claims them and reverts only them. A document edits the records of an internal data group, and can require a WAF policy through a rule of an LTM policy.
+  - [ ] Add the entries of pools, DNS servers, DNS pools and wide IPs to the document, a link from a pool to its monitors, a read of the workload status, and the update of an entry that a workload made (LAB-13). Add codecs for the rules of an LTM policy and for the policies and profiles of a virtual server. Qualify iRule creation, the bridges and the data group records live (LAB-75, LAB-76).
 - [ ] **Classic iApps**
   - [x] Preview creation, reconfiguration and retirement from a reviewed template or service. Keep protected inputs out of previews and journals. Verify that creation recovery requires the exact acknowledged service, template and generation, and never repeats the POST.
   - [x] Verify in fixtures that creation and reconfiguration require the installed reviewed template generation, the exact acknowledged service generation and readiness flags. Recovery sends one write and keeps protected values out of the evidence.
-  - [ ] Qualify live lifecycle and template-input readback. Verify drift attribution and exclusion across writers.
+  - [x] In fixtures, a creation records its owner, and a read names the run that made the generation on the device. Any other writer stays unknown.
+  - [ ] Qualify live lifecycle and template-input readback. Verify drift attribution and exclusion across writers (LAB-78).
 - [ ] **iApps LX**
   - [x] Preview block creation, input replacement, activation, deactivation and deletion. Verify generation checks, task recovery and no replay in fixtures.
   - [x] Verify in fixtures that an input update settles only at the acknowledged generation in its original steady state. A newer generation keeps the receipt in doubt without replay.
-  - [ ] Qualify live lifecycle per processor and installed package. Verify complete evidence for protected inputs and block ownership.
+  - [x] In fixtures, accept a 202 reply and wait for a steady block. A processor that fails ends the run as refused, and a 4xx reply is a refusal unless the block changed. This follows the replies of LAB-15 and LAB-71.
+  - [ ] Qualify live lifecycle per processor and installed package. Verify complete evidence for protected inputs and block ownership (LAB-77, LAB-78).
 - [ ] **Declarative API workloads**
   - [x] Put deployment, readback and retirement behind checked workload transactions. Verify retirement and one-DELETE recovery with both hosts on isolated lab1.
   - [x] In the public Python fixture, reopen the original Declarative API run for an identical request. Refuse changed declarations and retirement under the same request ID before sending another write.
@@ -92,10 +95,10 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
   - [x] On lab2, distinguish tmctl's aggregate label, which advanced with the device read clock, from the stable native TMM segment label. The SDK kept sample time and counter epoch absent on these routes.
   - [ ] Extend the carrier and role matrix beyond the serving-listener check and qualify device-clock and counter-epoch evidence.
 - [ ] **12a. Access.** Keep the verified session, role, grant and SSH carrier paths. Fixtures refuse empty or ungranted save scopes and reserve full saves for an all-partition grant. In fixtures, a named secret field of an existing object goes once over SSH as tmsh input, inside the fenced transaction, and no record holds it. Finish live role-by-role qualification, scoped saves and these secret writes.
-- [ ] **12b. Content and files.** Keep the layered transfer, digest, snapshot and artefact paths. Fixtures verify bounded shell ranges even when a file grows after sizing, and refuse a REST download whose reported size changes between parts. Finish field-by-field live evidence and administrator/partition-role coverage.
+- [ ] **12b. Content and files.** Keep the layered transfer, digest, snapshot and artefact paths. Fixtures verify bounded shell ranges even when a file grows after sizing, and refuse a REST download whose reported size changes between parts. BIG-IP refuses SFTP reads in its archive folders, so the SSH transport reads them through the shell of the session. Finish field-by-field live evidence and administrator/partition-role coverage (LAB-72).
 - [ ] **12c. Transactions.** Keep unit, receipt, fence and recovery fixtures. The WAF bulk fixture holds an ambiguous attempt mark and settles only after a unique matching task appears, without posting again. Finish the live drop/restart/concurrency matrix, including WAF bulk and access apply.
 - [ ] **12d. Apply cycles.** Verify Access and LTM activation and recovery for the remaining lab routes and field effects.
-- [ ] **12e. Advanced WAF.** Fixtures cover each writable policy field and part on HTTPS and asm over shell, against the exported document. The GUI check has nothing to test until a device scan gives the `gui-control` records. Finish GUI coverage and lab apply, inverse, and policy comparison across carriers and documents.
+- [ ] **12e. Advanced WAF.** Fixtures cover each writable policy field and part on HTTPS and asm over shell, against the exported document. The scan of LAB-45 found 62 controls with a field and 354 without one. Turn on the GUI check with these records and a reviewed list of gaps, then add the missing fields. Finish GUI coverage and lab apply, inverse, and policy comparison across carriers and documents.
 - [ ] **12f. Virtual transactions.** Demonstrate one mixed-policy prepare, switch and finish in the lab with failures in each phase and fence refusal.
 - [ ] **12g. Estate transactions**
   - [ ] Qualify native following-participant refusal. The standalone pilot stopped at native `UPDATING` before target validation. Acknowledged discard and restoration verified the appliance baseline. Resolve the original SDK receipt through a supported disposition before repeating the pilot.
@@ -167,7 +170,7 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
 
 ### Acceptance and release
 
-Use the [acceptance evidence matrix](design/acceptance-evidence.md) to review milestone coverage and verification results for the release candidate.
+Use the [acceptance evidence matrix](design/acceptance-evidence.md) to review milestone coverage and verification results for the release candidate. It names the test or the gap of each case. The allocation provider, the install of a certificate or data group file with a switch, the reset of counters, the firewall policy edit, and the replaceable release strategy and operation provider (G4, G5, G6, G8 and G9) have no code yet, and each has an owner on the whiteboard.
 
 - [ ] **Milestone 1.** Sign off contracts, providers, negotiated ABI and protected resolution.
 - [ ] **Milestone 2.** Record complete vertical-slice fault and installed-binding evidence.

@@ -18,6 +18,7 @@ pub mod iapps_lx;
 pub mod lifecycle;
 pub mod order;
 pub mod parts;
+pub mod rule_text;
 
 /// A path in an object, such as `members` / `/P/web1:8443` / `ratio`.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -116,10 +117,29 @@ pub enum Edit {
         /// The fields that the host manages.
         managed: BTreeSet<Box<str>>,
     },
+    /// Make an object or an entry that is absent. One that is present must
+    /// have these values, and it never changes: a different value is a
+    /// blocker. So an entry in an object that others share is made one time.
+    Ensure {
+        /// The object or the entry.
+        key: ObjectRef,
+        /// Its fields.
+        fields: BTreeMap<Box<str>, Value>,
+    },
     /// Verify that a dependency is present without claiming or changing it.
     RequirePresent {
         /// The borrowed object.
         key: ObjectRef,
+    },
+    /// Verify that a field of an object, or of an entry in it, names another
+    /// object, without claiming or changing either.
+    RequireLink {
+        /// The object or the entry that has the field.
+        key: ObjectRef,
+        /// The field.
+        field: Box<str>,
+        /// The full name that the field must contain.
+        name: Box<str>,
     },
     /// Put the change of the owner of an apply cycle into effect this way,
     /// in place of the setting of the catalogue. It changes no field.
@@ -175,8 +195,16 @@ impl Edit {
             | Self::Secret { key, .. }
             | Self::Converge { key, .. }
             | Self::Activation { key, .. }
+            | Self::Ensure { key, .. }
+            | Self::RequireLink { key, .. }
             | Self::RequirePresent { key } => key,
         }
+    }
+
+    /// Whether the edit only checks a dependency, and changes nothing.
+    #[must_use]
+    pub fn is_requirement(&self) -> bool {
+        matches!(self, Self::RequirePresent { .. } | Self::RequireLink { .. })
     }
 
     /// The object to read for the edit. A device gives a part only in the
@@ -389,7 +417,7 @@ pub fn plan(baselines: &BTreeMap<ObjectRef, Observation>, edits: &[Edit]) -> Pla
         return baseline::plan_provisioning(baselines, edits, edit);
     }
     if let Some(edit) = edits.iter().find(|edit| {
-        !matches!(edit, Edit::RequirePresent { .. })
+        !edit.is_requirement()
             && matches!(
                 edit.key().kind.path().as_str(),
                 iapps::SERVICE | iapps::TEMPLATE
@@ -397,9 +425,10 @@ pub fn plan(baselines: &BTreeMap<ObjectRef, Observation>, edits: &[Edit]) -> Pla
     }) {
         return iapps::plan(baselines, edits, edit);
     }
-    if let Some(edit) = edits.iter().find(|edit| {
-        !matches!(edit, Edit::RequirePresent { .. }) && edit.key().kind.path() == iapps_lx::KIND
-    }) {
+    if let Some(edit) = edits
+        .iter()
+        .find(|edit| !edit.is_requirement() && edit.key().kind.path() == iapps_lx::KIND)
+    {
         return iapps_lx::plan(baselines, edits, edit.key());
     }
     let mut planner = Planner {
@@ -410,7 +439,7 @@ pub fn plan(baselines: &BTreeMap<ObjectRef, Observation>, edits: &[Edit]) -> Pla
     for edit in edits {
         let key = edit.key();
         if key.parent.is_some()
-            && matches!(edit, Edit::Add { .. } | Edit::Converge { .. })
+            && parts::makes(edit)
             && baselines
                 .get(root(key))
                 .is_some_and(|owner| owner.presence == Presence::Absent)
@@ -487,6 +516,18 @@ impl Planner<'_> {
                 (key.parent.is_some() && owner.presence == Presence::Absent)
                     .then(|| absent_part(owner, key))
             };
+            if let Some(field) = parts::hidden(self.baselines, key) {
+                self.plan.blockers.push(blocker(
+                    Class::Unsupported,
+                    "bigip.preview.opaque",
+                    format!(
+                        "this read gives {} {field} only as text, so {key} is not known",
+                        root(key)
+                    ),
+                    key,
+                ));
+                return;
+            }
             let Some(part) = part_baseline(self.baselines, key).or_else(with_owner) else {
                 self.plan.requirements.push(Requirement::Read(key.clone()));
                 return;
@@ -494,7 +535,7 @@ impl Planner<'_> {
             derived = part;
             &derived
         };
-        if !matches!(edit, Edit::RequirePresent { .. })
+        if !edit.is_requirement()
             && let Some(owner) = iapps::owner(self.baselines, baseline)
         {
             self.plan.blockers.push(blocker(
@@ -522,11 +563,105 @@ impl Planner<'_> {
             Edit::Converge {
                 desired, managed, ..
             } => self.converge(baseline, desired, managed),
+            Edit::Ensure { fields, .. } => self.ensure(baseline, fields),
             Edit::RequirePresent { .. } => {
                 self.present(baseline);
             }
+            Edit::RequireLink { field, name, .. } => self.link(baseline, field, name),
             // The adaptor reads it when it arranges the units.
             Edit::Activation { .. } => {}
+        }
+    }
+
+    /// Checks that a field names an object. REST gives a collection that the
+    /// catalogue does not describe under the name of its reference.
+    fn link(&mut self, baseline: &Observation, field: &str, name: &str) {
+        if !self.present(baseline) {
+            return;
+        }
+        let key = &baseline.key;
+        let native = format!("{field}Reference");
+        let mut read = false;
+        let mut objects = vec![baseline];
+        while let Some(object) = objects.pop() {
+            let mut state = object.field(field);
+            if matches!(state, FieldState::Unread(_)) {
+                state = object.field(&native);
+            }
+            read |= !matches!(state, FieldState::Unread(_));
+            let found = match state {
+                FieldState::Known { value, .. } => match value {
+                    Value::Text(text) => *text == *name,
+                    Value::List(names) => names.contains(&Value::from(name)),
+                    _ => false,
+                },
+                FieldState::Opaque(text) => names_object(&text, name),
+                _ => false,
+            };
+            if found {
+                return;
+            }
+            objects.extend(object.parts.values());
+        }
+        self.plan.blockers.push(if read {
+            blocker(
+                Class::NotFound,
+                "bigip.preview.absent",
+                format!("{key} has no {field} {name}"),
+                key,
+            )
+        } else {
+            blocker(
+                Class::Stale,
+                "bigip.preview.incomplete-baseline",
+                format!("{key} {field} was not read"),
+                key,
+            )
+        });
+    }
+
+    fn ensure(&mut self, baseline: &Observation, fields: &BTreeMap<Box<str>, Value>) {
+        if baseline.presence == Presence::Absent {
+            self.add(baseline, fields);
+            return;
+        }
+        let key = &baseline.key;
+        for (field, value) in fields {
+            let before = baseline.field(field);
+            let same = before
+                .value()
+                .is_some_and(|now| rule_text::same(&key.kind, field, now, value));
+            if !same {
+                self.plan.blockers.push(if matches!(before, FieldState::Unread(_)) {
+                    blocker(
+                        Class::Stale,
+                        "bigip.preview.incomplete-baseline",
+                        format!("{key} {field} was not read"),
+                        key,
+                    )
+                } else {
+                    blocker(
+                        Class::Conflict,
+                        "bigip.preview.exists",
+                        format!(
+                            "{key} is present with another {field}, and this plan only makes it when it is absent"
+                        ),
+                        key,
+                    )
+                });
+            }
+            self.plan.differences.push(Difference {
+                key: key.clone(),
+                path: FieldPath::new([field.as_ref()]),
+                before,
+                proposed: Proposed::Value(value.clone()),
+                classification: if same {
+                    Classification::NoChange
+                } else {
+                    Classification::ManagedChange
+                },
+                baseline: baseline.provenance.revision,
+            });
         }
     }
 
@@ -693,7 +828,9 @@ impl Planner<'_> {
             _ => {}
         }
         let same = match &change {
-            Change::Set(value) => before.value() == Some(value),
+            Change::Set(value) => before
+                .value()
+                .is_some_and(|now| rule_text::same(&object.key.kind, &field, now, value)),
             Change::Null => before == FieldState::ExplicitNull,
             _ => matches!(
                 before,
@@ -994,6 +1131,16 @@ fn restore(before: &FieldState) -> Change {
 
 fn blocker(class: Class, code: &str, message: String, key: &ObjectRef) -> Problem {
     Problem::new(class, code, message).target(key.to_string())
+}
+
+/// Whether text that the catalogue does not describe has a name as one of its
+/// words. tmsh shows an object of `/Common` with its short name.
+fn names_object(text: &str, name: &str) -> bool {
+    let short = name
+        .strip_prefix("/Common/")
+        .filter(|_| text.trim_start().starts_with('{'));
+    text.split(|c: char| c.is_whitespace() || matches!(c, '{' | '}' | '"'))
+        .any(|word| word == name || Some(word) == short)
 }
 
 #[cfg(test)]

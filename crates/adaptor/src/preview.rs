@@ -5,7 +5,7 @@
 
 use bigip_call::{Class, Problem};
 use bigip_object::ObjectRef;
-use bigip_planner::{Classification, Difference, Plan, Proposed, Requirement};
+use bigip_planner::{Change, Classification, Difference, Plan, Proposed, Requirement};
 use serde_json::{Value as Json, json};
 use sha2::{Digest, Sha256};
 
@@ -51,6 +51,19 @@ pub enum CreationClaims {
     },
 }
 
+/// An entry that a change makes in an object that stays.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct NewEntry<'a> {
+    /// The entry.
+    pub key: &'a ObjectRef,
+    /// Its fields.
+    pub fields: &'a std::collections::BTreeMap<Box<str>, bigip_object::Value>,
+    /// The owner that claims it, if the transaction has one.
+    pub owner: Option<&'a str>,
+    /// The change that takes it away.
+    pub inverse: &'a Change,
+}
+
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Preview {
     /// The differences.
@@ -76,6 +89,8 @@ pub struct Preview {
     pub typed_intent: Option<String>,
     /// A native workload's policy for claims on creation or rollback.
     pub creation_claims: Option<CreationClaims>,
+    /// The owner of the transaction.
+    pub owner: Option<String>,
     /// The internal units, for qualification and execution.
     pub(crate) raw: Vec<Unit>,
 }
@@ -115,6 +130,7 @@ impl Preview {
             groups: Vec::new(),
             typed_intent: None,
             creation_claims: None,
+            owner: None,
             raw: units,
         }
     }
@@ -163,6 +179,33 @@ impl Preview {
     pub fn inverse(&self) -> Vec<bigip_planner::Operation> {
         let units: Vec<_> = self.raw.iter().flat_map(Unit::each).collect();
         units.into_iter().rev().flat_map(Unit::inverse).collect()
+    }
+
+    /// The entries that the change makes in objects that stay, such as the
+    /// entry of a DNS server.
+    #[must_use]
+    pub fn new_entries(&self) -> Vec<NewEntry<'_>> {
+        let operations = || {
+            self.raw
+                .iter()
+                .flat_map(Unit::each)
+                .flat_map(|unit| &unit.operations)
+        };
+        let made = |key: &ObjectRef| {
+            operations().any(|op| op.target == *key && matches!(op.change, Change::Create(_)))
+        };
+        operations()
+            .filter(|op| op.target.parent.is_some() && !made(bigip_planner::root(&op.target)))
+            .filter_map(|op| match &op.change {
+                Change::Create(fields) => Some(NewEntry {
+                    key: &op.target,
+                    fields,
+                    owner: self.owner.as_deref(),
+                    inverse: &op.inverse,
+                }),
+                _ => None,
+            })
+            .collect()
     }
 
     /// Admits an ordered plan: one driver, or groups that the program
@@ -245,7 +288,7 @@ impl Preview {
     #[must_use]
     pub fn to_json(&self) -> Json {
         let mut stored = json!({
-            "differences": self.differences.iter().map(|d| json!({
+            "differences": self.differences.iter().map(|d| { let mut stored = json!({
                 "key": {"kind": d.key.kind.path(), "name": d.key.name.as_deref()},
                 "path": d.path.0.iter().map(AsRef::as_ref).collect::<Vec<&str>>(),
                 "before": d.before.value().map(value_json),
@@ -256,7 +299,11 @@ impl Preview {
                     Classification::Pending => "pending",
                 },
                 "baseline": d.baseline,
-            })).collect::<Vec<_>>(),
+            });
+            if let Some(object) = &d.key.parent {
+                stored["key"]["parent"] = crate::port::key_json(object);
+            }
+            stored }).collect::<Vec<_>>(),
             "units": self.raw.iter().map(Unit::to_json).collect::<Vec<_>>(),
             "blockers": self.blockers.iter().map(|b| b.code.clone()).collect::<Vec<_>>(),
             "irreversible": self.irreversible.iter().map(|p| json!({
@@ -270,6 +317,24 @@ impl Preview {
                 "keys": g.keys.iter().map(ToString::to_string).collect::<Vec<_>>(),
             })).collect::<Vec<_>>(),
         });
+        let entries: Vec<_> = self
+            .new_entries()
+            .iter()
+            .map(|entry| {
+                let fields: serde_json::Map<_, _> = entry
+                    .fields
+                    .iter()
+                    .map(|(name, value)| (name.to_string(), value_json(value)))
+                    .collect();
+                json!({
+                    "key": crate::port::key_json(entry.key), "fields": fields,
+                    "owner": entry.owner, "inverse": crate::port::change_json(entry.inverse),
+                })
+            })
+            .collect();
+        if !entries.is_empty() {
+            stored["entries"] = json!(entries);
+        }
         if let Some(claims) = &self.creation_claims {
             stored["creation_claims"] = json!(claims);
         }

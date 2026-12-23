@@ -13,6 +13,7 @@ mod claim;
 pub mod config_sync;
 mod created_claims;
 mod deferred_switch;
+mod writer;
 pub use deferred_switch::has_deferred_group_route;
 pub mod estate;
 mod gate;
@@ -23,10 +24,12 @@ mod journal_scope;
 mod prepare;
 
 pub use claim::{
-    Claim, Creation, claim_changed, claim_id, claimed_by_other, no_claims, owned_object,
+    Claim, Creation, claim_changed, claim_id, claimed_by_other, claims_against, claims_inside,
+    no_claims, owned_object,
 };
 pub use gate::{Gate, PARALLEL, Pass};
 pub use prepare::{LOCK_SECONDS, LockRecord, LockState, arrange};
+pub use writer::{LastWriter, Unproven, last_writer};
 
 use std::collections::BTreeMap;
 use std::fs;
@@ -327,6 +330,13 @@ pub trait Store: Send + Sync {
     fn get_claim(&self, _id: &str) -> Result<Option<Claim>, Problem> {
         Ok(None)
     }
+    /// Every ownership claim, also of an object that a run reserves. There is
+    /// no default: a store that keeps claims and gives none here would let
+    /// another owner change a claimed entry.
+    ///
+    /// # Errors
+    /// The problem of the store.
+    fn claims(&self) -> Result<Vec<Claim>, Problem>;
 }
 
 fn store_problem(error: impl std::fmt::Display) -> Problem {
@@ -568,6 +578,10 @@ impl Store for FileStore {
     fn get_claim(&self, id: &str) -> Result<Option<Claim>, Problem> {
         read_record(&self.claim_directory(), id)
     }
+
+    fn claims(&self) -> Result<Vec<Claim>, Problem> {
+        read_records(&self.claim_directory())
+    }
 }
 
 /// A store in memory, for tests and previews.
@@ -655,6 +669,16 @@ impl Store for MemoryStore {
 
     fn get_claim(&self, id: &str) -> Result<Option<Claim>, Problem> {
         Ok(self.2.lock().map_err(store_problem)?.get(id).cloned())
+    }
+
+    fn claims(&self) -> Result<Vec<Claim>, Problem> {
+        Ok(self
+            .2
+            .lock()
+            .map_err(store_problem)?
+            .values()
+            .cloned()
+            .collect())
     }
 }
 
@@ -809,9 +833,15 @@ pub fn edit_json(edit: &Edit) -> Json {
             serde_json::json!({"op": "add", "key": key_json(key), "fields": fields(f)})
         }
         Edit::Delete { key } => serde_json::json!({"op": "delete", "key": key_json(key)}),
+        Edit::Ensure { key, fields: f } => {
+            serde_json::json!({"op": "ensure", "key": key_json(key), "fields": fields(f)})
+        }
         Edit::RequirePresent { key } => {
             serde_json::json!({"op": "require-present", "key": key_json(key)})
         }
+        Edit::RequireLink { key, field, name } => serde_json::json!({
+            "op": "require-link", "key": key_json(key), "field": field, "name": name,
+        }),
         Edit::Secret {
             key,
             path: p,
@@ -850,6 +880,13 @@ pub fn json_edit(value: &Json) -> Option<Edit> {
             value["path"].as_array()?.iter().filter_map(Json::as_str),
         ))
     };
+    let fields = || {
+        value["fields"]
+            .as_object()?
+            .iter()
+            .map(|(name, v)| Some((name.as_str().into(), untagged(v)?)))
+            .collect::<Option<_>>()
+    };
     Some(match value["op"].as_str()? {
         "set" => Edit::Set {
             key,
@@ -864,14 +901,19 @@ pub fn json_edit(value: &Json) -> Option<Edit> {
         "clear" => Edit::Clear { key, path: path()? },
         "add" => Edit::Add {
             key,
-            fields: value["fields"]
-                .as_object()?
-                .iter()
-                .map(|(name, v)| Some((name.as_str().into(), untagged(v)?)))
-                .collect::<Option<_>>()?,
+            fields: fields()?,
+        },
+        "ensure" => Edit::Ensure {
+            key,
+            fields: fields()?,
         },
         "delete" => Edit::Delete { key },
         "require-present" => Edit::RequirePresent { key },
+        "require-link" => Edit::RequireLink {
+            key,
+            field: value["field"].as_str()?.into(),
+            name: value["name"].as_str()?.into(),
+        },
         "secret" => Edit::Secret {
             key,
             path: path()?,
@@ -1263,7 +1305,10 @@ impl<'a> Executor<'a> {
         let requirements = |edits: &[Json]| {
             edits
                 .iter()
-                .filter(|edit| edit["op"] == "require-present")
+                .filter(|edit| {
+                    let checks = ["require-present", "require-link", "ensure"];
+                    edit["op"].as_str().is_some_and(|op| checks.contains(&op))
+                })
                 .cloned()
                 .collect::<Vec<_>>()
         };
@@ -1457,22 +1502,13 @@ impl<'a> Executor<'a> {
                 record.id.clone(),
             )
         };
-        let changed: std::collections::BTreeSet<_> = edits
-            .iter()
-            .filter(|edit| !matches!(edit, Edit::RequirePresent { .. }))
-            .map(|edit| owned_object(edit.key()))
-            .collect();
-        for key in changed {
-            if let Some(claim) = self
-                .store
-                .get_claim(&claim_id(self.appliance.authority(), key))?
-                && let Err(cause) = claim.check(key, owner.as_deref(), Some(&run))
-            {
-                return Ok(Err(Outcome::NotCommitted {
-                    proof: Proof::NotSent,
-                    cause,
-                }));
-            }
+        let authority = self.appliance.authority();
+        let claimed = claims_against(self.store, authority, &edits, owner.as_deref(), Some(&run))?;
+        if let Some(cause) = claimed.into_iter().next() {
+            return Ok(Err(Outcome::NotCommitted {
+                proof: Proof::NotSent,
+                cause,
+            }));
         }
         let approved_preview = Preview::from_units(approved.clone());
         let fresh = match self.appliance.refresh(call, &approved_preview, &edits) {

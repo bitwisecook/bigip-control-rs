@@ -7,7 +7,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use bigip_call::{Class, Problem};
-use bigip_object::{Kind, ObjectRef, Observation, Presence, Value};
+use bigip_object::{FieldState, Kind, ObjectRef, Observation, Presence, Value};
 
 use crate::{Change, Edit, Operation, Plan, blocker, root};
 
@@ -22,11 +22,19 @@ pub fn order_field(kind: &Kind) -> Option<&'static str> {
     }
 }
 
+/// Whether an edit makes its object when it is absent.
+pub(crate) fn makes(edit: &Edit) -> bool {
+    matches!(
+        edit,
+        Edit::Add { .. } | Edit::Converge { .. } | Edit::Ensure { .. }
+    )
+}
+
 /// The objects that the edits can make.
 pub(crate) fn made(edits: &[Edit]) -> BTreeSet<&ObjectRef> {
     edits
         .iter()
-        .filter(|edit| matches!(edit, Edit::Add { .. } | Edit::Converge { .. }))
+        .filter(|edit| makes(edit))
         .map(Edit::key)
         .collect()
 }
@@ -146,6 +154,20 @@ pub(crate) fn check_places(baselines: &BTreeMap<ObjectRef, Observation>, plan: &
     plan.blockers.extend(blockers);
 }
 
+/// The field that has the entries of this kind only as tmsh text, when the read
+/// gave none of them as a part. Then a missing part does not prove an absent entry.
+pub(crate) fn hidden<'k>(
+    baselines: &BTreeMap<ObjectRef, Observation>,
+    key: &'k ObjectRef,
+) -> Option<&'k str> {
+    let owner = baselines.get(key.parent.as_deref()?)?;
+    let field = key.kind.as_str().rsplit([' ', '/']).next()?;
+    let text = matches!(owner.field(field), FieldState::Opaque(text)
+        if text.trim_start().starts_with('{') && text.contains(|c: char| c.is_alphanumeric()));
+    let shown = owner.parts.values().any(|part| part.key.kind == key.kind);
+    (text && !shown).then_some(field)
+}
+
 /// The blocker for an entry of an object that is absent and that no edit
 /// makes.
 pub(crate) fn no_owner(key: &ObjectRef) -> Problem {
@@ -178,5 +200,96 @@ pub(crate) fn implied(kind: &Kind, name: &str, text: &str) -> bool {
         // A status that the monitor gives, and not a setting.
         "state" => matches!(text, "up" | "down" | "unchecked" | "checking"),
         _ => false,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use bigip_object::Provenance;
+
+    use super::*;
+    use crate::plan;
+
+    fn server(entries: &[(&str, &str)]) -> BTreeMap<ObjectRef, Observation> {
+        let provenance = Provenance {
+            source: "fixture".into(),
+            revision: Some(1),
+            complete: true,
+        };
+        let key = ObjectRef::new("gtm/server", "/P/edge");
+        let mut owner = Observation::present("dns", key.clone(), provenance.clone());
+        for (name, destination) in entries {
+            let mut part = Observation::present("dns", entry(name), provenance.clone());
+            let value = FieldState::explicit(*destination);
+            part.fields.insert("destination".into(), value);
+            owner.parts.insert((*name).into(), part);
+        }
+        BTreeMap::from([(key, owner)])
+    }
+
+    fn entry(name: &str) -> ObjectRef {
+        ObjectRef::new("gtm/server", "/P/edge").part("gtm/server/virtual-servers", name)
+    }
+
+    fn ensure(name: &str, destination: &str) -> Edit {
+        Edit::Ensure {
+            key: entry(name),
+            fields: BTreeMap::from([("destination".into(), destination.into())]),
+        }
+    }
+
+    #[test]
+    fn an_ensured_entry_is_made_one_time_and_never_changed() {
+        let baselines = server(&[("/P/a", "192.0.2.1:80")]);
+        let made = plan(&baselines, &[ensure("/P/b", "192.0.2.2:80")]);
+        assert_eq!(made.blockers, []);
+        assert_eq!(made.operations.len(), 1);
+        assert_eq!(made.operations[0].inverse, Change::Delete);
+
+        let same = plan(&baselines, &[ensure("/P/a", "192.0.2.1:80")]);
+        assert_eq!((same.blockers.len(), same.operations.len()), (0, 0));
+
+        let other = plan(&baselines, &[ensure("/P/a", "192.0.2.9:80")]);
+        assert_eq!(other.operations, []);
+        assert_eq!(other.blockers[0].code, "bigip.preview.exists");
+        assert!(other.blockers[0].message.contains("destination"));
+    }
+
+    #[test]
+    fn an_ensured_entry_needs_its_object() {
+        let mut baselines = server(&[]);
+        for owner in baselines.values_mut() {
+            owner.presence = Presence::Absent;
+        }
+        let plan = plan(&baselines, &[ensure("/P/a", "192.0.2.1:80")]);
+        assert_eq!(plan.operations, []);
+        assert_eq!(plan.blockers[0].code, "bigip.preview.absent");
+    }
+
+    #[test]
+    fn entries_that_a_read_gives_only_as_text_are_not_known() {
+        let provenance = Provenance {
+            source: "tmsh".into(),
+            revision: None,
+            complete: true,
+        };
+        let key = ObjectRef::new("ltm/policy", "/P/routing");
+        let rule = key.clone().part("ltm/policy/rules", "waf");
+        let edit = Edit::RequireLink {
+            key: rule,
+            field: "policy".into(),
+            name: "/P/protection".into(),
+        };
+        let mut policy = Observation::present("east", key.clone(), provenance);
+        let mut code = |text: &str| {
+            let text = FieldState::Opaque(text.into());
+            policy.fields.insert("rules".into(), text);
+            let baselines = BTreeMap::from([(key.clone(), policy.clone())]);
+            plan(&baselines, std::slice::from_ref(&edit)).blockers[0]
+                .code
+                .clone()
+        };
+        assert_eq!(code("{ waf { ordinal 1 } }"), "bigip.preview.opaque");
+        assert_eq!(code("{ }"), "bigip.preview.absent");
     }
 }

@@ -21,6 +21,7 @@ use bigip_transport::{
 use serde_json::{Value, json};
 
 pub mod access;
+pub mod firewall;
 pub mod gtm;
 pub mod waf;
 
@@ -252,6 +253,8 @@ pub struct State {
     pub virtuals: BTreeMap<String, Vec<String>>,
     /// The objects of the DNS module, by kind and full path.
     pub gtm: gtm::Objects,
+    /// The firewall policies and their compiler.
+    pub firewall: firewall::Firewall,
     /// The reply to a GET of each of these paths, without its query, in
     /// place of the one that the state gives.
     pub replies: BTreeMap<String, Value>,
@@ -1295,6 +1298,12 @@ impl State {
         if let Some(answer) = self.apply_access(method, route, body, generation) {
             return answer;
         }
+        if let Some(stored) = self.firewall.apply(method, route, body) {
+            self.generation = generation;
+            return stored
+                .then(|| json!({}))
+                .ok_or_else(|| (404, "01020036:3: The requested rule was not found.".into()));
+        }
         if let Some(answer) = gtm::apply(&mut self.gtm, method, route, body, generation) {
             if answer.is_ok() {
                 self.generation = generation;
@@ -1486,7 +1495,7 @@ impl State {
         match self.data_groups.get(&name) {
             Some((records, generation)) => reply(
                 200,
-                &json!({"fullPath": name, "generation": generation,
+                &json!({"fullPath": name, "generation": generation, "type": "string",
                         "records": records.iter().map(|(k, v)| json!({"name": k, "data": v})).collect::<Vec<_>>()}),
             ),
             None => error(
@@ -1782,11 +1791,18 @@ impl State {
         self.hidden.iter().find_map(names)
     }
 
-    /// The reply for an object in a hidden partition, or for a folder.
-    fn partition_reply(&self, request: &HttpRequest) -> Option<HttpReply> {
+    /// The reply for an object in a hidden partition, for the firewall or for
+    /// a folder.
+    fn first_reply(&mut self, request: &HttpRequest) -> Option<HttpReply> {
         if let Some(name) = self.hidden_object(&request.path.replace('~', "/")) {
             let text = format!("01020036:3: The requested object ({name}) was not found.");
             return Some(error(404, &text));
+        }
+        if let Some(answer) = self.firewall.rest(&request.method, &request.path) {
+            return Some(match answer {
+                Ok(body) => reply(200, &body),
+                Err(text) => error(400, &text),
+            });
         }
         let folder = request.path.strip_prefix("/mgmt/tm/sys/folder/")?;
         let name = path_name(folder.split('?').next()?);
@@ -1815,7 +1831,7 @@ impl HttpExchange for Device {
             Some(Point::Reply(status, message)) => return Ok(error(status, message)),
             _ => {}
         }
-        let reply = match state.partition_reply(request) {
+        let reply = match state.first_reply(request) {
             Some(reply) => reply,
             None => state.handle(request),
         };
@@ -2087,6 +2103,11 @@ impl Device {
                     name,
                     ..,
                 ] if inside => tmsh_monitor_line(&mut state, line, verb, name),
+                ["modify", "security", "firewall", "policy", name, rest @ ..] if inside => state
+                    .firewall
+                    .line(name, rest)
+                    .then_some(())
+                    .ok_or_else(|| format!("01020036:3: The requested rule was not found: {line}")),
                 [] => Ok(()),
                 _ if inside => Err(format!("Syntax Error: the fixture does not model {line}")),
                 _ => Ok(()),
@@ -2185,6 +2206,9 @@ impl Device {
                 stderr: format!("01020036:3: The requested object ({name}) was not found."),
                 exit: Some(1),
             };
+        }
+        if let Some(reply) = self.state().firewall.tmsh(&command) {
+            return reply;
         }
         if let Some((_, name)) = command.split_once("list sys folder /") {
             let name = name.split(' ').next().unwrap_or_default();

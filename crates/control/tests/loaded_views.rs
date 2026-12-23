@@ -149,6 +149,28 @@ fn a_typed_edit_of_a_rule_changes_its_source() -> Result<(), Error> {
     Ok(())
 }
 
+#[test]
+fn a_rule_that_differs_only_at_its_ends_is_not_written_again() -> Result<(), Error> {
+    let rule = ObjectRef::new("ltm/rule", "/P/web");
+    let (fixture, device) = rest(&[("ltm/rule", "/P/web", json!({"apiAnonymous": RULE}))]);
+    let mut tx = device.transaction(None);
+    ltm::RuleEdit::new(&mut tx, &rule)?.set_definition(format!("\n\n  {RULE} \n\n"));
+    tx.load(&Call::new())?;
+    assert_eq!(tx.preview().units.len(), 0);
+
+    let sent = format!("\n{}\n", RULE.replace("    pool", "  pool"));
+    let mut tx = device.transaction(None);
+    ltm::RuleEdit::new(&mut tx, &rule)?.set_definition(sent.as_str());
+    tx.load(&Call::new())?;
+    assert_eq!(tx.preview().units.len(), 1);
+    tx.commit(&Call::new())?;
+    assert_eq!(
+        fixture.state().gtm["ltm/rule"]["/P/web"]["apiAnonymous"],
+        sent
+    );
+    Ok(())
+}
+
 /// The entries of an object: the kind, the name and the values that the source
 /// states.
 fn entries(view: &View, key: &ObjectRef) -> Vec<(String, String, String)> {

@@ -8,6 +8,7 @@ mod compile;
 mod dimensions;
 mod inputs;
 mod packs;
+mod tables;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
@@ -209,7 +210,8 @@ impl Workload {
     }
 
     /// The objects between a component of this authority and a component that
-    /// can be on another one. The plan requires each of them and writes none.
+    /// can be on another one. The plan requires each of them, and makes an
+    /// absent one for a managed bridge.
     #[must_use]
     pub fn bridges(&self) -> &[Bridge] {
         &self.bridges

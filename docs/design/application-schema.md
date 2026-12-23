@@ -258,9 +258,46 @@ answers:
 
 `to` is an `ltm/virtual` component. `name` is the DNS server, and `entry` is the name of its entry. The default for `entry` is the native path of the target. The names can use the dimensions of both ends. Each aligned target has one bridge, and two targets cannot share one.
 
-The entry and the pool member must exist: the plan requires both on the authority of the pool, and writes neither. If one is missing or cannot be read, a stage stops before any participant takes a lock. `Workload::bridges` lists each bridge with its two ends. A stage must switch the authority of the target before the authority of the pool, and `authority_order` gives such an order. A stage without the target's authority is accepted, and the author must make sure that the target serves.
+`management` tells who makes the entry and the pool member:
 
-The concrete form has no other bridge kind, and does not create an entry or a member.
+- **`borrowed`**, the default. Both must exist. The plan requires both on the authority of the pool, and writes neither.
+- **`managed`**. The stage makes each one that is absent, and claims it for the owner of the workload. It never changes one that is present.
+
+```yaml
+bridges:
+  - to: entry
+    through: gtm/server/virtual-servers
+    name: '/Common/edge-{site}'
+    management: managed
+    spec: {destination: '192.0.2.10:443'}
+    member: {ratio: 2}
+```
+
+`spec` has the fields of the entry, and `member` has the fields of the pool member. The default for `destination` is the address in the `spec` of the target. Give it when the target is borrowed, or when the DNS server sees another address. Two pools can use one entry if they give it the same fields.
+
+These rules apply to a managed bridge:
+
+- The DNS server must exist. The workload does not make a server.
+- The entry goes before the pool that names it, in one transaction of the DNS authority. A new member goes after the last one, unless `member` gives `member-order`.
+- If the entry is present with the same fields, the stage writes nothing and claims nothing. If a field is different, the plan has a blocker.
+- A claim of another owner on the entry, or on its server, stops the stage. While the entry has a claim, another owner cannot delete or adopt the server.
+- The preview lists each new entry in `entries`, with its owner and its inverse. A revert removes only what the run made, and releases those claims.
+- No device has qualified these writes, so the stage stops at the capability check until a lab record exists.
+
+If an object of the bridge is missing and the stage cannot make it, or if it cannot be read, a stage stops before any participant takes a lock. `Workload::bridges` lists each bridge with its two ends. A stage must switch the authority of the target before the authority of the pool, and `authority_order` gives such an order. A stage without the target's authority is accepted, and the author must make sure that the target serves.
+
+A virtual server can require a WAF policy on the same device through a rule of an LTM policy:
+
+```yaml
+listener:
+  kind: ltm/virtual
+  role: edge
+  name: /P/listener
+  bridges:
+    - {to: protection, through: ltm/policy/rules, name: /P/routing, entry: waf}
+```
+
+`to` is an `asm/policy` component, `name` is the LTM policy, and `entry` is its rule. The plan requires that the rule names the WAF policy, that the virtual server has the LTM policy, and that it has the profile `/Common/websecurity`. This bridge can only be borrowed. No codec writes the rule, or the policies and the profiles of a virtual server. A tmsh or an archive read gives the rules only as text, so the plan reports the rule as not known and stops.
 
 ### Shapes
 
@@ -447,6 +484,20 @@ health:
   name: /P/health
   document: {artifact: "sha256:<digest>", format: irule}
 ```
+
+An internal data group takes its records in the component:
+
+```yaml
+hosts:
+  kind: ltm/data-group/internal
+  role: edge
+  name: /P/hosts
+  spec:
+    type: string
+    records: {api.example.net: v2, www.example.net: v1, plain.example.net: null}
+```
+
+Each record is an entry with its own edit, claim and inverse. The stage changes only the records that it lists, and a record with `null` gets no data. `unlisted: preserve` is the default and the only choice. REST writes the whole table under one fence, with the records of other writers as it read them. A record of an `ip` table needs its prefix length, because the device adds one. No device has qualified these writes.
 
 The concrete compiler has one content codec: the format `irule` for `ltm/rule` and `gtm/rule`. It refuses each other format and kind. It does not yet extract the references of an iRule, so declare them as components.
 

@@ -6,12 +6,12 @@
 use std::{collections::BTreeSet, sync::Mutex};
 
 use bigip_adaptor::CreationClaims;
-use bigip_adaptor::port::{Guarantee, Outcome, Unit, json_key, key_json};
+use bigip_adaptor::port::{EngineInstance, Evidence, Guarantee, Outcome, Unit, json_key, key_json};
 use bigip_call::{Class, Problem};
 use bigip_object::ObjectRef;
 use bigip_planner::Change;
 
-use crate::claim::{Claim, Creation, claim_id};
+use crate::claim::{Claim, Creation, claim_id, no_claims, owned_object};
 use crate::{Executor, RunRecord, now, store_problem};
 
 /// Include only explicit managed objects. Generated staging objects and
@@ -20,11 +20,13 @@ fn managed_keys(record: &RunRecord) -> BTreeSet<ObjectRef> {
     record
         .edits
         .iter()
-        .filter(|edit| matches!(edit["op"].as_str(), Some("converge" | "add")))
+        .filter(|edit| matches!(edit["op"].as_str(), Some("converge" | "add" | "ensure")))
         .filter_map(|edit| json_key(&edit["key"]))
         .collect()
 }
 
+/// The objects that a unit creates for the workload, each entry after the
+/// object that has it.
 fn creates<'a>(
     unit: &'a Unit,
     managed: &'a BTreeSet<ObjectRef>,
@@ -32,9 +34,7 @@ fn creates<'a>(
     unit.each()
         .flat_map(|one| one.operations.iter().map(move |op| (op, one.guarantee)))
         .filter(move |(op, _)| {
-            op.target.parent.is_none()
-                && matches!(op.change, Change::Create(_))
-                && managed.contains(&op.target)
+            matches!(op.change, Change::Create(_)) && managed.contains(&op.target)
         })
         .map(|(op, guarantee)| (&op.target, guarantee))
 }
@@ -64,6 +64,14 @@ impl Executor<'_> {
                     "claiming a new workload object needs a device fence",
                 )
                 .target(key.to_string()));
+            }
+            // A claim on the object includes each entry in it.
+            if key.parent.is_some() {
+                let object = owned_object(key);
+                if let Some(claim) = self.store.get_claim(&claim_id(&record.authority, object))? {
+                    claim.check(object, Some(owner), Some(&record.id))?;
+                    continue;
+                }
             }
             let id = claim_id(&record.authority, key);
             if let Some(claim) = self.store.get_claim(&id)? {
@@ -101,9 +109,9 @@ impl Executor<'_> {
             return Ok(());
         };
         let record = shared.lock().map_err(store_problem)?;
-        let Some(policy) = &record.creation_claims else {
+        if record.attempts.is_empty() && record.creation_claims.is_none() {
             return Ok(());
-        };
+        }
         let attempt = record.attempts.last().ok_or_else(|| {
             Problem::new(
                 Class::Integrity,
@@ -112,6 +120,12 @@ impl Executor<'_> {
             )
         })?;
         let unit = Unit::from_json(&attempt.unit)?;
+        if let Some(instance) = unit.engine_instance(readback) {
+            return self.settle_engine_instance(&record, &instance, readback);
+        }
+        let Some(policy) = &record.creation_claims else {
+            return Ok(());
+        };
         match policy {
             CreationClaims::Create => {
                 for (key, _) in creates(&unit, &managed_keys(&record)) {
@@ -134,7 +148,7 @@ impl Executor<'_> {
             }
             CreationClaims::Release { run } => {
                 for op in unit.each().flat_map(|one| &one.operations) {
-                    if op.target.parent.is_none() && matches!(op.change, Change::Delete) {
+                    if matches!(op.change, Change::Delete) {
                         let id = claim_id(&record.authority, &op.target);
                         if let Some(claim) = self.store.get_claim(&id)?
                             && claim
@@ -150,6 +164,56 @@ impl Executor<'_> {
             }
         }
         Ok(())
+    }
+
+    /// Records the owner of an instance that an engine made, or drops the claim
+    /// of one that it removed. An engine has no device fence, so nothing is
+    /// claimed before the commit is attributed.
+    fn settle_engine_instance(
+        &self,
+        record: &RunRecord,
+        instance: &EngineInstance,
+        readback: &Evidence,
+    ) -> Result<(), Problem> {
+        let Some(owner) = record.owner.as_deref() else {
+            return Ok(());
+        };
+        match instance {
+            EngineInstance::Made(key) => {
+                // The commit is a fact, so nothing here can fail the run: a
+                // claim of another owner stays, and a store can keep none.
+                let old = self.store.get_claim(&claim_id(&record.authority, key))?;
+                if old.as_ref().is_some_and(|claim| claim.owner != owner) {
+                    return Ok(());
+                }
+                let claim = Claim {
+                    authority: record.authority.clone(),
+                    key: key_json(key),
+                    owner: owner.to_owned(),
+                    managed: Vec::new(),
+                    revision: readback.revision,
+                    digest: readback.digest.clone().unwrap_or_default(),
+                    actor: owner.to_owned(),
+                    approval: record.digest.clone(),
+                    at: now(),
+                    creation: Some(Creation {
+                        run: record.id.clone(),
+                        pending: false,
+                    }),
+                };
+                match self.store.put_claim(&claim, old.as_ref()) {
+                    Err(problem) if problem.code == no_claims().code => Ok(()),
+                    result => result,
+                }
+            }
+            EngineInstance::Removed(key) => {
+                let claim = self.store.get_claim(&claim_id(&record.authority, key))?;
+                match claim.filter(|claim| claim.creation.is_some() && claim.owner == owner) {
+                    Some(claim) => self.store.remove_claim(&claim),
+                    None => Ok(()),
+                }
+            }
+        }
     }
 
     pub(crate) fn release_created_reservations(&self, record: &RunRecord) -> Result<(), Problem> {

@@ -202,7 +202,8 @@ pub mod journal {
     /// [`Providers::store`](crate::blocking::Providers::store).
     #[doc(inline)]
     pub use bigip_execution::{
-        AttemptRecord, Claim, FileStore, Gate, MemoryStore, PARALLEL, RunRecord, RunState, Store,
+        AttemptRecord, Claim, FileStore, Gate, LastWriter, MemoryStore, PARALLEL, RunRecord,
+        RunState, Store, Unproven,
     };
     #[doc(inline)]
     pub use bigip_journal::*;

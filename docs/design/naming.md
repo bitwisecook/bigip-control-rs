@@ -161,6 +161,8 @@ These rules apply to the scope of a claim:
 - To replace a complete collection, you must have its full scope. To change the order of entries, you must own the field or the sequence that sets the order.
 - An import or a borrowed reference gives read access only.
 
+The journal has these claims for a full object and for an entry that a workload made, such as a virtual server of a DNS server. It checks both before a write. It has no claim on a single field yet.
+
 Keep the grant separate from the temporary **write footprint** of the run. An adaptor declares the smallest unit that it can update conditionally and compare after the write. The unit includes all coupled fields. Use one entry as the footprint only if that entry has independent protection. Otherwise, let one writer at a time use the full native key, and use a fenced merge that loses nothing. If neither is possible, send the changes through the designated owner or block them.
 
 For a shared table, save the presence, the value and the verified after-image of each claimed entry. Under the necessary footprint, do these steps:

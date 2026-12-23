@@ -288,6 +288,14 @@ The same shape serves a rule list, the inline rules of the management port and a
 - A stored change does not prove that the device enforces it. The device compiles and deploys the rules after the commit, as [apply cycles](layers.md#apply-cycles) say. A change of a shared list changes every policy that uses it, so its footprint includes those policies and their contexts.
 - An enforced and a staged attachment are two different dependencies, each with its own rules of exposure. A policy that is not attached can have no compiled result yet.
 
+**What the code does.** A program can change the address lists in the source of a rule that exists, through REST and tmsh. The plan has two units: the fenced change of the rule, and the apply of the firewall.
+
+- In automatic mode, the apply waits until the firewall is `quiescent`. In on-demand mode, it starts the compile, and then the deploy, when each one waits for a `run`.
+- The preview refuses the edit when another change waits for the compiler.
+- A `run` whose reply was lost never goes again. When the rules are in effect later, the outcome is `Satisfied`, because another writer can start the same phase. When the device already waits for the deploy, a new attempt starts the deploy.
+- A compile that fails gives `Refused`, and the change stays stored.
+- No route adds, removes or moves a rule yet. No capability record exists, so `qualify` refuses each edit until the lab proves it. The names in the replies come from the manual pages and need the same proof.
+
 **What the lab proved.** The lab tested the automatic and the on-demand compile and deploy on the LTM contexts that it used, and the effect of a change to a shared list. These stay unproven: the global and route domain contexts, the effects of a NAT policy, principals with fewer rights, recovery from a failed compile, and synchronisation. The capability records say so until a lab test proves each one.
 
 ## Protocol security
@@ -319,6 +327,8 @@ host-routing:
       may-use:
         - {kind: ltm/pool, select: {app: checkout}}
 ```
+
+**Comparison.** A device removes the blank lines and the spaces at the ends of the source. So a comparison leaves out the whitespace at both ends, and a write sends the source as you gave it. All other text compares exactly, with its line ends. Without this rule, a source with a blank first line is different after each write.
 
 **References.** The source stays a valid iRule that you can test and lint alone. `bind` links a name in the source to a component. The renderer replaces that name with the real BIG-IP name of the component. It does this only where an analyser recognises the name as an object argument. It never does a plain text search.
 

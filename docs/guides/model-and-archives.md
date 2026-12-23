@@ -44,6 +44,12 @@ no partition, so their full name is a bare name, such as `1.1`. These are the
 interfaces, trunks, users, partitions, management addresses, database variables,
 services, software images, software volumes and logical disks.
 
+A provisioned module is also in no partition, so the name of a `sys/provision`
+object is `ltm`, and not `/ltm` or `/Common/ltm`. For a read, a change or
+`device.key`, the old form `/ltm` names the same module, because a stored run
+can hold it. A name with a partition gives `bigip.key.invalid`. A view that you
+loaded by kind has only the bare name.
+
 A QKView can leave data out, so a field that it does not state is unread, and
 not unset. A field with a catalogue default still gives that default. In an SCF
 or a UCS, a missing field is unset. Without a stated format, the reader takes a
