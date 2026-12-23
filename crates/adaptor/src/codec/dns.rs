@@ -72,24 +72,32 @@ fn put(device: &mut Input, addresses: Option<Vec<String>>) {
     }
 }
 
-/// Reads the addresses of a device from its REST reply.
-pub(crate) fn from_rest(device: &mut Input, item: &Json) {
+/// Reads the addresses of a device from its REST entry, or from the list of the
+/// server. In an expanded reply only the server has them, each with the name of
+/// its device (LAB-81).
+pub(crate) fn from_rest(device: &mut Input, item: &Json, server: &Json) {
     if device.kind.path() != DEVICE {
         return;
     }
     let plain = |address: &Json| {
         let other = address.as_object()?.iter().any(|(name, value)| {
-            !matches!(name.as_str(), "name" | "kind" | "selfLink" | "generation")
-                && !matches!(value.as_str(), Some("" | "none"))
+            !matches!(
+                name.as_str(),
+                "name" | "deviceName" | "kind" | "selfLink" | "generation"
+            ) && !matches!(value.as_str(), Some("" | "none"))
         });
         (!other).then(|| address["name"].as_str().map(str::to_owned))?
     };
-    let all = item[ADDRESSES].as_array();
+    let own = item[ADDRESSES].as_array().map(|all| all.iter().collect());
+    let all: Vec<_> = own.unwrap_or_else(|| {
+        let all = server[ADDRESSES].as_array().into_iter().flatten();
+        all.filter(|address| address["deviceName"] == item["name"])
+            .collect()
+    });
     device.lists.remove(ADDRESSES);
-    put(
-        device,
-        all.and_then(|all| all.iter().map(plain).collect::<Option<_>>()),
-    );
+    // A device has an address, so none means that the reply does not give them.
+    let read = all.into_iter().map(plain).collect::<Option<Vec<_>>>();
+    put(device, read.filter(|all| !all.is_empty()));
 }
 
 /// Reads the addresses of a device from the block of tmsh.
@@ -112,8 +120,8 @@ pub(crate) fn from_tmsh(device: &mut Input) {
     put(device, text.and_then(|text| read(&text)));
 }
 
-/// The server reply has the addresses of all devices again, in the form of
-/// older versions. They are no setting of their own.
+/// The addresses in the server reply belong to the devices, which have them
+/// now. They are no setting of their own.
 pub(crate) fn drop_copies(server: &mut Input) {
     if server.kind.path() == "gtm/server" && server.parts.iter().any(|p| p.kind.path() == DEVICE) {
         server.lists.remove(ADDRESSES);
