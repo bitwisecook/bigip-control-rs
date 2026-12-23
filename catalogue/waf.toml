@@ -89,8 +89,10 @@ display = "Changes not applied"
 # The next fields are in settings resources of the policy. The REST name has
 # the last word of the route before the `/`. The names come from the pages of
 # the GUI, and most of them are also in the public schema of the declarative
-# policy. LAB-91 shows the names and the types that 21.1.0.4 gives. No default
-# is here, because the template of a policy sets it.
+# policy. LAB-91 shows the names and the types that 21.1.0.4 gives for `general`,
+# `cookie-settings`, `header-settings`, `policy-builder` and
+# `signature-settings`. The other resources have no full lab reply. No default is
+# here, because the template of a policy sets it.
 
 [[kind.field]]
 name = "enforcement-readiness-period"
@@ -129,6 +131,12 @@ form = "flag"
 rest = "general/enableEventCorrelation"
 display = "Event correlation"
 
+[[kind.field]]
+name = "enable-behavioral-enforcement"
+form = "flag"
+rest = "behavioral-enforcement/enableBehavioralEnforcement"
+display = "Behavioural enforcement"
+
 # The device gives the two lengths as text, such as "8192".
 [[kind.field]]
 name = "maximum-cookie-header-length"
@@ -141,6 +149,25 @@ name = "maximum-http-header-length"
 form = "text"
 rest = "header-settings/maximumHttpHeaderLength"
 display = "Maximum HTTP header length"
+
+[[kind.field]]
+name = "database-protection-enabled"
+form = "flag"
+rest = "database-protection/databaseProtectionEnabled"
+display = "Database protection"
+
+[[kind.field]]
+name = "database-protection-user-source"
+form = "text"
+rest = "database-protection/userSource"
+keywords = ["apm", "login-pages"]
+display = "Source of the user for database protection"
+
+[[kind.field]]
+name = "inspect-http-uploads"
+form = "flag"
+rest = "antivirus/inspectHttpUploads"
+display = "Inspect file uploads for viruses"
 
 [[kind.field]]
 name = "fully-automatic-learning"

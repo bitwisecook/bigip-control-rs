@@ -265,7 +265,6 @@ verdict = "setting"
 part = "policy"
 page = "createPolicy"
 controls = [
-  "newPolicy['behavioral-enforcement'].enableBehavioralEnforcement",
   "selectedServerTechnologies",
 ]
 
@@ -279,14 +278,10 @@ controls = [
   "allowedGeolocations",
   "antivirusXmlProfiles",
   "disallowedGeolocations",
-  "policy.antivirus.inspectHttpUploads",
   "policy.general.dynamicSessionIdDescription",
   "policy.general.dynamicSessionIdInUrl",
   "policy.general.useDynamicSessionIdInUrl",
   "policy.serverTechnologies",
-  "policy['behavioral-enforcement'].enableBehavioralEnforcement",
-  "policy['database-protection'].databaseProtectionEnabled",
-  "policy['database-protection'].userSource",
   "policy['policy-builder'].autoApply.applyAtAllTimes",
   "policy['policy-builder'].autoApply.applyOnAllDays",
   "policy['policy-builder'].autoApply.applyOnFridays",
