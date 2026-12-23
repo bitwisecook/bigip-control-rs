@@ -1,0 +1,267 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+//! The options of client SSL profiles, nodes, iRules, cipher rules, cipher
+//! groups and tmsh scripts, in the forms of tmsh and REST that 21.1.0.4 gives.
+
+use std::fmt::Write as _;
+
+use bigip_conf_tree::objects::quote;
+use serde_json::{Map, Value, json};
+
+use crate::gtm::{self, Objects};
+
+/// The options of each kind, one on a line: the name in tmsh, the name in REST
+/// and the value of a new object. A number is a number in REST, and one after
+/// `'` is a string there. `-` is `none` in tmsh, and REST leaves the option out.
+const OPTIONS: [(&str, &str); 6] = [
+    (
+        "ltm/profile/client-ssl",
+        include_str!("options/client-ssl.txt"),
+    ),
+    (
+        "ltm/node",
+        "address address -\nconnection-limit connectionLimit 0\ndelay-timeout delayTimeout 0\n\
+         description description -\ndynamic-ratio dynamicRatio 1\nephemeral ephemeral false\n\
+         logging logging disabled\nmonitor monitor default\nrate-limit rateLimit disabled\n\
+         ratio ratio 1\nsession session user-enabled\nstate state unchecked\n",
+    ),
+    ("ltm/rule", "ignore-verification ignoreVerification -\n"),
+    (
+        "ltm/cipher/rule",
+        "cipher cipher -\ndescription description -\ndh-groups dhGroups -\n\
+         signature-algorithms signatureAlgorithms -\n",
+    ),
+    (
+        "ltm/cipher/group",
+        "allow allow -\ndescription description -\nexclude exclude -\n\
+         ordering ordering default\nrequire require -\n",
+    ),
+    (
+        "cli/script",
+        "description description -\nignore-verification ignoreVerification false\n\
+         total-signing-status totalSigningStatus not-all-signed\n\
+         verification-status verificationStatus none\n",
+    ),
+];
+
+struct Choice {
+    tmsh: &'static str,
+    rest: &'static str,
+    default: &'static str,
+    is_number: bool,
+}
+
+fn options(kind: &str) -> impl Iterator<Item = Choice> {
+    let text = OPTIONS.iter().find(|(known, _)| *known == kind);
+    text.map_or("", |(_, text)| text)
+        .lines()
+        .filter_map(|line| {
+            let mut words = line.split_whitespace();
+            let (tmsh, rest, default) = (words.next()?, words.next()?, words.next()?);
+            Some(Choice {
+                tmsh,
+                rest,
+                default: default.trim_start_matches('\''),
+                is_number: default.parse::<i64>().is_ok(),
+            })
+        })
+}
+
+fn rest_value(choice: &Choice, text: &str) -> Value {
+    match text.parse::<i64>() {
+        Ok(number) if choice.is_number => json!(number),
+        _ => json!(text),
+    }
+}
+
+/// Gives each option that has no value the value of a new object.
+pub(crate) fn defaults(kind: &str, object: &mut Value) {
+    let Some(object) = object.as_object_mut() else {
+        return;
+    };
+    for choice in options(kind) {
+        // An iRule shows only `ignore-verification true`.
+        let is_none = object
+            .get(choice.rest)
+            .is_none_or(|v| v == "none" || kind == "ltm/rule" && v == "false");
+        if choice.default != "-" && !object.contains_key(choice.rest) {
+            let value = rest_value(&choice, choice.default);
+            object.insert(choice.rest.into(), value);
+        } else if choice.default == "-" && is_none {
+            object.remove(choice.rest);
+        }
+    }
+}
+
+/// Whether a change of the object has the code of a tmsh script, which BIG-IP
+/// refuses in a transaction.
+pub(crate) fn refuses_code(kind: &str, body: &Value) -> bool {
+    kind == "cli/script" && body.get("apiAnonymous").is_some()
+}
+
+/// The kind and the other words of a line of tmsh after its verb.
+fn target<'w>(words: &'w [&'w str]) -> Option<(&'static str, &'w [&'w str])> {
+    OPTIONS.iter().find_map(|(kind, _)| {
+        let path: Vec<&str> = kind.split('/').collect();
+        Some((*kind, words.strip_prefix(path.as_slice())?))
+    })
+}
+
+fn full(name: &str) -> String {
+    format!("/{}", name.trim_start_matches('/'))
+}
+
+/// One line of a tmsh transaction, or `None` for another kind.
+pub(crate) fn line(
+    objects: &mut Objects,
+    generation: u64,
+    words: &[&str],
+) -> Option<Result<(), String>> {
+    let [verb @ ("create" | "modify" | "delete"), rest @ ..] = words else {
+        return None;
+    };
+    let (kind, rest) = target(rest)?;
+    let [name, settings @ ..] = rest else {
+        return Some(Err("Syntax Error: a name is missing".into()));
+    };
+    let name = full(name);
+    let of_kind = objects.entry(kind.into()).or_default();
+    if *verb == "delete" {
+        let gone = of_kind.remove(&name).map(|_| ());
+        return Some(gone.ok_or_else(|| format!("01020036:3: {name} was not found")));
+    }
+    let mut fields = Map::new();
+    let settings = match settings {
+        ["{", inside @ .., "}"] => inside,
+        settings => settings,
+    };
+    let mut settings = settings.iter();
+    while let Some(option) = settings.next() {
+        let Some(choice) = options(kind).find(|choice| choice.tmsh == *option) else {
+            return Some(Err(format!(
+                "Syntax Error: \"{option}\" unexpected argument"
+            )));
+        };
+        let value = match settings.next() {
+            Some(&"{") => json!(
+                settings
+                    .by_ref()
+                    .take_while(|w| **w != "}")
+                    .collect::<Vec<_>>()
+            ),
+            Some(word) => rest_value(&choice, word),
+            None => return Some(Err(format!("Syntax Error: {option} needs a value"))),
+        };
+        fields.insert(choice.rest.into(), value);
+    }
+    let fields = Value::Object(fields);
+    if *verb == "create" {
+        if of_kind.contains_key(&name) {
+            return Some(Err(format!("01020066:3: {name} already exists")));
+        }
+        let mut created = gtm::object(kind, &name, generation, &fields);
+        defaults(kind, &mut created);
+        of_kind.insert(name, created);
+        return Some(Ok(()));
+    }
+    let Some(object) = of_kind.get_mut(&name) else {
+        return Some(Err(format!("01020036:3: {name} was not found")));
+    };
+    for (field, value) in fields.as_object().into_iter().flatten() {
+        object[field] = value.clone();
+    }
+    object["generation"] = json!(generation);
+    defaults(kind, object);
+    Some(Ok(()))
+}
+
+/// The answer to `list … all-properties` of one object, or `None` for another
+/// command.
+pub(crate) fn list(objects: &Objects, command: &str) -> Option<Result<String, String>> {
+    let (_, command) = command.split_once("list ")?;
+    let words: Vec<&str> = command.split_whitespace().collect();
+    let (kind, rest) = target(&words)?;
+    let name = full(rest.first()?);
+    let Some(object) = objects.get(kind).and_then(|all| all.get(&name)) else {
+        return Some(Err(format!("01020036:3: {name} was not found")));
+    };
+    let mut settings = String::new();
+    for choice in options(kind) {
+        let text = match object.get(choice.rest) {
+            None if kind == "ltm/rule" => continue,
+            None => "none".to_owned(),
+            Some(Value::Array(items)) => {
+                let items: Vec<_> = items.iter().filter_map(Value::as_str).collect();
+                format!("{{ {} }}", items.join(" "))
+            }
+            Some(Value::String(text)) if choice.tmsh == "renegotiate-size" => {
+                let unit = if text.parse::<u64>().is_ok() {
+                    "mb"
+                } else {
+                    ""
+                };
+                format!("{text}{unit}")
+            }
+            Some(Value::String(text)) if choice.tmsh == "options" => text.clone(),
+            Some(Value::String(text)) => quote(text).into_owned(),
+            Some(value) => value.to_string(),
+        };
+        let _ = writeln!(settings, "    {} {text}", choice.tmsh);
+    }
+    let code = object["apiAnonymous"]
+        .as_str()
+        .unwrap_or_default()
+        .trim_end();
+    let body = match kind {
+        "cli/script" => format!("{code}\n{settings}"),
+        "ltm/rule" => format!("{settings}{code}\n"),
+        _ => settings,
+    };
+    let component = kind.replace('/', " ");
+    let name = name.trim_start_matches('/');
+    Some(Ok(format!("{component} {name} {{\n{body}}}\n")))
+}
+
+/// A merge of one iRule, with its options before the code, or of one tmsh
+/// script, with its options after it. An option that the text leaves out
+/// stays.
+pub(crate) fn merge(objects: &mut Objects, generation: u64, text: &str) -> Option<()> {
+    let (kind, text) = [("ltm/rule", "ltm rule "), ("cli/script", "cli script ")]
+        .into_iter()
+        .find_map(|(kind, header)| Some((kind, text.strip_prefix(header)?)))?;
+    let (name, body) = text.split_once(" {\n")?;
+    let mut code = body.trim_end().strip_suffix('}')?.trim_end();
+    let mut fields = Map::new();
+    loop {
+        let split = if kind == "ltm/rule" {
+            code.split_once('\n')
+        } else {
+            code.rsplit_once('\n').map(|(rest, line)| (line, rest))
+        };
+        let Some((line, rest)) = split else {
+            break;
+        };
+        let words = bigip_conf_tree::tmsh::words(line);
+        let [option, value] = words.as_slice() else {
+            break;
+        };
+        let Some(choice) = options(kind).find(|choice| choice.tmsh == option) else {
+            break;
+        };
+        fields.insert(choice.rest.into(), json!(value));
+        code = rest;
+    }
+    fields.insert("apiAnonymous".into(), json!(code));
+    let name = full(name);
+    let of_kind = objects.entry(kind.into()).or_default();
+    let object = of_kind
+        .entry(name.clone())
+        .or_insert_with(|| gtm::object(kind, &name, generation, &json!({})));
+    for (field, value) in fields {
+        object[field] = value;
+    }
+    object["generation"] = json!(generation);
+    defaults(kind, object);
+    Some(())
+}
