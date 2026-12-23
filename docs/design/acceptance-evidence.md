@@ -21,9 +21,9 @@ The states are:
 | Milestone | State | What holds it open |
 | --- | --- | --- |
 | 1. Contracts | Open | There is no check of the native ABI version (G1). |
-| 2. Vertical slice | Fixtures almost complete | A late submission after cleanup and a recovery in a new process have no test (G2, G3). The slice does not run in each installed package. |
+| 2. Vertical slice | Fixtures complete | The slice does not run in each installed package. |
 | 3. Operation breadth | Open | Allocations have fixtures in Rust only (G4). Certificate installs, resets of counters, and a direct edit under a declaration have no test (G5, G6, G7). |
-| 4. Mixed-driver policy release | Open | The firewall-rule edit has no apply cycle, capability or test (G8). The staged release passes live in LAB-23, without a check of the serving population. |
+| 4. Mixed-driver policy release | Open | The firewall-rule edit has fixtures only (G8, LAB-89). The staged release passes live in LAB-23, without a check of the serving population. |
 | 5. Customer estate extension | Started | Each case has a fixture in Rust. A binding is open (G4). |
 | 6. Installed languages | Open | The installed checks of chunk 5 come first. Then G1 and the cases in the table below. |
 | 7. Estate boundaries | Open | The release strategy and the operation provider cannot be replaced (G9). LAB-03 to LAB-06 have not run. |
@@ -50,10 +50,10 @@ The states are:
 | Wider native footprint | [slice.rs](../../crates/execution/tests/slice.rs) `the_preview_is_pure_and_shows_the_whole_pool_footprint`, `a_qualified_edit_commits_once_and_keeps_the_other_members` | Fixture |
 | Overlapping units and writers | [slice.rs](../../crates/execution/tests/slice.rs) `an_overlapping_writer_before_qualification_gives_stale`, `an_unsettled_device_run_holds_its_footprint_after_reopening_the_journal` | Fixture. Live in LAB-20 |
 | A lock that went old and was taken again | [prepare.rs](../../crates/execution/tests/prepare.rs) `a_switch_after_a_steal_fails_as_a_whole`, `a_lock_near_its_expiry_is_renewed_before_the_next_unit` | Fixture |
-| A submission that arrives after the cleanup of its run | The steal test covers the lock only. No fixture delays a request until after the cleanup | **Gap G2** |
+| A submission that arrives after the cleanup of its run | [late_commit.rs](../../crates/execution/tests/late_commit.rs) delays a commit until another run cleaned up | Fixture |
 | Lost reply, no second send | [slice.rs](../../crates/execution/tests/slice.rs) `a_lost_reply_of_the_commit_resumes_and_is_never_sent_again`, [faults.rs](../../crates/control/tests/faults.rs) `a_commit_is_never_sent_two_times_at_any_point` | Fixture. Live in LAB-20, LAB-46 and LAB-62 |
 | Cancellation before and after admission | [test_async.py](../../bindings/python/tests/adaptor/test_async.py), [wait_test.go](../../bindings/go/adaptor/native/wait_test.go), [call.test.mjs](../../bindings/js/test/adaptor/call.test.mjs) | Fixture, in the source tree |
-| Recovery in a new process | The tests open the journal again in the same process. [journal_gate.rs](../../crates/execution/src/journal_gate.rs) uses separate processes, for the lock only | Partial. Live in `estate-namespace-live-2026-12-21.txt`. **Gap G3** for a test that repeats |
+| Recovery in a new process | [new_process.rs](../../crates/execution/tests/new_process.rs) recovers a run after its first process ended. [journal_gate.rs](../../crates/execution/src/journal_gate.rs) uses separate processes for the lock | Fixture. Live in `estate-namespace-live-2026-12-21.txt` |
 | The same edit from an estate stage | [control slice.rs](../../crates/control/tests/slice.rs) `an_estate_stage_runs_the_same_edit_on_each_device_with_the_same_preview` | Fixture |
 | A source of the customer, with the write through REST | [control slice.rs](../../crates/control/tests/slice.rs) `a_customer_source_gives_the_same_view_and_preview_and_the_write_goes_through_rest`, [test_adaptor.py](../../bindings/python/tests/adaptor/test_adaptor.py) `test_a_customer_source_gives_the_same_view_and_preview_and_rest_writes` | Fixture. The Python case does not run from the installed wheel |
 
@@ -65,7 +65,7 @@ The rows are the families of the [breadth matrix](api/conformance.md#breadth-of-
 | --- | --- | --- |
 | Read, list and compare | [load.rs](../../crates/adaptor/tests/load.rs) `a_device_that_changes_is_read_again`, `a_whole_archive_proves_what_is_missing` | Fixture |
 | Create, adopt, transfer and retire | [adopt.rs](../../crates/control/tests/adopt.rs), [creates.rs](../../crates/adaptor/tests/creates.rs), [estate main.rs](../../crates/orchestrator/tests/estate/main.rs) `retirement_rechecks_ownership_and_incoming_references_before_sweeping` | Partial. A claim can be given up and taken by another owner. A transfer in one step has no code |
-| Patch fields, keyed collections and ordered lists | [entries.rs](../../crates/execution/tests/entries.rs), [adaptor rest.rs](../../crates/adaptor/src/codec/rest.rs) `the_irules_of_a_virtual_server_are_replaced_and_cleared_in_order` | Fixture for pools and DNS. Live qualification is LAB-64 to LAB-69. **Gap G8** for an ordered firewall rule |
+| Patch fields, keyed collections and ordered lists | [entries.rs](../../crates/execution/tests/entries.rs), [adaptor rest.rs](../../crates/adaptor/src/codec/rest.rs) `the_irules_of_a_virtual_server_are_replaced_and_cleared_in_order` | Fixture for pools and DNS. Live qualification is LAB-64 to LAB-69. An ordered firewall rule: [firewall.rs](../../crates/execution/tests/firewall.rs) |
 | Replace, move scope, rename, share a dependency | [draft_order](../../crates/control/tests/draft_order/main.rs) `a_rename_copies_or_moves`, `two_objects_cannot_share_an_address_even_briefly` | Partial. The tests cover the order of the plan. No test commits a rename through a driver |
 | Publish, apply or import a policy or source | [cycle_paths.rs](../../crates/execution/tests/cycle_paths.rs), [copies.rs](../../crates/execution/tests/copies.rs), [cycle_revert.rs](../../crates/control/tests/cycle_revert.rs) | Fixture. Live in LAB-22 and LAB-23 |
 | Install a certificate, a key or a data group file | [device_files.rs](../../crates/control/tests/device_files.rs) covers the upload and the digest | **Gap G5.** No test imports the file and switches a reference to it |
@@ -85,7 +85,7 @@ The rows are the families of the [breadth matrix](api/conformance.md#breadth-of-
 | Foreign edit, a lost start of a task, an incomplete readback | [cycle_runs.rs](../../crates/execution/tests/cycle_runs.rs) `a_change_of_another_writer_that_waits_for_an_apply_refuses_the_plan`, [waf_runs.rs](../../crates/execution/tests/waf_runs.rs) | Fixture. Live in LAB-23, and in LAB-20 for the tasks |
 | Qualified revert | [cycle_revert.rs](../../crates/control/tests/cycle_revert.rs) | Fixture. Live for the WAF inverse in LAB-22 |
 | The population that serves | HTTP reached the changed workload after a ConfigSync, in `estate-traffic-live-2026-12-21.txt` | Partial. LAB-23 did not send traffic through the changed policies. This goes to LAB-28 |
-| The source of a firewall rule, from Rust, a binding and an estate stage, in automatic and on-demand mode | `security/firewall/policy` has no cycle in [cycles.toml](../../catalogue/cycles.toml) and no record in [capabilities.toml](../../catalogue/capabilities.toml) | **Gap G8** |
+| The source of a firewall rule, from Rust, a binding and an estate stage, in automatic and on-demand mode | [firewall.rs](../../crates/execution/tests/firewall.rs) covers Rust in both modes | Fixture. No binding, estate stage or live record. **Gap G8** |
 
 ## Milestone 5, customer estate extension
 
@@ -139,13 +139,13 @@ manuals state.
 | ID | What is missing | What closes it | Proposed owner |
 | --- | --- | --- | --- |
 | G1 | The library exports no ABI version, and no binding compares one at load. [Async calls](async-calls.md#the-callback-abi) requires the check. An old library in a new package can crash or read a wrong field. | Code and tests in `bindings/` | Chunk 5 |
-| G2 | No test delays a request until after its run was cleaned up. | Fixture | Chunks 1 and 2b |
-| G3 | No repeatable test recovers a run in a new process. | Fixture | Chunks 1 and 2b |
+| G2 | Closed. A test delays a commit until its run was cleaned up. | None | Chunks 1 and 2b |
+| G3 | Closed. A test recovers a run in a new process. | None | Chunks 1 and 2b |
 | G4 | The customer extension is complete in Rust. No binding has the allocation provider, the naming function or the names. | Code and fixtures in Python | 7b |
 | G5 | No install of a certificate, a key or a data group file with a switch of its reference. | Code or a limit, then a lab check | 3b |
 | G6 | No reset of counters as an operation without an inverse. | Code or a limit | Chunks 1 and 2b |
 | G7 | No test of a direct edit under a declaration, or of a create in the folder of an application. | Fixture, then a lab check of the marker that the device sets | 4b |
-| G8 | No firewall policy cycle, capability or edit. | Code, then a lab check with AFM provisioned | Chunks 1 and 2b |
+| G8 | The firewall-rule edit has code and fixtures, and no live record. | LAB-89, with AFM provisioned | Chunks 1 and 2b |
 | G9 | The release strategy and the operation provider cannot be replaced, and the same-service scenario has no fixture. | Code and fixture | 7b, after G4 |
 | G10 | The shared runtime cases of milestone 6 have no installed test. | Tests in each package | Chunk 5, then 7b |
 | G11 | No package check for Swift and Kotlin. | Package helper, and a macOS run | Chunk 5 |

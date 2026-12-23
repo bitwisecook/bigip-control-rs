@@ -171,7 +171,7 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
 
 ### Acceptance and release
 
-Use the [acceptance evidence matrix](design/acceptance-evidence.md) to review milestone coverage and verification results for the release candidate. It names the test or the gap of each case. The allocation provider, the install of a certificate or data group file with a switch, the reset of counters, the firewall policy edit, and the replaceable release strategy and operation provider (G4, G5, G6, G8 and G9) have no code yet, and each has an owner on the whiteboard.
+Use the [acceptance evidence matrix](design/acceptance-evidence.md) to review milestone coverage and verification results for the release candidate. It names the test or the gap of each case. The allocation provider, the naming policy and the firewall policy edit (G4 and G8) have code and fixtures in Rust, and wait for a binding and a lab record. The install of a certificate or data group file with a switch, the reset of counters, and the replaceable release strategy and operation provider (G5, G6 and G9) have no code on main yet. Each has an owner on the whiteboard.
 
 - [ ] **Milestone 1.** Sign off contracts, providers, negotiated ABI and protected resolution.
 - [ ] **Milestone 2.** Record complete vertical-slice fault and installed-binding evidence.
