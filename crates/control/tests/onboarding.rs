@@ -1175,7 +1175,7 @@ fn the_preview_names_what_do_changes_outside_the_document() {
         "internal": {"class": "VLAN", "tag": 10},
         "removed": {"class": "VLAN", "tag": 20},
         "lab-self": {"class": "SelfIp", "vlan": "lab-vlan"},
-        "modules": {"class": "Provision", "pem": "none"}
+        "modules": {"class": "Provision", "pem": "none", "ltm": "nominal"}
     }));
     assert_eq!(
         notes(&named, recorded_baseline(&now)),
@@ -1218,10 +1218,12 @@ fn a_document_with_one_tunnel_or_trunk_names_the_others() {
     };
     let document = advisory(json!({
         "new": {"class": "Tunnel", "tunnelType": "vxlan"},
-        "added": {"class": "Trunk"}
+        "added": {"class": "Trunk"},
+        "tenant": {"class": "RouteDomain", "id": 5}
     }));
     let trunk = inspection(json!({
         "uplink": {"class": "Trunk"},
+        "rd0": {"class": "RouteDomain", "id": 0},
         "currentNTP": {"class": "NTP", "timezone": "Etc/UTC"}
     }));
     let [note] = &notes(&document, base(trunk))[..] else {
@@ -1232,7 +1234,60 @@ fn a_document_with_one_tunnel_or_trunk_names_the_others() {
         "{note}"
     );
     let notes = notes(&document, base(failed_inspection(412)));
-    assert!(notes[0].contains("of the classes Trunk, "), "{notes:?}");
+    assert!(
+        notes[0].contains("of the classes RouteDomain, Trunk, "),
+        "{notes:?}"
+    );
+}
+
+/// PEM has the level of the record, and DO turned it off in the lab.
+#[test]
+fn a_provision_class_turns_off_each_module_that_it_leaves_out() {
+    let document = advisory(json!({"modules": {"class": "Provision", "ltm": "nominal"}}));
+    let mut recorded = recorded_baseline(&["internal", "removed"]);
+    let mut first = empty_baseline();
+    for replies in [&mut recorded, &mut first] {
+        let modules = json!({"items": [
+            {"name": "ltm", "level": "nominal"}, {"name": "pem", "level": "minimum"},
+            {"name": "asm", "level": "none"}
+        ]});
+        *replies.last_mut().unwrap() = (MODULES, 200, modules);
+    }
+    for replies in [recorded, first] {
+        let notes = notes(&document, replies);
+        let last = notes.last().unwrap();
+        let change = "change module pem from minimum to none";
+        assert!(last.ends_with(change), "{notes:?}");
+        assert_eq!(last.matches("change module").count(), 1, "{notes:?}");
+    }
+}
+
+#[test]
+fn communities_are_removed_and_put_back() {
+    let community = json!({"class": "SnmpCommunity", "name": "x"});
+    let recorded = |now: &str| {
+        let mut replies = recorded_baseline(&["internal", "removed"]);
+        replies[3] = (INSPECT, 200, inspection(json!({now: community})));
+        replies[4].2[0]["Common"]["SnmpCommunity"] = json!({"comm-public": {}});
+        replies
+    };
+    let in_document = advisory(json!({"new": community}));
+    let note = &notes(&in_document, recorded("comm-public"))[0];
+    assert!(
+        note.contains(" remove SnmpCommunity /Common/comm-public"),
+        "{note}"
+    );
+    let note = &notes(&advisory(json!({})), recorded("new"))[0];
+    for effect in ["remove", "create"] {
+        let name = if effect == "remove" {
+            "new"
+        } else {
+            "comm-public"
+        };
+        let text = format!(" {effect} SnmpCommunity /Common/{name}");
+        assert!(note.contains(&text), "{note}");
+    }
+    assert!(!note.contains("possibly"), "{note}");
 }
 
 #[test]
@@ -1425,6 +1480,7 @@ fn a_deployment_that_do_rolled_back_is_refused_if_the_device_is_the_same() {
             Outcome::Refused { problem, .. } if refused => {
                 assert_eq!(problem.code, "bigip.commit.failed");
                 assert_eq!(problem.native.message_id.as_deref(), Some("01070623"));
+                assert!(problem.message.contains("01070623"), "{problem:?}");
             }
             Outcome::InDoubt { receipt, .. } if !refused => {
                 // A later check can still settle it.

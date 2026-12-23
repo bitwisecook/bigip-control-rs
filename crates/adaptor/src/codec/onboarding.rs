@@ -545,10 +545,14 @@ fn uncertain(message: &str) -> Problem {
 
 /// The refusal of DO, without its text, which can hold values of the document.
 fn refusal(task: &Task) -> Problem {
+    let id = task.message_id.as_deref();
+    let id = id.map_or_else(String::new, |id| format!(" (BIG-IP message {id})"));
     let mut problem = Problem::new(
         Class::Refused,
         "bigip.commit.failed",
-        "DO refused the document and rolled it back, which can interrupt traffic; the task of DO gives the reason",
+        format!(
+            "DO refused the document{id} and rolled it back, which can interrupt traffic; the task of DO gives the reason"
+        ),
     )
     .delivered(Delivery::Answered)
     .source("codec:onboarding");
@@ -903,7 +907,10 @@ fn recorded_inventory(reply: &Json) -> Option<plan::Inventory> {
     let common = reply["Common"].as_object()?;
     let mut inventory = plan::Inventory::default();
     let compared = plan::COMPARED.map(|(class, _)| (class, class));
-    for (class, recorded) in compared.into_iter().chain(plan::UNTESTED) {
+    let compared = compared
+        .into_iter()
+        .chain([(plan::COMMUNITIES, plan::COMMUNITIES)]);
+    for (class, recorded) in compared.chain(plan::UNTESTED) {
         let names = match common.get(recorded) {
             None => continue,
             Some(Json::Array(none)) if none.is_empty() => continue,

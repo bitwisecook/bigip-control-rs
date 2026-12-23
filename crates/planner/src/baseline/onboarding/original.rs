@@ -7,7 +7,8 @@
 //! later document replaces a class as a whole. If it names one VLAN, DO deletes
 //! each other VLAN in Common, also a recorded one. For a class that it does not
 //! name, DO puts the record back, so an object that another tool made after the
-//! record is removed (LAB-07).
+//! record is removed. Modules follow the same rule: DO turns off each module that
+//! a `Provision` class leaves out (LAB-07).
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
@@ -24,10 +25,14 @@ pub const COMPARED: [(&str, &str); 4] = [
     ("Tunnel", "/mgmt/tm/net/tunnels/tunnel"),
 ];
 
+/// The class that follows the same rule in the lab, with the objects of the
+/// device from the inspection of DO.
+pub const COMMUNITIES: &str = "SnmpCommunity";
+
 /// The other DO classes with named objects, and their names in the record. No
 /// test shows that DO deletes them, so the preview says that it is possible.
 /// The inspection of DO gives the objects of the device.
-pub const UNTESTED: [(&str, &str); 21] = [
+pub const UNTESTED: [(&str, &str); 20] = [
     ("DNS_Resolver", "DNS_Resolver"),
     ("DeviceGroup", "DeviceGroup"),
     ("FirewallAddressList", "NetAddressList"),
@@ -44,7 +49,6 @@ pub const UNTESTED: [(&str, &str); 21] = [
     ("RoutingAsPath", "RoutingAsPath"),
     ("RoutingBGP", "RoutingBGP"),
     ("RoutingPrefixList", "RoutingPrefixList"),
-    ("SnmpCommunity", "SnmpCommunity"),
     ("SnmpTrapDestination", "SnmpTrapDestination"),
     ("SnmpUser", "SnmpUser"),
     ("SyslogRemoteServer", "SyslogRemoteServer"),
@@ -55,7 +59,8 @@ pub const UNTESTED: [(&str, &str); 21] = [
 fn is_built_in(class: &str, name: &str) -> bool {
     match class {
         "Tunnel" => matches!(name, "http-tunnel" | "socks-tunnel"),
-        "RouteDomain" => name == "0",
+        // The inspection of DO gives route domain 0 the name `rd0`.
+        "RouteDomain" => matches!(name, "0" | "rd0"),
         "GSLBMonitor" => matches!(
             name,
             "gateway_icmp" | "http" | "http_head_f5" | "https" | "https_head_f5" | "tcp" | "udp"
@@ -69,7 +74,7 @@ fn is_built_in(class: &str, name: &str) -> bool {
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Inventory {
     /// The names for each class of [`COMPARED`], and in a record also of
-    /// [`UNTESTED`].
+    /// [`COMMUNITIES`] and [`UNTESTED`].
     pub objects: BTreeMap<String, BTreeSet<String>>,
     /// The level of each module, such as `nominal`.
     pub modules: BTreeMap<String, String>,
@@ -122,13 +127,14 @@ pub enum SideEffect {
         /// The name in Common.
         name: String,
     },
-    /// The module has another level than in the record.
+    /// The module has another level than in the record, or the document has a
+    /// `Provision` class that leaves it out.
     Module {
         /// The module, such as `pem`.
         module: String,
         /// The level on the device.
         from: String,
-        /// The level in the record.
+        /// The level after the deployment.
         to: String,
     },
 }
@@ -174,8 +180,15 @@ impl Original {
             )
         };
         let mut effects = vec![];
-        for (class, _) in COMPARED {
-            let now = self.current.objects.get(class).cloned().unwrap_or_default();
+        let mut compared: Vec<_> = COMPARED
+            .iter()
+            .map(|(class, _)| {
+                let now = self.current.objects.get(*class).cloned();
+                (*class, now.unwrap_or_default())
+            })
+            .collect();
+        compared.extend(observed.map(|observed| (COMMUNITIES, names_of(observed, COMMUNITIES))));
+        for (class, now) in compared {
             let (kept, in_document) = kept(class, &now);
             let removed = now.difference(&kept);
             effects.extend(
@@ -206,27 +219,42 @@ impl Original {
                     }),
             );
         }
-        let Some(record) = record else {
-            return effects;
-        };
-        let provisioned: BTreeSet<_> = requested
-            .iter()
-            .filter(
-                |(entry, _)| matches!(entry, Entry::Object { class, .. } if class == "Provision"),
-            )
-            .flat_map(|(_, modules)| modules)
-            .collect();
-        for (module, from) in &self.current.modules {
-            let to = record.modules.get(module).map_or("none", String::as_str);
-            if from != to && !provisioned.contains(module) {
-                effects.push(SideEffect::Module {
-                    module: module.clone(),
-                    from: from.clone(),
-                    to: to.into(),
-                });
-            }
-        }
+        effects.extend(self.modules(requested, record));
         effects
+    }
+
+    /// The modules that change. DO turns off each module that a `Provision`
+    /// class leaves out, also one that is in the record.
+    fn modules(&self, requested: &Footprint, record: Option<&Inventory>) -> Vec<SideEffect> {
+        let is_provision =
+            |entry: &Entry| matches!(entry, Entry::Object { class, .. } if class == "Provision");
+        let provisioned = requested.iter().filter(|(entry, _)| is_provision(entry));
+        let provisioned: Vec<_> = provisioned.map(|(_, modules)| modules).collect();
+        let level = |module: &String, now: &String| {
+            if provisioned.is_empty() {
+                return record.map_or_else(
+                    || now.clone(),
+                    |record| {
+                        let recorded = record.modules.get(module).cloned();
+                        recorded.unwrap_or_else(|| "none".into())
+                    },
+                );
+            }
+            if provisioned.iter().any(|modules| modules.contains(module)) {
+                return now.clone();
+            }
+            "none".into()
+        };
+        let modules = self.current.modules.iter();
+        modules
+            .map(|(module, from)| (module, from, level(module, from)))
+            .filter(|(_, from, to)| *from != to)
+            .map(|(module, from, to)| SideEffect::Module {
+                module: module.clone(),
+                from: from.clone(),
+                to,
+            })
+            .collect()
     }
 }
 
@@ -243,11 +271,10 @@ fn names_of(footprint: &Footprint, class: &str) -> BTreeSet<String> {
         .collect()
 }
 
-/// The classes of the document that are in [`UNTESTED`].
-pub(super) fn untested(requested: &Footprint) -> Vec<&'static str> {
-    UNTESTED
-        .iter()
-        .map(|(class, _)| *class)
+/// The classes of the document whose objects only the inspection of DO gives.
+pub(super) fn inspected(requested: &Footprint) -> Vec<&'static str> {
+    std::iter::once(COMMUNITIES)
+        .chain(UNTESTED.map(|(class, _)| class))
         .filter(|class| !names_of(requested, class).is_empty())
         .collect()
 }

@@ -12,7 +12,7 @@ use bigip_call::{Class, secret::SecretToken};
 use bigip_object::{ObjectRef, Observation, Value};
 use serde::{Deserialize, Serialize};
 
-pub use original::{COMPARED, Inventory, Original, Record, SideEffect, UNTESTED};
+pub use original::{COMMUNITIES, COMPARED, Inventory, Original, Record, SideEffect, UNTESTED};
 
 use crate::{Change, Edit, FieldPath, Operation, Plan, Requirement, blocker};
 
@@ -85,8 +85,8 @@ pub struct Preview {
     /// None means prior ownership is unknown.
     pub possible_restores: Option<Footprint>,
     /// What DO can change on the device outside the document: VLANs, self
-    /// IPs, routes, tunnels and modules, and the objects of [`UNTESTED`] from
-    /// the inspection of DO.
+    /// IPs, routes, tunnels and modules, and from the inspection of DO the
+    /// objects of [`COMMUNITIES`] and [`UNTESTED`].
     pub side_effects: Vec<SideEffect>,
     /// False if the configuration that DO puts back is unknown. Then the side
     /// effects have only the classes that the document names.
@@ -240,11 +240,11 @@ fn side_effects(state: &serde_json::Value, scope: &Value) -> Vec<String> {
     let observed = inspected.then(|| entries(&state["observed"]));
     let effects = original.side_effects(&requested, observed.as_ref());
     let mut notes = vec![];
-    let untested = original::untested(&requested);
-    if !inspected && !untested.is_empty() {
+    let unseen = original::inspected(&requested);
+    if !inspected && !unseen.is_empty() {
         notes.push(format!(
             "DO possibly deletes each other object in Common of the classes {}, and these objects are not known, because DO could not inspect the device",
-            untested.join(", ")
+            unseen.join(", ")
         ));
     }
     if original.record == Record::Unknown {
@@ -352,7 +352,7 @@ pub(crate) fn plan(baselines: &BTreeMap<ObjectRef, Observation>, edits: &[Edit])
         )
     };
     let mut irreversible = vec![effect(
-        "DO can restore omitted baseline properties, save configuration, restart services or interrupt contact; its native effects and inverse are incomplete, and only VLANs, self IPs, routes, tunnels and modules are compared in full".into(),
+        "DO can restore omitted baseline properties, save configuration, restart services or interrupt contact; its native effects and inverse are incomplete, and only VLANs, self IPs, routes, tunnels, SNMP communities and modules are compared in full".into(),
     )];
     let state = json(state);
     if let Change::Set(scope) = &operations[0].change {

@@ -251,6 +251,13 @@ fn a_change_after_admission_of_a_managed_field_ends_the_run_with_nothing_sent() 
         Class::Stale
     );
     assert_eq!(device.ratio(POOL, WEB1), Some(3));
+    // A document that is wrong does not get better with a new preview.
+    let mut invalid = record;
+    invalid.proof = Some("not-sent".into());
+    invalid.cause = Some(("bigip.preview.path".into(), "no such variable".into()));
+    invalid.cause_class = Some("invalid".into());
+    let problem = bigip_execution::problem_of(&invalid).unwrap();
+    assert_eq!(problem.class, Class::Invalid);
 }
 
 #[test]
