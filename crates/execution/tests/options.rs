@@ -280,6 +280,7 @@ fn a_change_of_a_script_is_refused_when_a_create_cannot_give_all_back() {
 
 #[test]
 fn a_script_that_the_device_does_not_delete_stays_as_it_was() {
+    // The lab did not yet show the real text of such a refusal.
     const IN_USE: &str = "01070265:3: The script (/P/drain) cannot be deleted because it is in use";
     let device = Device::with_pool("/P/checkout", &[]);
     let key = script(&device, &json!({}));
