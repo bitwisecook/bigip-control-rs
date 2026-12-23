@@ -498,7 +498,7 @@
           "authority": "east-a"
         },
         "kind": "error",
-        "message": "the device replied 400",
+        "message": "the device replied 400: a value is not valid",
         "native": {
           "message_id": "0000abcd",
           "status": 400,

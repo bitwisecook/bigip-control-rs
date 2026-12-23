@@ -539,9 +539,43 @@ impl Problem {
     }
 }
 
+/// The longest native text in the message of a problem.
+const EXPLAINED: usize = 500;
+
+impl Problem {
+    /// The message, then the [text of the device](Self::device_text), when the
+    /// message does not have it.
+    #[must_use]
+    pub fn explained(&self) -> String {
+        let text = self.device_text();
+        if text.is_empty() || self.message.contains(&text) {
+            return self.message.clone();
+        }
+        format!("{}: {text}", self.message)
+    }
+
+    /// The text of the device in one line, of a limited length. A layer that
+    /// sent a secret removes the text, and this also hides a secret that the
+    /// device encrypted.
+    #[must_use]
+    pub fn device_text(&self) -> String {
+        let words = self.native.text.as_deref().unwrap_or_default();
+        let words = words.split_whitespace().map(|word| {
+            word.find("$M$").map_or_else(
+                || word.into(),
+                |start| format!("{}<secret>", &word[..start]),
+            )
+        });
+        let text = words.collect::<Vec<_>>().join(" ");
+        let shown: String = text.chars().take(EXPLAINED).collect();
+        let more = if shown.len() < text.len() { "…" } else { "" };
+        shown + more
+    }
+}
+
 impl fmt::Display for Problem {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{}: {}", self.code, self.message)
+        write!(f, "{}: {}", self.code, self.explained())
     }
 }
 
@@ -801,6 +835,26 @@ impl fmt::Debug for SecretToken {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_message_has_the_text_of_the_device_without_an_encrypted_secret() {
+        let problem = |text: &str| {
+            Problem::new(Class::Refused, "bigip.rest.400", "the device replied 400").native(
+                Native {
+                    text: Some(text.into()),
+                    ..Native::default()
+                },
+            )
+        };
+        assert_eq!(
+            problem("01070734:3: bad\n value \"$M$ab$cd\"").to_string(),
+            "bigip.rest.400: the device replied 400: 01070734:3: bad value \"<secret>"
+        );
+        assert_eq!(problem(" ").explained(), "the device replied 400");
+        assert_eq!(problem("replied 400").explained(), "the device replied 400");
+        let long = problem(&"é".repeat(600)).explained();
+        assert!(long.ends_with('…') && long.chars().count() < 530);
+    }
 
     #[test]
     fn a_limit_for_a_call_without_a_deadline_keeps_an_earlier_one() {
