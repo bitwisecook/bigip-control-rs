@@ -26,6 +26,9 @@ const PAIR: &str = "/Common/pair";
 const TG: &str = "/Common/traffic-group-1";
 const LOCAL: &str = "02:00:00:00:00:01";
 const REMOVE: &str = "run /cm remove-from-trust ca-device device-name b.example";
+/// The error output of a removal that worked on 21.1.0.4 (LAB-70).
+const WARNING: &str =
+    "[api-status-warning] cm/remove-from-trust, properties : deprecated : ca-device\n";
 const STANDBY: &str =
     "run /sys failover standby traffic-group /Common/traffic-group-1 device /Common/b.example";
 
@@ -243,13 +246,14 @@ impl State {
 const DEVICES: &str = "cd / ; list /cm device recursive self-device management-ip";
 const DOMAIN: &str = "cd / ; list /cm trust-domain Common/Root ca-devices non-ca-devices";
 const GROUPS: &str = "cd / ; list /cm device-group recursive all-properties";
-const TRAFFIC: &str = "cd / ; show cm traffic-group field-fmt";
+const TRAFFIC: &str = "cd / ; show cm traffic-group recursive field-fmt";
 
 impl TmshCarrier for Fixture {
     fn run(&self, _: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
         assert!(request.input.is_none() && !request.secret);
         let mut state = self.state.lock().unwrap();
         let command = request.command.as_deref().unwrap();
+        let mut stderr = "";
         let stdout = if let Some(text) = state.read(command) {
             text
         } else {
@@ -260,7 +264,12 @@ impl TmshCarrier for Fixture {
                 _ => state.apply(command),
             }
             match self.reply {
-                Reply::Acknowledge | Reply::AcknowledgeEarly => String::new(),
+                Reply::Acknowledge | Reply::AcknowledgeEarly => {
+                    if command == REMOVE {
+                        stderr = WARNING;
+                    }
+                    String::new()
+                }
                 Reply::LoseAfterEffect | Reply::LoseBeforeEffect => {
                     return Err(Problem::new(
                         Class::Unavailable,
@@ -281,8 +290,8 @@ impl TmshCarrier for Fixture {
         };
         Ok(TmshReply {
             stdout,
+            stderr: stderr.into(),
             exit: Some(0),
-            ..TmshReply::default()
         })
     }
 

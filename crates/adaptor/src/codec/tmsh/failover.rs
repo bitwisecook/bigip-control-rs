@@ -15,7 +15,7 @@ use super::trust;
 use crate::port::Step;
 
 const MODE: &str = "show /sys failover";
-const GROUPS: &str = "cd / ; show cm traffic-group field-fmt";
+const GROUPS: &str = "cd / ; show cm traffic-group recursive field-fmt";
 
 /// The mode from `Failover active for 1d 02:03:04`. The time is not state.
 fn mode(text: &str) -> Option<Mode> {

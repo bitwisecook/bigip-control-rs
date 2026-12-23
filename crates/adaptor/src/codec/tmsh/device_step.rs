@@ -8,6 +8,7 @@
 
 use bigip_call::secret::{self, SecretToken};
 use bigip_call::{Call, Class, Delivery, DeviceIdentity, Problem, RetryClass};
+use bigip_driver_tmsh::only_warnings;
 use bigip_object::{Input, ObjectRef, Value};
 use bigip_planner::baseline::step::{self, DeviceStep, Review, incomplete};
 use bigip_planner::baseline::{device_groups, failover, license, network_objects, trust};
@@ -99,9 +100,10 @@ pub(super) trait NativeStep: DeviceStep {
     }
 }
 
-/// A tmsh change acknowledges with an empty reply.
+/// A tmsh change acknowledges with an empty reply. Some carriers put a status
+/// warning in the output.
 fn acknowledged(reply: &TmshReply) -> Result<(), Problem> {
-    if reply.exit == Some(0) && reply.stdout.trim().is_empty() {
+    if reply.exit == Some(0) && only_warnings(&reply.stdout) {
         return Ok(());
     }
     Err(pending("tmsh did not give the expected acknowledgement")
