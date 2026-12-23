@@ -61,6 +61,7 @@ bigip-archive.workspace = true
 bigip-driver-tmstat = { workspace = true, features = ["writer"] }
 flate2 = "1"
 tar = "0.4"
+toml.workspace = true
 bigip-transport-file.workspace = true
 bigip-transport-ssh.workspace = true
 russh = "0.66.1"
