@@ -246,6 +246,10 @@ fn a_change_of_an_attached_access_profile_switches_the_virtual_server_to_a_copy(
     let mut tx = adaptor.device("east-a")?.transaction(Some("access-copy-1"));
     tx.set(&item, &["caption"], Value::Text("Begin".into()));
     // The load finds the virtual server that uses the profile.
+    tx.load(&call)?;
+    let effects: Vec<_> = tx.preview().units.into_iter().map(|u| u.native).collect();
+    let ends = |native: &&String| native.contains("effect: The switch ends each open session");
+    assert_eq!(effects.iter().filter(ends).count(), 1, "{effects:#?}");
     let outcome = tx.commit(&call)?;
     assert!(outcome.is_committed());
     let profiles = device.virtual_profiles("/P/vs");
