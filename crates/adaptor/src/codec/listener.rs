@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 //! Fields that the catalogue does not have: the source address translation of
-//! a virtual server, and the alert timeout of an SSL profile. The device keeps
+//! a virtual server, and the description and the alert timeout of an SSL profile. The device keeps
 //! the translation in an object with a type and a pool, and here it is the one
 //! field `snat`: `none`, `automap` or the name of a SNAT pool. Its profiles are
 //! entries.
@@ -24,19 +24,20 @@ pub(crate) fn kinds(catalogue: &Schema) -> Vec<KindSchema> {
     let snat = Field::new(SNAT, Form::Link(vec![Kind::new("ltm/snatpool")]))
         .keywords(&["none", "automap"])
         .omitted("none");
-    let alert = Field::new("alert-timeout", Form::Text).named("alert-timeout", "alertTimeout");
+    let ssl = vec![
+        Field::new("description", Form::Text),
+        Field::new("alert-timeout", Form::Text).named("alert-timeout", "alertTimeout"),
+    ];
     [
-        (VIRTUAL, snat),
-        ("ltm/profile/client-ssl", alert.clone()),
-        ("ltm/profile/server-ssl", alert),
+        (VIRTUAL, vec![snat]),
+        ("ltm/profile/client-ssl", ssl.clone()),
+        ("ltm/profile/server-ssl", ssl),
     ]
     .into_iter()
-    .filter_map(|(kind, field)| {
+    .filter_map(|(kind, fields)| {
         let known = catalogue.get(&Kind::new(kind))?;
-        known
-            .get(&field.name)
-            .is_none()
-            .then(|| known.clone().field(field))
+        let new = fields.into_iter().filter(|f| known.get(&f.name).is_none());
+        Some(new.fold(known.clone(), KindSchema::field))
     })
     // The catalogue also has a field `null` here, which is no property.
     .chain([KindSchema::new("ltm/virtual/profiles")
@@ -144,24 +145,47 @@ pub(crate) fn rest_property(
     Some(property)
 }
 
-/// The tmsh setting of the translation or of a plain list of profiles, or
-/// `None` for another field. tmsh takes no list without a verb.
+/// Takes the pool away in a change to a translation without one. The device
+/// refuses the change while the old pool stays.
+pub(crate) fn drop_pool(body: &mut serde_json::Map<String, Json>) {
+    if let Some(value) = body.get_mut(NATIVE[1])
+        && value["pool"].is_null()
+    {
+        value["pool"] = json!("none");
+    }
+}
+
+/// Whether tmsh takes the list only after a verb. The names of the rules of a
+/// virtual server need none.
+fn needs_verb(kind: &Kind, name: &str) -> bool {
+    match kind.path().as_str() {
+        VIRTUAL => matches!(name, PROFILES | "vlans"),
+        "ltm/snatpool" => name == "members",
+        _ => false,
+    }
+}
+
+/// The tmsh setting of the translation or of a list that needs a verb, or
+/// `None` for another field.
 pub(crate) fn tmsh_setting(
     kind: &Kind,
     key: &ObjectRef,
     name: &str,
     change: &Change,
+    new: bool,
 ) -> Option<Result<String, Problem>> {
-    if let (true, PROFILES, Change::Set(Value::List(all))) = (is_virtual(kind), name, change)
+    if let (true, Change::Set(Value::List(all))) = (needs_verb(kind, name), change)
         && !all.is_empty()
     {
         let all: Vec<_> = all
             .iter()
-            .map(|profile| quote(&profile.to_string()).into_owned())
+            .map(|item| quote(&item.to_string()).into_owned())
             .collect();
-        return Some(Ok(format!("{PROFILES} add {{ {} }}", all.join(" "))));
+        let verb = if new { "add" } else { "replace-all-with" };
+        return Some(Ok(format!("{name} {verb} {{ {} }}", all.join(" "))));
     }
     let setting = translation(kind, key, name, change)?.map(|(word, pool)| {
+        let pool = pool.or((!new).then_some("none"));
         let pool = pool.map(|pool| format!(" pool {}", quote(pool)));
         format!(
             "{} {{ type {word}{} }}",

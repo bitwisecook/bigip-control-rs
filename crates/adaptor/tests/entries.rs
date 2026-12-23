@@ -511,6 +511,18 @@ fn the_profiles_and_the_translation_of_a_virtual_server_change_on_their_own() {
     assert_eq!(names, [Some("/Common/http"), Some("/P/tls")]);
     assert_eq!(plan(&seen, &same).operations, []);
 
+    for word in ["automap", "none"] {
+        let change = plan(&seen, &[set(&listener, "snat", word.into())]);
+        let change = ChangeSet {
+            baselines: seen.values().cloned().collect(),
+            operations: change.operations,
+        };
+        let command = format!(
+            "modify ltm virtual /P/shop {{ source-address-translation {{ type {word} pool none }} }}"
+        );
+        assert_eq!(units(&change).unwrap()[0].steps, [Step::Tmsh { command }]);
+    }
+
     let edits = [
         set(&listener, "snat", "/P/others".into()),
         Edit::Delete {
@@ -536,4 +548,39 @@ fn the_profiles_and_the_translation_of_a_virtual_server_change_on_their_own() {
             step("profiles add { /P/http { } }"),
         ]
     );
+}
+
+/// tmsh refuses these lists without a verb.
+#[test]
+fn the_vlans_of_a_virtual_server_and_the_members_of_a_snat_pool_have_a_verb() {
+    let names = |all: &[&str]| Value::List(all.iter().map(|name| (*name).into()).collect());
+    let create = [
+        add(
+            owner("ltm/virtual", "/P/new"),
+            &[("rules", names(&["/P/r"])), ("vlans", names(&["/P/a"]))],
+        ),
+        add(
+            owner("ltm/snatpool", "/P/pool"),
+            &[("members", names(&["/P/192.0.2.1"]))],
+        ),
+    ];
+    assert_eq!(
+        commands(&create),
+        [
+            "create ltm virtual /P/new { rules { /P/r } vlans add { /P/a } }",
+            "create ltm snatpool /P/pool { members add { /P/192.0.2.1 } }",
+        ]
+    );
+    let change = [Edit::Set {
+        key: owner("ltm/virtual", "/P/shop"),
+        path: FieldPath::new(["vlans"]),
+        value: names(&["/P/a", "/P/b"]),
+    }];
+    let seen = baselines_of(LISTENER, &change);
+    let change = ChangeSet {
+        operations: plan(&seen, &change).operations,
+        baselines: seen.into_values().collect(),
+    };
+    let command = "modify ltm virtual /P/shop { vlans replace-all-with { /P/a /P/b } }".into();
+    assert_eq!(units(&change).unwrap()[0].steps, [Step::Tmsh { command }]);
 }

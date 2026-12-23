@@ -344,7 +344,7 @@ listener:
 - BIG-IP adds a TCP profile when a new virtual server for TCP has none. It stays, and the preview lists it in `preserved`. A revert of the create also deletes that profile entry, and no create gives it back, so the revert needs `accept_irreversible`.
 - `snat` is `none`, `automap` or a component of the kind `ltm/snatpool`. It has the place of `source-address-translation`, which takes no plain word. A type that is not one of these, such as `lsn`, cannot be changed.
 - The source of an iRule goes in `code`, or in a content artefact through `document`, and not in both.
-- tmsh takes no iRule in a transaction. When only tmsh carries the change, the iRule is a step of its own, and the rest goes in one transaction for each run of other objects. The preview lists the steps in `groups`, and the commit needs `accept_ordered`. Over REST, the application is one transaction.
+- Over REST, the application is one transaction. A workload cannot make an iRule over tmsh yet: tmsh takes no iRule in a transaction, so its write has no fence for the claim. The preview refuses the document before anything is sent. Use REST, or make the iRule first and declare it as `management: borrowed`.
 
 A component lists the entries of its object as a map from the full name to the fields:
 

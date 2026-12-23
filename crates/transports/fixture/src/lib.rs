@@ -1330,6 +1330,10 @@ impl State {
                     .as_str()
                     .filter(|_| profiles.contains(&profile));
                 let context = context.ok_or((404, format!("no profile {profile} on {name}")))?;
+                if profile == "/Common/websocket" && context != "all" {
+                    let text = "01070734:3: websocket requires both clientside and serverside";
+                    return Err((400, text.into()));
+                }
                 self.contexts.insert((name, profile), context.into());
             }
             ("DELETE", t) if t.starts_with("profiles/") => {
@@ -1351,7 +1355,18 @@ impl State {
                     }
                 }
                 let fields = self.virtual_fields.entry(name).or_default();
-                for field in ["description", "sourceAddressTranslation"] {
+                // The type changes only together with the pool that it had.
+                let native = "sourceAddressTranslation";
+                let new = &body[native];
+                let had = fields
+                    .get(native)
+                    .is_some_and(|old| old["pool"].as_str().is_some_and(|pool| pool != "none"));
+                if new.is_object() && new["type"] != "snat" && had && new["pool"].is_null() {
+                    let text =
+                        "01071753:3: The source address translation type cannot support pool";
+                    return Err((400, text.into()));
+                }
+                for field in ["description", native] {
                     if let Some(value) = body.get(field) {
                         fields.insert(field.into(), value.clone());
                     }

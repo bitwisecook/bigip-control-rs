@@ -38,6 +38,24 @@ class Store:
 
 
 class EditsTest(unittest.TestCase):
+    def test_a_preview_names_the_entries_that_stay(self) -> None:
+        device = Adaptor.open({"east-a": RestDriver(Connection.exchange(fixture()))}).device("east-a")
+        document = f"""
+version: 1
+application: checkout
+owner: payments
+components:
+  service:
+    kind: ltm/pool
+    role: edge
+    name: {POOL}
+    spec: {{members: {{"{WEB1}": {{ratio: 3}}}}}}
+"""
+        tx = device.workload(document, placement={"edge": "east-a"}, request_id="checkout")
+        tx.load(timeout=10)
+        self.assertEqual([entry["name"] for entry in tx.preview().preserved], [WEB2])
+        self.assertEqual(device.transaction().preview().preserved, [])
+
     def test_the_inputs_of_an_iapp_give_a_warning(self) -> None:
         class Iapp(Exchange):
             """A device with no iApp service, and a folder for it."""
