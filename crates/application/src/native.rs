@@ -158,6 +158,8 @@ pub struct SiteTarget {
     pub labels: BTreeMap<String, String>,
     /// The folder for the objects of the application on this unit.
     pub folder: Option<String>,
+    /// Why no component can change the unit, such as `static`.
+    pub read_only: Option<String>,
 }
 
 /// A component's resolved position and its dependencies.

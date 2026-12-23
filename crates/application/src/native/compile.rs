@@ -55,6 +55,7 @@ pub(super) struct Target<'a> {
     pub authority: &'a str,
     pub labels: Option<&'a BTreeMap<String, String>>,
     pub folder: Option<&'a str>,
+    pub read_only: Option<&'a str>,
 }
 
 /// The inventory label of each derived dimension.
@@ -85,6 +86,7 @@ impl<'a> PlacementInput<'a> {
                 authority,
                 labels: None,
                 folder: None,
+                read_only: None,
             }),
             Self::Sites(roles) => {
                 let mut selected = roles.get(role).into_iter().flatten().filter(|target| {
@@ -104,6 +106,7 @@ impl<'a> PlacementInput<'a> {
                     authority: &target.authority,
                     labels: Some(&target.labels),
                     folder: target.folder.as_deref(),
+                    read_only: target.read_only.as_deref(),
                 })
             }
         };
@@ -172,6 +175,14 @@ impl<'a> Inputs<'a> {
                 let authority = match &component.role {
                     Some(role) => {
                         let target = placement.target(role, &instance.bindings, &labels, id)?;
+                        if let Some(reason) = target.read_only
+                            && component.management == Management::Managed
+                        {
+                            return Err(invalid(format!(
+                                "component {id} cannot change {}, because the role {role} is {reason}",
+                                target.authority
+                            )));
+                        }
                         Some(target.authority)
                     }
                     None if component.management != Management::Managed => None,

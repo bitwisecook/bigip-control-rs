@@ -121,7 +121,9 @@ words! {
 }
 
 impl Management {
-    pub(crate) const fn is_writable(self) -> bool {
+    /// True if a plan can write.
+    #[must_use]
+    pub const fn is_writable(self) -> bool {
         matches!(self, Self::Managed | Self::Delegated)
     }
 }

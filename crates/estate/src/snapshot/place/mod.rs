@@ -466,6 +466,7 @@ impl<'a> Placer<'a> {
                 .map(|to| snapshot.source_range(here, *to))
                 .collect(),
             folder: role.folder.text().map(str::to_owned),
+            management: role.management.known().copied().unwrap_or_default(),
             space: space.map(str::to_owned),
             route_domain: space.and_then(|space| snapshot.route_domain(first, space)),
             ..snapshot.unit(members, &demand.application)

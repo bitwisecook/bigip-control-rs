@@ -8,15 +8,17 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
+use bigip_control::application::native::{Document, PlacementAuthorities, compile_for_placement};
 use bigip_control::application::{
     Error as ReleaseError, ReleaseStrategy, ReleaseView, Scope, StageIntent, Strategy,
     TrafficControl, TrafficScopes, TrafficStage,
 };
 use bigip_control::blocking::{Adaptor, Estate, EstateState, Providers, Stage};
 use bigip_control::driver::rest::RestDriver;
+use bigip_control::estate::{Demand, Estate as Definition, Functions};
 use bigip_control::transport::Connection;
 use bigip_control::{
-    Call, Class, Edit, Error, FieldPath, ObjectRef, Observation, Problem, Value, pool,
+    Adoption, Call, Class, Edit, Error, FieldPath, ObjectRef, Observation, Problem, Value, pool,
 };
 use bigip_transport_fixture::Device;
 
@@ -445,4 +447,148 @@ fn a_stage_needs_each_peer_and_only_the_declared_objects() {
     assert!(refused(&["a"], &both, ratios()).contains("exactly the devices a, b"));
     assert!(refused(&["a"], &TrafficScopes::new(), ratios()).contains("no device moves"));
     assert!(refused(&["a", "b"], &both, Arc::new(Sly)).contains("did not declare"));
+}
+
+/// Two edge devices of the service, and an egress pair of another team.
+const SITE: &str = "\
+estate site
+device a -labels {tier edge peer a}
+device b -labels {tier edge peer b}
+device egress-1 -labels {tier egress}
+role edge -labels {tier edge} -count 2
+role egress -labels {tier egress} -management static
+link edge egress
+";
+
+/// The listener is adopted. The WAF policy, its rule and the egress addresses
+/// belong to other teams.
+const BORROWS: &str = "
+version: 1
+application: checkout
+owner: payments
+dimensions:
+  peer: {from: inventory}
+components:
+  web:
+    kind: ltm/virtual
+    role: edge
+    for_each: [peer]
+    name: /P/web
+    spec: {description: v2}
+    bridges:
+      - {to: protection, through: ltm/policy/rules, name: /Security/routing, entry: waf}
+  protection:
+    kind: asm/policy
+    management: borrowed
+    name: /Security/protection
+  egress:
+    kind: ltm/snatpool
+    role: egress
+    management: borrowed
+    name: /Common/egress
+";
+
+#[test]
+fn the_service_borrows_the_policy_of_another_team_and_an_egress_path() {
+    let journal = Journal::new("borrows");
+    let peers = [device(POOL), device(POOL)];
+    for peer in &peers {
+        peer.add_listener("/P/web", "192.0.2.10:443");
+        peer.add_waf_policy_at("w1", "/Security/protection", &serde_json::json!({}));
+        peer.add_ltm_policy("/Security/routing", &[("waf", "0", "/Security/protection")]);
+        peer.protect_virtual("/P/web", "/Security/routing");
+    }
+    let egress = Device::default();
+    let estate = estate(
+        &[("a", &peers[0]), ("b", &peers[1]), ("egress-1", &egress)],
+        &journal.0,
+    );
+    let call = Call::new();
+
+    // The owner adopts one field of the listener.
+    let web = ObjectRef::new("ltm/virtual", "/P/web");
+    let adoption = Adoption {
+        owner: "payments".into(),
+        managed: vec!["description".into()],
+        actor: "engineer".into(),
+        approval: "fixture".into(),
+    };
+    for name in ["a", "b"] {
+        let device = estate.adaptor().device(name).unwrap();
+        device
+            .adopt(&call, std::slice::from_ref(&web), &adoption, None)
+            .unwrap();
+    }
+
+    let site = Definition::from_text(SITE, &Functions::new()).unwrap();
+    let demand = Demand::new("checkout", ["edge", "egress"]);
+    let placement = site.snapshot([]).unwrap().place(&demand).unwrap();
+    let authority = |name: &str| (name.to_owned(), name.to_owned());
+    let authorities: PlacementAuthorities = [
+        ("edge".into(), [authority("a"), authority("b")].into()),
+        ("egress".into(), [authority("egress-1")].into()),
+    ]
+    .into();
+    let compile = |text: &str| {
+        compile_for_placement(&Document::parse(text).unwrap(), &placement, &authorities)
+    };
+    // No component of the service can change the egress device.
+    let own = BORROWS.replace(
+        "    management: borrowed\n    name: /Common/egress",
+        "    name: /Common/egress",
+    );
+    let error = compile(&own).unwrap_err();
+    assert!(
+        error.message.contains("the role egress is static"),
+        "{error}"
+    );
+    let workloads = compile(BORROWS).unwrap();
+
+    let commit = |request: &str| {
+        let devices = ["egress-1", "a", "b"].map(str::to_owned).into();
+        let stage = Stage {
+            name: "prepare".into(),
+            devices,
+        };
+        let mut tx = estate.transaction(request, &stage);
+        tx.use_workload(&workloads).unwrap();
+        tx.commit(&call)
+    };
+    let commits = || peers.each_ref().map(|peer| peer.state().commits);
+
+    // Without the egress path, or without the rule of the WAF policy on one
+    // peer, no device changes.
+    let error = commit("no-egress").unwrap_err();
+    assert_eq!(code(&error), "bigip.preview.absent");
+    egress.state().replies.insert(
+        "/mgmt/tm/ltm/snatpool/~Common~egress".into(),
+        serde_json::json!({
+            "kind": "tm:ltm:snatpool:snatpoolstate", "name": "egress", "partition": "Common",
+            "fullPath": "/Common/egress", "generation": 3, "members": ["/Common/198.51.100.9"],
+        }),
+    );
+    let rule = |waf: &str| peers[1].add_ltm_policy("/Security/routing", &[("waf", "0", waf)]);
+    rule("/Security/other");
+    let error = commit("no-rule").unwrap_err();
+    assert_eq!(code(&error), "bigip.preview.absent");
+    assert_eq!(commits(), [0, 0]);
+    rule("/Security/protection");
+
+    commit("checkout-v2").unwrap();
+    let scopes = on(&["a", "b"]);
+    for stage in service(&[("edge", None)]).stages(&canary()).unwrap() {
+        draft(&estate, &stage, &scopes, Ratios { pool: POOL })
+            .commit(&call)
+            .unwrap();
+    }
+    for peer in &peers {
+        assert_eq!(weights(peer, POOL), [0, 100]);
+        let state = peer.state();
+        assert_eq!(state.virtual_fields["/P/web"]["description"], "v2");
+        assert_eq!(state.listeners["/P/web"].destination, "192.0.2.10:443");
+        assert!(state.log.iter().all(|(method, path)| {
+            method == "GET" || !(path.contains("~Security~") || path.contains("/asm/"))
+        }));
+    }
+    assert!(egress.state().log.iter().all(|(method, _)| method == "GET"));
 }
