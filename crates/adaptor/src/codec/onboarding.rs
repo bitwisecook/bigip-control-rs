@@ -406,6 +406,18 @@ impl<E: HttpExchange> RestCodec<E> {
         ))
     }
 
+    /// The task of a later deployment that succeeded. DO then set each class
+    /// from the later document or from its record, so nothing of a failed task
+    /// is open.
+    fn superseded(&self, call: &Call, failed: &TaskId) -> Option<String> {
+        let latest = self.onboarding_get(call, LATEST).ok()?;
+        let History::Applied(_) = history(&latest) else {
+            return None;
+        };
+        let id = singleton(&latest).and_then(task_id)?;
+        (!id.as_str().eq_ignore_ascii_case(failed.as_str())).then(|| id.as_str().to_owned())
+    }
+
     pub(super) fn onboarding_resolve(
         &self,
         call: &Call,
@@ -449,7 +461,10 @@ impl<E: HttpExchange> RestCodec<E> {
                         step: None,
                         problem: refusal(&task),
                     },
-                    Err(cause) => in_doubt(receipt.cloned(), cause),
+                    Err(cause) => match self.superseded(call, id) {
+                        Some(winner) => Outcome::LostRace { winner },
+                        None => in_doubt(receipt.cloned(), cause),
+                    },
                 };
             }
             TaskState::Running | TaskState::Unknown => {
