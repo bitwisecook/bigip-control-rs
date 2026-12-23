@@ -83,6 +83,7 @@ pub mod port;
 pub mod preview;
 #[doc(hidden)]
 pub mod projection;
+mod repeats;
 pub mod stats;
 pub mod status;
 mod task;
@@ -454,6 +455,15 @@ pub fn normalise(authority: &str, batch: &Batch) -> Vec<Observation> {
         let mut observation = observe(authority, &key, input, schema, &provenance(native.revision));
         observation.activation = batch.activations.get(&key).cloned();
         out.push(observation);
+    }
+    for places in repeats::differing(&batch.inputs).into_values() {
+        let reason = format!(
+            "the text defines it {} times, with different settings",
+            places.len()
+        );
+        for place in places {
+            out[place].presence = Presence::Unknown(UnreadReason::Failed(reason.as_str().into()));
+        }
     }
     for key in &batch.absent {
         let mut absent = Observation::present(
@@ -912,9 +922,10 @@ pub fn view(
     coverage: Coverage,
 ) -> Result<View, Problem> {
     // Two keys of one object, such as a pool and one of its members, read it
-    // two times. A load removes the duplicates by key. A part that a source
-    // states twice keeps its first statement, and the observation of its
-    // collection is opaque.
+    // two times, and a text can define it two times. The first one stays, in
+    // the links and in the observation. A part that a source states twice
+    // keeps its first statement, and the observation of its collection is
+    // opaque.
     let mut seen = BTreeSet::new();
     let inputs = inputs
         .into_iter()
@@ -923,7 +934,11 @@ pub fn view(
         .collect();
     let view = View::build(authority, schema(), coverage, inputs)
         .map_err(|error| Problem::new(Class::Invalid, "bigip.view.build", error.to_string()))?;
-    Ok(view.observed(observations))
+    let mut seen = BTreeSet::new();
+    let first = observations
+        .into_iter()
+        .filter(|observation| seen.insert(observation.key.clone()));
+    Ok(view.observed(first.collect::<Vec<_>>()))
 }
 
 fn without_repeated_parts(mut input: Input) -> Input {
@@ -1359,7 +1374,7 @@ pub fn assemble(authority: &str, batch: Batch, read: &Read) -> Result<View, Prob
 /// service of the folder of an absent object.
 fn assemble_with(
     authority: &str,
-    batch: Batch,
+    mut batch: Batch,
     read: &Read,
     hidden: &BTreeSet<ObjectRef>,
     owners: &BTreeMap<ObjectRef, Box<str>>,
@@ -1388,6 +1403,7 @@ fn assemble_with(
         }
     }
     annotate(authority, &mut observations, &batch.joined);
+    repeats::keep_mentions(&mut batch.inputs);
     let inputs = batch
         .inputs
         .into_iter()
