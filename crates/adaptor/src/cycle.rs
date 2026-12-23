@@ -1047,12 +1047,20 @@ fn drafted(
     unit.needs.push(Need {
         kind: owner.kind.path(),
         operation: "publish".into(),
-        route: unit.needs.first().map_or_default(|n| n.route.clone()),
+        route: object_route(driver).into(),
     });
     unit.needs.sort();
     unit.needs.dedup();
     out.push(unit);
     Ok(out)
+}
+
+/// The route of a write of an object, which is also that of its draft.
+fn object_route(driver: Driver) -> &'static str {
+    match driver {
+        Driver::Rest => crate::codec::rest::OBJECT_ROUTE,
+        Driver::Tmsh => crate::codec::tmsh::ROUTE,
+    }
 }
 
 /// The unit that makes the draft of a published owner, with a fence of its
@@ -1073,7 +1081,6 @@ fn create_draft(unit: &Unit, driver: Driver, owner_name: &str) -> Unit {
         },
     };
     let digest = format!("create-draft {}", unit.baseline_digest);
-    let route = unit.needs.first().map_or_default(|n| n.route.clone());
     Unit {
         key: owner.clone(),
         route: unit.route.clone(),
@@ -1089,7 +1096,7 @@ fn create_draft(unit: &Unit, driver: Driver, owner_name: &str) -> Unit {
         needs: vec![Need {
             kind: owner.kind.path(),
             operation: "create-draft".into(),
-            route,
+            route: object_route(driver).into(),
         }],
         operations: vec![],
     }

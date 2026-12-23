@@ -18,6 +18,7 @@ pub fn order_field(kind: &Kind) -> Option<&'static str> {
     match kind.path().split('/').collect::<Vec<_>>()[..] {
         ["gtm", "pool", _, "members"] => Some("member-order"),
         ["gtm", "wideip", _, "pools"] => Some("order"),
+        ["ltm", "policy", "rules"] => Some("ordinal"),
         _ => None,
     }
 }
@@ -182,8 +183,12 @@ pub(crate) fn check_places(baselines: &BTreeMap<ObjectRef, Observation>, plan: &
                         || op.field.as_deref() == Some(field))
             })
         };
-        // A new entry gets a taken place, and the others move up (LAB-96).
+        // A new entry gets a taken place, and the others move up (LAB-96). No lab
+        // run shows that for the rules of an LTM policy.
         let new = |key: &ObjectRef| {
+            if key.kind.path() == crate::policy_text::RULE {
+                return false;
+            }
             let mut own = plan.operations.iter().filter(|op| op.target == *key);
             own.any(|op| matches!(op.change, Change::Create(_)))
         };
@@ -345,6 +350,9 @@ pub fn is_reported(kind: &Kind, name: &str, state: &FieldState) -> bool {
             kind.path() == "ltm/profile/client-ssl"
         }
         "app-project" | "appProject" => kind.path() == "ltm/rule",
+        "status" | "last-modified" | "lastModified" | "references" | "draft-copy"
+        | "published-copy" => kind.path() == "ltm/policy",
+        "hints" => kind.path() == "ltm/policy" && text == "none",
         "session" => kind.path() == "ltm/pool/members" && text == "monitor-enabled",
         // The field `snat` has the whole translation.
         "snatpool" | "source-address-translation" | "sourceAddressTranslation" => {
@@ -352,6 +360,67 @@ pub fn is_reported(kind: &Kind, name: &str, state: &FieldState) -> bool {
         }
         _ => false,
     }
+}
+
+/// Whether an entry is also in a text field of its owner, so that the owner gives
+/// it back: the conditions and the actions of a rule of an LTM policy.
+pub(crate) fn is_in_text(kind: &Kind) -> bool {
+    matches!(
+        kind.path().as_str(),
+        "ltm/policy/rules/actions" | "ltm/policy/rules/conditions"
+    )
+}
+
+/// Whether the rules of an LTM policy explain each word of its `controls` or its
+/// `requires`. The device adds the words that the rules need, so a create gives
+/// them again. `None` for another field.
+pub(crate) fn needed_by_rules(
+    policy: &Observation,
+    name: &str,
+    state: &FieldState,
+) -> Option<bool> {
+    use crate::policy_text::{ACTIONS, CONDITIONS, RULE, Term, parse};
+    if policy.key.kind.path() != "ltm/policy" || !matches!(name, "controls" | "requires") {
+        return None;
+    }
+    let text = match state {
+        FieldState::Opaque(text)
+        | FieldState::Known {
+            value: Value::Text(text),
+            ..
+        } => text,
+        FieldState::Unset => return Some(true),
+        _ => return Some(false),
+    };
+    let terms = |field: &str| -> Vec<Term> {
+        let rules = policy.parts.values().filter(|p| p.key.kind.path() == RULE);
+        rules
+            .filter_map(|rule| match rule.field(field) {
+                FieldState::Known {
+                    value: Value::Text(text),
+                    ..
+                } => parse(field, &text).ok(),
+                _ => None,
+            })
+            .flatten()
+            .collect()
+    };
+    let has = |terms: &[Term], test: &dyn Fn(&str) -> bool| {
+        let mut words = terms.iter().flat_map(Term::flags);
+        words.any(|word| test(word))
+    };
+    let (conditions, actions) = (terms(CONDITIONS), terms(ACTIONS));
+    let http = |word: &str| word.starts_with("http-");
+    let known = text
+        .split(|c: char| !(c.is_ascii_alphanumeric() || c == '-'))
+        .filter(|word| !word.is_empty() && *word != "none")
+        .all(|word| match (name, word) {
+            ("controls", "asm") => has(&actions, &|word| word == "asm"),
+            ("controls", "forwarding") => has(&actions, &|word| word == "forward"),
+            ("requires", "http") => has(&conditions, &http) || has(&actions, &http),
+            _ => false,
+        });
+    Some(known)
 }
 
 /// Whether BIG-IP made the node or the pool member from the answer of DNS for a

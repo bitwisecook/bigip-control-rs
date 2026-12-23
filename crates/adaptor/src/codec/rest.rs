@@ -315,7 +315,7 @@ pub fn native(kind: &bigip_object::Kind, reply: &Json) -> Result<Native, Problem
     // The rules of an LTM policy, and the actions of each rule, are parts
     // too, so a staged copy finds the actions that name a WAF policy. The
     // text of the rules stays, so a search for names still finds them.
-    if kind.path() == "ltm/policy" {
+    if crate::codec::ltm_policy::is_policy(kind) {
         let items = |value: &Json, field: &str| {
             value[format!("{field}Reference")]["items"]
                 .as_array()
@@ -335,10 +335,14 @@ pub fn native(kind: &bigip_object::Kind, reply: &Json) -> Result<Native, Problem
                     .map_err(unfit)?,
                 );
             }
+            crate::codec::ltm_policy::from_rest(&mut part, &rule);
             input.parts.push(part);
         }
     }
     for (word, part) in crate::codec::text_entries(kind) {
+        if word == "rules" {
+            continue;
+        }
         // A wide IP and a data group have their entries in the reply, and not
         // in a subcollection.
         let items = match word {
@@ -1072,6 +1076,9 @@ pub(crate) fn rest_field(
     }
     if let Some(value) = crate::codec::dns::rest_value(kind, key, name, change) {
         return Ok((name.to_owned(), value?));
+    }
+    if let Some(property) = crate::codec::ltm_policy::rest_property(kind, key, name, change) {
+        return property;
     }
     if let Some(property) = crate::codec::listener::rest_property(kind, key, name, change) {
         return property;
