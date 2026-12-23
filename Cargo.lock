@@ -477,10 +477,13 @@ dependencies = [
  "bigip-transport",
  "bigip-transport-file",
  "bigip-transport-fixture",
+ "bigip-transport-ssh",
  "hex",
+ "russh",
  "serde",
  "serde_json",
  "sha2",
+ "tokio",
 ]
 
 [[package]]

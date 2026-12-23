@@ -29,4 +29,7 @@ workspace = true
 bigip-transport-file.workspace = true
 bigip-transport.workspace = true
 bigip-transport-fixture.workspace = true
+bigip-transport-ssh.workspace = true
 bigip-secrets.workspace = true
+russh = "0.66.1"
+tokio = { version = "1", features = ["rt", "net", "time"] }

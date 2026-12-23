@@ -50,6 +50,22 @@ A REST transaction that the device no longer knows is a special case: "not found
 
 An HTTP 500 in reply to a commit is the same: the adaptor gives `InDoubt`, and the state of the transaction, the fence or the mark of the WAF task settles it. A declaration and a merge have no fence, so a readback settles them. For a read, and for a step before the commit, a 500 is an answer.
 
+A tmsh or shell exchange that ends without an exit status is a lost reply, also when all its output arrived. For a change, the delivery is `MaybeDelivered`. For a read, the output is not complete, so it never shows that an object is absent. A carrier that a program supplies follows the same rule: a reply with no exit status is never a success. tmsh gives exit status 0 for each input, so a merge with status 0 commits only when the readback shows its content. An object that is absent or has other content gives `InDoubt`.
+
+### Runs of an older journal
+
+Before this rule, a cut SSH connection could give a run the state `committed` when the device changed nothing. The state is final, so a recovery does not correct it. A run can be affected when all of these are true:
+
+- Its state is `committed`, and an attempt has a unit with the route `route:tmsh-transaction:1` or `route:tmsh-merge:1`.
+- The unit went over SSH, with a bash or a tmsh login. REST and the shell over REST always give a status.
+- An older version drove the run. The journal does not record the version or the missing change.
+
+To check such a run, read the device, and do not send the change again before that:
+
+1. Read the data group, or the record of the shared data group, that `fence` of the unit names. If it names an attempt of the run, the change committed.
+2. If there is no fence and `released` is false, the change did not commit.
+3. If `released` is true, a recovery possibly removed the fence, so its absence proves nothing. A merge never has a fence. In both cases, compare the object with the edits of the run. The object can also show a later change of another writer.
+
 ### Limits
 
 - **The call budget.** Each `Call` carries a deadline and a cancellation. A second try never goes past the deadline. The driver gives the remaining budget to each exchange.
