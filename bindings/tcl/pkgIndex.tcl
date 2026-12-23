@@ -10,7 +10,17 @@ if {[package vsatisfies $bigip_tcl 8.6-9]} {
     unset bigip_tcl
     return
 }
-package ifneeded bigip::native 1.0 [list load \
-    [file join $dir libbigipnative${bigip_abi}[info sharedlibextension]] Bigipnative]
+# The version of the ABI in bindings/c/bigip/call.h. An older library has another version, or none.
+set bigip_abi_version 1
+package ifneeded bigip::native 1.0 [list apply {{library needed} {
+    load $library Bigipnative
+    set found [expr {[info commands ::bigip::_abi_version] eq {} ? "none" : [::bigip::_abi_version]}]
+    if {$found ne $needed} {
+        package forget bigip::native
+        return -code error -errorcode {BIGIP UNSUPPORTED bigip.abi.version {class unsupported}} \
+            "the native library of bigip has version $found of the ABI, and the package needs version\
+            $needed: install both from the same release"
+    }
+}} [file join $dir libbigipnative${bigip_abi}[info sharedlibextension]] $bigip_abi_version]
 package ifneeded bigip::binding 2.0 [list source [file join $dir bigip.tcl]]
-unset bigip_tcl bigip_abi
+unset bigip_tcl bigip_abi bigip_abi_version

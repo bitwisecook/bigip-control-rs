@@ -9,6 +9,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.Executor;
 import java.util.function.LongUnaryOperator;
+import io.github.bitwisecook.bigip.NativeLibrary;
 import io.github.bitwisecook.bigip.NativeText;
 
 /**
@@ -232,7 +233,7 @@ public final class Connection {
     public void giveBack() { handle.returnBorrow(); }
 
     private static final class Native {
-        static { System.loadLibrary("bigip_control_jni"); }
+        static { NativeLibrary.load(); }
 
         private static native long https(byte[] authority, byte[] account, boolean verifyTls, byte[] caFile,
                                          byte[] caPem);

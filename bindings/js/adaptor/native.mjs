@@ -9,18 +9,32 @@ import { createRequire } from "node:module";
 import { RestRequest } from "../transport/index.mjs";
 import { SecretValue } from "../secret/secret.mjs";
 import { bindHost } from "./call.mjs";
+import { makeError } from "./errors.mjs";
+
+// The version of the ABI in bindings/c/bigip/call.h.
+const ABI_VERSION = 1;
 
 let module = null;
 
 function load() {
   if (module === null) {
     const platform = `${process.platform}-${process.arch}`;
+    let native;
     try {
-      module = createRequire(import.meta.url)(`../native/${platform}/bigip.node`).adaptor;
+      native = createRequire(import.meta.url)(`../native/${platform}/bigip.node`);
     } catch (cause) {
       throw new Error(`the front door needs the native module of bigip-control for ${platform}. `
         + "See docs/build-bindings.md", { cause });
     }
+    if (native.abiVersion !== ABI_VERSION) {
+      throw makeError({
+        code: "bigip.abi.version",
+        class: "unsupported",
+        message: `the native module of bigip-control for ${platform} has version ${native.abiVersion ?? "none"} of the `
+          + `ABI, and the package needs version ${ABI_VERSION}: install both from the same release`,
+      });
+    }
+    module = native.adaptor;
   }
   return module;
 }

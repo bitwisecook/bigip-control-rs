@@ -492,6 +492,15 @@ void control_call(Call call) {
     throw_typed(error_record(owned.get()), native.take());
 }
 
+/** Checks one time that the library is from the release of the headers. */
+inline void check_abi() {
+    static const bool checked = [] {
+        control_call([](bigip_error **error) { return bigip_abi_check(BIGIP_ABI_VERSION, error); });
+        return true;
+    }();
+    static_cast<void>(checked);
+}
+
 template <typename Type, void (*Free)(Type *)>
 struct Free_ {
     void operator()(Type *value) const noexcept { Free(value); }
@@ -1734,6 +1743,7 @@ public:
         std::vector<bigip_fixture_member> native;
         for (std::size_t i = 0; i < members.size(); ++i) native.push_back({names[i].c_str(), members[i].ratio});
         bigip_fixture_device *device = nullptr;
+        detail::check_abi();
         detail::control_call([&](bigip_error **error) {
             return bigip_fixture_device_pool(name.c_str(), native.data(), native.size(), &device, error);
         });
@@ -1994,6 +2004,7 @@ private:
     template <typename Make>
     static Connection make(Make make) {
         bigip_connection *connection = nullptr;
+        detail::check_abi();
         detail::control_call([&](bigip_error **error) { return make(&connection, error); });
         return Connection(connection);
     }
@@ -2343,6 +2354,7 @@ public:
 private:
     static Adaptor open(const Drivers &drivers, const bigip_providers *providers, const Call &call) {
         bigip_adaptor *adaptor = nullptr;
+        detail::check_abi();
         detail::control_call([&](bigip_error **error) {
             return bigip_adaptor_open(drivers.drivers_.get(), providers, call.native(), &adaptor, error);
         });

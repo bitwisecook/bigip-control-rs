@@ -8,6 +8,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import io.github.bitwisecook.bigip.NativeLibrary;
 import io.github.bitwisecook.bigip.NativeText;
 import io.github.bitwisecook.bigip.model.ObjectIdentity;
 
@@ -160,7 +161,7 @@ public final class Application {
     private record StepInfo(ObjectIdentity object, boolean activation, int requiresCount) {}
 
     private static final class Native {
-        static { System.loadLibrary("bigip_control_jni"); }
+        static { NativeLibrary.load(); }
 
         private static native long open(byte[] document);
         private static native void free(long plan);

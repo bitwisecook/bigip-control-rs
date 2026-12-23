@@ -72,6 +72,10 @@ for language in "$@"; do
                 AdaptorTest >&2
             java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" \
                 KindsTest >&2
+            python3 bindings/tests/test_abi_version.py bindings/java/src io/github/bitwisecook/bigip/NativeLibrary.java -- \
+                bash -c 'javac --release 21 -d classes io/github/bitwisecook/bigip/NativeLibrary.java && java \
+                    --enable-native-access=ALL-UNNAMED -Djava.library.path="$0" -cp "classes:$1" BigipEndpoint' \
+                "$scratch/jni" "$scratch/java" >&2
             python3 bindings/tests/test_errors.py java -- java -Xcheck:jni -ea -cp "$scratch/java" ErrorsTest >&2
             java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" EndpointTest
             java --enable-native-access=ALL-UNNAMED -Djava.library.path="$scratch/jni" -cp "$scratch/java" BigipEndpoint > "$scratch/endpoint.log"
@@ -150,6 +154,9 @@ for language in "$@"; do
             BIGIP_NATIVE_REQUIRED=1 node --test \
                 bindings/js/test/adaptor/{call,claim,connection,device,errors,sync,transaction,view}.test.mjs >&2
             node --test bindings/js/test/model/kinds.test.mjs >&2
+            python3 bindings/tests/test_abi_version.py bindings/js adaptor/native.mjs -- node --input-type=module --eval \
+                'import { FixtureDevice } from "./adaptor/index.mjs";
+                try { FixtureDevice.withPool("/Common/web", []); } catch (error) { throw `${error.code}: ${error}`; }' >&2
             python3 bindings/tests/test_errors.py js -- node bindings/js/test/adaptor/errors.fixture.mjs >&2
             node bindings/js/examples/layers.mjs "${requests[@]}"
             ;;
@@ -161,6 +168,8 @@ for language in "$@"; do
             ;;
         tcl)
             shell=$(python3 tools/package-bindings.py --tcl-shell)
+            python3 bindings/tests/test_abi_version.py "${BIGIP_TCL_PACKAGE_DIR:-$root/dist/tcl}" pkgIndex.tcl -- \
+                "$shell" "$root/bindings/tcl/tests/errors/load.tcl" >&2
             BIGIP_TCL_PACKAGE_DIR="${BIGIP_TCL_PACKAGE_DIR:-$root/dist/tcl}" python3 bindings/tests/test_errors.py tcl -- \
                 "$shell" bindings/tcl/tests/errors/test-errors.tcl >&2
             BIGIP_TCL_PACKAGE_DIR="${BIGIP_TCL_PACKAGE_DIR:-$root/dist/tcl}" "$shell" bindings/tcl/examples/layers.tcl "${requests[@]}"
@@ -171,6 +180,8 @@ for language in "$@"; do
                 ruby -w -Ibindings/ruby/lib "bindings/ruby/test/adaptor/${test}_test.rb" >&2
             done
             ruby -w -Ibindings/ruby/lib bindings/ruby/test/model/kinds_test.rb >&2
+            python3 bindings/tests/test_abi_version.py bindings/ruby lib/bigip/adaptor/native.rb -- \
+                ruby -Ilib -e 'require "bigip"; BigIP::FixtureDevice.with_pool("/Common/web", [])' >&2
             python3 bindings/tests/test_errors.py ruby -- ruby -w -Ibindings/ruby/lib bindings/ruby/test/adaptor/errors_fixture.rb >&2
             ruby bindings/ruby/examples/layers.rb "${requests[@]}"
             ;;

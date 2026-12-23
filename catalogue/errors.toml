@@ -315,6 +315,12 @@ facts = { class = "refused", delivery = "answered" }
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.abi.version"
+facts = { class = "unsupported", advice = "never", template = "the native library has another version of the ABI than the binding needs" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.access.no-mechanism"
 facts = { class = "denied", advice = "never", template = "" }
 
