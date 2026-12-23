@@ -1295,7 +1295,7 @@ on the caller. The draft closure runs synchronously.
 
 **A participant that refuses after the decision.** Its lock was stolen, or the device changed. The estate is then partly switched. The release policy decides:
 
-- `revert`, the default: the coordinator switches back each participant that committed. A switch back is cheap, because the old objects are still on each device.
+- `revert`, the default: the coordinator switches back each participant that committed, the last switch first. The first one that does not go back stops the rest, because a participant can need what an earlier one gives. A switch back is cheap, because the old objects are still on each device.
 - `hold`: the coordinator keeps the switched participants and reports the others for a decision.
 - `retry`: the coordinator prepares the refused participant again and switches it.
 
