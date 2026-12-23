@@ -1269,6 +1269,12 @@ facts = { class = "any", advice = "never", template = "" }
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.rest.no-kind"
+facts = { class = "unsupported", advice = "never", template = "the device does not have this kind of object, because of its version or its modules" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.rest.reply"
 facts = { class = "any", advice = "never", template = "the transaction has no ID" }
 
