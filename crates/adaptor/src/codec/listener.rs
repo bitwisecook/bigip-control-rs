@@ -9,6 +9,7 @@
 
 use std::borrow::Cow;
 use std::collections::{BTreeMap, BTreeSet};
+use std::fmt::Write as _;
 
 use bigip_call::{Class, Problem};
 use bigip_conf_tree::{objects::quote, tmsh};
@@ -122,6 +123,41 @@ pub(crate) fn flat(kind: &Kind, reply: &Json) -> Option<Json> {
     }
     reply[SNAT] = snat;
     Some(reply)
+}
+
+/// Reads the ACME challenge from its hidden profile. In the root folder, `list`
+/// with `all-properties` gives this profile and prints the option as `disabled`; in
+/// another folder it gives the option as it is, and no profile.
+pub(crate) fn acme_challenge(input: &mut Input) {
+    if !is_virtual(&input.kind) {
+        return;
+    }
+    let Some([text]) = input.lists.get(PROFILES).map(Vec::as_slice) else {
+        return;
+    };
+    let inside = text.trim().strip_prefix('{');
+    let Some(inside) = inside.and_then(|text| text.strip_suffix('}')) else {
+        return;
+    };
+    let (blocks, complete) = tmsh::stanzas(inside);
+    let hidden = |block: &tmsh::Stanza| {
+        tmsh::unquote(block.header.trim()).trim_start_matches('/') == "Common/acme-http01"
+    };
+    if !complete || !blocks.iter().any(hidden) {
+        return;
+    }
+    let mut others = String::new();
+    for block in blocks.iter().filter(|block| !hidden(block)) {
+        let _ = writeln!(others, "{} {{{}}}", block.header.trim(), block.body);
+    }
+    if others.is_empty() {
+        input.lists.remove(PROFILES);
+    } else {
+        let text = format!("{{\n{others}}}");
+        input.lists.insert(PROFILES.into(), vec![text.into()]);
+    }
+    let words = &mut input.words;
+    words.insert("acmev2-challenge".into(), "enabled".into());
 }
 
 /// Reads the translation of a virtual server from the block of tmsh, and a size

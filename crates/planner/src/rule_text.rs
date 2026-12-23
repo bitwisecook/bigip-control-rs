@@ -65,10 +65,11 @@ pub fn same(kind: &Kind, field: &str, one: &Value, other: &Value) -> bool {
             };
             one == other || mask(one).is_some_and(|it| Some(it) == mask(other))
         }
-        (Value::Text(one), Value::Text(other))
-            if field == "rate-limit" && kind.path() == "ltm/virtual" =>
-        {
-            let limit = |text: &str| if text == "0" { "disabled" } else { text }.to_owned();
+        _ if field == "rate-limit" && kind.path() == "ltm/virtual" => {
+            let limit = |value: &Value| match value.to_string() {
+                zero if zero == "0" => "disabled".to_owned(),
+                other => other,
+            };
             limit(one) == limit(other)
         }
         (Value::Text(text), typed) | (typed, Value::Text(text)) => reads_as(text, typed),

@@ -99,6 +99,7 @@ pub fn read_files(files: &[TextFile<'_>], plan: &ReadPlan, source: &str) -> Batc
             None => read,
         };
         for input in &mut read.inputs {
+            crate::codec::listener::acme_challenge(input);
             text_parts(input, file.folder);
             full_parent(input, file.folder);
             crate::codec::listener::from_tmsh(input, file.folder);
