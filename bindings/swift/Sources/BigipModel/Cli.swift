@@ -355,21 +355,35 @@ extension Cli {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "code") }
         }
 
-        /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "app-service") }
-        }
-
-        /// description.
+        /// Description.
         public var descriptionValue: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "description") }
         }
 
-        /// ignore-verification. Default: `false`.
+        /// Signature is not checked. Default: `false`.
         public var ignoreVerification: Swift.String? {
             get throws(BigipErrors.BigipError) {
                 try BigipModel._Read.text(observation, Self.kind, "ignore-verification")
             }
+        }
+
+        /// Signing status. Default: `init`. The device sets it.
+        public var totalSigningStatus: Swift.String? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "total-signing-status")
+            }
+        }
+
+        /// Result of the signature check. Default: `none`. The device sets it.
+        public var verificationStatus: Swift.String? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "verification-status")
+            }
+        }
+
+        /// app-service.
+        public var appService: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "app-service") }
         }
 
         /// tm-partition. Default: `Common`.
@@ -406,20 +420,6 @@ extension Cli {
         public var signingKey: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "signing-key") }
         }
-
-        /// total-signing-status. Default: `init`. The device sets it.
-        public var totalSigningStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "total-signing-status")
-            }
-        }
-
-        /// verification-status. Default: `none`. The device sets it.
-        public var verificationStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "verification-status")
-            }
-        }
     }
 
     /// The changes to one `cli/script` in a transaction. Each `set` sets a field, and each `clear`
@@ -444,13 +444,6 @@ extension Cli {
         /// Gives `definition` back its default.
         public func clearDefinition() throws(BigipErrors.BigipError) { try _target.clear("code") }
 
-        /// Sets `app-service`.
-        public func set(appService value: Swift.String) throws(BigipErrors.BigipError) {
-            try _target.set("app-service", .text(value))
-        }
-        /// Gives `app-service` back its default.
-        public func clearAppService() throws(BigipErrors.BigipError) { try _target.clear("app-service") }
-
         /// Sets `description`.
         public func set(descriptionValue value: Swift.String) throws(BigipErrors.BigipError) {
             try _target.set("description", .text(value))
@@ -466,6 +459,13 @@ extension Cli {
         public func clearIgnoreVerification() throws(BigipErrors.BigipError) {
             try _target.clear("ignore-verification")
         }
+
+        /// Sets `app-service`.
+        public func set(appService value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("app-service", .text(value))
+        }
+        /// Gives `app-service` back its default.
+        public func clearAppService() throws(BigipErrors.BigipError) { try _target.clear("app-service") }
 
         /// Sets `tm-partition`.
         public func set(tmPartition value: Swift.String) throws(BigipErrors.BigipError) {
