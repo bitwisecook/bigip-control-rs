@@ -309,6 +309,9 @@ pub trait ObservationSource: Send + Sync {
     fn observe(&self, call: &Call, keys: &[ObjectRef]) -> Result<Vec<Observation>, Problem>;
 }
 
+/// The digest of [`catalogue`], with its algorithm. It does not parse the catalogue.
+pub const CATALOGUE_DIGEST: &str = env!("BIGIP_CATALOGUE_DIGEST");
+
 /// The compiled catalogue: every part, from the packs of bigip-catalogue and
 /// the inputs in `catalogue/` of this repository.
 ///
