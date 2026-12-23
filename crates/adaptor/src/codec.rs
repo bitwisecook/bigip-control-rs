@@ -39,10 +39,29 @@ const NO_FOLDER: [&str; 12] = [
 /// The partition whose rights decide if the account sees the object. `None`
 /// for a name in no partition, and for `/Common`, which each role reads.
 pub(crate) fn hidden_by(key: &bigip_object::ObjectRef) -> Option<&str> {
-    let mut root = key;
-    while let Some(parent) = root.parent.as_deref() {
-        root = parent;
-    }
+    let (partition, _) = in_folder(key)?.strip_prefix('/')?.split_once('/')?;
+    (partition != "Common").then_some(partition)
+}
+
+/// Each folder in the partition that holds the object, the nearest first. The
+/// folder of an engine's own instance is not evidence of another owner.
+pub(crate) fn folders_of(key: &bigip_object::ObjectRef) -> impl Iterator<Item = &str> {
+    let engine = [bigip_planner::iapps::SERVICE, declared::KIND];
+    in_folder(key)
+        .filter(|_| !engine.contains(&&*bigip_planner::root(key).kind.path()))
+        .into_iter()
+        .flat_map(|name| std::iter::successors(parent_folder(name), |name| parent_folder(name)))
+}
+
+/// The folder of a full name, below the partition.
+fn parent_folder(name: &str) -> Option<&str> {
+    let (folder, _) = name.rsplit_once('/')?;
+    folder.strip_prefix('/')?.contains('/').then_some(folder)
+}
+
+/// The name of an object of a kind that is in a folder.
+fn in_folder(key: &bigip_object::ObjectRef) -> Option<&str> {
+    let root = bigip_planner::root(key);
     if bigip_planner::baseline::step::is_step(&root.kind)
         || zonerunner::is_zonerunner(&root.kind)
         || root.kind.path() == bigip_planner::iapps_lx::KIND
@@ -50,8 +69,7 @@ pub(crate) fn hidden_by(key: &bigip_object::ObjectRef) -> Option<&str> {
     {
         return None;
     }
-    let (partition, _) = root.name.as_deref()?.strip_prefix('/')?.split_once('/')?;
-    (partition != "Common").then_some(partition)
+    root.name.as_deref()
 }
 
 fn in_no_folder(kinds: &[Kind]) -> bool {

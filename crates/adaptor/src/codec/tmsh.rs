@@ -403,12 +403,7 @@ impl<C: TmshCarrier> TmshCodec<C> {
             Err(problem) => return Err(problem),
         };
         let (stanzas, complete) = tmsh::stanzas(&text);
-        let found = stanzas.iter().any(|stanza| {
-            matches!(tmsh::words(&stanza.header).as_slice(), [module, kind, found]
-                if module == "sys" && kind == "folder"
-                    && found.trim_start_matches('/') == folder.trim_start_matches('/'))
-        });
-        Ok(complete && found)
+        Ok(complete && stanzas.iter().any(|stanza| is_folder(stanza, folder)))
     }
 
     /// The copies that the data group of generations of a copy names.
@@ -606,9 +601,41 @@ impl<C: TmshCarrier> crate::baseline::ha::GroupWriter for TmshCodec<C> {
     }
 }
 
+/// Whether a stanza is the folder. tmsh gives its name relative to `/`.
+fn is_folder(stanza: &tmsh::Stanza, folder: &str) -> bool {
+    matches!(tmsh::words(&stanza.header).as_slice(), [module, kind, found]
+        if module == "sys" && kind == "folder"
+            && found.trim_start_matches('/') == folder.trim_start_matches('/'))
+}
+
 impl<C: TmshCarrier> Source for TmshCodec<C> {
     fn sees_partition(&self, call: &Call, partition: &str) -> Result<bool, Problem> {
         self.reads_folder(call, &format!("/{partition}"))
+    }
+
+    fn folder_owner(&self, call: &Call, folder: &str) -> Result<Option<Box<str>>, Problem> {
+        let text = match self.driver.list(call, "sys folder", Some(&quote(folder))) {
+            Ok(text) => text,
+            Err(problem) if problem.class == Class::NotFound => return Ok(None),
+            Err(problem) => return Err(problem),
+        };
+        let (stanzas, complete) = tmsh::stanzas(&text);
+        let Some(stanza) = stanzas
+            .iter()
+            .find(|stanza| complete && is_folder(stanza, folder))
+        else {
+            return Err(Problem::new(
+                Class::Stale,
+                "bigip.preview.incomplete-baseline",
+                format!("the read of the folder {folder} is not complete"),
+            ));
+        };
+        Ok(tmsh::settings(&stanza.body)
+            .iter()
+            .find(|setting| setting.key == "app-service")
+            .map(|setting| tmsh::unquote(setting.value.trim()))
+            .filter(|owner| !matches!(*owner, "" | "none"))
+            .map(|owner| format!("/{}", owner.trim_start_matches('/')).into()))
     }
 
     fn traffic_group(

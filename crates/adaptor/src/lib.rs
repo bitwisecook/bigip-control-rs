@@ -280,6 +280,15 @@ pub trait Source: Send + Sync {
         Ok(true)
     }
 
+    /// The application service that owns a folder, from the marker that BIG-IP
+    /// keeps on the folder. `None` for a folder with no marker or no folder.
+    ///
+    /// # Errors
+    /// The problem of the driver.
+    fn folder_owner(&self, _call: &Call, _folder: &str) -> Result<Option<Box<str>>, Problem> {
+        Ok(None)
+    }
+
     /// Reads the plan.
     ///
     /// # Errors
@@ -1323,7 +1332,43 @@ fn view_of(
             hidden.insert(key.clone());
         }
     }
-    assemble_with(authority, batch, read, &hidden)
+    let owners = folder_owners(call, source, &batch.absent, &mut hidden)?;
+    assemble_with(authority, batch, read, &hidden, &owners)
+}
+
+/// The application service that owns the folder of each absent key. A key in a
+/// folder that the account cannot read becomes hidden.
+fn folder_owners(
+    call: &Call,
+    source: &dyn Source,
+    absent: &[ObjectRef],
+    hidden: &mut BTreeSet<ObjectRef>,
+) -> Result<BTreeMap<ObjectRef, Box<str>>, Problem> {
+    let mut owners = BTreeMap::new();
+    let mut folders: BTreeMap<&str, Option<Box<str>>> = BTreeMap::new();
+    for key in absent {
+        if hidden.contains(key) {
+            continue;
+        }
+        for folder in codec::folders_of(key) {
+            let owner = match folders.get(folder) {
+                Some(known) => known.clone(),
+                None => match source.folder_owner(call, folder) {
+                    Ok(owner) => folders.entry(folder).or_insert(owner).clone(),
+                    Err(problem) if problem.class == Class::Denied => {
+                        hidden.insert(key.clone());
+                        break;
+                    }
+                    Err(problem) => return Err(problem),
+                },
+            };
+            if let Some(owner) = owner {
+                owners.insert(key.clone(), owner);
+                break;
+            }
+        }
+    }
+    Ok(owners)
 }
 
 /// Makes the view of one batch that a codec read for `read`: the coverage,
@@ -1333,16 +1378,18 @@ fn view_of(
 /// # Errors
 /// As [`view`]; `invalid` for an unknown kind.
 pub fn assemble(authority: &str, batch: Batch, read: &Read) -> Result<View, Problem> {
-    assemble_with(authority, batch, read, &BTreeSet::new())
+    assemble_with(authority, batch, read, &BTreeSet::new(), &BTreeMap::new())
 }
 
 /// As [`assemble`], where the account does not see the `hidden` keys, so a
-/// not-found does not show that they are absent.
+/// not-found does not show that they are absent. `owners` has the application
+/// service of the folder of an absent object.
 fn assemble_with(
     authority: &str,
     batch: Batch,
     read: &Read,
     hidden: &BTreeSet<ObjectRef>,
+    owners: &BTreeMap<ObjectRef, Box<str>>,
 ) -> Result<View, Problem> {
     let kinds = kinds(read)?;
     let whole = read.whole || batch.reach == Reach::Archive;
@@ -1359,6 +1406,12 @@ fn assemble_with(
     for observation in &mut observations {
         if hidden.contains(&observation.key) {
             observation.presence = Presence::Unknown(UnreadReason::NotVisible);
+        }
+        if let Some(owner) = owners.get(&observation.key) {
+            observation.fields.insert(
+                bigip_planner::iapps::OWNER.into(),
+                FieldState::explicit(Value::from(&**owner)),
+            );
         }
     }
     annotate(authority, &mut observations, &batch.joined);

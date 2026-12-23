@@ -268,6 +268,17 @@ impl Source for Ordered {
         failure.map_or(Ok(true), Err)
     }
 
+    fn folder_owner(&self, call: &Call, folder: &str) -> Result<Option<Box<str>>, Problem> {
+        let mut failure = None;
+        for driver in &self.drivers {
+            match driver.source.folder_owner(call, folder) {
+                Err(problem) if not_sent(&problem) => failure = failure.or(Some(problem)),
+                answer => return answer,
+            }
+        }
+        failure.map_or(Ok(None), Err)
+    }
+
     fn baseline_readiness(
         &self,
         call: &Call,

@@ -435,6 +435,14 @@ that generation is proof. A later generation is reported as outside the journal,
 with no name, because the device does not record one. Other cases stay unknown.
 The report covers the service or the block, not the objects that it made.
 
+**Objects of an engine.** BIG-IP marks an object of an iApp or of a declaration
+with `appService`. A direct edit of such an object, or of its parts, is refused
+with `bigip.ownership.other`. For an absent object, the read looks at the marker
+of each folder between it and the partition, so a create in the folder of an
+application is refused too. A folder that the account cannot read leaves the
+object unknown. An object of a user in that folder has no marker, and it can
+change. A plan can still require an object of an engine.
+
 **The profile of a WAF policy.** When an LTM policy of a virtual server names a
 WAF policy, the device itself adds the profile `ASM_<policy>`. The comparison of
 a declaration does not report it. A native edit cannot write the list of

@@ -390,9 +390,30 @@ pub(super) fn sees_partition<E: HttpExchange>(
     }
 }
 
+/// The application service that the marker of a folder names.
+pub(super) fn folder_owner<E: HttpExchange>(
+    driver: &RestDriver<E>,
+    call: &Call,
+    folder: &str,
+) -> Result<Option<Box<str>>, Problem> {
+    let path = format!("/mgmt/tm/sys/folder/{}", rest_name(folder));
+    match driver.get(call, &path) {
+        Ok(reply) => Ok(reply["appService"]
+            .as_str()
+            .filter(|owner| !matches!(*owner, "" | "none"))
+            .map(Into::into)),
+        Err(problem) if problem.class == Class::NotFound => Ok(None),
+        Err(problem) => Err(problem),
+    }
+}
+
 impl<E: HttpExchange> Source for RestCodec<E> {
     fn sees_partition(&self, call: &Call, partition: &str) -> Result<bool, Problem> {
         sees_partition(&self.driver, call, partition)
+    }
+
+    fn folder_owner(&self, call: &Call, folder: &str) -> Result<Option<Box<str>>, Problem> {
+        folder_owner(&self.driver, call, folder)
     }
 
     fn onboarding(&self) -> Option<&dyn crate::baseline::onboarding::OnboardingSource> {
