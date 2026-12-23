@@ -152,3 +152,75 @@ fn only_a_refused_option_changes_the_command() {
     .unwrap_err();
     assert_eq!(problem.native.text.as_deref(), Some(lost));
 }
+
+/// The answers of 21.1.0.4 for kinds without folders and for kinds with no
+/// object.
+#[test]
+fn an_empty_kind_and_a_kind_without_folders_are_not_errors() {
+    const DNS: &str = "sys dns {\n    description none\n}\n";
+    const PROVISION: &str = "sys provision afm { }\nsys provision ltm { }\n";
+    for (component, refused, level, text) in [
+        (
+            "gtm pool a",
+            "01020036:3: The requested Pool (A /recursive) was not found.",
+            "01020036:3: The requested Pool (*/*) was not found.",
+            "",
+        ),
+        (
+            "gtm listener",
+            "Unexpected Error: Specified listener does not exist",
+            "01020036:3: The requested Virtual Server (*/*) was not found.",
+            "",
+        ),
+        (
+            "sys dns",
+            "Syntax Error: \"recursive\" unknown property",
+            "Syntax Error: \"*/*\" unknown property",
+            DNS,
+        ),
+        (
+            "sys provision",
+            "01020036:3: The requested module allocation (recursive) was not found.",
+            "01020036:3: The requested module allocation (*/*) was not found.",
+            PROVISION,
+        ),
+    ] {
+        let driver = TmshDriver::new(Device {
+            component,
+            refused,
+            level,
+            text,
+        });
+        let listing = driver.list_all(&Call::new(), component).unwrap();
+        assert_eq!(listing.text, text, "{component}");
+    }
+}
+
+/// Answers each form of `list` for one component.
+struct Device {
+    component: &'static str,
+    refused: &'static str,
+    level: &'static str,
+    text: &'static str,
+}
+
+impl TmshCarrier for Device {
+    fn run(&self, _: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
+        let command = request.command.as_deref().unwrap();
+        let reply = if command == FOLDERS.0 {
+            FOLDERS.1
+        } else {
+            assert!(command.contains(self.component), "{command}");
+            match command {
+                _ if command.contains(" recursive ") => Err(self.refused),
+                _ if command.contains('*') => Err(self.level),
+                _ => Ok(self.text),
+            }
+        };
+        Ok(TmshReply {
+            stdout: reply.unwrap_or_default().into(),
+            stderr: reply.err().unwrap_or_default().into(),
+            exit: Some(i32::from(reply.is_err())),
+        })
+    }
+}
