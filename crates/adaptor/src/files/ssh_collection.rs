@@ -4,8 +4,9 @@
 //! Collects configuration snapshots over SSH.
 //!
 //! The client runs in this process, so a host does not have to install `ssh`,
-//! `scp` or `sshpass`. Files come over SFTP. The caller supplies a password and
-//! an OpenSSH known-hosts file.
+//! `scp` or `sshpass`. The account is an administrator. Its login shell can be
+//! bash or tmsh, and each command goes to the device shell. The caller supplies
+//! a password and an OpenSSH known-hosts file.
 //!
 //! [`fetch`] is synchronous. It uses a private Tokio runtime with one thread.
 
@@ -13,9 +14,10 @@ use std::fmt;
 use std::str::FromStr;
 use std::time::Duration;
 
-use bigip_transport_ssh::{
-    Deadline, Disconnect, Session, connect, delete_files, download, exchange, run, run_command,
-};
+pub use bigip_secrets::SecretValue;
+use bigip_secrets::zeroize::Zeroize as _;
+use bigip_transport::ShellRequest;
+use bigip_transport_ssh::{Deadline, ShellSession, run};
 pub use bigip_transport_ssh::{SshConnection, SshError};
 
 /// The limit to delete files. It is separate from the limit of the caller,
@@ -23,10 +25,20 @@ pub use bigip_transport_ssh::{SshConnection, SshError};
 const DELETE_TIMEOUT: Duration = Duration::from_secs(30);
 
 struct Save {
+    /// The tmsh command, without the passphrase.
     command: String,
     written_to: String,
     /// Files that the command can also write, and that this does not copy.
     also_written: Vec<String>,
+}
+
+impl Save {
+    fn paths(&self) -> Vec<&str> {
+        std::iter::once(&self.written_to)
+            .chain(&self.also_written)
+            .map(String::as_str)
+            .collect()
+    }
 }
 
 /// The shared stem for SCF and UCS files collected over SSH.
@@ -60,10 +72,10 @@ impl fmt::Display for UcsName {
 
 fn scf_save(name: &UcsName) -> Save {
     Save {
-        command: format!("tmsh save sys config file {name} no-passphrase"),
+        command: format!("save sys config file {name}.scf no-passphrase"),
         written_to: format!("/var/local/scf/{name}.scf"),
-        // F5 documents a `.tar` file beside the text, but not its full name. It
-        // contains the files that the configuration refers to.
+        // BIG-IP uses the name as it is, and writes a `.tar` file with the files
+        // that the configuration refers to. F5 does not document its full name.
         also_written: ["scf.tar", "tar"]
             .map(|extension| format!("/var/local/scf/{name}.{extension}"))
             .into(),
@@ -72,7 +84,7 @@ fn scf_save(name: &UcsName) -> Save {
 
 fn ucs_save(name: &UcsName) -> Save {
     Save {
-        command: format!("tmsh save sys ucs {name}"),
+        command: format!("save sys ucs {name}"),
         written_to: format!("/var/local/ucs/{name}.ucs"),
         also_written: Vec::new(),
     }
@@ -80,48 +92,101 @@ fn ucs_save(name: &UcsName) -> Save {
 
 /// Reads the db variable that forbids an archive without a passphrase. A
 /// version without the variable does not have the rule.
-async fn permits_export(session: &Session) -> Result<(), SshError> {
-    const READ: &str = "tmsh list sys db security.configexport value";
-    let finished = exchange(session, READ, Some(READ), None).await?;
-    let text = String::from_utf8_lossy(&finished.stdout);
+async fn permits_export(device: &ShellSession) -> Result<(), SshError> {
+    const READ: &str = "tmsh -q -c 'list sys db security.configexport value'";
+    let reply = device.run(&ShellRequest::new(READ)).await?;
+    let text = String::from_utf8_lossy(&reply.stdout);
     if text.split_whitespace().any(|word| word == "\"false\"") {
         return Err(SshError::ExportForbidden);
     }
     Ok(())
 }
 
+/// The command to save a file. A passphrase goes only in the input.
+fn request(command: &str, passphrase: Option<&str>) -> ShellRequest {
+    let Some(passphrase) = passphrase else {
+        return ShellRequest::new(format!("tmsh -q -c '{command}'"));
+    };
+    let word = bigip_conf_tree::objects::quote(passphrase);
+    ShellRequest::new("tmsh -q")
+        .input(format!("{command} passphrase {word}\n"))
+        .secret()
+}
+
+/// Saves a file. The input form of tmsh always has exit status 0, so only the
+/// new file shows that the appliance did not refuse the command.
+async fn save_file(
+    device: &ShellSession,
+    save: &Save,
+    mut request: ShellRequest,
+) -> Result<Result<(), SshError>, SshError> {
+    let reply = device.run(&request).await;
+    request.input.zeroize();
+    let reply = reply?;
+    let status = reply.exit.unwrap_or_default();
+    // The text of the appliance can repeat the passphrase.
+    let output = if request.secret {
+        "its text is not shown, because the command had a passphrase".to_owned()
+    } else {
+        String::from_utf8_lossy(&[reply.stderr, reply.stdout].concat())
+            .trim()
+            .to_owned()
+    };
+    if status != 0 {
+        return Ok(Err(SshError::Command {
+            command: save.command.clone(),
+            status: status.cast_unsigned(),
+            output,
+        }));
+    }
+    let saved = !device.existing(&[&save.written_to]).await?.is_empty();
+    Ok(saved.then_some(()).ok_or_else(|| SshError::NotSaved {
+        path: save.written_to.clone(),
+        output,
+    }))
+}
+
 /// Saves a file on the appliance, copies it, and deletes it from the appliance.
 async fn collect_file(
-    session: &Session,
+    device: &ShellSession,
     save: &Save,
+    request: ShellRequest,
     deadline: Deadline,
 ) -> Result<Vec<u8>, SshError> {
     let kept = |source| SshError::Kept {
         path: save.written_to.clone(),
         source: Box::new(source),
     };
-    let saved = deadline.apply(run_command(session, &save.command)).await;
-    saved.map_err(|error| match error {
-        // The appliance refused the command, so there is no new file. A file
-        // with this name is not from this exchange.
-        SshError::Command { .. } => error,
-        error => kept(error),
-    })?;
-    let copied = deadline
-        .apply(download(session, &save.written_to, u64::MAX))
-        .await
-        .map(Option::unwrap_or_default);
-    let paths: Vec<&str> = [save.written_to.as_str()]
-        .into_iter()
-        .chain(save.also_written.iter().map(String::as_str))
-        .collect();
+    let paths = save.paths();
+    let existing = deadline.apply(device.existing(&paths)).await?;
+    if let Some(path) = existing.into_iter().next() {
+        return Err(SshError::Exists { path });
+    }
+    let saved = deadline.apply(save_file(device, save, request)).await;
+    let copied = match saved.map_err(kept)? {
+        Ok(()) => deadline.apply(device.read(&save.written_to)).await,
+        Err(refused) => Err(refused),
+    };
     let deleted = Deadline::after(DELETE_TIMEOUT)
-        .apply(delete_files(session, &paths))
+        .apply(device.delete(&paths))
         .await;
     match (copied, deleted) {
         (copied, Ok(())) => copied,
         (Err(source), Err(_)) | (Ok(_), Err(source)) => Err(kept(source)),
     }
+}
+
+/// The text of the configuration in a UCS.
+fn ucs_text(bytes: &[u8], passphrase: Option<&str>) -> Result<String, SshError> {
+    let give = || Ok(passphrase.unwrap_or_default().to_owned());
+    let options = bigip_archive::open::Options {
+        format: Some(bigip_archive::open::Format::Ucs),
+        passphrase: passphrase.is_some().then_some(&give),
+        ..Default::default()
+    };
+    let archive =
+        bigip_archive::open(bytes, &options).map_err(|error| SshError::Archive(Box::new(error)))?;
+    Ok(archive.text())
 }
 
 /// The files to save on the appliance and copy from it.
@@ -137,34 +202,54 @@ pub enum Collect {
 pub struct Collected {
     /// The configuration text. For [`Collect::Ucs`], it comes from the archive.
     pub scf: String,
-    /// The archive, if the caller asked for it.
+    /// The archive, if the caller asked for it. It is encrypted if the caller
+    /// gave a passphrase.
     pub ucs: Option<Vec<u8>>,
 }
 
 /// Saves the running configuration on the appliance, copies it over SSH, and
 /// deletes the new files from the appliance.
 ///
-/// `name` is the name of the new files. Use a name that is not on the appliance,
-/// because a file with this name is replaced and then deleted. `limit` is for
-/// the full exchange, but not for the deletion.
+/// `name` is the name of the new files. With a `passphrase`, the appliance
+/// encrypts the UCS, and an SCF is not supported. The passphrase goes to the standard input of tmsh, and it is
+/// not in a command or in an error. `limit` is for the full exchange, but not
+/// for the deletion.
 ///
 /// # Errors
 /// Returns an error if a connection, login, command, download or conversion
-/// fails, or if the exchange takes too long. Returns
-/// [`SshError::ExportForbidden`] before a save if the appliance permits no export
-/// without a passphrase, and [`SshError::Kept`] if a new
-/// file can still be on the appliance.
+/// fails, or if the exchange takes too long. Before a save, returns
+/// [`SshError::ExportForbidden`] if there is no passphrase and the appliance
+/// permits no export without one, [`SshError::ScfPassphrase`] for an SCF with a
+/// passphrase, [`SshError::Passphrase`] for a passphrase that
+/// tmsh cannot take, and [`SshError::Exists`] if the appliance has a file with
+/// the name. Returns [`SshError::Kept`] if a new file can still be on the
+/// appliance.
 pub fn fetch(
     from: &SshConnection,
     collect: Collect,
     name: &UcsName,
+    passphrase: Option<&SecretValue>,
     limit: Option<Duration>,
 ) -> Result<Collected, SshError> {
     let deadline = Deadline::after(limit);
+    let passphrase = passphrase
+        .map(|value| value.reveal_text().map_err(|_| SshError::Passphrase))
+        .transpose()?;
+    if passphrase.is_some_and(|text| !super::is_passphrase(text)) {
+        return Err(SshError::Passphrase);
+    }
+    if passphrase.is_some() && collect != Collect::Ucs {
+        return Err(SshError::ScfPassphrase);
+    }
     run(async {
-        let session = deadline.apply(connect(from)).await?;
-        deadline.apply(permits_export(&session)).await?;
-        let copy = async |save: Save| collect_file(&session, &save, deadline).await;
+        let device = deadline.apply(ShellSession::open(from)).await?;
+        if passphrase.is_none() {
+            deadline.apply(permits_export(&device)).await?;
+        }
+        let copy = async |save: Save| {
+            let request = request(&save.command, passphrase);
+            collect_file(&device, &save, request, deadline).await
+        };
         let scf = match collect {
             Collect::Scf | Collect::Both => Some(copy(scf_save(name)).await?),
             Collect::Ucs => None,
@@ -173,23 +258,13 @@ pub fn fetch(
             Collect::Ucs | Collect::Both => Some(copy(ucs_save(name)).await?),
             Collect::Scf => None,
         };
-        let scf = match (scf, &ucs) {
-            (None, Some(archive)) => {
-                let options = bigip_archive::open::Options {
-                    format: Some(bigip_archive::open::Format::Ucs),
-                    ..Default::default()
-                };
-                bigip_archive::open(archive, &options)
-                    .map_err(|error| SshError::Archive(Box::new(error)))?
-                    .text()
-            }
-            (scf, _) => String::from_utf8_lossy(&scf.unwrap_or_default()).into_owned(),
+        device.close().await;
+        let text = match (&scf, &ucs) {
+            (Some(scf), _) => String::from_utf8_lossy(scf).into_owned(),
+            (None, Some(ucs)) => ucs_text(ucs, passphrase)?,
+            (None, None) => String::new(),
         };
-        // The files are here, so a failure to close the session has no effect.
-        let _ = session
-            .disconnect(Disconnect::ByApplication, "", "en")
-            .await;
-        Ok(Collected { scf, ucs })
+        Ok(Collected { scf: text, ucs })
     })
 }
 
@@ -201,8 +276,8 @@ mod tests {
     fn scf_save_builds_tmsh_command_and_path() {
         let save = scf_save(&"f5_fetch_1".parse().unwrap());
         assert_eq!(
-            save.command,
-            "tmsh save sys config file f5_fetch_1 no-passphrase"
+            request(&save.command, None).command,
+            "tmsh -q -c 'save sys config file f5_fetch_1.scf no-passphrase'"
         );
         assert_eq!(save.written_to, "/var/local/scf/f5_fetch_1.scf");
         assert_eq!(
@@ -217,7 +292,10 @@ mod tests {
     #[test]
     fn ucs_save_builds_tmsh_command_and_path() {
         let save = ucs_save(&"f5_fetch_1".parse().unwrap());
-        assert_eq!(save.command, "tmsh save sys ucs f5_fetch_1");
+        assert_eq!(
+            request(&save.command, None).command,
+            "tmsh -q -c 'save sys ucs f5_fetch_1'"
+        );
         assert_eq!(save.written_to, "/var/local/ucs/f5_fetch_1.ucs");
     }
 }

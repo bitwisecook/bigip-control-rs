@@ -603,6 +603,12 @@ impl fmt::Debug for Transfer {
     }
 }
 
+/// Whether tmsh can take the text as the passphrase of an archive in one line
+/// of input. A line break would start a second command.
+fn is_passphrase(text: &str) -> bool {
+    !text.is_empty() && !text.chars().any(char::is_control)
+}
+
 fn quote(path: &str) -> String {
     format!("'{}'", path.replace('\'', r"'\''"))
 }

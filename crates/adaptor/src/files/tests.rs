@@ -688,6 +688,26 @@ fn a_passphrase_goes_only_in_the_input_and_never_shows() {
     assert_eq!(input, "save sys config file c passphrase \"dummy pass\"\n");
     assert!(secret);
 
+    // A line break would start a second command.
+    let broken = |_: &bigip_call::secret::SecretLookup| {
+        Ok::<_, bigip_secrets::ResolverError>(Some(SecretValue::from(String::from("a\nb"))))
+    };
+    let two = Artefact::Scf {
+        name: FileName::new("two").unwrap(),
+        passphrase: Some(SecretToken::new("scf-pass").unwrap()),
+    };
+    let refused = artefact::make(
+        &call,
+        &two,
+        disk.clone(),
+        &transfer,
+        &admin,
+        Some(&broken),
+        false,
+    )
+    .unwrap_err();
+    assert_eq!(refused.code, "bigip.artefact.passphrase");
+    assert_eq!(disk.inputs.lock().unwrap().len(), sent);
     // A refusal that repeats the line does not show the passphrase.
     let refusing = |passphrase| {
         let scf = Artefact::Scf {

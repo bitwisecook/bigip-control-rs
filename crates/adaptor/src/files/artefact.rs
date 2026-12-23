@@ -455,6 +455,12 @@ fn save_tmsh<C: TmshCarrier>(
             let text = value.reveal_text().map_err(|_| {
                 invalid("bigip.secret.resolve", "the passphrase is not text".into())
             })?;
+            if !super::is_passphrase(text) {
+                return Err(invalid(
+                    "bigip.artefact.passphrase",
+                    "a passphrase is text with no control character, and it is not empty".into(),
+                ));
+            }
             line.push_str(" passphrase ");
             line.push_str(&quote(text));
             true
