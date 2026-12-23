@@ -283,6 +283,30 @@ fn a_change_of_an_attached_access_profile_switches_the_virtual_server_to_a_copy(
     let records = state.data_groups[&group].0.clone();
     assert_eq!(records["current"], copy);
     assert_eq!(records["previous"], PROFILE);
+    drop(state);
+    // The same change again names the original, which no traffic uses now.
+    let profile = ObjectRef::new("apm/profile/access", PROFILE);
+    let code = "bigip.copy.superseded";
+    let mut tx = adaptor.device("east-a")?.transaction(Some("access-copy-2"));
+    tx.set(&item, &["caption"], Value::Text("Begin".into()));
+    tx.load(&call)?;
+    let preview = tx.preview();
+    assert!(preview.is_ready(), "{:?}", preview.blockers);
+    assert_eq!(preview.warnings.len(), 1);
+    assert_eq!(preview.warnings[0].code, code);
+    assert!(preview.warnings[0].message.contains(&copy));
+    tx.activation(&profile, bigip_control::Activation::Copy);
+    tx.load(&call)?;
+    let blockers = tx.preview().blockers;
+    assert_eq!(blockers.len(), 1);
+    assert_eq!(blockers[0].code, code);
+    drop(tx);
+    // A change of the copy has no warning.
+    let mut tx = adaptor.device("east-a")?.transaction(Some("access-copy-3"));
+    let item = ObjectRef::new("apm/policy/policy-item", &format!("{ENTRY}{suffix}"));
+    tx.set(&item, &["caption"], Value::Text("Next".into()));
+    tx.load(&call)?;
+    assert_eq!(tx.preview().warnings.len(), 0);
     Ok(())
 }
 
