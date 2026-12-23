@@ -47,6 +47,21 @@ impl Drop for KnownHosts {
 /// and the input.
 pub type Log = Arc<Mutex<Vec<(Option<String>, String)>>>;
 
+/// How a connection ends after a request arrives, with no reply.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Cut {
+    /// The connection drops.
+    Connection,
+    /// The channel closes without an exit status.
+    Channel,
+}
+
+/// Starts a server that cuts each request except the probe of the login
+/// shell.
+pub fn serve_cut(login: Login, cut: Cut, log: Log) -> (SshConnection, KnownHosts) {
+    start(Arc::new(super::cases().remove(0)), login, log, Some(cut))
+}
+
 /// Starts a server for the case, and returns a connection to it.
 pub fn serve(case: Arc<Case>, login: Login) -> (SshConnection, KnownHosts) {
     serve_logged(case, login, Log::default())
@@ -54,6 +69,10 @@ pub fn serve(case: Arc<Case>, login: Login) -> (SshConnection, KnownHosts) {
 
 /// Starts a server as [`serve`] does, and keeps what it gets in the log.
 pub fn serve_logged(case: Arc<Case>, login: Login, log: Log) -> (SshConnection, KnownHosts) {
+    start(case, login, log, None)
+}
+
+fn start(case: Arc<Case>, login: Login, log: Log, cut: Option<Cut>) -> (SshConnection, KnownHosts) {
     let (send, port) = mpsc::channel();
     std::thread::spawn(move || {
         let key = PrivateKey::from(Ed25519Keypair::from_seed(&[7; 32]));
@@ -76,9 +95,14 @@ pub fn serve_logged(case: Arc<Case>, login: Login, log: Log) -> (SshConnection, 
                 .await
                 .unwrap();
             send.send(socket.local_addr().unwrap().port()).unwrap();
-            Server { case, login, log }
-                .run_on_socket(config, &socket)
-                .await
+            Server {
+                case,
+                login,
+                log,
+                cut,
+            }
+            .run_on_socket(config, &socket)
+            .await
         })
     });
     let port = port.recv().unwrap();
@@ -99,6 +123,7 @@ struct Server {
     case: Arc<Case>,
     login: Login,
     log: Log,
+    cut: Option<Cut>,
 }
 
 impl server::Server for Server {
@@ -109,6 +134,7 @@ impl server::Server for Server {
             case: self.case.clone(),
             login: self.login,
             log: self.log.clone(),
+            cut: self.cut,
             waiting: HashMap::new(),
         }
     }
@@ -118,6 +144,7 @@ struct Connection {
     case: Arc<Case>,
     login: Login,
     log: Log,
+    cut: Option<Cut>,
     /// The channels that wait for the end of their input: the command, and
     /// the input so far.
     waiting: HashMap<ChannelId, (Option<String>, Vec<u8>)>,
@@ -163,6 +190,11 @@ impl Connection {
         command: Option<&str>,
         session: &mut Session,
     ) -> Result<(), russh::Error> {
+        match self.cut.filter(|_| command != Some("true")) {
+            Some(Cut::Connection) => return Err(russh::Error::Disconnect),
+            Some(Cut::Channel) => return session.close(channel),
+            None => {}
+        }
         let (status, output, errors) = self.run(command);
         session.extended_data(channel, 1, errors.into_bytes())?;
         session.data(channel, output.into_bytes())?;

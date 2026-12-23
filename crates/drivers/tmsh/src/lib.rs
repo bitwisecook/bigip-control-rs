@@ -209,7 +209,8 @@ impl<C: TmshCarrier> TmshDriver<C> {
         Ok(reply)
     }
 
-    /// Runs one request with the retry class of its operation.
+    /// Runs one request with the retry class of its operation. A reply without
+    /// an exit status is a lost reply, not a success.
     ///
     /// # Errors
     /// As [`Self::list`].
@@ -223,7 +224,8 @@ impl<C: TmshCarrier> TmshDriver<C> {
         loop {
             call.check()?;
             self.breaker.check().map_err(|p| p.source(SOURCE))?;
-            match self.carrier.run(call, request) {
+            let reply = self.carrier.run(call, request);
+            match reply.and_then(TmshReply::finished) {
                 Ok(reply)
                     if reply.exit.is_some_and(|code| code != 0)
                         || !reply.stderr.trim().is_empty() =>

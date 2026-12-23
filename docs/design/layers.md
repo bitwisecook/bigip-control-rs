@@ -1584,7 +1584,7 @@ The tmsh driver and the transports use these rules:
 
 - The SSH transport finds the login shell once for each session, and records it in the session.
 - With a tmsh login shell, the transport sends the request as the exec command. It does not put `tmsh -q -c` before it, and it does not send it as input. Thus each request has an exit status.
-- `create cli transaction` is refused in an exec command. A transaction goes as input, which is atomic but always has exit status 0. The driver finds the result in the text, and the adaptor reads back each change.
+- `create cli transaction` is refused in an exec command. A transaction goes as input, which is atomic but always has exit status 0. The driver finds the result in the text, and the adaptor reads back each change. An exchange that ends without an exit status, such as a cut connection, is a lost reply, so the fence or the content settles it. If the text shows no failure and the readback does not show the change, the fence or the content decides too.
 - There is no SFTP or SCP with a tmsh login shell. File reads for the archive and tmstat drivers then use a REST download or the shell of an administrator. See [files and artefacts](#files-and-artefacts).
 - tmsh shows the names of a partition user relative to its partition. The driver always starts from `/` and writes full paths.
 - An administrator with a tmsh login shell has a `ShellCarrier` through `run util bash -c`. Thus the tmctl driver works for it. No other role has a device shell, through SSH or REST.

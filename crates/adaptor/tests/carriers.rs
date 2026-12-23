@@ -12,13 +12,14 @@ use bigip_adaptor::{
     Bound, Read, View, codec::archive::ArchiveCodec, codec::rest::RestCodec,
     codec::tmsh::TmshCodec, load,
 };
-use bigip_call::Call;
+use bigip_call::{Call, Delivery};
 use bigip_driver_rest::RestDriver;
 use bigip_driver_tmsh::TmshDriver;
 use bigip_object::Presence;
+use bigip_transport::{ShellCarrier, ShellRequest};
 use bigip_transport_file::Bytes;
 use bigip_transport_shell_over_rest::ShellOverRest;
-use support::ssh::{Log, Login, serve, serve_logged};
+use support::ssh::{Cut, Log, Login, serve, serve_cut, serve_logged};
 use support::{Case, Device, cases};
 
 fn view(case: &Case, bound: &Bound) -> View {
@@ -100,4 +101,42 @@ fn a_secret_reaches_tmsh_only_as_input_over_ssh() {
         .secret_transaction(&Call::new(), "/P", &[line])
         .unwrap_err();
     assert_eq!(refused.code, "bigip.secret.not-allowed");
+}
+
+/// A connection that ends early gives no exit status. The request possibly
+/// ran, so it is not a success and a change does not go again.
+#[test]
+fn a_cut_ssh_connection_is_a_lost_reply_and_not_a_success() {
+    let call = Call::new();
+    let line = ["modify ltm pool /P/checkout { description after }".to_owned()];
+    for login in [Login::Bash, Login::Tmsh] {
+        for cut in [Cut::Connection, Cut::Channel] {
+            let log = Log::default();
+            let (ssh, _hosts) = serve_cut(login, cut, log.clone());
+            let driver = TmshDriver::new(ssh.clone());
+            let changes = [
+                driver.transaction(&call, "/P", &line).map(drop),
+                driver.merge(&call, "ltm pool /P/new { }").map(drop),
+                driver.secret_transaction(&call, "/P", &line),
+                ShellCarrier::run(&ssh, &call, &ShellRequest::new("touch /tmp/x")).map(drop),
+            ];
+            for change in changes {
+                let problem = change.expect_err("no exit status");
+                assert_eq!(
+                    problem.delivery,
+                    Delivery::MaybeDelivered,
+                    "{login:?} {cut:?}"
+                );
+                assert!(!problem.retryable(), "{problem:?}");
+            }
+            let seen = log.lock().unwrap();
+            let count = |text: &str| seen.iter().filter(|(_, i)| i.contains(text)).count();
+            assert_eq!(count("submit cli transaction"), 2, "{login:?} {cut:?}");
+            assert_eq!(count("from-terminal"), 1, "{login:?} {cut:?}");
+            drop(seen);
+            // An empty output is not an empty configuration.
+            let soon = Call::within(std::time::Duration::from_millis(500));
+            assert!(driver.list(&soon, "ltm pool", None).is_err());
+        }
+    }
 }
