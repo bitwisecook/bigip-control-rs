@@ -9,7 +9,7 @@ The package has one target and one library for each layer:
 
 | Target | Layer | Contents |
 | --- | --- | --- |
-| `BigipErrors` | errors | `BigipError` and `ErrorDetail` |
+| `BigipErrors` | errors | `BigipError`, `ErrorDetail` and `ErrorOutcome` |
 | `BigipTransport` | transport | `Connection`, `Exchange`, `Request`, `Response`, `Header` and `FixtureDevice` |
 | `BigipSecret` | secret | `SecretToken`, `SecretLookup` and `SecretResolver` |
 | `BigipDriver` | driver | `Driver`, `RestDriver`, `TmshDriver`, `TmctlDriver`, `ArchiveDriver`, `ArchiveFormat`, `TmuiDriver` and `DriverOrder` |
@@ -43,7 +43,9 @@ Import each target that you use.
    ```
 
 The package finds the library in `target/debug` of this repository. To use
-another directory, set one of these variables:
+another directory, set one of these variables. The
+[installed package](../../docs/build-bindings.md#install-from-a-bundle) has the
+library in its `lib` directory, and needs only the first one for another library:
 
 | Variable | Directory of the library |
 | --- | --- |
@@ -233,7 +235,7 @@ sources again.
   `catch BigipError.inDoubt(let detail)`.
 - `ErrorDetail` has `code`, `errorClass`, `message`, `retry`, `delivery`,
   `retryable`, `run`, `attempt`, `winner`, `nativeStatus` and `record`. The
-  `record` of a partial error has each outcome, as JSON.
+  `outcomes` of a partial error gives the name and the error of each item.
 - `preview().blockers` and `check()` give a list of `BigipError`.
 - `preview().irreversible` gives each step that has no inverse as a `BigipError`. Commit refuses them with `bigip.qualify.irreversible` until `acceptIrreversible()`.
 - A list of drivers, such as `["east-a": [try TmshDriver(ssh), try RestDriver(https)]]`, reaches one device through more than one driver, in this order. A live list may include tmctl alongside its configuration drivers. A configuration read uses the next driver only when the one before it did not send. A write goes through the first driver that carries the whole change. When no driver carries it, it runs as ordered groups, each in its own native transaction, and `preview().groups` lists them. Commit refuses them with `bigip.plan.ordered` until `acceptOrdered()`.
@@ -244,5 +246,4 @@ sources again.
 
 - The C ABI has no scan, watch or progress stream. Thus the binding has no
   `AsyncSequence` yet.
-- The binding supports macOS 15 and later. It does not yet have a test on
-  Linux.
+- The binding supports Linux, and macOS 15 and later.

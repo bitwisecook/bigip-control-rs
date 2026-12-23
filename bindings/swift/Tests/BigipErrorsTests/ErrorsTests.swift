@@ -117,6 +117,9 @@ private func optionalText(_ value: Any?, _ key: String) -> String? {
             #expect(detail.attempts == (record["attempts"] as? [Any])?.count, "\(name)")
             #expect(detail.posixCode == expectedPosix(record), "\(name)")
             #expect(made.cause?.code == optionalText(record["cause"], "code"), "\(name)")
+            let outcomes = record["outcomes"] as? [[Any]] ?? []
+            #expect(detail.outcomes.map(\.name) == outcomes.map { $0[0] as? String }, "\(name)")
+            #expect(detail.outcomes.map { $0.error?.code } == outcomes.map { optionalText($0[1], "code") }, "\(name)")
             if let cause = record["cause"] as? [String: Any] {
                 #expect(made.cause?.detail.errorClass == cause["class"] as? String, "\(name)")
             }
