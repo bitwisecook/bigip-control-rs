@@ -19,8 +19,8 @@ use bigip_adaptor::baseline::ha::{Convergence, GroupAudit, GroupKind, GroupSync}
 use bigip_call::{Call, Class, Error, Problem, RunRef};
 use bigip_execution::RunState;
 use bigip_execution::estate::{
-    Compensation, EstateRecord, EstateState, Phase, ReleasePolicy, RetryIntent, SyncParticipant,
-    reserve_groups, sync_request,
+    Compensation, EstateRecord, EstateState, Phase, ReleasePolicy, ReleaseStage, RetryIntent,
+    SyncParticipant, reserve_groups, sync_request,
 };
 
 use super::{
@@ -56,6 +56,8 @@ pub struct EstateStatus {
     /// Configuration-sync reservations and their most recent peer evidence.
     pub sync_groups: std::collections::BTreeMap<String, SyncParticipant>,
 
+    /// The shares of traffic that the stage gives, for a stage of a release.
+    pub release_stage: Option<ReleaseStage>,
     /// The first failure: the authority, the code and the message.
     pub first_failure: Option<(String, String, String)>,
 }
@@ -78,6 +80,7 @@ impl From<&EstateRecord> for EstateStatus {
                 .iter()
                 .filter_map(|participant| Some((participant.label(), participant.sync.clone()?)))
                 .collect(),
+            release_stage: record.release_stage.clone(),
             first_failure: record.first_failure.clone(),
         }
     }
@@ -466,6 +469,7 @@ impl EstateTransaction {
         record.workload_binding = workload_binding;
         record.workload_approval = approval.map(str::to_owned);
         record.allocations.clone_from(&self.allocations);
+        record.release_stage = self.controlled.as_ref().map(|c| c.record.clone());
         for participant in &mut record.participants[..self.transactions.len()] {
             participant.sync = self.sync_groups.get(&participant.authority).cloned();
         }

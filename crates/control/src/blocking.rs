@@ -54,10 +54,12 @@ mod allocation;
 mod config_sync;
 mod drivers;
 mod estate;
+mod release;
 mod traffic;
 
 pub use allocation::Allocations;
 pub use drivers::{Driver, Drivers};
+pub use release::{TrafficControl, TrafficScopes};
 
 pub use bigip_execution::estate::{EstateState, Phase, ReleasePolicy, SyncParticipant};
 pub use estate::{EstatePreview, EstateStatus, PreparedEstate};
@@ -3122,6 +3124,7 @@ impl Estate {
             workload_scope: None,
             sync_groups: BTreeMap::new(),
             allocations: BTreeMap::new(),
+            controlled: None,
             policy: ReleasePolicy::default(),
         }
     }
@@ -3139,6 +3142,7 @@ pub struct EstateTransaction {
     sync_groups: BTreeMap<String, bigip_execution::estate::SyncParticipant>,
     /// The reservations of the stage, with the objects that use them.
     allocations: BTreeMap<String, Binding>,
+    controlled: Option<release::Controlled>,
 }
 
 impl EstateTransaction {
@@ -3172,6 +3176,7 @@ impl EstateTransaction {
         }
         self.transactions = transactions;
         self.workload_scope = None;
+        self.controlled = None;
         Ok(())
     }
 
@@ -3278,6 +3283,7 @@ impl EstateTransaction {
             .collect::<Result<_, Error>>()?;
         self.transactions = transactions;
         self.workload_scope = scope;
+        self.controlled = None;
         Ok(())
     }
 
@@ -3324,6 +3330,7 @@ impl EstateTransaction {
             })?;
         draft.check_typed_intent()?;
         tx.copy_draft_from(draft);
+        self.controlled = None;
         Ok(())
     }
 
@@ -3357,6 +3364,7 @@ impl EstateTransaction {
             }
             out.push((tx.device.authority.clone(), preview));
         }
+        self.check_shares()?;
         if !violations.is_empty() {
             return Err(Problem::new(
                 Class::Invalid,

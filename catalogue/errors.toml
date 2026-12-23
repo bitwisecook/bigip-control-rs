@@ -1227,6 +1227,12 @@ facts = { class = "any", advice = "never", template = "the connection or the rea
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.release.changed"
+facts = { class = "stale", advice = "refresh", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.request.reused"
 facts = { class = "conflict", advice = "refresh", template = "the request ID was used for a different preview" }
 

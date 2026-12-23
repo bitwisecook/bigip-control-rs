@@ -220,6 +220,22 @@ impl EstateTransaction {
         )
     }
 
+    /// Drafts one stage of a release.
+    ///
+    /// # Errors
+    /// As [`blocking::EstateTransaction::use_traffic_stage`].
+    pub fn use_traffic_stage(
+        &mut self,
+        stage: &crate::application::TrafficStage,
+        scopes: &blocking::TrafficScopes,
+        control: Arc<dyn blocking::TrafficControl>,
+    ) -> Result<(), Error> {
+        self.inner
+            .lock()
+            .map_err(poisoned)?
+            .use_traffic_stage(stage, scopes, control)
+    }
+
     /// Uses a reservation in this stage, for the objects that get its address.
     ///
     /// # Errors
