@@ -175,6 +175,37 @@ journal does not change. Plan the missing part as a new change, or delete what
 the run made. Then delete the marker. Without a journal, look in `/var/log/audit`
 for a `Syntax Error` and a later `submit cli transaction` from the same `pid`.
 
+## Find and repair a monitor with doubled backslashes
+
+Builds before `bigip-control-v1` doubled each backslash when they wrote `send`,
+`recv` or `recv-disable` of a monitor over tmsh, also in a revert. `\r\n` became
+`\\r\\n`, and the run ended as committed. REST wrote the right text. The monitor
+then sends a wrong request or looks for a wrong answer, so its members can go
+down.
+
+```bash
+# In bash on the BIG-IP: each monitor with two backslashes together
+for kind in {ltm,gtm}\ monitor\ {http,https,tcp,udp,dns,wap,mssql,mysql,oracle,postgresql}
+do
+    tmsh -q -c "cd /; list $kind recursive one-line" 2>/dev/null
+done | grep -E ' (send|recv|recv-disable) ("([^"\\]|\\[^\\])*|[^" \\]([^ \\]|\\[^\\])*|)\\\\'
+```
+
+Two backslashes can also be intended: in a `recv` pattern, `\\` finds one
+backslash. So compare each result with the text that you want, for example from
+the plan, from an archive before the change, or from the preview of the run. Two
+writes over tmsh by an earlier build can give four.
+
+To repair one, set the right text again with this build, over tmsh or REST. It
+reads the text as it is, so the preview shows the difference, and a program that
+sets the same text on each run repairs the monitor by itself. Do not use the
+revert of the run that did the damage: its journal can hold the wrong text.
+Then check the monitor on the device:
+
+```bash
+tmsh list ltm monitor http /P/web send recv recv-disable
+```
+
 ## Commands, artefacts and qualification
 
 The appliance layer owns job intent, deadlines, readback and artefact
