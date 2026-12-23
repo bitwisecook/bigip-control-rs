@@ -366,3 +366,24 @@ fn the_hidden_profile_of_the_acme_challenge_is_the_option() {
     assert_eq!(names(&with), names(&without));
     assert_eq!(names(&with).len(), 2);
 }
+
+/// No source gives `tm-partition`: REST and tmsh write `partition`.
+#[test]
+fn the_partition_of_an_object_comes_from_its_name() {
+    for (kind, name, want) in [
+        ("gtm/pool/a", "/LAB27/web", "LAB27"),
+        ("gtm/pool/a", "/LAB27/app/web", "LAB27"),
+        ("gtm/wideip/a", "/Common/www.example", "Common"),
+    ] {
+        let key = ObjectRef::new(kind, name);
+        let header = kind.replace('/', " ");
+        let bytes = Arc::new(Bytes::new(
+            "bigip.conf",
+            format!("#TMSH-VERSION: 21.1.0\n\n{header} {name} {{ }}\n").into_bytes(),
+        ));
+        let codec = Bound::Codec(Arc::new(ArchiveCodec::new(bytes)));
+        let view = load(&Call::new(), "east-a", &codec, &Read::keys([key.clone()])).unwrap();
+        let state = field(&view, &key, &["tm-partition"]);
+        assert_eq!(state.value(), Some(&Value::from(want)), "{key}");
+    }
+}
