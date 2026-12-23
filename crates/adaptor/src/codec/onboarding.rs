@@ -3,7 +3,10 @@
 
 //! Declarative Onboarding over the authority's REST session.
 
+use std::collections::BTreeSet;
+
 use bigip_call::{Call, Class, Delivery, Native, Problem, secret::SecretToken};
+use bigip_driver_rest::routes::encode_object_name;
 use bigip_object::{Input, ObjectRef, Value};
 use bigip_planner::{Change, Edit, baseline::onboarding as plan};
 use bigip_transport::HttpExchange;
@@ -62,7 +65,11 @@ impl<E: HttpExchange> OnboardingSource for RestCodec<E> {
         };
         let observed = self.inspect_onboarding(call)?;
         let original = self.original_configuration(call)?;
-        Ok(Preview::new(requested, previous, observed, &original))
+        let unknown_variables = self.unknown_variables(call, &requested)?;
+        Ok(Preview {
+            unknown_variables,
+            ..Preview::new(requested, previous, observed, &original)
+        })
     }
 
     fn task(&self, call: &Call, id: &TaskId) -> Result<Task, Problem> {
@@ -113,6 +120,38 @@ impl<E: HttpExchange> RestCodec<E> {
             .and_then(|reply| footprint(&reply["declaration"]["declaration"]))
             .map(Ok)
             .ok_or_else(|| bad_reply("DO inspection did not return a local Device declaration"))
+    }
+
+    /// The database variables of a document that the device does not have.
+    fn unknown_variables(
+        &self,
+        call: &Call,
+        requested: &Footprint,
+    ) -> Result<BTreeSet<String>, Problem> {
+        let mut unknown = BTreeSet::new();
+        for name in plan::variables(requested) {
+            let path = format!("/mgmt/tm/sys/db/{}", encode_object_name(name));
+            match self.onboarding_get(call, &path) {
+                Ok(_) => {}
+                Err(problem) if problem.native.status == Some(404) => {
+                    unknown.insert(name.to_owned());
+                }
+                Err(problem) => return Err(problem),
+            }
+        }
+        Ok(unknown)
+    }
+
+    /// Refuses a reviewed scope with a variable that the device does not have.
+    fn check_variables(&self, call: &Call, scope: &Json) -> Result<(), Problem> {
+        let unknown = self.unknown_variables(call, &plan::requested(scope))?;
+        if unknown.is_empty() {
+            return Ok(());
+        }
+        let names = unknown.into_iter().collect::<Vec<_>>().join(", ");
+        Err(invalid_document(&format!(
+            "the device has no database variable {names}, and DO would try the document again for hours"
+        )))
     }
 
     /// The configuration that DO recorded, with the same objects of the device
@@ -276,7 +315,9 @@ impl<E: HttpExchange> RestCodec<E> {
                 "the installed DO extension does not support the reviewed schema version",
             ));
         }
-
+        if let Err(cause) = self.check_variables(call, &scope) {
+            return not_sent(cause);
+        }
         let mut receipt = Receipt::Onboarding {
             task: None,
             device: Some(device.clone()),
@@ -598,7 +639,7 @@ pub(super) fn unit(change: &ChangeSet) -> Result<Option<Unit>, Problem> {
         operations: change.operations.clone(),
     };
     let (scope, _) = deployment(&unit)?;
-    let classes: std::collections::BTreeSet<_> = [&scope["entries"], &state["previous"]]
+    let classes: BTreeSet<_> = [&scope["entries"], &state["previous"]]
         .into_iter()
         .filter_map(Json::as_array)
         .flatten()

@@ -819,6 +819,11 @@ impl Device {
     /// the document. A change of these objects after the preview makes the
     /// submission stale.
     ///
+    /// The submission refuses a database variable that the device does not
+    /// have, before it sends the document. DO tries such a document again for
+    /// hours, and it has no cancel. [`Self::onboarding_preview`] gives these
+    /// names in `unknown_variables`.
+    ///
     /// The run waits for the task of the device until the deadline of the
     /// call, or 10 minutes without a deadline. A run that stops before the
     /// task ends is in doubt, and a later `outcome` reads the same task.

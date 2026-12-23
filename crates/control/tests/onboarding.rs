@@ -1043,8 +1043,8 @@ fn deployment_rechecks_scope_and_appliance_after_secret_resolution() {
     }
 }
 
-/// The case of LAB-07, in the form of DO 1.47.0: DO recorded the device before another tool made a VLAN
-/// with a self IP and turned a module off.
+/// The case of LAB-07, in the form of DO 1.47.0. DO recorded the device
+/// before another tool made a VLAN with a self IP and turned a module off.
 fn recorded_device(vlans: Json) -> Vec<ScriptedReply> {
     let object = |name: &str, partition: &str| json!({"name": name, "partition": partition});
     let level = |name: &str, level: &str| json!({"name": name, "level": level});
@@ -1082,6 +1082,7 @@ fn recorded_device(vlans: Json) -> Vec<ScriptedReply> {
     ]
 }
 
+const ADVISORY: &str = "/mgmt/tm/sys/db/ui.advisory.text";
 const VLANS: &str = "/mgmt/tm/net/vlan";
 
 fn vlans(names: &[&str]) -> Json {
@@ -1169,6 +1170,7 @@ fn the_device_preview_gives_the_effects_as_values() {
         (INSPECT, 200, failed_inspection(412)),
     ];
     replies.extend(recorded_device(vlans(&["internal", "removed", "lab-vlan"])));
+    replies.push((ADVISORY, 200, json!({"name": "ui.advisory.text"})));
     let (device, _) = fixture(replies);
     let preview = device
         .onboarding_preview(&Call::new(), &advisory(json!({})))
@@ -1216,4 +1218,55 @@ fn a_vlan_that_appears_after_the_preview_stops_the_deployment() {
         "{outcome:?}"
     );
     assert_eq!(exchange.posts.load(SeqCst), 0);
+}
+
+#[test]
+fn a_database_variable_that_the_device_does_not_have_stops_the_deployment() {
+    use bigip_adaptor::{
+        codec::rest::RestCodec,
+        port::{Outcome, Proof, Transactions},
+    };
+
+    let mut document = advisory(json!({}));
+    document["Common"]["text"]["no.such/name"] = json!("fixture-value");
+    let absent = "/mgmt/tm/sys/db/no.such%2Fname";
+    let not_found = json!({"code": 404, "message": "01020036:3: was not found."});
+    let checks = [
+        (absent, 404, not_found),
+        (ADVISORY, 200, json!({"name": "ui.advisory.text"})),
+    ];
+    let mut replies = vec![
+        (LATEST, 200, json!([])),
+        (INSPECT, 200, inspection(json!({}))),
+        (CONFIG, 200, json!([])),
+    ];
+    replies.extend(checks.clone());
+    let (device, _) = fixture(replies);
+    let call = Call::new();
+    let preview = device.onboarding_preview(&call, &document).unwrap();
+    assert_eq!(preview.unknown_variables, ["no.such/name".into()].into());
+
+    let mut replies = empty_baseline();
+    replies.extend(empty_baseline());
+    replies.extend(checks);
+    let (device, exchange) = deploy_fixture(replies, false, document.clone());
+    let mut transaction = device
+        .onboarding_deployment(&document, document_token(), None)
+        .unwrap();
+    transaction.load(&call).unwrap();
+    let preview = transaction.preview();
+    let codec = RestCodec::with_secrets(Arc::clone(&exchange), document_resolver(document));
+    let unit = &preview.units_for_execution()[0];
+    let outcome = codec.submit(&call, unit, "run", "attempt", &NoJournal);
+    let Outcome::NotCommitted {
+        proof: Proof::NotSent,
+        cause,
+    } = outcome
+    else {
+        panic!("{outcome:?}");
+    };
+    assert_eq!(cause.class, Class::Invalid);
+    assert!(cause.message.contains("database variable no.such/name,"));
+    assert_eq!(exchange.posts.load(SeqCst), 0);
+    assert_eq!(exchange.reads.0.lock().unwrap().len(), 0);
 }

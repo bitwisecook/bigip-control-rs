@@ -88,6 +88,9 @@ pub struct Preview {
     /// IPs, routes and modules only. None means that the configuration that
     /// DO puts back is unknown.
     pub side_effects: Option<Vec<SideEffect>>,
+    /// The database variables of the document that the device does not have.
+    /// DO tries such a document again for hours, so a deployment refuses it.
+    pub unknown_variables: BTreeSet<String>,
 }
 
 impl Preview {
@@ -135,6 +138,7 @@ impl Preview {
             known_classes,
             possible_restores,
             side_effects,
+            unknown_variables: BTreeSet::new(),
         }
     }
 
@@ -189,8 +193,20 @@ fn json(value: &Value) -> serde_json::Value {
     serde_json::from_str(text).unwrap_or_default()
 }
 
+/// The database variables that a document names.
+#[must_use]
+pub fn variables(requested: &Footprint) -> BTreeSet<&str> {
+    let of_class =
+        |entry: &Entry| matches!(entry, Entry::Object { class, .. } if class == "DbVariables");
+    let entries = requested.iter().filter(|(entry, _)| of_class(entry));
+    entries
+        .flat_map(|(_, names)| names.iter().map(String::as_str))
+        .collect()
+}
+
 /// The entries of a reviewed scope.
-fn requested(scope: &serde_json::Value) -> Footprint {
+#[must_use]
+pub fn requested(scope: &serde_json::Value) -> Footprint {
     let entry = |entry: &serde_json::Value| {
         let class = entry["class"].as_str()?.to_owned();
         let key = match entry["name"].as_str() {
