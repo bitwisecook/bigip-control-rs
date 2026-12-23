@@ -2,7 +2,7 @@
 
 The steward coordinates [the plan](docs/plan.md), integration, and lab access here. [PROMPTS.md](PROMPTS.md) has one copyable prompt for every numbered chunk. Workers use this board in the shared checkout even when developing in a separate checkout. The steward reviews handoffs, verifies their scope, and publishes accepted commits directly to remote `main`.
 
-Last steward check-in: 2026-12-22 23:31 UTC.
+Last steward check-in: 2026-12-23 00:09 UTC.
 
 **Release, 2026-12-22 16:28 UTC.** All chunks were paused at the 2026-12-21 checkpoint. James approved resuming wave 1 with no lab work: 7a, 5, 4a, 2a, 3a and 8a. The base revision is control `e1f6bdec`. Work from clean GitHub clones. All other scopes stay paused, and no lab access is released. Candidate 7a lands first. The steward lands the others one at a time and is the only editor of the plan and this board during the wave. Workers send board and plan updates in their handoffs.
 
@@ -15,7 +15,7 @@ Last steward check-in: 2026-12-22 23:31 UTC.
 | 2. Drivers and checked execution | 2a thread | 2a in progress, 2b paused | 2a: WAF codec and GUI coverage, checked named-field secret writes over SSH, and the error and fault matrix, in fixtures. Agree binding files with chunk 5. Secret writes over SSH, WAF coverage and the error matrix landed. An HTTP 5xx commit reply is in doubt until the fence or WAF mark settles it. The declared routes follow the same rule through a readback. A lost create without a fence is settled by its content. No open candidate. 2b: live role, carrier, sample time, counter epoch and mixed-driver qualification. |
 | 3. Device onboarding and baseline | 3a thread | 3a in progress, 3b paused | 3a: typed licence activation and offline reload, network and trust writes, and service-specific readiness, in fixtures and Rust core only. Readiness, network objects, licence and trust landed, which completes 3a. 3b: DO saved effects and writer exclusion, package lifecycle, software install and reboot, live. One positive DO change has settled on lab3. |
 | 4. Workload engines | 4a thread | 4a in progress, 4b paused | 4a: inventory-derived dimensions, cross-authority bridges, pack expansion, content artefacts, and deferred and protected inputs, in fixtures. All four handoffs landed. Rule source, DNS entries and reference names landed. The interface name fix (`f73f074`) waits for the tag in WB-014. QKView unknowns landed with chunk 5's test changes. 4b: live lifecycle, drift and ownership evidence by engine. |
-| 5. SDKs and retirement | Chunk 5 thread | In progress | Retire the remaining legacy names and archive settings, migrate callers, and extend installed checks. Sole owner of `bindings/` during the wave. Candidates 1 to 6 landed, and the QKView expectations. Tcl is next, then Python and the protocol archive settings. |
+| 5. SDKs and retirement | Chunk 5 thread | In progress | Retire the remaining legacy names and archive settings, migrate callers, and extend installed checks. Sole owner of `bindings/` during the wave. Candidates 1 to 7 landed, and the QKView expectations. Python and the protocol archive settings are next. |
 | 6. Terraform and Ansible hosts | Unassigned | Paused | Both host repositories are local-only. Needs their location and remotes, the SDK surface from chunk 5, and engine evidence from chunks 3 and 4. |
 | 7. Integrated validation and milestones | 7a thread | 7a complete, 7b paused | 7a: the workflow fixes landed. All three workflows passed on main at `4ed660f6`. 7b: the full installed, host and live matrix and milestones 1 to 7. |
 | 8. f5q-rs migration | 8a thread | 8a done, 8b waiting | 8a: landed on f5q-rs main at `de6b4199`. 8b: migrate after the other rearchitecture gates. |
@@ -132,6 +132,7 @@ Use `Chunk-ID | UTC | from → to | OPEN / ANSWERED / CLOSED | request or decisi
 - WB-015 | Steward → SDKs | CLOSED | The manuals job failed at `5e2b7991` in run 51151186231: 12 types of the browser reference had no link after the JavaScript change. `8e618b87` adds the links, and typedoc passes. Close when the hosted job passes. Chunk 5 builds the manual of each language that it changes before a handoff. Closed: the manuals job passed at `0d96a80b` in run 51161949358.
 - WB-016 | Steward → SDKs | CLOSED | Hosted Rust run 51180048435 failed at `18799f01` in `bindings/c/native/src/control/raw.rs`. A change can go out in the short time after `bigip_call_cancel` returns, because the gate sees the cancel only when the waiting thread wakes. The error is honest: it says `maybe-delivered`. The steward saw it in 11 of 1,500 runs. Closed: the gate now checks the call of the caller. 0 of 2,000 runs failed for the steward and 0 of 4,000 for chunk 5.
 - WB-017 | Steward → SDKs | CLOSED | An unknown failure of a tmsh change read as not sent in Go, Ruby and JavaScript. It now reads as possibly delivered there, in Python and in the C library. Still open, not urgent: a journaled run has a short time in which a late cancel is not seen. The result is honest and has the run ID.
+- WB-018 | Steward → SDKs | CLOSED | Management bindings run 51180048551 failed at `18799f01`: the old Go client passed the 600-second limit of the HTTPS catalogue check. The native client of candidate 6 does the same 8,241 requests in 8 seconds.
 
 ## Published revisions
 
@@ -158,6 +159,7 @@ Use `Chunk-ID | UTC | from → to | OPEN / ANSWERED / CLOSED | request or decisi
 | bigip-control-rs | `c8134974` | Chunk 5 candidate 4, C and C++ retirement, and the delivery of a raw tmsh change |
 | bigip-control-rs | `b1291757` | Chunk 5 candidate 5, Java and Kotlin retirement, old C sessions, and the cancel of a tmsh change over SSH |
 | bigip-control-rs | `5029c06f` | Chunk 5 candidate 6, Go retirement, the stop of a change at a cancel, and unknown failures in doubt |
+| bigip-control-rs | `8d2fa50f` | Chunk 5 candidate 7, Tcl retirement |
 | bigip-conf-rs | `fd43f068` | Shared-object tree and current archive pins, not tagged |
 | f5q-rs | `de6b4199` | 8a query source fixtures and pin upgrade plan |
 
