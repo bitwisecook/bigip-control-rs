@@ -66,6 +66,7 @@ fn device() -> Device {
             "maskData": true, "enforcementMode": "ignore-urls-in-list",
             "lastCcnDigitsToExpose": 4, "lastSsnDigitsToExpose": 4,
             "firstCustomCharactersToExpose": 0, "lastCustomCharactersToExpose": 0},
+        "csrf-protection": {"enabled": false, "expirationTimeInSeconds": 600, "sslOnly": false},
         "behavioral-enforcement": {"enableBehavioralEnforcement": false},
         "cookie-settings": {"maximumCookieHeaderLength": "8192"},
         "header-settings": {"maximumHttpHeaderLength": "8192"},
