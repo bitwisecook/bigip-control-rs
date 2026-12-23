@@ -685,6 +685,9 @@ ltm virtual /P/shop {
     assert_eq!(warnings(LISTENER, &[list(&["/P/a"]), flag(true)]), 0);
     assert_eq!(warnings(ENABLED, &[list(&["/P/a"])]), 0);
     assert_eq!(warnings(ENABLED, &[list(&["/P/a"]), flag(false)]), 1);
+    // An empty list with the flag on: the virtual server listens nowhere.
+    assert_eq!(warnings(ENABLED, &[list(&[])]), 1);
+    assert_eq!(warnings(ENABLED, &[list(&[]), flag(false)]), 0);
     // The order of the names has no meaning.
     assert_eq!(warnings(ENABLED, &[list(&["/P/b", "/P/a"])]), 0);
     let same = [list(&["/P/b", "/P/a"])];

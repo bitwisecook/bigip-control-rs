@@ -3455,7 +3455,7 @@ fn one_commit_that_adds_and_removes_a_dns_member_is_reverted() {
     };
     {
         let mut state = west.state();
-        let server = &mut state.gtm.get_mut("gtm/server").unwrap();
+        let server = state.gtm.get_mut("gtm/server").unwrap();
         let entries = &mut server.get_mut("/P/edge-blue").unwrap()["virtualServersReference"];
         let spare = serde_json::json!({"name": "spare", "fullPath": "spare"});
         entries["items"].as_array_mut().unwrap().push(spare);
