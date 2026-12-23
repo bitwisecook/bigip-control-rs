@@ -299,6 +299,7 @@ pub(crate) fn plan(baselines: &BTreeMap<ObjectRef, Observation>, edits: &[Edit])
         }
         let mut planner = Planner {
             baselines,
+            schema: None,
             plan: Plan::default(),
         };
         for edit in edits {

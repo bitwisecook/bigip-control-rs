@@ -2177,9 +2177,10 @@ fn retry(
     result
 }
 
-/// After a refusal at `index`: switches back each switched participant for
-/// `revert`, aborts each participant that has not switched, and gives the
-/// outcome of each.
+/// After a refusal at `index`: stops each participant that has not switched,
+/// switches back the others for `revert`, and gives the outcome of each. A
+/// switch back in doubt leaves the stage decided, so that recovery goes on
+/// from it.
 fn refuse(
     adaptor: &Adaptor,
     record: &mut EstateRecord,
@@ -2190,33 +2191,8 @@ fn refuse(
     revert: bool,
 ) -> Result<Vec<(String, CommitOutcome)>, Error> {
     let store = Arc::clone(&adaptor.0.store);
-    let mut outcomes: Vec<(String, Option<Error>)> = Vec::new();
-    for (authority, outcome) in done {
-        let position = record
-            .participants
-            .iter()
-            .position(|p| p.label() == *authority);
-        if revert {
-            let reverted = outcome.revert(call);
-            if let Some(position) = position {
-                match &reverted {
-                    Ok(back) => {
-                        record.participants[position].phase = Phase::Reverted;
-                        record.participants[position].revert = Some(back.run().id().to_owned());
-                    }
-                    Err(problem) => {
-                        let problem = problem.problem();
-                        record.failed(authority, &problem.code, &problem.message);
-                    }
-                }
-            }
-            outcomes.push((authority.clone(), reverted.err()));
-        } else {
-            outcomes.push((authority.clone(), None));
-        }
-    }
-    outcomes.push((record.participants[index].label(), Some(error.clone())));
     // The participants after the refusal never switch.
+    let mut stopped = Vec::new();
     for position in index + 1..record.participants.len() {
         let participant = record.participants[position].clone();
         if let Some(id) = participant.retries.last().or(participant.run.as_ref()) {
@@ -2230,7 +2206,7 @@ fn refuse(
             });
         }
         record.participants[position].phase = Phase::Aborted;
-        outcomes.push((
+        stopped.push((
             participant.label(),
             Some(
                 Problem::new(
@@ -2242,6 +2218,19 @@ fn refuse(
             ),
         ));
     }
+    store.put_estate(record)?;
+    let mut outcomes: Vec<(String, Option<Error>)> = done
+        .iter()
+        .map(|(label, _)| (label.clone(), None))
+        .collect();
+    if revert {
+        let errors = switch_back(adaptor, record, call, done)?;
+        for (outcome, error) in outcomes.iter_mut().zip(errors) {
+            outcome.1 = error;
+        }
+    }
+    outcomes.push((record.participants[index].label(), Some(error.clone())));
+    outcomes.extend(stopped);
     record.state = EstateState::Partial;
     store.put_estate(record)?;
     let problem = error.problem();
@@ -2257,4 +2246,84 @@ fn refuse(
         ),
         outcomes,
     })))
+}
+
+/// Switches back the first participants of a stage, the last switch first, and
+/// gives the error of each in the order of the stage. A participant can need
+/// what an earlier one gives, so the first one that does not go back, or that
+/// another writer changes after it, stops the rest.
+fn switch_back(
+    adaptor: &Adaptor,
+    record: &mut EstateRecord,
+    call: &Call,
+    done: &[(String, CommitOutcome)],
+) -> Result<Vec<Option<Error>>, Error> {
+    let store = Arc::clone(&adaptor.0.store);
+    let mut errors: Vec<Option<Error>> = vec![None; done.len()];
+    for position in (0..done.len()).rev() {
+        let changed = (position + 1..done.len()).find_map(|later| {
+            check_inverse_stays(adaptor, &record.participants[later], call)
+                .err()
+                .map(|problem| (later, Error::from(problem)))
+        });
+        let failed = if let Some((later, error)) = changed {
+            errors[later] = Some(error);
+            Some(later)
+        } else if done[position].1.is_committed() {
+            let source = done[position].1.run().id();
+            let inverse = bigip_execution::run_id(&format!("revert-{source}"));
+            record.participants[position].revert = Some(inverse.clone());
+            match go_back(adaptor, &done[position].1, &inverse, call) {
+                Ok(()) => None,
+                Err(error @ Error::InDoubt(_)) => {
+                    record.participants[position].phase = Phase::InDoubt;
+                    store.put_estate(record)?;
+                    return Err(error);
+                }
+                Err(error) => {
+                    record.participants[position].revert = None;
+                    errors[position] = Some(error);
+                    Some(position)
+                }
+            }
+        } else {
+            // It was in the desired state before the stage, so it owns nothing.
+            None
+        };
+        let Some(failed) = failed else {
+            record.participants[position].phase = Phase::Reverted;
+            store.put_estate(record)?;
+            continue;
+        };
+        let label = &done[failed].0;
+        for (error, (kept, _)) in errors.iter_mut().zip(done).take(position + 1) {
+            if error.is_none() {
+                let text = format!("{label} did not go back, so {kept} keeps its new state");
+                *error = Some(Problem::new(Class::Cancelled, "bigip.estate.partial", text).into());
+            }
+        }
+        break;
+    }
+    Ok(errors)
+}
+
+/// Reverts one switch. After a restart, it goes on with the inverse that the
+/// journal has, because the state of the device can already show its effect.
+fn go_back(
+    adaptor: &Adaptor,
+    done: &CommitOutcome,
+    inverse: &str,
+    call: &Call,
+) -> Result<(), Error> {
+    let Some(run) = adaptor.0.store.get(inverse)? else {
+        return done.revert(call).map(drop);
+    };
+    let run = if run.state.is_final() {
+        run
+    } else {
+        adaptor.with_executor(&run.authority, |executor| {
+            Ok(executor.drive(call, &RunRef(inverse.into()))?)
+        })?
+    };
+    outcome_of(adaptor, &run.authority, &run).map(drop)
 }

@@ -815,10 +815,12 @@ impl Device {
     /// names one object of a class, such as one VLAN, DO deletes the others in
     /// `/Common`. For a class that the document does not name, DO puts back the
     /// configuration that it recorded at its first deployment. `irreversible` of
-    /// the preview names the VLANs, self IPs, routes, tunnels, SNMP communities
-    /// and modules that DO can change in this way. For other classes, such as trunks, it says that
-    /// a delete is possible. To keep an object, name it in the document. A change
-    /// of these objects after the preview makes the submission stale.
+    /// the preview names the VLANs, self IPs, routes, tunnels and modules that DO
+    /// can change in this way. The name of an SNMP community is its secret
+    /// string, so the preview only counts them. For other classes, such as
+    /// trunks, it says that a delete is possible. To keep an object, name it in the document. A change
+    /// of these objects after the preview makes the submission stale. For SNMP
+    /// communities, only a change of these numbers does.
     ///
     /// If DO refuses the document and rolls it back, traffic can stop for some
     /// seconds.

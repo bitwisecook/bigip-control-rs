@@ -50,23 +50,33 @@ impl<E: HttpExchange> OnboardingSource for RestCodec<E> {
     }
 
     fn preview(&self, call: &Call, desired: &Json) -> Result<Preview, Problem> {
-        let requested = footprint(desired).ok_or_else(|| {
+        let mut requested = named_footprint(desired).ok_or_else(|| {
             Problem::new(
                 Class::Invalid,
                 "bigip.preview.path",
                 "expected a local DO Device declaration with a schema version and an optional Common tenant",
             )
         })?;
-        let previous = match self.onboarding_get(call, LATEST) {
-            Ok(reply) => history(&reply),
+        let mut previous = match self.onboarding_get(call, LATEST) {
+            Ok(reply) => named_history(&reply),
             // An older or uninitialised service may not expose a last task.
             // Absence of the endpoint proves nothing about prior ownership.
             Err(problem) if problem.native.status == Some(404) => History::Unknown,
             Err(problem) => return Err(problem),
         };
-        let observed = self.inspect_onboarding(call)?;
-        let original = self.original_configuration(call)?;
+        let mut observed = self.inspect_onboarding(call)?;
+        let original = self.original_configuration(call, observed.as_ref().ok())?;
         let unknown_variables = self.unknown_variables(call, &requested)?;
+        let old = match &mut previous {
+            History::Applied(old) => Some(old),
+            History::Empty | History::Unknown => None,
+        };
+        plan::hide_communities(
+            [&mut requested]
+                .into_iter()
+                .chain(old)
+                .chain(observed.as_mut().ok()),
+        );
         Ok(Preview {
             unknown_variables,
             ..Preview::new(requested, previous, observed, &original)
@@ -109,7 +119,8 @@ impl<E: HttpExchange> RestCodec<E> {
     }
 
     /// Inspects the device through DO. DO refuses to inspect some valid
-    /// configurations, with HTTP 200 and the refusal in the body.
+    /// configurations, with HTTP 200 and the refusal in the body. The caller
+    /// hides the communities before the result leaves this module.
     fn inspect_onboarding(
         &self,
         call: &Call,
@@ -122,7 +133,7 @@ impl<E: HttpExchange> RestCodec<E> {
             .filter(|reply| {
                 result(reply).0 == TaskState::Succeeded && reply["declaration"]["class"] == "DO"
             })
-            .and_then(|reply| footprint(&reply["declaration"]["declaration"]))
+            .and_then(|reply| named_footprint(&reply["declaration"]["declaration"]))
             .map(Ok)
             .ok_or_else(|| bad_reply("DO inspection did not return a local Device declaration"))
     }
@@ -162,12 +173,21 @@ impl<E: HttpExchange> RestCodec<E> {
     /// The configuration that DO recorded, with the same objects of the device
     /// now. The device is read without DO, which refuses to inspect some
     /// valid configurations.
-    fn original_configuration(&self, call: &Call) -> Result<plan::Original, Problem> {
+    fn original_configuration(
+        &self,
+        call: &Call,
+        observed: Option<&Footprint>,
+    ) -> Result<plan::Original, Problem> {
+        let mut recorded = None;
         let record = match self.onboarding_get(call, CONFIG) {
             Ok(reply) if reply.as_array().is_some_and(Vec::is_empty) => plan::Record::Absent,
-            Ok(reply) => singleton(&reply)
-                .and_then(recorded_inventory)
-                .map_or(plan::Record::Unknown, plan::Record::Known),
+            Ok(reply) => match singleton(&reply).and_then(recorded_inventory) {
+                Some((inventory, communities)) => {
+                    recorded = Some(communities);
+                    plan::Record::Known(inventory)
+                }
+                None => plan::Record::Unknown,
+            },
             Err(problem) if problem.native.status == Some(404) => plan::Record::Unknown,
             Err(problem) => return Err(problem),
         };
@@ -191,7 +211,13 @@ impl<E: HttpExchange> RestCodec<E> {
             })
             .collect::<Option<_>>()
             .ok_or_else(|| bad_reply("a module has no name or level"))?;
-        Ok(plan::Original { record, current })
+        let communities = observed
+            .map(|observed| plan::Communities::new(&communities(observed), recorded.as_ref()));
+        Ok(plan::Original {
+            record,
+            current,
+            communities,
+        })
     }
 
     /// The task history, and what DO and the device have now.
@@ -237,8 +263,9 @@ impl<E: HttpExchange> RestCodec<E> {
                 },
             )
         })?;
-        let observed = self.inspect_onboarding(call)?;
-        let original = self.original_configuration(call)?;
+        let mut observed = self.inspect_onboarding(call)?;
+        let original = self.original_configuration(call, observed.as_ref().ok())?;
+        plan::hide_communities(observed.as_mut().ok());
         self.driver
             .verify_appliance(call, &device, DEPLOY)
             .map_err(safe_error)?;
@@ -474,10 +501,11 @@ impl<E: HttpExchange> RestCodec<E> {
                 );
             }
         }
-        let observed = match self.inspect_onboarding(call) {
+        let mut observed = match self.inspect_onboarding(call) {
             Ok(observed) => observed,
             Err(cause) => return in_doubt(receipt.cloned(), cause),
         };
+        plan::hide_communities(observed.as_mut().ok());
         if let Err(cause) = self.driver.verify_appliance(call, device, DEPLOY) {
             return in_doubt(receipt.cloned(), safe_error(cause));
         }
@@ -487,6 +515,9 @@ impl<E: HttpExchange> RestCodec<E> {
                 invalid_document("the journal has no reviewed DO scope"),
             );
         };
+        // The journal of an older version has the names.
+        let mut reviewed = plan::requested(&scope);
+        plan::hide_communities([&mut reviewed]);
         let audit = crate::audit::Audit {
             key: unit.key.clone(),
             attempt: attempt.into(),
@@ -497,7 +528,7 @@ impl<E: HttpExchange> RestCodec<E> {
             fields: vec![crate::audit::FieldAudit {
                 path: "scope".into(),
                 baseline: "unknown".into(),
-                after: scope["entries"].to_string(),
+                after: scope_json(&reviewed).to_string(),
                 current: observed.as_ref().map_or_else(
                     |failure| format!("unknown: {failure}"),
                     |observed| scope_json(observed).to_string(),
@@ -840,6 +871,15 @@ fn schema_reason(error: &Json) -> Option<String> {
 }
 
 fn history(reply: &Json) -> History {
+    let mut history = named_history(reply);
+    if let History::Applied(scope) = &mut history {
+        plan::hide_communities([scope]);
+    }
+    history
+}
+
+/// As [`history`], with the names of the communities, which are secrets.
+fn named_history(reply: &Json) -> History {
     if reply.as_array().is_some_and(Vec::is_empty) {
         return History::Empty;
     }
@@ -853,11 +893,18 @@ fn history(reply: &Json) -> History {
                 .and_then(|controls| controls.get("dryRun"))
                 .is_none_or(|dry_run| dry_run == false)
         })
-        .and_then(footprint)
+        .and_then(named_footprint)
         .map_or(History::Unknown, History::Applied)
 }
 
 fn footprint(declaration: &Json) -> Option<Footprint> {
+    let mut footprint = named_footprint(declaration)?;
+    plan::hide_communities([&mut footprint]);
+    Some(footprint)
+}
+
+/// As [`footprint`], with the names of the communities, which are secrets.
+fn named_footprint(declaration: &Json) -> Option<Footprint> {
     let device = declaration.as_object()?;
     if declaration["class"] != "Device"
         || version(&declaration["schemaVersion"]).is_none()
@@ -901,9 +948,23 @@ fn items(reply: &Json) -> Result<&[Json], Problem> {
     .ok_or_else(|| bad_reply("the device returned no collection"))
 }
 
-/// The names and the modules of a configuration that DO recorded. A class
-/// without an object is empty or absent.
-fn recorded_inventory(reply: &Json) -> Option<plan::Inventory> {
+/// The names of the communities.
+fn communities(footprint: &Footprint) -> BTreeSet<String> {
+    let name = |entry: &Entry| match entry {
+        Entry::Object { name, class } if class == plan::COMMUNITIES => Some(in_common(name)),
+        _ => None,
+    };
+    footprint.keys().filter_map(name).collect()
+}
+
+fn in_common(name: &str) -> String {
+    name.strip_prefix("/Common/").unwrap_or(name).to_owned()
+}
+
+/// The names and the modules of a configuration that DO recorded, and apart
+/// from them the names of the communities, which are secrets. A class without
+/// an object is empty or absent.
+fn recorded_inventory(reply: &Json) -> Option<(plan::Inventory, BTreeSet<String>)> {
     let common = reply["Common"].as_object()?;
     let mut inventory = plan::Inventory::default();
     let compared = plan::COMPARED.map(|(class, _)| (class, class));
@@ -916,8 +977,7 @@ fn recorded_inventory(reply: &Json) -> Option<plan::Inventory> {
             Some(Json::Array(none)) if none.is_empty() => continue,
             Some(objects) => objects.as_object()?.keys(),
         };
-        let name = |name: &String| name.strip_prefix("/Common/").unwrap_or(name).to_owned();
-        let names = names.map(name).collect();
+        let names = names.map(|name| in_common(name)).collect();
         inventory.objects.insert(class.into(), names);
     }
     // Without its modules, the record is not one that this code knows.
@@ -925,7 +985,8 @@ fn recorded_inventory(reply: &Json) -> Option<plan::Inventory> {
     inventory.modules = modules
         .map(|(module, level)| Some((module.clone(), level.as_str()?.into())))
         .collect::<Option<_>>()?;
-    Some(inventory)
+    let communities = inventory.objects.remove(plan::COMMUNITIES);
+    Some((inventory, communities.unwrap_or_default()))
 }
 
 fn bad_reply(message: &str) -> Problem {

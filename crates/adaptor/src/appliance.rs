@@ -8,7 +8,7 @@ use std::sync::{Arc, OnceLock};
 
 use bigip_call::{Call, Class, Problem};
 use bigip_object::{Kind, ObjectRef, Observation};
-use bigip_planner::{Edit, plan};
+use bigip_planner::{Edit, plan_with};
 
 use crate::access::Access;
 use crate::files::{
@@ -1048,7 +1048,7 @@ pub fn preview(
     if let Some(codec) = codec {
         preview_with(baselines, edits, codec)
     } else {
-        let mut plan = plan(baselines, edits);
+        let mut plan = plan_with(baselines, edits, Some(crate::schema()));
         refuse_fixed(&mut plan);
         let activations = activations(edits, &mut plan);
         let change = change(baselines, &plan);
@@ -1096,7 +1096,7 @@ fn preview_with(
     edits: &[Edit],
     codec: &dyn Transactions,
 ) -> Preview {
-    let mut plan = plan(baselines, edits);
+    let mut plan = plan_with(baselines, edits, Some(crate::schema()));
     refuse_fixed(&mut plan);
     let activations = activations(edits, &mut plan);
     let units = codec.arrange(baselines, &change(baselines, &plan), &activations);

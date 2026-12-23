@@ -10,7 +10,9 @@ use std::fmt;
 
 use bigip_call::secret::{SecretToken, is_secret_field};
 use bigip_call::{Class, Problem};
-use bigip_object::{FieldState, ObjectRef, Observation, Origin, Presence, UnreadReason, Value};
+use bigip_object::{
+    FieldState, ObjectRef, Observation, Origin, Presence, Schema, UnreadReason, Value,
+};
 
 pub mod baseline;
 pub mod iapps;
@@ -371,6 +373,17 @@ impl Plan {
 /// Plans the edits against the baselines. No I/O.
 #[must_use]
 pub fn plan(baselines: &BTreeMap<ObjectRef, Observation>, edits: &[Edit]) -> Plan {
+    plan_with(baselines, edits, None)
+}
+
+/// As [`plan`], with the catalogue, so that a blocker can tell a field that was
+/// not read from a name that is not in the catalogue.
+#[must_use]
+pub fn plan_with(
+    baselines: &BTreeMap<ObjectRef, Observation>,
+    edits: &[Edit],
+    schema: Option<&Schema>,
+) -> Plan {
     if edits
         .iter()
         .any(|edit| baseline::step::is_step(&edit.key().kind))
@@ -436,6 +449,7 @@ pub fn plan(baselines: &BTreeMap<ObjectRef, Observation>, edits: &[Edit]) -> Pla
     }
     let mut planner = Planner {
         baselines,
+        schema,
         plan: Plan::default(),
     };
     let made = parts::made(edits);
@@ -509,6 +523,7 @@ fn unproved(key: &ObjectRef) -> Problem {
 
 struct Planner<'a> {
     baselines: &'a BTreeMap<ObjectRef, Observation>,
+    schema: Option<&'a Schema>,
     plan: Plan,
 }
 
@@ -660,13 +675,8 @@ impl Planner<'_> {
                 .value()
                 .is_some_and(|now| rule_text::same(&key.kind, field, now, value));
             if !same {
-                self.plan.blockers.push(if matches!(before, FieldState::Unread(_)) {
-                    blocker(
-                        Class::Stale,
-                        "bigip.preview.incomplete-baseline",
-                        format!("{key} {field} was not read"),
-                        key,
-                    )
+                let blocker = if matches!(before, FieldState::Unread(_)) {
+                    self.unread(key, &FieldPath::new([field.as_ref()]), key, field)
                 } else {
                     blocker(
                         Class::Conflict,
@@ -676,7 +686,8 @@ impl Planner<'_> {
                         ),
                         key,
                     )
-                });
+                };
+                self.plan.blockers.push(blocker);
             }
             self.plan.differences.push(Difference {
                 key: key.clone(),
@@ -793,6 +804,46 @@ impl Planner<'_> {
         }
     }
 
+    /// The blocker for a field with no value in the baseline. `object` is the
+    /// object or the part that has the field.
+    fn unread(
+        &self,
+        key: &ObjectRef,
+        path: &FieldPath,
+        object: &ObjectRef,
+        field: &str,
+    ) -> Problem {
+        let known = self.schema.and_then(|schema| schema.get(&object.kind));
+        let known = known.filter(|known| known.get(field).is_none());
+        let kind = object.kind.path();
+        let native = known.and_then(|known| {
+            let mut fields = known.fields.iter();
+            fields.find(|one| [&*one.tmsh, &*one.rest].contains(&field))
+        });
+        if let Some(native) = native {
+            return blocker(
+                Class::Invalid,
+                "bigip.preview.path",
+                format!(
+                    "{key} {path}: {field} is the name on the device, and the catalogue calls this field of {kind} {}",
+                    native.name
+                ),
+                key,
+            );
+        }
+        let reason = if known.is_some() {
+            format!(", and the catalogue has no field {field} of {kind}")
+        } else {
+            String::new()
+        };
+        blocker(
+            Class::Stale,
+            "bigip.preview.incomplete-baseline",
+            format!("{key} {path} was not read{reason}"),
+            key,
+        )
+    }
+
     fn pending(&mut self, baseline: &Observation, path: &FieldPath, source: &str) {
         self.plan.differences.push(Difference {
             key: baseline.key.clone(),
@@ -836,12 +887,8 @@ impl Planner<'_> {
         let before = object.field(&field);
         match &before {
             FieldState::Unread(_) => {
-                self.plan.blockers.push(blocker(
-                    Class::Stale,
-                    "bigip.preview.incomplete-baseline",
-                    format!("{key} {path} was not read"),
-                    key,
-                ));
+                let blocker = self.unread(key, path, &object.key, &field);
+                self.plan.blockers.push(blocker);
                 return;
             }
             FieldState::Opaque(_) => {
