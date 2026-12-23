@@ -691,3 +691,35 @@ ltm virtual /P/shop {
     let both = new(&[vlans, ("vlans-enabled", Value::Flag(true))]);
     assert_eq!(warnings("", &both), 0);
 }
+
+#[test]
+fn a_flag_with_two_keywords_is_one_word_in_tmsh() {
+    let created = [add(
+        owner("ltm/virtual", "/P/new"),
+        &[
+            ("vlans", names(&["/P/a"])),
+            ("vlans-enabled", Value::Flag(true)),
+        ],
+    )];
+    assert_eq!(
+        commands(&created),
+        ["create ltm virtual /P/new { vlans add { /P/a } vlans-enabled }"]
+    );
+    let command = |change: Edit| {
+        let edits = [change];
+        let seen = baselines_of(LISTENER, &edits);
+        let change = ChangeSet {
+            operations: plan(&seen, &edits).operations,
+            baselines: seen.into_values().collect(),
+        };
+        match &units(&change).unwrap()[0].steps[..] {
+            [Step::Tmsh { command }] => command.clone(),
+            other => panic!("{other:?}"),
+        }
+    };
+    let flag = |on| set("ltm/virtual", "/P/shop", "vlans-enabled", Value::Flag(on));
+    assert_eq!(
+        command(flag(true)),
+        "modify ltm virtual /P/shop { vlans-enabled }"
+    );
+}
