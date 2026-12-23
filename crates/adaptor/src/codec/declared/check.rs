@@ -227,13 +227,12 @@ impl<E: HttpExchange> DeclaredCodec<E> {
         application: &ApplicationPath,
     ) -> Result<Option<ObservedApplication>, Problem> {
         let name = application.to_string();
-        if let Some(reply) = self.requests.read(call, &name)? {
-            return ObservedApplication::from_response(application, &reply)
-                .map(Some)
-                .ok_or_else(|| invalid_reply(format!("{application} has an unexpected form")));
-        }
-        self.confirm_absence(call, &name)?;
-        Ok(None)
+        let Some(reply) = self.read_or_absent(call, &name)? else {
+            return Ok(None);
+        };
+        ObservedApplication::from_response(application, &reply)
+            .map(Some)
+            .ok_or_else(|| invalid_reply(format!("{application} has an unexpected form")))
     }
 }
 
