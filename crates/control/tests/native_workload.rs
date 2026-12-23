@@ -900,6 +900,30 @@ fn checked_transaction_commits_and_reverts_without_writing_borrowed_pool() {
 }
 
 #[test]
+fn the_revert_of_a_workload_keeps_an_adoption_with_a_list() {
+    let (device, fixture) = fixture();
+    let call = Call::new();
+    let backend = [pool("/P/backend")];
+    let mut make = device.transaction(None);
+    make.add(&backend[0], []);
+    assert!(make.commit(&call).unwrap().is_committed());
+    let mut list = claim("payments");
+    list.managed = vec!["load-balancing-mode".into()];
+    device.adopt(&call, &backend, &list, None).unwrap();
+    let adopted = device.claims(&backend).unwrap();
+    fixture.state().pools.remove("/P/backend");
+
+    let mut tx = device
+        .workload(&workload(POOL_WORKLOAD), Some("made-again"))
+        .unwrap();
+    let outcome = tx.commit(&call).unwrap();
+    assert!(outcome.is_committed());
+    assert!(outcome.revert(&call).unwrap().is_committed());
+    assert!(!fixture.state().pools.contains_key("/P/backend"));
+    assert_eq!(device.claims(&backend).unwrap(), adopted);
+}
+
+#[test]
 fn dependency_that_disappeared_after_admission_refuses_to_apply() {
     let (device, fixture) = fixture();
     let call = Call::new();

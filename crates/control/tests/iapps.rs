@@ -645,6 +645,35 @@ fn a_created_service_has_an_owner_until_it_is_retired() {
 }
 
 #[test]
+fn a_service_made_under_a_list_keeps_the_list() {
+    use bigip_control::journal::{FileStore, RunState, Store};
+
+    let path = std::env::temp_dir().join(format!("bigip-iapp-list-{}", std::process::id()));
+    let (device, exchange) = fixture_with(false, false);
+    let store = FileStore::open(&path).unwrap();
+    let mut tx = create(&device, 5);
+    tx.load(&Call::new()).unwrap();
+    let key = tx.edits().next().unwrap().key();
+    let adopted = bigip_execution::Claim {
+        authority: "edge".into(),
+        key: bigip_adaptor::port::key_json(key),
+        owner: "payments".into(),
+        managed: vec!["parameters".into(), "review".into()],
+        revision: None,
+        digest: String::new(),
+        actor: "engineer".into(),
+        approval: "fixture".into(),
+        at: 1,
+        creation: None,
+    };
+    store.put_claim(&adopted, None).unwrap();
+    let made = settle(&store, codec(&exchange), &tx, "payments", "create-iapp");
+    assert_eq!(made.state, RunState::Committed);
+    assert_eq!(store.claims().unwrap(), [adopted]);
+    std::fs::remove_dir_all(path).unwrap();
+}
+
+#[test]
 fn a_create_in_doubt_records_no_owner() {
     use bigip_control::journal::{FileStore, RunState, Store};
 
