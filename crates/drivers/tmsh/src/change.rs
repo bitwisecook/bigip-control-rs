@@ -12,6 +12,7 @@ use crate::query::{
 };
 use base64::Engine as _;
 use bigip_call::{Class, Delivery, Problem, secret};
+use bigip_conf_tree::objects::{is_quotable, keeps_backslashes, quote_field};
 use bigip_conf_tree::tmsh::{settings, stanzas, words};
 use bigip_secrets::{SecretError, SecretResolver, resolve};
 use serde::{Deserialize, Serialize};
@@ -279,8 +280,30 @@ impl Command {
             let (_, pattern) = split_pattern(pattern)?;
             write_pattern(pattern, &mut words).map_err(|error| query_problem(&error))?;
         }
+        let kind = match &self.action {
+            Action::On(_, component) => component.words().collect::<Vec<_>>().join(" "),
+            _ => String::new(),
+        };
+        let mut before = "";
         for argument in &self.arguments {
-            argument.write(&mut words);
+            match argument {
+                Argument::Word(text) if keeps_backslashes(&kind, before) => {
+                    if !is_quotable(text) {
+                        return Err(invalid(
+                            "tmsh argument",
+                            format!(
+                                "{before} keeps its backslashes, so it needs one before each double quote, and an even number at the end"
+                            ),
+                        ));
+                    }
+                    words.push(quote_field(&kind, before, text).into_owned());
+                }
+                argument => argument.write(&mut words),
+            }
+            before = match argument {
+                Argument::Word(word) => word,
+                _ => "",
+            };
         }
         let waits = |word: &str| INTERACTIVE.contains(&word);
         if self.arguments.iter().any(|argument| argument.any(&waits)) {
