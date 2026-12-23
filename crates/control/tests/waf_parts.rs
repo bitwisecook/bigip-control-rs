@@ -297,3 +297,35 @@ fn a_signature_set_that_the_device_does_not_have_is_not_sent() {
         assert_eq!(state.log.iter().filter(bulk).count(), 0, "{carrier}");
     }
 }
+
+#[test]
+fn a_policy_that_the_account_does_not_see_is_not_absent() {
+    for (carrier, device, adaptor) in carriers() {
+        let partition = POLICY.trim_start_matches('/').split('/').next().unwrap();
+        device.state().hidden.insert(partition.to_owned());
+        let url = policy().part("asm/policy/url", "https:/new");
+        let edits: [&dyn Fn(&mut blocking::Transaction); 4] = [
+            &|tx| tx.set(&policy(), &["description"], Value::Text("two".into())),
+            &|tx| tx.add(&url, [("method".to_owned(), Value::Text("GET".into()))]),
+            &|tx| tx.set(&url, &["method"], Value::Text("GET".into())),
+            &|tx| tx.delete(&url),
+        ];
+        for (at, edit) in edits.iter().enumerate() {
+            let mut tx = adaptor.device("east-a").unwrap().transaction(None);
+            edit(&mut tx);
+            let refused = tx.commit(&Call::new()).unwrap_err();
+            let problem = refused.problem();
+            assert_eq!(
+                problem.code, "bigip.preview.incomplete-baseline",
+                "{carrier} {at}"
+            );
+            assert!(
+                !device
+                    .state()
+                    .log
+                    .iter()
+                    .any(|(_, path)| path.contains("/bulk"))
+            );
+        }
+    }
+}
