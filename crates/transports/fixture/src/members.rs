@@ -81,14 +81,17 @@ pub(crate) fn refusal(
     Some((400, text))
 }
 
-/// The lines of tmsh that only such a member has.
+/// The lines of tmsh that only some members have.
 pub(crate) fn text(member: &Member) -> String {
     let word = |value: &Value| value.as_str().unwrap_or("none").to_owned();
+    // The catalogue does not describe this option.
+    let delay = member.other.get("delayTimeout");
+    let delay = delay.map_or_else(String::new, |n| format!("            delay-timeout {n}\n"));
     let Some(fqdn) = member.other.get("fqdn").filter(|fqdn| fqdn.is_object()) else {
-        return String::new();
+        return delay;
     };
     format!(
-        "            ephemeral {}\n            state {}\n            fqdn {{\n                autopopulate {}\n                name {}\n            }}\n",
+        "{delay}            ephemeral {}\n            state {}\n            fqdn {{\n                autopopulate {}\n                name {}\n            }}\n",
         word(&member.other["ephemeral"]),
         word(&member.other["state"]),
         word(&fqdn["autopopulate"]),

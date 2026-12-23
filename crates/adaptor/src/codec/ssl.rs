@@ -146,9 +146,9 @@ fn refuse_twice(edits: &[Edit], plan: &mut Plan) {
             | Edit::Pending { path, .. }
             | Edit::Clear { path, .. }
             | Edit::Secret { path, .. } => path.0.first().map(AsRef::as_ref).into_iter().collect(),
-            Edit::Add { fields, .. } | Edit::Ensure { fields, .. } => {
-                fields.keys().map(AsRef::as_ref).collect()
-            }
+            Edit::Add { fields, .. }
+            | Edit::Restore { fields, .. }
+            | Edit::Ensure { fields, .. } => fields.keys().map(AsRef::as_ref).collect(),
             Edit::Converge { managed, .. } => managed.iter().map(AsRef::as_ref).collect(),
             _ => vec![],
         };

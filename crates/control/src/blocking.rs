@@ -2145,7 +2145,7 @@ fn edit_of(owner: &ObjectRef, op: &bigip_planner::Operation) -> Result<Edit, Pro
             desired: [(op.field.clone().unwrap_or_default(), Desired::Null)].into(),
             managed: [op.field.clone().unwrap_or_default()].into(),
         },
-        Change::Create(fields) => Edit::Add {
+        Change::Create(fields) => Edit::Restore {
             key,
             fields: fields.clone(),
         },

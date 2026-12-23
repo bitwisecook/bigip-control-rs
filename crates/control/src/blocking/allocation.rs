@@ -291,9 +291,9 @@ fn planned_address(draft: &Transaction, object: &Object) -> Option<IpAddr> {
         .find_map(|edit| match edit {
             Edit::Set { path, value, .. } if path.to_string() == field => Some(address_of(value)),
             Edit::Clear { path, .. } if path.to_string() == field => Some(None),
-            Edit::Add { fields, .. } | Edit::Ensure { fields, .. } => {
-                fields.get(field).map(address_of)
-            }
+            Edit::Add { fields, .. }
+            | Edit::Restore { fields, .. }
+            | Edit::Ensure { fields, .. } => fields.get(field).map(address_of),
             Edit::Converge { desired, .. } => desired.get(field).map(|desired| match desired {
                 Desired::Value(value) => address_of(value),
                 _ => None,
