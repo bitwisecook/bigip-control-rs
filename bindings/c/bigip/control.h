@@ -196,7 +196,20 @@ bigip_result bigip_connection_exchange(const bigip_exchange *driver, bigip_conne
  */
 bigip_result bigip_connection_with_account(const bigip_connection *connection, const char *account,
                                            bigip_connection **copy, bigip_error **error);
+/**
+ * Frees a connection. The free of its last user gives the token of an iControl REST login back to the
+ * device: another copy, a driver, an adaptor, or what an adaptor gave. It does not wait for the device.
+ */
 void bigip_connection_free(bigip_connection *connection);
+/**
+ * Waits for the logouts of the frees before it, for about 2 seconds at most.
+ */
+void bigip_logout_wait(void);
+/**
+ * Gives back the token of each iControl REST login that is left, and waits as bigip_logout_wait(). On
+ * POSIX systems exit() does it. Call it before an end of the process that runs no atexit() function.
+ */
+void bigip_logout_all(void);
 
 /** The iControl REST driver, for reads and writes. */
 bigip_result bigip_driver_rest(const bigip_connection *connection, bigip_driver **driver, bigip_error **error);
@@ -320,7 +333,10 @@ typedef struct bigip_outcome bigip_outcome;
 bigip_result bigip_adaptor_open(const bigip_drivers *drivers, const bigip_providers *providers,
                                 const bigip_call *call, bigip_adaptor **adaptor,
                                 bigip_error **error);
-/** Frees an adaptor. A device, a transaction or a run that it gave stays usable. */
+/**
+ * Frees an adaptor, and gives back the tokens of its iControl REST logins without a wait, see
+ * bigip_logout_wait(). A device, a transaction or a run that it gave stays usable.
+ */
 void bigip_adaptor_free(bigip_adaptor *adaptor);
 /** The device of an authority. No I/O. */
 bigip_result bigip_adaptor_device(const bigip_adaptor *adaptor, const char *authority,

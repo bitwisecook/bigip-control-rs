@@ -404,6 +404,14 @@ impl Drivers {
         }
     }
 
+    pub(super) fn connections(&self) -> Vec<Connection> {
+        self.0
+            .iter()
+            .flat_map(Driver::connections)
+            .cloned()
+            .collect()
+    }
+
     /// The reader of the access of the first account.
     pub(super) fn reader(&self, authority: &str) -> Option<AccessReader> {
         self.access_driver()

@@ -65,7 +65,7 @@ func newConnection(args *memory, make connectionMaker) (*Connection, error) {
 	connection := &Connection{newHandle(unsafe.Pointer(made), func(p unsafe.Pointer) {
 		C.bigip_connection_free((*C.bigip_connection)(p))
 	})}
-	runtime.SetFinalizer(connection, (*Connection).Close)
+	runtime.SetFinalizer(connection, func(forgotten *Connection) { forgotten.h.close() })
 	return connection, nil
 }
 
@@ -211,11 +211,20 @@ func (connection *Connection) WithAccount(account string) (*Connection, error) {
 	})
 }
 
-// Close frees the connection. A driver that an adaptor has keeps its copy.
+// Close frees the connection. A driver that an adaptor has keeps its copy. The
+// close of the last user gives the token of an iControl REST login back to the
+// device, and waits for it for about 2 seconds at most.
 func (connection *Connection) Close() error {
 	connection.h.close()
+	C.bigip_logout_wait()
 	return nil
 }
+
+// LogOut gives back the token of each iControl REST login that is left, as the
+// Close of each handle does. Call it before a program ends that does not close
+// each handle, also before os.Exit or log.Fatal. It waits for the devices for
+// about 2 seconds at most.
+func LogOut() { C.bigip_logout_all() }
 
 // Driver is a driver for an adaptor: a [RestDriver], a [TmshDriver], a [TmctlDriver] or an
 // [ArchiveDriver].

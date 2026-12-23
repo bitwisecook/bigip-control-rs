@@ -9,6 +9,7 @@ import (
 	"os"
 
 	"example.org/bigip-layers/connect"
+	"github.com/bitwisecook/bigip-control-rs/bindings/go/adaptor/native"
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/model"
 )
 
@@ -28,9 +29,10 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+	defer native.LogOut()
 	sample, err := driver.SampleRuleTiming(context.Background(), connect.Providers(), model.ObjectPath(os.Args[1]))
 	if err != nil {
-		log.Fatal(err)
+		connect.Fatal(err)
 	}
 	fmt.Println(sample.Device.Member, sample.Device.Version, sample.Device.Build)
 	warning := "-"
