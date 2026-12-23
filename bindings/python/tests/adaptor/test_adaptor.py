@@ -109,6 +109,8 @@ class Inventory:
                     part.set("rate-limit", FieldState.explicit("disabled"))
                     part.set("address", FieldState.opaque(node.rsplit("/", 1)[-1]))
                     part.set("description", FieldState.unset())
+                    part.set("fqdn", FieldState.explicit("none"))
+                    part.set("fqdn-autopopulate", FieldState.explicit("disabled"))
                     part.set("monitor", FieldState.explicit("default"))
                     part.set("node", FieldState.explicit(node))
                     part.set("priority-group", FieldState.explicit(0))
