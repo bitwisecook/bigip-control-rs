@@ -4,6 +4,8 @@
 //! The install of a file, the switch of a reference and the removal of the
 //! earlier file, against one fixture device with a tmsh carrier and a shell.
 
+mod unproven;
+
 use std::collections::BTreeMap;
 use std::process::{Command, Stdio};
 use std::sync::{Arc, Mutex};
@@ -434,7 +436,7 @@ impl Lab {
 fn unit(mut tx: Transaction) -> Unit {
     tx.load(&Call::new()).unwrap();
     let preview = tx.preview();
-    assert!(preview.is_ready(), "{:?}", preview.blockers);
+    unproven::check(&preview);
     preview.units_for_execution()[0].clone()
 }
 

@@ -319,7 +319,8 @@ static void the_inputs_of_an_iapp_give_a_warning() {
     tx.load();
     const auto preview = tx.preview();
     const auto warnings = preview.warnings();
-    assert(preview.ready() && warnings.size() == 1);
+    // No lab record permits an iApp service, so the preview is not ready.
+    assert(!preview.ready() && preview.blockers().size() == 1 && warnings.size() == 1);
     assert(warnings[0].message().find("a double quote or a backslash") != std::string::npos);
     assert(warnings[0].record().find("/P/shop.app/shop") != std::string::npos);
 }

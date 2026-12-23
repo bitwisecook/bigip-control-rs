@@ -203,6 +203,122 @@ driver = "rest"
 route = "route:rest-object:1"
 version = "21.1.0.4"
 
+# The objects of a native application over REST, each created and deleted, and
+# all in one transaction (LAB-13, LAB-36 and the runs for WB-059). The nodes
+# that the device makes for pool members stay. The tmsh route has no record
+# yet: a transaction with a syntax error commits the rest of it.
+[[capability]]
+id = "ltm/virtual#create@rest-object"
+operation = "create"
+kind = "ltm/virtual"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/virtual#delete@rest-object"
+operation = "delete"
+kind = "ltm/virtual"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/monitor/http#create@rest-object"
+operation = "create"
+kind = "ltm/monitor/http"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/monitor/http#delete@rest-object"
+operation = "delete"
+kind = "ltm/monitor/http"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/monitor/tcp#create@rest-object"
+operation = "create"
+kind = "ltm/monitor/tcp"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/monitor/tcp#delete@rest-object"
+operation = "delete"
+kind = "ltm/monitor/tcp"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/node#create@rest-object"
+operation = "create"
+kind = "ltm/node"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/node#delete@rest-object"
+operation = "delete"
+kind = "ltm/node"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/rule#create@rest-object"
+operation = "create"
+kind = "ltm/rule"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/rule#delete@rest-object"
+operation = "delete"
+kind = "ltm/rule"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/profile/http#create@rest-object"
+operation = "create"
+kind = "ltm/profile/http"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/profile/http#delete@rest-object"
+operation = "delete"
+kind = "ltm/profile/http"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/profile/client-ssl#create@rest-object"
+operation = "create"
+kind = "ltm/profile/client-ssl"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/profile/client-ssl#delete@rest-object"
+operation = "delete"
+kind = "ltm/profile/client-ssl"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
 [[capability]]
 id = "ltm/virtual#set-field@tmsh-transaction"
 operation = "set-field"

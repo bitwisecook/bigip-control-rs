@@ -3,7 +3,7 @@
 
 //! One device: its sources, its routes for writes and its capability records.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{Arc, OnceLock};
 
 use bigip_call::{Call, Class, Problem};
@@ -15,7 +15,7 @@ use crate::files::{
     FileSession, Transfer,
     artefact::{Artefact, ArtefactRef},
 };
-use crate::port::{ChangeSet, Transactions, Unit};
+use crate::port::{ChangeSet, Need, Transactions, Unit};
 use crate::{Bound, Preview, Read, Source, View, load};
 
 /// Evidence that a route can carry an operation on a build.
@@ -31,6 +31,13 @@ pub struct Capability {
     pub version: String,
     /// The build, where the evidence holds only for one build.
     pub build: Option<String>,
+}
+
+impl Capability {
+    /// True when the record is for the need, on some version of the device.
+    pub(crate) fn covers(&self, need: &Need) -> bool {
+        self.route == need.route && self.operation == need.operation && self.kind == need.kind
+    }
 }
 
 /// The capability records of the routes of the adaptor, from the capability
@@ -669,13 +676,48 @@ impl Appliance {
     }
 
     /// The pure preview of edits against the baselines in a view. No I/O.
+    ///
+    /// An operation without a capability record for any software version is a
+    /// blocker. A view does not have the version of the device, so only
+    /// [`Self::qualify`] finds a record that is for another version.
     #[must_use]
     pub fn preview(&self, baseline: &View, edits: &[Edit]) -> Preview {
-        preview(
+        let mut preview = preview(
             baseline.observations(),
             edits,
             self.writes.as_ref().map(|w| w.transactions.as_ref()),
-        )
+        );
+        if self.writes.is_some() {
+            let unproven = self.unproven(&preview);
+            preview.blockers.extend(unproven);
+        }
+        preview
+    }
+
+    /// One problem for each operation, kind and route without a record.
+    fn unproven(&self, preview: &Preview) -> Vec<Problem> {
+        let needs: BTreeSet<_> = preview
+            .units_for_execution()
+            .iter()
+            // The build of a factory device proves this route.
+            .filter(|unit| unit.route != bigip_planner::baseline::first_contact::ROUTE)
+            .flat_map(|unit| &unit.needs)
+            .filter(|need| !self.capabilities.iter().any(|record| record.covers(need)))
+            .collect();
+        needs
+            .into_iter()
+            .map(|need| {
+                Problem::new(
+                    Class::Unsupported,
+                    "bigip.qualify.capability",
+                    format!(
+                        "no capability record for {} of {} through {}, so a commit would be refused",
+                        need.operation, need.kind, need.route
+                    ),
+                )
+                .operation("adaptor.preview")
+            })
+            .collect()
     }
 
     /// Reads the footprint again through the route of the write, and checks
@@ -777,11 +819,9 @@ impl Appliance {
         for unit in preview.units_for_execution() {
             for need in &unit.needs {
                 let known = self.capabilities.iter().any(|c| {
-                    c.route == need.route
-                        && c.operation == need.operation
+                    c.covers(need)
                         && c.version == identity.version
                         && c.build.as_ref().is_none_or(|b| *b == identity.build)
-                        && c.kind == need.kind
                 });
                 if !known {
                     return Err(Problem::new(

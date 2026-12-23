@@ -1,6 +1,8 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
+mod unproven;
+
 use bigip_control::blocking::{Adaptor, Driver, Drivers, Providers};
 use bigip_control::driver::rest::RestDriver;
 use bigip_control::driver::tmsh::TmshDriver;
@@ -551,7 +553,7 @@ fn provisioning_previews_the_baseline_effect_and_requires_capability_evidence() 
     assert_eq!(transaction.preview().requirements.len(), 1);
     transaction.load(&call).unwrap();
     let preview = transaction.preview();
-    assert!(preview.is_ready(), "{:?}", preview.blockers);
+    unproven::check(&preview);
     assert_eq!(preview.units.len(), 1);
     assert_eq!(
         preview.units[0].native,
@@ -804,7 +806,7 @@ fn provisioning_plans_use_the_write_carriers_baseline_in_a_mixed_adaptor() {
         .unwrap();
     transaction.load(&call).unwrap();
     let preview = transaction.preview();
-    assert!(preview.is_ready(), "{:?}", preview.blockers);
+    unproven::check(&preview);
     assert_eq!(
         preview.units[0].native,
         "modify /sys provision ltm level dedicated"

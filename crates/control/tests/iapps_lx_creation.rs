@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: MIT
 
+mod unproven;
+
 mod settled;
 
 use std::sync::{Arc, Mutex};
@@ -195,7 +197,7 @@ fn creation_records_the_allocated_uuid_and_recovers_only_acknowledged_instances(
         let mut tx = draft(&device);
         tx.load(&call).unwrap();
         let preview = tx.preview();
-        assert!(preview.is_ready(), "{:?}", preview.blockers);
+        unproven::check(&preview);
         assert_eq!(preview.units[0].writes, [COLLECTION]);
         assert!(!tx.stored().to_string().contains(INPUT));
 
