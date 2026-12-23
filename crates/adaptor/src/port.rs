@@ -560,6 +560,8 @@ impl Unit {
         self.operations
             .iter()
             .rev()
+            // The delete of a new object takes its secret away too.
+            .filter(|op| op.field.is_none() || op.inverse != Change::Delete)
             .map(|op| Operation {
                 target: op.target.clone(),
                 field: op.field.clone(),

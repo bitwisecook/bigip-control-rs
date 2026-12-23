@@ -15,7 +15,7 @@ use crate::gtm::{self, Objects};
 /// and the value of a new object. A number is a number in REST, and one after
 /// `'` is a string there. `-` is `none` in tmsh, and REST leaves the option out.
 /// `fqdn.name` is an option of the block `fqdn`.
-const OPTIONS: [(&str, &str); 6] = [
+const OPTIONS: [(&str, &str); 7] = [
     (
         "ltm/profile/client-ssl",
         include_str!("options/client-ssl.txt"),
@@ -28,6 +28,11 @@ const OPTIONS: [(&str, &str); 6] = [
          fqdn.down-interval fqdn.downInterval 5\nfqdn.interval fqdn.interval '3600\nfqdn.name fqdn.tmName -\n\
          logging logging disabled\nmonitor monitor default\nrate-limit rateLimit disabled\n\
          ratio ratio 1\nsession session user-enabled\nstate state unchecked\n",
+    ),
+    (
+        "ltm/auth/radius-server",
+        "description description -\nport port 1812\nsecret secret -\nserver server -\n\
+         timeout timeout 3\n",
     ),
     ("ltm/rule", "ignore-verification ignoreVerification -\n"),
     (
@@ -245,6 +250,9 @@ pub(crate) fn defaults(kind: &str, object: &mut Value) {
         } else if choice.default == "-" && is_none {
             object.remove(&name);
         }
+    }
+    if object.contains_key("secret") {
+        object.insert("secret".into(), json!("$M$fixture"));
     }
     if object
         .get("fqdn")
