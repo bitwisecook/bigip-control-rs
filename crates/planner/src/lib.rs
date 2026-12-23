@@ -1155,11 +1155,13 @@ fn blocker(class: Class, code: &str, message: String, key: &ObjectRef) -> Proble
 }
 
 /// Whether text that the catalogue does not describe has a name as one of its
-/// words. tmsh shows an object of `/Common` with its short name.
+/// words. tmsh shows an object of `/Common` with its short name, and the JSON of
+/// a REST reply does not.
 fn names_object(text: &str, name: &str) -> bool {
-    let short = name
-        .strip_prefix("/Common/")
-        .filter(|_| text.trim_start().starts_with('{'));
+    let short = name.strip_prefix("/Common/").filter(|_| {
+        let text = text.trim_start();
+        text.starts_with('{') && !text.starts_with("{\"")
+    });
     text.split(|c: char| c.is_whitespace() || matches!(c, '{' | '}' | '"'))
         .any(|word| word == name || Some(word) == short)
 }
