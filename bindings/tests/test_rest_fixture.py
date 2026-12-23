@@ -48,6 +48,9 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Content-Type", "application/json")
         if status != HTTPStatus.NO_CONTENT:
             self.send_header("Content-Length", str(len(payload)))
+        if self.protocol_version == "HTTP/1.0":
+            # Java keeps a connection without this, and its next POST can fail.
+            self.send_header("Connection", "close")
         for key, value in headers:
             self.send_header(key, value)
         self.end_headers()
