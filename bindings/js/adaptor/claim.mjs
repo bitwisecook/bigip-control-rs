@@ -3,7 +3,7 @@
 
 // An ownership claim of one object, in the journal of the adaptor.
 
-import { Key, keyBrand } from "./key.mjs";
+import { keyBrand, keyFrom } from "./key.mjs";
 
 /**
  * An ownership claim of one object, in the journal of the adaptor. `device.adopt`, `device.claims` and
@@ -16,7 +16,7 @@ export class Claim {
     /** Authority of the device. @readonly */
     this.authority = raw.authority;
     /** Key of the object. @readonly */
-    this.key = new Key(keyBrand, raw.kind, raw.name);
+    this.key = keyFrom(raw.key);
     /** Owner, such as an application. @readonly */
     this.owner = raw.owner;
     /** Fields that the owner manages. Empty for the full object. @readonly */

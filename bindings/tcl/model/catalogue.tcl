@@ -6,7 +6,7 @@
 # Each module of the catalogue, and the commands of its kinds. model/kinds.tcl reads it.
 
 namespace eval ::bigip::model {
-    variable catalogue sha256:5462d18ba3e3a180d6b5e34877ef51ffcf9f30ef116147b2bce5e8830f798db9
+    variable catalogue sha256:61f3ad01a61d4d575b55d285a591b2c3ae49172e862a66070fca32bd5a28efc6
     variable modules {
         access {AddressspaceDiscover BundleInstallTasks GcapiConfigStatus OidcDiscover QueryUserGroupTasks RedeployIappTasks}
         adc {FileobjectSslCert FileobjectSslCrl FileobjectSslCsr FileobjectSslKey}

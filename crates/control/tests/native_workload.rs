@@ -8,7 +8,7 @@ use bigip_control::application::native::{
 use bigip_control::blocking::{Adaptor, Device, Estate, Providers, Stage};
 use bigip_control::driver::rest::RestDriver;
 use bigip_control::transport::Connection;
-use bigip_control::{Adoption, Call, Change, Class, Edit, pool};
+use bigip_control::{Adoption, Call, Change, Class, Edit, ObjectRef, pool};
 use bigip_transport_fixture::Device as Fixture;
 
 const PLACED: &str = r"
@@ -2920,4 +2920,29 @@ components:
     assert_eq!(again.preview().preserved.len(), before[1].len() + 1);
     assert!(made.revert(&call).unwrap().is_committed());
     assert_eq!(dns_names(&west), before);
+}
+
+#[test]
+fn no_native_edit_writes_the_profiles_that_the_device_changes() {
+    let text = PLACED.replace(
+        "    uses:\n      default-pool: service\n",
+        "    spec: {profiles: [/Common/http]}\n",
+    );
+    let error = compile(&Document::parse(&text).unwrap(), "east-a", &placement()).unwrap_err();
+    assert!(
+        error
+            .message
+            .contains("no writable catalogue field profiles"),
+        "{}",
+        error.message
+    );
+
+    let (device, fixture) = fixture();
+    fixture.add_virtual("/P/listener", &["/Common/http", "/P/ASM_shop"]);
+    let key = ObjectRef::new("ltm/virtual", "/P/listener");
+    let mut change = device.transaction(None);
+    change.set(&key, &["profiles"], "/Common/http".into());
+    change.load(&Call::new()).unwrap();
+    assert!(!change.preview().is_ready());
+    assert_eq!(change.preview().units_for_execution().len(), 0);
 }

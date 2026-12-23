@@ -142,7 +142,7 @@ device_adopt(VALUE self, VALUE keys, VALUE owner, VALUE managed, VALUE actor, VA
     RB_GC_GUARD(managed);
     RB_GC_GUARD(view);
     RB_GC_GUARD(holder);
-    return claims_value(claims, device->pointer, device->adaptor);
+    return claims_value(claims);
 }
 
 /* device.native_claims(keys) => [Claim or nil]. Reads the journal only. */
@@ -162,7 +162,7 @@ device_claims(VALUE self, VALUE keys)
     }
     RB_GC_GUARD(keys);
     RB_GC_GUARD(holder);
-    return claims_value(claims, device->pointer, device->adaptor);
+    return claims_value(claims);
 }
 
 /* device.native_relinquish(keys, owner, actor, approval) => [Claim]. Reads and writes the journal only. */
@@ -187,7 +187,7 @@ device_relinquish(VALUE self, VALUE keys, VALUE owner, VALUE actor, VALUE approv
     }
     RB_GC_GUARD(keys);
     RB_GC_GUARD(holder);
-    return claims_value(claims, device->pointer, device->adaptor);
+    return claims_value(claims);
 }
 
 static VALUE

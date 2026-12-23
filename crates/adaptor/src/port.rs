@@ -1759,6 +1759,27 @@ pub(crate) fn locate<'a>(
     object
 }
 
+/// True for the state that a clear of the field leaves on a device that gives
+/// the default as an ordinary value.
+fn is_default(kind: &Kind, name: &str, state: &FieldState) -> bool {
+    let known = crate::schema()
+        .get(kind)
+        .and_then(|known| known.fields.iter().find(|field| &*field.name == name));
+    let Some(field) = known else { return false };
+    let default = field.omitted.as_deref();
+    let none = default.is_none_or(|text| text == "none")
+        && field.keywords.iter().any(|word| &**word == "none");
+    match (state, state.value()) {
+        (FieldState::ExplicitNull, _) => none,
+        (_, Some(Value::List(items))) => items.is_empty(),
+        (_, Some(value)) => {
+            let value = value.to_string();
+            default == Some(&*value) || none && value == "none"
+        }
+        _ => false,
+    }
+}
+
 /// True when the observation of the owner shows one entry of the after-image.
 pub(crate) fn shows(owner: Option<&Observation>, expect: &Expect) -> bool {
     let object = locate(owner, &expect.target);
@@ -1795,14 +1816,14 @@ pub(crate) fn shows(owner: Option<&Observation>, expect: &Expect) -> bool {
             (got, want) => got == Some(want),
         },
         Expected::Null => state == FieldState::ExplicitNull,
-        Expected::Default => matches!(
-            state,
+        Expected::Default => match &state {
             FieldState::Unset
-                | FieldState::Known {
-                    origin: Origin::Default { .. },
-                    ..
-                }
-        ),
+            | FieldState::Known {
+                origin: Origin::Default { .. },
+                ..
+            } => true,
+            _ => is_default(&expect.target.kind, field, &state),
+        },
         // A field that the device does not show is not shown in the
         // readback either; clear text is not a sealed secret.
         Expected::Sealed => match state {

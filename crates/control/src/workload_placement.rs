@@ -17,6 +17,8 @@ pub type PlacementAuthorities = BTreeMap<String, BTreeMap<String, String>>;
 /// A derived dimension uses the selected units' inventory labels. Each role
 /// selects a named writable authority for its unit, and the authority must
 /// match the unit's membership.
+/// A role that no plan can change, such as a static egress, selects one device
+/// of its unit. Only a borrowed component can use it.
 ///
 /// # Errors
 /// Returns an error for mismatched applications, missing or ambiguous placement,
@@ -81,6 +83,21 @@ fn targets(
                             unit.name
                         ))
                     })?;
+                if !unit.management.is_writable() {
+                    // The placement gives no writer, so the name is a device to read.
+                    if !unit.devices.contains(name) {
+                        return Err(invalid(format!(
+                            "{name} is not a device of unit {} for role {role}",
+                            unit.name
+                        )));
+                    }
+                    return Ok(SiteTarget {
+                        authority: name.clone(),
+                        labels: unit.labels.clone(),
+                        folder: unit.folder.clone(),
+                        read_only: Some(unit.management.to_string()),
+                    });
+                }
                 let authority = placement.authorities.get(name).ok_or_else(|| {
                     invalid(format!(
                         "selected authority {name} for role {role} is absent from the placement"
@@ -100,6 +117,7 @@ fn targets(
                     authority: name.clone(),
                     labels: unit.labels.clone(),
                     folder: unit.folder.clone(),
+                    read_only: None,
                 })
             })
             .collect::<Result<Vec<_>, _>>()?;

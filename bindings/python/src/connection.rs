@@ -18,6 +18,7 @@ use pyo3::types::{PyList, PyTuple};
 use crate::adaptor::value_error;
 use crate::call::{call_program, is_async};
 use crate::error::core;
+use crate::estate::extension;
 use crate::exchange::PyExchange;
 use crate::fixture::PyFixture;
 use crate::secret::{PyResolver, token_of};
@@ -540,5 +541,11 @@ impl PyProviders {
     /// adaptor opens, each connection without one gets it.
     fn credentials(&self, function: &Bound<'_, PyAny>) -> PyResult<Self> {
         self.with_credentials(function)
+    }
+
+    /// The providers with an allocator of the program: an object with the
+    /// methods of `bigip_control.extension.Allocator`. Each method is sync.
+    fn allocator(&self, allocator: &Bound<'_, PyAny>) -> PyResult<Self> {
+        extension::allocator(self, allocator)
     }
 }

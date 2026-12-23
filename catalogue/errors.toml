@@ -1227,6 +1227,12 @@ facts = { class = "any", advice = "never", template = "the connection or the rea
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.release.changed"
+facts = { class = "stale", advice = "refresh", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.request.reused"
 facts = { class = "conflict", advice = "refresh", template = "the request ID was used for a different preview" }
 
@@ -2023,6 +2029,12 @@ part = "errors"
 record = "code"
 id = "bigip.ownership.other"
 facts = { class = "conflict", advice = "operator-action", template = "{key} is owned by {owner}, so {by} cannot change it" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.ownership.unmanaged"
+facts = { class = "conflict", advice = "operator-action", template = "the adoption of {key} by {owner} does not include {what}; adopt it again with the full list and the view of a review, or relinquish it if the object is gone" }
 
 [[record]]
 part = "errors"

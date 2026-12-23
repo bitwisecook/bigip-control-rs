@@ -173,6 +173,32 @@ final class Counter: Sendable {
         }
     }
 
+    @Test func aNamedEntryIsAddedOrDeleted() async throws {
+        let lab = try fixture()
+        let adaptor = try await openFixture(lab)
+        let device = try adaptor.device("east-a")
+        let key = try device.key(kind: "ltm/pool", path: pool)
+        let web3 = key.part(kind: "ltm/pool/members", name: "/P/web3:8443")
+        #expect(web3.parent == key && key.parent == nil)
+        let other = try device.key(kind: "ltm/pool", path: "/P/other")
+        #expect(web3 != other.part(kind: web3.kind, name: web3.name))
+
+        // The key of a part from a view names the same member.
+        let view = try await device.load(keys: [key])
+        let member = try #require(view[key]?.part(web1)).key
+        #expect(member == key.part(kind: "ltm/pool/members", name: web1))
+        let tx = try device.transaction(requestID: "members-1")
+        try tx.edit {
+            Edit.add(web3, ["ratio": 5])
+            Edit.delete(member)
+        }
+        try await tx.load()
+        let preview = try tx.preview()
+        #expect(preview.isReady && preview.changes.map(\.key) == [web3, member])
+        #expect(try await tx.commit().committed)
+        #expect(lab.ratio(pool: pool, member: web3.name) == 5 && lab.ratio(pool: pool, member: web2) == 1)
+    }
+
     @Test func aTransactionCommitsAndReverts() async throws {
         let lab = try fixture()
         let adaptor = try await openFixture(lab)
@@ -196,7 +222,7 @@ final class Counter: Sendable {
         #expect(preview.isReady && preview.changes.count == 1)
         let change = preview.changes[0]
         #expect(change.classification == "managed_change")
-        #expect(change.kind == "ltm/pool" && change.name == pool)
+        #expect(change.key == key)
         #expect(change.path == ["members", web1, "ratio"])
         #expect(change.before == .integer(2) && change.value == .integer(5))
         #expect(change.operation == "set")

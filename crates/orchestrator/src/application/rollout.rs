@@ -1,7 +1,7 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-use super::{Error, Release, Stage};
+use super::{Error, Release, ReleaseStrategy, Stage};
 use crate::estate::{self, Backend, Journal, JournalStore, Mode, Pending, VirtualTransaction};
 
 /// The decision of the caller for the current allocation, from its telemetry
@@ -36,7 +36,22 @@ impl Rollout {
     /// # Errors
     /// Returns an error if the topology or a stage of the release is not valid.
     pub fn new(release: Release) -> Result<Self, Error> {
-        let stages = release.plan()?;
+        Self::of(release.plan()?)
+    }
+
+    /// Returns a rollout with a strategy in the place of the one in the
+    /// release.
+    ///
+    /// # Errors
+    /// As [`Rollout::new`], or a problem of the strategy.
+    pub fn with_strategy(
+        release: &Release,
+        strategy: &(impl ReleaseStrategy + ?Sized),
+    ) -> Result<Self, Error> {
+        Self::of(release.plan_with(strategy)?)
+    }
+
+    fn of(stages: Vec<Stage>) -> Result<Self, Error> {
         let initial = stages
             .first()
             .ok_or(Error::Invalid("release has no stages"))?;

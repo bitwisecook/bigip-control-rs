@@ -24,6 +24,7 @@ proc ::adaptor_test::resolve {lookup} {
 
 proc ::adaptor_test::secret_request {lab mode request} {
     variable secret_writes
+    variable secret_committed
     variable secret_value
     set body [encoding convertfrom utf-8 [dict get $request body]]
     if {[dict get $request method] eq "PATCH" && [string match */~P~probe [dict get $request target]] &&
@@ -38,7 +39,10 @@ proc ::adaptor_test::secret_request {lab mode request} {
             lost {error $secret_value}
         }
     }
-    if {$mode eq "clear" && $secret_writes != 0 && [dict get $request method] eq "GET" &&
+    if {[dict get $request method] eq "PATCH" && [string match /mgmt/tm/transaction/* [dict get $request target]]} {
+        set secret_committed 1
+    }
+    if {$mode eq "clear" && $secret_committed && [dict get $request method] eq "GET" &&
         [string match */~P~probe* [dict get $request target]]} {
         set json [::json::write object \
             kind [::json::write string tm:ltm:monitor:http:httpstate] \
@@ -64,6 +68,7 @@ proc ::adaptor_test::a_secret_write_example_uses_the_native_transaction {root} {
     package require json::write
     source [file join $root bindings tcl examples secret write_secret.tcl]
     variable secret_writes
+    variable secret_committed
     variable secret_value {sentinel-é€}
     variable unexpected_lookups 0
     set token [::bigip::SecretToken new checkout-probe]
@@ -80,6 +85,7 @@ proc ::adaptor_test::a_secret_write_example_uses_the_native_transaction {root} {
             set lab [fixture]
             $lab add_monitor /P/probe 5
             set secret_writes 0
+            set secret_committed 0
             set driver [exchange_driver [list ::adaptor_test::secret_request $lab $mode] -verify_tls $verify]
             set adaptor [::bigip::Adaptor open [dict create east-a $driver] \
                 -providers [dict create secrets ::adaptor_test::$resolver]]

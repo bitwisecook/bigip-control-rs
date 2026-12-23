@@ -43,8 +43,8 @@ pub struct Listener {
     pub destination: String,
     /// False for a virtual server that takes no new connection.
     pub enabled: bool,
-    /// The connections now, in its statistics.
-    pub connections: u64,
+    /// The connections now, one for each row of its statistics.
+    pub connections: Vec<u64>,
 }
 
 /// One pool.
@@ -264,6 +264,8 @@ pub struct State {
     pub virtuals: BTreeMap<String, Vec<String>>,
     /// The listeners of the virtual servers that have one.
     pub listeners: BTreeMap<String, Listener>,
+    /// More fields of the virtual servers, in the REST form.
+    pub virtual_fields: BTreeMap<String, serde_json::Map<String, Value>>,
     /// The objects of the DNS module, by kind and full path.
     pub gtm: gtm::Objects,
     /// The firewall policies and their compiler.
@@ -271,6 +273,13 @@ pub struct State {
     /// The reply to a GET of each of these paths, without its query, in
     /// place of the one that the state gives.
     pub replies: BTreeMap<String, Value>,
+}
+
+/// The answer for a SNAT pool that is not in [`State::replies`].
+fn no_snat_pool(route: &str) -> HttpReply {
+    let name = path_name(route.trim_start_matches("/mgmt/tm/ltm/snatpool/"));
+    let text = format!("01020036:3: The requested SNAT pool ({name}) was not found.");
+    error(404, &text)
 }
 
 /// The REST form of one access object, by its name and the generation.
@@ -468,9 +477,20 @@ impl Device {
             Listener {
                 destination: destination.into(),
                 enabled: true,
-                connections: 0,
+                connections: vec![0],
             },
         );
+    }
+
+    /// Puts an LTM policy and the web security profile on a virtual server.
+    pub fn protect_virtual(&self, name: &str, policy: &str) {
+        let mut state = self.state();
+        let profiles = state.virtuals.entry(name.into()).or_default();
+        profiles.push("/Common/websecurity".into());
+        let item = json!({"name": policy, "fullPath": policy});
+        let policies = json!({"link": "x", "isSubcollection": true, "items": [item]});
+        let fields = state.virtual_fields.entry(name.into()).or_default();
+        fields.insert("policiesReference".into(), policies);
     }
 
     /// Adds a wide IP of type A with global availability and pools of type
@@ -1270,6 +1290,10 @@ impl State {
                         listener.enabled = body["enabled"] == json!(true);
                     }
                 }
+                if let Some(description) = body.get("description") {
+                    let fields = self.virtual_fields.entry(name).or_default();
+                    fields.insert("description".into(), description.clone());
+                }
             }
             _ => return Err((400, format!("unsupported {method} on {name}/{tail}"))),
         }
@@ -1294,12 +1318,16 @@ impl State {
             let entries: serde_json::Map<String, Value> = self
                 .listeners
                 .iter()
-                .map(|(name, listener)| {
-                    let entries = json!({
-                        "tmName": {"description": name},
-                        "clientside.curConns": {"value": listener.connections},
-                    });
-                    (name.clone(), json!({"nestedStats": {"entries": entries}}))
+                .flat_map(|(name, listener)| {
+                    let rows = listener.connections.iter().enumerate();
+                    rows.map(move |(row, connections)| {
+                        let entries = json!({
+                            "tmName": {"description": name},
+                            "clientside.curConns": {"value": connections},
+                        });
+                        let link = format!("{name}/{row}");
+                        (link, json!({"nestedStats": {"entries": entries}}))
+                    })
                 })
                 .collect();
             return reply(200, &json!({"entries": entries}));
@@ -1349,6 +1377,9 @@ impl State {
                 "disabled"
             };
             object[state] = json!(true);
+        }
+        for (field, value) in self.virtual_fields.get(name).into_iter().flatten() {
+            object[field] = value.clone();
         }
         Some(object)
     }
@@ -1500,6 +1531,7 @@ impl State {
             self.access_objects.clone(),
             self.virtuals.clone(),
             self.listeners.clone(),
+            self.virtual_fields.clone(),
         );
         let ltm_policies = self.ltm_policies.clone();
         let gtm = self.gtm.clone();
@@ -1515,6 +1547,7 @@ impl State {
                     self.access_objects,
                     self.virtuals,
                     self.listeners,
+                    self.virtual_fields,
                 ) = saved;
                 self.ltm_policies = ltm_policies;
                 self.gtm = gtm;
@@ -1765,6 +1798,7 @@ impl State {
         }
         match (request.method.as_str(), route.as_str()) {
             ("GET", r) if self.replies.contains_key(r) => reply(200, &self.replies[r]),
+            ("GET", r) if r.starts_with("/mgmt/tm/ltm/snatpool/") => no_snat_pool(r),
             ("GET", r) if r.starts_with("/mgmt/tm/auth/user/") => self.get_user(r),
             ("GET", "/mgmt/tm/sys/version") => reply(
                 200,

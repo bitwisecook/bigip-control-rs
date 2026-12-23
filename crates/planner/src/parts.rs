@@ -220,12 +220,32 @@ pub(crate) fn implied(kind: &Kind, name: &str, text: &str) -> bool {
         "connectionlimit" => text == "0",
         "dynamicratio" => text == "1",
         "ephemeral" => text == "false",
-        "fqdn" | "logging" | "ratelimit" => text == "disabled",
+        "logging" | "ratelimit" => text == "disabled",
+        "fqdn" => no_domain_name(text),
         "inheritprofile" => text == "enabled",
         // A status that the monitor gives, and not a setting.
         "state" => matches!(text, "up" | "down" | "unchecked" | "checking"),
         _ => false,
     }
+}
+
+/// Whether the `fqdn` of a member says that a domain name does not make the
+/// member. tmsh gives a block, and REST gives one value or an object.
+fn no_domain_name(text: &str) -> bool {
+    let words: Vec<_> = text
+        .split(|c: char| c.is_whitespace() || "{}\",:".contains(c))
+        .filter(|word| !word.is_empty())
+        .collect();
+    words == ["disabled"]
+        || words.contains(&"autopopulate")
+            && words.chunks(2).all(|pair| {
+                matches!(
+                    pair,
+                    ["autopopulate", "disabled"]
+                        | ["name", "none"]
+                        | ["address-family" | "addressFamily", _]
+                )
+            })
 }
 
 #[cfg(test)]
@@ -234,6 +254,28 @@ mod tests {
 
     use super::*;
     use crate::plan;
+
+    #[test]
+    fn a_member_with_an_address_has_an_fqdn_that_a_create_gives_again() {
+        let member = Kind::new("ltm/pool/members");
+        for text in [
+            "disabled",
+            "{ autopopulate disabled }",
+            "{\n address-family ipv4\n autopopulate disabled\n name none\n}",
+            r#"{"autopopulate":"disabled"}"#,
+        ] {
+            assert!(implied(&member, "fqdn", text), "{text}");
+        }
+        for text in [
+            "",
+            "{ autopopulate enabled }",
+            "{ autopopulate disabled name web.example.net }",
+            "{ name none }",
+            "{ autopopulate disabled interval 60 }",
+        ] {
+            assert!(!implied(&member, "fqdn", text), "{text}");
+        }
+    }
 
     fn server(entries: &[(&str, &str)]) -> BTreeMap<ObjectRef, Observation> {
         let provenance = Provenance {

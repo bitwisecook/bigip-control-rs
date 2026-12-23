@@ -40,20 +40,19 @@ static bool read_value(const jni_context *c, arena *a, jobject value, bigip_data
 
 static jobject change_tree(const jni_context *c, const bigip_change *change) {
     if (!frame(c)) return NULL;
-    jobjectArray tree = objects(c, 7);
-    put(c, tree, 0, text(c, change->kind));
-    put(c, tree, 1, text(c, change->name));
+    jobjectArray tree = objects(c, 6);
+    put(c, tree, 0, key_tree(c, change->key));
     jobjectArray path = objects(c, change->path_count);
     for (size_t i = 0; i < change->path_count && !failed(c); ++i) put(c, path, i, text(c, change->path[i]));
-    put(c, tree, 2, path);
-    put(c, tree, 3, text(c, change->classification));
-    put(c, tree, 4, value_tree(c, &change->before));
-    put(c, tree, 5, text(c, change->operation));
-    put(c, tree, 6, value_tree(c, &change->value));
+    put(c, tree, 1, path);
+    put(c, tree, 2, text(c, change->classification));
+    put(c, tree, 3, value_tree(c, &change->before));
+    put(c, tree, 4, text(c, change->operation));
+    put(c, tree, 5, value_tree(c, &change->value));
     return keep(c, tree);
 }
 
-/* Object[]{driver, Object[] keys}, each key Object[]{kind, name}. */
+/* Object[]{driver, Object[] keys}. */
 static jobject group_tree(const jni_context *c, const bigip_preview *preview, size_t index) {
     if (!frame(c)) return NULL;
     jobjectArray tree = objects(c, 2);
@@ -61,11 +60,7 @@ static jobject group_tree(const jni_context *c, const bigip_preview *preview, si
     const size_t key_count = bigip_preview_group_key_count(preview, index);
     jobjectArray keys = objects(c, key_count);
     for (size_t i = 0; i < key_count && !failed(c); ++i) {
-        const bigip_key *key = bigip_preview_group_key_at(preview, index, i);
-        jobjectArray pair = objects(c, 2);
-        put(c, pair, 0, text(c, bigip_key_kind(key)));
-        put(c, pair, 1, text(c, bigip_key_name(key)));
-        put(c, keys, i, pair);
+        put(c, keys, i, key_tree(c, bigip_preview_group_key_at(preview, index, i)));
     }
     put(c, tree, 1, keys);
     return keep(c, tree);
@@ -141,10 +136,10 @@ typedef struct {
 } edit_parts;
 
 /* Returns false if Java has an exception. */
-static bool edit_start(JNIEnv *env, edit_parts *edit, jlong device, jbyteArray kind, jbyteArray name,
+static bool edit_start(JNIEnv *env, edit_parts *edit, jlong device, jobjectArray key,
                        jobjectArray path) {
     memset(edit, 0, sizeof *edit);
-    edit->key = key_of(env, device, kind, name);
+    edit->key = key_of(env, device, key);
     if (edit->key != NULL) edit->path = arena_texts(env, &edit->memory, path, &edit->path_count);
     return !(*env)->ExceptionCheck(env);
 }
@@ -155,15 +150,15 @@ static void edit_end(JNIEnv *env, edit_parts *edit, bigip_result result, bigip_e
     arena_free(&edit->memory);
 }
 
-JNIEXPORT void NATIVE(transactionSet)(JNIEnv *env, jclass type, jlong tx, jlong device, jbyteArray kind,
-                                     jbyteArray name, jobjectArray path, jobject value) {
+JNIEXPORT void NATIVE(transactionSet)(JNIEnv *env, jclass type, jlong tx, jlong device,
+                                      jobjectArray key, jobjectArray path, jobject value) {
     (void)type;
     edit_parts edit;
     jni_context c;
     bigip_data data;
     bigip_error *error = NULL;
     bigip_result result = BIGIP_SUCCEEDED;
-    if (edit_start(env, &edit, device, kind, name, path) && context_init(env, &c) &&
+    if (edit_start(env, &edit, device, key, path) && context_init(env, &c) &&
         read_value(&c, &edit.memory, value, &data)) {
         result = bigip_transaction_set(POINTER(bigip_transaction, tx), edit.key, edit.path, edit.path_count, &data,
                                        &error);
@@ -171,26 +166,26 @@ JNIEXPORT void NATIVE(transactionSet)(JNIEnv *env, jclass type, jlong tx, jlong 
     edit_end(env, &edit, result, error);
 }
 
-JNIEXPORT void NATIVE(transactionClear)(JNIEnv *env, jclass type, jlong tx, jlong device, jbyteArray kind,
-                                       jbyteArray name, jobjectArray path) {
+JNIEXPORT void NATIVE(transactionClear)(JNIEnv *env, jclass type, jlong tx, jlong device,
+                                        jobjectArray key, jobjectArray path) {
     (void)type;
     edit_parts edit;
     bigip_error *error = NULL;
     bigip_result result = BIGIP_SUCCEEDED;
-    if (edit_start(env, &edit, device, kind, name, path)) {
+    if (edit_start(env, &edit, device, key, path)) {
         result = bigip_transaction_clear(POINTER(bigip_transaction, tx), edit.key, edit.path, edit.path_count,
                                          &error);
     }
     edit_end(env, &edit, result, error);
 }
 
-JNIEXPORT void NATIVE(transactionPending)(JNIEnv *env, jclass type, jlong tx, jlong device, jbyteArray kind,
-                                         jbyteArray name, jobjectArray path, jbyteArray source) {
+JNIEXPORT void NATIVE(transactionPending)(JNIEnv *env, jclass type, jlong tx, jlong device,
+                                          jobjectArray key, jobjectArray path, jbyteArray source) {
     (void)type;
     edit_parts edit;
     bigip_error *error = NULL;
     bigip_result result = BIGIP_SUCCEEDED;
-    if (edit_start(env, &edit, device, kind, name, path)) {
+    if (edit_start(env, &edit, device, key, path)) {
         const char *from = arena_text(env, &edit.memory, source);
         if (from != NULL) {
             result = bigip_transaction_pending(POINTER(bigip_transaction, tx), edit.key, edit.path, edit.path_count,
@@ -221,15 +216,16 @@ static bigip_field_value *read_fields(const jni_context *c, arena *a, jobjectArr
     return fields;
 }
 
-JNIEXPORT void NATIVE(transactionAdd)(JNIEnv *env, jclass type, jlong tx, jlong device, jbyteArray kind,
-                                     jbyteArray name, jobjectArray names, jobjectArray values, jobjectArray pending) {
+JNIEXPORT void NATIVE(transactionAdd)(JNIEnv *env, jclass type, jlong tx, jlong device,
+                                      jobjectArray key, jobjectArray names, jobjectArray values,
+                                      jobjectArray pending) {
     (void)type;
     edit_parts edit;
     jni_context c;
     bigip_error *error = NULL;
     bigip_result result = BIGIP_SUCCEEDED;
     size_t count = 0;
-    if (edit_start(env, &edit, device, kind, name, NULL) && context_init(env, &c)) {
+    if (edit_start(env, &edit, device, key, NULL) && context_init(env, &c)) {
         const bigip_field_value *fields = read_fields(&c, &edit.memory, names, values, pending, &count);
         if (fields != NULL) {
             result = bigip_transaction_add(POINTER(bigip_transaction, tx), edit.key, fields, count, &error);
@@ -238,25 +234,25 @@ JNIEXPORT void NATIVE(transactionAdd)(JNIEnv *env, jclass type, jlong tx, jlong 
     edit_end(env, &edit, result, error);
 }
 
-JNIEXPORT void NATIVE(transactionDelete)(JNIEnv *env, jclass type, jlong tx, jlong device, jbyteArray kind,
-                                        jbyteArray name) {
+JNIEXPORT void NATIVE(transactionDelete)(JNIEnv *env, jclass type, jlong tx, jlong device,
+                                         jobjectArray key) {
     (void)type;
     edit_parts edit;
     bigip_error *error = NULL;
     bigip_result result = BIGIP_SUCCEEDED;
-    if (edit_start(env, &edit, device, kind, name, NULL)) {
+    if (edit_start(env, &edit, device, key, NULL)) {
         result = bigip_transaction_delete(POINTER(bigip_transaction, tx), edit.key, &error);
     }
     edit_end(env, &edit, result, error);
 }
 
-JNIEXPORT void NATIVE(transactionActivation)(JNIEnv *env, jclass type, jlong tx, jlong device, jbyteArray kind,
-                                            jbyteArray name, jbyteArray mode) {
+JNIEXPORT void NATIVE(transactionActivation)(JNIEnv *env, jclass type, jlong tx, jlong device,
+                                             jobjectArray key, jbyteArray mode) {
     (void)type;
     edit_parts edit;
     bigip_error *error = NULL;
     bigip_result result = BIGIP_SUCCEEDED;
-    if (edit_start(env, &edit, device, kind, name, NULL)) {
+    if (edit_start(env, &edit, device, key, NULL)) {
         const char *text = arena_text(env, &edit.memory, mode);
         if (text != NULL) {
             result = bigip_transaction_activation(POINTER(bigip_transaction, tx), edit.key, text, &error);
@@ -265,16 +261,17 @@ JNIEXPORT void NATIVE(transactionActivation)(JNIEnv *env, jclass type, jlong tx,
     edit_end(env, &edit, result, error);
 }
 
-JNIEXPORT void NATIVE(transactionConverge)(JNIEnv *env, jclass type, jlong tx, jlong device, jbyteArray kind,
-                                          jbyteArray name, jobjectArray names, jobjectArray values,
-                                          jobjectArray pending, jobjectArray managed) {
+JNIEXPORT void NATIVE(transactionConverge)(JNIEnv *env, jclass type, jlong tx, jlong device,
+                                           jobjectArray key, jobjectArray names,
+                                           jobjectArray values, jobjectArray pending,
+                                           jobjectArray managed) {
     (void)type;
     edit_parts edit;
     jni_context c;
     bigip_error *error = NULL;
     bigip_result result = BIGIP_SUCCEEDED;
     size_t count = 0, managed_count = 0;
-    if (edit_start(env, &edit, device, kind, name, NULL) && context_init(env, &c)) {
+    if (edit_start(env, &edit, device, key, NULL) && context_init(env, &c)) {
         const bigip_field_value *fields = read_fields(&c, &edit.memory, names, values, pending, &count);
         const char **managed_fields = arena_texts(env, &edit.memory, managed, &managed_count);
         if (fields != NULL && !failed(&c)) {
@@ -285,14 +282,14 @@ JNIEXPORT void NATIVE(transactionConverge)(JNIEnv *env, jclass type, jlong tx, j
     edit_end(env, &edit, result, error);
 }
 
-JNIEXPORT void NATIVE(transactionSecret)(JNIEnv *env, jclass type, jlong tx, jlong device, jbyteArray kind,
-                                        jbyteArray name, jobjectArray path, jbyteArray secret, jbyteArray source,
-                                        jbyteArray version) {
+JNIEXPORT void NATIVE(transactionSecret)(JNIEnv *env, jclass type, jlong tx, jlong device,
+                                         jobjectArray key, jobjectArray path, jbyteArray secret,
+                                         jbyteArray source, jbyteArray version) {
     (void)type;
     edit_parts edit;
     bigip_error *error = NULL;
     bigip_result result = BIGIP_SUCCEEDED;
-    if (edit_start(env, &edit, device, kind, name, path)) {
+    if (edit_start(env, &edit, device, key, path)) {
         const bigip_secret_token token = {
             arena_text(env, &edit.memory, secret),
             arena_text(env, &edit.memory, source),

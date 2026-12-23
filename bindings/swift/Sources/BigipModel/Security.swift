@@ -3327,10 +3327,10 @@ extension Security {
 
     /// security/firewall/policy.
     ///
-    /// Kind `security/firewall/policy`. Access: read.
+    /// Kind `security/firewall/policy`. Access: manage.
     public struct FirewallPolicy: BigipModel.ModelObject {
         public static let kind = "security/firewall/policy"
-        public static let access = BigipModel.KindAccess.read
+        public static let access = BigipModel.KindAccess.manage
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
@@ -3341,6 +3341,13 @@ extension Security {
 
         init(unchecked observation: BigipAdaptor.Observation) {
             self.observation = observation
+        }
+
+        /// Rules.
+        public var rules: [Swift.String: BigipModel.Security.FirewallPolicyRules] {
+            BigipModel._Read.parts(
+                observation, BigipModel.Security.FirewallPolicyRules.kind,
+                BigipModel.Security.FirewallPolicyRules.init(unchecked:))
         }
 
         /// app-service.
@@ -3362,19 +3369,63 @@ extension Security {
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
+    }
 
-        /// rules.
-        public var rules: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "rules") }
+    /// The changes to one `security/firewall/policy` in a transaction. Each `set` sets a field, and each `clear`
+    /// function gives a field back its default. No I/O.
+    public struct FirewallPolicyEdit: BigipModel.ModelEdit {
+        public static let kind = "security/firewall/policy"
+        public let _target: BigipModel.EditTarget
+
+        /// The changes to the object of a key. It throws `BigipError.invalid` for a key of another kind.
+        public init(_ transaction: BigipAdaptor.Transaction, _ key: BigipAdaptor.Key) throws(BigipErrors.BigipError) {
+            _target = try BigipModel.EditTarget(transaction, key, Self.kind, "BigipModel.Security.FirewallPolicyEdit")
         }
+
+        public init(_target: BigipModel.EditTarget) {
+            self._target = _target
+        }
+
+        /// The edits of the parts of `rules`, by name.
+        public var rules: BigipModel.PartsEdit<BigipModel.Security.FirewallPolicyRulesEdit> {
+            BigipModel.PartsEdit(_target, "rules")
+        }
+
+        /// Sets `app-service`.
+        public func set(appService value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("app-service", .text(value))
+        }
+        /// Gives `app-service` back its default.
+        public func clearAppService() throws(BigipErrors.BigipError) { try _target.clear("app-service") }
+
+        /// Sets `copy-from`.
+        public func set(copyFrom value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("copy-from", .text(value))
+        }
+        /// Gives `copy-from` back its default.
+        public func clearCopyFrom() throws(BigipErrors.BigipError) { try _target.clear("copy-from") }
+
+        /// Sets `description`.
+        public func set(descriptionValue value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("description", .text(value))
+        }
+        /// Gives `description` back its default.
+        public func clearDescription() throws(BigipErrors.BigipError) { try _target.clear("description") }
+
+        /// Sets `tm-partition`.
+        public func set(tmPartition value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("tm-partition", .text(value))
+        }
+        /// Gives `tm-partition` back its default.
+        public func clearTmPartition() throws(BigipErrors.BigipError) { try _target.clear("tm-partition") }
     }
 
     /// security/firewall/policy/rules.
     ///
-    /// Kind `security/firewall/policy/rules`. Access: read.
+    /// Kind `security/firewall/policy/rules`. Access: manage.
     public struct FirewallPolicyRules: BigipModel.ModelObject {
         public static let kind = "security/firewall/policy/rules"
-        public static let access = BigipModel.KindAccess.read
+        public static let access = BigipModel.KindAccess.manage
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
@@ -3385,6 +3436,13 @@ extension Security {
 
         init(unchecked observation: BigipAdaptor.Observation) {
             self.observation = observation
+        }
+
+        /// Source address lists.
+        public var sourceAddressLists: [Swift.String]? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.links(observation, Self.kind, "source-address-lists")
+            }
         }
 
         /// action. Default: `none`.
@@ -3458,6 +3516,128 @@ extension Security {
         public var virtualServer: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "virtual-server") }
         }
+    }
+
+    /// The changes to one `security/firewall/policy/rules` in a transaction. Each `set` sets a field, and each `clear`
+    /// function gives a field back its default. No I/O.
+    public struct FirewallPolicyRulesEdit: BigipModel.ModelEdit {
+        public static let kind = "security/firewall/policy/rules"
+        public let _target: BigipModel.EditTarget
+
+        /// The changes to the object of a key. It throws `BigipError.invalid` for a key of another kind.
+        public init(_ transaction: BigipAdaptor.Transaction, _ key: BigipAdaptor.Key) throws(BigipErrors.BigipError) {
+            _target = try BigipModel.EditTarget(
+                transaction, key, Self.kind, "BigipModel.Security.FirewallPolicyRulesEdit")
+        }
+
+        public init(_target: BigipModel.EditTarget) {
+            self._target = _target
+        }
+
+        /// Sets `source-address-lists`.
+        public func set(sourceAddressLists value: [Swift.String]) throws(BigipErrors.BigipError) {
+            try _target.set("source-address-lists", .list(value.map { .text($0) }))
+        }
+        /// Gives `source-address-lists` back its default.
+        public func clearSourceAddressLists() throws(BigipErrors.BigipError) {
+            try _target.clear("source-address-lists")
+        }
+
+        /// Sets `action`.
+        public func set(action value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("action", .text(value))
+        }
+        /// Gives `action` back its default.
+        public func clearAction() throws(BigipErrors.BigipError) { try _target.clear("action") }
+
+        /// Sets `app-service`.
+        public func set(appService value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("app-service", .text(value))
+        }
+        /// Gives `app-service` back its default.
+        public func clearAppService() throws(BigipErrors.BigipError) { try _target.clear("app-service") }
+
+        /// Sets `description`.
+        public func set(descriptionValue value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("description", .text(value))
+        }
+        /// Gives `description` back its default.
+        public func clearDescription() throws(BigipErrors.BigipError) { try _target.clear("description") }
+
+        /// Sets `ip-protocol`.
+        public func set(ipProtocol value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("ip-protocol", .text(value))
+        }
+        /// Gives `ip-protocol` back its default.
+        public func clearIpProtocol() throws(BigipErrors.BigipError) { try _target.clear("ip-protocol") }
+
+        /// Sets `irule`.
+        public func set(irule value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("irule", .text(value))
+        }
+        /// Gives `irule` back its default.
+        public func clearIrule() throws(BigipErrors.BigipError) { try _target.clear("irule") }
+
+        /// Sets `irule-sample-rate`.
+        public func set(iruleSampleRate value: Swift.Int64) throws(BigipErrors.BigipError) {
+            try _target.set("irule-sample-rate", .integer(value))
+        }
+        /// Gives `irule-sample-rate` back its default.
+        public func clearIruleSampleRate() throws(BigipErrors.BigipError) { try _target.clear("irule-sample-rate") }
+
+        /// Sets `log`.
+        public func set(log value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("log", .text(value)) }
+        /// Gives `log` back its default.
+        public func clearLog() throws(BigipErrors.BigipError) { try _target.clear("log") }
+
+        /// Sets `place-after`.
+        public func set(placeAfter value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("place-after", .text(value))
+        }
+        /// Gives `place-after` back its default.
+        public func clearPlaceAfter() throws(BigipErrors.BigipError) { try _target.clear("place-after") }
+
+        /// Sets `place-before`.
+        public func set(placeBefore value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("place-before", .text(value))
+        }
+        /// Gives `place-before` back its default.
+        public func clearPlaceBefore() throws(BigipErrors.BigipError) { try _target.clear("place-before") }
+
+        /// Sets `rule-list`.
+        public func set(ruleList value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("rule-list", .text(value))
+        }
+        /// Gives `rule-list` back its default.
+        public func clearRuleList() throws(BigipErrors.BigipError) { try _target.clear("rule-list") }
+
+        /// Sets `schedule`.
+        public func set(schedule value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("schedule", .text(value))
+        }
+        /// Gives `schedule` back its default.
+        public func clearSchedule() throws(BigipErrors.BigipError) { try _target.clear("schedule") }
+
+        /// Sets `service-policy`.
+        public func set(servicePolicy value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("service-policy", .text(value))
+        }
+        /// Gives `service-policy` back its default.
+        public func clearServicePolicy() throws(BigipErrors.BigipError) { try _target.clear("service-policy") }
+
+        /// Sets `status`.
+        public func set(status value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("status", .text(value))
+        }
+        /// Gives `status` back its default.
+        public func clearStatus() throws(BigipErrors.BigipError) { try _target.clear("status") }
+
+        /// Sets `virtual-server`.
+        public func set(virtualServer value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("virtual-server", .text(value))
+        }
+        /// Gives `virtual-server` back its default.
+        public func clearVirtualServer() throws(BigipErrors.BigipError) { try _target.clear("virtual-server") }
     }
 
     /// security/firewall/port-list.

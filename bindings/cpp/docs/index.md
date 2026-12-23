@@ -174,6 +174,8 @@ edit.members()["/Common/web1:80"].ratio(5);
 edit.clear_description();
 ```
 
+- `key.part("ltm/pool/members", "/Common/web1:80")` gives the key of a part, for
+  `tx.add` and `tx.remove`.
 - A constructor throws `bigip::invalid_error` for an observation or a key of
   another kind.
 - A field gives a `std::optional`, which is empty when the field is not set or

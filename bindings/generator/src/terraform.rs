@@ -17,6 +17,9 @@
 //!   field with a default is optional and computed, with that default, as a
 //!   resource manages all the fields of its schema. A field that only a
 //!   replacement changes requires a replacement.
+//! - A field of a part with a default is optional and computed, without that
+//!   default. The plugin framework can put a default of a set entry in place of
+//!   the configured value.
 //! - A parts field is a nested block, a set with the key `name`. Terraform
 //!   has no computed block, so a renderer gives a computed block as a
 //!   computed nested attribute.
@@ -236,8 +239,14 @@ fn block(
             });
             continue;
         }
-        out.attributes
-            .push(attribute(kind, field, name, computed, unfit));
+        let mut attribute = attribute(kind, field, name, computed, unfit);
+        if part {
+            // The plugin framework finds an entry of a set by its full value.
+            // It misses the entry after it fills in another field, and then it
+            // plans the default in place of the configured value.
+            attribute.default = None;
+        }
+        out.attributes.push(attribute);
     }
     Ok(out)
 }
@@ -635,6 +644,9 @@ mod tests {
         let ephemeral = attribute(&members.block, "ephemeral");
         assert_eq!(ephemeral.presence, Presence::Computed);
         assert_eq!(ephemeral.default, None);
+        let ratio = attribute(&members.block, "ratio");
+        assert_eq!(ratio.presence, Presence::OptionalComputed);
+        assert_eq!(ratio.default, None);
         let address = attribute(&members.block, "address");
         assert!(address.requires_replace);
         assert_eq!(address.presence, Presence::Optional);

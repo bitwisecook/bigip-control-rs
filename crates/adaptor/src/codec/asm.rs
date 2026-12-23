@@ -1151,6 +1151,10 @@ impl<X: HttpExchange> crate::Source for AsmCodec<X> {
         super::rest::sees_partition(&self.driver, call, partition)
     }
 
+    fn folder_owner(&self, call: &Call, folder: &str) -> Result<Option<Box<str>>, Problem> {
+        super::rest::folder_owner(&self.driver, call, folder)
+    }
+
     fn read(&self, call: &Call, plan: &crate::ReadPlan) -> Result<Batch, Problem> {
         let mut batch = Batch {
             inputs: vec![],

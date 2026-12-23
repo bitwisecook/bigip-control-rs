@@ -259,6 +259,54 @@ fn a_comparison_completes_names_and_finds_lost_properties() {
 }
 
 #[test]
+fn the_profile_that_the_device_adds_for_a_waf_policy_is_not_a_difference() {
+    let compare = |profiles: Value, added: Value, policies: Value| {
+        let declared = declaration(&json!([{"kind": "tm:ltm:virtual", "properties": {
+            "name": "https", "profiles": profiles,
+        }}]))
+        .unwrap();
+        let mut items = vec![
+            json!({"name": "http", "fullPath": "/Common/http"}),
+            json!({"name": "websecurity", "fullPath": "/Common/websecurity"}),
+        ];
+        items.push(added);
+        let server = json!({
+            "profilesReference": {"items": items}, "policiesReference": {"items": policies},
+        });
+        observed(&json!([reported(
+            "tm:ltm:virtual",
+            "/Store/shop/https",
+            server
+        )]))
+        .compare(&declared)
+        .unconfirmed
+        .into_iter()
+        .map(|unconfirmed| unconfirmed.doubt)
+        .collect::<Vec<_>>()
+    };
+    let listed = || json!(["/Common/http", "/Common/websecurity"]);
+    let added = || json!({"name": "ASM_shop", "partition": "Store", "fullPath": "/Store/ASM_shop"});
+    let policy = || json!([{"name": "shop", "fullPath": "/Store/shop/shop"}]);
+    assert_eq!(compare(listed(), added(), policy()), []);
+    let complete = json!(["/Common/http", "/Common/websecurity", "/Store/ASM_shop"]);
+    assert_eq!(compare(complete, added(), policy()), []);
+
+    assert_eq!(
+        compare(listed(), added(), json!([])),
+        [Doubt::Additional],
+        "no policy explains it"
+    );
+    let other = json!({"name": "tcp", "fullPath": "/Common/tcp"});
+    assert_eq!(compare(listed(), other, policy()), [Doubt::Additional]);
+    let mut from_user = added();
+    from_user["nameReference"] =
+        json!({"link": "https://localhost/mgmt/tm/ltm/profile/http/~Store~ASM_shop"});
+    assert_eq!(compare(listed(), from_user, policy()), [Doubt::Additional]);
+    let missing = json!(["/Common/http", "/Common/tcp"]);
+    assert_eq!(compare(missing, added(), policy()), [Doubt::Different]);
+}
+
+#[test]
 fn an_object_can_have_the_name_of_its_application() {
     let declared = declaration(&json!([pool("shop", "one")])).unwrap();
     let found = observed(&json!([reported(

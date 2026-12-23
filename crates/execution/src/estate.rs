@@ -215,6 +215,19 @@ pub struct Compensation {
     pub refused_participant: usize,
 }
 
+/// What a stage of a release does to the traffic. A new process reads it here,
+/// and does not ask the strategy or the control again.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ReleaseStage {
+    /// The position in the release, from 1.
+    pub number: usize,
+    /// The version of the control that made the edits.
+    pub control: String,
+    /// The share of green before and after the stage, in basis points, for each
+    /// scope.
+    pub shares: BTreeMap<String, (u16, u16)>,
+}
+
 /// One estate transaction, as the journal keeps it.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct EstateRecord {
@@ -241,6 +254,9 @@ pub struct EstateRecord {
     /// its address.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub allocations: BTreeMap<String, Binding>,
+    /// The shares of traffic that the stage gives, for a stage of a release.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub release_stage: Option<ReleaseStage>,
     /// Seconds since 1970 of the decision `commit`: the commit point.
     pub decision: Option<u64>,
     /// A compensation decision supersedes forward execution without releasing reservations.
@@ -295,6 +311,7 @@ impl EstateRecord {
                 })
                 .collect(),
             allocations: BTreeMap::new(),
+            release_stage: None,
             decision: None,
             compensation: None,
             state: EstateState::Preparing,

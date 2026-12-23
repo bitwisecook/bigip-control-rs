@@ -3,7 +3,8 @@
 
 use super::*;
 use bigip_orchestrator::application::{
-    GateDecision, Ingress, Progress, Release, Rollout, Stage, Strategy,
+    Error, GateDecision, Ingress, Progress, Release, ReleaseStrategy, ReleaseView, Rollout, Scope,
+    Stage, StageIntent, Strategy,
 };
 
 fn release(rollout: Strategy) -> Release {
@@ -49,6 +50,7 @@ fn release(rollout: Strategy) -> Release {
         green_revision: "green-v2".into(),
         ingress,
         rollout,
+        serving: BTreeMap::new(),
     }
 }
 
@@ -318,4 +320,107 @@ fn resumed_canary_waits_for_approval_and_rejection_restores_blue() {
     assert_eq!(green(&backend, &ingress["east"]), 0);
     assert_eq!(green(&backend, &ingress["west"]), 0);
     assert_eq!(backend.writes.len(), 2);
+}
+
+/// Moves one site after the other, with a canary in each one.
+struct SiteBySite(u16);
+
+impl ReleaseStrategy for SiteBySite {
+    fn stages(&self, view: &ReleaseView) -> Result<Vec<StageIntent>, Error> {
+        let open = view.scopes.iter().filter(|(_, s)| s.excluded.is_none());
+        Ok(open
+            .flat_map(|(name, scope)| {
+                let shares = [self.0, 10_000].into_iter();
+                let shares = shares.filter(|share| *share > scope.green);
+                shares.map(move |share| StageIntent {
+                    name: format!("{name}-{share}"),
+                    green: [(name.clone(), share)].into(),
+                })
+            })
+            .collect())
+    }
+}
+
+#[test]
+fn a_strategy_of_the_user_moves_and_restores_traffic_as_a_built_in_one() {
+    let mut release = release(Strategy::BlueGreen);
+    // East is at a split before the release starts.
+    release.serving.insert("east".into(), 500);
+    let ingress = release.ingress.clone();
+    let mut rollout = Rollout::with_strategy(&release, &SiteBySite(500)).unwrap();
+    let names: Vec<_> = rollout.stages().iter().map(|s| s.name.as_str()).collect();
+    assert_eq!(names, ["east-10000", "west-500", "west-10000"]);
+    let promotions: Vec<_> = rollout.stages().iter().map(|s| s.promotion).collect();
+    assert_eq!(promotions, [false, false, true]);
+
+    let mut backend = Fixture::default();
+    initialise(&rollout.stages()[1], &mut backend);
+    initialise(&rollout.stages()[0], &mut backend);
+    let mut store = Store::default();
+    for _ in 0..2 {
+        rollout
+            .advance(&mut backend, &mut store, GateDecision::Approve)
+            .unwrap();
+    }
+    assert_eq!(green(&backend, &ingress["east"]), 10_000);
+    assert_eq!(green(&backend, &ingress["west"]), 500);
+    rollout
+        .advance(&mut backend, &mut store, GateDecision::Reject)
+        .unwrap();
+    assert_eq!(green(&backend, &ingress["west"]), 0);
+    assert_eq!(green(&backend, &ingress["east"]), 10_000);
+}
+
+#[test]
+fn a_stage_of_a_strategy_is_checked_before_it_can_run() {
+    let scope = |excluded: Option<&str>| Scope {
+        granularity: 100,
+        excluded: excluded.map(str::to_owned),
+        ..Scope::default()
+    };
+    let view = ReleaseView {
+        application: "checkout".into(),
+        scopes: [
+            (
+                "dns".to_owned(),
+                scope(Some("the two cohorts have one address")),
+            ),
+            ("edge".to_owned(), scope(None)),
+        ]
+        .into(),
+        ..ReleaseView::default()
+    };
+    let refused = |stages: &[(&str, &str, u16)]| {
+        let stages: Vec<_> = stages
+            .iter()
+            .map(|(name, scope, share)| StageIntent {
+                name: (*name).to_owned(),
+                green: [((*scope).to_owned(), *share)].into(),
+            })
+            .collect();
+        view.stages(stages.as_slice()).unwrap_err().to_string()
+    };
+    assert_eq!(
+        refused(&[("one", "dns", 500)]),
+        "traffic cannot move at dns: the two cohorts have one address"
+    );
+    assert!(refused(&[("one", "edge", 550)]).contains("its smallest change is 100"));
+    assert!(refused(&[("one", "edge", 10_100)]).contains("within 10000"));
+    assert!(refused(&[("one", "lab", 500)]).contains("unknown ingress scope"));
+    assert!(refused(&[("one", "edge", 500), ("one", "edge", 600)]).contains("own name"));
+    assert!(refused(&[("one", "edge", 500), ("two", "edge", 500)]).contains("must change"));
+    assert!(refused(&[]).contains("1 to 1000 stages"));
+    // The built-in strategy does not leave out a scope that it cannot use.
+    assert!(matches!(
+        view.stages(&Strategy::BlueGreen),
+        Err(Error::Excluded { .. })
+    ));
+    // A strategy of the user can, and it can go back.
+    let steps = [500, 200, 10_000].map(|share| StageIntent {
+        name: format!("edge-{share}"),
+        green: [("edge".to_owned(), share)].into(),
+    });
+    let stages = view.stages(steps.as_slice()).unwrap();
+    assert_eq!(stages[1].shares["edge"].before, 500);
+    assert!(stages[2].promotion);
 }

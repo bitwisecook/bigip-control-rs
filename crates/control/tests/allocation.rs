@@ -106,11 +106,12 @@ impl Lab {
             .map(|device| device.state().listeners[WEB].destination.clone())
     }
 
-    fn listeners(&self, enabled: bool, connections: u64) {
+    fn listeners(&self, enabled: bool, connections: &[u64]) {
         for device in &self.devices {
             let mut state = device.state();
             let listener = state.listeners.get_mut(WEB).unwrap();
-            (listener.enabled, listener.connections) = (enabled, connections);
+            listener.enabled = enabled;
+            listener.connections = connections.to_vec();
         }
     }
 }
@@ -178,13 +179,18 @@ fn an_address_selected_at_execution_serves_and_is_released_after_a_drain() {
     let estate = Lab::open(&lab.folder, &lab.devices, &lab.ipam);
     let allocations = estate.adaptor().allocations("ipam").unwrap();
     assert!(allocations.check(&call, &id).unwrap().is_committed());
-    for (enabled, connections, why) in [(true, 0, "new connections"), (false, 3, "3 connections")] {
-        lab.listeners(enabled, connections);
+    for (enabled, connections, why) in [
+        (true, vec![0], "new connections"),
+        (false, vec![3], "3 connections"),
+        (false, vec![0, 2], "2 connections"),
+        (false, vec![], "no count"),
+    ] {
+        lab.listeners(enabled, &connections);
         let error = allocations.drain(&call, &id).unwrap_err();
         assert_eq!(code(&error), "bigip.allocation.in-use");
         assert!(error.problem().message.contains(why), "{error}");
     }
-    lab.listeners(false, 0);
+    lab.listeners(false, &[0, 0]);
     allocations.drain(&call, &id).unwrap();
     // The peers still have the address.
     let error = allocations.release(&call, &id).unwrap_err();

@@ -435,6 +435,19 @@ that generation is proof. A later generation is reported as outside the journal,
 with no name, because the device does not record one. Other cases stay unknown.
 The report covers the service or the block, not the objects that it made.
 
+**Objects of an engine.** BIG-IP marks an object of an iApp or of a declaration
+with `appService`. A direct edit of such an object, or of its parts, is refused
+with `bigip.ownership.other`. For an absent object, the read looks at the marker
+of each folder between it and the partition, so a create in the folder of an
+application is refused too. A folder that the account cannot read leaves the
+object unknown. An object of a user in that folder has no marker, and it can
+change. A plan can still require an object of an engine.
+
+**The profile of a WAF policy.** When an LTM policy of a virtual server names a
+WAF policy, the device itself adds the profile `ASM_<policy>`. The comparison of
+a declaration does not report it. A native edit cannot write the list of
+profiles, so it cannot remove it.
+
 **Cooperative fences.** The conflict identity is the canonical physical scope of the write, its state, and its authoritative revision or absence epoch. A write of a part and a write of the whole object have the same scope. Owners that compete and use the same baseline must derive the same fence. A changed baseline gives a new fence, so a new attempt with it first revokes each older attempt of the scope: the native transaction is deleted or proved closed, and the store records the revocation. The backend proves that the fence and the protected change commit atomically, in the necessary order. An equivalent native conditional operation must have its own qualification.
 
 Stable work IDs support deduplication. The design does not assume that a queue delivers exactly one time.

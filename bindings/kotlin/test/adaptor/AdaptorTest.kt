@@ -155,6 +155,31 @@ suspend fun aLoadAndATransactionBlock() {
     }
 }
 
+suspend fun aNamedEntryIsAddedOrDeleted() {
+    fixture().use { lab ->
+        Adaptor.open(mapOf("east-a" to RestDriver(Connection.fixture(lab)))).use { adaptor ->
+            val device = adaptor.device("east-a")
+            val pool = device.key("ltm/pool", POOL)
+            val web3 = pool.part("ltm/pool/members", "/P/web3:8443")
+            check(web3.parent().orElseThrow() == pool && pool.parent().isEmpty)
+            check(web3 != device.key("ltm/pool", "/P/other").part(web3.kind(), web3.name()))
+
+            // The key of a part from a view names the same member.
+            val web1 = device.load(pool).get(pool).orElseThrow().parts().getValue(WEB1).key()
+            check(web1 == pool.part("ltm/pool/members", WEB1))
+            device.transaction("members-1") {
+                add(web3, mapOf("ratio" to Value.Number(5)))
+                delete(web1)
+                load()
+                check(preview().ready() && preview().changes().map { it.key() } == listOf(web3, web1))
+                check(commit().committed)
+            }
+            check(ratio(lab, web3.name()) == 5L && ratio(lab, WEB2) == 1L)
+            check(device.load(pool).get(pool).orElseThrow().parts().keys == setOf(WEB2, web3.name()))
+        }
+    }
+}
+
 suspend fun aSuspendDriverCarriesASecret() {
     fixture().use { plain ->
         plain.verified().use { lab ->
@@ -478,6 +503,7 @@ suspend fun anArchiveResolvesItsPassphraseOnlyForAnEncryptedRead() {
 
 fun main() = runBlocking {
     aLoadAndATransactionBlock()
+    aNamedEntryIsAddedOrDeleted()
     anAdoptionClaimsAndBlocksAnotherOwner()
     aListOfDriversReadsAndWritesThroughItsFirstDriver()
     statisticsUseTheViewAndTheConfiguredTmctlDriver()

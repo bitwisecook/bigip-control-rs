@@ -191,7 +191,9 @@ static void a_transaction_commits_and_reverts(void) {
     assert(bigip_preview_ready(preview) && bigip_preview_change_count(preview) == 1);
     const bigip_change *change = bigip_preview_change_at(preview, 0);
     assert(strcmp(change->classification, "managed_change") == 0);
-    assert(strcmp(change->kind, "ltm/pool") == 0 && strcmp(change->name, POOL) == 0);
+    assert(strcmp(bigip_key_kind(change->key), "ltm/pool") == 0 &&
+           strcmp(bigip_key_name(change->key), POOL) == 0);
+    assert(bigip_key_parent(change->key) == NULL);
     assert(change->path_count == 3 && strcmp(change->path[1], WEB1) == 0);
     assert(change->before.type == BIGIP_DATA_INTEGER && change->before.integer == 2);
     assert(strcmp(change->operation, "set") == 0 && change->value.integer == 5);
@@ -225,6 +227,64 @@ static void a_transaction_commits_and_reverts(void) {
     bigip_outcome_free(outcome);
     bigip_transaction_free(tx);
     bigip_key_free(pool);
+    bigip_device_free(device);
+    bigip_adaptor_free(adaptor);
+    bigip_fixture_device_free(lab);
+}
+
+static bigip_key *member_of(const bigip_key *pool, const char *name) {
+    bigip_key *member = NULL;
+    assert(bigip_key_part(pool, "ltm/pool/members", name, &member, NULL) == BIGIP_SUCCEEDED);
+    return member;
+}
+
+static void a_named_entry_is_added_or_deleted(void) {
+    static const char WEB3[] = "/P/web3:8443";
+    bigip_fixture_device *lab = fixture();
+    bigip_adaptor *adaptor = open_fixture(lab);
+    bigip_device *device = device_of(adaptor);
+    bigip_key *pool = key_of(device, "ltm/pool", POOL);
+    bigip_key *web1 = member_of(pool, WEB1), *web3 = member_of(pool, WEB3);
+    const bigip_key *parent = bigip_key_parent(web3);
+    assert(strcmp(bigip_key_kind(web3), "ltm/pool/members") == 0 &&
+           strcmp(bigip_key_name(web3), WEB3) == 0);
+    assert(strcmp(bigip_key_kind(parent), "ltm/pool") == 0 &&
+           strcmp(bigip_key_name(parent), POOL) == 0);
+    assert(bigip_key_parent(parent) == NULL);
+
+    bigip_key *none = NULL;
+    bigip_error *error = NULL;
+    assert(bigip_key_part(NULL, "ltm/pool/members", WEB3, &none, &error) == BIGIP_FAILED &&
+           none == NULL);
+    expect_code(error, "bigip.c.argument");
+    assert(bigip_key_part(pool, "ltm/pool/members", NULL, &none, &error) == BIGIP_FAILED &&
+           none == NULL);
+    expect_code(error, "bigip.c.argument");
+
+    bigip_transaction *tx = NULL;
+    assert(bigip_device_transaction(device, "members-1", &tx, NULL) == BIGIP_SUCCEEDED);
+    const bigip_field_value fields[] = {
+        {"ratio", {.type = BIGIP_DATA_INTEGER, .integer = 5}, NULL}};
+    assert(bigip_transaction_add(tx, web3, fields, 1, NULL) == BIGIP_SUCCEEDED);
+    assert(bigip_transaction_delete(tx, web1, NULL) == BIGIP_SUCCEEDED);
+    bigip_key_free(pool); /* A part does not need the key that made it. */
+    assert(bigip_transaction_load(tx, NULL, NULL) == BIGIP_SUCCEEDED);
+    bigip_preview *preview = NULL;
+    assert(bigip_transaction_preview(tx, &preview, NULL) == BIGIP_SUCCEEDED);
+    assert(bigip_preview_ready(preview) && bigip_preview_change_count(preview) == 2);
+    const bigip_key *changed = bigip_preview_change_at(preview, 0)->key;
+    assert(strcmp(bigip_key_name(changed), WEB3) == 0);
+    assert(strcmp(bigip_key_name(bigip_key_parent(changed)), POOL) == 0);
+    bigip_preview_free(preview);
+    bigip_outcome *outcome = NULL;
+    assert(bigip_transaction_commit(tx, NULL, &outcome, NULL) == BIGIP_SUCCEEDED);
+    assert(bigip_outcome_committed(outcome));
+    bigip_outcome_free(outcome);
+    assert(ratio(lab, WEB3) == 5 && ratio(lab, WEB2) == 1);
+
+    bigip_transaction_free(tx);
+    bigip_key_free(web1);
+    bigip_key_free(web3);
     bigip_device_free(device);
     bigip_adaptor_free(adaptor);
     bigip_fixture_device_free(lab);
@@ -1261,6 +1321,7 @@ int main(void) {
     private_authorities_need_a_certificate_and_verification();
     a_load_gives_a_typed_view();
     a_transaction_commits_and_reverts();
+    a_named_entry_is_added_or_deleted();
     edits_converge_pending_and_a_stored_preview();
     a_driver_of_the_program_carries_a_secret();
     a_limit_ends_the_wait_and_not_the_run();

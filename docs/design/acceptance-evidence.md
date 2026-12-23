@@ -22,11 +22,11 @@ The states are:
 | --- | --- | --- |
 | 1. Contracts | Open | There is no check of the native ABI version (G1). |
 | 2. Vertical slice | Fixtures complete | The slice does not run in each installed package. |
-| 3. Operation breadth | Open | Allocations have fixtures in Rust only (G4). Certificate installs, resets of counters, and a direct edit under a declaration have no test (G5, G6, G7). |
+| 3. Operation breadth | Open | Certificate installs, resets of counters, and a direct edit under a declaration have no test (G5, G6, G7). |
 | 4. Mixed-driver policy release | Open | The firewall-rule edit has fixtures only (G8, LAB-89). The staged release passes live in LAB-23, without a check of the serving population. |
-| 5. Customer estate extension | Started | Each case has a fixture in Rust. A binding is open (G4). |
+| 5. Customer estate extension | Fixture | Each case has a fixture in Rust and in Python. The drain of an address has no lab check. |
 | 6. Installed languages | Open | The installed checks of chunk 5 come first. Then G1 and the cases in the table below. |
-| 7. Estate boundaries | Open | The release strategy and the operation provider cannot be replaced (G9). LAB-03 to LAB-06 have not run. |
+| 7. Estate boundaries | Open | The exclusion of DNS is an input, and no test runs from the installed wheel (G9). LAB-03 to LAB-06 have not run. |
 
 ## Milestone 1, contracts
 
@@ -71,10 +71,10 @@ The rows are the families of the [breadth matrix](api/conformance.md#breadth-of-
 | Install a certificate, a key or a data group file | [device_files.rs](../../crates/control/tests/device_files.rs) covers the upload and the digest | **Gap G5.** No test imports the file and switches a reference to it |
 | Live traffic and controls | [slice.rs](../../crates/execution/tests/slice.rs) `an_operator_disable_after_admission_is_kept_by_a_new_attempt`, [estate main.rs](../../crates/orchestrator/tests/estate/main.rs) `estate_withdraws_publication_and_waits_for_drain_before_restoring_sites` | Fixture |
 | Save, sync, fail over or restore | [config_sync.rs](../../crates/execution/tests/config_sync.rs), [traffic.rs](../../crates/control/tests/traffic.rs), [device_ha.rs](../../crates/control/tests/device_ha.rs) | Partial. A restore as a boundary for old baselines has no test. Saves of a partition are open in LAB-18, failover in LAB-70 |
-| Run a task, make a snapshot, reset counters | [device_files.rs](../../crates/control/tests/device_files.rs) `encrypted_ucs_over_rest_requires_approval_and_proves_the_file_after_one_save`, [extensions.rs](../../crates/control/tests/extensions.rs) | Partial. **Gap G6**: a reset of counters has no operation |
+| Run a task, make a snapshot, reset counters | [device_files.rs](../../crates/control/tests/device_files.rs) `encrypted_ucs_over_rest_requires_approval_and_proves_the_file_after_one_save`, [extensions.rs](../../crates/control/tests/extensions.rs) | Partial. A reset of counters: [device_counters.rs](../../crates/control/tests/device_counters.rs). **Gap G6** for a live record |
 | Deploy a declaration | [declared_workload.rs](../../crates/control/tests/declared_workload.rs) | Fixture. Live in LAB-50 and LAB-51 |
 | A direct edit that overlaps a declaration | [iapps.rs](../../crates/control/tests/iapps.rs) `ordinary_native_edits_respect_the_engine_ownership_marker` covers an iApp and an object that exists | **Gap G7** for the Declarative API, and for a new object in the folder of an application |
-| Reserve or release an external resource | No provider interface and no test | **Gap G4** |
+| Reserve or release an external resource | [allocation.rs](../../crates/execution/tests/allocation.rs), [control allocation.rs](../../crates/control/tests/allocation.rs), and from Python in [test_extension.py](../../bindings/python/tests/estate/test_extension.py) | Fixture |
 | A mixed-driver path that qualifies, and one that is refused | [ordered.rs](../../crates/execution/tests/ordered.rs) | Fixture. Live in LAB-24 |
 
 ## Milestone 4, mixed-driver policy release
@@ -97,6 +97,7 @@ The rows are the families of the [breadth matrix](api/conformance.md#breadth-of-
 | All the parts together, with no write in the preview | [extension.rs](../../crates/control/tests/extension.rs) `a_service_goes_from_the_kind_of_the_customer_to_a_named_device_change` | Fixture |
 | An allocator: a race, a lost reservation reply, an allocation at execution, and a release after the drain | [allocation.rs](../../crates/execution/tests/allocation.rs) `the_loser_of_a_race_is_refused_and_gets_no_other_address`, `a_lost_reply_is_resolved_by_the_same_operation`, `an_expired_or_changed_reservation_stops_the_dependent_step` | Fixture |
 | An allocation in an estate stage | [control allocation.rs](../../crates/control/tests/allocation.rs) `an_address_selected_at_execution_serves_and_is_released_after_a_drain`, `a_lost_reservation_stops_the_stage_before_a_device_changes`, `a_commit_in_doubt_exposes_nothing_and_the_address_can_go_back` | Fixture. No lab check of the drain |
+| All the parts in Python: the kind and the rule, an allocator with its faults, the names and the drain | [test_extension.py](../../bindings/python/tests/estate/test_extension.py) with the program [extension.py](../../bindings/python/examples/estate/extension.py) | Fixture, from the source tree |
 | A provider of another version | [allocation.rs](../../crates/execution/tests/allocation.rs) `a_different_provider_or_version_cannot_use_the_reservation` | Fixture |
 
 ## Milestone 6, installed languages
@@ -127,9 +128,9 @@ when they land.
 | A compensation that keeps unresolved dependencies | [traffic.rs](../../crates/control/tests/traffic.rs) `grouped_revert_reopens_multiple_independent_inverses_in_reverse_order` | Fixture, with the overlay. Live is LAB-05 |
 | Independent peers | [control slice.rs](../../crates/control/tests/slice.rs) `a_refusal_after_the_decision_switches_back_the_participants_that_switched` | Fixture. Live is LAB-03 and LAB-04 |
 | A delegated DNS and the cohort that serves | [traffic.rs](../../crates/control/tests/traffic.rs) `the_switch_of_the_wide_ip_moves_the_traffic_after_every_device` | Fixture. Live is LAB-06 |
-| A release strategy of the customer, and an operation provider | The [strategy](../../crates/orchestrator/src/application.rs) is a closed list: blue/green and canary | **Gap G9** |
-| One service through three estates | No fixture has the [same-service scenario](planning.md#prove-both-boundaries-with-one-service) | **Gap G9** |
-| Bounded dispatch of work | No test counts the work in progress | **Gap G9** |
+| A release strategy of the customer, and an operation provider | [application.rs](../../crates/orchestrator/tests/estate/application.rs) `a_strategy_of_the_user_moves_and_restores_traffic_as_a_built_in_one`, `a_stage_of_a_strategy_is_checked_before_it_can_run`, and [release.rs](../../crates/control/tests/release.rs) `a_stage_needs_each_peer_and_only_the_declared_objects` | Fixture, also from Python in [test_traffic.py](../../bindings/python/tests/estate/test_traffic.py) |
+| One service through three estates | [release.rs](../../crates/control/tests/release.rs) runs the [same-service scenario](planning.md#prove-both-boundaries-with-one-service): `each_strategy_and_dispatch_moves_the_same_service`, `the_estate_and_a_direct_call_plan_the_same_change`, `a_delegated_folder_limits_the_control_and_a_wider_one_exposes_nothing`, `a_dns_that_cannot_tell_the_revisions_apart_is_not_a_control`, `a_new_process_resolves_the_stage_and_continues_from_its_record`, `the_service_borrows_the_policy_of_another_team_and_an_egress_path` | Fixture, also from Python in [test_traffic.py](../../bindings/python/tests/estate/test_traffic.py). The run from an installed wheel is open |
+| Bounded dispatch of work | [parallel.rs](../../crates/control/tests/parallel.rs) `a_stage_works_on_no_more_devices_than_its_limit` for the devices of a stage, and [gate.rs](../../crates/execution/src/gate.rs) `units_with_separate_keys_run_together_and_the_same_key_waits` for the writes on one device | Fixture |
 
 ## Gaps
 
@@ -141,12 +142,12 @@ manuals state.
 | G1 | The library exports no ABI version, and no binding compares one at load. [Async calls](async-calls.md#the-callback-abi) requires the check. An old library in a new package can crash or read a wrong field. | Code and tests in `bindings/` | Chunk 5 |
 | G2 | Closed. A test delays a commit until its run was cleaned up. | None | Chunks 1 and 2b |
 | G3 | Closed. A test recovers a run in a new process. | None | Chunks 1 and 2b |
-| G4 | The customer extension is complete in Rust. No binding has the allocation provider, the naming function or the names. | Code and fixtures in Python | 7b |
+| G4 | The customer extension is complete in Rust and Python. An allocator in Python is sync, because the estate transaction has no async form. No test runs it from the installed wheel. | The run from the wheel, with chunk 5 | 7b |
 | G5 | No install of a certificate, a key or a data group file with a switch of its reference. | Code or a limit, then a lab check | 3b |
-| G6 | No reset of counters as an operation without an inverse. | Code or a limit | Chunks 1 and 2b |
-| G7 | No test of a direct edit under a declaration, or of a create in the folder of an application. | Fixture, then a lab check of the marker that the device sets | 4b |
+| G6 | The reset of counters has code and fixtures over tmsh, and no live record. REST has no route for it. | LAB-90 | Chunks 1 and 2b |
+| G7 | A direct edit of a declared object and a create in the folder of an application are refused. LAB-80 proves the edit and the marker of the folder. The create waits for a repeat. | LAB-80, the last part | 4b |
 | G8 | The firewall-rule edit has code and fixtures, and no live record. | LAB-89, with AFM provisioned | Chunks 1 and 2b |
-| G9 | The release strategy and the operation provider cannot be replaced, and the same-service scenario has no fixture. | Code and fixture | 7b, after G4 |
+| G9 | The exclusion of DNS is an input that nothing derives from the addresses. No test runs the strategy from the installed wheel. | A decision for the first, and the run from the wheel with chunk 5 | 7b |
 | G10 | The shared runtime cases of milestone 6 have no installed test. | Tests in each package | Chunk 5, then 7b |
 | G11 | No package check for Swift and Kotlin. | Package helper, and a macOS run | Chunk 5 |
 | G12 | Closed. The tests that need an overlay were counted as passed without a check. The workflow now runs them, and Cargo shows a test without its capability as ignored. | See the next section | 7b |
@@ -155,7 +156,7 @@ manuals state.
 
 Some tests need a capability that no device has qualified. Cargo shows such a
 test as ignored, with the capability that it needs. Without an overlay this
-applies to 14 tests in [traffic.rs](../../crates/control/tests/traffic.rs), one in [onboarding.rs](../../crates/control/tests/onboarding.rs) and one in
+applies to 15 tests in [traffic.rs](../../crates/control/tests/traffic.rs), one in [onboarding.rs](../../crates/control/tests/onboarding.rs) and one in
 [slice.rs](../../crates/execution/tests/slice.rs). A few tests need an overlay without a capability, thus no single mode
 runs them all.
 
@@ -169,10 +170,10 @@ tools/test-overlay-fixtures.sh sync-only   # one mode
 
 | Mode | Capabilities | Passed | Ignored |
 | --- | --- | --- | --- |
-| None | None | 71 | 16 |
-| `sync-only` | The config sync push | 76 | 11 |
-| `hold` | And the deferred group switch and the deferred group inverse | 81 | 6 |
-| `full` | And the independent inverse and the DO deployment | 83 | 4 |
+| None | None | 74 | 17 |
+| `sync-only` | The config sync push | 79 | 12 |
+| `hold` | And the deferred group switch and the deferred group inverse | 85 | 6 |
+| `full` | And the independent inverse and the DO deployment | 87 | 4 |
 
 Each test is run in one mode or more. The counts are for `slice` of the
 executor, and for `traffic` and `onboarding`.

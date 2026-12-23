@@ -6,4 +6,5 @@
 
 - [Plan an application release](plan.md)
 - [Release and stage schema](release.md)
+- [Move traffic with your own strategy](traffic.md)
 - [Commit and revert a stage](../../stack-examples.md#commit-and-revert-a-canary-on-simulated-devices)

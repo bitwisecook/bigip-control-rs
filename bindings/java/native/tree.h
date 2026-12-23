@@ -111,6 +111,19 @@ static inline jobject value_tree(const jni_context *c, const bigip_data *value) 
     return keep(c, tree);
 }
 
+/* Object[]{kind, name, the tree of the key of its object or null}. */
+static inline jobject key_tree(const jni_context *c, const bigip_key *key) {
+    if (!frame(c))
+        return NULL;
+    jobjectArray tree = objects(c, 3);
+    put(c, tree, 0, text(c, bigip_key_kind(key)));
+    put(c, tree, 1, text(c, bigip_key_name(key)));
+    const bigip_key *parent = bigip_key_parent(key);
+    if (parent != NULL)
+        put(c, tree, 2, key_tree(c, parent));
+    return keep(c, tree);
+}
+
 /* The record of an error as bytes. Java reads each field from it, with the cause and the outcomes. */
 static inline jobject error_tree(const jni_context *c, const bigip_error *error) {
     return text(c, bigip_error_record(error));

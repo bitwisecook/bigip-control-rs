@@ -5,7 +5,7 @@
 
 import { frozen } from "../internal.mjs";
 import { makeError } from "./errors.mjs";
-import { Key, keyBrand } from "./key.mjs";
+import { keyFrom } from "./key.mjs";
 
 /** A preview: the changes, the units and the blockers. It never changes. */
 export class Preview {
@@ -19,7 +19,7 @@ export class Preview {
     /** True when nothing blocks the change. @readonly */
     this.ready = raw.ready;
     /** Each change. @readonly */
-    this.changes = frozen(raw.changes);
+    this.changes = Object.freeze(raw.changes.map(({ key, ...rest }) => Object.freeze({ key: keyFrom(key), ...frozen(rest) })));
     /** Each reason that blocks the change. @readonly */
     this.blockers = Object.freeze(raw.blockers.map(blocker => makeError(blocker)));
     /** Each step that has no inverse: `{ code, target, reason }`. A commit refuses it until an accept. @readonly */
@@ -36,7 +36,7 @@ export class Preview {
      */
     this.groups = Object.freeze((raw.groups ?? []).map(group => Object.freeze({
       driver: group.driver,
-      keys: Object.freeze(group.keys.map(([kind, name]) => new Key(keyBrand, kind, name))),
+      keys: Object.freeze(group.keys.map(keyFrom)),
     })));
     Object.freeze(this);
   }

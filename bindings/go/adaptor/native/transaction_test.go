@@ -92,6 +92,60 @@ func TestATransactionCommitsAndReverts(t *testing.T) {
 	}
 }
 
+func TestANamedEntryIsAddedOrDeleted(t *testing.T) {
+	ctx := context.Background()
+	lab := fixture(t)
+	_, device := openFixture(t, lab)
+	poolKey := key(t, device, "ltm/pool", pool)
+	const members = "ltm/pool/members"
+	web3 := poolKey.Part(members, "/P/web3:8443")
+	if parent, ok := web3.Parent(); !ok || parent != poolKey {
+		t.Fatalf("parent %v", parent)
+	}
+	if _, ok := poolKey.Parent(); ok {
+		t.Fatal("a pool has no parent")
+	}
+	if web3 == key(t, device, "ltm/pool", "/P/other").Part(members, web3.Name) {
+		t.Fatal("the member of another pool has the same key")
+	}
+
+	// The key of a part from a view names the same member.
+	view, err := device.Load(ctx, native.LoadOptions{Keys: []native.Key{poolKey}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	loaded, _ := view.Get(poolKey)
+	member, _ := loaded.Part(web1)
+	if member.Key() != poolKey.Part(members, web1) {
+		t.Fatalf("key %v", member.Key())
+	}
+	tx := transaction(t, device, "members-1")
+	if err := tx.Add(web3, map[string]native.Value{"ratio": native.Integer(5)}); err != nil {
+		t.Fatal(err)
+	}
+	if err := tx.Delete(member.Key()); err != nil {
+		t.Fatal(err)
+	}
+	if err := tx.Load(ctx); err != nil {
+		t.Fatal(err)
+	}
+	preview, err := tx.Preview()
+	if err != nil {
+		t.Fatal(err)
+	}
+	changes := preview.Changes()
+	if !preview.Ready() || len(changes) != 2 || changes[0].Key != web3 || changes[1].Key != member.Key() {
+		t.Fatalf("preview %+v", changes)
+	}
+	outcome, err := tx.Commit(ctx)
+	if err != nil || !outcome.Committed() {
+		t.Fatalf("commit %+v: %v", outcome, err)
+	}
+	if ratio(t, lab, web3.Name) != 5 || ratio(t, lab, web2) != 1 {
+		t.Fatal("the pool did not change")
+	}
+}
+
 func TestAnOwnerThatTrafficUsesChangesByCopyOrInPlace(t *testing.T) {
 	ctx := context.Background()
 	lab := fixture(t)

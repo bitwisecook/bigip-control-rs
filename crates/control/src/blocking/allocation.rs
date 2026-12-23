@@ -145,7 +145,9 @@ impl Allocations {
     }
 
     /// Reads each virtual server that uses the allocation, and records the
-    /// drain if all of them are disabled and have no connection. Do this before
+    /// drain if all of them are disabled and have no connection. A virtual
+    /// server can have more than one row of statistics, and each one must have
+    /// a count of zero. Do this before
     /// the change that removes the address.
     ///
     /// # Errors
@@ -171,15 +173,17 @@ impl Allocations {
                 .adaptor
                 .device(&object.authority)?
                 .statistics(call, &view, VIRTUAL)?;
-            let current = Connections::read(facet.samples(&key))
+            let samples = facet.samples(&key);
+            let counts: Vec<_> = Connections::read(samples)
                 .into_iter()
-                .find_map(|sample| sample.clientside?.current);
-            match current {
-                Some(0) => {}
-                Some(count) => {
-                    return Err(in_use(id, object, &format!("has {count} connections")));
-                }
-                None => return Err(in_use(id, object, "has no count of its connections")),
+                .filter_map(|sample| sample.clientside?.current)
+                .collect();
+            let count: u64 = counts.iter().sum();
+            if count > 0 {
+                return Err(in_use(id, object, &format!("has {count} connections")));
+            }
+            if counts.is_empty() || counts.len() != samples.len() {
+                return Err(in_use(id, object, "has no count of its connections"));
             }
         }
         self.inner().drained(call, id, &objects)

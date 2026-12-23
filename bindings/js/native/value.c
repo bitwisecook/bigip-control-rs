@@ -121,12 +121,25 @@ static napi_value field_value(napi_env env, const bigip_field *field) {
     return entry;
 }
 
+/* A key: { kind, name, parent (a key or null) }. */
+static napi_value key_value(napi_env env, const bigip_key *key) {
+    napi_value object;
+    if (key == NULL) {
+        napi_get_null(env, &object);
+        return object;
+    }
+    napi_create_object(env, &object);
+    set_text(env, object, "kind", bigip_key_kind(key));
+    set_text(env, object, "name", bigip_key_name(key));
+    napi_set_named_property(env, object, "parent", key_value(env, bigip_key_parent(key)));
+    return object;
+}
+
 static napi_value observation_value(napi_env env, const bigip_observation *observed) {
     napi_value object, fields, sources, parts, revision;
     const bigip_key *key = bigip_observation_key(observed);
     napi_create_object(env, &object);
-    set_text(env, object, "kind", bigip_key_kind(key));
-    set_text(env, object, "name", bigip_key_name(key));
+    napi_set_named_property(env, object, "key", key_value(env, key));
     set_text(env, object, "source", bigip_observation_source(observed));
     const int32_t presence = bigip_observation_presence(observed);
     set_text(env, object, "presence", presence > 0 ? "present" : presence == 0 ? "absent" : "unknown");
@@ -184,8 +197,7 @@ static napi_value view_value(napi_env env, const bigip_view *view) {
         const bigip_difference *difference = bigip_view_difference_at(view, i);
         napi_value entry, kept;
         napi_create_object(env, &entry);
-        set_text(env, entry, "kind", bigip_key_kind(difference->key));
-        set_text(env, entry, "name", bigip_key_name(difference->key));
+        napi_set_named_property(env, entry, "key", key_value(env, difference->key));
         set_text(env, entry, "field", difference->field);
         set_text(env, entry, "keptSource", difference->kept_source);
         if (difference->kept != NULL) kept = field_value(env, difference->kept);
@@ -211,8 +223,7 @@ static napi_value preview_value(napi_env env, const bigip_preview *preview) {
         const bigip_change *change = bigip_preview_change_at(preview, i);
         napi_value entry, path;
         napi_create_object(env, &entry);
-        set_text(env, entry, "kind", change->kind);
-        set_text(env, entry, "name", change->name);
+        napi_set_named_property(env, entry, "key", key_value(env, change->key));
         napi_create_array_with_length(env, change->path_count, &path);
         for (size_t part = 0; part < change->path_count; ++part) {
             napi_set_element(env, path, (uint32_t)part, string_or_null(env, change->path[part]));
@@ -231,7 +242,7 @@ static napi_value preview_value(napi_env env, const bigip_preview *preview) {
         napi_set_element(env, blockers, (uint32_t)i, error_value(env, bigip_preview_blocker_at(preview, i)));
     }
     napi_set_named_property(env, object, "blockers", blockers);
-    /* The ordered groups: {driver, keys: [[kind, name], ...]}. */
+    /* The ordered groups: { driver, keys }. */
     napi_value groups;
     const size_t group_count = bigip_preview_group_count(preview);
     napi_create_array_with_length(env, group_count, &groups);
@@ -242,12 +253,8 @@ static napi_value preview_value(napi_env env, const bigip_preview *preview) {
         const size_t key_count = bigip_preview_group_key_count(preview, i);
         napi_create_array_with_length(env, key_count, &keys);
         for (size_t j = 0; j < key_count; ++j) {
-            const bigip_key *key = bigip_preview_group_key_at(preview, i, j);
-            napi_value pair_value;
-            napi_create_array_with_length(env, 2, &pair_value);
-            napi_set_element(env, pair_value, 0, string_or_null(env, key != NULL ? bigip_key_kind(key) : NULL));
-            napi_set_element(env, pair_value, 1, string_or_null(env, key != NULL ? bigip_key_name(key) : NULL));
-            napi_set_element(env, keys, (uint32_t)j, pair_value);
+            napi_set_element(env, keys, (uint32_t)j,
+                             key_value(env, bigip_preview_group_key_at(preview, i, j)));
         }
         napi_set_named_property(env, entry, "keys", keys);
         napi_set_element(env, groups, (uint32_t)i, entry);
@@ -319,8 +326,8 @@ static napi_value prepared_value(napi_env env, bigip_prepared *prepared) {
     return result;
 }
 
-/* A claim: { authority, kind, name, owner, managed, revision (a bigint or null), digest, actor, approval, at },
- * or null. */
+/* A claim: { authority, key, owner, managed, revision (a bigint or null), digest, actor, approval,
+ * at }, or null. */
 static napi_value claim_value(napi_env env, const bigip_claim *claim) {
     napi_value object, managed, revision, at;
     if (claim == NULL) {
@@ -330,8 +337,7 @@ static napi_value claim_value(napi_env env, const bigip_claim *claim) {
     const bigip_key *key = bigip_claim_key(claim);
     napi_create_object(env, &object);
     set_text(env, object, "authority", bigip_claim_authority(claim));
-    set_text(env, object, "kind", bigip_key_kind(key));
-    set_text(env, object, "name", bigip_key_name(key));
+    napi_set_named_property(env, object, "key", key_value(env, key));
     set_text(env, object, "owner", bigip_claim_owner(claim));
     const size_t count = bigip_claim_managed_count(claim);
     napi_create_array_with_length(env, count, &managed);
