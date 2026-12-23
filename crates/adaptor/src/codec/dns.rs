@@ -7,7 +7,7 @@
 //! space between them.
 
 use bigip_call::Problem;
-use bigip_conf_tree::tmsh;
+use bigip_conf_tree::{objects::port_number, tmsh};
 use bigip_object::{Address, Field, Form, Input, Kind, KindSchema, ObjectRef, Schema, Value};
 use bigip_planner::Change;
 use serde_json::{Value as Json, json};
@@ -118,6 +118,43 @@ pub(crate) fn from_tmsh(device: &mut Input) {
     };
     let text = device.words.remove(ADDRESSES);
     put(device, text.and_then(|text| read(&text)));
+}
+
+/// Gives the names and the destinations of a DNS object the form that REST has.
+/// The catalogue has them as text, so the text reader leaves them as tmsh
+/// writes them, such as `Common/dc` and `192.0.2.1:http` (LAB-81).
+pub(crate) fn full_names(input: &mut Input, folder: &str) {
+    let folder = folder.trim_end_matches('/');
+    let full = |name: &str| match name {
+        "none" | "default" => name.to_owned(),
+        _ if name.starts_with('/') => name.to_owned(),
+        _ => format!("{folder}/{name}"),
+    };
+    let rule = |text: &str| {
+        let words = text.split_whitespace().map(|word| match word {
+            "and" | "min" | "of" | "{" | "}" => word.to_owned(),
+            _ if word.bytes().all(|byte| byte.is_ascii_digit()) => word.to_owned(),
+            _ => full(word),
+        });
+        words.collect::<Vec<_>>().join(" ")
+    };
+    for (field, text) in &mut input.words {
+        let new = match &**field {
+            "datacenter" | "prober-pool" | "explicit-link-name" => full(text),
+            "monitor" => rule(text),
+            // The type of the pool goes first, such as `a /Common/last`.
+            "last-resort-pool" => match text.split_once(' ') {
+                Some((kind, name)) => format!("{kind} {}", full(name.trim())),
+                None => full(text),
+            },
+            "destination" => port_number(text),
+            _ => continue,
+        };
+        *text = new.into();
+    }
+    for part in &mut input.parts {
+        full_names(part, folder);
+    }
 }
 
 /// The addresses in the server reply belong to the devices, which have them

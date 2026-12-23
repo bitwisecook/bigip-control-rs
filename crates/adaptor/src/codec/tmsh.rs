@@ -150,6 +150,9 @@ fn text_parts(input: &mut Input, folder: &str) {
         read_entries(input, folder, field, &kind);
     }
     crate::codec::dns::drop_copies(input);
+    if input.kind.path().starts_with("gtm/") {
+        crate::codec::dns::full_names(input, folder);
+    }
 }
 
 fn read_entries(input: &mut Input, folder: &str, field: &str, kind: &Kind) {

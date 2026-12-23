@@ -90,6 +90,10 @@ fn add(key: ObjectRef, fields: &[(&str, Value)]) -> Edit {
 }
 
 fn baselines(edits: &[Edit]) -> BTreeMap<ObjectRef, Observation> {
+    baselines_of(DEVICE, edits)
+}
+
+fn baselines_of(text: &str, edits: &[Edit]) -> BTreeMap<ObjectRef, Observation> {
     let names: Vec<_> = edits.iter().map(|e| root(e.key()).clone()).collect();
     let read = ReadPlan {
         names: names.clone(),
@@ -98,7 +102,7 @@ fn baselines(edits: &[Edit]) -> BTreeMap<ObjectRef, Observation> {
     names
         .into_iter()
         .map(|key| {
-            let batch = read_text(DEVICE, "/", &read, "tmsh");
+            let batch = read_text(text, "/", &read, "tmsh");
             let view = assemble("east", batch, &Read::key(key.clone())).unwrap();
             let seen = view.observation(&key).unwrap().clone();
             (key, seen)
@@ -288,4 +292,86 @@ fn the_records_of_a_data_group_are_entries() {
             "modify ltm data-group internal /P/hosts records add { d.example.net { data \"v 2\" } }",
         ]
     );
+}
+
+/// tmsh in the folder `/` writes a name without the first slash, and a port as
+/// the name of its service (LAB-81).
+#[test]
+fn a_dns_server_that_tmsh_lists_is_what_was_written() {
+    const LISTED: &str = "\
+gtm server Common/new {
+    app-service none
+    datacenter Common/dc
+    description none
+    devices {
+        edge-1 {
+            addresses {
+                192.0.2.1 {
+                    translation none
+                }
+            }
+            app-service none
+            description none
+        }
+    }
+    monitor Common/bigip and Common/tcp
+    partition Common
+    product generic-host
+    virtual-servers {
+        web {
+            app-service none
+            destination 192.0.2.3:http
+            enabled
+            translation-address none
+            translation-port 0
+        }
+    }
+}
+gtm wideip a P/www.example.net {
+    last-resort-pool a P/last
+    partition P
+}
+";
+    let server = owner("gtm/server", "/Common/new");
+    let name = owner("gtm/wideip/a", "/P/www.example.net");
+    let written = |key: &ObjectRef, fields: &[(&str, Value)]| Edit::Converge {
+        key: key.clone(),
+        managed: fields.iter().map(|(name, _)| (*name).into()).collect(),
+        desired: fields
+            .iter()
+            .map(|(name, value)| ((*name).into(), Desired::Value(value.clone())))
+            .collect(),
+    };
+    let edits = [
+        written(
+            &server,
+            &[
+                ("datacenter", "/Common/dc".into()),
+                ("monitor", "/Common/bigip and /Common/tcp".into()),
+            ],
+        ),
+        written(
+            &server.clone().part("gtm/server/devices", "edge-1"),
+            &[("addresses", "192.0.2.1".into())],
+        ),
+        written(
+            &server.clone().part("gtm/server/virtual-servers", "web"),
+            &[("destination", "192.0.2.3:80".into())],
+        ),
+        written(&name, &[("last-resort-pool", "a /P/last".into())]),
+    ];
+    let seen = baselines_of(LISTED, &edits);
+    let again = plan(&seen, &edits);
+    assert_eq!((again.blockers, again.operations), (vec![], vec![]));
+
+    // The inverse of the creates, the last one first.
+    let undo: Vec<_> = edits
+        .iter()
+        .rev()
+        .map(|edit| Edit::Delete {
+            key: edit.key().clone(),
+        })
+        .collect();
+    let gone = plan(&seen, &undo);
+    assert_eq!((gone.blockers, gone.irreversible), (vec![], vec![]));
 }
