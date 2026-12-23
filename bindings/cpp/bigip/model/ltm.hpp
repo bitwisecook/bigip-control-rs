@@ -11220,8 +11220,8 @@ class Virtual : public ::bigip::model::Object {
     /** Connection limit. Maximum concurrent connections handled by this listener. Default: `0`. @throws
      * bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> connection_limit() const { return integer_("connection-limit"); }
-    /** Source address. Source address or network allowed to match this virtual. Default: `0.0.0.0/0`. @throws
-     * bigip::not_loaded_error If the load did not read it. */
+    /** Source address. Source address or network allowed to match this virtual. @throws bigip::not_loaded_error If the
+     * load did not read it. */
     ::std::optional<::std::string> source() const { return text_("source"); }
     /** State. Allows this listener to accept new connections. Default: `true`. @throws bigip::not_loaded_error If the
      * load did not read it. */
@@ -11260,8 +11260,8 @@ class Virtual : public ::bigip::model::Object {
     /** Last hop pool. Pool of last-hop routers used for reply traffic. @throws bigip::not_loaded_error If the load did
      * not read it. */
     ::std::optional<::std::string> last_hop_pool() const { return text_("last-hop-pool"); }
-    /** Mask. Address mask for matching a network virtual destination. Default:
-     * `ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Mask. Address mask for matching a network virtual destination. @throws bigip::not_loaded_error If the load did
+     * not read it. */
     ::std::optional<::std::string> mask() const { return text_("mask"); }
     /** Connection mirroring. Controls connection state mirroring to the standby member. Default: `disabled`. @throws
      * bigip::not_loaded_error If the load did not read it. */
@@ -11301,11 +11301,11 @@ class Virtual : public ::bigip::model::Object {
     /** Source port. Controls whether source ports are preserved or translated. Default: `preserve`. @throws
      * bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> source_port() const { return text_("source-port"); }
-    /** Translate address. Controls destination address translation to a pool member. Default: `enabled`. @throws
-     * bigip::not_loaded_error If the load did not read it. */
+    /** Translate address. Controls destination address translation to a pool member. @throws bigip::not_loaded_error If
+     * the load did not read it. */
     ::std::optional<::std::string> translate_address() const { return text_("translate-address"); }
-    /** Translate port. Controls destination port translation to a pool member. Default: `enabled`. @throws
-     * bigip::not_loaded_error If the load did not read it. */
+    /** Translate port. Controls destination port translation to a pool member. @throws bigip::not_loaded_error If the
+     * load did not read it. */
     ::std::optional<::std::string> translate_port() const { return text_("translate-port"); }
     /** Transparent next hop. Egress interface for the traffic. It preserves the Layer 2 address, and thus disables
      * Layer 3 address translation. @throws bigip::not_loaded_error If the load did not read it. */
@@ -11751,8 +11751,7 @@ class VirtualAddress : public ::bigip::model::Object {
     ::std::optional<::std::string> icmp_echo() const { return text_("icmp-echo"); }
     /** inherited-traffic-group. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> inherited_traffic_group() const { return text_("inherited-traffic-group"); }
-    /** mask. Default: `ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff`. @throws bigip::not_loaded_error If the load did not
-     * read it. */
+    /** mask. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> mask() const { return text_("mask"); }
     /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }

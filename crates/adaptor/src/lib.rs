@@ -96,6 +96,7 @@ pub(crate) const EXISTS_ID: &str = "01020066";
 pub(crate) const MISSING_ID: &str = "01020036";
 
 pub use appliance::{Appliance, Capability, Writes};
+pub use codec::listener::has_no_fixed_default;
 pub use preview::{CreationClaims, NewEntry, Preview, UnitPreview, stored_digest};
 
 /// The kind of a pool, in catalogue form.

@@ -100,6 +100,8 @@ ltm virtual /P/vs {
         /P/r
     }
     source 0.0.0.0/0
+    translate-address enabled
+    translate-port enabled
     vlans {
         /Common/internal
     }

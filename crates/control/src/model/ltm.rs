@@ -27033,7 +27033,7 @@ impl<'v> Virtual<'v> {
         self.0.integer("connection-limit")
     }
 
-    /// Source address. Source address or network allowed to match this virtual. Default: `0.0.0.0/0`.
+    /// Source address. Source address or network allowed to match this virtual.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -27153,7 +27153,7 @@ impl<'v> Virtual<'v> {
         self.0.text("last-hop-pool")
     }
 
-    /// Mask. Address mask for matching a network virtual destination. Default: `ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff`.
+    /// Mask. Address mask for matching a network virtual destination.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -27257,7 +27257,7 @@ impl<'v> Virtual<'v> {
         self.0.text("source-port")
     }
 
-    /// Translate address. Controls destination address translation to a pool member. Default: `enabled`.
+    /// Translate address. Controls destination address translation to a pool member.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -27265,7 +27265,7 @@ impl<'v> Virtual<'v> {
         self.0.text("translate-address")
     }
 
-    /// Translate port. Controls destination port translation to a pool member. Default: `enabled`.
+    /// Translate port. Controls destination port translation to a pool member.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -27637,7 +27637,7 @@ impl VirtualEdit<'_> {
 
     /// Sets `source`.
     ///
-    /// Source address. Source address or network allowed to match this virtual. Default: `0.0.0.0/0`.
+    /// Source address. Source address or network allowed to match this virtual.
     pub fn set_source(&mut self, value: impl Into<Box<str>>) -> &mut Self {
         self.0.set("source", Value::Text(value.into()));
         self
@@ -27847,7 +27847,7 @@ impl VirtualEdit<'_> {
 
     /// Sets `mask`.
     ///
-    /// Mask. Address mask for matching a network virtual destination. Default: `ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff`.
+    /// Mask. Address mask for matching a network virtual destination.
     pub fn set_mask(&mut self, value: impl Into<Box<str>>) -> &mut Self {
         self.0.set("mask", Value::Text(value.into()));
         self
@@ -28030,7 +28030,7 @@ impl VirtualEdit<'_> {
 
     /// Sets `translate-address`.
     ///
-    /// Translate address. Controls destination address translation to a pool member. Default: `enabled`.
+    /// Translate address. Controls destination address translation to a pool member.
     pub fn set_translate_address(&mut self, value: impl Into<Box<str>>) -> &mut Self {
         self.0.set("translate-address", Value::Text(value.into()));
         self
@@ -28044,7 +28044,7 @@ impl VirtualEdit<'_> {
 
     /// Sets `translate-port`.
     ///
-    /// Translate port. Controls destination port translation to a pool member. Default: `enabled`.
+    /// Translate port. Controls destination port translation to a pool member.
     pub fn set_translate_port(&mut self, value: impl Into<Box<str>>) -> &mut Self {
         self.0.set("translate-port", Value::Text(value.into()));
         self
@@ -28578,7 +28578,7 @@ impl<'v> VirtualAddress<'v> {
         self.0.text("inherited-traffic-group")
     }
 
-    /// mask. Default: `ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff`.
+    /// mask.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.

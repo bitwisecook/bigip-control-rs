@@ -22,7 +22,8 @@ const NEW: &str = "/P/new";
 enum Clear {
     /// The default of the device, or the word `none`.
     Works,
-    /// No reply shows the value that the device then has.
+    /// The device takes the value from the destination of a new object, so a clear
+    /// has no value to write.
     NoDefault,
 }
 use Clear::{NoDefault, Works};
@@ -33,14 +34,9 @@ type Row = (&'static str, &'static str, &'static str, Clear);
 const POOL_OPTIONS: &[Row] = &[
     ("allow-nat", "no", "yes", Works),
     ("allow-snat", "no", "yes", Works),
-    ("autoscale-group-id", "group-a", "group-b", NoDefault),
+    ("autoscale-group-id", "group-a", "group-b", Works),
     ("description", "one", "two words", Works),
-    (
-        "gateway-failsafe-device",
-        "/Common/a",
-        "/Common/b",
-        NoDefault,
-    ),
+    ("gateway-failsafe-device", "/Common/a", "/Common/b", Works),
     ("ignore-persisted-weight", "enabled", "disabled", Works),
     ("ip-tos-to-client", "18", "mimic", Works),
     ("ip-tos-to-server", "18", "mimic", Works),
@@ -82,7 +78,7 @@ const VIRTUAL_OPTIONS: &[Row] = &[
     ("mirror", "enabled", "disabled", Works),
     ("nat64", "enabled", "disabled", Works),
     ("per-flow-request-access-policy", "/P/a", "/P/b", Works),
-    ("rate-class", "/P/a", "/P/b", NoDefault),
+    ("rate-class", "/P/a", "/P/b", Works),
     ("rate-limit", "100", "200", Works),
     ("rate-limit-dst-mask", "24", "16", Works),
     ("rate-limit-mode", "source", "destination", Works),
@@ -92,9 +88,9 @@ const VIRTUAL_OPTIONS: &[Row] = &[
     ("service-policy", "/P/a", "/P/b", Works),
     ("snatpool", "/P/a", "/P/b", Works),
     ("source-port", "change", "preserve-strict", Works),
-    ("translate-address", "disabled", "enabled", Works),
-    ("translate-port", "disabled", "enabled", Works),
-    ("transparent-nexthop", "/Common/a", "/Common/b", NoDefault),
+    ("translate-address", "disabled", "enabled", NoDefault),
+    ("translate-port", "disabled", "enabled", NoDefault),
+    ("transparent-nexthop", "/Common/a", "/Common/b", Works),
 ];
 
 /// The types of a virtual server, which only a create sets.
@@ -242,18 +238,13 @@ fn each_option_changes_and_its_revert_is_exact() {
 }
 
 /// An object that has none of the options takes each, and the revert gives the
-/// object that was there. An option without a known default has no way back.
+/// object that was there.
 #[test]
 fn an_option_on_an_object_without_it_has_an_exact_revert() {
-    each(|lab, (field, one, _, clear)| {
+    each(|lab, (field, one, _, _)| {
         lab.create(&[])?;
         let before = lab.stored();
         let outcome = lab.set(field, &value(field, one))?;
-        if clear == NoDefault && field != "mask" {
-            let error = outcome.revert(&lab.call).expect_err(field);
-            assert_eq!(error.problem().code, "bigip.revert.irreversible");
-            return Ok(());
-        }
         assert_ne!(lab.stored(), before, "{field}");
         assert!(outcome.revert(&lab.call)?.is_committed());
         assert_eq!(lab.stored(), before, "{field}");
@@ -348,6 +339,59 @@ fn a_create_leaves_out_what_a_new_virtual_server_has() -> Result<(), Error> {
     let log = lab.device.state().log.clone();
     let create = "create ltm virtual /P/new { destination 192.0.2.10:443 ip-forward }";
     assert!(log.iter().any(|(_, text)| text.contains(create)), "{log:?}");
+    Ok(())
+}
+
+/// BIG-IP gives a network destination and port 0 no translation, so a create sends
+/// the value that the program gave, also where it is the usual one.
+#[test]
+fn a_create_sends_the_translation_that_was_given() -> Result<(), Error> {
+    for route in [Route::Rest, Route::Tmsh] {
+        for given in [false, true] {
+            let lab = Lab::new(route, VIRTUAL)?;
+            let mut fields: Vec<(String, Value)> = vec![
+                ("destination".into(), "192.0.2.0:0".into()),
+                ("mask".into(), "255.255.255.0".into()),
+            ];
+            if given {
+                fields.push(("translate-address".into(), "enabled".into()));
+                fields.push(("translate-port".into(), "enabled".into()));
+            }
+            let mut tx = lab.draft(|tx| tx.add(&lab.key, fields.clone()));
+            assert!(tx.commit(&lab.call)?.is_committed());
+            let stored = lab.stored().unwrap();
+            let want = if given { "enabled" } else { "disabled" };
+            assert_eq!(stored["translateAddress"], want);
+            assert_eq!(stored["translatePort"], want);
+        }
+    }
+    Ok(())
+}
+
+/// A new virtual server for IPv6 has the source `::/0`, so a clear of the source
+/// has no value to write.
+#[test]
+fn the_source_follows_the_destination() -> Result<(), Error> {
+    for route in [Route::Rest, Route::Tmsh] {
+        let lab = Lab::new(route, VIRTUAL)?;
+        let destination = ("destination".to_owned(), "2001:db8::10.80".into());
+        let mut tx = lab.draft(|tx| tx.add(&lab.key, vec![destination.clone()]));
+        assert!(tx.commit(&lab.call)?.is_committed());
+        assert_eq!(lab.stored().unwrap()["source"], "::/0");
+        let mut tx = lab.draft(|tx| tx.clear(&lab.key, &["source"]));
+        assert!(tx.commit(&lab.call).is_err());
+        assert_eq!(lab.stored().unwrap()["source"], "::/0");
+    }
+    Ok(())
+}
+
+#[test]
+fn a_rate_limit_of_zero_is_no_limit() -> Result<(), Error> {
+    let lab = Lab::new(Route::Tmsh, VIRTUAL)?;
+    lab.create(&[])?;
+    let mut tx = lab.draft(|tx| tx.set(&lab.key, &["rate-limit"], "0".into()));
+    tx.load(&lab.call)?;
+    assert_eq!(tx.preview().to_json()["units"], serde_json::json!([]));
     Ok(())
 }
 

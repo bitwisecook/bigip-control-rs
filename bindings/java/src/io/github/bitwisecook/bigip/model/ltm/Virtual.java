@@ -124,8 +124,7 @@ public final class Virtual extends TypedObject {
     }
 
     /**
-     * Source address. Source address or network allowed to match this virtual. Default: <code>
-     * 0.0.0.0/0</code>.
+     * Source address. Source address or network allowed to match this virtual.
      *
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
@@ -278,8 +277,7 @@ public final class Virtual extends TypedObject {
     }
 
     /**
-     * Mask. Address mask for matching a network virtual destination. Default: <code>
-     * ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff</code>.
+     * Mask. Address mask for matching a network virtual destination.
      *
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
@@ -417,8 +415,7 @@ public final class Virtual extends TypedObject {
     }
 
     /**
-     * Translate address. Controls destination address translation to a pool member. Default: <code>
-     * enabled</code>.
+     * Translate address. Controls destination address translation to a pool member.
      *
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
@@ -428,8 +425,7 @@ public final class Virtual extends TypedObject {
     }
 
     /**
-     * Translate port. Controls destination port translation to a pool member. Default: <code>
-     * enabled</code>.
+     * Translate port. Controls destination port translation to a pool member.
      *
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
