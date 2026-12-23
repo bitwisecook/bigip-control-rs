@@ -56,7 +56,10 @@ A driver over a connection with an account reads the login shell and the role
 in each partition of that user at the first `qualify`. An operation that the
 role does not permit gives `denied`, code `bigip.access.not-in-role`, before
 anything is sent. `Connection::https` and `Connection::ssh` log in as their
-account, and ask the credentials provider for its password at each login.
+account, and ask the credentials provider for its password at each login. Over
+SSH, the reads of tmsh share one login. The library ends it at each change,
+after 10 seconds with no request, and 60 seconds after the login. So for 60
+seconds at most, requests can go on with a password that you withdrew.
 
 ```rust,ignore
 let https = Connection::https("bigip.example:443", "tenant-op", &https::Options::default())?;

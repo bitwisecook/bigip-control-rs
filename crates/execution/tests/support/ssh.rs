@@ -18,9 +18,10 @@ use std::sync::{Arc, mpsc};
 use std::time::Duration;
 
 use bigip_call::Call;
+use bigip_call::credential::{CredentialSlot, Password};
 use bigip_transport::{TmshCarrier, TmshRequest};
 use bigip_transport_fixture::Device;
-use bigip_transport_ssh::SshConnection;
+use bigip_transport_ssh::Ssh;
 use russh::keys::{PrivateKey, ssh_key::private::Ed25519Keypair};
 use russh::server::{self, Auth, ChannelOpenHandle, Msg, Server as _, Session};
 use russh::{Channel, ChannelId, Disconnect};
@@ -49,6 +50,8 @@ pub enum Point {
     PartOfOutput,
     /// After all the output, with no exit status.
     BeforeStatus,
+    /// Nothing stops it.
+    Never,
 }
 
 impl Point {
@@ -72,6 +75,8 @@ pub enum Close {
 pub struct Control {
     /// The changes that arrived.
     pub changes: AtomicUsize,
+    /// The logins.
+    pub logins: AtomicUsize,
     /// Each read gives its output with no exit status.
     pub cut_reads: AtomicBool,
 }
@@ -97,7 +102,7 @@ impl Drop for KnownHosts {
 }
 
 impl Server {
-    pub fn start(mut self) -> (SshConnection, KnownHosts) {
+    pub fn start(mut self) -> (Ssh, KnownHosts) {
         let (send, port) = mpsc::channel();
         std::thread::spawn(move || {
             let key = PrivateKey::from(Ed25519Keypair::from_seed(&[7; 32]));
@@ -122,14 +127,14 @@ impl Server {
         let path =
             std::env::temp_dir().join(format!("bigip-execution-ssh-{}-{port}", std::process::id()));
         std::fs::create_dir_all(&path).unwrap();
-        let connection = SshConnection {
-            host: "127.0.0.1".into(),
-            username: "admin".into(),
-            password: "fixture".into(),
-            known_hosts: path.join("known_hosts"),
-            port,
-        };
-        (connection, KnownHosts(path))
+        let password = |_: &Call, _: &str, _: &str| Ok(Password::new("fixture"));
+        let ssh = Ssh::new(
+            &format!("127.0.0.1:{port}"),
+            "admin",
+            path.join("known_hosts"),
+            CredentialSlot::with(Arc::new(password)),
+        );
+        (ssh.unwrap(), KnownHosts(path))
     }
 }
 
@@ -207,6 +212,10 @@ impl Connection {
         if !shown.is_empty() {
             session.data(channel, shown.as_bytes().to_vec())?;
         }
+        if self.server.point == Point::Never {
+            session.exit_status_request(channel, 0)?;
+            return session.close(channel);
+        }
         self.cut(channel, session).await
     }
 }
@@ -220,6 +229,7 @@ impl server::Handler for Connection {
     type Error = russh::Error;
 
     async fn auth_password(&mut self, _: &str, _: &str) -> Result<Auth, russh::Error> {
+        self.server.control.logins.fetch_add(1, Ordering::SeqCst);
         Ok(Auth::Accept)
     }
 

@@ -134,7 +134,8 @@ impl Kind {
 
 /// Cuts one change. After a closed channel, the reads end without an exit
 /// status too, so only the recovery from the journal can settle the run.
-fn cut(login: Login, point: Point, close: Close, kind: Kind) {
+/// Gives the number of logins of the first commit.
+fn cut(login: Login, point: Point, close: Close, kind: Kind) -> usize {
     let case = format!("{login:?} {point:?} {close:?} {kind:?}");
     let cut_reads = close == Close::Channel;
     let device = Device::with_pool("/P/checkout", &[]);
@@ -167,25 +168,28 @@ fn cut(login: Login, point: Point, close: Close, kind: Kind) {
     let journal = std::env::temp_dir().join(format!(
         "bigip-execution-cut-{}-{}",
         std::process::id(),
-        ssh.port
+        ssh.authority().replace(':', "-")
     ));
     let settled = if point.applies() {
         RunState::Committed
     } else {
         RunState::InDoubt
     };
-    let run = {
+    let logins = || control.logins.load(Ordering::SeqCst);
+    let (run, used) = {
         let store = FileStore::open(&journal).unwrap();
         let executor = Executor::new(&store, &appliance);
         let run = executor.admit("req-1", &preview, &edits).unwrap();
+        let before = logins();
         let first = executor.drive(&call, &run).unwrap();
+        let used = logins() - before;
         let expected = if cut_reads {
             RunState::InDoubt
         } else {
             settled
         };
         assert_eq!(first.state, expected, "{case}: {first:#?}");
-        run
+        (run, used)
     };
     control.cut_reads.store(false, Ordering::SeqCst);
     let store = FileStore::open(&journal).unwrap();
@@ -199,6 +203,7 @@ fn cut(login: Login, point: Point, close: Close, kind: Kind) {
     let expected = if point.applies() { after } else { before };
     assert_eq!(shown, expected, "{case}");
     std::fs::remove_dir_all(journal).unwrap();
+    used
 }
 
 fn cut_each(login: Login, close: Close) {
@@ -233,6 +238,17 @@ fn a_closed_channel_with_a_bash_login_settles_by_the_fence() {
 #[test]
 fn a_closed_channel_with_a_tmsh_login_settles_by_the_fence() {
     cut_each(Login::Tmsh, Close::Channel);
+}
+
+/// Each tmsh command had a login of its own, and one commit had 24 (LAB-86).
+#[test]
+fn a_commit_logs_in_for_its_change_and_for_its_readback() {
+    for login in [Login::Bash, Login::Tmsh] {
+        for kind in [Kind::Create, Kind::Change, Kind::Delete] {
+            let logins = cut(login, Point::Never, Close::Connection, kind);
+            assert!(logins <= 2, "{login:?} {kind:?}: {logins}");
+        }
+    }
 }
 
 #[test]
