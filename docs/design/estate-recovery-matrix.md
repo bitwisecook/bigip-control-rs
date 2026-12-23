@@ -15,6 +15,20 @@ This matrix started with the Rust coordinator and checked execution paths at `9f
 | Multiple independent switches before a later refusal | Recover their inverses in reverse switch order. Recheck each restored successor before an earlier inverse, hold if it drifts, and leave group and DNS unchanged until the prerequisites are verified | `grouped_revert_reopens_multiple_independent_inverses_in_reverse_order` in [traffic.rs](../../crates/control/tests/traffic.rs). Covers two independent switches and one later refusal. Reopen after a lost inverse reply and verify one dispatch per inverse. Compare the reverse revision on both peers, wait for the serving peer's configuration readiness, and keep DNS on the original cohort. |
 | One independent inverse with multiple native units, joined units, or a staged apply cycle | Require reviewed intermediate effects, restart boundaries and exact readback for the whole inverse before releasing group compensation | **Outside the qualified shape.** The independent direct admission and readback checks require the single-unit fenced form. |
 
+## A stage that no recovery can finish
+
+A group revert stops when another writer changed the device after the switch. It sends no inverse, so the value of the other writer stays. The stage then stays `decided`. This is intended: the SDK cannot know which value is right, and the writer and its peers can hold different values. Until the stage ends, it keeps the devices of the group reserved, and a change of one of them through the same journal gets `bigip.lock.held`.
+
+A person ends it:
+
+1. Call `recover()` once more. It finishes each stage that lacks only a reply or a push. A stage that has no failure yet goes on to its next switch.
+2. Read the changed objects on each device of the group, and the ConfigSync state. The `participants` of the status show which device switched and which was reverted.
+3. Decide which value is right.
+4. Call `close(id, actor, reason)`. It sets the stage to `partial`, and the journal keeps the actor and the reason. It changes no value and switches nothing: it only stops the runs that sent no change, which removes their locks and copies. It refuses with `bigip.lock.held` while a run or a push of the stage has no known result, because a late change can still arrive. A push that lost its reply stays in that state if another writer then changes the revision of the group. No operation ends that push yet.
+5. Set the right value with a new change on one device, and push it to the group.
+
+`a_person_ends_a_stage_whose_revert_stopped_for_another_writer` in [traffic.rs](../../crates/control/tests/traffic.rs) covers this. LAB-92 showed the state on a pair.
+
 ## Empty-plan recovery acceptance
 
 Use the stage sequence group writer, independent participant, refused participant, then DNS. Set the independent participant's desired ratio to its starting value so admission records no units. Let the forward group converge and refuse the third participant before any of its changes reach the device. Confirm that the independent run is `Satisfied` and has no units, attempts, locks, winner, or creation claims. Require the exact original authority and request to match the participant in the durable estate.

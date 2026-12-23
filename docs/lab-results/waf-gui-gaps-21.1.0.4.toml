@@ -86,6 +86,8 @@ controls = [
   "addPatternInput_custom",
   "addPatternInput_exception",
   "dataGuard.fileContentDetectionFormatReferences",
+  "dataGuard.firstCustomCharactersToExpose",
+  "dataGuard.lastCustomCharactersToExpose",
 ]
 
 [[gap]]

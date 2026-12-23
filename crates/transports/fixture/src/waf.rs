@@ -156,13 +156,7 @@ impl Policies {
             return Some(Ok(reply));
         }
         if let Some(settings) = policy.fields.get(tail).filter(|value| value.is_object()) {
-            let mut settings = settings.clone();
-            // While data guard is off, the device gives no other field of it.
-            if tail == "data-guard" && settings["enabled"] == false {
-                settings =
-                    json!({"enabled": false, "enforcementMode": settings["enforcementMode"]});
-            }
-            return Some(Ok(settings));
+            return Some(Ok(settings.clone()));
         }
         if SETTINGS.contains(&tail) {
             return Some(Err((
@@ -220,7 +214,9 @@ impl Policies {
                     .fields
                     .get_mut(segment)
                     .and_then(Value::as_object_mut);
-                merge(settings.ok_or("Could not find the settings")?, body)?;
+                let settings = settings.ok_or("Could not find the settings")?;
+                merge(settings, body)?;
+                switched(segment, settings);
             }
             ("POST", Some(segment), None) => {
                 let items = policy.parts.entry(segment.into()).or_default();
@@ -402,10 +398,41 @@ impl Policies {
     }
 }
 
+/// The fields of a settings resource with a switch, after a change. While the
+/// switch is off, the device keeps no other field, and it drops a change of
+/// one without an error. A switch to on gives each other field a value.
+fn switched(segment: &str, settings: &mut Map<String, Value>) {
+    let (kept, details) = match segment {
+        "data-guard" => (
+            ["enabled", "enforcementMode"].as_slice(),
+            json!({"creditCardNumbers": true, "usSocialSecurityNumbers": true,
+                "customPatterns": false, "exceptionPatterns": false,
+                "fileContentDetection": false, "maskData": false,
+                "lastCcnDigitsToExpose": 4, "lastSsnDigitsToExpose": 4}),
+        ),
+        "csrf-protection" => (
+            ["enabled"].as_slice(),
+            json!({"expirationTimeInSeconds": "disabled", "sslOnly": false}),
+        ),
+        _ => return,
+    };
+    if settings["enabled"] == false {
+        settings.retain(|name, _| kept.contains(&name.as_str()));
+        return;
+    }
+    for (name, value) in details.as_object().into_iter().flatten() {
+        settings.entry(name).or_insert_with(|| value.clone());
+    }
+}
+
 /// Changes the fields. As the service does, it refuses a value of another type.
 fn merge(fields: &mut Map<String, Value>, body: &Value) -> Result<(), String> {
     for (name, value) in body.as_object().into_iter().flatten() {
-        let same = |old: &Value| std::mem::discriminant(old) == std::mem::discriminant(value);
+        // The expiration of a CSRF token is a number or the word `disabled`.
+        let word = |value: &Value| name == "expirationTimeInSeconds" && value == "disabled";
+        let same = |old: &Value| {
+            word(old) || word(value) || std::mem::discriminant(old) == std::mem::discriminant(value)
+        };
         if fields
             .get(name)
             .is_some_and(|old| !old.is_null() && !same(old))

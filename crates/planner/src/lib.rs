@@ -496,22 +496,6 @@ fn absent_part(owner: &Observation, key: &ObjectRef) -> Observation {
     absent
 }
 
-/// The blocker for a field that the read did not give.
-fn unread(key: &ObjectRef, path: &FieldPath, reason: &UnreadReason) -> Problem {
-    let why = match reason {
-        UnreadReason::Unsupported => {
-            ": the source does not give it; if it depends on another setting, change that setting in an earlier commit"
-        }
-        _ => "",
-    };
-    blocker(
-        Class::Stale,
-        "bigip.preview.incomplete-baseline",
-        format!("{key} {path} was not read{why}"),
-        key,
-    )
-}
-
 /// The blocker for an object that the read gave neither as present nor as
 /// absent, such as one in a partition that the account does not see.
 fn unproved(key: &ObjectRef) -> Problem {
@@ -851,8 +835,13 @@ impl Planner<'_> {
         }
         let before = object.field(&field);
         match &before {
-            FieldState::Unread(reason) => {
-                self.plan.blockers.push(unread(key, path, reason));
+            FieldState::Unread(_) => {
+                self.plan.blockers.push(blocker(
+                    Class::Stale,
+                    "bigip.preview.incomplete-baseline",
+                    format!("{key} {path} was not read"),
+                    key,
+                ));
                 return;
             }
             FieldState::Opaque(_) => {
@@ -1166,11 +1155,13 @@ fn blocker(class: Class, code: &str, message: String, key: &ObjectRef) -> Proble
 }
 
 /// Whether text that the catalogue does not describe has a name as one of its
-/// words. tmsh shows an object of `/Common` with its short name.
+/// words. tmsh shows an object of `/Common` with its short name, and the JSON of
+/// a REST reply does not.
 fn names_object(text: &str, name: &str) -> bool {
-    let short = name
-        .strip_prefix("/Common/")
-        .filter(|_| text.trim_start().starts_with('{'));
+    let short = name.strip_prefix("/Common/").filter(|_| {
+        let text = text.trim_start();
+        text.starts_with('{') && !text.starts_with("{\"")
+    });
     text.split(|c: char| c.is_whitespace() || matches!(c, '{' | '}' | '"'))
         .any(|word| word == name || Some(word) == short)
 }

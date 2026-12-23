@@ -23,7 +23,9 @@ use std::time::{Duration, Instant};
 
 use bigip_call::{Call, Class, Delivery, Problem};
 use bigip_driver_rest::{RestDriver, encode};
-use bigip_object::{Activation, Applier, Form, Kind, ObjectRef, Observation, Unapplied};
+use bigip_object::{
+    Activation, Applier, Field, Form, Kind, KindSchema, ObjectRef, Observation, Unapplied, Value,
+};
 use bigip_planner::{Change, Operation};
 use bigip_transport::{HttpExchange, HttpRequest};
 use serde_json::{Value as Json, json};
@@ -123,6 +125,73 @@ fn settings(kind: &Kind) -> std::collections::BTreeSet<&'static str> {
     fields
         .filter_map(|field| Some(field.rest.split_once('/')?.0))
         .collect()
+}
+
+/// The field that switches the resource of a setting on, such as
+/// `data-guard/enabled` for `data-guard/maskData`. While it is off, the device
+/// keeps no value of the other settings, and it drops a change of one without
+/// an error.
+fn switch_of<'k>(known: &'k KindSchema, field: &Field) -> Option<&'k Field> {
+    let (resource, name) = field.rest.split_once('/')?;
+    let switch = format!("{resource}/enabled");
+    (name != "enabled")
+        .then(|| known.fields.iter().find(|other| *other.rest == *switch))
+        .flatten()
+}
+
+/// True when a setting that the reply does not give has no value, because its
+/// resource is off.
+fn is_switched_off(known: &KindSchema, field: &Field, reply: &Json) -> bool {
+    switch_of(known, field).is_some_and(|switch| reply[&*switch.rest] == false)
+}
+
+/// Refuses a value for a setting whose resource is off after the change. Gives
+/// the operations without each clear of such a setting, because the switch
+/// clears it.
+///
+/// # Errors
+/// `invalid` for a value that the device would drop.
+fn under_switches<'o>(
+    baseline: Option<&Observation>,
+    ops: &[&'o Operation],
+) -> Result<Vec<&'o Operation>, Problem> {
+    let mut out = Vec::new();
+    for op in ops {
+        let switch = op.field.as_deref().and_then(|name| {
+            let known = crate::schema().get(&op.target.kind)?;
+            switch_of(known, known.get(name)?)
+        });
+        let Some(switch) = switch else {
+            out.push(*op);
+            continue;
+        };
+        let planned = ops.iter().find(|other| {
+            other.target == op.target && other.field.as_deref() == Some(&*switch.name)
+        });
+        let on = match planned.map(|other| &other.change) {
+            Some(Change::Set(value)) => *value == Value::Flag(true),
+            _ => {
+                baseline.is_some_and(|o| o.field(&switch.name).value() == Some(&Value::Flag(true)))
+            }
+        };
+        match &op.change {
+            _ if on => out.push(*op),
+            Change::Clear => {}
+            _ => {
+                let name = op.field.as_deref().unwrap_or_default();
+                return Err(Problem::new(
+                    Class::Invalid,
+                    "bigip.units.field",
+                    format!(
+                        "BIG-IP keeps no {name} while {switch} is false: set {switch} to true in the same transaction",
+                        switch = switch.name
+                    ),
+                )
+                .target(op.target.to_string()));
+            }
+        }
+    }
+    Ok(out)
 }
 
 /// Puts each value of a settings resource in the policy, under the name of
@@ -352,7 +421,10 @@ impl<X: HttpExchange> AsmCodec<X> {
         // does not give is not known to this build or this account.
         let known = crate::schema().get(&key.kind);
         for field in known.into_iter().flat_map(|known| &known.fields) {
-            if field.rest.contains('/') && reply.get(&*field.rest).is_none() {
+            if field.rest.contains('/')
+                && reply.get(&*field.rest).is_none()
+                && !known.is_some_and(|known| is_switched_off(known, field, &reply))
+            {
                 input.not_given.insert(field.name.as_ref().into());
             }
         }
@@ -569,7 +641,7 @@ pub fn units(change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
             .iter()
             .filter(|op| op.owner() == owner)
             .collect();
-        let steps = steps(owner, &ops)?;
+        let steps = steps(owner, &under_switches(baseline, &ops)?)?;
         let digest = digest_of(baseline, &steps);
         let footprint = ops
             .iter()
@@ -1245,6 +1317,9 @@ pub fn document_view(authority: &str, text: &str, minimal: bool) -> Result<crate
     if let Some(known) = crate::schema().get(&kind) {
         for field in &known.fields {
             let parts = matches!(field.form, Form::Parts(_));
+            if is_switched_off(known, field, &reply) {
+                continue;
+            }
             if (minimal && parts)
                 || (reply.get(&*field.rest).is_none()
                     && reply.get(format!("{}Reference", field.rest)).is_none())

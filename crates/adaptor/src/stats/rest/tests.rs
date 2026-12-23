@@ -168,6 +168,11 @@ fn an_idle_listener_has_no_connections_and_a_broken_reply_is_an_error() {
         with("kind", json!("tm:sys:other:stats")),
         with("entries", Value::Null),
         with("message", json!("the statistics are not ready")),
+        with(
+            "apiRawValues",
+            json!({"apiAnonymous": "Sys::Connections\nready no\n"}),
+        ),
+        with("apiRawValues", json!({})),
     ];
     let query = ConnectionQuery {
         listener_port: 19_960,
@@ -178,9 +183,16 @@ fn an_idle_listener_has_no_connections_and_a_broken_reply_is_an_error() {
         let samples = RestSamples::connect(&call, &fixture).unwrap();
         samples.connections(&call, query)
     };
-    let sample = read(idle.clone()).unwrap();
-    assert_eq!(sample.table.connections, [] as [Connection; 0]);
-    assert_eq!(sample.table.warning.as_deref(), Some("fixture warning"));
+    // 21.1.0.4 also sends the title of the empty table.
+    let titled = with(
+        "apiRawValues",
+        json!({"apiAnonymous": "Sys::Connections\n"}),
+    );
+    for body in [idle.clone(), titled] {
+        let sample = read(body).unwrap();
+        assert_eq!(sample.table.connections, [] as [Connection; 0]);
+        assert_eq!(sample.table.warning.as_deref(), Some("fixture warning"));
+    }
     for body in broken {
         assert_eq!(
             read(body.clone()).unwrap_err().code,

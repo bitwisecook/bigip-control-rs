@@ -1010,26 +1010,6 @@ field = "asm/policy#data-guard-last-ssn-digits-to-expose"
 [[record]]
 part = "waf"
 record = "gui-control"
-id = "gui/dataGuardForm/dataGuard-firstCustomCharactersToExpose"
-[record.facts]
-build = "21.1.0.4-0.0.3"
-page = "dataGuardForm"
-control = "$ctrl.dataGuard.firstCustomCharactersToExpose"
-field = "asm/policy#data-guard-first-custom-characters-to-expose"
-
-[[record]]
-part = "waf"
-record = "gui-control"
-id = "gui/dataGuardForm/dataGuard-lastCustomCharactersToExpose"
-[record.facts]
-build = "21.1.0.4-0.0.3"
-page = "dataGuardForm"
-control = "$ctrl.dataGuard.lastCustomCharactersToExpose"
-field = "asm/policy#data-guard-last-custom-characters-to-expose"
-
-[[record]]
-part = "waf"
-record = "gui-control"
 id = "gui/csrfProtectionForm/csrf-config-enabled"
 [record.facts]
 build = "21.1.0.4-0.0.3"

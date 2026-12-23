@@ -89,10 +89,8 @@ display = "Changes not applied"
 # The next fields are in settings resources of the policy. The REST name has
 # the last word of the route before the `/`. The names come from the pages of
 # the GUI, and most of them are also in the public schema of the declarative
-# policy. LAB-91 shows the names and the types that 21.1.0.4 gives for `general`,
-# `cookie-settings`, `header-settings`, `policy-builder` and
-# `signature-settings`. The other resources have no full lab reply. No default is
-# here, because the template of a policy sets it.
+# policy. LAB-91 and LAB-95 show the names and the types that 21.1.0.4 gives. No
+# default is here, because the template of a policy sets it.
 
 [[kind.field]]
 name = "enforcement-readiness-period"
@@ -137,7 +135,7 @@ form = "flag"
 rest = "behavioral-enforcement/enableBehavioralEnforcement"
 display = "Behavioural enforcement"
 
-# The device gives the two lengths as text, such as "8192".
+# The device gives the two lengths as text, such as "8192", or as `any`.
 [[kind.field]]
 name = "maximum-cookie-header-length"
 form = "text"
@@ -194,8 +192,8 @@ rest = "signature-settings/signatureStaging"
 display = "Signature staging"
 
 # While data guard is off, 21.1.0.4 gives only `enabled`, `enforcementMode` and
-# `enforcementUrls` (LAB-91). So a change of another field needs an earlier
-# commit that switches it on.
+# `enforcementUrls`. It answers 200 to a change of another field and drops it
+# (LAB-95). So one request switches data guard on and changes the other fields.
 [[kind.field]]
 name = "data-guard-enabled"
 form = "flag"
@@ -257,18 +255,8 @@ form = "integer"
 rest = "data-guard/lastSsnDigitsToExpose"
 display = "Data guard: last digits of a social security number to show"
 
-[[kind.field]]
-name = "data-guard-first-custom-characters-to-expose"
-form = "integer"
-rest = "data-guard/firstCustomCharactersToExpose"
-display = "Data guard: first characters of a custom pattern to show"
-
-[[kind.field]]
-name = "data-guard-last-custom-characters-to-expose"
-form = "integer"
-rest = "data-guard/lastCustomCharactersToExpose"
-display = "Data guard: last characters of a custom pattern to show"
-
+# While CSRF protection is off, 21.1.0.4 gives only `enabled`. A switch to on
+# gives the expiration `disabled` (LAB-95).
 [[kind.field]]
 name = "csrf-protection-enabled"
 form = "flag"
@@ -279,6 +267,7 @@ display = "CSRF protection"
 name = "csrf-expiration-time"
 form = "integer"
 rest = "csrf-protection/expirationTimeInSeconds"
+keywords = ["disabled"]
 display = "CSRF token expiration, in seconds"
 
 [[kind.field]]
