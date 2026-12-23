@@ -143,7 +143,7 @@ If the declarations do not make a plan, the code is `invalid_request`. The error
 | `settings`, `no_resources` | `application` |
 
 If a change fails, the `detail` has the `application`, an `outcome` and the
-`delivery`: `NotSent`, `Answered` or `MaybeDelivered`.
+`delivery`: `not-sent`, `answered` or `maybe-delivered`.
 
 | Outcome | Meaning |
 | --- | --- |

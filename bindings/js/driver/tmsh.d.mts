@@ -93,10 +93,10 @@ export interface TmshOutput {
 }
 
 /**
- * How far a change came. `NotSent`: the device did not get it. `MaybeDelivered`: the result is not known, so read the
- * objects before you send another change. `Answered`: the device refused it.
+ * How far a change came. `not-sent`: the device did not get it. `maybe-delivered`: the result is not known, so read the
+ * objects before you send another change. `answered`: the device refused it.
  */
-export type TmshDelivery = "NotSent" | "MaybeDelivered" | "Answered";
+export type TmshDelivery = "not-sent" | "maybe-delivered" | "answered";
 
 /** The device did not confirm a change. The message has no value of a secret. `cause` has the error below this one. */
 export class TmshError extends Error {

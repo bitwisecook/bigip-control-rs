@@ -66,18 +66,18 @@ await writer.merge(stanza, "validate");
 assert.equal(await writer.edit("ltm pool", "/Common/web", "apply", text => text), false);
 assert.equal(await writer.edit("ltm pool", "/Common/web", "apply", async text => `${text}# edited\n`), true);
 
-await refused("Answered", "01020036:3", () => writer.run({ verb: "save", component: "sys config" }));
-await refused("MaybeDelivered", "not known", () => writer.run({ verb: "run", component: "util ping" }));
-await refused("NotSent", "more than one object", () => writer.run({ verb: "delete", component: "ltm pool", name: "all" }));
-await refused("NotSent", "no commands", () => writer.transaction([], "apply"));
-await refused("NotSent", "only create, modify and delete", () => writer.transaction([{ verb: "reboot" }], "apply"));
+await refused("answered", "01020036:3", () => writer.run({ verb: "save", component: "sys config" }));
+await refused("maybe-delivered", "not known", () => writer.run({ verb: "run", component: "util ping" }));
+await refused("not-sent", "more than one object", () => writer.run({ verb: "delete", component: "ltm pool", name: "all" }));
+await refused("not-sent", "no commands", () => writer.transaction([], "apply"));
+await refused("not-sent", "only create, modify and delete", () => writer.transaction([{ verb: "reboot" }], "apply"));
 await fails(() => writer.run({ verb: "delete", component: "ltm pool", name: undefined }), TypeError, "has no value");
 await fails(() => writer.run({ verb: "reboot", slot: "1" }), TypeError, "has no field slot");
 const password = { verb: "modify", component: "ltm monitor http", name: "p",
   arguments: ["password", new SecretToken("probe")] };
 assert.equal((await fails(() => writer.run(password), SecretError, "resolver")).reason, "no_resolver");
 const withSecrets = driver.writer({ providers: providers.secrets(() => "sentinel-hunter2") });
-await refused("NotSent", "Use SSH", () => withSecrets.run(password));
+await refused("not-sent", "Use SSH", () => withSecrets.run(password));
 assert.throws(() => driver.writer({ limitSeconds: 0 }), RangeError);
 
 const reason = new Error("the program does not wait");
@@ -101,11 +101,11 @@ const own = new TmshDriver(Connection.shellOverRest(Connection.exchange(({ targe
 assert.equal((await own.read({ action: "help", component: "ltm" })).text, "done");
 assert.equal(await own.writer().run({ verb: "save", component: "sys config" }), "done");
 isOffline = true;
-const lost = await refused("MaybeDelivered", "not known", () => own.writer().run({ verb: "reboot" }));
+const lost = await refused("maybe-delivered", "not known", () => own.writer().run({ verb: "reboot" }));
 assert.equal(lost.cause.message, "sentinel-hunter2");
 
 // A failure without a known delivery is in doubt.
 const failure = record => tmshError(new BindingError("bigip.c.panic", "fault", null, { record })).delivery;
 assert.deepEqual([null, {}, { delivery: "maybe-delivered" }, { delivery: "not-sent" }, { delivery: "answered" }].map(failure),
-  ["MaybeDelivered", "MaybeDelivered", "MaybeDelivered", "NotSent", "Answered"]);
-assert.equal(tmshError(new Error("a reply that is not valid")).delivery, "MaybeDelivered");
+  ["maybe-delivered", "maybe-delivered", "maybe-delivered", "not-sent", "answered"]);
+assert.equal(tmshError(new Error("a reply that is not valid")).delivery, "maybe-delivered");

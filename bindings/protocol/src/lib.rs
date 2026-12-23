@@ -48,16 +48,6 @@ use driver::{declared, rest};
 pub const MAX_REQUEST_BYTES: usize = 16 * 1024 * 1024;
 pub const VERSION: u32 = 1;
 
-/// Compatibility spelling used by existing SDK error details.
-#[must_use]
-pub const fn legacy_delivery(delivery: bigip_control::Delivery) -> &'static str {
-    match delivery {
-        bigip_control::Delivery::NotSent => "NotSent",
-        bigip_control::Delivery::MaybeDelivered => "MaybeDelivered",
-        bigip_control::Delivery::Answered => "Answered",
-    }
-}
-
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Request {

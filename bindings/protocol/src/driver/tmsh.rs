@@ -432,7 +432,7 @@ pub fn change_failure(error: &ChangeError) -> Failure {
     problem.message.clone_from(&message);
     Failure::new(code, message)
         .with_error(&problem.delivered(error.delivery()).into())
-        .with_detail(json!({"tmsh": {"delivery": crate::legacy_delivery(error.delivery())}}))
+        .with_detail(json!({"tmsh": {"delivery": error.delivery().as_str()}}))
 }
 
 #[cfg(test)]
@@ -610,32 +610,22 @@ mod tests {
     #[test]
     fn a_failure_tells_how_far_the_change_came() {
         let save = run(&json!({"verb": "save", "component": "sys config"}));
-        for (answer, delivery, class, recorded) in [
-            (
-                "01: no\n\n__bigip_shell_status=1\n",
-                "Answered",
-                "refused",
-                "answered",
-            ),
-            (
-                "half an answer",
-                "MaybeDelivered",
-                "unavailable",
-                "maybe-delivered",
-            ),
+        for (answer, delivery, class) in [
+            ("01: no\n\n__bigip_shell_status=1\n", "answered", "refused"),
+            ("half an answer", "maybe-delivered", "unavailable"),
         ] {
             let error =
                 invoke_value_over("tmsh_change", save.clone(), Device::new(answer)).unwrap_err();
             assert_eq!(error.code, Code::DriverError);
             assert_eq!(error.record()["class"], class);
-            assert_eq!(error.record()["delivery"], recorded);
+            assert_eq!(error.record()["delivery"], delivery);
             assert_eq!(error.record()["retryable"], false);
             assert_eq!(error.detail.unwrap()["tmsh"]["delivery"], delivery);
         }
         let all = run(&json!({"verb": "delete", "component": "ltm pool", "name": "all"}));
         let error = invoke_value_over("tmsh_change", all, Device::new(DONE)).unwrap_err();
         assert_eq!(error.code, Code::InvalidRequest);
-        assert_eq!(error.detail.unwrap()["tmsh"]["delivery"], "NotSent");
+        assert_eq!(error.detail.unwrap()["tmsh"]["delivery"], "not-sent");
     }
 
     #[test]

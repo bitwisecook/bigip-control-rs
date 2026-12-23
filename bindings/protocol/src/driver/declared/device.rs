@@ -134,7 +134,7 @@ pub fn failure_detail(error: &ApplyError) -> Value {
         } => json!({"outcome": "uncertain", "application": application, "observed": observed}),
         _ => json!({"outcome": "not_sent"}),
     };
-    detail["delivery"] = json!(crate::legacy_delivery(error.delivery()));
+    detail["delivery"] = json!(error.delivery().as_str());
     detail
 }
 

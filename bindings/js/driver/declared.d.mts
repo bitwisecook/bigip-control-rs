@@ -183,7 +183,7 @@ export interface DeclarationFailure {
 export interface ApplyFailure {
   readonly outcome: "blocked" | "refused" | "uncertain" | "not_sent";
   /** How far the request came. */
-  readonly delivery: "NotSent" | "MaybeDelivered" | "Answered";
+  readonly delivery: "not-sent" | "maybe-delivered" | "answered";
   /** Path of the application. `not_sent` does not have it. */
   readonly application?: string;
   /** Reasons that prevent the plan, for `blocked`. */

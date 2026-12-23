@@ -142,7 +142,7 @@ class LegacyTest(unittest.TestCase):
             result({"version": 1, "error": {
                 "code": "bigip.read.failed", "class": "unavailable", "delivery": "not-sent",
                 "retry": {"advice": "never"}, "message": "the device did not answer",
-                "native": {"status": 503}, "detail": {"tmsh": {"delivery": "NotSent"}},
+                "native": {"status": 503}, "detail": {"tmsh": {"delivery": "not-sent"}},
             }})
         error = failed.exception
         self.assertEqual(error.code, "bigip.read.failed")

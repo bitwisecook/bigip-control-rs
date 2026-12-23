@@ -145,9 +145,9 @@ func TestRehearseAndCompareWithBridge(t *testing.T) {
 		blockers  int
 		observed  bool
 	}{
-		{declared.DeclaredRehearsal{Current: other}, declared.DeclaredBlocked, "NotSent", 1, false},
-		{declared.DeclaredRehearsal{Fault: declared.DeclaredRefuse}, declared.DeclaredRefused, "Answered", 0, false},
-		{declared.DeclaredRehearsal{Fault: declared.DeclaredLoseResponse}, declared.DeclaredUncertain, "MaybeDelivered", 0, true},
+		{declared.DeclaredRehearsal{Current: other}, declared.DeclaredBlocked, "not-sent", 1, false},
+		{declared.DeclaredRehearsal{Fault: declared.DeclaredRefuse}, declared.DeclaredRefused, "answered", 0, false},
+		{declared.DeclaredRehearsal{Fault: declared.DeclaredLoseResponse}, declared.DeclaredUncertain, "maybe-delivered", 0, true},
 	} {
 		_, err := declared.RehearseDeclared(ctx, client, plan, test.rehearsal)
 		var failed *declared.DeclaredApplyError
