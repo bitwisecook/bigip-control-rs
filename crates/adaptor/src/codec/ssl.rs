@@ -31,7 +31,7 @@ pub(crate) fn kind() -> KindSchema {
                 .omitted("none"),
         )
         .field(Field::new("passphrase", Form::Text))
-        .field(Field::new("usage", Form::Text).omitted("SERVER"))
+        .field(Field::new("usage", Form::Text).omitted("SERVER").fixed())
 }
 
 pub(crate) fn is_entry(kind: &Kind) -> bool {

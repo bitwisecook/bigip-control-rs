@@ -12,11 +12,11 @@ use std::collections::{BTreeMap, BTreeSet};
 use bigip_adaptor::{CODE, catalogue, schema};
 use bigip_call::secret::is_secret_field;
 use bigip_driver_rest::routes::RouteCatalogue;
-use bigip_object::{Form, KindSchema};
+use bigip_object::{Form, Kind, KindSchema};
 use serde_json::{Map, Value, json};
 
 fn form(form: &Form) -> (&'static str, Vec<String>) {
-    let paths = |kinds: &[bigip_object::Kind]| kinds.iter().map(bigip_object::Kind::path).collect();
+    let paths = |kinds: &[Kind]| kinds.iter().map(Kind::path).collect();
     match form {
         Form::Text => ("text", vec![]),
         Form::Integer => ("integer", vec![]),
@@ -109,8 +109,18 @@ pub fn list() -> Value {
         .kinds()
         .filter_map(|kind| {
             let path = kind.kind.path();
-            described.get(&kind.kind)?;
-            let reviewed = catalogue().kind(&path)?.reviewed;
+            // The library itself describes some entries, such as the profiles
+            // of a virtual server.
+            let reviewed = if described.get(&kind.kind).is_some() {
+                catalogue().kind(&path)?.reviewed
+            } else {
+                let (owner, entry) = path.rsplit_once('/')?;
+                if entry == "step" || !owner.contains('/') {
+                    return None;
+                }
+                described.get(&Kind::new(owner))?;
+                true
+            };
             let writes = if reviewed { "change" } else { writes(&path) };
             if writes == "none" {
                 return None;
