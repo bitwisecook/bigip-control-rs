@@ -1858,6 +1858,14 @@ impl State {
     /// The reply for an object in a hidden partition, for the firewall or for
     /// a folder.
     fn first_reply(&mut self, request: &HttpRequest) -> Option<HttpReply> {
+        // A list of WAF policies leaves out the ones that the account does not see.
+        let (route, query) = request.path.split_once('?').unwrap_or((&request.path, ""));
+        if route == waf::POLICIES
+            && let Some(path) = waf::filter_path(query)
+            && self.hidden_object(&path).is_some()
+        {
+            return Some(reply(200, &json!({"items": []})));
+        }
         if let Some(name) = self.hidden_object(&request.path.replace('~', "/")) {
             let text = format!("01020036:3: The requested object ({name}) was not found.");
             return Some(error(404, &text));

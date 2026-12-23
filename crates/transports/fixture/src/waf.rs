@@ -37,7 +37,7 @@ pub struct Policies {
     next_part: u64,
 }
 
-const POLICIES: &str = "/mgmt/tm/asm/policies";
+pub(crate) const POLICIES: &str = "/mgmt/tm/asm/policies";
 const SIGNATURE_SETS: &str = "/mgmt/tm/asm/signature-sets";
 
 /// The identifier at the end of the link of a reference.
@@ -389,7 +389,7 @@ fn policy_json(id: &str, policy: &Policy) -> Value {
 }
 
 /// The full path in a filter such as `fullPath eq '/P/wp'`, encoded.
-fn filter_path(query: &str) -> Option<String> {
+pub(crate) fn filter_path(query: &str) -> Option<String> {
     let (_, text) = form_urlencoded::parse(query.as_bytes()).find(|(key, _)| key == "$filter")?;
     let start = text.find('\'')? + 1;
     let end = text[start..].find('\'')? + start;

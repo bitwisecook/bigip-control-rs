@@ -53,7 +53,7 @@ An HTTP 500 in reply to a commit is the same: the adaptor gives `InDoubt`, and t
 
 A tmsh or shell exchange that ends without an exit status is a lost reply, also when all its output arrived. For a change, the delivery is `MaybeDelivered`. For a read, the output is not complete, so it never shows that an object is absent. A carrier that a program supplies follows the same rule: a reply with no exit status is never a success. tmsh gives exit status 0 for each input, so a merge with status 0 commits only when the readback shows its content. An object that is absent or has other content gives `InDoubt`.
 
-BIG-IP also gives "not found" for an object in a partition that the account cannot see. For each such reply outside `/Common`, the adaptor reads the folder of the partition. If the account does not see the folder, the presence is unknown and not absent. A preview then refuses the create or the delete with `bigip.preview.incomplete-baseline`, and a delete whose reply was lost stays `InDoubt`. A partition that does not exist gives the same result.
+BIG-IP also gives "not found" for an object in a partition that the account cannot see. For each such reply outside `/Common`, the adaptor reads the folder of the partition. If the account does not see the folder, the presence is unknown and not absent. A preview then refuses each edit of the object and of its parts with `bigip.preview.incomplete-baseline`, and a delete whose reply was lost stays `InDoubt`. A partition that does not exist gives the same result.
 
 ### Runs of an older journal
 
