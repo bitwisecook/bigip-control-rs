@@ -188,7 +188,7 @@ fn an_archive_and_rest_give_the_same_objects_and_links() {
         // return the VLAN, because the read does not follow that link; an
         // archive gives every object. REST gives the session of a member with
         // a monitor as `monitor-enabled`, and the saved text leaves it out,
-        // so the default applies.
+        // so the default applies. The state of a node is only in REST.
         let (text, rest) = (lines(&text), lines(&rest));
         let stated = |line: &&String| {
             let skipped = [
@@ -197,6 +197,7 @@ fn an_archive_and_rest_give_the_same_objects_and_links() {
                 " vlans -> ",
                 " vlans !> ",
                 " session = ",
+                " state = ",
             ];
             !skipped.iter().any(|link| line.contains(link))
         };
