@@ -2,9 +2,9 @@
 
 The steward coordinates [the plan](docs/plan.md), integration, and lab access here. [PROMPTS.md](PROMPTS.md) has one copyable prompt for every numbered chunk. Workers use this board in the shared checkout even when developing in a separate checkout. The steward reviews handoffs, verifies their scope, and publishes accepted commits directly to remote `main`.
 
-Last steward check-in: 2026-12-23 00:09 UTC.
+Last steward check-in: 2026-12-23 00:23 UTC.
 
-**Release, 2026-12-22 16:28 UTC.** All chunks were paused at the 2026-12-21 checkpoint. James approved resuming wave 1 with no lab work: 7a, 5, 4a, 2a, 3a and 8a. The base revision is control `e1f6bdec`. Work from clean GitHub clones. All other scopes stay paused, and no lab access is released. Candidate 7a lands first. The steward lands the others one at a time and is the only editor of the plan and this board during the wave. Workers send board and plan updates in their handoffs.
+**Release, 2026-12-22 16:28 UTC.** All chunks were paused at the 2026-12-21 checkpoint. James approved resuming wave 1 with no lab work: 7a, 5, 4a, 2a, 3a and 8a. The base revision is control `e1f6bdec`. Work from clean GitHub clones. All other scopes stay paused. Lab access was released later, under [Reservations](#reservations). Candidate 7a lands first. The steward lands the others one at a time and is the only editor of the plan and this board during the wave. Workers send board and plan updates in their handoffs.
 
 ## Assignments
 
@@ -33,12 +33,14 @@ Last steward check-in: 2026-12-23 00:09 UTC.
 
 ## Reservations
 
+**Lab release, 2026-12-23 00:23 UTC.** James allows the use of all lab systems, any reconfiguration that a test needs, and test clients and servers. The lab BIG-IPs must stay isolated from the internet: no default route, and no other path out. Before a reset, a reconfiguration or an HA split, record the named test, the reason, the rollback point and the expected state after the test. The two receipts in WB-008 stay untouched until James decides on them.
+
 | Resource | Owner | Status | Scope |
 | --- | --- | --- | --- |
-| lab1 | Steward assigns | Read-only checks by the lab worker. Writes not released. | Compatible requests may share the guest with explicit read and write boundaries. |
-| lab2 | Steward assigns | Read-only checks by the lab worker. Writes not released. | Compatible requests may share the guest with explicit read and write boundaries. |
-| lab3 | Steward assigns | Read-only checks by the lab worker. Writes not released. | Standalone onboarding tests. |
-| Pair-wide configuration | Steward assigns | Current HA configuration retained | Book both guests for ConfigSync, failover, trust, and overlapping writes. Plan any split or reset with the steward against a named test and recovery point. |
+| lab1 | Lab worker | Booked for reads and writes, LAB-01 to LAB-57. | Compatible requests may share the guest with explicit read and write boundaries. |
+| lab2 | Lab worker | Booked for reads and writes, LAB-01 to LAB-57. | Compatible requests may share the guest with explicit read and write boundaries. |
+| lab3 | Lab worker | Booked for reads and writes, LAB-01 to LAB-57. | Standalone onboarding tests. |
+| Pair-wide configuration | Lab worker | Booked. Restore the current HA configuration after a test that changes it. | Book both guests for ConfigSync, failover, trust, and overlapping writes. Plan any split or reset with the steward against a named test and recovery point. |
 
 Post a request with the target guest or pair, test and time slot, read or write scope, exact partitions, objects or prefixes, setup prerequisites, shared operations, and cleanup. The steward records the approved scope and owner before access, using the existing setup whenever it fits. Check the current inventory and other reservations before touching the lab. If setup or observed state changes, post the discrepancy and ask for an updated booking before writing.
 
@@ -123,7 +125,7 @@ Use `Chunk-ID | UTC | from → to | OPEN / ANSWERED / CLOSED | request or decisi
 - WB-006 | Integration → Steward | CLOSED | Linked-object fixture now handles the Rust SDK token login. The same loopback command that reproduced HTTP 501 passed with the correction. CI recheck remains in chunk 7.
 - WB-007 | Steward → Integration | CLOSED | Management bindings fails at `e1f6bdec` in [run 50843225641](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50843225641). The Python `virtual_configuration.py` example sends a POST that `bindings/tests/test_rest_virtual_configuration.py` answers with HTTP 501. Compare the WB-006 token login fix, and check the steps after it. Fixes landed at `d9d255a0`: token login in the fixture, a stale Tcl code, a Python filter that matched no test, native evaluation-order and lifetime faults in Java, Ruby and Node.js, a C++20 keyword, and a lock keeper that could delay a commit by 15 seconds. Close when the workflow passes on main. Closed 2026-12-22: Rust 51125773974, Management bindings 51125774495 and Binding packages and manuals 51125774402 passed at `4ed660f6`.
 - WB-008 | Steward → HA, Onboarding | OPEN | Two old receipts need a supported disposition that prevents a second submission: the lab1 DO receipt and the following-participant pilot receipt. Do not reuse either authority until this closes.
-- WB-009 | Steward → James | ANSWERED | James's laptop, `igor3`, holds the lab evidence store and the Terraform and Ansible repositories. A lab worker runs there, and it only reads for now: guest access, guest state and the read-only checks. Writes on the lab are not released.
+- WB-009 | Steward → James | ANSWERED | James's laptop, `igor3`, holds the lab evidence store and the Terraform and Ansible repositories. A lab worker runs there, and James released the lab for writes at 2026-12-23 00:23 UTC. See [Reservations](#reservations).
 - WB-010 | Steward → Drivers, SDKs | ANSWERED | Error and fault matrix split. 2a owns the Rust taxonomy, retry and fault cases in `crates/` and `catalogue/errors.toml`. Chunk 5 owns every file under `bindings/`, including the protocol and each language's error tests and the shared table `bindings/tests/errors.json`. 2a hands chunk 5 a case table with the code, class, delivery, retry class and expected outcome. Chunk 5 adds the binding and installed checks from it.
 - WB-011 | Steward → Swift, a Mac | OPEN | The catalogue digest in `bindings/swift/Sources/BigipModel/Catalogue.swift` was replaced by hand, because the generator needs `xcrun`. On a Mac, run `bigip-control-generate swift bindings/swift/Sources/BigipModel`. The Swift cli, gtm and ltm models also still read `definition` where the codec gives `code`, so the script and rule source is wrong there until this runs.
 - WB-012 | Steward → James | OPEN | SSH accepts and records an unknown host key at first contact, including before a secret write. Decide whether a secret write must require a known or pinned key before LAB-34.
