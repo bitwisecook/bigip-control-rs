@@ -1274,6 +1274,7 @@ pub fn native_error(status: u16, body: &[u8], step: RetryClass) -> Problem {
         500..=599 => Class::Unavailable,
         _ => Class::Refused,
     };
+    let absent = status == 400 && is_absent_kind(&text);
     // A gateway error comes from the web front of the device, not from the
     // configuration: the request may have reached the service behind it.
     // On 21.1.0.4 a commit with a 502 reply took effect.
@@ -1282,20 +1283,37 @@ pub fn native_error(status: u16, body: &[u8], step: RetryClass) -> Problem {
     } else {
         Delivery::Answered
     };
-    Problem::new(
-        class,
-        &format!("bigip.rest.{status}"),
-        format!("the device replied {status}"),
-    )
-    .step(step)
-    .delivered(delivery)
-    .source(SOURCE)
-    .native(Native {
-        status: Some(status),
-        message_id: Native::message_id_in(&text),
-        text: Some(text),
-        ..Native::default()
-    })
+    let problem = if absent {
+        Problem::new(
+            Class::Unsupported,
+            "bigip.rest.no-kind",
+            "the device does not have this kind of object, because of its version or its modules",
+        )
+    } else {
+        Problem::new(
+            class,
+            &format!("bigip.rest.{status}"),
+            format!("the device replied {status}"),
+        )
+    };
+    problem
+        .step(step)
+        .delivered(delivery)
+        .source(SOURCE)
+        .native(Native {
+            status: Some(status),
+            message_id: Native::message_id_in(&text),
+            text: Some(text),
+            ..Native::default()
+        })
+}
+
+/// Whether the text of a 400 says that no version or no module of this device
+/// gives the kind. 21.1.0.4 gives both texts, to each role.
+fn is_absent_kind(text: &str) -> bool {
+    text.starts_with("Found unexpected URI tmapi_mapper/")
+        || (text.starts_with("One of the following features must be licensed/provisioned")
+            && text.contains(" for the URI "))
 }
 
 /// Decodes the software version and build from the system statistics reply.
@@ -1588,6 +1606,37 @@ mod tests {
             native_error(401, login, RetryClass::Read).class,
             Class::Unauthenticated
         );
+    }
+
+    #[test]
+    fn a_kind_that_the_device_does_not_have_is_unsupported() {
+        for (status, text, expected) in [
+            (
+                400,
+                "Found unexpected URI tmapi_mapper/ltm/profile/mssql.",
+                "bigip.rest.no-kind",
+            ),
+            (
+                400,
+                "One of the following features must be licensed/provisioned for the URI ltm/profile/ilx : ilx",
+                "bigip.rest.no-kind",
+            ),
+            (400, "enter ramcache identifier", "bigip.rest.400"),
+            (
+                404,
+                "Found unexpected URI tmapi_mapper/ltm/profile/mssql.",
+                "bigip.rest.404",
+            ),
+        ] {
+            let body = serde_json::json!({"code": status, "message": text}).to_string();
+            let problem = native_error(status, body.as_bytes(), RetryClass::Read);
+            assert_eq!(problem.code, expected, "{text}");
+            assert_eq!(
+                problem.class == Class::Unsupported,
+                expected == "bigip.rest.no-kind"
+            );
+            assert_eq!(problem.native.text.as_deref(), Some(text));
+        }
     }
 
     #[test]
