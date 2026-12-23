@@ -172,7 +172,7 @@ suspend fun aNamedEntryIsAddedOrDeleted() {
                 delete(web1)
                 load()
                 check(preview().ready() && preview().changes().map { it.key() } == listOf(web3, web1))
-                check(commit().committed())
+                check(commit().committed)
             }
             check(ratio(lab, web3.name()) == 5L && ratio(lab, WEB2) == 1L)
             check(device.load(pool).get(pool).orElseThrow().parts().keys == setOf(WEB2, web3.name()))
