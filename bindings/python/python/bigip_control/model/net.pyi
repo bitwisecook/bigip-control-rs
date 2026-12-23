@@ -49,7 +49,7 @@ class Arp(Object):
         """mac-address."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class BwcPolicy(Object):
     """net/bwc/policy.
@@ -94,7 +94,7 @@ class BwcPolicy(Object):
         """measure. Default: ``disabled``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def traffic_priority_map(self) -> str | None:
         """traffic-priority-map."""
@@ -115,7 +115,7 @@ class BwcPriorityGroup(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def priority_classes(self) -> str | None:
         """priority-classes."""
@@ -145,7 +145,7 @@ class BwcProbe(Object):
         """flow-id. Default: ``5``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class BwcTrafficGroup(Object):
     """net/bwc/traffic-group.
@@ -319,7 +319,7 @@ class DnsResolver(Object):
         """idx. Default: ``0``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def randomize_query_name_case(self) -> str | None:
         """randomize-query-name-case. Default: ``yes``."""
@@ -379,7 +379,7 @@ class FdbTunnel(Object):
         """app-service."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def records(self) -> str | None:
         """records."""
@@ -406,7 +406,7 @@ class FdbVlan(Object):
         """app-service."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class IkeEvtStat(Object):
     """net/ike-evt-stat.
@@ -763,7 +763,7 @@ class IpsecIpsecPolicy(Object):
         """mode. Default: ``transport``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def protocol(self) -> str | None:
         """protocol. Default: ``esp``."""
@@ -883,7 +883,7 @@ class IpsecTrafficSelector(Object):
         """order."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def source_address(self) -> str | None:
         """source-address."""
@@ -1015,7 +1015,7 @@ class Ndp(Object):
         """mac-address."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class PacketFilter(Object):
     """net/packet-filter.
@@ -1408,7 +1408,7 @@ class RouteDomain(Object):
         """parent."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def security_nat_policy(self) -> str | None:
         """security-nat-policy."""
@@ -1666,7 +1666,7 @@ class RouterAdvertisement(Object):
         """other-config. Default: ``false``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def reachable_time(self) -> int | None:
         """reachable-time. Default: ``0``."""
@@ -1966,7 +1966,7 @@ class Self(Object):
         """inherited-traffic-group."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def service_policy(self) -> str | None:
         """service-policy."""
@@ -2173,7 +2173,7 @@ class ServicePolicy(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def port_misuse_policy(self) -> str | None:
         """port-misuse-policy."""
@@ -2302,7 +2302,7 @@ class TimerPolicy(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class Trunk(Object):
     """net/trunk.
@@ -2395,7 +2395,7 @@ class TunnelsEtherip(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class TunnelsFec(Object):
     """net/tunnels/fec.
@@ -2434,7 +2434,7 @@ class TunnelsFec(Object):
         """lzo. Default: ``enabled``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def repair_adaptive(self) -> str | None:
         """repair-adaptive. Default: ``enabled``."""
@@ -2482,7 +2482,7 @@ class TunnelsGeneve(Object):
         """flooding-type. Default: ``multipoint``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def port(self) -> int | None:
         """port. Default: ``6081``."""
@@ -2512,7 +2512,7 @@ class TunnelsGre(Object):
         """flooding-type. Default: ``none``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def rx_csum(self) -> str | None:
         """rx-csum."""
@@ -2542,7 +2542,7 @@ class TunnelsIpip(Object):
         """ds-lite. Default: ``disabled``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def proto(self) -> str | None:
         """proto. Default: ``IPv4``."""
@@ -2566,7 +2566,7 @@ class TunnelsIpsec(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def traffic_selector(self) -> str | None:
         """traffic-selector."""
@@ -2596,7 +2596,7 @@ class TunnelsLw4o6(Object):
         """lwtbl-file."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def psid_length(self) -> int | None:
         """psid-length. Default: ``0``."""
@@ -2629,7 +2629,7 @@ class TunnelsMap(Object):
         """ip6-prefix."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def port_offset(self) -> int | None:
         """port-offset. Default: ``6``."""
@@ -2665,7 +2665,7 @@ class TunnelsPpp(Object):
         """lcp-echo-interval. Default: ``30``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def vj(self) -> str | None:
         """vj. Default: ``disabled``."""
@@ -2689,7 +2689,7 @@ class TunnelsTcpForward(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class TunnelsTunnel(Object):
     """net/tunnels/tunnel.
@@ -2728,7 +2728,7 @@ class TunnelsTunnel(Object):
         """mtu. Default: ``0``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def profile(self) -> str | None:
         """profile."""
@@ -2824,7 +2824,7 @@ class TunnelsTunnelEdit(Edit):
     def tm_partition(self) -> str | None: ...
     @tm_partition.setter
     def tm_partition(self, value: str) -> None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     def clear_tm_partition(self) -> None:
         """Clears ``tm-partition``."""
     @property
@@ -2902,7 +2902,7 @@ class TunnelsV6rd(Object):
         """ipv4prefixlen. Default: ``0``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def v6rdprefix(self) -> str | None:
         """v6rdprefix."""
@@ -2935,7 +2935,7 @@ class TunnelsVxlan(Object):
         """flooding-type. Default: ``multicast``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def port(self) -> int | None:
         """port. Default: ``4789``."""
@@ -2959,7 +2959,7 @@ class TunnelsWccp(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def rx_csum(self) -> str | None:
         """rx-csum."""
@@ -3022,7 +3022,7 @@ class Vlan(Object):
         """mtu. Default: ``1500``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def source_checking(self) -> str | None:
         """source-checking. Default: ``disabled``."""
@@ -3085,7 +3085,7 @@ class VlanGroup(Object):
         """mode. Default: ``translucent``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def members(self) -> list[str] | None:
         """members."""

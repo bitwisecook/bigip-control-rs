@@ -46,7 +46,7 @@ class AliasPrivate(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def user(self) -> str | None:
         """user."""
@@ -67,7 +67,7 @@ class AliasShared(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class GlobalSettings(Object):
     """cli/global-settings.
@@ -142,7 +142,7 @@ class Preference(Object):
         """pager. Default: ``enabled``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def prompt(self) -> str | None:
         """prompt."""
@@ -202,7 +202,7 @@ class Script(Object):
         """app-service."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def proc(self) -> str | None:
         """proc."""
@@ -260,7 +260,7 @@ class ScriptEdit(Edit):
     def tm_partition(self) -> str | None: ...
     @tm_partition.setter
     def tm_partition(self, value: str) -> None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     def clear_tm_partition(self) -> None:
         """Clears ``tm-partition``."""
     @property

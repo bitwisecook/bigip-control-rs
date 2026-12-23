@@ -44,7 +44,7 @@ export class AliasPrivate extends $kinds.KindObject {
   get tmCommand(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** user. */
   get user(): string | null;
@@ -62,7 +62,7 @@ export class AliasShared extends $kinds.KindObject {
   get tmCommand(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -124,7 +124,7 @@ export class Preference extends $kinds.KindObject {
   get listAllProperties(): string | null;
   /** pager. Default: `enabled`. */
   get pager(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** prompt. */
   get prompt(): string | null;
@@ -168,7 +168,7 @@ export class Script extends $kinds.KindObject {
   get verificationStatus(): string | null;
   /** app-service. */
   get appService(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** proc. */
   get proc(): string | null;
@@ -210,7 +210,7 @@ export class ScriptEdit extends $kinds.KindEdit {
   set appService(value: string);
   /** Clears `app-service`. */
   clearAppService(): void;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): never;
   set tmPartition(value: string);
   /** Clears `tm-partition`. */

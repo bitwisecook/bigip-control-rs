@@ -192,7 +192,7 @@ var AppServiceEdit.declaration: String
 val AppiqConfig.hostIp: String?
     get() = hostIp().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val AppiqConfig.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -212,7 +212,7 @@ val ApplicationAplScript.description: String?
 val ApplicationAplScript.ignoreVerification: String?
     get() = ignoreVerification().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ApplicationAplScript.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -276,7 +276,7 @@ val ApplicationService.inheritedDevicegroup: String?
 val ApplicationService.inheritedTrafficGroup: String?
     get() = inheritedTrafficGroup().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ApplicationService.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -308,7 +308,7 @@ val ApplicationTemplate.description: String?
 val ApplicationTemplate.ignoreVerification: String?
     get() = ignoreVerification().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ApplicationTemplate.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -464,7 +464,7 @@ val CryptoCaBundleManager.description: String?
 val CryptoCaBundleManager.managedBundle: String?
     get() = managedBundle().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val CryptoCaBundleManager.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -604,7 +604,7 @@ val CryptoCertValidatorOcsp.description: String?
 val CryptoCertValidatorOcsp.dnsResolver: String?
     get() = dnsResolver().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val CryptoCertValidatorOcsp.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -692,7 +692,7 @@ val CryptoClient.heartbeat: Long?
 val CryptoClient.maxRetries: String?
     get() = maxRetries().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val CryptoClient.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -924,7 +924,7 @@ val CryptoServer.disabled: Boolean?
 val CryptoServer.enabled: Boolean?
     get() = enabled().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val CryptoServer.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1272,7 +1272,7 @@ val EcmCloudProvider.appService: String?
 val EcmCloudProvider.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val EcmCloudProvider.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1324,7 +1324,7 @@ val EcmConfig.lastCommand: String?
 val EcmConfig.maxNumNodes: Long?
     get() = maxNumNodes().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val EcmConfig.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1460,7 +1460,7 @@ val FileApacheSslCert.lastUpdateTime: String?
 val FileApacheSslCert.mode: Long?
     get() = mode().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val FileApacheSslCert.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1536,7 +1536,7 @@ val FileBrowserCapabilitiesDb.lastUpdateTime: String?
 val FileBrowserCapabilitiesDb.mode: Long?
     get() = mode().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val FileBrowserCapabilitiesDb.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1592,7 +1592,7 @@ val FileDashboardViewset.lastUpdateTime: String?
 val FileDashboardViewset.mode: Long?
     get() = mode().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val FileDashboardViewset.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1648,7 +1648,7 @@ val FileDataGroup.lastUpdateTime: String?
 val FileDataGroup.mode: Long?
     get() = mode().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val FileDataGroup.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1712,7 +1712,7 @@ val FileDeviceCapabilitiesDb.lastUpdateTime: String?
 val FileDeviceCapabilitiesDb.mode: Long?
     get() = mode().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val FileDeviceCapabilitiesDb.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1768,7 +1768,7 @@ val FileExternalMonitor.lastUpdateTime: String?
 val FileExternalMonitor.mode: Long?
     get() = mode().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val FileExternalMonitor.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1824,7 +1824,7 @@ val FileIfile.lastUpdateTime: String?
 val FileIfile.mode: Long?
     get() = mode().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val FileIfile.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1880,7 +1880,7 @@ val FileLwtunneltbl.lastUpdateTime: String?
 val FileLwtunneltbl.mode: Long?
     get() = mode().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val FileLwtunneltbl.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1992,7 +1992,7 @@ val FileSslCert.lastUpdateTime: String?
 val FileSslCert.mode: Long?
     get() = mode().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val FileSslCert.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2096,7 +2096,7 @@ var FileSslCertEdit.mode: Long
     get() = writeOnly("mode")
     set(value) = setMode(value)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 var FileSslCertEdit.tmPartition: String
     get() = writeOnly("tm-partition")
     set(value) = setTmPartition(value)
@@ -2201,7 +2201,7 @@ val FileSslCrl.lastUpdateTime: String?
 val FileSslCrl.mode: Long?
     get() = mode().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val FileSslCrl.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2281,7 +2281,7 @@ val FileSslCsr.lastUpdateTime: String?
 val FileSslCsr.mode: Long?
     get() = mode().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val FileSslCsr.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2361,7 +2361,7 @@ val FileSslKey.lastUpdateTime: String?
 val FileSslKey.mode: Long?
     get() = mode().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val FileSslKey.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2461,7 +2461,7 @@ val FileSystemSslCert.lastUpdateTime: String?
 val FileSystemSslCert.mode: Long?
     get() = mode().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val FileSystemSslCert.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2549,7 +2549,7 @@ val FileSystemSslKey.lastUpdateTime: String?
 val FileSystemSslKey.mode: Long?
     get() = mode().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val FileSystemSslKey.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -3785,7 +3785,7 @@ val Service.remove: Boolean?
 val SflowDataSourceHttp.appService: String?
     get() = appService().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val SflowDataSourceHttp.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -3793,7 +3793,7 @@ val SflowDataSourceHttp.tmPartition: String?
 val SflowDataSourceInterface.appService: String?
     get() = appService().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val SflowDataSourceInterface.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -3801,7 +3801,7 @@ val SflowDataSourceInterface.tmPartition: String?
 val SflowDataSourceVlan.appService: String?
     get() = appService().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val SflowDataSourceVlan.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -3861,7 +3861,7 @@ val SflowReceiver.description: String?
 val SflowReceiver.maxDatagramSize: Long?
     get() = maxDatagramSize().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val SflowReceiver.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -3897,7 +3897,7 @@ val SmtpServer.fromAddress: String?
 val SmtpServer.localHostName: String?
     get() = localHostName().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val SmtpServer.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -4553,7 +4553,7 @@ val UrlDbDownloadResult.dbVersion: Long?
 val UrlDbDownloadResult.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val UrlDbDownloadResult.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -4577,7 +4577,7 @@ val UrlDbDownloadSchedule.downloadNow: String?
 val UrlDbDownloadSchedule.endTime: String?
     get() = endTime().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val UrlDbDownloadSchedule.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -4641,7 +4641,7 @@ val UrlDbUrlCategory.isSecurityCategory: String?
 val UrlDbUrlCategory.parentCatNumber: Long?
     get() = parentCatNumber().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val UrlDbUrlCategory.tmPartition: String?
     get() = tmPartition().orElse(null)
 

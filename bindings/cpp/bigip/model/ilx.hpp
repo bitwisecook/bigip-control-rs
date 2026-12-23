@@ -102,7 +102,7 @@ class Plugin : public ::bigip::model::Object {
     /** log-publisher. Default: `/Common/local-db-publisher`. @throws bigip::not_loaded_error If the load did not read
      * it. */
     ::std::optional<::std::string> log_publisher() const { return text_("log-publisher"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** plugin-id. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> plugin_id() const { return integer_("plugin-id"); }
@@ -177,7 +177,7 @@ class Workspace : public ::bigip::model::Object {
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit Workspace(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "Workspace") {}
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** staged-directory. The device sets it. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> staged_directory() const { return text_("staged-directory"); }

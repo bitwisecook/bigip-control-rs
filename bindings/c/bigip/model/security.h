@@ -2022,7 +2022,7 @@ bigip_security_analytics_settings_get_tm_name(bigip_security_analytics_settings 
                                               const char **value) {
     return bigip_model_text(object.observation, "tm-name", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got
 bigip_security_analytics_settings_get_tm_partition(bigip_security_analytics_settings object,
                                                    const char **value) {
@@ -2091,7 +2091,7 @@ bigip_security_anti_fraud_engine_update_get_tm_name(bigip_security_anti_fraud_en
                                                     const char **value) {
     return bigip_model_text(object.observation, "tm-name", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_security_anti_fraud_engine_update_get_tm_partition(
     bigip_security_anti_fraud_engine_update object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -2236,7 +2236,7 @@ bigip_security_anti_fraud_profile_get_javascript_location(bigip_security_anti_fr
                                                           const char **value) {
     return bigip_model_text(object.observation, "javascript-location", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got
 bigip_security_anti_fraud_profile_get_tm_partition(bigip_security_anti_fraud_profile object,
                                                    const char **value) {
@@ -2393,7 +2393,7 @@ static inline bigip_got bigip_security_anti_fraud_signatures_update_get_tm_name(
     bigip_security_anti_fraud_signatures_update object, const char **value) {
     return bigip_model_text(object.observation, "tm-name", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_security_anti_fraud_signatures_update_get_tm_partition(
     bigip_security_anti_fraud_signatures_update object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -2510,7 +2510,7 @@ static inline bigip_got bigip_security_blacklist_publisher_category_get_app_serv
     bigip_security_blacklist_publisher_category object, const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_security_blacklist_publisher_category_get_tm_partition(
     bigip_security_blacklist_publisher_category object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -2544,7 +2544,7 @@ static inline bigip_got bigip_security_blacklist_publisher_profile_get_descripti
     bigip_security_blacklist_publisher_profile object, const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_security_blacklist_publisher_profile_get_tm_partition(
     bigip_security_blacklist_publisher_profile object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -2620,7 +2620,7 @@ static inline bigip_got bigip_security_bot_defense_asm_profile_get_inject_javasc
     bigip_security_bot_defense_asm_profile object, const char **value) {
     return bigip_model_text(object.observation, "inject-javascript", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_security_bot_defense_asm_profile_get_tm_partition(
     bigip_security_bot_defense_asm_profile object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -3112,7 +3112,7 @@ bigip_security_datasync_device_stats_get_device(bigip_security_datasync_device_s
                                                 const char **value) {
     return bigip_model_text(object.observation, "device", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got
 bigip_security_datasync_device_stats_get_tm_partition(bigip_security_datasync_device_stats object,
                                                       const char **value) {
@@ -3223,7 +3223,7 @@ bigip_security_datasync_global_profile_get_params(bigip_security_datasync_global
                                                   const char **value) {
     return bigip_model_text(object.observation, "params", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_security_datasync_global_profile_get_tm_partition(
     bigip_security_datasync_global_profile object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -3399,7 +3399,7 @@ static inline bigip_got bigip_security_datasync_update_file_get_original_create_
     bigip_security_datasync_update_file object, const char **value) {
     return bigip_model_text(object.observation, "original-create-time", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got
 bigip_security_datasync_update_file_get_tm_partition(bigip_security_datasync_update_file object,
                                                      const char **value) {
@@ -3559,7 +3559,7 @@ bigip_security_dns_profile_get_header_opcode_exclusion(bigip_security_dns_profil
                                                        const char **value) {
     return bigip_model_text(object.observation, "header-opcode-exclusion", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got
 bigip_security_dns_profile_get_tm_partition(bigip_security_dns_profile object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -3737,7 +3737,7 @@ bigip_security_dos_bot_signature_get_domains(bigip_security_dos_bot_signature ob
                                              const char **value) {
     return bigip_model_text(object.observation, "domains", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got
 bigip_security_dos_bot_signature_get_tm_partition(bigip_security_dos_bot_signature object,
                                                   const char **value) {
@@ -3785,7 +3785,7 @@ static inline bigip_got bigip_security_dos_bot_signature_category_get_app_servic
     bigip_security_dos_bot_signature_category object, const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_security_dos_bot_signature_category_get_tm_partition(
     bigip_security_dos_bot_signature_category object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -3824,7 +3824,7 @@ bigip_security_dos_device_config_get_log_publisher(bigip_security_dos_device_con
                                                    const char **value) {
     return bigip_model_text(object.observation, "log-publisher", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got
 bigip_security_dos_device_config_get_tm_partition(bigip_security_dos_device_config object,
                                                   const char **value) {
@@ -3965,7 +3965,7 @@ bigip_security_dos_profile_get_http_whitelist(bigip_security_dos_profile object,
                                               const char **value) {
     return bigip_model_text(object.observation, "http-whitelist", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got
 bigip_security_dos_profile_get_tm_partition(bigip_security_dos_profile object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -4232,7 +4232,7 @@ bigip_security_firewall_address_list_get_description(bigip_security_firewall_add
                                                      const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got
 bigip_security_firewall_address_list_get_tm_partition(bigip_security_firewall_address_list object,
                                                       const char **value) {
@@ -4332,7 +4332,7 @@ bigip_security_firewall_fqdn_entity_get_id(bigip_security_firewall_fqdn_entity o
                                            int64_t *value) {
     return bigip_model_integer(object.observation, "id", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got
 bigip_security_firewall_fqdn_entity_get_tm_partition(bigip_security_firewall_fqdn_entity object,
                                                      const char **value) {
@@ -4754,7 +4754,7 @@ bigip_security_firewall_policy_get_description(bigip_security_firewall_policy ob
                                                const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got
 bigip_security_firewall_policy_get_tm_partition(bigip_security_firewall_policy object,
                                                 const char **value) {
@@ -5124,7 +5124,7 @@ bigip_security_firewall_port_list_get_description(bigip_security_firewall_port_l
                                                   const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got
 bigip_security_firewall_port_list_get_tm_partition(bigip_security_firewall_port_list object,
                                                    const char **value) {
@@ -5164,7 +5164,7 @@ static inline bigip_got bigip_security_firewall_port_misuse_policy_get_log_on_l7
     bigip_security_firewall_port_misuse_policy object, const char **value) {
     return bigip_model_text(object.observation, "log-on-l7-mismatch", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_security_firewall_port_misuse_policy_get_tm_partition(
     bigip_security_firewall_port_misuse_policy object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -5193,7 +5193,7 @@ bigip_security_firewall_rule_list_get_description(bigip_security_firewall_rule_l
                                                   const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got
 bigip_security_firewall_rule_list_get_tm_partition(bigip_security_firewall_rule_list object,
                                                    const char **value) {
@@ -5354,7 +5354,7 @@ bigip_security_firewall_schedule_get_description(bigip_security_firewall_schedul
                                                  const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got
 bigip_security_firewall_schedule_get_tm_partition(bigip_security_firewall_schedule object,
                                                   const char **value) {
@@ -5391,7 +5391,7 @@ bigip_security_firewall_user_domain_get_domain(bigip_security_firewall_user_doma
                                                const char **value) {
     return bigip_model_text(object.observation, "domain", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got
 bigip_security_firewall_user_domain_get_tm_partition(bigip_security_firewall_user_domain object,
                                                      const char **value) {
@@ -5421,7 +5421,7 @@ bigip_security_firewall_user_group_entity_get_id(bigip_security_firewall_user_gr
                                                  int64_t *value) {
     return bigip_model_integer(object.observation, "id", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_security_firewall_user_group_entity_get_tm_partition(
     bigip_security_firewall_user_group_entity object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -5450,7 +5450,7 @@ bigip_security_firewall_user_list_get_description(bigip_security_firewall_user_l
                                                   const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got
 bigip_security_firewall_user_list_get_tm_partition(bigip_security_firewall_user_list object,
                                                    const char **value) {
@@ -5613,7 +5613,7 @@ bigip_security_http_profile_get_description(bigip_security_http_profile object,
                                             const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got
 bigip_security_http_profile_get_tm_partition(bigip_security_http_profile object,
                                              const char **value) {
@@ -5650,7 +5650,7 @@ static inline bigip_got bigip_security_ip_intelligence_blacklist_category_get_de
     bigip_security_ip_intelligence_blacklist_category object, const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_security_ip_intelligence_blacklist_category_get_tm_partition(
     bigip_security_ip_intelligence_blacklist_category object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -5703,7 +5703,7 @@ static inline bigip_got bigip_security_ip_intelligence_feed_list_get_description
     bigip_security_ip_intelligence_feed_list object, const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_security_ip_intelligence_feed_list_get_tm_partition(
     bigip_security_ip_intelligence_feed_list object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -5751,7 +5751,7 @@ static inline bigip_got bigip_security_ip_intelligence_global_policy_get_tm_name
     bigip_security_ip_intelligence_global_policy object, const char **value) {
     return bigip_model_text(object.observation, "tm-name", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_security_ip_intelligence_global_policy_get_tm_partition(
     bigip_security_ip_intelligence_global_policy object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -5828,7 +5828,7 @@ bigip_security_ip_intelligence_policy_get_description(bigip_security_ip_intellig
                                                       const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got
 bigip_security_ip_intelligence_policy_get_tm_partition(bigip_security_ip_intelligence_policy object,
                                                        const char **value) {
@@ -5995,7 +5995,7 @@ bigip_security_log_profile_get_dos_network_publisher(bigip_security_log_profile 
                                                      const char **value) {
     return bigip_model_text(object.observation, "dos-network-publisher", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got
 bigip_security_log_profile_get_tm_partition(bigip_security_log_profile object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -6364,7 +6364,7 @@ static inline bigip_got bigip_security_nat_destination_translation_get_descripti
     bigip_security_nat_destination_translation object, const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_security_nat_destination_translation_get_tm_partition(
     bigip_security_nat_destination_translation object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -6408,7 +6408,7 @@ static inline bigip_got bigip_security_nat_policy_get_description(bigip_security
                                                                   const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_security_nat_policy_get_tm_partition(bigip_security_nat_policy object,
                                                                    const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -6530,7 +6530,7 @@ bigip_security_nat_source_translation_get_inbound_mode(bigip_security_nat_source
                                                        const char **value) {
     return bigip_model_text(object.observation, "inbound-mode", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got
 bigip_security_nat_source_translation_get_tm_partition(bigip_security_nat_source_translation object,
                                                        const char **value) {
@@ -7374,7 +7374,7 @@ static inline bigip_got
 bigip_security_ssh_profile_get_description(bigip_security_ssh_profile object, const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got
 bigip_security_ssh_profile_get_tm_partition(bigip_security_ssh_profile object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);

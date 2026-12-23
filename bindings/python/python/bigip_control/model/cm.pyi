@@ -121,7 +121,7 @@ class Cert(Object):
         """mode. Default: ``0``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def revision(self) -> int | None:
         """revision. Default: ``0``."""
@@ -247,7 +247,7 @@ class DeviceObject(Object):
         """optional-modules."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def platform_id(self) -> str | None:
         """platform-id."""
@@ -304,7 +304,7 @@ class DeviceGroup(Object):
         """network-failover. Default: ``enabled``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def save_on_auto_sync(self) -> str | None:
         """save-on-auto-sync. Default: ``false``."""
@@ -379,7 +379,7 @@ class KeyObject(Object):
         """mode. Default: ``0``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def revision(self) -> int | None:
         """revision. Default: ``0``."""
@@ -484,7 +484,7 @@ class TrafficGroup(Object):
         """mac."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def unit_id(self) -> int | None:
         """unit-id."""
@@ -532,7 +532,7 @@ class TrustDomain(Object):
         """non-ca-devices."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def password(self) -> str | None:
         """password."""

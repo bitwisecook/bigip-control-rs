@@ -238,7 +238,7 @@ val AlgLogProfile.defaultsFrom: String?
 val AlgLogProfile.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val AlgLogProfile.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -258,7 +258,7 @@ val AuthCrldpServer.description: String?
 val AuthCrldpServer.host: String?
     get() = host().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val AuthCrldpServer.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -286,7 +286,7 @@ val AuthKerberosDelegation.debugLogging: String?
 val AuthKerberosDelegation.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val AuthKerberosDelegation.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -358,7 +358,7 @@ val AuthLdap.ignoreUnknownUser: String?
 val AuthLdap.loginAttribute: String?
     get() = loginAttribute().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val AuthLdap.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -466,7 +466,7 @@ val AuthOcspResponder.intern: String?
 val AuthOcspResponder.nonce: String?
     get() = nonce().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val AuthOcspResponder.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -570,7 +570,7 @@ val AuthProfile.fileName: String?
 val AuthProfile.idleTimeout: Long?
     get() = idleTimeout().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val AuthProfile.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -602,7 +602,7 @@ val AuthRadius.debug: String?
 val AuthRadius.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val AuthRadius.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -626,7 +626,7 @@ val AuthRadiusServer.appService: String?
 val AuthRadiusServer.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val AuthRadiusServer.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -694,7 +694,7 @@ val AuthSslCcLdap.groupKey: String?
 val AuthSslCcLdap.groupMemberKey: String?
     get() = groupMemberKey().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val AuthSslCcLdap.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -750,7 +750,7 @@ val AuthSslCrldp.connectionTimeout: Long?
 val AuthSslCrldp.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val AuthSslCrldp.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -774,7 +774,7 @@ val AuthSslOcsp.appService: String?
 val AuthSslOcsp.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val AuthSslOcsp.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -806,7 +806,7 @@ val AuthTacacs.description: String?
 val AuthTacacs.encryption: String?
     get() = encryption().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val AuthTacacs.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -854,7 +854,7 @@ val CipherGroup.exclude: List<String>?
 val CipherGroup.appService: String?
     get() = appService().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val CipherGroup.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -891,7 +891,7 @@ var CipherGroupEdit.appService: String
     get() = writeOnly("app-service")
     set(value) = setAppService(value)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 var CipherGroupEdit.tmPartition: String
     get() = writeOnly("tm-partition")
     set(value) = setTmPartition(value)
@@ -912,7 +912,7 @@ val CipherRule.dhGroups: String?
 val CipherRule.appService: String?
     get() = appService().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val CipherRule.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -939,7 +939,7 @@ var CipherRuleEdit.appService: String
     get() = writeOnly("app-service")
     set(value) = setAppService(value)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 var CipherRuleEdit.tmPartition: String
     get() = writeOnly("tm-partition")
     set(value) = setTmPartition(value)
@@ -964,7 +964,7 @@ val ClassificationApplication.deprecated: String?
 val ClassificationApplication.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ClassificationApplication.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -996,7 +996,7 @@ val ClassificationCategory.description: String?
 val ClassificationCategory.iruleEvent: String?
     get() = iruleEvent().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ClassificationCategory.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1032,7 +1032,7 @@ val ClassificationCe.description: String?
 val ClassificationCe.flowBundling: String?
     get() = flowBundling().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ClassificationCe.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1068,7 +1068,7 @@ val ClassificationSignatureDefinition.lastUpdateUser: String?
 val ClassificationSignatureDefinition.message: String?
     get() = message().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ClassificationSignatureDefinition.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1088,7 +1088,7 @@ val ClassificationSignatureUpdateSchedule.autoUpdateEnabled: Boolean?
 val ClassificationSignatureUpdateSchedule.autoUpdateInterval: String?
     get() = autoUpdateInterval().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ClassificationSignatureUpdateSchedule.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1116,7 +1116,7 @@ val ClassificationSignatureVersion.confVersion: String?
 val ClassificationSignatureVersion.imVersion: String?
     get() = imVersion().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ClassificationSignatureVersion.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1144,7 +1144,7 @@ val ClassificationUrlCatPolicy.appService: String?
 val ClassificationUrlCatPolicy.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ClassificationUrlCatPolicy.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1164,7 +1164,7 @@ val ClassificationUrlCategory.description: String?
 val ClassificationUrlCategory.iruleEvent: String?
     get() = iruleEvent().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ClassificationUrlCategory.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1192,7 +1192,7 @@ val ClassificationUrldbFeedList.disabled: Boolean?
 val ClassificationUrldbFeedList.enabled: Boolean?
     get() = enabled().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ClassificationUrldbFeedList.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1248,7 +1248,7 @@ val ClassificationUrldbFile.lastUpdateTime: String?
 val ClassificationUrldbFile.mode: Long?
     get() = mode().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ClassificationUrldbFile.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1300,7 +1300,7 @@ val DataGroupExternal.appService: String?
 val DataGroupExternal.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val DataGroupExternal.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1327,7 +1327,7 @@ var DataGroupExternalEdit.description: String
     get() = writeOnly("description")
     set(value) = setDescription(value)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 var DataGroupExternalEdit.tmPartition: String
     get() = writeOnly("tm-partition")
     set(value) = setTmPartition(value)
@@ -1345,7 +1345,7 @@ val DataGroupInternal.appService: String?
 val DataGroupInternal.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val DataGroupInternal.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1521,7 +1521,7 @@ val DnsCacheResolver.msgCacheSize: Long?
 val DnsCacheResolver.nameserverCacheCount: Long?
     get() = nameserverCacheCount().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val DnsCacheResolver.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1589,7 +1589,7 @@ val DnsCacheTransparent.localZones: String?
 val DnsCacheTransparent.msgCacheSize: Long?
     get() = msgCacheSize().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val DnsCacheTransparent.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1657,7 +1657,7 @@ val DnsCacheValidatingResolver.msgCacheSize: Long?
 val DnsCacheValidatingResolver.nameserverCacheCount: Long?
     get() = nameserverCacheCount().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val DnsCacheValidatingResolver.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1833,7 +1833,7 @@ val DnsNameserver.address: String?
 val DnsNameserver.appService: String?
     get() = appService().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val DnsNameserver.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1857,7 +1857,7 @@ val DnsTsigKey.algorithm: String?
 val DnsTsigKey.appService: String?
     get() = appService().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val DnsTsigKey.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1889,7 +1889,7 @@ val DnsZone.dnsExpressNotifyTsigVerify: String?
 val DnsZone.dnsExpressServer: String?
     get() = dnsExpressServer().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val DnsZone.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1921,7 +1921,7 @@ val EvictionPolicy.highWater: Long?
 val EvictionPolicy.lowWater: Long?
     get() = lowWater().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val EvictionPolicy.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2049,7 +2049,7 @@ val HtmlRuleCommentRaiseEvent.appService: String?
 val HtmlRuleCommentRaiseEvent.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val HtmlRuleCommentRaiseEvent.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2061,7 +2061,7 @@ val HtmlRuleCommentRemove.appService: String?
 val HtmlRuleCommentRemove.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val HtmlRuleCommentRemove.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2073,7 +2073,7 @@ val HtmlRuleTagAppendHtml.appService: String?
 val HtmlRuleTagAppendHtml.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val HtmlRuleTagAppendHtml.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2085,7 +2085,7 @@ val HtmlRuleTagPrependHtml.appService: String?
 val HtmlRuleTagPrependHtml.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val HtmlRuleTagPrependHtml.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2097,7 +2097,7 @@ val HtmlRuleTagRaiseEvent.appService: String?
 val HtmlRuleTagRaiseEvent.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val HtmlRuleTagRaiseEvent.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2109,7 +2109,7 @@ val HtmlRuleTagRemove.appService: String?
 val HtmlRuleTagRemove.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val HtmlRuleTagRemove.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2121,7 +2121,7 @@ val HtmlRuleTagRemoveAttribute.appService: String?
 val HtmlRuleTagRemoveAttribute.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val HtmlRuleTagRemoveAttribute.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2137,7 +2137,7 @@ val Ifile.description: String?
 val Ifile.fileName: String?
     get() = fileName().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val Ifile.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2157,7 +2157,7 @@ val LsnLogProfile.defaultsFrom: String?
 val LsnLogProfile.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val LsnLogProfile.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2205,7 +2205,7 @@ val LsnPool.logPublisher: String?
 val LsnPool.mode: String?
     get() = mode().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val LsnPool.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -4809,7 +4809,7 @@ val Nat.inheritedTrafficGroup: String?
 val Nat.originatingAddress: String?
     get() = originatingAddress().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val Nat.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -4889,7 +4889,7 @@ val Node.ephemeral: String?
 val Node.appService: String?
     get() = appService().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val Node.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -4951,7 +4951,7 @@ var NodeEdit.appService: String
     get() = writeOnly("app-service")
     set(value) = setAppService(value)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 var NodeEdit.tmPartition: String
     get() = writeOnly("tm-partition")
     set(value) = setTmPartition(value)
@@ -5028,7 +5028,7 @@ val PersistenceCookie.mode: String?
 val PersistenceCookie.overrideConnectionLimit: String?
     get() = overrideConnectionLimit().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PersistenceCookie.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -5084,7 +5084,7 @@ val PersistenceDestAddr.mode: String?
 val PersistenceDestAddr.overrideConnectionLimit: String?
     get() = overrideConnectionLimit().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PersistenceDestAddr.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -5168,7 +5168,7 @@ val PersistenceHash.mode: String?
 val PersistenceHash.overrideConnectionLimit: String?
     get() = overrideConnectionLimit().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PersistenceHash.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -5216,7 +5216,7 @@ val PersistenceHost.mode: String?
 val PersistenceHost.overrideConnectionLimit: String?
     get() = overrideConnectionLimit().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PersistenceHost.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -5264,7 +5264,7 @@ val PersistenceMsrdp.mode: String?
 val PersistenceMsrdp.overrideConnectionLimit: String?
     get() = overrideConnectionLimit().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PersistenceMsrdp.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -5336,7 +5336,7 @@ val PersistenceSip.mode: String?
 val PersistenceSip.overrideConnectionLimit: String?
     get() = overrideConnectionLimit().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PersistenceSip.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -5404,7 +5404,7 @@ val PersistenceSourceAddr.mode: String?
 val PersistenceSourceAddr.overrideConnectionLimit: String?
     get() = overrideConnectionLimit().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PersistenceSourceAddr.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -5448,7 +5448,7 @@ val PersistenceSsl.mode: String?
 val PersistenceSsl.overrideConnectionLimit: String?
     get() = overrideConnectionLimit().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PersistenceSsl.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -5492,7 +5492,7 @@ val PersistenceUniversal.mode: String?
 val PersistenceUniversal.overrideConnectionLimit: String?
     get() = overrideConnectionLimit().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PersistenceUniversal.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -5540,7 +5540,7 @@ val Policy.lastModified: String?
 val Policy.legacy: Boolean?
     get() = legacy().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val Policy.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -5568,7 +5568,7 @@ val Policy.rules: String?
 val PolicyStrategy.appService: String?
     get() = appService().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyStrategy.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -6860,7 +6860,7 @@ val Pool.slowRampTime: Long?
 val Pool.appService: String?
     get() = appService().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val Pool.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -6994,7 +6994,7 @@ var PoolEdit.appService: String
     get() = writeOnly("app-service")
     set(value) = setAppService(value)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 var PoolEdit.tmPartition: String
     get() = writeOnly("tm-partition")
     set(value) = setTmPartition(value)
@@ -7257,7 +7257,7 @@ val ProfileAnalytics.notificationBySyslog: String?
 val ProfileAnalytics.notificationEmailAddresses: String?
     get() = notificationEmailAddresses().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfileAnalytics.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -7325,7 +7325,7 @@ val ProfileCertificateAuthority.description: String?
 val ProfileCertificateAuthority.locationSpecific: String?
     get() = locationSpecific().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfileCertificateAuthority.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -7365,7 +7365,7 @@ val ProfileClassification.logPublisher: String?
 val ProfileClassification.logUnclassifiedDomain: String?
     get() = logUnclassifiedDomain().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfileClassification.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -7397,7 +7397,7 @@ val ProfileClientLdap.defaultsFrom: String?
 val ProfileClientLdap.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfileClientLdap.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -7689,7 +7689,7 @@ val ProfileClientSsl.hostnameBlacklist: String?
 val ProfileClientSsl.hostnameWhitelist: String?
     get() = hostnameWhitelist().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfileClientSsl.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -8071,7 +8071,7 @@ var ProfileClientSslEdit.hostnameWhitelist: String
     get() = writeOnly("hostname-whitelist")
     set(value) = setHostnameWhitelist(value)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 var ProfileClientSslEdit.tmPartition: String
     get() = writeOnly("tm-partition")
     set(value) = setTmPartition(value)
@@ -8134,7 +8134,7 @@ val ProfileDhcpv4.maxHops: Long?
 val ProfileDhcpv4.mode: String?
     get() = mode().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfileDhcpv4.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -8174,7 +8174,7 @@ val ProfileDhcpv6.idleTimeout: String?
 val ProfileDhcpv6.mode: String?
     get() = mode().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfileDhcpv6.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -8238,7 +8238,7 @@ val ProfileDiameter.originRealmToServer: String?
 val ProfileDiameter.parentAvp: String?
     get() = parentAvp().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfileDiameter.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -8334,7 +8334,7 @@ val ProfileDns.enableRapidResponse: String?
 val ProfileDns.logProfile: String?
     get() = logProfile().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfileDns.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -8398,7 +8398,7 @@ val ProfileDnsLogging.includeView: String?
 val ProfileDnsLogging.logPublisher: String?
     get() = logPublisher().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfileDnsLogging.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -8482,7 +8482,7 @@ val ProfileFasthttp.maxRequests: Long?
 val ProfileFasthttp.mssOverride: Long?
     get() = mssOverride().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfileFasthttp.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -8590,7 +8590,7 @@ val ProfileFastl4.looseInitialization: String?
 val ProfileFastl4.mssOverride: Long?
     get() = mssOverride().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfileFastl4.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -8726,7 +8726,7 @@ val ProfileFix.fullLogonParsing: String?
 val ProfileFix.messageLogPublisher: String?
     get() = messageLogPublisher().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfileFix.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -8782,7 +8782,7 @@ val ProfileFtp.logProfile: String?
 val ProfileFtp.logPublisher: String?
     get() = logPublisher().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfileFtp.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -8814,7 +8814,7 @@ val ProfileGtp.description: String?
 val ProfileGtp.ingressMax: Long?
     get() = ingressMax().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfileGtp.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -8838,7 +8838,7 @@ val ProfileHtml.defaultsFrom: String?
 val ProfileHtml.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfileHtml.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -8906,7 +8906,7 @@ val ProfileHttp.lwsWidth: Long?
 val ProfileHttp.oneconnectTransformations: String?
     get() = oneconnectTransformations().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfileHttp.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -9018,7 +9018,7 @@ val ProfileHttpCompression.methodPrefer: String?
 val ProfileHttpCompression.minSize: Long?
     get() = minSize().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfileHttpCompression.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -9054,7 +9054,7 @@ val ProfileHttpProxyConnect.defaultsFrom: String?
 val ProfileHttpProxyConnect.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfileHttpProxyConnect.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -9102,7 +9102,7 @@ val ProfileHttp2.insertHeader: String?
 val ProfileHttp2.insertHeaderName: String?
     get() = insertHeaderName().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfileHttp2.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -9130,7 +9130,7 @@ val ProfileIcap.headerFrom: String?
 val ProfileIcap.host: String?
     get() = host().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfileIcap.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -9166,7 +9166,7 @@ val ProfileIlx.description: String?
 val ProfileIlx.mpiChannel: String?
     get() = mpiChannel().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfileIlx.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -9190,7 +9190,7 @@ val ProfileIpother.description: String?
 val ProfileIpother.idleTimeout: String?
     get() = idleTimeout().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfileIpother.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -9222,7 +9222,7 @@ val ProfileIpsecalg.logProfile: String?
 val ProfileIpsecalg.logPublisher: String?
     get() = logPublisher().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfileIpsecalg.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -9266,7 +9266,7 @@ val ProfileMapT.ip4Prefix: String?
 val ProfileMapT.ip6Prefix: String?
     get() = ip6Prefix().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfileMapT.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -9346,7 +9346,7 @@ val ProfileMqtt.defaultsFrom: String?
 val ProfileMqtt.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfileMqtt.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -9366,7 +9366,7 @@ val ProfileNetflow.description: String?
 val ProfileNetflow.netflowVersion: String?
     get() = netflowVersion().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfileNetflow.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -9446,7 +9446,7 @@ val ProfileOcspStaplingParams.description: String?
 val ProfileOcspStaplingParams.dnsResolver: String?
     get() = dnsResolver().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfileOcspStaplingParams.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -9530,7 +9530,7 @@ val ProfileOneConnect.maxReuse: Long?
 val ProfileOneConnect.maxSize: Long?
     get() = maxSize().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfileOneConnect.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -9590,7 +9590,7 @@ val ProfilePcp.minMappingLifetime: Long?
 val ProfilePcp.multicastPort: Long?
     get() = multicastPort().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfilePcp.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -9630,7 +9630,7 @@ val ProfilePptp.description: String?
 val ProfilePptp.includeDestinationIp: String?
     get() = includeDestinationIp().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfilePptp.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -9650,7 +9650,7 @@ val ProfileQoe.defaultsFrom: String?
 val ProfileQoe.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfileQoe.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -9674,7 +9674,7 @@ val ProfileRadius.defaultsFrom: String?
 val ProfileRadius.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfileRadius.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -9726,7 +9726,7 @@ val ProfileRequestAdapt.enabled: String?
 val ProfileRequestAdapt.internalVirtual: String?
     get() = internalVirtual().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfileRequestAdapt.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -9766,7 +9766,7 @@ val ProfileRequestLog.logResponseByDefault: String?
 val ProfileRequestLog.logResponseLoggingErrors: String?
     get() = logResponseLoggingErrors().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfileRequestLog.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -9858,7 +9858,7 @@ val ProfileResponseAdapt.enabled: String?
 val ProfileResponseAdapt.internalVirtual: String?
     get() = internalVirtual().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfileResponseAdapt.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -9918,7 +9918,7 @@ val ProfileRewrite.javaSigner: String?
 val ProfileRewrite.locationSpecific: String?
     get() = locationSpecific().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfileRewrite.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -9978,7 +9978,7 @@ val ProfileRtsp.maxQueuedData: Long?
 val ProfileRtsp.multicastRedirect: String?
     get() = multicastRedirect().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfileRtsp.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -10074,7 +10074,7 @@ val ProfileSctp.maxPathRetransmitLimit: Long?
 val ProfileSctp.outStreams: Long?
     get() = outStreams().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfileSctp.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -10150,7 +10150,7 @@ val ProfileServerLdap.defaultsFrom: String?
 val ProfileServerLdap.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfileServerLdap.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -10262,7 +10262,7 @@ val ProfileServerSsl.mode: String?
 val ProfileServerSsl.ocsp: String?
     get() = ocsp().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfileServerSsl.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -10485,7 +10485,7 @@ var ProfileServerSslEdit.ocsp: String
     get() = writeOnly("ocsp")
     set(value) = setOcsp(value)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 var ProfileServerSslEdit.tmPartition: String
     get() = writeOnly("tm-partition")
     set(value) = setTmPartition(value)
@@ -10654,7 +10654,7 @@ val ProfileSip.maxSessionsPerRegistration: Long?
 val ProfileSip.maxSize: Long?
     get() = maxSize().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfileSip.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -10718,7 +10718,7 @@ val ProfileSmtps.defaultsFrom: String?
 val ProfileSmtps.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfileSmtps.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -10742,7 +10742,7 @@ val ProfileSocks.description: String?
 val ProfileSocks.dnsResolver: String?
     get() = dnsResolver().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfileSocks.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -10770,7 +10770,7 @@ val ProfileSplitsessionclient.defaultsFrom: String?
 val ProfileSplitsessionclient.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfileSplitsessionclient.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -10802,7 +10802,7 @@ val ProfileSplitsessionserver.listenIp: String?
 val ProfileSplitsessionserver.listenPort: Long?
     get() = listenPort().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfileSplitsessionserver.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -10946,7 +10946,7 @@ val ProfileStatistics.field8: String?
 val ProfileStatistics.field9: String?
     get() = field9().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfileStatistics.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -10970,7 +10970,7 @@ val ProfileStream.defaultsFrom: String?
 val ProfileStream.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfileStream.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -11202,7 +11202,7 @@ val ProfileTcp.mptcpTimeout: Long?
 val ProfileTcp.nagle: String?
     get() = nagle().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfileTcp.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -11374,7 +11374,7 @@ val ProfileTcpAnalytics.description: String?
 val ProfileTcpAnalytics.externalLoggingPublisher: String?
     get() = externalLoggingPublisher().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfileTcpAnalytics.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -11402,7 +11402,7 @@ val ProfileTftp.logProfile: String?
 val ProfileTftp.logPublisher: String?
     get() = logPublisher().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfileTftp.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -11422,7 +11422,7 @@ val ProfileTrafficAcceleration.description: String?
 val ProfileTrafficAcceleration.idleTimeout: Long?
     get() = idleTimeout().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfileTrafficAcceleration.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -11494,7 +11494,7 @@ val ProfileUdp.linkQosToClient: String?
 val ProfileUdp.noChecksum: String?
     get() = noChecksum().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfileUdp.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -11566,7 +11566,7 @@ val ProfileWebAcceleration.defaultsFrom: String?
 val ProfileWebAcceleration.metadataCacheMaxSize: Long?
     get() = metadataCacheMaxSize().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfileWebAcceleration.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -11574,7 +11574,7 @@ val ProfileWebAcceleration.tmPartition: String?
 val ProfileWebSecurity.defaultsFrom: String?
     get() = defaultsFrom().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfileWebSecurity.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -11594,7 +11594,7 @@ val ProfileWebsocket.description: String?
 val ProfileWebsocket.masking: String?
     get() = masking().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfileWebsocket.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -11618,7 +11618,7 @@ val ProfileXml.multipleQueryMatches: String?
 val ProfileXml.namespaceMappings: String?
     get() = namespaceMappings().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfileXml.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -11766,7 +11766,7 @@ val Snat.description: String?
 val Snat.mirror: String?
     get() = mirror().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val Snat.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -11830,7 +11830,7 @@ val SnatTranslation.inheritedTrafficGroup: String?
 val SnatTranslation.ipIdleTimeout: String?
     get() = ipIdleTimeout().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val SnatTranslation.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -11862,7 +11862,7 @@ val Snatpool.appService: String?
 val Snatpool.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val Snatpool.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -11894,7 +11894,7 @@ val TacdbCustomdb.lastSyncDatetime: String?
 val TacdbCustomdb.loadStatus: String?
     get() = loadStatus().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val TacdbCustomdb.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -11954,7 +11954,7 @@ val TacdbCustomdbFile.lastUpdateTime: String?
 val TacdbCustomdbFile.mode: Long?
     get() = mode().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val TacdbCustomdbFile.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -11982,7 +11982,7 @@ val TacdbCustomdbFile.updatedBy: String?
 val TacdbLicenseddb.lastSyncDatetime: String?
     get() = lastSyncDatetime().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val TacdbLicenseddb.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -12026,7 +12026,7 @@ val TacdbLicenseddbFile.lastUpdateTime: String?
 val TacdbLicenseddbFile.mode: Long?
     get() = mode().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val TacdbLicenseddbFile.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -12074,7 +12074,7 @@ val TrafficClass.destinationMask: String?
 val TrafficClass.destinationPort: Long?
     get() = destinationPort().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val TrafficClass.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -12351,7 +12351,7 @@ val Virtual.ipIntelligencePolicy: String?
 val Virtual.mobileAppTunnel: String?
     get() = mobileAppTunnel().orElse(null)
 
-/** tm-partition. Administrative partition indicated by this property. Default: `Common`. */
+/** tm-partition. Administrative partition indicated by this property. */
 val Virtual.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -12736,7 +12736,7 @@ var VirtualEdit.mobileAppTunnel: String
     get() = writeOnly("mobile-app-tunnel")
     set(value) = setMobileAppTunnel(value)
 
-/** tm-partition. Administrative partition indicated by this property. Default: `Common`. */
+/** tm-partition. Administrative partition indicated by this property. */
 var VirtualEdit.tmPartition: String
     get() = writeOnly("tm-partition")
     set(value) = setTmPartition(value)
@@ -12883,7 +12883,7 @@ val VirtualAddress.inheritedTrafficGroup: String?
 val VirtualAddress.mask: String?
     get() = mask().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val VirtualAddress.tmPartition: String?
     get() = tmPartition().orElse(null)
 

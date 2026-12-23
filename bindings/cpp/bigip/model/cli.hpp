@@ -80,7 +80,7 @@ class AliasPrivate : public ::bigip::model::Object {
     ::std::optional<::std::string> tm_command() const { return text_("tm-command"); }
     /** description. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** user. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> user() const { return text_("user"); }
@@ -103,7 +103,7 @@ class AliasShared : public ::bigip::model::Object {
     ::std::optional<::std::string> tm_command() const { return text_("tm-command"); }
     /** description. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
 };
 
@@ -181,7 +181,7 @@ class Preference : public ::bigip::model::Object {
     ::std::optional<::std::string> list_all_properties() const { return text_("list-all-properties"); }
     /** pager. Default: `enabled`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> pager() const { return text_("pager"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** prompt. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> prompt() const { return text_("prompt"); }
@@ -232,7 +232,7 @@ class Script : public ::bigip::model::Object {
     ::std::optional<::std::string> verification_status() const { return text_("verification-status"); }
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** proc. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> proc() const { return text_("proc"); }

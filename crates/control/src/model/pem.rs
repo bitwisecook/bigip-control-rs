@@ -56,7 +56,7 @@ impl<'v> ForwardingEndpoint<'v> {
         self.0.text("endpoint-type")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -282,7 +282,7 @@ impl<'v> InterceptionEndpoint<'v> {
         self.0.text("app-service")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -372,7 +372,7 @@ impl<'v> Listener<'v> {
         self.0.text("description")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -429,7 +429,7 @@ impl<'v> Policy<'v> {
         self.0.text("description")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -768,7 +768,7 @@ impl<'v> ProfileDiameterEndpoint<'v> {
         self.0.text("origin-realm")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -841,7 +841,7 @@ impl<'v> ProfileRadiusAaa<'v> {
         self.0.text("description")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -930,7 +930,7 @@ impl<'v> ProfileSpm<'v> {
         self.0.text("fast-vs-name")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -1003,7 +1003,7 @@ impl<'v> ProfileSubscriberMgmt<'v> {
         self.0.text("drop-unknown-traffic-from-server-side")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -1076,7 +1076,7 @@ impl<'v> ProtocolDiameterAvp<'v> {
         self.0.text("parent-avp")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -1124,7 +1124,7 @@ impl<'v> ProtocolProfileGx<'v> {
         self.0.text("description")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -1157,7 +1157,7 @@ impl<'v> ProtocolProfileRadius<'v> {
         self.0.text("description")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -1222,7 +1222,7 @@ impl<'v> ProtocolRadiusAvp<'v> {
         self.0.integer("min-length")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -1319,7 +1319,7 @@ impl<'v> QuotaMgmtRatingGroup<'v> {
         self.0.text("description")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -1376,7 +1376,7 @@ impl<'v> ReportingFormatScript<'v> {
         self.0.text("description")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -1401,7 +1401,7 @@ impl<'v> ServiceChainEndpoint<'v> {
         self.0.text("app-service")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -1756,7 +1756,7 @@ impl<'v> Subscriber<'v> {
         self.0.text("ip-address-list")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -1821,7 +1821,7 @@ impl<'v> SubscriberAttribute<'v> {
         self.0.text("tm-import")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.

@@ -73,7 +73,7 @@ class DistributedApp(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def persist_cidr_ipv4(self) -> int | None:
         """persist-cidr-ipv4. Default: ``32``."""
@@ -409,7 +409,7 @@ class Listener(Object):
         """mask. Default: ``ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def pool(self) -> str | None:
         """pool."""
@@ -2257,7 +2257,7 @@ class PoolA(Object):
         """monitor."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def qos_hit_ratio(self) -> int | None:
         """qos-hit-ratio. Default: ``5``."""
@@ -2371,7 +2371,7 @@ class PoolAaaa(Object):
         """monitor."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def qos_hit_ratio(self) -> int | None:
         """qos-hit-ratio. Default: ``5``."""
@@ -2458,7 +2458,7 @@ class PoolCname(Object):
         """manual-resume. Default: ``disabled``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def qos_hit_ratio(self) -> int | None:
         """qos-hit-ratio. Default: ``5``."""
@@ -2566,7 +2566,7 @@ class PoolMx(Object):
         """max-answers-returned. Default: ``1``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def qos_hit_ratio(self) -> int | None:
         """qos-hit-ratio. Default: ``5``."""
@@ -2656,7 +2656,7 @@ class PoolNaptr(Object):
         """max-answers-returned. Default: ``1``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def qos_hit_ratio(self) -> int | None:
         """qos-hit-ratio. Default: ``5``."""
@@ -2746,7 +2746,7 @@ class PoolSrv(Object):
         """max-answers-returned. Default: ``1``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def qos_hit_ratio(self) -> int | None:
         """qos-hit-ratio. Default: ``5``."""
@@ -3178,7 +3178,7 @@ class WideipA(Object):
         """minimal-response. Default: ``enabled``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def persist_cidr_ipv4(self) -> int | None:
         """persist-cidr-ipv4. Default: ``32``."""
@@ -3244,7 +3244,7 @@ class WideipAaaa(Object):
         """minimal-response. Default: ``enabled``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def persist_cidr_ipv4(self) -> int | None:
         """persist-cidr-ipv4. Default: ``32``."""
@@ -3310,7 +3310,7 @@ class WideipCname(Object):
         """minimal-response. Default: ``enabled``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def persist_cidr_ipv4(self) -> int | None:
         """persist-cidr-ipv4. Default: ``32``."""
@@ -3385,7 +3385,7 @@ class WideipMx(Object):
         """minimal-response. Default: ``enabled``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def persist_cidr_ipv4(self) -> int | None:
         """persist-cidr-ipv4. Default: ``32``."""
@@ -3451,7 +3451,7 @@ class WideipNaptr(Object):
         """minimal-response. Default: ``enabled``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def persist_cidr_ipv4(self) -> int | None:
         """persist-cidr-ipv4. Default: ``32``."""
@@ -3517,7 +3517,7 @@ class WideipSrv(Object):
         """minimal-response. Default: ``enabled``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def persist_cidr_ipv4(self) -> int | None:
         """persist-cidr-ipv4. Default: ``32``."""

@@ -34,7 +34,7 @@ export class ApmAuth extends $kinds.KindObject {
   get debug(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** profile-access. */
   get profileAccess(): string | null;
@@ -78,7 +78,7 @@ export class CertLdap extends $kinds.KindObject {
   get loginFilter(): string | null;
   /** login-name. */
   get loginName(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** port. Default: `389`. */
   get port(): bigint | null;
@@ -152,7 +152,7 @@ export class Ldap extends $kinds.KindObject {
   get ignoreUnknownUser(): string | null;
   /** login-attribute. */
   get loginAttribute(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** port. Default: `389`. */
   get port(): bigint | null;
@@ -192,7 +192,7 @@ export class Ldap extends $kinds.KindObject {
 export class LoginFailures extends $kinds.KindObject {
   static readonly KIND: "auth/login-failures";
   static readonly ACCESS: "read";
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -218,7 +218,7 @@ export class Partition extends $kinds.KindObject {
 export class Password extends $kinds.KindObject {
   static readonly KIND: "auth/password";
   static readonly ACCESS: "read";
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -274,7 +274,7 @@ export class Radius extends $kinds.KindObject {
   get debug(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** retries. Default: `3`. */
   get retries(): bigint | null;
@@ -296,7 +296,7 @@ export class RadiusServer extends $kinds.KindObject {
   get appService(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** port. Default: `1812`. */
   get port(): bigint | null;
@@ -400,7 +400,7 @@ export class Tacacs extends $kinds.KindObject {
   get description(): string | null;
   /** encryption. Default: `enabled`. */
   get encryption(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** protocol. */
   get protocol(): string | null;

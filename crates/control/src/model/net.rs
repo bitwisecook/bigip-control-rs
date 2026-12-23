@@ -71,7 +71,7 @@ impl<'v> Arp<'v> {
         self.0.text("mac-address")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -176,7 +176,7 @@ impl<'v> BwcPolicy<'v> {
         self.0.text("measure")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -217,7 +217,7 @@ impl<'v> BwcPriorityGroup<'v> {
         self.0.text("description")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -265,7 +265,7 @@ impl<'v> BwcProbe<'v> {
         self.0.text("flow-id")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -590,7 +590,7 @@ impl<'v> DnsResolver<'v> {
         self.0.integer("idx")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -703,7 +703,7 @@ impl<'v> FdbTunnel<'v> {
         self.0.text("app-service")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -743,7 +743,7 @@ impl<'v> FdbVlan<'v> {
         self.0.text("app-service")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -1518,7 +1518,7 @@ impl<'v> IpsecIpsecPolicy<'v> {
         self.0.text("mode")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -1793,7 +1793,7 @@ impl<'v> IpsecTrafficSelector<'v> {
         self.0.integer("order")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -2017,7 +2017,7 @@ impl<'v> Ndp<'v> {
         self.0.text("mac-address")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -2883,7 +2883,7 @@ impl<'v> RouteDomain<'v> {
         self.0.text("parent")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -3496,7 +3496,7 @@ impl<'v> RouterAdvertisement<'v> {
         self.0.flag("other-config")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -3875,7 +3875,7 @@ impl<'v> SelfObject<'v> {
         self.0.text("inherited-traffic-group")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -4352,7 +4352,7 @@ impl<'v> ServicePolicy<'v> {
         self.0.text("description")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -4566,7 +4566,7 @@ impl<'v> TimerPolicy<'v> {
         self.0.text("description")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -4767,7 +4767,7 @@ impl<'v> TunnelsEtherip<'v> {
         self.0.text("description")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -4856,7 +4856,7 @@ impl<'v> TunnelsFec<'v> {
         self.0.text("lzo")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -4952,7 +4952,7 @@ impl<'v> TunnelsGeneve<'v> {
         self.0.text("flooding-type")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -5017,7 +5017,7 @@ impl<'v> TunnelsGre<'v> {
         self.0.text("flooding-type")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -5082,7 +5082,7 @@ impl<'v> TunnelsIpip<'v> {
         self.0.text("ds-lite")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -5131,7 +5131,7 @@ impl<'v> TunnelsIpsec<'v> {
         self.0.text("description")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -5196,7 +5196,7 @@ impl<'v> TunnelsLw4o6<'v> {
         self.0.text("lwtbl-file")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -5269,7 +5269,7 @@ impl<'v> TunnelsMap<'v> {
         self.0.text("ip6-prefix")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -5350,7 +5350,7 @@ impl<'v> TunnelsPpp<'v> {
         self.0.integer("lcp-echo-interval")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -5399,7 +5399,7 @@ impl<'v> TunnelsTcpForward<'v> {
         self.0.text("description")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -5488,7 +5488,7 @@ impl<'v> TunnelsTunnel<'v> {
         self.0.integer("mtu")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -5688,7 +5688,7 @@ impl TunnelsTunnelEdit<'_> {
 
     /// Sets `tm-partition`.
     ///
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     pub fn set_tm_partition(&mut self, value: impl Into<Box<str>>) -> &mut Self {
         self.0.set("tm-partition", Value::Text(value.into()));
         self
@@ -5847,7 +5847,7 @@ impl<'v> TunnelsV6rd<'v> {
         self.0.integer("ipv4prefixlen")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -5920,7 +5920,7 @@ impl<'v> TunnelsVxlan<'v> {
         self.0.text("flooding-type")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -5969,7 +5969,7 @@ impl<'v> TunnelsWccp<'v> {
         self.0.text("description")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -6122,7 +6122,7 @@ impl<'v> Vlan<'v> {
         self.0.integer("mtu")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -6258,7 +6258,7 @@ impl<'v> VlanGroup<'v> {
         self.0.text("mode")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.

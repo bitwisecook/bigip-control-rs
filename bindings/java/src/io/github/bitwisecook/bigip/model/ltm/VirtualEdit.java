@@ -745,8 +745,7 @@ public final class VirtualEdit extends Edit {
     }
 
     /**
-     * Sets: tm-partition. Administrative partition indicated by this property. Default: <code>
-     * Common</code>.
+     * Sets: tm-partition. Administrative partition indicated by this property.
      *
      * @param value the value. Null is refused: call <code>clearTmPartition</code>
      */

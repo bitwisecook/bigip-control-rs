@@ -133,7 +133,7 @@ val Cert.lastUpdateTime: String?
 val Cert.mode: Long?
     get() = mode().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val Cert.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -277,7 +277,7 @@ val DeviceObject.multicastPort: Long?
 val DeviceObject.optionalModules: String?
     get() = optionalModules().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val DeviceObject.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -341,7 +341,7 @@ val DeviceGroup.incrementalConfigSyncSizeMax: Long?
 val DeviceGroup.networkFailover: String?
     get() = networkFailover().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val DeviceGroup.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -405,7 +405,7 @@ val KeyObject.lastUpdateTime: String?
 val KeyObject.mode: Long?
     get() = mode().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val KeyObject.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -485,7 +485,7 @@ val TrafficGroup.isFloating: String?
 val TrafficGroup.mac: String?
     get() = mac().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val TrafficGroup.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -537,7 +537,7 @@ val TrustDomain.tmName: String?
 val TrustDomain.nonCaDevices: String?
     get() = nonCaDevices().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val TrustDomain.tmPartition: String?
     get() = tmPartition().orElse(null)
 
