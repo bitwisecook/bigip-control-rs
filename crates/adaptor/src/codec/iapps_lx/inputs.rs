@@ -2,7 +2,7 @@
 
 //! Protected inputs and generation evidence for an iApps LX block.
 
-use bigip_application::iapps_lx::{Block, BlockId};
+use bigip_application::iapps_lx::{Block, BlockId, State};
 use bigip_call::{Call, Class, Delivery, Problem, secret::SecretToken};
 use bigip_object::Value;
 use bigip_planner::iapps_lx::{STATE, can_update, update_inputs};
@@ -141,6 +141,10 @@ impl<E: HttpExchange> RestCodec<E> {
             |body| {
                 let values = take_values(body, &fields)?;
                 *body = json!({});
+                // A bound block takes new inputs only when it binds again.
+                if observed.state == State::Bound {
+                    body["state"] = json!("BINDING");
+                }
                 body["inputProperties"] = Json::Array(values);
                 Ok(())
             },
@@ -149,7 +153,7 @@ impl<E: HttpExchange> RestCodec<E> {
             Err(problem) if problem.delivery == Delivery::NotSent => {
                 return not_sent(safe_error(problem));
             }
-            Err(problem) => return uncertain(Some(&receipt), safe_error(problem)),
+            Err(problem) => return self.lx_failure(call, unit, &receipt, problem),
         };
         let Ok(acknowledged) = decode(&accepted) else {
             return uncertain(
@@ -175,6 +179,7 @@ impl<E: HttpExchange> RestCodec<E> {
         if let Err(problem) = recorder.receipt(attempt, &confirmed) {
             return uncertain(Some(&receipt), problem);
         }
+        self.await_steady_block(call, &id, unit.baseline);
         self.resolve_lx_input_update(call, unit, attempt, Some(&confirmed))
     }
 
@@ -206,7 +211,13 @@ impl<E: HttpExchange> RestCodec<E> {
             );
         }
         let block = match self.read_lx_block(call, &id) {
-            Ok(Some(block)) if block.generation == Some(*generation) && block.state == *state => {
+            // The processor of a bound block writes it again when the bind ends,
+            // so its generation can be later than the acknowledged one.
+            Ok(Some(block))
+                if block.state == *state
+                    && (block.generation == Some(*generation)
+                        || *state == State::Bound && block.generation > Some(*generation)) =>
+            {
                 block
             }
             Ok(_) => {

@@ -164,7 +164,7 @@ impl<E: HttpExchange> RestCodec<E> {
             Err(problem) if problem.delivery == Delivery::NotSent => {
                 return not_sent(safe_error(problem));
             }
-            Err(problem) => return uncertain(Some(&pending), safe_error(problem)),
+            Err(problem) => return self.lx_failure(call, unit, &pending, problem),
         };
         let acknowledged = match decode(&reply) {
             Ok(block) if create.matches(&block) => block.id,

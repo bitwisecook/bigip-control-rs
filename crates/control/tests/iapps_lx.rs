@@ -112,6 +112,8 @@ struct FixtureState {
     generation: u64,
     writes: Vec<String>,
     response: MutationResponse,
+    /// The reads of a block in transition before its processor finishes.
+    settles_after: Option<u32>,
 }
 
 #[derive(Clone, Copy)]
@@ -119,6 +121,14 @@ enum MutationResponse {
     Acknowledged,
     Lost,
     WrongBlock,
+    Refused,
+    /// The refusal of a request while another writer changes the block.
+    RefusedAfterChange,
+}
+
+/// A call that ends soon, for a block that stays in transition.
+fn brief() -> Call {
+    Call::within(std::time::Duration::from_millis(50))
 }
 
 struct WorkloadExchange(Mutex<FixtureState>);
@@ -131,6 +141,33 @@ impl HttpExchange for WorkloadExchange {
             headers: vec![],
             body: serde_json::to_vec(&body).unwrap(),
         };
+        if request.method == "GET" && request.path == BLOCK {
+            let steady = match lifecycle.state {
+                Some("BINDING") => Some("BOUND"),
+                Some("UNBINDING") => Some("UNBOUND"),
+                _ => None,
+            };
+            match (steady, lifecycle.settles_after) {
+                (Some(_), Some(reads @ 1..)) => lifecycle.settles_after = Some(reads - 1),
+                (Some(state), Some(0)) => {
+                    lifecycle.state = Some(state);
+                    lifecycle.generation += 1;
+                }
+                _ => {}
+            }
+        }
+        if matches!(request.method.as_str(), "PATCH" | "DELETE") {
+            match lifecycle.response {
+                MutationResponse::Refused => {
+                    return Ok(reply(400, json!({"code": 400, "message": "refused"})));
+                }
+                MutationResponse::RefusedAfterChange => {
+                    lifecycle.generation += 1;
+                    return Ok(reply(400, json!({"code": 400, "message": "refused"})));
+                }
+                _ => {}
+            }
+        }
         match (request.method.as_str(), request.path.as_str()) {
             ("GET", BLOCK) => match lifecycle.state {
                 Some(state) => Ok(reply(
@@ -155,19 +192,26 @@ impl HttpExchange for WorkloadExchange {
                 }),
             )),
             (method @ ("PATCH" | "DELETE"), BLOCK) => {
+                let mut status = 200;
                 if method == "PATCH" {
                     let body = serde_json::from_slice::<Json>(&request.body).unwrap();
                     if body.get("inputProperties").is_some() {
                         assert!(matches!(lifecycle.state, Some("BOUND" | "UNBOUND")));
-                        assert_eq!(
-                            body,
-                            json!({"inputProperties": [
-                                {"id": "password", "type": "STRING", "value": "replacement-parameter"}
-                            ]})
-                        );
+                        let mut expected = json!({"inputProperties": [
+                            {"id": "password", "type": "STRING", "value": "replacement-parameter"}
+                        ]});
                         if lifecycle.state == Some("BOUND") {
+                            if body.get("state").is_none() {
+                                return Ok(reply(
+                                    400,
+                                    json!({"code": 400, "message": "Unable to PATCH block from BOUND to BOUND state"}),
+                                ));
+                            }
+                            expected["state"] = json!("BINDING");
                             lifecycle.state = Some("BINDING");
+                            status = 202;
                         }
+                        assert_eq!(body, expected);
                     } else {
                         let transition = match lifecycle.state {
                             Some("UNBOUND") => "BINDING",
@@ -176,6 +220,7 @@ impl HttpExchange for WorkloadExchange {
                         };
                         assert_eq!(body, json!({"state": transition}));
                         lifecycle.state = Some(transition);
+                        status = 202;
                     }
                     lifecycle.generation += 1;
                 } else {
@@ -185,14 +230,14 @@ impl HttpExchange for WorkloadExchange {
                 }
                 lifecycle.writes.push(method.into());
                 let id = match lifecycle.response {
-                    MutationResponse::Acknowledged => WORKLOAD,
                     MutationResponse::Lost => {
                         return Err(bigip_transport::lost_reply("fixture lost response"));
                     }
                     MutationResponse::WrongBlock => TEMPLATE,
+                    _ => WORKLOAD,
                 };
                 Ok(reply(
-                    200,
+                    status,
                     json!({
                         "id": id, "value": "fixture-secret-ack", "generation": lifecycle.generation,
                         "name": "shop", "state": lifecycle.state,
@@ -213,6 +258,7 @@ fn workload(state: &'static str, response: MutationResponse) -> (Device, Arc<Wor
         generation: 9,
         writes: vec![],
         response,
+        settles_after: None,
     })));
     let rest = RestDriver::new(Connection::exchange(Arc::clone(&exchange)));
     let providers = Providers::in_memory().secrets(Arc::new(|_: &SecretLookup| {
@@ -297,7 +343,7 @@ fn retirement_checks_the_latest_generation_and_waits_for_unbound_before_delete()
     let preview = tx.preview();
     let unit = &preview.units_for_execution()[0];
     assert!(matches!(
-        codec.submit(&call, unit, "run", "unbind", &receipts),
+        codec.submit(&brief(), unit, "run", "unbind", &receipts),
         Outcome::InDoubt { .. }
     ));
     let restarted = RestCodec::new(Arc::clone(&exchange));
@@ -348,7 +394,7 @@ fn activation_requires_a_bound_generation_and_an_attributed_acknowledgement() {
         let receipts = Receipts::default();
         let codec = RestCodec::new(Arc::clone(&exchange));
         assert!(matches!(
-            codec.submit(&call, unit, "run", "activate", &receipts),
+            codec.submit(&brief(), unit, "run", "activate", &receipts),
             Outcome::InDoubt { .. }
         ));
 
@@ -404,7 +450,7 @@ fn input_update_requires_the_acknowledged_generation_in_steady_state() {
     let id = BlockId::parse(WORKLOAD).unwrap();
     for (response, generation_advanced, committed) in [
         (MutationResponse::Acknowledged, false, true),
-        (MutationResponse::Acknowledged, true, false),
+        (MutationResponse::Acknowledged, true, true),
         (MutationResponse::Lost, false, false),
         (MutationResponse::WrongBlock, false, false),
     ] {
@@ -444,7 +490,7 @@ fn input_update_requires_the_acknowledged_generation_in_steady_state() {
             }),
         );
         assert!(matches!(
-            codec.submit(&call, unit, "run", "update", &receipts),
+            codec.submit(&brief(), unit, "run", "update", &receipts),
             Outcome::InDoubt { .. }
         ));
         let restarted = RestCodec::new(Arc::clone(&exchange));
@@ -470,7 +516,7 @@ fn input_update_requires_the_acknowledged_generation_in_steady_state() {
             let Outcome::Committed { readback, .. } = outcome else {
                 panic!("unexpected outcome {outcome:?}");
             };
-            assert_eq!(readback.revision, Some(10));
+            assert_eq!(readback.revision, Some(10 + u64::from(generation_advanced)));
             assert_eq!(readback.audit.unwrap().verdict.as_str(), "incomplete");
         } else {
             assert!(matches!(outcome, Outcome::InDoubt { .. }), "{outcome:?}");
@@ -537,4 +583,91 @@ fn input_update_requires_the_reviewed_generation_and_complete_input_ids() {
         Outcome::Committed { .. }
     ));
     assert_eq!(exchange.0.lock().unwrap().writes, ["PATCH"]);
+}
+
+fn lifecycle_unit(device: &Device, action: Lifecycle) -> bigip_adaptor::port::Unit {
+    let id = BlockId::parse(WORKLOAD).unwrap();
+    let mut tx = device
+        .iapps_lx_lifecycle(&id, action, "payments", None)
+        .unwrap();
+    tx.load(&Call::new()).unwrap();
+    tx.preview().units_for_execution()[0].clone()
+}
+
+#[test]
+fn an_accepted_change_commits_when_the_block_is_steady() {
+    for (before, action, after) in [
+        ("UNBOUND", Lifecycle::Activate, "BOUND"),
+        ("BOUND", Lifecycle::Deactivate, "UNBOUND"),
+    ] {
+        let (device, exchange) = workload(before, MutationResponse::Acknowledged);
+        exchange.0.lock().unwrap().settles_after = Some(1);
+        let unit = lifecycle_unit(&device, action);
+        let codec = RestCodec::new(Arc::clone(&exchange));
+        let outcome = codec.submit(&Call::new(), &unit, "run", "one", &Receipts::default());
+        let Outcome::Committed { readback, .. } = outcome else {
+            panic!("unexpected outcome {outcome:?}");
+        };
+        assert_eq!(readback.revision, Some(11));
+        let live = exchange.0.lock().unwrap();
+        assert_eq!(live.state, Some(after));
+        assert_eq!(live.writes, ["PATCH"]);
+    }
+}
+
+#[test]
+fn a_refused_change_is_not_in_doubt_unless_the_block_changed() {
+    for (response, refused) in [
+        (MutationResponse::Refused, true),
+        (MutationResponse::RefusedAfterChange, false),
+    ] {
+        for (before, action) in [
+            ("UNBOUND", Lifecycle::Activate),
+            ("BOUND", Lifecycle::Deactivate),
+            ("UNBOUND", Lifecycle::Delete),
+        ] {
+            let (device, exchange) = workload(before, response);
+            let unit = lifecycle_unit(&device, action);
+            let codec = RestCodec::new(Arc::clone(&exchange));
+            let outcome = codec.submit(&Call::new(), &unit, "run", "one", &Receipts::default());
+            assert_eq!(
+                matches!(outcome, Outcome::Refused { .. }),
+                refused,
+                "{outcome:?}"
+            );
+            assert_eq!(matches!(outcome, Outcome::InDoubt { .. }), !refused);
+        }
+    }
+}
+
+#[test]
+fn a_refused_input_update_shows_no_value() {
+    let id = BlockId::parse(WORKLOAD).unwrap();
+    let (device, exchange) = workload("BOUND", MutationResponse::Refused);
+    let token = SecretToken::new("lx-inputs")
+        .unwrap()
+        .with_version("v2")
+        .unwrap();
+    let mut tx = device
+        .iapps_lx_input_update(&id, token, "payments", None)
+        .unwrap();
+    tx.load(&Call::new()).unwrap();
+    let preview = tx.preview();
+    let codec = RestCodec::with_secrets(
+        Arc::clone(&exchange),
+        Arc::new(|_: &SecretLookup| {
+            Ok(Some(
+                json!({"password": "replacement-parameter"})
+                    .to_string()
+                    .into(),
+            ))
+        }),
+    );
+    let unit = &preview.units_for_execution()[0];
+    let outcome = codec.submit(&Call::new(), unit, "run", "update", &Receipts::default());
+    let Outcome::Refused { problem, .. } = outcome else {
+        panic!("unexpected outcome {outcome:?}");
+    };
+    assert_eq!(problem.native.status, Some(400));
+    assert_eq!(problem.native.text, None);
 }

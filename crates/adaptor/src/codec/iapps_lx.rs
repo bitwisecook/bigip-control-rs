@@ -27,6 +27,11 @@ pub(crate) const ROUTE: &str = "route:rest-iapps-lx-block:1";
 
 const BLOCKS: &str = "/mgmt/shared/iapp/blocks";
 
+#[cfg(not(target_family = "wasm"))]
+const CHECK_INTERVAL: std::time::Duration = std::time::Duration::from_millis(200);
+#[cfg(not(target_family = "wasm"))]
+const CHECKS_WITHOUT_DEADLINE: u32 = 50;
+
 impl<E: HttpExchange> RestCodec<E> {
     pub(super) fn lx_block_into(
         &self,
@@ -154,7 +159,9 @@ impl<E: HttpExchange> RestCodec<E> {
         }
         match self.driver.send_raw(call, &request, RetryClass::Once) {
             Ok(reply) => {
-                let identified = reply.status == 200
+                // 202: the device accepted the change and its processor still
+                // runs. The readback shows when the block is steady.
+                let identified = matches!(reply.status, 200 | 202)
                     && serde_json::from_slice::<Json>(&reply.body)
                         .ok()
                         .and_then(|value| {
@@ -172,7 +179,7 @@ impl<E: HttpExchange> RestCodec<E> {
             Err(problem) if problem.delivery == Delivery::NotSent => {
                 return not_sent(safe_error(problem));
             }
-            Err(problem) => return uncertain(Some(&pending), safe_error(problem)),
+            Err(problem) => return self.lx_failure(call, unit, &pending, problem),
         }
         let receipt = Receipt::LxBlock {
             sent: true,
@@ -181,7 +188,48 @@ impl<E: HttpExchange> RestCodec<E> {
         if let Err(problem) = recorder.receipt(attempt, &receipt) {
             return uncertain(Some(&pending), problem);
         }
+        self.await_steady_block(call, &id, unit.baseline);
         self.lx_resolve(call, unit, attempt, Some(&receipt))
+    }
+
+    /// Waits while the processor of a block works on an accepted change, up to
+    /// the deadline of the call. The readback that follows decides the outcome.
+    fn await_steady_block(&self, call: &Call, id: &BlockId, baseline: Option<u64>) {
+        #[cfg(not(target_family = "wasm"))]
+        for check in 0_u32.. {
+            let working = matches!(self.read_lx_block(call, id), Ok(Some(block))
+                if matches!(block.state, State::Binding | State::Unbinding)
+                    || block.generation <= baseline);
+            if !working || call.remaining().is_none() && check == CHECKS_WITHOUT_DEADLINE {
+                return;
+            }
+            call.sleep(CHECK_INTERVAL);
+        }
+        #[cfg(target_family = "wasm")]
+        let _ = (call, id, baseline);
+    }
+
+    /// The outcome of a request that the block service answered with an error,
+    /// or did not answer. A 4xx reply is a refusal, unless the readback shows
+    /// that the block changed.
+    fn lx_failure(&self, call: &Call, unit: &Unit, sent: &Receipt, cause: Problem) -> Outcome {
+        let refused =
+            cause.delivery == Delivery::Answered && matches!(cause.native.status, Some(400..=499));
+        let changed = || {
+            crate::read_codec(call, "iapps-lx", self, &Read::key(unit.key.clone())).is_ok_and(
+                |view| {
+                    view.observation(&unit.key)
+                        .is_none_or(|object| baseline_digest(object) != unit.baseline_digest)
+                },
+            )
+        };
+        if !refused || changed() {
+            return uncertain(Some(sent), safe_error(cause));
+        }
+        Outcome::Refused {
+            step: None,
+            problem: safe_error(cause),
+        }
     }
 
     pub(super) fn lx_resolve(
