@@ -198,6 +198,14 @@ coordinator, reopen the adaptor with the same journal and call
 epoch and phase of each participant. Commit results name the participant
 runs in switch order. Free the JSON outputs with `bigip_text_free`.
 
+A revert stops when another writer changed the device after the switch. The
+stage then stays `decided` and keeps its devices reserved. Call
+`bigip_estate_recover` once more, read each device and decide which value is
+right. Then `bigip_estate_close` ends the stage as `partial`, with the name of
+the person and the reason. It changes no value on a device. The status gives
+the person, the reason and the time in `closed`. The call fails with
+`bigip.lock.held` while a run or a push of the stage has no known result.
+
 ## Adopt objects for an owner
 
 `bigip_device_adopt` records an ownership claim of each object in the journal.

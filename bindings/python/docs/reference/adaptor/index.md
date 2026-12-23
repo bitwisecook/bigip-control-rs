@@ -64,6 +64,14 @@ and the later traffic switch waits for peer convergence and serving
 readiness. Use `Estate.recover()` after an interrupted release and inspect
 `Estate.status(id).config_sync` for the group's recorded evidence.
 
+A revert stops when another writer changed the device after the switch. The
+stage then stays `decided` and keeps its devices reserved. Call
+`Estate.recover()` once more, read each device and decide which value is
+right. Then `Estate.close(id, actor="dana", reason="keep the new ratio")` ends
+the stage as `partial`. It changes no value on a device, and
+`Estate.status(id).closed` gives the actor, the reason and the time. It raises
+`ConflictError` while a run or a push of the stage has no known result.
+
 `device.software_inventory()` reads staged ISO images and boot volume status
 through tmsh. Await it on an `AsyncDevice`.
 `device.software_install(image, sha256, volume, request_id)` drafts an install

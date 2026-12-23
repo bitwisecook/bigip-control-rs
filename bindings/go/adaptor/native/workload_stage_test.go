@@ -27,12 +27,12 @@ components:
   secondary: {kind: ltm/pool, role: secondary, name: /P/west-pool}
 `
 
-func TestWorkloadStageRecoversOnlyItsMatchingIntent(t *testing.T) {
-	ctx := context.Background()
-	east, west := fixture(t), fixture(t)
+// loseSwitchReply answers for a device, and loses the reply of the switch that
+// follows the creation of east-pool.
+func loseSwitchReply(device *native.FixtureDevice) transport.Exchange {
 	var awaitingSwitch atomic.Bool
-	eastExchange := transport.ExchangeFunc(func(ctx context.Context, request *transport.Request) (*transport.Response, error) {
-		reply, err := east.Send(ctx, request)
+	return transport.ExchangeFunc(func(ctx context.Context, request *transport.Request) (*transport.Response, error) {
+		reply, err := device.Send(ctx, request)
 		if err != nil {
 			return nil, err
 		}
@@ -45,8 +45,13 @@ func TestWorkloadStageRecoversOnlyItsMatchingIntent(t *testing.T) {
 		}
 		return reply, nil
 	})
+}
+
+func TestWorkloadStageRecoversOnlyItsMatchingIntent(t *testing.T) {
+	ctx := context.Background()
+	east, west := fixture(t), fixture(t)
 	drivers := native.Drivers{
-		"east-a": {rest(t)(native.Exchange(eastExchange, true))},
+		"east-a": {rest(t)(native.Exchange(loseSwitchReply(east), true))},
 		"west-a": {rest(t)(native.Fixture(west))},
 	}
 	providers := native.Providers{Journal: t.TempDir()}
@@ -134,4 +139,61 @@ func TestWorkloadStageRecoversOnlyItsMatchingIntent(t *testing.T) {
 	if east.Commits() != eastCount || west.Commits() != westCount+1 {
 		t.Fatalf("unexpected commits after recovery: east %d, west %d", east.Commits(), west.Commits())
 	}
+}
+
+func TestAPersonEndsAStageThatStaysDecided(t *testing.T) {
+	ctx := context.Background()
+	east, west := fixture(t), fixture(t)
+	var westPools atomic.Int32
+	westExchange := transport.ExchangeFunc(func(ctx context.Context, request *transport.Request) (*transport.Response, error) {
+		if request.Method == "POST" && request.Target == "/mgmt/tm/ltm/pool" {
+			westPools.Add(1)
+		}
+		return west.Send(ctx, request)
+	})
+	drivers := native.Drivers{
+		"east-a": {rest(t)(native.Exchange(loseSwitchReply(east), true))},
+		"west-a": {rest(t)(native.Exchange(westExchange, true))},
+	}
+	adaptor, _ := open(t, drivers, native.Providers{Journal: t.TempDir()})
+	estate, err := adaptor.Estate()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer estate.Close()
+	stage, err := estate.WorkloadStage(native.WorkloadStageOptions{
+		Release: "release-2", Stage: "fleet", Authorities: []string{"east-a", "west-a"},
+		Document: []byte(placedWorkload), Placement: map[string]string{"primary": "east-a", "secondary": "west-a"},
+		Scope: "fixture endpoints", Policy: "hold",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer stage.Close()
+	if _, err := stage.Commit(ctx); err == nil {
+		t.Fatal("expected a lost reply")
+	}
+	// The switch of east has no known result yet.
+	_, err = estate.CloseStage(ctx, stage.ID(), "dana", "keep the pool")
+	expectCode(t, err, "bigip.lock.held")
+	// This settles the run of east, and leaves the stage as it is.
+	if _, err := adaptor.Recover(ctx); err != nil {
+		t.Fatal(err)
+	}
+	status, err := stage.Status()
+	if err != nil || status.State != "decided" || status.Closed != nil {
+		t.Fatalf("stage status %+v: %v", status, err)
+	}
+	status, err = estate.CloseStage(ctx, stage.ID(), "dana", "keep the pool")
+	if err != nil || status.State != "partial" || status.Closed == nil {
+		t.Fatalf("closed status %+v: %v", status, err)
+	}
+	if status.Closed.Actor != "dana" || status.Closed.Reason != "keep the pool" || status.Closed.At == 0 {
+		t.Fatalf("closure %+v", status.Closed)
+	}
+	if westPools.Load() != 0 || west.Locks() != 0 {
+		t.Fatalf("west got %d pools and keeps %d locks", westPools.Load(), west.Locks())
+	}
+	_, err = estate.CloseStage(ctx, stage.ID(), " ", "keep the pool")
+	expectCode(t, err, "bigip.estate.violations")
 }
