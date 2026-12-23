@@ -128,3 +128,21 @@ form = "link"
 to = ["sys/file/data-group"]
 replace-only = true
 display = "File"
+
+# Kinds with records of the running system and no configuration. On 21.1.0.4
+# a REST list gives no `items`, the status 400 with `enter ramcache
+# identifier`, or the status 403.
+[[record]]
+part = "model"
+record = "runtime"
+id = "ltm/persistence/persist-records"
+
+[[record]]
+part = "model"
+record = "runtime"
+id = "ltm/profile/ramcache"
+
+[[record]]
+part = "model"
+record = "runtime"
+id = "ltm/profile/wa-cache"
