@@ -63,6 +63,45 @@ public class AdaptorTest {
     static final String WEB1 = "/P/web1:8443";
     static final String WEB2 = "/P/web2:8443";
 
+    /** An exchange that runs {@link #hook} one time, before the next request. */
+    static final class Again implements Exchange {
+        final FixtureDevice lab;
+        final AtomicReference<Runnable> hook = new AtomicReference<>();
+
+        Again(FixtureDevice lab) { this.lab = lab; }
+
+        @Override
+        public RestResponse send(RestRequest request) throws Exception {
+            var now = hook.getAndSet(null);
+            if (now != null) now.run();
+            return lab.answer(request);
+        }
+    }
+
+    static void anExchangeCanLoadFromTheDeviceThatCallsIt() {
+        var nested = new AtomicInteger();
+        try (var lab = fixture()) {
+            var driver = new Again(lab);
+            try (var adaptor = Adaptor.open(Map.of("east-a", new RestDriver(Connection.exchange(driver))))) {
+                Device device = adaptor.device("east-a");
+                Key pool = device.key("ltm/pool", POOL);
+                driver.hook.set(() -> nested.set(device.load(pool).size()));
+                assert device.load(pool).size() == 1 && nested.get() == 1;
+            }
+        }
+    }
+
+    static void aCallEndsAfterTheProgramClosesTheAdaptor() throws Exception {
+        try (var lab = fixture()) {
+            var driver = new Again(lab);
+            var adaptor = Adaptor.open(Map.of("east-a", new RestDriver(Connection.exchange(driver))));
+            Device device = adaptor.device("east-a");
+            Key pool = device.key("ltm/pool", POOL);
+            driver.hook.set(adaptor::close);
+            assert device.load(pool).size() == 1;
+        }
+    }
+
     public static void main(String[] args) throws Exception {
         assertionsOn();
         aLoadGivesATypedView();
@@ -85,6 +124,8 @@ public class AdaptorTest {
         anAdoptionIsAClaimInTheJournalAndWritesNothing();
         aClaimBlocksAnotherOwnerUntilItIsRelinquished();
         anAdoptionNeedsTheObjectAsReviewed();
+        anExchangeCanLoadFromTheDeviceThatCallsIt();
+        aCallEndsAfterTheProgramClosesTheAdaptor();
         System.out.println("adaptor: ok");
     }
 

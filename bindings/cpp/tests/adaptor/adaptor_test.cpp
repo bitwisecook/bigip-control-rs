@@ -673,6 +673,30 @@ static void an_archive_resolves_its_passphrase_only_for_an_encrypted_read() {
     expect<bigip::invalid_error>([&] { (void)bigip::Driver::archive(plain, {"zip"}); }, "bigip.archive.format");
 }
 
+static void an_exchange_can_load_from_the_device_that_calls_it() {
+    const auto lab = fixture();
+    const auto alive = std::make_shared<int>(0);
+    const bigip::Device *caller = nullptr;
+    std::size_t nested = 0;
+    {
+        bigip::Drivers drivers;
+        drivers.add("east-a", bigip::Driver::rest(bigip::transport::Connection::driver(
+                                  [&, alive](const bigip::RestMessage &request) {
+                                      if (const auto *device = std::exchange(caller, nullptr)) {
+                                          nested = device->load(device->key("ltm/pool", POOL)).size();
+                                      }
+                                      return lab.answer(request);
+                                  })));
+        const auto adaptor = bigip::Adaptor::open(drivers);
+        const auto device = device_of(adaptor);
+        caller = &device;
+        assert(device.load(device.key("ltm/pool", POOL)).size() == 1 && nested == 1);
+        assert(alive.use_count() > 1);
+    }
+    // The function is gone with the last object that can call it.
+    assert(alive.use_count() == 1);
+}
+
 int main() {
     a_load_gives_a_typed_view();
     a_transaction_commits_and_reverts();
@@ -688,6 +712,7 @@ int main() {
     an_ordered_list_reads_and_writes_through_its_first_driver();
     statistics_use_the_retained_view_and_the_configured_tmctl_driver();
     an_adoption_is_a_claim_that_blocks_another_owner();
+    an_exchange_can_load_from_the_device_that_calls_it();
     std::cout << "adaptor: ok\n";
     return 0;
 }
