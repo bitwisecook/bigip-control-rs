@@ -26,6 +26,14 @@ Adaptor.open(mapOf("east-a" to RestDriver(https)), providers).use { adaptor ->
 }
 ```
 
+The certificate of a device must come from a public certificate authority. Give
+`Connection.https` a `CaCertificates.ofFile` or `CaCertificates.ofPem` of the Java
+binding with your own authorities, such as that of your company. Then only those are
+trusted. The first call fails with the code `bigip.transport.certificate` if the
+certificate is not from them, or does not have the name or the address that you connect
+to in its subject alternative name. The certificate that a new BIG-IP makes for itself
+normally does not have it, so give the device its own certificate first.
+
 ## Packages
 
 The packages have the layer names of the Java binding:

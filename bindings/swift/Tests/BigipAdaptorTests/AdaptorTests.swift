@@ -598,6 +598,10 @@ final class Counter: Sendable {
             == "bigip.connection.authority")
         #expect(await code { _ = try Connection.ssh("bigip.example/x", account: "admin", knownHosts: "/dev/null") }
             == "bigip.connection.authority")
+        for ca in [CaCertificates.pem("no certificate"), .file("/nonexistent/ca.pem")] {
+            #expect(await code { _ = try Connection.https("bigip.example", account: "admin", ca: ca) }
+                == "bigip.connection.ca")
+        }
         let file = try Connection.file("/nonexistent/east-a.ucs")
         #expect(await code { _ = try Connection.shellOverRest(file) } == "bigip.connection.carrier")
         #expect(await code { _ = try Connection.asmShell(file) } == "bigip.connection.carrier")

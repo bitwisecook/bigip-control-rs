@@ -12,7 +12,8 @@ connection = case ENV.fetch("BIGIP_TMSH_TRANSPORT", "ssh")
                BigIP::Connection.ssh("#{host}:#{ENV.fetch('BIGIP_SSH_PORT', '22')}", account, ENV.fetch("BIGIP_KNOWN_HOSTS"))
              when "rest"
                insecure = host == "127.0.0.1" && ENV["BIGIP_REST_TEST_INSECURE"] == "1"
-               https = BigIP::Connection.https("#{host}:#{ENV.fetch('BIGIP_REST_PORT', '443')}", account, verify_tls: !insecure)
+               https = BigIP::Connection.https("#{host}:#{ENV.fetch('BIGIP_REST_PORT', '443')}", account,
+                                                     verify_tls: !insecure, ca_file: ENV["BIGIP_CA_FILE"])
                BigIP::Connection.shell_over_rest(https)
              else
                abort "BIGIP_TMSH_TRANSPORT must be ssh or rest"

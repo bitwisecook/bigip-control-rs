@@ -26,9 +26,24 @@ module BigIP
     # The account, or nil if the connection has none.
     attr_reader :account
 
-    # HTTPS to a management authority, such as "bigip.example:443", for one account.
-    def self.https(authority, account, verify_tls: true)
-      make(:https, text(authority, "the authority"), text(account, "the account"), verify_tls ? true : false,
+    # HTTPS to a management authority, such as "bigip.example:443", for one account. The
+    # certificate of the device must come from a public certificate authority.
+    #
+    # +ca_file:+ or +ca_pem:+ gives your own authorities, such as that of your company, as the path
+    # of a PEM file or as PEM text. Then only those are trusted. It raises InvalidError with the code
+    # "bigip.connection.ca" if you give both, or one of them with <tt>verify_tls: false</tt>, or if
+    # there is no certificate.
+    #
+    # The first call raises IntegrityError with the code "bigip.transport.certificate" if the
+    # certificate is not trusted, or does not have the name or the address that you connect to in its
+    # subject alternative name. The certificate that a new BIG-IP makes for itself normally does not
+    # have it, so it fails also as its own authority.
+    #
+    # Turn +verify_tls:+ off only for a lab. The connection then carries no secret.
+    def self.https(authority, account, verify_tls: true, ca_file: nil, ca_pem: nil)
+      tls = [verify_tls ? true : false, ca_file && text(ca_file.to_s, "the certificate authority file"),
+             ca_pem && text(ca_pem, "the PEM text")].freeze
+      make(:https, text(authority, "the authority"), text(account, "the account"), tls,
            authority: authority, account: account)
     end
 

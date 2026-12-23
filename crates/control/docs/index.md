@@ -64,6 +64,21 @@ let providers = Providers::in_memory().credentials(vault);
 let adaptor = blocking::Adaptor::open([("east-a", RestDriver::new(https))], providers)?;
 ```
 
+The certificate of a device must come from a public certificate authority. The
+`ca` of the options takes a `CaCertificates` with your own authorities, such as
+that of your company. Then only those are trusted. The first call fails with
+the code `bigip.transport.certificate` if the certificate is not from them, or
+does not have the name or the address that you connect to in its subject
+alternative name. The certificate that a new BIG-IP makes for itself normally
+does not have it, so give the device its own certificate first.
+
+```rust,ignore
+let options = https::Options {
+    ca: Some(https::CaCertificates::from_file("company-ca.pem")?),
+    ..Default::default()
+};
+```
+
 A list of drivers for one authority, such as
 `Drivers::from([Driver::from(TmshDriver::new(ssh)), Driver::from(RestDriver::new(https))])`,
 reaches the device through each driver in that order.

@@ -23,6 +23,7 @@ def open_device(path):
     connection = Connection.https(
         authority, environ["BIGIP_USERNAME"],
         verify_tls=not (host == "127.0.0.1" and environ.get("BIGIP_REST_TEST_INSECURE") == "1"),
+        ca_file=environ.get("BIGIP_CA_FILE"),
     )
     providers = Providers(credentials=lambda authority, account: environ["BIGIP_PASSWORD"])
     return Adaptor.open({"site": RestDriver(connection)}, providers).device("site")

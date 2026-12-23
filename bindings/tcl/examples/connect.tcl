@@ -23,8 +23,10 @@ proc connect::https {} {
     set host $::env(BIGIP_HOST)
     # Only the fixture of the tests has a certificate that nobody signed.
     set fixture [expr {$host eq "127.0.0.1" && [setting BIGIP_REST_TEST_INSECURE 0] eq "1"}]
-    return [::bigip::Connection https $host:[setting BIGIP_REST_PORT 443] $::env(BIGIP_USERNAME) \
-        -verify_tls [expr {!$fixture}]]
+    set options [list -verify_tls [expr {!$fixture}]]
+    # The certificate authority of your company or lab, if it is not a public one.
+    if {[info exists ::env(BIGIP_CA_FILE)]} {lappend options -ca_file $::env(BIGIP_CA_FILE)}
+    return [::bigip::Connection https $host:[setting BIGIP_REST_PORT 443] $::env(BIGIP_USERNAME) {*}$options]
 }
 
 # The iControl REST driver.

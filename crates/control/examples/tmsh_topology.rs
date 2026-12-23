@@ -10,7 +10,7 @@ use bigip_control::{
     driver::rest::{Credentials, RestDriver, Session},
     transport::{
         TmshReadCarrier,
-        https::{Https, Options},
+        https::{CaCertificates, Https, Options},
         shell_over_rest::ShellOverRest,
     },
 };
@@ -130,9 +130,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             } else {
                 format!("{host}:{port}")
             };
+            // The certificate authority of your company or lab, if it is not a public one.
+            let ca_file = env::var_os("BIGIP_CA_FILE").map(std::path::PathBuf::from);
             let options = Options {
                 verify_tls: host != "127.0.0.1"
                     || env::var("BIGIP_REST_TEST_INSECURE").as_deref() != Ok("1"),
+                ca: CaCertificates::from_options(ca_file.as_deref(), None)?,
                 timeout: Some(std::time::Duration::from_secs(30)),
                 ..Options::default()
             };

@@ -65,6 +65,7 @@ jobs:
         run: |
           cargo build --locked -p bigip-control --example inspect_rest
           python bindings/tests/test_rest_manual.py "$CARGO_TARGET_DIR/debug/examples/inspect_rest"
+          python bindings/tests/test_private_ca.py -- "$CARGO_TARGET_DIR/debug/examples/inspect_rest"
       - name: Check generated archive and tmsh manuals
         run: |
           python tools/tests/test_tmsh_manual.py
@@ -229,7 +230,9 @@ jobs:
           cc -std=c11 -Wall -Wextra -Werror -pedantic -I bindings bindings/c/examples/driver/inspect_rest.c "$library" -lpthread -ldl -lm -o "$RUNNER_TEMP/c-inspect-rest"
           c++ -std=c++17 -Wall -Wextra -Werror -pedantic -I bindings bindings/cpp/examples/driver/inspect_rest.cpp "$library" -lpthread -ldl -lm -o "$RUNNER_TEMP/cpp-inspect-rest"
           python bindings/tests/test_rest_manual.py --language C -- "$RUNNER_TEMP/c-inspect-rest"
+          python bindings/tests/test_private_ca.py -- "$RUNNER_TEMP/c-inspect-rest"
           python bindings/tests/test_rest_manual.py --language C++ -- "$RUNNER_TEMP/cpp-inspect-rest"
+          python bindings/tests/test_private_ca.py --typed -- "$RUNNER_TEMP/cpp-inspect-rest"
       - name: Check native C and C++ release planning
         run: |
           library="$CARGO_TARGET_DIR/debug/libbigip_control_c.a"
@@ -376,8 +379,10 @@ jobs:
           python bindings/tests/test_rest_virtual_configuration.py -- npm exec --yes --package=node@18.20.8 -- node "$transpiled/examples/adaptor/virtual_configuration.mjs"
           python bindings/tests/test_tmsh_https.py --virtual-configuration -- npm exec --yes --package=node@18.20.8 -- node "$transpiled/examples/adaptor/virtual_configuration.mjs" /Tenant/App/checkout --tmsh
           python bindings/tests/test_rest_manual.py --language JavaScript -- node bindings/js/examples/driver/inspect_rest.mjs
+          python bindings/tests/test_private_ca.py -- node bindings/js/examples/driver/inspect_rest.mjs
           python bindings/tests/test_rest_manual.py --language JavaScript -- npm exec --yes --package=node@18.20.8 -- node bindings/js/examples/driver/inspect_rest.mjs
           python bindings/tests/test_rest_manual.py --language TypeScript -- node bindings/js/examples/driver/inspect_rest.mts
+          python bindings/tests/test_private_ca.py -- node bindings/js/examples/driver/inspect_rest.mts
           python bindings/tests/test_rest_manual.py --language TypeScript -- npm exec --yes --package=node@18.20.8 -- node "$transpiled/examples/driver/inspect_rest.mjs"
           python bindings/tests/test_rest_catalogue_https.py --jobs 4 --out "$RUNNER_TEMP/rest-https/javascript-node26.json" -- node bindings/js/test/driver/rest-catalogue-https.fixture.mjs
           python bindings/tests/test_rest_catalogue_https.py --jobs 4 --out "$RUNNER_TEMP/rest-https/javascript-node18.json" -- npm exec --yes --package=node@18.20.8 -- node bindings/js/test/driver/rest-catalogue-https.fixture.mjs
@@ -395,6 +400,7 @@ jobs:
           python bindings/tests/test_tmsh_fixture.py --raw-change "$CARGO_TARGET_DIR/debug/examples/tmsh_fixture" -- python -m unittest discover -s bindings/python/tests -t bindings/python -p test_tmsh.py
           python bindings/tests/test_archive_fixture.py -- python bindings/python/examples/adaptor/archive.py
           python bindings/tests/test_rest_manual.py --language Python -- python bindings/python/examples/driver/inspect_rest.py
+          python bindings/tests/test_private_ca.py -- python bindings/python/examples/driver/inspect_rest.py
           python bindings/python/examples/adaptor/object.py fixtures/archive-objects.scf ltm/pool /Tenant/App/backend
           python bindings/python/examples/adaptor/observe.py /Common/checkout --scf fixtures/checkout.scf
           python bindings/python/examples/layers.py --typed
@@ -464,6 +470,7 @@ jobs:
             python bindings/tests/test_rest_fixture.py -- "$shell" bindings/tcl/tests/driver/test-rest-fixture.tcl
             TCLLIBPATH="$BIGIP_TCL_PACKAGE_DIR" python bindings/tests/test_rest_target.py -- "$shell" bindings/tcl/examples/driver/rest_target.tcl
             python bindings/tests/test_rest_manual.py --language Tcl -- "$shell" bindings/tcl/examples/driver/inspect_rest.tcl
+            python bindings/tests/test_private_ca.py -- "$shell" bindings/tcl/examples/driver/inspect_rest.tcl
             python bindings/tests/test_rest_catalogue.py -- "$shell" bindings/tcl/tests/driver/test-rest-catalogue.tcl
             python bindings/tests/test_rest_catalogue_https.py --out "$RUNNER_TEMP/rest-https/$shell.json" -- "$shell" bindings/tcl/tests/driver/test-rest-catalogue-https.tcl
             TCLLIBPATH="$BIGIP_TCL_PACKAGE_DIR" python bindings/tests/test_rule_timing.py -- "$shell" bindings/tcl/examples/profile/timing.tcl
@@ -542,6 +549,7 @@ jobs:
           python ../../../bindings/tests/test_objects.py -- env GOTOOLCHAIN=go1.22.12 go run ./model/objects
           python ../../../bindings/tests/test_archive_fixture.py -- go run ./adaptor/archive
           python ../../../bindings/tests/test_rest_manual.py --language Go -- go run ./driver/inspect-rest
+          python ../../../bindings/tests/test_private_ca.py -- go run ./driver/inspect-rest
           python ../../../bindings/tests/test_rest_manual.py --language Go -- env GOTOOLCHAIN=go1.22.12 go run ./driver/inspect-rest
           go run ./adaptor/object -from ../../../fixtures/archive-objects.scf ltm/pool /Tenant/App/backend
       - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
@@ -579,6 +587,7 @@ jobs:
           python bindings/tests/test_tmsh_fixture.py --check-topology-output "$CARGO_TARGET_DIR/debug/examples/tmsh_fixture" -- ruby -I bindings/ruby/lib bindings/ruby/examples/driver/tmsh.rb /Tenant/App/checkout
           python bindings/tests/test_tmsh_https.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/driver/tmsh.rb /Tenant/App/checkout
           python bindings/tests/test_rest_manual.py --language Ruby -- ruby -I bindings/ruby/lib bindings/ruby/examples/driver/inspect_rest.rb
+          python bindings/tests/test_private_ca.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/driver/inspect_rest.rb
       - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
         with:
           ruby-version: '3.4'
@@ -614,6 +623,7 @@ jobs:
           python bindings/tests/test_tmsh_fixture.py --check-topology-output "$CARGO_TARGET_DIR/debug/examples/tmsh_fixture" -- ruby -I bindings/ruby/lib bindings/ruby/examples/driver/tmsh.rb /Tenant/App/checkout
           python bindings/tests/test_tmsh_https.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/driver/tmsh.rb /Tenant/App/checkout
           python bindings/tests/test_rest_manual.py --language Ruby -- ruby -I bindings/ruby/lib bindings/ruby/examples/driver/inspect_rest.rb
+          python bindings/tests/test_private_ca.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/driver/inspect_rest.rb
       - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
         with:
           ruby-version: '4.0'
@@ -646,6 +656,7 @@ jobs:
           python bindings/tests/test_tmsh_fixture.py --check-topology-output "$CARGO_TARGET_DIR/debug/examples/tmsh_fixture" -- ruby -I bindings/ruby/lib bindings/ruby/examples/driver/tmsh.rb /Tenant/App/checkout
           python bindings/tests/test_tmsh_https.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/driver/tmsh.rb /Tenant/App/checkout
           python bindings/tests/test_rest_manual.py --language Ruby -- ruby -I bindings/ruby/lib bindings/ruby/examples/driver/inspect_rest.rb
+          python bindings/tests/test_private_ca.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/driver/inspect_rest.rb
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with:
           distribution: temurin

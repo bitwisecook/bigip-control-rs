@@ -50,6 +50,7 @@ import io.github.bitwisecook.bigip.errors.StaleException;
 import io.github.bitwisecook.bigip.errors.InvalidException;
 import io.github.bitwisecook.bigip.secret.SecretToken;
 import io.github.bitwisecook.bigip.secret.SecretValue;
+import io.github.bitwisecook.bigip.transport.CaCertificates;
 import io.github.bitwisecook.bigip.transport.Connection;
 import io.github.bitwisecook.bigip.transport.Exchange;
 import io.github.bitwisecook.bigip.transport.FixtureDevice;
@@ -717,6 +718,9 @@ public class AdaptorTest {
             var tmsh = new TmshDriver(fixture).withShell(fixture);
             assert tmsh.shell().isPresent() && tmsh.asm().isEmpty() && tmsh.tmui().isEmpty();
             expectCode("bigip.connection.authority", () -> Connection.https("not a host:xx", "admin"));
+            for (var ca : List.of(CaCertificates.ofPem("no certificate"), CaCertificates.ofFile(Path.of("missing.pem")))) {
+                expectCode("bigip.connection.ca", () -> Connection.https("bigip.example", "admin", ca));
+            }
             expectCode("bigip.connection.carrier", () -> Connection.asmShell(fixture));
             var archive = Connection.bytes("a.scf", new byte[0]);
             expectCode("bigip.connection.carrier", () -> Adaptor.open(Map.of("east-a", new RestDriver(archive))));

@@ -16,7 +16,8 @@ def open_writer() -> Writer:
         verify = host != "127.0.0.1" or os.environ.get("BIGIP_REST_TEST_INSECURE") != "1"
         port = int(os.environ.get("BIGIP_REST_PORT", "443"))
         authority = f"[{host}]:{port}" if ":" in host and not host.startswith("[") else f"{host}:{port}"
-        connection = Connection.shell_over_rest(Connection.https(authority, username, verify_tls=verify))
+        https = Connection.https(authority, username, verify_tls=verify, ca_file=os.environ.get("BIGIP_CA_FILE"))
+        connection = Connection.shell_over_rest(https)
     else:
         port = int(os.environ.get("BIGIP_SSH_PORT", "22"))
         authority = f"[{host}]:{port}" if ":" in host and not host.startswith("[") else f"{host}:{port}"

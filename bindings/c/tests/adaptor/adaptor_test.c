@@ -1236,7 +1236,26 @@ static void a_driver_runs_raw_operations_without_an_adaptor(void) {
     bigip_fixture_device_free(lab);
 }
 
+static void private_authorities_need_a_certificate_and_verification(void) {
+    const bigip_tls_options refused[] = {
+        {.ca_pem = "no certificate"},
+        {.ca_file = "missing.pem"},
+        {.ca_file = "missing.pem", .ca_pem = "no certificate"},
+        {.insecure_skip_verify = true, .ca_pem = "no certificate"},
+    };
+    bigip_connection *connection = NULL;
+    for (size_t i = 0; i < sizeof refused / sizeof *refused; ++i) {
+        bigip_error *error = NULL;
+        assert(bigip_connection_https("bigip.example", "admin", &refused[i], &connection, &error) == BIGIP_FAILED);
+        assert(connection == NULL);
+        expect_code(error, "bigip.connection.ca");
+    }
+    assert(bigip_connection_https("bigip.example", "admin", NULL, &connection, NULL) == BIGIP_SUCCEEDED);
+    bigip_connection_free(connection);
+}
+
 int main(void) {
+    private_authorities_need_a_certificate_and_verification();
     a_load_gives_a_typed_view();
     a_transaction_commits_and_reverts();
     edits_converge_pending_and_a_stored_preview();

@@ -162,15 +162,19 @@ impl Connection {
     ///
     /// # Errors
     /// `invalid`, code `bigip.connection.authority`, for an authority that is
-    /// not valid or that holds credentials.
+    /// not valid or that holds credentials, or code `bigip.connection.ca` for
+    /// private certificate authorities without verification.
     #[cfg(not(target_family = "wasm"))]
     pub fn https(
         authority: &str,
         account: &str,
         options: &bigip_transport_https::Options,
     ) -> Result<Self, Error> {
-        let https = bigip_transport_https::Https::new(authority, options)
-            .map_err(|error| invalid_authority(authority, &error.to_string()))?;
+        let https =
+            bigip_transport_https::Https::new(authority, options).map_err(|error| match error {
+                bigip_transport_https::Error::Ca(_) => error.problem().into(),
+                error => invalid_authority(authority, &error.to_string()),
+            })?;
         let mut inner = Inner {
             base: Base::Https {
                 https: Arc::new(https),

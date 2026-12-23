@@ -6,6 +6,14 @@ Create a `::bigip::RestDriver` with an HTTPS connection. `::bigip::Connection ht
 authority with its port, the account and `-verify_tls`, which is 1 by default. The connection
 holds no password. The `credentials` command of the providers gives it at each login.
 
+The certificate of a device must come from a public certificate authority. The option
+`-ca_file` or `-ca_pem` gives your own authorities, such as that of your company, as a PEM
+file or PEM text. Then only those are trusted. The first call fails with the code
+`bigip.transport.certificate` if the certificate is not from them, or does not have the name
+or the address that you connect to in its subject alternative name. The certificate that a
+new BIG-IP makes for itself normally does not have it, so give the device its own
+certificate first.
+
 Give the driver to [`Adaptor open`](adaptor.md) to load and change typed objects, or to
 [Estate preview_with_drivers](../estate/preview-with-drivers.md). The driver also has raw methods,
 which take `-providers` and `-timeout ms`:

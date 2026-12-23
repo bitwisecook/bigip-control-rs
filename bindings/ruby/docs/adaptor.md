@@ -37,9 +37,18 @@ A `Connection` is the transport to one authority. It holds no password: at each
 login, a driver asks the credentials function of the `Providers`. Each
 connection and each driver is frozen.
 
+The certificate of a device must come from a public certificate authority. The
+`ca_file:` or `ca_pem:` of `Connection.https` gives your own authorities, such
+as that of your company, as a PEM file or PEM text. Then only those are
+trusted. The first call fails with the code `bigip.transport.certificate` if
+the certificate is not from them, or does not have the name or the address that
+you connect to in its subject alternative name. The certificate that a new
+BIG-IP makes for itself normally does not have it, so give the device its own
+certificate first.
+
 | Call | Result |
 |---|---|
-| `BigIP::Connection.https(authority, account, verify_tls: true)` | HTTPS to a management authority, such as `bigip.example:443` |
+| `BigIP::Connection.https(authority, account, verify_tls: true, ca_file: nil, ca_pem: nil)` | HTTPS to a management authority, such as `bigip.example:443` |
 | `BigIP::Connection.ssh(authority, account, known_hosts)` | SSH, with an OpenSSH known-hosts file |
 | `BigIP::Connection.shell_over_rest(https)` | The device shell and tmsh through iControl REST of an HTTPS connection |
 | `BigIP::Connection.asm_shell(shell)` | The `/mgmt/tm/asm` routes through the device shell, for `asm:` of `TmshDriver` |

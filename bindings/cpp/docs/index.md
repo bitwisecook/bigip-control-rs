@@ -92,6 +92,14 @@ try {
 - `bigip::transport::Connection` holds no password. `https()` and `ssh()` ask
   the function of `Providers::credentials` at each login, with the authority
   and the account.
+- The certificate of a device must come from a public certificate authority.
+  Give `https()` a `CaCertificates::file` or `CaCertificates::pem` with your
+  own authorities, such as that of your company. Then only those are trusted.
+  The first call fails with the code `bigip.transport.certificate` if the
+  certificate is not from them, or does not have the name or the address that
+  you connect to in its subject alternative name. The certificate that a new
+  BIG-IP makes for itself normally does not have it, so give the device its own
+  certificate first.
 - A driver is a subclass of `bigip::Exchange` or a function. A resolver goes
   to `Providers::secrets`. If your function throws, the library gets no answer,
   and the exception does not go into the C library. A wait with no call nests

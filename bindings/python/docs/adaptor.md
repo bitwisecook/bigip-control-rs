@@ -44,6 +44,14 @@ with device.transaction(request_id="change-42") as tx:
   the function of `Providers.credentials` at each login, with the authority and
   the account. `Connection.exchange(driver)` sends through a driver of your
   program, which adds the credentials itself.
+- The certificate of a device must come from a public certificate authority.
+  The `ca_file` or `ca_pem` of `Connection.https` gives your own authorities,
+  such as that of your company, as a PEM file or PEM text. Then only those are
+  trusted. The first call fails with the code `bigip.transport.certificate` if
+  the certificate is not from them, or does not have the name or the address
+  that you connect to in its subject alternative name. The certificate that a
+  new BIG-IP makes for itself normally does not have it, so give the device its
+  own certificate first.
 - `{"east-a": [TmshDriver(ssh), RestDriver(https)]}` reaches one device
   through more than one driver, in this order. `RestDriver(https,
   tmui=TmuiDriver(https))` writes the items that only the Configuration utility
@@ -141,7 +149,7 @@ you open the adaptor. The read calls are the same for all drivers.
 | --- | --- |
 | `ArchiveDriver(Connection.file(path))` | An SCF file. |
 | `ArchiveDriver(Connection.file(path), format="qkview")` | A supported QKView archive. |
-| `RestDriver(Connection.https(authority, account, verify_tls=True))` | HTTPS to iControl REST. Supply login credentials through `Providers.credentials`. |
+| `RestDriver(Connection.https(authority, account, verify_tls=True, ca_file=None, ca_pem=None))` | HTTPS to iControl REST. Supply login credentials through `Providers.credentials`. |
 | `TmshDriver(Connection.ssh(authority, account, known_hosts))` | Read through SSH, with the known-hosts file that you give. |
 | `TmshDriver(Connection.shell_over_rest(Connection.https(authority, account)))` | Read through the iControl REST utility endpoint. The account must have permission to run the tmsh command. |
 

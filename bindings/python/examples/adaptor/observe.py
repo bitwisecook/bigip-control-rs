@@ -17,7 +17,7 @@ if args.scf:
     providers = None
 else:
     host = os.environ["BIGIP_HOST"]
-    driver = RestDriver(Connection.https(host, os.environ["BIGIP_USERNAME"]))
+    driver = RestDriver(Connection.https(host, os.environ["BIGIP_USERNAME"], ca_file=os.environ.get("BIGIP_CA_FILE")))
     providers = Providers(credentials=lambda authority, account: os.environ["BIGIP_PASSWORD"])
 
 device = Adaptor.open({"site": driver}, providers).device("site")

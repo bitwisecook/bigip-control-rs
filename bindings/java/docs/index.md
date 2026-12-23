@@ -76,6 +76,13 @@ try (var adaptor = Adaptor.open(Map.of("east-a", new RestDriver(https)), provide
   or `exchange`. It holds no password: at each login, a driver asks the
   `credentials` function of the `Providers`, so a rotation needs no new connection.
   `withAccount(account)` gives a copy for another account.
+- **Certificates.** The certificate of a device must come from a public certificate
+  authority. Give `Connection.https` a `CaCertificates.ofFile` or `CaCertificates.ofPem`
+  with your own authorities, such as that of your company. Then only those are trusted.
+  The first call fails with the code `bigip.transport.certificate` if the certificate is
+  not from them, or does not have the name or the address that you connect to in its
+  subject alternative name. The certificate that a new BIG-IP makes for itself normally
+  does not have it, so give the device its own certificate first.
 - **Drivers.** `RestDriver` and `TmshDriver` read and write. `ArchiveDriver` reads a
   UCS, SCF or QKView. Its `withFormat(ArchiveFormat)` refuses another format, and
   `withPassphrase(SecretToken)` names the passphrase of an encrypted UCS, which the resolver of
