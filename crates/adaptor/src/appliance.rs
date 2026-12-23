@@ -1130,6 +1130,8 @@ fn planned(
     crate::full_names::refuse_short(&mut plan);
     refuse_script_text(&mut plan);
     declare_one_way(&mut plan);
+    plan.blockers
+        .extend(crate::codec::node::refuse_made(&edits, baselines));
     let warnings = crate::codec::listener::excluded_vlans(&plan.operations, baselines);
     (plan, warnings)
 }

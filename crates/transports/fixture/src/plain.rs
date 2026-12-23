@@ -14,6 +14,7 @@ use crate::gtm::{self, Objects};
 /// The options of each kind, one on a line: the name in tmsh, the name in REST
 /// and the value of a new object. A number is a number in REST, and one after
 /// `'` is a string there. `-` is `none` in tmsh, and REST leaves the option out.
+/// `fqdn.name` is an option of the block `fqdn`.
 const OPTIONS: [(&str, &str); 6] = [
     (
         "ltm/profile/client-ssl",
@@ -23,6 +24,8 @@ const OPTIONS: [(&str, &str); 6] = [
         "ltm/node",
         "address address -\nconnection-limit connectionLimit 0\ndelay-timeout delayTimeout 0\n\
          description description -\ndynamic-ratio dynamicRatio 1\nephemeral ephemeral false\n\
+         fqdn.address-family fqdn.addressFamily ipv4\nfqdn.autopopulate fqdn.autopopulate disabled\n\
+         fqdn.down-interval fqdn.downInterval 5\nfqdn.interval fqdn.interval '3600\nfqdn.name fqdn.tmName -\n\
          logging logging disabled\nmonitor monitor default\nrate-limit rateLimit disabled\n\
          ratio ratio 1\nsession session user-enabled\nstate state unchecked\n",
     ),
@@ -44,6 +47,43 @@ const OPTIONS: [(&str, &str); 6] = [
          verification-status verificationStatus none\n",
     ),
 ];
+
+/// The object that holds an option, and the name of the option there.
+fn place<'v>(
+    object: &'v mut Map<String, Value>,
+    rest: &str,
+) -> (&'v mut Map<String, Value>, String) {
+    match rest.split_once('.') {
+        Some((block, name)) => {
+            let block = object.entry(block).or_insert_with(|| json!({}));
+            (
+                block.as_object_mut().expect("a block is an object"),
+                name.into(),
+            )
+        }
+        None => (object, rest.into()),
+    }
+}
+
+/// The value of an option.
+fn value<'v>(object: &'v Value, rest: &str) -> Option<&'v Value> {
+    match rest.split_once('.') {
+        Some((block, name)) => object.get(block)?.get(name),
+        None => object.get(rest),
+    }
+}
+
+/// Changes an object. The options that a block leaves out stay.
+pub(crate) fn update(object: &mut Map<String, Value>, field: &str, new: &Value) {
+    match (object.get_mut(field), new) {
+        (Some(Value::Object(old)), Value::Object(new)) if field == "fqdn" => {
+            old.extend(new.clone())
+        }
+        _ => {
+            object.insert(field.into(), new.clone());
+        }
+    }
+}
 
 struct Choice {
     tmsh: &'static str,
@@ -81,16 +121,23 @@ pub(crate) fn defaults(kind: &str, object: &mut Value) {
         return;
     };
     for choice in options(kind) {
+        let (object, name) = place(object, choice.rest);
         // An iRule shows only `ignore-verification true`.
         let is_none = object
-            .get(choice.rest)
+            .get(&name)
             .is_none_or(|v| v == "none" || kind == "ltm/rule" && v == "false");
-        if choice.default != "-" && !object.contains_key(choice.rest) {
+        if choice.default != "-" && !object.contains_key(&name) {
             let value = rest_value(&choice, choice.default);
-            object.insert(choice.rest.into(), value);
+            object.insert(name, value);
         } else if choice.default == "-" && is_none {
-            object.remove(choice.rest);
+            object.remove(&name);
         }
+    }
+    if object
+        .get("fqdn")
+        .is_some_and(|fqdn| fqdn.get("tmName").is_some())
+    {
+        object.entry("address").or_insert_with(|| json!("any6"));
     }
 }
 
@@ -137,8 +184,22 @@ pub(crate) fn line(
         settings => settings,
     };
     let mut settings = settings.iter();
+    let mut block = String::new();
     while let Some(option) = settings.next() {
-        let Some(choice) = options(kind).find(|choice| choice.tmsh == *option) else {
+        match (*option, settings.as_slice().first()) {
+            ("fqdn", Some(&"{")) => {
+                settings.next();
+                block = format!("{option}.");
+                continue;
+            }
+            ("}", _) if !block.is_empty() => {
+                block.clear();
+                continue;
+            }
+            _ => {}
+        }
+        let option = format!("{block}{option}");
+        let Some(choice) = options(kind).find(|choice| choice.tmsh == option) else {
             return Some(Err(format!(
                 "Syntax Error: \"{option}\" unexpected argument"
             )));
@@ -153,7 +214,8 @@ pub(crate) fn line(
             Some(word) => rest_value(&choice, word),
             None => return Some(Err(format!("Syntax Error: {option} needs a value"))),
         };
-        fields.insert(choice.rest.into(), value);
+        let (fields, name) = place(&mut fields, choice.rest);
+        fields.insert(name, value);
     }
     let fields = Value::Object(fields);
     if *verb == "create" {
@@ -169,7 +231,7 @@ pub(crate) fn line(
         return Some(Err(format!("01020036:3: {name} was not found")));
     };
     for (field, value) in fields.as_object().into_iter().flatten() {
-        object[field] = value.clone();
+        update(object.as_object_mut().expect("an object"), field, value);
     }
     object["generation"] = json!(generation);
     defaults(kind, object);
@@ -187,8 +249,19 @@ pub(crate) fn list(objects: &Objects, command: &str) -> Option<Result<String, St
         return Some(Err(format!("01020036:3: {name} was not found")));
     };
     let mut settings = String::new();
+    let mut block = "";
     for choice in options(kind) {
-        let text = match object.get(choice.rest) {
+        let (inside, option) = choice.tmsh.split_once('.').unwrap_or(("", choice.tmsh));
+        if inside != block {
+            let edge = if inside.is_empty() {
+                "}"
+            } else {
+                &format!("{inside} {{")
+            };
+            let _ = writeln!(settings, "    {edge}");
+            block = inside;
+        }
+        let text = match value(object, choice.rest) {
             None if kind == "ltm/rule" => continue,
             None => "none".to_owned(),
             Some(Value::Array(items)) => {
@@ -207,7 +280,7 @@ pub(crate) fn list(objects: &Objects, command: &str) -> Option<Result<String, St
             Some(Value::String(text)) => quote(text).into_owned(),
             Some(value) => value.to_string(),
         };
-        let _ = writeln!(settings, "    {} {text}", choice.tmsh);
+        let _ = writeln!(settings, "    {option} {text}");
     }
     let code = object["apiAnonymous"]
         .as_str()

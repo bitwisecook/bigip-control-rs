@@ -308,7 +308,8 @@ pub fn native(kind: &bigip_object::Kind, reply: &Json) -> Result<Native, Problem
     let unfit =
         |error: ReplyError| Problem::new(Class::Invalid, "bigip.rest.reply", error.to_string());
     let flat = crate::codec::firewall::flat(kind, reply)
-        .or_else(|| crate::codec::listener::flat(kind, reply));
+        .or_else(|| crate::codec::listener::flat(kind, reply))
+        .or_else(|| crate::codec::node::flat(kind, reply));
     let reply = flat.as_ref().unwrap_or(reply);
     let mut input = read_object(kind, reply, crate::schema()).map_err(unfit)?;
     // The rules of an LTM policy, and the actions of each rule, are parts
@@ -989,6 +990,9 @@ pub(crate) fn rest_field(
     if let Some(property) = crate::codec::listener::rest_property(kind, key, name, change) {
         return property;
     }
+    if let Some(property) = crate::codec::node::rest_property(kind, key, name, change) {
+        return property;
+    }
     Ok((
         rest_name_of(kind, name),
         rest_change(kind, key, name, change)?,
@@ -1112,12 +1116,12 @@ fn steps(object: &Observation, ops: &[&Operation]) -> Result<(Vec<Step>, Vec<Nee
         let mut body = rest_identity(key)?;
         for (name, value) in created {
             let (word, value) = rest_field(kind, key, name, &Change::Set(value.clone()))?;
-            body.insert(word, value);
+            crate::codec::node::insert(&mut body, word, value);
         }
         for op in &fields {
             let name = op.field.as_deref().unwrap_or_default();
             let (word, value) = rest_field(kind, key, name, &op.change)?;
-            body.insert(word, value);
+            crate::codec::node::insert(&mut body, word, value);
         }
         parts::into_create(key, &entries, &mut body)?;
         for op in &entries {
@@ -1139,7 +1143,7 @@ fn steps(object: &Observation, ops: &[&Operation]) -> Result<(Vec<Step>, Vec<Nee
             need(op, OBJECT_ROUTE);
             let name = op.field.as_deref().unwrap_or_default();
             let (word, value) = rest_field(kind, key, name, &op.change)?;
-            body.insert(word, value);
+            crate::codec::node::insert(&mut body, word, value);
         }
         crate::codec::listener::drop_pool(&mut body);
         keep_code(object, &fields, &mut body)?;

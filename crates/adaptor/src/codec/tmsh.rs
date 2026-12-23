@@ -102,6 +102,7 @@ pub fn read_files(files: &[TextFile<'_>], plan: &ReadPlan, source: &str) -> Batc
             text_parts(input, file.folder);
             full_parent(input, file.folder);
             crate::codec::listener::from_tmsh(input, file.folder);
+            crate::codec::node::from_tmsh(input);
             crate::codec::script::from_tmsh(input);
             crate::codec::firewall::tmsh_rules(input, file.folder);
             crate::codec::bare_names(input, file.folder);
@@ -1215,7 +1216,8 @@ fn tmsh_setting(
         return word;
     }
     let value = tmsh_change(kind, key, name, change)?;
-    Ok(format!("{} {value}", tmsh_name(kind, name)))
+    Ok(crate::codec::node::tmsh_setting(kind, name, &value)
+        .unwrap_or_else(|| format!("{} {value}", tmsh_name(kind, name))))
 }
 
 /// True when a value needs a merge: a script body, or text with a line break.
@@ -1280,6 +1282,7 @@ fn merge_stanza(object: &Observation, ops: &[&Operation]) -> Result<Option<Strin
         quote(key.name.as_deref().unwrap_or_default())
     );
     let mut options = String::new();
+    let mut name_options = Vec::new();
     for (name, value) in fields {
         let change = Change::Set(value.clone());
         if let Some(setting) = crate::codec::listener::tmsh_setting(kind, key, name, &change, true)
@@ -1293,11 +1296,20 @@ fn merge_stanza(object: &Observation, ops: &[&Operation]) -> Result<Option<Strin
             let _ = writeln!(options, "    {}", word?);
             continue;
         }
+        if let Some(option) =
+            crate::codec::node::tmsh_setting(kind, name, &tmsh_change(kind, key, name, &change)?)
+        {
+            name_options.push(option);
+            continue;
+        }
         let text = match value {
             Value::Text(text) => quote_field(kind.as_str(), name, text).into_owned(),
             other => tmsh_value(kind, key, name, other)?,
         };
         let _ = writeln!(options, "    {} {text}", tmsh_name(kind, name));
+    }
+    for option in crate::codec::node::joined(kind, name_options) {
+        let _ = writeln!(options, "    {option}");
     }
     let mut body = String::new();
     if let Some(code) = code {
@@ -1406,6 +1418,7 @@ fn commands(object: &Observation, ops: &[&Operation]) -> Result<Vec<String>, Pro
             (_, None) => {}
         }
     }
+    let mut settings = crate::codec::node::joined(kind, settings);
     let mut entries = entry_clauses(object, &parts)?;
     if verb == "create" {
         settings.append(&mut entries);
