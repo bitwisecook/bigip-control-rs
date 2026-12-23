@@ -440,16 +440,27 @@ impl Unit {
         let mut out: Vec<Vec<Unit>> = Vec::new();
         for unit in units {
             match out.last_mut() {
-                // A unit of the shell or of the GUI is alone: each is one
-                // update, one edit of a file or one form, and none shares a
-                // native transaction.
-                Some(group) if group[0].family() == unit.family() && !unit.family().alone() => {
+                Some(group)
+                    if group[0].family() == unit.family()
+                        && !unit.is_alone()
+                        && !group[0].is_alone() =>
+                {
                     group.push(unit);
                 }
                 _ => out.push(vec![unit]),
             }
         }
         out
+    }
+
+    /// Whether no native transaction carries the unit with another one. A unit
+    /// of the shell or of the GUI is one update, one edit of a file or one
+    /// form. A merge is one load of a file, which tmsh does not take in a
+    /// transaction.
+    #[must_use]
+    pub fn is_alone(&self) -> bool {
+        let mut steps = self.each().flat_map(|one| &one.steps);
+        self.family().alone() || steps.any(|step| matches!(step, Step::TmshMerge { .. }))
     }
 
     /// The driver family of the unit, from the form of its steps.

@@ -10,7 +10,7 @@ use bigip_control::application::native::{
 use bigip_control::blocking::{Adaptor, Device, Estate, Providers, Stage};
 use bigip_control::driver::rest::RestDriver;
 use bigip_control::transport::Connection;
-use bigip_control::{Adoption, Call, Change, Class, Edit, ObjectRef, pool};
+use bigip_control::{Adoption, Call, Change, Class, Edit, ObjectRef, Value, pool};
 use bigip_transport_fixture::Device as Fixture;
 
 const PLACED: &str = r"
@@ -3100,21 +3100,185 @@ components:
     assert_eq!(dns_names(&west), before);
 }
 
-#[test]
-fn no_native_edit_writes_the_profiles_that_the_device_changes() {
-    let text = PLACED.replace(
-        "    uses:\n      default-pool: service\n",
-        "    spec: {profiles: [/Common/http]}\n",
-    );
-    let error = compile(&Document::parse(&text).unwrap(), "east-a", &placement()).unwrap_err();
-    assert!(
-        error
-            .message
-            .contains("no writable catalogue field profiles"),
-        "{}",
-        error.message
-    );
+const HTTPS_APPLICATION: &str = r"
+version: 1
+application: shop
+owner: web-team
+components:
+  health:
+    kind: ltm/monitor/tcp
+    role: edge
+    name: /P/shop-health
+    spec: {interval: 5, timeout: 16}
+  backend:
+    kind: ltm/pool
+    role: edge
+    name: /P/shop-pool
+    uses: {monitor: health}
+  web:
+    kind: ltm/profile/http
+    role: edge
+    name: /P/shop-http
+    spec: {insert-xforwarded-for: enabled}
+  tls:
+    kind: ltm/profile/client-ssl
+    role: edge
+    name: /P/shop-tls
+  redirect:
+    kind: ltm/rule
+    role: edge
+    name: /P/shop-rule
+    spec:
+      code: |
+        when HTTP_REQUEST {
+          HTTP::header insert X-Shop 1
+        }
+  listener:
+    kind: ltm/virtual
+    role: edge
+    name: /P/shop
+    spec:
+      destination: /P/192.0.2.10:443
+      ip-protocol: tcp
+      snat: automap
+      profiles: {/Common/websocket: {context: all}}
+    uses:
+      default-pool: backend
+      rules: redirect
+      profiles: [web, tls]
+";
 
+/// Only the records for the entries of a virtual server may be missing.
+fn only_profile_records_are_missing(preview: &bigip_control::Preview) {
+    for blocker in &preview.blockers {
+        assert_eq!(blocker.code, "bigip.qualify.capability");
+        assert!(
+            blocker
+                .message
+                .contains("-part of ltm/virtual through route:rest-part:1")
+                || blocker.message.contains("set-member-field of ltm/virtual"),
+            "{blocker}"
+        );
+    }
+}
+
+#[test]
+fn a_document_describes_a_whole_https_application() {
+    let (device, _) = fixture();
+    let plan = workload(HTTPS_APPLICATION);
+    let mut tx = device.workload(&plan, Some("https")).unwrap();
+    tx.load(&Call::new()).unwrap();
+    let preview = tx.preview();
+    only_profile_records_are_missing(&preview);
+    let native = |name: &str| {
+        let found = preview
+            .units
+            .iter()
+            .position(|u| u.footprint.contains(name));
+        let at = found.unwrap_or_else(|| panic!("no unit for {name}"));
+        (at, preview.units[at].native.clone())
+    };
+    let (last, listener) = native("ltm virtual /P/shop");
+    for expected in [
+        r#"{"context":"clientside","name":"/P/shop-tls"}"#,
+        r#"{"name":"/P/shop-http"}"#,
+        r#"{"context":"all","name":"/Common/websocket"}"#,
+        r#""sourceAddressTranslation":{"type":"automap"}"#,
+        r#""rules":["/P/shop-rule"]"#,
+    ] {
+        assert!(listener.contains(expected), "{expected}: {listener}");
+    }
+    assert_eq!(last, preview.units.len() - 1);
+    assert!(
+        native("ltm rule")
+            .1
+            .contains("HTTP::header insert X-Shop 1")
+    );
+}
+
+#[test]
+#[ignore = "needs BIGIP_PRIVATE_CATALOGUE with add-part, remove-part and set-member-field of ltm/virtual on route:rest-part:1"]
+fn an_https_application_is_made_changed_and_reverted() {
+    let call = Call::new();
+    let (device, fixture) = fixture();
+    let run = |text: &str, id: &str| {
+        let mut tx = device.workload(&workload(text), Some(id)).unwrap();
+        tx.load(&call).unwrap();
+        tx
+    };
+    let mut made = run(HTTPS_APPLICATION, "https").commit(&call).unwrap();
+    assert!(made.is_committed());
+    assert_eq!(
+        fixture.virtual_profiles("/P/shop"),
+        [
+            "/P/shop-http",
+            "/P/shop-tls",
+            "/Common/websocket",
+            "/Common/tcp"
+        ]
+    );
+    let again = run(HTTPS_APPLICATION, "https-again");
+    assert_eq!(again.preview().units, []);
+    // The profile that the device added stays, and the preview names it.
+    let preserved = &again.preview().preserved;
+    assert_eq!(preserved.len(), 1, "{preserved:?}");
+    assert_eq!(preserved[0].name.as_deref(), Some("/Common/tcp"));
+
+    let text = HTTPS_APPLICATION
+        .replace("snat: automap", "snat: none")
+        .replace(
+            "{context: all}",
+            "{context: clientside}, /Common/stream: {}",
+        );
+    let mut changed = run(&text, "https-change");
+    assert_eq!(changed.preview().units.len(), 1);
+    let changed = changed.commit(&call).unwrap();
+    assert!(changed.is_committed());
+    let side = |profile: &str| {
+        let key = ("/P/shop".to_owned(), profile.to_owned());
+        fixture.state().contexts.get(&key).cloned()
+    };
+    assert_eq!(side("/Common/websocket").as_deref(), Some("clientside"));
+    assert!(
+        fixture
+            .virtual_profiles("/P/shop")
+            .contains(&"/Common/stream".to_owned())
+    );
+    assert!(changed.revert(&call).unwrap().is_committed());
+    assert_eq!(side("/Common/websocket").as_deref(), Some("all"));
+    assert_eq!(run(HTTPS_APPLICATION, "https-reverted").preview().units, []);
+
+    // The delete also removes the profile that the device added, and no create
+    // gives that back, so the revert needs the word of the program.
+    let refused = made.revert(&call).unwrap_err().to_string();
+    assert!(refused.contains("cannot be undone"), "{refused}");
+    made.accept_irreversible();
+    assert!(made.revert(&call).unwrap().is_committed());
+    let state = fixture.state();
+    assert!(
+        state.virtuals.is_empty() && state.gtm.values().all(std::collections::BTreeMap::is_empty)
+    );
+}
+
+#[test]
+fn a_document_has_the_code_of_a_rule_in_one_place() {
+    let error =
+        |text: &str| compile(&Document::parse(text).unwrap(), "east-a", &placement()).unwrap_err();
+    let digest = format!("sha256:{}", "0".repeat(64));
+    let both = HTTPS_APPLICATION.replace(
+        "    name: /P/shop-rule\n",
+        &format!("    name: /P/shop-rule\n    document: {{format: irule, artifact: '{digest}'}}\n"),
+    );
+    assert!(error(&both).message.contains("both spec and document"));
+    let empty = HTTPS_APPLICATION.replace(
+        "      code: |\n        when HTTP_REQUEST {\n          HTTP::header insert X-Shop 1\n        }\n",
+        "      code: ''\n",
+    );
+    assert!(error(&empty).message.contains("needs the text of an iRule"));
+}
+
+#[test]
+fn a_program_adds_a_profile_as_an_entry_and_not_as_a_field() {
     let (device, fixture) = fixture();
     fixture.add_virtual("/P/listener", &["/Common/http", "/P/ASM_shop"]);
     let key = ObjectRef::new("ltm/virtual", "/P/listener");
@@ -3123,4 +3287,104 @@ fn no_native_edit_writes_the_profiles_that_the_device_changes() {
     change.load(&Call::new()).unwrap();
     assert!(!change.preview().is_ready());
     assert_eq!(change.preview().units_for_execution().len(), 0);
+
+    for (snat, refused) in [("automap", false), ("/P/addresses", false), ("yes", true)] {
+        let mut change = device.transaction(None);
+        change.set(&key, &["snat"], snat.into());
+        change.load(&Call::new()).unwrap();
+        assert_eq!(!change.preview().is_ready(), refused, "{snat}");
+    }
+}
+
+#[test]
+fn a_translation_in_its_native_form_is_refused_before_the_device_sees_it() {
+    let (device, _) = fixture();
+    let key = ObjectRef::new("ltm/virtual", "/P/new");
+    for (field, ready) in [("snat", true), ("source-address-translation", false)] {
+        let mut change = device.transaction(None);
+        let fields: [(String, Value); 2] = [
+            ("destination".into(), "/P/192.0.2.9:80".into()),
+            (field.into(), "automap".into()),
+        ];
+        change.add(&key, fields);
+        change.load(&Call::new()).unwrap();
+        let blockers = &change.preview().blockers;
+        assert_eq!(blockers.is_empty(), ready, "{blockers:?}");
+        assert!(
+            blockers
+                .iter()
+                .all(|b| b.message.contains("set snat to none"))
+        );
+    }
+}
+
+#[test]
+fn the_same_address_as_text_is_no_change() {
+    let call = Call::new();
+    let (device, fixture) = fixture();
+    fixture.add_listener("/P/listener", "192.0.2.10:443");
+    let node = ObjectRef::new("ltm/node", "/P/web1");
+    let mut tx = device.transaction(None);
+    tx.add(&node, [("address".into(), "192.0.2.11".into())]);
+    tx.load(&call).unwrap();
+    assert!(tx.commit(&call).unwrap().is_committed());
+
+    let mut tx = device.transaction(None);
+    let listener = ObjectRef::new("ltm/virtual", "/P/listener");
+    tx.set(&listener, &["destination"], "/P/192.0.2.10:443".into());
+    tx.set(&node, &["address"], "192.0.2.11".into());
+    tx.load(&call).unwrap();
+    assert_eq!(tx.preview().blockers, []);
+    assert_eq!(tx.preview().units, []);
+    let mut tx = device.transaction(None);
+    tx.set(&node, &["address"], "192.0.2.12".into());
+    tx.load(&call).unwrap();
+    assert!(!tx.preview().is_ready());
+}
+
+#[test]
+fn a_change_that_no_revert_can_undo_says_so_before_the_commit() {
+    let call = Call::new();
+    let (device, _) = fixture();
+    let node = ObjectRef::new("ltm/node", "/P/web1");
+    let monitor = ObjectRef::new("ltm/monitor/tcp", "/P/tcp");
+    let mut tx = device.transaction(None);
+    tx.add(&node, [("address".into(), "192.0.2.11".into())]);
+    tx.add(&monitor, []);
+    tx.load(&call).unwrap();
+    assert!(tx.commit(&call).unwrap().is_committed());
+
+    // A description that was empty is empty again after the revert.
+    let mut tx = device.transaction(None);
+    tx.set(&node, &["description"], "one".into());
+    tx.load(&call).unwrap();
+    assert_eq!(tx.preview().irreversible, []);
+    assert_eq!(tx.preview().warnings, []);
+    let changed = tx.commit(&call).unwrap();
+    assert!(changed.revert(&call).unwrap().is_committed());
+
+    // The catalogue has no default for the interval, which this read lacks.
+    let mut tx = device.transaction(None);
+    tx.set(&monitor, &["interval"], 7.into());
+    tx.load(&call).unwrap();
+    let preview = tx.preview();
+    assert_eq!(preview.irreversible.len(), 1);
+    assert!(
+        preview.irreversible[0]
+            .message
+            .contains("interval cannot be undone")
+    );
+
+    // No record shows that this device clears a field of a monitor.
+    let mut tx = device.transaction(None);
+    tx.set(&monitor, &["description"], "one".into());
+    tx.load(&call).unwrap();
+    let preview = tx.preview();
+    assert_eq!(preview.irreversible, []);
+    assert_eq!(preview.warnings.len(), 1);
+    assert!(
+        preview.warnings[0]
+            .message
+            .contains("the revert would be refused")
+    );
 }

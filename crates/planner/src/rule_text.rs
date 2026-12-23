@@ -12,8 +12,8 @@ use bigip_object::{Address, Endpoint, Kind, Value};
 /// True when both values are the same text of an iRule, apart from the
 /// whitespace before the first word and after the last one. The text between
 /// them compares exactly, with its line ends. Also true for two monitor rules
-/// that need the same monitors. For another field, true when
-/// the values are equal.
+/// that need the same monitors, and for text that is the written form of the
+/// other value. For another field, true when the values are equal.
 #[must_use]
 pub fn same(kind: &Kind, field: &str, one: &Value, other: &Value) -> bool {
     match (one, other) {
@@ -48,7 +48,22 @@ pub fn same(kind: &Kind, field: &str, one: &Value, other: &Value) -> bool {
             let endpoint = |text: &str| text.parse::<Endpoint>().ok();
             one == other || endpoint(one).is_some_and(|it| Some(it) == endpoint(other))
         }
+        (Value::Text(text), typed) | (typed, Value::Text(text)) => reads_as(text, typed),
         _ => one == other,
+    }
+}
+
+/// Whether text is the written form of a typed value. A program can give the
+/// address or the destination of an object as text, and the text can have the
+/// folder of the address in front.
+fn reads_as(text: &str, typed: &Value) -> bool {
+    let leaf = text.rsplit('/').next().unwrap_or(text);
+    match typed {
+        Value::Text(other) => text == &**other,
+        Value::Integer(number) => text.parse() == Ok(*number),
+        Value::Address(address) => leaf.parse().as_ref() == Ok(address),
+        Value::Endpoint(endpoint) => text.parse().as_ref() == Ok(endpoint),
+        Value::Flag(_) | Value::List(_) => false,
     }
 }
 

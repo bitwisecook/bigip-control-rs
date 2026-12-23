@@ -297,7 +297,7 @@ listener:
     - {to: protection, through: ltm/policy/rules, name: /P/routing, entry: waf}
 ```
 
-`to` is an `asm/policy` component, `name` is the LTM policy, and `entry` is its rule. The plan requires that the rule names the WAF policy, that the virtual server has the LTM policy, and that it has the profile `/Common/websecurity`. This bridge can only be borrowed. No codec writes the rule, or the policies and the profiles of a virtual server. A tmsh or an archive read gives the rules only as text, so the plan reports the rule as not known and stops.
+`to` is an `asm/policy` component, `name` is the LTM policy, and `entry` is its rule. The plan requires that the rule names the WAF policy, that the virtual server has the LTM policy, and that it has the profile `/Common/websecurity`. This bridge can only be borrowed. No codec writes the rule, or the policies of a virtual server. A tmsh or an archive read gives the rules only as text, so the plan reports the rule as not known and stops.
 
 A pool takes its health monitors through `uses`. A list means that all of them must pass, and their order has no meaning:
 
@@ -310,6 +310,41 @@ backend:
 ```
 
 A rule of at least N monitors is refused. The document has no form for it yet.
+
+One document describes a whole HTTPS application:
+
+```yaml
+tls:
+  kind: ltm/profile/client-ssl
+  role: edge
+  name: /P/shop-tls
+redirect:
+  kind: ltm/rule
+  role: edge
+  name: /P/shop-rule
+  spec:
+    code: |
+      when HTTP_REQUEST { HTTP::header insert X-Shop 1 }
+listener:
+  kind: ltm/virtual
+  role: edge
+  name: /P/shop
+  spec:
+    destination: 192.0.2.10:443
+    ip-protocol: tcp
+    snat: automap
+    profiles: {/Common/http: {}}
+  uses:
+    default-pool: backend
+    rules: redirect
+    profiles: tls
+```
+
+- `profiles` names a component in `uses`, or a full name in `spec`. An SSL profile of the document goes on its own side: `clientside` or `serverside`. For an SSL profile that is not in the document, give `context`.
+- BIG-IP adds a TCP profile when a new virtual server for TCP has none. It stays, and the preview lists it in `preserved`. A revert of the create also deletes that profile entry, and no create gives it back, so the revert needs `accept_irreversible`.
+- `snat` is `none`, `automap` or a component of the kind `ltm/snatpool`. It has the place of `source-address-translation`, which takes no plain word. A type that is not one of these, such as `lsn`, cannot be changed.
+- The source of an iRule goes in `code`, or in a content artefact through `document`, and not in both.
+- tmsh takes no iRule in a transaction. When only tmsh carries the change, the iRule is a step of its own, and the rest goes in one transaction for each run of other objects. The preview lists the steps in `groups`, and the commit needs `accept_ordered`. Over REST, the application is one transaction.
 
 A component lists the entries of its object as a map from the full name to the fields:
 
@@ -327,6 +362,7 @@ backend:
 | Kind | Map | Name of an entry |
 |---|---|---|
 | `ltm/pool` | `members` | `/P/node:443` |
+| `ltm/virtual` | `profiles` | `/P/profile` |
 | `gtm/pool/*` | `members` | `/P/server:/P/virtual` |
 | `gtm/server` | `devices` | A name without a folder |
 | `gtm/server` | `virtual-servers` | `/P/virtual`, or a name without a folder |

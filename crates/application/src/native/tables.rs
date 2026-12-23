@@ -1,9 +1,9 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-//! Tables: the records of a data group, the members of a pool, the devices and
-//! the virtual servers of a DNS server, and the pools of a wide IP. Each of them
-//! is one entry with its own edit, so the entries of other writers stay.
+//! Tables: the records of a data group, the members of a pool, the profiles of a
+//! virtual server, the devices and the virtual servers of a DNS server, and the
+//! pools of a wide IP. Each of them is one entry with its own edit, so the entries of other writers stay.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -16,6 +16,9 @@ use serde_json::{Map, Value as Json};
 use super::compile::{full_path, literal};
 use super::invalid;
 
+const PROFILES: &str = "profiles";
+/// The kinds of the profiles of a virtual server.
+const PROFILE_KINDS: [&str; 3] = ["ltm/profile/*", "apm/profile/*", "security/*"];
 const GROUP: &str = "ltm/data-group/internal";
 /// No device has shown that a record keeps these characters.
 const UNPROVEN: [char; 5] = ['\n', '\r', '\0', '"', '\\'];
@@ -25,6 +28,7 @@ fn tables(kind: &Kind) -> &'static [&'static str] {
     let path = kind.path();
     match path.split('/').collect::<Vec<_>>()[..] {
         ["ltm", "data-group", "internal"] => &["records"],
+        ["ltm", "virtual"] => &[PROFILES],
         ["ltm", "pool"] | ["gtm", "pool", _] => &["members"],
         ["gtm", "server"] => &["devices", "virtual-servers"],
         ["gtm", "wideip", _] => &["pools"],
@@ -38,9 +42,14 @@ pub(super) fn is_table_field(key: &ObjectRef, field: &str) -> bool {
     tables.contains(&field) || field == "unlisted" && !tables.is_empty()
 }
 
-/// The pools that a wide IP can name through `uses`.
+/// The pools that a wide IP can name through `uses`, and the profiles that a
+/// virtual server can name.
 pub(super) fn slot(key: &ObjectRef, field: &str) -> Option<Field> {
     let path = key.kind.path();
+    if path == "ltm/virtual" && field == PROFILES {
+        let kinds = PROFILE_KINDS.map(Kind::new).to_vec();
+        return Some(Field::new(field, Form::Links(kinds)));
+    }
     let record = path.strip_prefix("gtm/wideip/")?;
     (field == "pools").then(|| {
         let pool = Kind::new(&format!("gtm/pool/{record}"));
@@ -49,11 +58,13 @@ pub(super) fn slot(key: &ObjectRef, field: &str) -> Option<Field> {
 }
 
 /// The edits of the entries that a component lists. `used` has the names that
-/// it takes through `uses`, in their order, and they go first.
+/// it takes through `uses`, in their order, and they go first. `components` are
+/// the objects of the document.
 pub(super) fn edits(
     key: &ObjectRef,
     spec: &BTreeMap<String, Json>,
     used: &[Value],
+    components: &[&ObjectRef],
     schema: &Schema,
 ) -> Result<Vec<Edit>, Problem> {
     let words = tables(&key.kind);
@@ -92,7 +103,7 @@ pub(super) fn edits(
             .iter()
             .map(|name| (name, listed.get(name).unwrap_or(&Json::Null)))
             .chain(rest)
-            .map(|(name, fields)| object(key, word, (name, fields), schema));
+            .map(|(name, fields)| object(key, word, (name, fields), components, schema));
         edits.extend(entries.collect::<Result<Vec<_>, _>>()?);
     }
     Ok(edits)
@@ -132,6 +143,7 @@ fn named(kind: &Kind, name: &str) -> (bool, &'static str) {
     };
     let server = |name: &str| full_path(name) || word(name);
     match kind.path().split('/').collect::<Vec<_>>()[..] {
+        ["ltm", "virtual", ..] => (full_path(name), "/P/https"),
         ["ltm", ..] => (full_path(name) && split_port(name).is_some(), "/P/node:443"),
         ["gtm", "pool", ..] => (
             name.split_once(':')
@@ -150,6 +162,7 @@ fn object(
     key: &ObjectRef,
     word: &str,
     (name, fields): (&String, &Json),
+    components: &[&ObjectRef],
     schema: &Schema,
 ) -> Result<Edit, Problem> {
     let kind = Kind::new(&format!("{}/{word}", key.kind.path()));
@@ -183,20 +196,40 @@ fn object(
         };
         desired.insert(field.as_str().into(), value);
     }
+    if *word == *PROFILES
+        && !fields.contains_key("context")
+        && let Some(side) = side(name, components)
+    {
+        desired.insert("context".into(), Desired::Value(side.into()));
+    }
     Ok(entry(key.clone().part(kind, name), desired))
 }
 
-/// The object that an entry names, which must be there before the entry.
-pub(super) fn target(entry: &ObjectRef) -> Option<ObjectRef> {
+/// The side of a virtual server that takes an SSL profile of the document.
+fn side(name: &str, components: &[&ObjectRef]) -> Option<&'static str> {
+    components
+        .iter()
+        .filter(|key| key.name.as_deref() == Some(name))
+        .find_map(|key| match key.kind.path().as_str() {
+            "ltm/profile/client-ssl" => Some("clientside"),
+            "ltm/profile/server-ssl" => Some("serverside"),
+            _ => None,
+        })
+}
+
+/// The object that an entry names, which must be there before the entry. Its
+/// kind can be the start of more than one kind, such as `ltm/profile/*`.
+pub(super) fn target(entry: &ObjectRef) -> Option<(Vec<Kind>, &str)> {
     let name = entry.name.as_deref()?;
     match entry.kind.path().split('/').collect::<Vec<_>>()[..] {
         ["gtm", "pool", _, "members"] => {
             let (server, _) = name.split_once(':')?;
-            Some(ObjectRef::new("gtm/server", server))
+            Some((vec![Kind::new("gtm/server")], server))
         }
         ["gtm", "wideip", record, "pools"] => {
-            Some(ObjectRef::new(&*format!("gtm/pool/{record}"), name))
+            Some((vec![Kind::new(&format!("gtm/pool/{record}"))], name))
         }
+        ["ltm", "virtual", "profiles"] => Some((PROFILE_KINDS.map(Kind::new).to_vec(), name)),
         _ => None,
     }
 }

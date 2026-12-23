@@ -319,6 +319,65 @@ driver = "rest"
 route = "route:rest-object:1"
 version = "21.1.0.4"
 
+# A change of one field of these objects, with its revert (WB-059). The device
+# clears a field of a node or of an HTTP profile. No record shows it for the
+# monitors and for the client SSL profile.
+[[capability]]
+id = "ltm/monitor/http#set-field@rest-object"
+operation = "set-field"
+kind = "ltm/monitor/http"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/monitor/tcp#set-field@rest-object"
+operation = "set-field"
+kind = "ltm/monitor/tcp"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/node#set-field@rest-object"
+operation = "set-field"
+kind = "ltm/node"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/profile/http#set-field@rest-object"
+operation = "set-field"
+kind = "ltm/profile/http"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/profile/client-ssl#set-field@rest-object"
+operation = "set-field"
+kind = "ltm/profile/client-ssl"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/node#clear-field@rest-object"
+operation = "clear-field"
+kind = "ltm/node"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/profile/http#clear-field@rest-object"
+operation = "clear-field"
+kind = "ltm/profile/http"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
 [[capability]]
 id = "ltm/virtual#set-field@tmsh-transaction"
 operation = "set-field"

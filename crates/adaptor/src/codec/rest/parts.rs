@@ -35,6 +35,7 @@ fn place(owner: &ObjectRef, kind: &Kind) -> Result<Place, Problem> {
         ["ltm", "pool", "members"] | ["gtm", "pool", _, "members"] => {
             Ok(Place::Subcollection("members", "members"))
         }
+        ["ltm", "virtual", "profiles"] => Ok(Place::Subcollection("profiles", "profiles")),
         ["gtm", "server", "virtual-servers"] => {
             Ok(Place::Subcollection("virtual-servers", "virtualServers"))
         }

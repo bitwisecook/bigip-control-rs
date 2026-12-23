@@ -3,19 +3,24 @@
 
 //! The DNS module: wide IPs and pools of type A, in the REST form that
 //! 21.1.0.4 gives. A wide IP holds its pools inline, each with its order.
-//! iRules use the same store, because each one is a plain object with its code.
+//! iRules, nodes, TCP monitors and profiles use the same store, because each one
+//! is a plain object.
 
 use std::collections::BTreeMap;
 
 use serde_json::{Value, json};
 
 /// The kinds that the fixture keeps, by their REST path.
-pub const KINDS: [&str; 5] = [
+pub const KINDS: [&str; 9] = [
     "gtm/wideip/a",
     "gtm/pool/a",
     "gtm/server",
     "gtm/rule",
     "ltm/rule",
+    "ltm/node",
+    "ltm/monitor/tcp",
+    "ltm/profile/http",
+    "ltm/profile/client-ssl",
 ];
 
 /// The objects of each kind, by full path, in the REST form.
@@ -32,8 +37,10 @@ pub fn object(kind: &str, full_path: &str, generation: u64, fields: &Value) -> V
         "partition": partition,
         "fullPath": full_path,
         "generation": generation,
-        "enabled": true,
     });
+    if kind.starts_with("gtm/") {
+        object["enabled"] = json!(true);
+    }
     if let (Some(object), Some(fields)) = (object.as_object_mut(), fields.as_object()) {
         for (field, value) in fields {
             if !matches!(field.as_str(), "name" | "partition" | "fullPath") {

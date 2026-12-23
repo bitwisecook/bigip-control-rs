@@ -1,0 +1,173 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+//! Fields that the catalogue does not have: the source address translation of
+//! a virtual server, and the alert timeout of an SSL profile. The device keeps
+//! the translation in an object with a type and a pool, and here it is the one
+//! field `snat`: `none`, `automap` or the name of a SNAT pool. Its profiles are
+//! entries.
+
+use bigip_call::Problem;
+use bigip_conf_tree::{objects::quote, tmsh};
+use bigip_object::{Field, Form, Input, Kind, KindSchema, ObjectRef, Schema, Value};
+use bigip_planner::Change;
+use serde_json::{Value as Json, json};
+
+const VIRTUAL: &str = "ltm/virtual";
+const SNAT: &str = "snat";
+/// The native names of the translation: in tmsh, then in REST.
+const NATIVE: [&str; 2] = ["source-address-translation", "sourceAddressTranslation"];
+const PROFILES: &str = "profiles";
+
+/// The kinds of the catalogue with the fields that it does not have.
+pub(crate) fn kinds(catalogue: &Schema) -> Vec<KindSchema> {
+    let snat = Field::new(SNAT, Form::Link(vec![Kind::new("ltm/snatpool")]))
+        .keywords(&["none", "automap"])
+        .omitted("none");
+    let alert = Field::new("alert-timeout", Form::Text).named("alert-timeout", "alertTimeout");
+    [
+        (VIRTUAL, snat),
+        ("ltm/profile/client-ssl", alert.clone()),
+        ("ltm/profile/server-ssl", alert),
+    ]
+    .into_iter()
+    .filter_map(|(kind, field)| {
+        let known = catalogue.get(&Kind::new(kind))?;
+        known
+            .get(&field.name)
+            .is_none()
+            .then(|| known.clone().field(field))
+    })
+    // The catalogue also has a field `null` here, which is no property.
+    .chain([KindSchema::new("ltm/virtual/profiles")
+        .field(Field::new("context", Form::Text).omitted("all"))])
+    .collect()
+}
+
+fn is_virtual(kind: &Kind) -> bool {
+    kind.path() == VIRTUAL
+}
+
+/// The reply of a virtual server with its translation as one field. A type that
+/// the field does not have, such as `lsn`, keeps its native form there.
+pub(crate) fn flat(kind: &Kind, reply: &Json) -> Option<Json> {
+    let native = reply.get(NATIVE[1]).filter(|_| is_virtual(kind))?;
+    let snat = match native["type"].as_str() {
+        Some(word @ ("none" | "automap")) => json!(word),
+        Some("snat") => super::rest::link_name(&native["pool"])
+            .filter(|pool| pool.starts_with('/'))
+            .map_or_else(|| native.clone(), Json::from),
+        _ => native.clone(),
+    };
+    let mut reply = reply.clone();
+    reply[SNAT] = snat;
+    Some(reply)
+}
+
+/// Reads the translation of a virtual server from the block of tmsh.
+pub(crate) fn from_tmsh(input: &mut Input, folder: &str) {
+    if !is_virtual(&input.kind) {
+        return;
+    }
+    let Some([text]) = input.lists.get(NATIVE[0]).map(Vec::as_slice) else {
+        return;
+    };
+    let inside = text.trim().strip_prefix('{');
+    let Some(inside) = inside.and_then(|text| text.strip_suffix('}')) else {
+        return;
+    };
+    let settings = tmsh::settings(inside);
+    let setting = |name: &str| {
+        let found = settings.iter().find(|setting| setting.key == name)?;
+        Some(tmsh::unquote(&found.value).to_string())
+    };
+    let word = match (setting("type").as_deref(), setting("pool").as_deref()) {
+        (None | Some("none"), None | Some("none")) => "none".to_owned(),
+        (Some("automap"), _) => "automap".to_owned(),
+        (Some("snat"), Some(pool)) if pool.starts_with('/') => pool.to_owned(),
+        (Some("snat"), Some(pool)) if pool != "none" => {
+            format!("{}/{pool}", folder.trim_end_matches('/'))
+        }
+        (kind, pool) => {
+            let native = json!({"type": kind, "pool": pool}).to_string();
+            input.lists.insert(SNAT.into(), vec![native.into()]);
+            return;
+        }
+    };
+    input.words.insert(SNAT.into(), word.into());
+}
+
+/// The type of the translation, and its pool.
+fn translation<'c>(
+    kind: &Kind,
+    key: &ObjectRef,
+    name: &str,
+    change: &'c Change,
+) -> Option<Result<(&'c str, Option<&'c str>), Problem>> {
+    if !is_virtual(kind) || name != SNAT && !NATIVE.contains(&name) {
+        return None;
+    }
+    let refused = || {
+        super::rest::unsupported(
+            key,
+            format!(
+                "{name} is not a value that BIG-IP takes: set snat to none, to automap or to the full name of a SNAT pool"
+            ),
+        )
+    };
+    Some(match change {
+        _ if name != SNAT => Err(refused()),
+        Change::Clear | Change::Null => Ok(("none", None)),
+        Change::Set(Value::Text(text)) => match &**text {
+            word @ ("none" | "automap") => Ok((word, None)),
+            pool if pool.starts_with('/') => Ok(("snat", Some(pool))),
+            _ => Err(refused()),
+        },
+        _ => Err(refused()),
+    })
+}
+
+/// The REST property of the translation, or `None` for another field.
+pub(crate) fn rest_property(
+    kind: &Kind,
+    key: &ObjectRef,
+    name: &str,
+    change: &Change,
+) -> Option<Result<(String, Json), Problem>> {
+    let property = translation(kind, key, name, change)?.map(|(word, pool)| {
+        let mut value = json!({"type": word});
+        if let Some(pool) = pool {
+            value["pool"] = json!(pool);
+        }
+        (NATIVE[1].to_owned(), value)
+    });
+    Some(property)
+}
+
+/// The tmsh setting of the translation or of a plain list of profiles, or
+/// `None` for another field. tmsh takes no list without a verb.
+pub(crate) fn tmsh_setting(
+    kind: &Kind,
+    key: &ObjectRef,
+    name: &str,
+    change: &Change,
+) -> Option<Result<String, Problem>> {
+    if let (true, PROFILES, Change::Set(Value::List(all))) = (is_virtual(kind), name, change)
+        && !all.is_empty()
+    {
+        let all: Vec<_> = all
+            .iter()
+            .map(|profile| quote(&profile.to_string()).into_owned())
+            .collect();
+        return Some(Ok(format!("{PROFILES} add {{ {} }}", all.join(" "))));
+    }
+    let setting = translation(kind, key, name, change)?.map(|(word, pool)| {
+        let pool = pool.map(|pool| format!(" pool {}", quote(pool)));
+        format!(
+            "{} {{ type {word}{} }}",
+            NATIVE[0],
+            pool.unwrap_or_default()
+        )
+    });
+    Some(setting)
+}

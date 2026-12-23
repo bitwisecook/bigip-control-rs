@@ -71,6 +71,8 @@ pub struct Pool {
     /// True for a pool with a monitor. The device then gives the session of an
     /// enabled member as `monitor-enabled`.
     pub monitored: bool,
+    /// The monitor rule that a create gave.
+    pub monitor: Option<String>,
 }
 
 impl Pool {
@@ -162,6 +164,7 @@ impl Default for Pool {
             mode: "round-robin".into(),
             generation: 0,
             monitored: false,
+            monitor: None,
         }
     }
 }
@@ -287,6 +290,8 @@ pub struct State {
     pub ltm_policies: BTreeMap<String, Value>,
     /// The profiles of each virtual server, by full name.
     pub virtuals: BTreeMap<String, Vec<String>>,
+    /// The side of each profile of a virtual server that is not on both sides.
+    pub contexts: BTreeMap<(String, String), String>,
     /// The listeners of the virtual servers that have one.
     pub listeners: BTreeMap<String, Listener>,
     /// More fields of the virtual servers, in the REST form.
@@ -954,11 +959,13 @@ impl State {
             })
             .collect();
         let (partition, short) = name.trim_start_matches('/').split_once('/').unwrap();
-        Some(
-            json!({"kind": "tm:ltm:pool:poolstate", "name": short, "partition": partition, "fullPath": name,
+        let mut json = json!({"kind": "tm:ltm:pool:poolstate", "name": short, "partition": partition, "fullPath": name,
                     "generation": pool.generation, "loadBalancingMode": pool.mode,
-                    "membersReference": {"isSubcollection": true, "items": items}}),
-        )
+                    "membersReference": {"isSubcollection": true, "items": items}});
+        if let Some(monitor) = &pool.monitor {
+            json["monitor"] = json!(monitor);
+        }
+        Some(json)
     }
 
     fn monitor_json(&self, name: &str) -> Option<Value> {
@@ -1289,6 +1296,16 @@ impl State {
     ) -> Result<Value, (u16, String)> {
         let (name, tail) = rest.split_once('/').unwrap_or((rest, ""));
         let name = path_name(name);
+        if method == "POST" && name.is_empty() {
+            return self.create_virtual(body, generation);
+        }
+        if method == "DELETE" && tail.is_empty() && self.virtuals.remove(&name).is_some() {
+            self.listeners.remove(&name);
+            self.virtual_fields.remove(&name);
+            self.contexts.retain(|(owner, _), _| *owner != name);
+            self.generation = generation;
+            return Ok(json!({}));
+        }
         let profiles = self.virtuals.get_mut(&name).ok_or_else(|| {
             (
                 404,
@@ -1298,7 +1315,22 @@ impl State {
         match (method, tail) {
             ("POST", "profiles") => {
                 let profile = body["name"].as_str().unwrap_or_default().to_owned();
+                if profiles.contains(&profile) {
+                    return Err((409, format!("the profile {profile} is on {name} already")));
+                }
+                if let Some(context) = body["context"].as_str() {
+                    let key = (name.clone(), profile.clone());
+                    self.contexts.insert(key, context.into());
+                }
                 profiles.push(profile);
+            }
+            ("PATCH", t) if t.starts_with("profiles/") => {
+                let profile = path_name(t.trim_start_matches("profiles/"));
+                let context = body["context"]
+                    .as_str()
+                    .filter(|_| profiles.contains(&profile));
+                let context = context.ok_or((404, format!("no profile {profile} on {name}")))?;
+                self.contexts.insert((name, profile), context.into());
             }
             ("DELETE", t) if t.starts_with("profiles/") => {
                 let profile = path_name(t.trim_start_matches("profiles/"));
@@ -1318,13 +1350,65 @@ impl State {
                         listener.enabled = body["enabled"] == json!(true);
                     }
                 }
-                if let Some(description) = body.get("description") {
-                    let fields = self.virtual_fields.entry(name).or_default();
-                    fields.insert("description".into(), description.clone());
+                let fields = self.virtual_fields.entry(name).or_default();
+                for field in ["description", "sourceAddressTranslation"] {
+                    if let Some(value) = body.get(field) {
+                        fields.insert(field.into(), value.clone());
+                    }
                 }
             }
             _ => return Err((400, format!("unsupported {method} on {name}/{tail}"))),
         }
+        self.generation = generation;
+        Ok(json!({"generation": generation}))
+    }
+
+    /// A new virtual server. The device adds a TCP profile to one for TCP that
+    /// has none.
+    fn create_virtual(&mut self, body: &Value, generation: u64) -> Result<Value, (u16, String)> {
+        let text = |field: &str| body[field].as_str().unwrap_or_default();
+        let name = format!("/{}/{}", text("partition"), text("name"));
+        if self.virtuals.contains_key(&name) {
+            return Err((409, format!("01020066:3: {name} already exists")));
+        }
+        if body["sourceAddressTranslation"].is_string() {
+            return Err((400, "sourceAddressTranslation must be an object".into()));
+        }
+        let mut profiles = Vec::new();
+        for item in body["profiles"].as_array().into_iter().flatten() {
+            let profile = item.as_str().or(item["name"].as_str()).unwrap_or_default();
+            if let Some(context) = item["context"].as_str() {
+                let key = (name.clone(), profile.to_owned());
+                self.contexts.insert(key, context.into());
+            }
+            profiles.push(profile.to_owned());
+        }
+        if text("ipProtocol") == "tcp" && !profiles.iter().any(|name| name.contains("tcp")) {
+            profiles.push("/Common/tcp".into());
+        }
+        let mut fields = body.as_object().cloned().unwrap_or_default();
+        for field in [
+            "name",
+            "partition",
+            "subPath",
+            "profiles",
+            "destination",
+            "enabled",
+        ] {
+            fields.remove(field);
+        }
+        fields
+            .entry("sourceAddressTranslation")
+            .or_insert_with(|| json!({"type": "none"}));
+        let destination = text("destination").rsplit('/').next().unwrap_or_default();
+        let listener = Listener {
+            destination: destination.into(),
+            enabled: body["disabled"] != json!(true),
+            connections: vec![0],
+        };
+        self.virtuals.insert(name.clone(), profiles);
+        self.listeners.insert(name.clone(), listener);
+        self.virtual_fields.insert(name, fields);
         self.generation = generation;
         Ok(json!({"generation": generation}))
     }
@@ -1387,7 +1471,8 @@ impl State {
                     .split_once('/')
                     .unwrap_or(("Common", p));
                 json!({"kind": "tm:ltm:virtual:profiles:profilesstate", "name": pn, "partition": pp,
-                       "fullPath": p, "context": "all"})
+                       "fullPath": p,
+                       "context": self.contexts.get(&(name.to_owned(), p.clone())).map_or("all", String::as_str)})
             })
             .collect();
         let listener = self.listeners.get(name);
@@ -1445,7 +1530,8 @@ impl State {
         if route.starts_with("/mgmt/tm/ltm/monitor/http/") {
             return self.apply_monitor(method, route, body, generation);
         }
-        if let Some(rest) = route.strip_prefix("/mgmt/tm/ltm/virtual/") {
+        if let Some(rest) = route.strip_prefix("/mgmt/tm/ltm/virtual") {
+            let rest = rest.trim_start_matches('/');
             return self.apply_virtual(method, rest, body, generation);
         }
         if route.starts_with("/mgmt/tm/ltm/policy") {
@@ -1478,6 +1564,7 @@ impl State {
             let mut pool = Pool {
                 mode: mode.into(),
                 generation,
+                monitor: body["monitor"].as_str().map(str::to_owned),
                 ..Pool::default()
             };
             if body.get("members").is_some() {
@@ -1574,6 +1661,7 @@ impl State {
         );
         let ltm_policies = self.ltm_policies.clone();
         let gtm = self.gtm.clone();
+        let contexts = self.contexts.clone();
         for (method, path, body) in &commands {
             if let Err((status, text)) = self.apply(method, path, body) {
                 (
@@ -1590,6 +1678,7 @@ impl State {
                 ) = saved;
                 self.ltm_policies = ltm_policies;
                 self.gtm = gtm;
+                self.contexts = contexts;
                 self.transactions.get_mut(&id).unwrap().0 = "FAILED".into();
                 return error(status, &format!("transaction failed:{text}"));
             }
@@ -2359,6 +2448,45 @@ impl TmshCarrier for Device {
 }
 
 impl Device {
+    /// A merge of one iRule, which is its own load.
+    fn tmsh_merge(&self, text: &str) -> TmshReply {
+        let rule = text
+            .strip_prefix("ltm rule ")
+            .and_then(|text| text.split_once(" {\n"))
+            .and_then(|(name, body)| Some((name, body.trim_end().strip_suffix('}')?)));
+        let stderr = if let Some((name, code)) = rule {
+            let mut state = self.state();
+            state.generation += 1;
+            state.commits += 1;
+            let fields = json!({"apiAnonymous": code.trim_end()});
+            let rule = gtm::object("ltm/rule", name, state.generation, &fields);
+            let rules = state.gtm.entry("ltm/rule".into()).or_default();
+            rules.insert(name.to_owned(), rule);
+            String::new()
+        } else {
+            "Syntax Error: the fixture merges only an iRule".to_owned()
+        };
+        TmshReply {
+            stdout: String::new(),
+            stderr,
+            exit: Some(0),
+        }
+    }
+
+    /// The tmsh text of an iRule, or no text without it.
+    fn tmsh_rule(&self, name: &str) -> TmshReply {
+        let state = self.state();
+        let rule = state.gtm.get("ltm/rule").and_then(|all| all.get(name));
+        let code = rule.and_then(|rule| rule["apiAnonymous"].as_str());
+        TmshReply {
+            stdout: code.map_or_else(String::new, |code| {
+                format!("ltm rule {} {{\n{code}\n}}\n", name.trim_start_matches('/'))
+            }),
+            stderr: String::new(),
+            exit: Some(0),
+        }
+    }
+
     fn answer_tmsh(&self, request: &TmshRequest) -> TmshReply {
         if let Some(input) = request
             .input
@@ -2366,6 +2494,13 @@ impl Device {
             .filter(|input| input.contains("create cli transaction"))
         {
             return self.tmsh_transaction(input);
+        }
+        if let Some((_, text)) = request
+            .input
+            .as_deref()
+            .and_then(|input| input.split_once("load sys config merge from-terminal\n"))
+        {
+            return self.tmsh_merge(text);
         }
         let command = request.command.clone().unwrap_or_default();
         if let Some(name) = self.state().hidden_object(&command) {
@@ -2422,6 +2557,9 @@ impl Device {
         }
         if let Some(rest) = command.split("list ltm monitor http ").nth(1) {
             return self.tmsh_monitor(rest);
+        }
+        if let Some((_, name)) = command.split_once("list ltm rule ") {
+            return self.tmsh_rule(name.split(' ').next().unwrap_or_default());
         }
         if command.contains("list ltm pool") {
             return match self.tmsh_pool(&name) {

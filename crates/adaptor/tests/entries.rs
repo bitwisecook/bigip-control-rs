@@ -441,3 +441,99 @@ ltm pool P/web {
         );
     }
 }
+
+/// As tmsh in the folder `/` lists a virtual server.
+const LISTENER: &str = "\
+ltm virtual P/shop {
+    destination P/192.0.2.10:https
+    ip-protocol tcp
+    profiles {
+        Common/http { }
+        P/tls {
+            context clientside
+        }
+    }
+    source-address-translation {
+        pool P/addresses
+        type snat
+    }
+}
+";
+
+fn on_a_profile(name: &str) -> ObjectRef {
+    owner("ltm/virtual", "/P/shop").part("ltm/virtual/profiles", name)
+}
+
+#[test]
+fn the_profiles_and_the_translation_of_a_virtual_server_go_in_its_create() {
+    let listener = owner("ltm/virtual", "/P/new");
+    let tls = listener.clone().part("ltm/virtual/profiles", "/P/tls");
+    let create = |fields: &[(&str, Value)]| {
+        let destination = ("destination", "192.0.2.10:443".into());
+        let fields: Vec<_> = [destination]
+            .into_iter()
+            .chain(fields.iter().cloned())
+            .collect();
+        add(listener.clone(), &fields)
+    };
+    assert_eq!(
+        commands(&[
+            create(&[("snat", "automap".into())]),
+            add(tls, &[("context", "clientside".into())]),
+        ]),
+        ["create ltm virtual /P/new { destination 192.0.2.10:443 \
+          source-address-translation { type automap } \
+          profiles add { /P/tls { context clientside } } }"]
+    );
+    let names = Value::List(vec!["/Common/http".into(), "/P/tls".into()]);
+    assert_eq!(
+        commands(&[create(&[("profiles", names)])]),
+        ["create ltm virtual /P/new { destination 192.0.2.10:443 \
+          profiles add { /Common/http /P/tls } }"]
+    );
+}
+
+#[test]
+fn the_profiles_and_the_translation_of_a_virtual_server_change_on_their_own() {
+    let listener = owner("ltm/virtual", "/P/shop");
+    let set = |key: &ObjectRef, field: &str, value: Value| Edit::Set {
+        key: key.clone(),
+        path: FieldPath::new([field]),
+        value,
+    };
+    let same = [set(&listener, "snat", "/P/addresses".into())];
+    let seen = baselines_of(LISTENER, &same);
+    let parts = &seen[&listener].parts;
+    let names: Vec<_> = parts
+        .values()
+        .map(|part| part.key.name.as_deref())
+        .collect();
+    assert_eq!(names, [Some("/Common/http"), Some("/P/tls")]);
+    assert_eq!(plan(&seen, &same).operations, []);
+
+    let edits = [
+        set(&listener, "snat", "/P/others".into()),
+        Edit::Delete {
+            key: on_a_profile("/Common/http"),
+        },
+        add(on_a_profile("/P/http"), &[]),
+    ];
+    let change = plan(&seen, &edits);
+    assert_eq!((change.blockers, change.irreversible), (vec![], vec![]));
+    let change = ChangeSet {
+        baselines: seen.into_values().collect(),
+        operations: change.operations,
+    };
+    let steps: Vec<_> = units(&change).unwrap().remove(0).steps;
+    let step = |text: &str| Step::Tmsh {
+        command: format!("modify ltm virtual /P/shop {text}"),
+    };
+    assert_eq!(
+        steps,
+        [
+            step("{ source-address-translation { type snat pool /P/others } }"),
+            step("profiles delete { /Common/http }"),
+            step("profiles add { /P/http { } }"),
+        ]
+    );
+}

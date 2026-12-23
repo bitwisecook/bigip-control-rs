@@ -83,10 +83,10 @@ pub struct Preview {
     /// What the plan cannot check and the program should. A warning blocks
     /// nothing.
     pub warnings: Vec<Problem>,
-    /// The groups of an ordered plan, when no single driver carries the
-    /// switch: each group commits in its own native transaction, with its
+    /// The groups of an ordered plan, when no single native transaction carries
+    /// the switch: each group commits in its own native transaction, with its
     /// readback, so the guarantee is weaker than one switch. Empty when one
-    /// driver carries it.
+    /// transaction carries it.
     pub groups: Vec<Group>,
     /// Digest of the edits and owner from a typed onboarding or workload plan.
     pub typed_intent: Option<String>,
@@ -238,7 +238,7 @@ impl Preview {
             Class::Invalid,
             "bigip.plan.ordered",
             format!(
-                "no single driver carries the change, so it runs as ordered groups, each in its own native transaction ({groups}); accept the weaker guarantee with accept_ordered() before the commit"
+                "no single native transaction carries the change, so it runs as ordered groups, each in its own native transaction ({groups}); accept the weaker guarantee with accept_ordered() before the commit"
             ),
         )
         .operation("adaptor.qualify"))
