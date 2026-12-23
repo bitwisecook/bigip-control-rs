@@ -153,3 +153,27 @@ fn a_cut_during_the_probe_of_the_login_shell_is_a_lost_connection() {
     );
     assert_eq!(problem.delivery, Delivery::NotSent);
 }
+
+#[test]
+fn a_member_with_an_address_can_come_back_after_its_removal() {
+    use bigip_object::ObjectRef;
+    use bigip_planner::{Change, Edit, plan};
+
+    let pool = ObjectRef::new("ltm/pool", "/P/web");
+    let case = Arc::new(support::five_kinds());
+    let device = Device(case.clone());
+    let shell = ShellOverRest::new(RestDriver::new(device.clone()));
+    for bound in [
+        Bound::Codec(Arc::new(RestCodec::new(device))),
+        Bound::Codec(Arc::new(TmshCodec::new(shell))),
+    ] {
+        let baseline = view(&case, &bound).observation(&pool).unwrap().clone();
+        let entry = baseline.parts.values().next().unwrap().key.clone();
+        let plan = plan(
+            &[(pool.clone(), baseline)].into(),
+            &[Edit::Delete { key: entry }],
+        );
+        assert!(plan.irreversible.is_empty(), "{:?}", plan.irreversible);
+        assert!(matches!(plan.operations[0].inverse, Change::Create(_)));
+    }
+}
