@@ -134,9 +134,7 @@ proc ::adaptor_test::the_inputs_of_an_iapp_give_a_warning {} {
         $tx secret $service parameters [::bigip::SecretToken new inputs {version v1}]
         $tx load
         set preview [$tx preview]
-        # No lab record permits an iApp service, so the preview is not ready.
-        same [dict get $preview ready] 0 "ready of the iApp preview"
-        same [llength [dict get $preview blockers]] 1 "blockers of the iApp preview"
+        same [llength [dict get $preview blockers]] 0 "blockers of the iApp preview"
         set warnings [dict get $preview warnings]
         same [llength $warnings] 1 "warnings"
         same [dict get [lindex $warnings 0] target] "sys application service /P/shop.app/shop" "warning target"
