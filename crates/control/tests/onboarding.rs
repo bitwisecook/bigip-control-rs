@@ -1345,6 +1345,39 @@ fn communities_are_counted_and_their_strings_are_hidden() {
 }
 
 #[test]
+fn the_device_preview_hides_each_community() {
+    use bigip_control::baseline::onboarding::SideEffect;
+
+    let document = advisory(json!({STRINGS[2]: {"class": "SnmpCommunity"}}));
+    let earlier = declaration(json!({STRINGS[1]: {"class": "SnmpCommunity"}}));
+    let task = json!({"id": ID, "result": {"status": "OK", "code": 200}, "declaration": earlier});
+    let mut replies = community_baseline();
+    replies.drain(..2);
+    replies[0] = (LATEST, 200, task);
+    replies.push((ADVISORY, 200, json!({"name": "ui.advisory.text"})));
+    let (device, _) = fixture(replies);
+    let preview = device.onboarding_preview(&Call::new(), &document).unwrap();
+    let other = SideEffect::OtherCommunities {
+        device: 2,
+        document: 1,
+    };
+    assert!(preview.side_effects.contains(&other), "{preview:?}");
+    // The document leaves out the community of the earlier one.
+    let restored = entry("hidden-2", "SnmpCommunity");
+    assert!(
+        preview
+            .possible_restores
+            .as_ref()
+            .unwrap()
+            .contains_key(&restored)
+    );
+    let shown = format!("{preview:?}");
+    for text in STRINGS {
+        assert!(!shown.contains(text), "{shown}");
+    }
+}
+
+#[test]
 fn an_unreadable_record_of_do_is_said_in_the_preview() {
     for (status, reply) in [
         (404, json!({"message": "not found"})),
