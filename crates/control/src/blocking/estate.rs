@@ -11,6 +11,7 @@
 
 use std::{
     collections::BTreeSet,
+    fmt::Write as _,
     panic::{AssertUnwindSafe, catch_unwind},
     sync::{Arc, Mutex, PoisonError},
 };
@@ -35,6 +36,9 @@ pub struct EstatePreview {
     /// Verified group evidence keyed by writer.
     pub config_sync: Vec<(String, Convergence)>,
 }
+
+/// The code of a stage that ended with a refusal after its decision.
+const STAGE_PARTIAL: &str = "bigip.estate.partial";
 
 /// The status of an estate transaction, from the journal.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -2236,6 +2240,7 @@ fn refuse(
             outcome.1 = error;
         }
     }
+    let left = left_changed(record, done, &outcomes);
     outcomes.push((record.participants[index].label(), Some(error.clone())));
     outcomes.extend(stopped);
     record.state = EstateState::Partial;
@@ -2244,15 +2249,52 @@ fn refuse(
     Err(Error::Partial(Box::new(bigip_call::Partial {
         problem: Problem::new(
             problem.class,
-            "bigip.estate.partial",
+            STAGE_PARTIAL,
             format!(
-                "{} refused after the decision; policy {}",
+                "{} refused after the decision; policy {}; {left}",
                 record.participants[index].label(),
                 record.policy.as_str()
             ),
         ),
         outcomes,
     })))
+}
+
+/// Names each participant that keeps its switch, and gives the reason of each
+/// switch back that failed or did not stay.
+fn left_changed(
+    record: &EstateRecord,
+    done: &[(String, CommitOutcome)],
+    outcomes: &[(String, Option<Error>)],
+) -> String {
+    let mut kept = Vec::new();
+    let mut reasons = String::new();
+    for ((participant, (label, outcome)), (_, error)) in
+        record.participants.iter().zip(done).zip(outcomes)
+    {
+        let is_back = participant.phase == Phase::Reverted;
+        if !is_back && outcome.is_committed() {
+            kept.push(label.as_str());
+        }
+        let problem = error.as_ref().map(Error::problem);
+        if let Some(problem) = problem.filter(|problem| problem.code != STAGE_PARTIAL) {
+            let what = if is_back {
+                "changed after it went back"
+            } else {
+                "did not go back"
+            };
+            let _ = write!(
+                reasons,
+                "; {label} {what}: {}: {}",
+                problem.code,
+                problem.explained()
+            );
+        }
+    }
+    if kept.is_empty() {
+        return format!("no device keeps the change{reasons}");
+    }
+    format!("not switched back: {}{reasons}", kept.join(", "))
 }
 
 /// Switches back the first participants of a stage, the last switch first, and
@@ -2306,7 +2348,7 @@ fn switch_back(
         for (error, (kept, _)) in errors.iter_mut().zip(done).take(position + 1) {
             if error.is_none() {
                 let text = format!("{label} did not go back, so {kept} keeps its new state");
-                *error = Some(Problem::new(Class::Cancelled, "bigip.estate.partial", text).into());
+                *error = Some(Problem::new(Class::Cancelled, STAGE_PARTIAL, text).into());
             }
         }
         break;
