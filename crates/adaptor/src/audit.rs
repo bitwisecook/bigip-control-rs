@@ -317,12 +317,7 @@ fn images(owner: Option<&Observation>, unit: &Unit) -> Vec<FieldAudit> {
         .iter()
         .map(|op| {
             let after = expect(op);
-            let before = expect(&Operation {
-                target: op.target.clone(),
-                field: op.field.clone(),
-                change: op.inverse.clone(),
-                inverse: op.change.clone(),
-            });
+            let before = expect(&reversed(op));
             let standing = if shows(owner, &after) {
                 Standing::After
             } else if shows(owner, &before) {
@@ -373,6 +368,72 @@ pub(crate) fn settle(
     Outcome::Committed {
         attempt: attempt.into(),
         readback: shown,
+    }
+}
+
+/// The outcome of a switch whose fence names `winner`: the audit of the unit
+/// and of each joined unit. The verdict is the first that is not `committed`.
+pub(crate) fn fenced(
+    source: &dyn Source,
+    call: &Call,
+    unit: &Unit,
+    attempt: &str,
+    winner: &str,
+) -> Outcome {
+    let mut whole: Option<Evidence> = None;
+    for one in unit.each() {
+        let settled = Settled::Fenced {
+            winner: winner.to_owned(),
+            generation: None,
+        };
+        let readback = match audit(source, call, one, attempt, settled) {
+            Outcome::Committed { readback, .. } => readback,
+            other => return other,
+        };
+        let Some(whole) = &mut whole else {
+            whole = Some(readback);
+            continue;
+        };
+        whole.drift.extend(readback.drift);
+        if let (Some(whole), Some(next)) = (&mut whole.audit, readback.audit) {
+            whole.fields.extend(next.fields);
+            if whole.verdict == Verdict::Committed {
+                whole.verdict = next.verdict;
+            }
+        }
+    }
+    // `each` gives at least the unit itself.
+    whole.map_or_else(
+        || audit(source, call, unit, attempt, Settled::Unfenced),
+        |readback| Outcome::Committed {
+            attempt: winner.to_owned(),
+            readback,
+        },
+    )
+}
+
+/// Whether the device shows no change of the unit and its joined units: no
+/// operation shows its after-image, except one that equals the baseline.
+pub(crate) fn untouched(source: &dyn Source, call: &Call, unit: &Unit) -> Result<bool, Problem> {
+    for one in unit.each().filter(|one| !one.operations.is_empty()) {
+        let view = crate::read_codec(call, "readback", source, &Read::keys([one.key.clone()]))?;
+        let owner = view.observation(&one.key);
+        let changed =
+            |op: &Operation| shows(owner, &expect(op)) && !shows(owner, &expect(&reversed(op)));
+        if one.operations.iter().any(changed) {
+            return Ok(false);
+        }
+    }
+    Ok(true)
+}
+
+/// The operation that restores the baseline.
+fn reversed(op: &Operation) -> Operation {
+    Operation {
+        target: op.target.clone(),
+        field: op.field.clone(),
+        change: op.inverse.clone(),
+        inverse: op.change.clone(),
     }
 }
 

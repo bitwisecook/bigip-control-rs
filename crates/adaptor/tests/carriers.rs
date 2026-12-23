@@ -92,8 +92,9 @@ fn a_secret_reaches_tmsh_only_as_input_over_ssh() {
             .map(|(_, input)| input.as_str())
             .filter(|input| input.contains("dummy-one"))
             .collect();
-        let expected = format!("cd /P\ncreate cli transaction\n{line}\nsubmit cli transaction\n");
-        assert_eq!(inputs, [expected], "{login:?}");
+        let rehearsal = format!("cd /P\ncreate cli transaction\n{line}\n");
+        let submit = format!("{rehearsal}submit cli transaction\n");
+        assert_eq!(inputs, [rehearsal, submit], "{login:?}");
     }
 
     let shell = ShellOverRest::new(RestDriver::new(Device(case)));

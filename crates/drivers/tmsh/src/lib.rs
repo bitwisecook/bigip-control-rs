@@ -7,6 +7,7 @@
 //! same replies.
 
 use bigip_call::{Call, Class, Delivery, Native, Problem, RetryClass};
+use bigip_secrets::zeroize::Zeroizing;
 use bigip_transport::{TmshCarrier, TmshReply, TmshRequest};
 
 /// Raw commands, transactions and merges.
@@ -132,50 +133,123 @@ impl<C: TmshCarrier> TmshDriver<C> {
             .map(|reply| reply.stdout)
     }
 
-    /// Runs commands as one `cli transaction`, sent as input, in a folder.
-    /// tmsh refuses a create, a modify or a delete in a transaction in the
-    /// root folder, so the folder is a partition or a folder in one. The lines
-    /// before `submit` are lost if the session closes first; after `submit`
-    /// reaches tmsh, it commits.
+    /// Runs commands as one `cli transaction`, sent as input, in a folder:
+    /// [`Self::rehearse`], then [`Self::commit`]. tmsh refuses a create, a
+    /// modify or a delete in a transaction in the root folder, so the folder
+    /// is a partition or a folder in one.
     ///
     /// # Errors
-    /// The problem of the carrier with its delivery, or the error output as a
-    /// refusal. The input form always exits 0 and writes a failed `submit` to
-    /// the standard output.
+    /// As [`Self::rehearse`] and [`Self::commit`].
     pub fn transaction(
         &self,
         call: &Call,
         folder: &str,
         lines: &[String],
     ) -> Result<TmshReply, Problem> {
-        self.input(
-            call,
-            transaction_input(folder, lines),
-            false,
-            steps::TRANSACTION.class,
-        )
+        self.commit(call, self.rehearse(call, folder, lines, false)?)
     }
 
-    /// Runs commands as one `cli transaction`, as [`Self::transaction`]
-    /// does, when a line holds a secret. The carrier must protect the input.
-    /// tmsh can repeat a value in another form than the one it got, so a
-    /// problem keeps its class, its delivery and its message ID, and no text
-    /// of the device or of the carrier.
+    /// As [`Self::transaction`], when a line holds a secret.
     ///
     /// # Errors
-    /// `bigip.secret.not-allowed` before any send, or as
-    /// [`Self::transaction`].
+    /// As [`Self::transaction`].
     pub fn secret_transaction(
         &self,
         call: &Call,
         folder: &str,
         lines: &[String],
     ) -> Result<(), Problem> {
-        self.protects_input()?;
-        let input = transaction_input(folder, lines);
-        self.input(call, input, true, steps::TRANSACTION.class)
+        self.commit(call, self.rehearse(call, folder, lines, true)?)
             .map(drop)
-            .map_err(without_text)
+    }
+
+    /// Sends the lines of a transaction without the `submit`, in a session
+    /// that then ends, so tmsh drops them. tmsh goes on after a line that it
+    /// does not take, and a `submit` then commits the other lines. The input
+    /// is one piece on each carrier, so nothing can hold the `submit` back in
+    /// the same session.
+    ///
+    /// When a line holds a secret, the carrier must protect the input, and a
+    /// problem has no text of the device: tmsh can repeat a value in another
+    /// form than the one it got.
+    ///
+    /// # Errors
+    /// `bigip.secret.not-allowed` before any send, the refusal of a line, or
+    /// the problem of the carrier. Nothing changed.
+    pub fn rehearse(
+        &self,
+        call: &Call,
+        folder: &str,
+        lines: &[String],
+        secret: bool,
+    ) -> Result<Rehearsed, Problem> {
+        if secret {
+            self.protects_input()?;
+        }
+        let input = Zeroizing::new(transaction_input(folder, lines));
+        let unsent = input[..input.len() - SUBMIT.len()].to_owned();
+        let reply = self.input(call, unsent, secret, RetryClass::Session);
+        reply
+            .and_then(|reply| {
+                if reply.stdout.matches(TAKEN).count() == lines.len() {
+                    return Ok(());
+                }
+                Err(native_error(&reply, RetryClass::Session))
+            })
+            .map_err(|mut problem| {
+                if problem.delivery != Delivery::Answered {
+                    problem.delivery = Delivery::NotSent;
+                }
+                if secret {
+                    without_text(problem)
+                } else {
+                    problem
+                }
+            })?;
+        Ok(Rehearsed {
+            input,
+            lines: lines.len(),
+            secret,
+        })
+    }
+
+    /// Sends a transaction with its `submit`, once. After `submit` reaches
+    /// tmsh, it commits.
+    ///
+    /// # Errors
+    /// The problem of the carrier with its delivery, or the refusal of tmsh.
+    /// The `submit` was sent, so read the device before you trust a refusal.
+    /// The delivery is [`Delivery::MaybeDelivered`] when tmsh did not take a
+    /// line that it took in the rehearsal: the others possibly committed.
+    pub fn commit(&self, call: &Call, rehearsed: Rehearsed) -> Result<TmshReply, Problem> {
+        let Rehearsed {
+            input,
+            lines,
+            secret,
+        } = rehearsed;
+        self.input(
+            call,
+            String::clone(&input),
+            secret,
+            steps::TRANSACTION.class,
+        )
+        .and_then(|reply| {
+            if reply.stdout.matches(TAKEN).count() == lines {
+                return Ok(reply);
+            }
+            Err(native_error(&reply, steps::TRANSACTION.class).delivered(Delivery::MaybeDelivered))
+        })
+        .map_err(|mut problem| {
+            let text = problem.native.text.as_deref().unwrap_or_default();
+            if text.contains(SYNTAX) && !text.contains(FAILED) {
+                problem.delivery = Delivery::MaybeDelivered;
+            }
+            if secret {
+                without_text(problem)
+            } else {
+                problem
+            }
+        })
     }
 
     /// Whether the input of this driver can hold a secret. No I/O.
@@ -334,6 +408,24 @@ impl<C: TmshCarrier> TmshDriver<C> {
     }
 }
 
+/// A transaction whose lines tmsh took in a session without a `submit`.
+pub struct Rehearsed {
+    input: Zeroizing<String>,
+    lines: usize,
+    secret: bool,
+}
+
+/// A line can hold a secret, so this does not show it.
+impl std::fmt::Debug for Rehearsed {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("Rehearsed")
+            .field("lines", &self.lines)
+            .field("secret", &self.secret)
+            .finish_non_exhaustive()
+    }
+}
+
 /// The objects of one component.
 #[derive(Clone, PartialEq, Eq)]
 pub struct Listing {
@@ -371,13 +463,18 @@ fn refusal(problem: &Problem) -> Option<&str> {
         .flatten()
 }
 
+const SUBMIT: &str = "submit cli transaction\n";
+const SYNTAX: &str = "Syntax Error";
+const FAILED: &str = "transaction failed";
+/// What tmsh writes for each line that it takes into a transaction.
+const TAKEN: &str = "added to the current transaction";
+
 /// The input of one `cli transaction` in a folder.
 fn transaction_input(folder: &str, lines: &[String]) -> String {
     const START: &str = "create cli transaction\n";
-    const END: &str = "submit cli transaction\n";
     // One allocation: a growth would leave a copy of a secret in memory.
     let size = lines.iter().map(|line| line.len() + 1).sum::<usize>();
-    let mut input = String::with_capacity(folder.len() + 4 + START.len() + size + END.len());
+    let mut input = String::with_capacity(folder.len() + 4 + START.len() + size + SUBMIT.len());
     input.push_str("cd ");
     input.push_str(folder);
     input.push('\n');
@@ -386,7 +483,7 @@ fn transaction_input(folder: &str, lines: &[String]) -> String {
         input.push_str(line);
         input.push('\n');
     }
-    input.push_str(END);
+    input.push_str(SUBMIT);
     input
 }
 
@@ -422,8 +519,9 @@ pub fn only_warnings(text: &str) -> bool {
 fn failed(stdout: &str) -> bool {
     stdout.lines().any(|line| {
         let line = line.trim_start();
-        line.starts_with("transaction failed")
-            || line.starts_with("Syntax Error")
+        [FAILED, SYNTAX, "Unexpected Error", "Data Input Error"]
+            .iter()
+            .any(|start| line.starts_with(start))
             || Native::message_id_in(line).is_some_and(|id| line.starts_with(&id))
     })
 }
@@ -501,7 +599,7 @@ mod tests {
             let reply = TmshReply {
                 stderr,
                 exit: Some(exit),
-                ..TmshReply::default()
+                ..taken()
             };
             assert_eq!(send(true, Ok(reply)).0.is_ok(), accepted);
         }
@@ -522,6 +620,7 @@ mod tests {
     /// Gives one reply, and keeps the requests as their debug text.
     struct Carrier {
         protects: bool,
+        /// The reply to an input with a `submit`.
         reply: Result<TmshReply, Problem>,
         sent: std::sync::Mutex<Vec<String>>,
     }
@@ -530,12 +629,25 @@ mod tests {
         fn run(&self, _: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
             assert!(request.secret && request.command.is_none());
             assert!(request.input.as_deref().unwrap().contains("dummy-one"));
+            let input = request.input.as_deref().unwrap();
             self.sent.lock().unwrap().push(format!("{request:?}"));
-            self.reply.clone()
+            if input.ends_with(SUBMIT) {
+                self.reply.clone()
+            } else {
+                Ok(taken())
+            }
         }
 
         fn protects_input(&self) -> bool {
             self.protects
+        }
+    }
+
+    fn taken() -> TmshReply {
+        TmshReply {
+            stdout: "Command added to the current transaction\n".into(),
+            exit: Some(0),
+            ..TmshReply::default()
         }
     }
 
@@ -554,16 +666,13 @@ mod tests {
 
     #[test]
     fn a_secret_transaction_shows_no_text_and_keeps_the_facts() {
-        let done = TmshReply {
-            exit: Some(0),
-            ..TmshReply::default()
-        };
+        let done = taken();
         let (result, sent) = send(true, Ok(done.clone()));
-        assert_eq!((result, sent), (Ok(()), 1));
+        assert_eq!((result, sent), (Ok(()), 2));
 
         let (result, sent) = send(true, Ok(TmshReply::default()));
         let problem = result.unwrap_err();
-        assert_eq!((problem.delivery, sent), (Delivery::MaybeDelivered, 1));
+        assert_eq!((problem.delivery, sent), (Delivery::MaybeDelivered, 2));
 
         let refusal = TmshReply {
             stdout: "transaction failed: 01070734:3: bad password (dummy-one)\n".into(),
@@ -574,6 +683,15 @@ mod tests {
         assert_eq!(problem.delivery, Delivery::Answered);
         assert_eq!(problem.native.message_id.as_deref(), Some("01070734"));
         assert_eq!(problem.native.text, None);
+
+        // The line was good in the rehearsal, so a `submit` was sent and
+        // possibly committed the others.
+        let refusal = TmshReply {
+            stderr: "Syntax Error: \"dummy-one\" unknown property\n".into(),
+            ..taken()
+        };
+        let problem = send(true, Ok(refusal)).0.unwrap_err();
+        assert_eq!(problem.delivery, Delivery::MaybeDelivered);
 
         let lost = bigip_transport::lost_reply("closed after dummy-one");
         let problem = send(true, Err(lost)).0.unwrap_err();
