@@ -148,7 +148,8 @@ mod tests {
         assert_eq!(over.code, Code::InvalidRequest, "{over}");
         assert_eq!(device.reads.load(Ordering::Relaxed), 0);
         let alone = invoke_value("rest_inspect", input).unwrap_err();
-        assert_eq!(alone.code, Code::UnknownOperation, "{alone}");
+        assert_eq!(alone.code, Code::InvalidRequest, "{alone}");
+        assert!(alone.message.contains("needs a driver"), "{alone}");
         for error in [over, alone] {
             assert!(!serde_json::to_string(&error).unwrap().contains("hunter2"));
         }

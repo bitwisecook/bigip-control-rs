@@ -500,6 +500,14 @@ pub fn invoke_value(operation: &str, input: Value) -> Result<Value, Failure> {
         #[cfg(not(target_family = "wasm"))]
         "declared_rehearse" => declared::rehearse(input),
         "object_draft" => model::draft(input),
+        "rest_inspect"
+        | "profile_timing_sample"
+        | "connection_sample"
+        | "declared_applications"
+        | "declared_application"
+        | "declared_check"
+        | "tmsh_read"
+        | "tmsh_change" => Err(Failure::invalid(format!("{operation} needs a driver"))),
         _ => Err(Failure::new(
             Code::UnknownOperation,
             format!("unknown operation {operation}"),
