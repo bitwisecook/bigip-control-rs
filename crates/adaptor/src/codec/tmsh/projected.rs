@@ -20,6 +20,12 @@ use crate::{
 };
 
 /// Reads one named object over a tmsh carrier and projects its requested fields.
+///
+/// `requested` is a JSON object whose keys name the fields. The result is
+/// [`Projected::Unknown`] for a kind or a field that the projection does not
+/// have, and for a name that is not a full path. The read is one `list`
+/// command, so each call can be one login of the carrier.
+///
 /// # Errors
 /// A query failure or output that cannot identify the requested object.
 pub fn managed_read(

@@ -146,6 +146,10 @@ impl Source for OpenedArchive {
 }
 
 /// Managed projections from one opened archive, with the original archive digest.
+///
+/// It reads the archive one time, and answers each [`observe`](Self::observe)
+/// from its view. The revision is the digest of the archive. An archive proves
+/// nothing about a live device.
 #[derive(Debug)]
 pub struct ManagedArchive {
     view: View,

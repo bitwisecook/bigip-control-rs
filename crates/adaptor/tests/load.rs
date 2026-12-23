@@ -802,3 +802,79 @@ fn a_firewall_rule_from_text_has_the_address_lists_of_its_source() {
     let list: Box<str> = "/P/al".into();
     assert_eq!(rules, [(Some("r1"), &[list][..]), (Some("r2"), &[][..])]);
 }
+
+/// Answers with the one object of `sys dns`, over both carriers.
+struct Single(Json);
+
+impl HttpExchange for Single {
+    fn exchange(&self, _call: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
+        let (path, _) = request.path.split_once('?').unwrap();
+        assert_eq!(path, "/mgmt/tm/sys/dns");
+        Ok(HttpReply {
+            status: 200,
+            headers: vec![],
+            body: self.0.to_string().into_bytes(),
+        })
+    }
+}
+
+impl TmshCarrier for Single {
+    fn run(&self, _call: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
+        let command = request.command.as_deref().unwrap_or_default();
+        let list = [
+            "cd / ; list sys dns all-properties",
+            "cd / ; list sys dns recursive all-properties",
+        ];
+        let stdout = if list.contains(&command) {
+            "sys dns {\n    description none\n    include none\n    name-servers { 192.0.2.53 }\n    number-of-dots 2\n}\n"
+        } else {
+            ""
+        };
+        Ok(TmshReply {
+            stdout: stdout.into(),
+            stderr: String::new(),
+            exit: Some(0),
+        })
+    }
+}
+
+#[test]
+fn a_kind_without_a_name_loads_by_its_kind_and_by_its_key() {
+    let reply = json!({"kind": "tm:sys:dns:dnsstate",
+        "selfLink": "https://localhost/mgmt/tm/sys/dns?ver=21.1.0",
+        "nameServers": ["192.0.2.53"], "numberOfDots": 2});
+    let key = ObjectRef::new("sys/dns", "");
+    let both = Read {
+        kind: Some(Kind::new("sys/dns")),
+        ..Read::key(key.clone())
+    };
+    let sources = [
+        (
+            "rest",
+            Bound::Codec(Arc::new(RestCodec::new(Single(reply.clone())))),
+        ),
+        (
+            "tmsh",
+            Bound::Codec(Arc::new(TmshCodec::new(Single(reply)))),
+        ),
+    ];
+    for (driver, source) in &sources {
+        for read in [Read::kind("sys/dns"), Read::key(key.clone()), both.clone()] {
+            let view = bigip_adaptor::load(&Call::new(), "east-a", source, &read).unwrap();
+            assert_eq!(view.observations().len(), 1, "{driver}");
+            let dns = view.observation(&key).expect(driver);
+            assert_eq!(
+                dns.field("number-of-dots").value(),
+                Some(&Value::Integer(2)),
+                "{driver} {dns:#?}"
+            );
+            let servers = format!("{:?}", dns.field("name-servers"));
+            assert!(servers.contains("192.0.2.53"), "{driver}: {servers}");
+        }
+    }
+    // A named object without its name is still refused.
+    let broken = Single(json!({"kind": "tm:sys:dns:dnscollectionstate", "items": [{"a": 1}]}));
+    let source = Bound::Codec(Arc::new(RestCodec::new(broken)));
+    let failed = bigip_adaptor::load(&Call::new(), "east-a", &source, &Read::kind("sys/dns"));
+    assert_eq!(failed.unwrap_err().class, Class::Invalid);
+}

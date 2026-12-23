@@ -35,8 +35,11 @@ pub(crate) use reply::{unfit, unfit_as_text};
 
 /// The REST path of an object.
 pub(crate) fn object_path(key: &ObjectRef) -> String {
-    let name = key.name.as_deref().unwrap_or_default();
-    format!("/mgmt/tm/{}/{}", key.kind.path(), rest_name(name))
+    let kind = key.kind.path();
+    match key.name.as_deref().filter(|name| !name.is_empty()) {
+        Some(name) => format!("/mgmt/tm/{kind}/{}", rest_name(name)),
+        None => format!("/mgmt/tm/{kind}"),
+    }
 }
 
 use super::{extensions, iapps, iapps_lx, onboarding};
@@ -368,6 +371,38 @@ pub fn native(kind: &bigip_object::Kind, reply: &Json) -> Result<Native, Problem
     Ok(Native { input, revision })
 }
 
+/// What the route of a kind answers.
+enum Contents {
+    /// The objects of a kind with names.
+    Items(Vec<Json>),
+    /// The one object of a kind without names.
+    Single(Json),
+}
+
+/// True for the reply of the one object of a kind without names: its type is
+/// that of an object, and it has no name.
+fn is_single(kind: &Kind, reply: &Json) -> bool {
+    let path = kind.path();
+    let last = path.rsplit('/').next().unwrap_or_default();
+    let state = format!("tm:{}:{last}state", path.replace('/', ":"));
+    reply["kind"] == state.as_str()
+        && ["fullPath", "name", "items"]
+            .iter()
+            .all(|field| reply.get(field).is_none())
+}
+
+/// The native record of the one object of a kind without names.
+fn single(kind: &Kind, reply: &Json) -> Result<Native, Problem> {
+    if !is_single(kind, reply) {
+        return Err(unreadable(format!(
+            "{kind}: the reply is not its one object"
+        )));
+    }
+    let mut reply = reply.clone();
+    reply["fullPath"] = json!("");
+    native(kind, &reply)
+}
+
 // These reads describe one local system. Use its singleton row and ignore
 // the link's authority because the link is never followed.
 fn local_statistics<'a>(reply: &'a Json, row: &str) -> Option<&'a Json> {
@@ -616,7 +651,12 @@ impl<E: HttpExchange> RestCodec<E> {
         ) {
             Ok(reply) => {
                 self.activation(call, key, &reply, batch);
-                batch.inputs.push(native(&key.kind, &reply)?);
+                let one = key.name.as_deref().unwrap_or_default().is_empty();
+                batch.inputs.push(if one {
+                    single(&key.kind, &reply)?
+                } else {
+                    native(&key.kind, &reply)?
+                });
             }
             Err(problem) if problem.class == Class::NotFound => batch.absent.push(key.clone()),
             Err(problem) => return Err(problem),
@@ -669,7 +709,17 @@ impl<E: HttpExchange> RestCodec<E> {
             None => vec![kind.clone()],
         };
         for kind in kinds {
-            for item in self.collection(call, &kind)? {
+            let items = match self.contents(call, &kind)? {
+                Contents::Items(items) => items,
+                Contents::Single(reply) => {
+                    // A key of the same read gave it.
+                    if !named.contains(&ObjectRef::new(kind.clone(), "")) {
+                        batch.inputs.push(single(&kind, &reply)?);
+                    }
+                    continue;
+                }
+            };
+            for item in items {
                 if let Some(name) = item["fullPath"].as_str() {
                     let key = ObjectRef::new(kind.clone(), name);
                     self.activation(call, &key, &item, batch);
@@ -714,10 +764,20 @@ impl<E: HttpExchange> RestCodec<E> {
         Ok(kinds)
     }
 
+    /// The items of a kind that has names.
+    fn collection(&self, call: &Call, kind: &Kind) -> Result<Vec<Json>, Problem> {
+        match self.contents(call, kind)? {
+            Contents::Items(items) => Ok(items),
+            Contents::Single(_) => Err(unreadable(format!("{kind}: the reply is not a page"))),
+        }
+    }
+
     /// Every item of a collection. Each page is asked for by number, so each
     /// request expands the subcollections: a page without them looks the same
     /// as pools that have no members.
-    fn collection(&self, call: &Call, kind: &Kind) -> Result<Vec<Json>, Problem> {
+    ///
+    /// A kind without names, such as `sys dns`, answers with its one object.
+    fn contents(&self, call: &Call, kind: &Kind) -> Result<Contents, Problem> {
         let words: Vec<_> = kind.as_str().split(' ').collect();
         let last = words.last().copied().unwrap_or_default();
         let state = format!("tm:{}:{last}collectionstate", words.join(":"));
@@ -729,6 +789,9 @@ impl<E: HttpExchange> RestCodec<E> {
                 items.len()
             );
             let mut reply = self.driver.get(call, &path)?;
+            if items.is_empty() && is_single(kind, &reply) {
+                return Ok(Contents::Single(reply));
+            }
             if reply["kind"] != state.as_str() {
                 return Err(unreadable(format!("{kind}: the reply is not a page")));
             }
@@ -744,9 +807,9 @@ impl<E: HttpExchange> RestCodec<E> {
             let count = page.len();
             items.extend(page);
             match reply["totalItems"].as_u64() {
-                Some(total) if items.len() as u64 == total => return Ok(items),
+                Some(total) if items.len() as u64 == total => return Ok(Contents::Items(items)),
                 Some(total) if count > 0 && (items.len() as u64) < total => {}
-                None if count < PAGE => return Ok(items),
+                None if count < PAGE => return Ok(Contents::Items(items)),
                 None => {}
                 _ => return Err(unreadable(format!("{kind}: the pages do not add up"))),
             }

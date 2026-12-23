@@ -75,6 +75,8 @@ impl<C: TmshCarrier> TmshDriver<C> {
     ) -> Result<String, Problem> {
         let mut command = format!("cd / ; list {component}");
         match name {
+            // The one object of a kind without names, such as `sys dns`.
+            Some("") => {}
             Some(name) => {
                 command.push(' ');
                 command.push_str(name);
