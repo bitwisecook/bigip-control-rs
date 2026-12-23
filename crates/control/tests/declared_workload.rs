@@ -217,6 +217,7 @@ impl Exchange {
                 }
                 Ok(reply(200, json!({})))
             }
+            ("GET", "/mgmt/tm/sys/folder/~P") => Ok(reply(200, json!({"fullPath": "/P"}))),
             other => panic!("unexpected Declarative API request: {other:?}"),
         }
     }
@@ -872,6 +873,7 @@ impl HttpExchange for ProtectedExchange {
                 }
                 reply(200, json!({}))
             }
+            ("GET", "/mgmt/tm/sys/folder/~P") => reply(200, json!({"fullPath": "/P"})),
             other => panic!("unexpected Declarative API request: {other:?}"),
         }
     }

@@ -369,13 +369,19 @@ impl<C: TmshCarrier> TmshCodec<C> {
         if folder == "/Common" {
             return Ok(());
         }
-        let unread = || {
-            Problem::new(
-                Class::Stale,
-                "bigip.preview.incomplete-baseline",
-                format!("the account did not read the folder of {name}, so the object can exist"),
-            )
-        };
+        if self.reads_folder(call, folder)? {
+            return Ok(());
+        }
+        Err(Problem::new(
+            Class::Stale,
+            "bigip.preview.incomplete-baseline",
+            format!("the account did not read the folder of {name}, so the object can exist"),
+        ))
+    }
+
+    /// Whether the account reads the folder. A folder that it does not see and
+    /// a folder that is absent have the same answer.
+    fn reads_folder(&self, call: &Call, folder: &str) -> Result<bool, Problem> {
         let text = match self.driver.list(call, "sys folder", Some(&quote(folder))) {
             Ok(text) => text,
             Err(problem)
@@ -384,7 +390,7 @@ impl<C: TmshCarrier> TmshCodec<C> {
                     Class::NotFound | Class::Refused | Class::Denied
                 ) =>
             {
-                return Err(unread());
+                return Ok(false);
             }
             Err(problem) => return Err(problem),
         };
@@ -394,11 +400,7 @@ impl<C: TmshCarrier> TmshCodec<C> {
                 if module == "sys" && kind == "folder"
                     && found.trim_start_matches('/') == folder.trim_start_matches('/'))
         });
-        if complete && found {
-            Ok(())
-        } else {
-            Err(unread())
-        }
+        Ok(complete && found)
     }
 
     /// The copies that the data group of generations of a copy names.
@@ -597,6 +599,10 @@ impl<C: TmshCarrier> crate::baseline::ha::GroupWriter for TmshCodec<C> {
 }
 
 impl<C: TmshCarrier> Source for TmshCodec<C> {
+    fn sees_partition(&self, call: &Call, partition: &str) -> Result<bool, Problem> {
+        self.reads_folder(call, &format!("/{partition}"))
+    }
+
     fn traffic_group(
         &self,
         call: &Call,

@@ -26,6 +26,7 @@ impl HttpExchange for Replies {
     fn exchange(&self, _: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
         let path = request.path.split('?').next().unwrap_or_default();
         let (status, body) = match self.0.get(path) {
+            None if path == "/mgmt/tm/sys/folder/~P" => (200, json!({"fullPath": "/P"})),
             Some(reply) if request.method == "GET" => (200, reply.clone()),
             _ => (
                 404,
