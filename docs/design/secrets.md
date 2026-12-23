@@ -282,6 +282,8 @@ with Adaptor.open(drivers, providers=providers) as adaptor:
 
 **A secret is a field.** A program sets a secret field of a transaction to a token, never to the value, and retires a secret by a clear or a delete in a transaction. The value thus exists only in the driver, and the caller cannot print it by accident. The outcome gives `encrypted` or `not_shown` for each secret field.
 
+**Inputs of an iApp.** The inputs of a classic iApp or an iApps LX block are one secret document. The preview has only its token, and the template decides where each value goes. Thus the library cannot tell if a double quote or a backslash in an input reaches a field that BIG-IP stores wrongly, such as the password of an HTTP monitor. The preview says so in `warnings`, for each plan with such inputs. A warning blocks nothing. A program that has the value can check it before it gives the token.
+
 **Confirmation.** After each write, the adaptor reads the field again. A field that shows `$M$` text is `encrypted`, and clear text is an error. Some fields are not shown. For these, a later step uses `sys crypto encrypted-attributes`, which lists each encrypted field and says if the current master key can decrypt it. The adaptor will read this list on every member.
 
 **Which version is on the device?** A plan shows how it knows:

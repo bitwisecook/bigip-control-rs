@@ -174,6 +174,13 @@ fn the_checked_transaction_refuses_creation_before_resolving_inputs() {
     let call = Call::new();
     let mut tx = draft(&device);
     tx.load(&call).unwrap();
+    let preview = tx.preview();
+    let [warning] = preview.warnings.as_slice() else {
+        panic!("one warning: {:?}", preview.warnings)
+    };
+    assert!(warning.message.contains("a double quote or a backslash"));
+    assert!(warning.message.contains("iApps LX template"));
+    assert_eq!(preview.to_json()["warnings"][0]["reason"], warning.message);
     tx.accept_irreversible();
     let problem = tx.submit(&call).unwrap_err();
     assert_eq!(problem.problem().code, "bigip.qualify.capability");
