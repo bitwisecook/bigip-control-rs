@@ -337,6 +337,12 @@ fn write(
         ("PATCH" | "PUT", Some(name)) => match of_kind.get_mut(&name) {
             Some(current) => {
                 if let (Some(current), Some(fields)) = (current.as_object_mut(), body.as_object()) {
+                    // BIG-IP erases code that the request leaves out.
+                    if matches!(kind, "ltm/rule" | "cli/script")
+                        && !fields.contains_key("apiAnonymous")
+                    {
+                        current.remove("apiAnonymous");
+                    }
                     for (field, value) in fields {
                         current.insert(field.clone(), value.clone());
                     }
