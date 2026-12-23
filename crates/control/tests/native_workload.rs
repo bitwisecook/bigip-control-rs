@@ -3442,3 +3442,57 @@ components:
     assert!(tx.commit(&call).is_err());
     assert_eq!(fixture.state().commits, 0);
 }
+
+#[test]
+#[ignore = "needs BIGIP_PRIVATE_CATALOGUE with add-part and remove-part of gtm/server and gtm/pool/a on route:rest-part:1"]
+fn one_commit_that_adds_and_removes_a_dns_member_is_reverted() {
+    let call = Call::new();
+    let west = dns_fixture();
+    let pool = bigip_control::ObjectRef::new("gtm/pool/a", "/P/answers");
+    let member = |name: &str| pool.clone().part("gtm/pool/a/members", name);
+    let items = |west: &Fixture, kind: &str, name: &str, list: &str| {
+        west.state().gtm[kind][name][list]["items"].clone()
+    };
+    {
+        let mut state = west.state();
+        let server = &mut state.gtm.get_mut("gtm/server").unwrap();
+        let entries = &mut server.get_mut("/P/edge-blue").unwrap()["virtualServersReference"];
+        let spare = serde_json::json!({"name": "spare", "fullPath": "spare"});
+        entries["items"].as_array_mut().unwrap().push(spare);
+    }
+    let members = || items(&west, "gtm/pool/a", "/P/answers", "membersReference");
+    let before = members();
+    let device = dns_device(&west, Providers::in_memory());
+    let commit = |request: &str| {
+        let mut tx = device.transaction(Some(request));
+        tx.add(&member("/P/edge-blue:spare"), []);
+        tx.delete(&member("/P/edge-green:/P/listener-green"));
+        let made = tx.commit(&call).unwrap();
+        assert!(made.is_committed());
+        // The run sent the place 2, and the device closed the gap.
+        assert_eq!(members()[1]["name"], "/P/edge-blue:spare");
+        assert_eq!(members()[1]["memberOrder"], 1);
+        made
+    };
+    assert!(commit("swap").revert(&call).unwrap().is_committed());
+    let named = |all: &serde_json::Value| -> Vec<_> {
+        let all = all.as_array().unwrap().iter();
+        all.map(|one| (one["name"].clone(), one["memberOrder"].clone()))
+            .collect()
+    };
+    assert_eq!(named(&members()), named(&before));
+
+    // Another writer moves the new member after the commit.
+    let made = commit("swap-again");
+    {
+        let mut state = west.state();
+        state.generation += 1;
+        let generation = state.generation;
+        let answers = state.gtm.get_mut("gtm/pool/a").unwrap();
+        let answers = answers.get_mut("/P/answers").unwrap();
+        answers["generation"] = generation.into();
+        answers["membersReference"]["items"][1]["memberOrder"] = 5.into();
+    }
+    let refused = made.revert(&call).unwrap_err();
+    assert_eq!(refused.problem().code, "bigip.preview.changed");
+}
