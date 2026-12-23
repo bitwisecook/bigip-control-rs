@@ -86,7 +86,8 @@ pub struct TextFile<'a> {
 }
 
 /// Reads the objects of the plan in several files of one configuration, in
-/// the order that BIG-IP loads them.
+/// the order that BIG-IP loads them. The definitions of one object are merged
+/// where a rule of BIG-IP is known.
 #[must_use]
 pub fn read_files(files: &[TextFile<'_>], plan: &ReadPlan, source: &str) -> Batch {
     let mut inputs = vec![];
@@ -115,6 +116,7 @@ pub fn read_files(files: &[TextFile<'_>], plan: &ReadPlan, source: &str) -> Batc
         }
         inputs.extend(read.inputs);
     }
+    let inputs = tmsh::merge_definitions(inputs, crate::schema());
     let read = bigip_conf_tree::objects::ReadObjects { inputs, complete };
     let mut batch = Batch {
         inputs: vec![],
