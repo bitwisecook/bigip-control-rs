@@ -218,7 +218,9 @@ pub(crate) fn one_translation<'e>(
     let is = |path: &FieldPath, name: &str| matches!(&*path.0, [one] if **one == *name);
     let names = |edit: &Edit, name: &str| match edit {
         Edit::Set { path, .. } | Edit::Clear { path, .. } => is(path, name),
-        Edit::Add { fields, .. } | Edit::Ensure { fields, .. } => fields.contains_key(name),
+        Edit::Add { fields, .. } | Edit::Restore { fields, .. } | Edit::Ensure { fields, .. } => {
+            fields.contains_key(name)
+        }
         Edit::Converge { managed, .. } => managed.contains(name),
         _ => false,
     };
@@ -251,7 +253,9 @@ pub(crate) fn one_translation<'e>(
                 *path = FieldPath::new([SNAT]);
                 has_pool && !both
             }
-            Edit::Add { fields, .. } | Edit::Ensure { fields, .. } => {
+            Edit::Add { fields, .. }
+            | Edit::Restore { fields, .. }
+            | Edit::Ensure { fields, .. } => {
                 if fields.get(SNATPOOL) == Some(&none) {
                     fields.remove(SNATPOOL);
                 } else if let (false, Some(value)) = (both, fields.remove(SNATPOOL)) {

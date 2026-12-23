@@ -13,7 +13,7 @@ use bigip_adaptor::port::{ChangeSet, Step, overtaken};
 use bigip_adaptor::{Read, ReadPlan, assemble};
 use bigip_call::Call;
 use bigip_object::{Kind, ObjectRef, Observation, Value};
-use bigip_planner::{Desired, Edit, FieldPath, plan, root};
+use bigip_planner::{Change, Desired, Edit, FieldPath, plan, plan_with, root};
 use bigip_transport_file::Bytes;
 
 const DEVICE: &str = "\
@@ -149,6 +149,69 @@ fn entries_of_a_pool_are_removed_and_then_added() {
             "modify ltm pool /P/web members add { /P/web2:80 { ratio 2 } }",
         ]
     );
+}
+
+/// A create of a program with an option that the catalogue lacks is refused. The
+/// revert of a removal gives such an option back.
+#[test]
+fn a_removed_entry_comes_back_with_the_options_that_the_catalogue_lacks() {
+    let planned = |text: &str, edit: Edit| {
+        let edits = [edit];
+        let seen = baselines_of(text, &edits);
+        let plan = plan_with(&seen, &edits, Some(bigip_adaptor::schema()));
+        (seen, plan)
+    };
+    for (kind, header, parts, name, option) in [
+        (
+            "ltm/pool",
+            "ltm pool",
+            "members",
+            "/P/b:80",
+            "delay-timeout 5",
+        ),
+        (
+            "gtm/pool/a",
+            "gtm pool a",
+            "members",
+            "/P/e:/P/b",
+            "depends-on none",
+        ),
+        (
+            "ltm/virtual",
+            "ltm virtual",
+            "profiles",
+            "/P/tls",
+            "other-option none",
+        ),
+    ] {
+        let text = |entry: &str| format!("{header} /P/one {{\n    {parts} {{\n{entry}    }}\n}}\n");
+        let full = text(&format!(
+            "        {name} {{\n            {option}\n        }}\n"
+        ));
+        let key = owner(kind, "/P/one").part(&*format!("{kind}/{parts}"), name);
+        let (_, removed) = planned(&full, Edit::Delete { key: key.clone() });
+        assert_eq!((removed.blockers, removed.irreversible), (vec![], vec![]));
+        let Change::Create(fields) = removed.operations[0].inverse.clone() else {
+            panic!("the inverse of a removal is a create")
+        };
+
+        let restore = Edit::Restore {
+            key: key.clone(),
+            fields: fields.clone(),
+        };
+        let (seen, back) = planned(&text(""), restore);
+        assert_eq!(back.blockers, [], "{kind}");
+        let units = units(&ChangeSet {
+            baselines: seen.into_values().collect(),
+            operations: back.operations,
+        });
+        let steps = &units.unwrap()[0].steps;
+        assert!(format!("{steps:?}").contains(option), "{steps:?}");
+
+        let (_, refused) = planned(&text(""), Edit::Add { key, fields });
+        let codes: Vec<_> = refused.blockers.iter().map(|b| &*b.code).collect();
+        assert_eq!(codes, ["bigip.preview.incomplete-baseline"], "{kind}");
+    }
 }
 
 #[test]

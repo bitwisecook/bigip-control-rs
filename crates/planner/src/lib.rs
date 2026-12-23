@@ -88,6 +88,15 @@ pub enum Edit {
         /// The fields that the program sets.
         fields: BTreeMap<Box<str>, Value>,
     },
+    /// Make an object that a delete of this library removed, for its revert. A
+    /// field that the catalogue does not describe has the name and the text that
+    /// the source gave before the delete.
+    Restore {
+        /// The object.
+        key: ObjectRef,
+        /// The fields that it had.
+        fields: BTreeMap<Box<str>, Value>,
+    },
     /// Delete an object.
     Delete {
         /// The object.
@@ -201,6 +210,7 @@ impl Edit {
             | Self::Pending { key, .. }
             | Self::Clear { key, .. }
             | Self::Add { key, .. }
+            | Self::Restore { key, .. }
             | Self::Delete { key }
             | Self::Secret { key, .. }
             | Self::Converge { key, .. }
@@ -620,6 +630,7 @@ impl Planner<'_> {
             }
             Edit::Clear { path, .. } => self.field(baseline, path, &FieldEdit::Clear),
             Edit::Add { fields, .. } => self.add(baseline, fields),
+            Edit::Restore { fields, .. } => self.make(baseline, fields, true),
             Edit::Delete { .. } => self.delete(baseline),
             Edit::Secret {
                 path,
@@ -1108,6 +1119,12 @@ impl Planner<'_> {
     }
 
     fn add(&mut self, baseline: &Observation, fields: &BTreeMap<Box<str>, Value>) {
+        self.make(baseline, fields, false);
+    }
+
+    /// `again` is for an object that a revert gives back: the read before its
+    /// delete gave each of its fields.
+    fn make(&mut self, baseline: &Observation, fields: &BTreeMap<Box<str>, Value>, again: bool) {
         let key = &baseline.key;
         if let Some(name) = fields.keys().find(|name| is_secret_field(name)) {
             self.plan.blockers.push(blocker(
@@ -1124,7 +1141,9 @@ impl Planner<'_> {
             Presence::Absent => {
                 // The operation stays in the plan, so that the checks of the
                 // adaptor report their problems too.
-                let unknown = fields.keys().filter(|f| self.unreadable(&key.kind, f));
+                let unknown = fields
+                    .keys()
+                    .filter(|f| !again && self.unreadable(&key.kind, f));
                 let unknown: Vec<_> = unknown
                     .map(|f| self.unread(key, &FieldPath::new([f.as_ref()]), key, f))
                     .collect();

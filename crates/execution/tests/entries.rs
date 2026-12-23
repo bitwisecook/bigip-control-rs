@@ -87,7 +87,7 @@ fn inverse(record: &RunRecord) -> Vec<Edit> {
         .flat_map(|unit| unit.each().collect::<Vec<_>>().into_iter().rev())
         .flat_map(Unit::inverse)
         .map(|op| match op.change {
-            Change::Create(fields) => Edit::Add {
+            Change::Create(fields) => Edit::Restore {
                 key: op.target,
                 fields,
             },

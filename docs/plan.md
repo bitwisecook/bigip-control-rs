@@ -65,7 +65,8 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
   - [x] In fixtures, a managed bridge makes the DNS server entry and the pool member, claims them and reverts only them. A document edits the records of an internal data group, and can require a WAF policy through a rule of an LTM policy.
   - [x] In fixtures, a document lists the monitors of a pool, the members of an LTM or DNS pool, the virtual servers of a DNS server and the pools of a wide IP. Each entry has its own edit, and the preview names the entries that it leaves alone.
   - [x] In the lab, read the workload status (LAB-88), update an entry that a workload made (LAB-96, LAB-111), create an iRule over REST (LAB-36, LAB-120), and make DNS objects with their entries (LAB-81). The profiles of a virtual server are entries.
-  - [ ] Add codecs for the LTM policies of a virtual server and for the rules of an LTM policy, then the managed bridge of a WAF policy. Qualify the data group records and the managed DNS bridge through the SDK, each with a revert. LAB-75 and LAB-76 show only the raw forms.
+  - [x] In fixtures, attach and detach the LTM policies of a virtual server over REST and tmsh, with an inverse. The writes stay refused until the lab qualifies them (LAB-121).
+  - [ ] Add codecs for the rules of an LTM policy, then the managed bridge of a WAF policy. Qualify the data group records and the managed DNS bridge through the SDK, each with a revert. LAB-75 and LAB-76 show only the raw forms.
 - [x] **Classic iApps**
   - [x] Preview creation, reconfiguration and retirement from a reviewed template or service. Keep protected inputs out of previews and journals. Verify that creation recovery requires the exact acknowledged service, template and generation, and never repeats the POST.
   - [x] Verify in fixtures that creation and reconfiguration require the installed reviewed template generation, the exact acknowledged service generation and readiness flags. Recovery sends one write and keeps protected values out of the evidence.
@@ -90,7 +91,7 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
 ### Drivers and checked execution
 
 - [ ] **8. Writes.** Semantic planning, capability checks, stored previews, secret versions and durable execution work through the layered codecs. Finish qualification across the remaining operation families.
-  - [ ] Mark the values that a program gave in an offline draft, and keep them in its create. Now `order::plan` leaves out a value that equals the default of the catalogue, which matters for a profile whose parent is not the root profile.
+  - [x] Mark the values that a program gave in an offline draft, and keep them in its create. This matters for a profile whose parent is not the root profile, because BIG-IP takes other defaults from the parent.
 - [ ] **11. Statistics**
   - [x] Join REST, tmsh and saved tmstat samples to canonical views. Verify that saved tmstat merges reordered columns by name and refuses conflicting segment rules.
   - [x] Compare exact pool-member rows from tmctl and the offline driver against the same frozen TMM segments on both lab guests.

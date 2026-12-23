@@ -26,7 +26,7 @@ pub fn order_field(kind: &Kind) -> Option<&'static str> {
 pub(crate) fn makes(edit: &Edit) -> bool {
     matches!(
         edit,
-        Edit::Add { .. } | Edit::Converge { .. } | Edit::Ensure { .. }
+        Edit::Add { .. } | Edit::Restore { .. } | Edit::Converge { .. } | Edit::Ensure { .. }
     )
 }
 

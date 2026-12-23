@@ -126,6 +126,15 @@ fn expanded(object: &Value) -> Value {
 fn entry(state: &str, body: &Value) -> Value {
     let mut entry = body.clone();
     if let Some(entry) = entry.as_object_mut() {
+        // The device gives each member its limits, which the catalogue does not
+        // describe.
+        if state.starts_with("tm:gtm:pool:") {
+            for limit in ["limitMaxBps", "limitMaxConnections", "limitMaxPps"] {
+                entry.entry(limit).or_insert(json!(0));
+                let status = entry.entry(format!("{limit}Status"));
+                status.or_insert(json!("disabled"));
+            }
+        }
         entry.insert("kind".into(), json!(state));
         entry.insert("fullPath".into(), body["name"].clone());
         if entry.get("disabled") != Some(&json!(true)) {

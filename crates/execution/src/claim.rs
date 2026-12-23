@@ -243,7 +243,7 @@ fn fields(object: &ObjectRef, edit: &Edit) -> Vec<String> {
         ];
     }
     match edit {
-        Edit::Add { key, fields } => {
+        Edit::Add { key, fields } | Edit::Restore { key, fields } => {
             let known = bigip_adaptor::schema().get(&key.kind);
             let is_default = |name: &str, value: &Value| {
                 let field = known.and_then(|known| known.get(name));

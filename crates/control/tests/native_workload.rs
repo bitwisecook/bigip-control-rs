@@ -3474,6 +3474,61 @@ components:
     assert_eq!(fixture.state().commits, 0);
 }
 
+/// The catalogue does not describe each option of a member that a device gives.
+#[test]
+fn a_removed_member_comes_back_with_the_options_that_the_catalogue_lacks() {
+    let call = Call::new();
+    for driver in ["rest", "tmsh"] {
+        let fixture = Fixture::with_pool("/P/shared", &[("/P/a:80", 1), ("/P/b:80", 2)]);
+        let members = || fixture.state().pools["/P/shared"].members.clone();
+        {
+            let mut state = fixture.state();
+            let pool = state.pools.get_mut("/P/shared").unwrap();
+            for member in pool.members.values_mut() {
+                member.other.insert("delayTimeout".into(), 5.into());
+            }
+        }
+        let adaptor = if driver == "rest" {
+            let rest = RestDriver::new(Connection::exchange(fixture.clone()));
+            Adaptor::open([("east-a", rest)], Providers::in_memory())
+        } else {
+            let tmsh = TmshDriver::new(Connection::tmsh(fixture.clone()));
+            Adaptor::open([("east-a", tmsh)], Providers::in_memory())
+        };
+        let device = adaptor.unwrap().device("east-a").unwrap();
+        let pool = ObjectRef::new("ltm/pool", "/P/shared");
+        let mut tx = device.transaction(None);
+        tx.delete(&pool.part("ltm/pool/members", "/P/b:80"));
+        let removed = tx.commit(&call).unwrap();
+        assert!(removed.is_committed());
+        assert_eq!(members().len(), 1, "{driver}");
+        assert!(removed.revert(&call).unwrap().is_committed(), "{driver}");
+        assert_eq!(members()["/P/b:80"].ratio, 2, "{driver}");
+        let delay = &members()["/P/b:80"].other["delayTimeout"];
+        assert_eq!(delay.to_string().trim_matches('"'), "5", "{driver}");
+    }
+
+    let west = dns_fixture();
+    let members = || west.state().gtm["gtm/pool/a"]["/P/answers"]["membersReference"].clone();
+    {
+        let mut state = west.state();
+        let pools = state.gtm.get_mut("gtm/pool/a").unwrap();
+        let reference = &mut pools.get_mut("/P/answers").unwrap()["membersReference"];
+        for item in reference["items"].as_array_mut().unwrap() {
+            item["limitMaxBps"] = 7.into();
+        }
+    }
+    let device = dns_device(&west, Providers::in_memory());
+    let pool = bigip_control::ObjectRef::new("gtm/pool/a", "/P/answers");
+    let mut tx = device.transaction(None);
+    tx.delete(&pool.part("gtm/pool/a/members", "/P/edge-green:/P/listener-green"));
+    let removed = tx.commit(&call).unwrap();
+    assert_eq!(members()["items"].as_array().unwrap().len(), 1);
+    assert!(removed.revert(&call).unwrap().is_committed());
+    let limit = &members()["items"][1]["limitMaxBps"];
+    assert_eq!(limit.to_string().trim_matches('"'), "7");
+}
+
 #[test]
 fn one_commit_that_adds_and_removes_a_dns_member_is_reverted() {
     let call = Call::new();
