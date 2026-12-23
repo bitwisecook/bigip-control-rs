@@ -48,7 +48,7 @@ The adaptor classifies a failure by the transport event, the HTTP status, and th
 
 A REST transaction that the device no longer knows is a special case: "not found" after a commit is not proof that nothing changed. The driver gives the reply as it is. The adaptor gives `InDoubt` and reads the fence.
 
-An HTTP 500 in reply to a commit is the same: the adaptor gives `InDoubt`, and the state of the transaction, the fence or the mark of the WAF task settles it. A declaration and a merge have no fence, so a readback settles them. For a read, and for a step before the commit, a 500 is an answer.
+An HTTP 500 in reply to a commit is the same: the adaptor gives `InDoubt`, and the state of the transaction, the fence or the mark of the WAF task settles it. A declaration and a merge have no fence, so a readback settles them. A 500 from the Declarative API with `write: broken pipe` means that its service lost the connection to mcpd: the message of the run in doubt says so, and that `declared` may need a restart. The library does not restart it. For a read, and for a step before the commit, a 500 is an answer.
 
 A tmsh or shell exchange that ends without an exit status is a lost reply, also when all its output arrived. For a change, the delivery is `MaybeDelivered`. For a read, the output is not complete, so it never shows that an object is absent. A carrier that a program supplies follows the same rule: a reply with no exit status is never a success. tmsh gives exit status 0 for each input, so a merge with status 0 commits only when the readback shows its content. An object that is absent or has other content gives `InDoubt`.
 
@@ -164,6 +164,10 @@ An error about a secret has a [reason](../../bindings/protocol/docs/secrets.md#r
 | `resolver_failed` | `UnavailableError`. The error of the resolver is the native cause only in the same process. |
 
 Resolver codes use the reason with hyphens, such as `bigip.secret.not-allowed`.
+A checked write of the password of an `ltm/monitor/http` or `ltm/monitor/https` refuses a value with a
+double quote or a backslash as `bigip.secret.invalid-value`, and sends no value.
+BIG-IP 21.1.0.4 adds a backslash before each one, through REST and tmsh, and no
+readback shows it. The raw calls of a driver do not have this check.
 Checked writes report device refusal, uncertain delivery and verification failure
 through the transaction's error or outcome. A cleartext readback is an integrity
 failure with code `bigip.secret.not-encrypted`.

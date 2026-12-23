@@ -227,11 +227,30 @@ fn a_value_that_tmsh_cannot_take_is_not_sent() {
 
 #[test]
 fn quotes_and_separators_in_a_value_arrive_as_they_are() {
-    for value in [r#"a "b" \ c"#, "a;b{c}d", "$HOME #x", "[exec x]"] {
+    for value in ["a 'b' c", "a;b{c}d", "$HOME #x", "[exec x]"] {
         let bench = bench(Some(value));
         let record = bench.drive();
         assert_eq!(record.state, RunState::Committed, "{value}: {record:#?}");
         assert_eq!(bench.password().as_deref(), Some(value));
+    }
+}
+
+#[test]
+fn a_value_that_the_device_would_change_is_not_sent() {
+    for value in [r#"dummy"one"#, r"dummy\one"] {
+        let bench = bench(Some(value));
+        let record = bench.drive();
+        assert_eq!(record.state, RunState::NotCommitted, "{record:#?}");
+        assert_eq!(record.proof.as_deref(), Some("not-sent"));
+        assert_eq!(code(&record), "bigip.secret.invalid-value");
+        assert_eq!(class(&record), Class::Invalid);
+        let (_, message) = record.cause.as_ref().unwrap();
+        assert!(message.contains("double quote or a backslash"), "{message}");
+        assert!(message.contains("probe-v1"), "{message}");
+        let shown = format!("{record:?}");
+        assert!(!shown.contains(value) && !shown.contains(&value.escape_debug().to_string()));
+        assert_eq!(bench.sends(), [""; 0]);
+        assert_eq!(bench.password(), None);
     }
 }
 

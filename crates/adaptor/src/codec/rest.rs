@@ -13,6 +13,7 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
+use bigip_call::secret::SecretToken;
 use bigip_call::{Call, Class, Delivery, Problem};
 use bigip_driver_rest::{RestDriver, rest_name};
 use bigip_object::{Form, Kind, ObjectRef, Observation, Value};
@@ -1258,6 +1259,24 @@ impl<E: HttpExchange> RestCodec<E> {
         }
     }
 
+    /// The steps of a transaction in order, each with its number and the object
+    /// of its unit. The guard and the fence are step 0: checks before the
+    /// changes. A unit without them starts at step 1. In a switch of several
+    /// units, the steps of each joined unit follow those of the first.
+    fn numbered<'a>(unit: &'a Unit, run: &str, attempt: &str) -> Vec<(usize, &'a ObjectRef, Step)> {
+        let guard = unit.guard.iter().cloned();
+        let mut out: Vec<_> = guard.map(|step| (0, &unit.key, step)).collect();
+        let mut next = 1;
+        for one in unit.each() {
+            out.extend(Self::fence_step(one, run, attempt).map(|step| (0, &one.key, step)));
+            for step in &one.steps {
+                out.push((next, &one.key, step.clone()));
+                next += 1;
+            }
+        }
+        out
+    }
+
     fn transaction_submit(
         &self,
         call: &Call,
@@ -1292,24 +1311,7 @@ impl<E: HttpExchange> RestCodec<E> {
             let _ = self.driver.discard(call, transaction);
             return not_committed(cause);
         }
-        // The guard and the fence are step 0: checks before the changes. A
-        // unit without them starts at step 1.
-        let fence = Self::fence_step(unit, run, attempt);
-        let steps = unit.steps.iter().enumerate().map(|(i, step)| (i + 1, step));
-        let checks = unit.guard.iter().chain(fence.iter()).map(|f| (0, f));
-        // A switch of several units: the fence and the steps of each joined
-        // unit, numbered after those of the first.
-        let mut joined = Vec::new();
-        let mut next = unit.steps.len() + 1;
-        for other in &unit.joined {
-            joined.extend(Self::fence_step(other, run, attempt).map(|f| (0, f)));
-            for step in &other.steps {
-                joined.push((next, step.clone()));
-                next += 1;
-            }
-        }
-        let joined = joined.iter().map(|(i, s)| (*i, s));
-        for (index, step) in checks.chain(steps).chain(joined) {
+        for (index, key, step) in &Self::numbered(unit, run, attempt) {
             let Step::Rest { method, path, body } = step else {
                 let _ = self.driver.discard(call, transaction);
                 return not_committed(Problem::new(
@@ -1318,9 +1320,15 @@ impl<E: HttpExchange> RestCodec<E> {
                     "a REST transaction carries only REST steps",
                 ));
             };
-            match self.driver.queue(call, transaction, method, path, body) {
+            let exact = |pointer: &str, token: &SecretToken, value: &str| {
+                super::exact::check(key, pointer.trim_start_matches('/'), token, value)
+            };
+            let queued = self
+                .driver
+                .queue_checked(call, transaction, method, path, body, &exact);
+            match queued {
                 Ok(queued) => queue.push(QueueReceipt {
-                    step: index,
+                    step: *index,
                     order: queued.reply["evalOrder"].as_u64(),
                 }),
                 Err(cause) => {

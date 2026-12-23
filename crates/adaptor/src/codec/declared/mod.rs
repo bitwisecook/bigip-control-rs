@@ -328,7 +328,12 @@ impl<E: HttpExchange> DeclaredCodec<E> {
             Err(cause) => Outcome::InDoubt {
                 next_check: next_check(),
                 receipt: Some(receipt.clone()),
-                cause,
+                // The lost connection also explains a readback that fails.
+                cause: if sent.message == requests::LOST_MCPD {
+                    sent.caused_by(cause)
+                } else {
+                    cause
+                },
             },
         }
     }
@@ -699,7 +704,12 @@ impl<E: HttpExchange> DeclaredCodec<E> {
             Err(cause) => {
                 // A refusal can echo the values that the request held.
                 let cause = if is_protected(unit) {
-                    redact_diagnostic(cause, "the protected declaration was not accepted")
+                    let message = if cause.message == requests::LOST_MCPD {
+                        requests::LOST_MCPD
+                    } else {
+                        "the protected declaration was not accepted"
+                    };
+                    redact_diagnostic(cause, message)
                 } else {
                     cause
                 };

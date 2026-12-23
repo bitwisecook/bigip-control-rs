@@ -101,7 +101,8 @@ impl Default for Pool {
 pub struct Monitor {
     /// Its interval.
     pub interval: i64,
-    /// The clear text of the password that the device last got. A read shows
+    /// The clear text of the password that the device last got, with a
+    /// backslash before each double quote and backslash. A read shows
     /// it only as `$M$` text, as BIG-IP does.
     pub password: Option<String>,
     /// The generation of its last change.
@@ -921,7 +922,7 @@ impl State {
                 return Err((400, format!("01070734:3: invalid password ({text})")));
             }
             Value::Null => {}
-            Value::String(text) => monitor.password = Some(text.clone()),
+            Value::String(text) => monitor.password = Some(kept_password(text)),
             _ => return Err((400, "password must be text".into())),
         }
         monitor.generation = generation;
@@ -1916,6 +1917,13 @@ fn tmsh_pool_line(
     Ok(())
 }
 
+/// The password that the monitored service gets: BIG-IP 21.1.0.4 puts a
+/// backslash before each double quote and backslash, for a write through REST
+/// and through tmsh.
+fn kept_password(sent: &str) -> String {
+    sent.replace('\\', "\\\\").replace('"', "\\\"")
+}
+
 /// One `create`, `modify` or `delete ltm monitor http <name>` line of a `cli
 /// transaction`. A refusal repeats the value, as a worst case.
 fn tmsh_monitor_line(state: &mut State, line: &str, verb: &str, name: &str) -> Result<(), String> {
@@ -1958,7 +1966,7 @@ fn tmsh_monitor_line(state: &mut State, line: &str, verb: &str, name: &str) -> R
             "password" if refuse => {
                 return Err(format!("01070734:3: invalid password ({value})"));
             }
-            "password" => monitor.password = Some(value),
+            "password" => monitor.password = Some(kept_password(&value)),
             other => return Err(format!("Syntax Error: \"{other}\" unexpected argument")),
         }
     }
