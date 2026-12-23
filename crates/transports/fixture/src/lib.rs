@@ -43,8 +43,8 @@ pub struct Listener {
     pub destination: String,
     /// False for a virtual server that takes no new connection.
     pub enabled: bool,
-    /// The connections now, in its statistics.
-    pub connections: u64,
+    /// The connections now, one for each row of its statistics.
+    pub connections: Vec<u64>,
 }
 
 /// One pool.
@@ -468,7 +468,7 @@ impl Device {
             Listener {
                 destination: destination.into(),
                 enabled: true,
-                connections: 0,
+                connections: vec![0],
             },
         );
     }
@@ -1294,12 +1294,16 @@ impl State {
             let entries: serde_json::Map<String, Value> = self
                 .listeners
                 .iter()
-                .map(|(name, listener)| {
-                    let entries = json!({
-                        "tmName": {"description": name},
-                        "clientside.curConns": {"value": listener.connections},
-                    });
-                    (name.clone(), json!({"nestedStats": {"entries": entries}}))
+                .flat_map(|(name, listener)| {
+                    let rows = listener.connections.iter().enumerate();
+                    rows.map(move |(row, connections)| {
+                        let entries = json!({
+                            "tmName": {"description": name},
+                            "clientside.curConns": {"value": connections},
+                        });
+                        let link = format!("{name}/{row}");
+                        (link, json!({"nestedStats": {"entries": entries}}))
+                    })
                 })
                 .collect();
             return reply(200, &json!({"entries": entries}));
