@@ -768,6 +768,8 @@ impl bigip_control::ObservationSource for Inventory {
                         ("rate-limit".into(), text("disabled")),
                         ("address".into(), FieldState::Opaque(address.into())),
                         ("description".into(), FieldState::Unset),
+                        ("fqdn".into(), text("none")),
+                        ("fqdn-autopopulate".into(), text("disabled")),
                         ("monitor".into(), text("default")),
                         ("node".into(), text(node)),
                         ("priority-group".into(), FieldState::explicit(0)),
