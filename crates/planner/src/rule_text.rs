@@ -7,7 +7,7 @@
 
 use std::collections::BTreeSet;
 
-use bigip_object::{Kind, Value};
+use bigip_object::{Address, Kind, Value};
 
 /// True when both values are the same text of an iRule, apart from the
 /// whitespace before the first word and after the last one. The text between
@@ -25,8 +25,20 @@ pub fn same(kind: &Kind, field: &str, one: &Value, other: &Value) -> bool {
         (Value::Text(one), Value::Text(other)) if field == "monitor" => {
             one == other || all_of(one).is_some_and(|names| Some(names) == all_of(other))
         }
+        (Value::Text(one), Value::Text(other))
+            if field == "addresses" && kind.path() == "gtm/server/devices" =>
+        {
+            one == other || addresses(one).is_some_and(|all| Some(all) == addresses(other))
+        }
         _ => one == other,
     }
+}
+
+/// The addresses of a device of a DNS server. Their order has no meaning.
+fn addresses(text: &str) -> Option<BTreeSet<String>> {
+    text.split_whitespace()
+        .map(|word| Some(word.parse::<Address>().ok()?.to_string()))
+        .collect()
 }
 
 /// The monitors of a rule that needs all of them. Their order has no meaning.
@@ -51,6 +63,16 @@ mod tests {
         for other in ["/P/a", "min 1 of { /P/a /P/b }", "/P/a and /P/b and /P/c"] {
             assert!(!eq(other), "{other}");
         }
+    }
+
+    #[test]
+    fn the_order_and_the_form_of_addresses_have_no_meaning() {
+        let device = Kind::new("gtm/server/devices");
+        let now = Value::from("192.0.2.1 2001:db8::1");
+        let eq = |text: &str| same(&device, "addresses", &now, &text.into());
+        assert!(eq("2001:DB8:0::1  192.0.2.1"));
+        assert!(!eq("192.0.2.1"));
+        assert!(!eq("192.0.2.1 name"));
     }
 
     #[test]

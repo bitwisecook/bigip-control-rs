@@ -7,7 +7,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { Adaptor, Connection, FixtureDevice, NotLoadedError, RestDriver } from "bigip-control";
+import { Adaptor, Connection, Endpoint, FixtureDevice, NotLoadedError, RestDriver } from "bigip-control";
 import * as sync from "bigip-control/sync";
 import * as ltm from "bigip-control/model/ltm";
 import { CATALOGUE, MODULES } from "../../model/_catalogue.mjs";
@@ -140,4 +140,24 @@ test("every generated module imports and matches its types", async () => {
     }
   }
   await assert.rejects(import("bigip-control/model/_kinds"), { code: "ERR_PACKAGE_PATH_NOT_EXPORTED" });
+});
+
+test("a link refuses an object of another kind", async () => {
+  const { adaptor, device, key, checkout } = await loaded();
+  const web = device.key("ltm/virtual", "/P/web");
+  const edit = new ltm.VirtualEdit(device.transaction(), web);
+  assert.throws(() => { edit.defaultPool = web; }, { name: "TypeError", message: /default-pool takes ltm\/pool, not ltm\/virtual/ });
+  for (const right of [checkout, key, POOL]) edit.defaultPool = right;
+  await adaptor.close();
+});
+
+test("endpoints are equal by their parts", () => {
+  for (const [one, other] of [["/Common/10.0.0.1%5:any", "/Common/10.0.0.1%5:0"], ["[2001:db8:0::1]:443", "2001:db8::1.443"]]) {
+    assert.ok(Endpoint.parse(one).equals(Endpoint.parse(other)), one);
+    assert.equal(Endpoint.parse(one).id, Endpoint.parse(other).id);
+  }
+  const different = ["10.0.0.1:443", "10.0.0.1%0:443", "10.0.0.1%5:443", "10.0.0.1:80", "10.0.0.1",
+    "10.0.0.2:443", "/Common/10.0.0.1:443", "/Common/App/10.0.0.1:443", "web.example.test:443"];
+  assert.equal(new Set(Endpoint.parseAll(different).map(({ id }) => id)).size, different.length);
+  assert.equal(Endpoint.parse("10.0.0.1:443").equals("10.0.0.1:443"), false);
 });

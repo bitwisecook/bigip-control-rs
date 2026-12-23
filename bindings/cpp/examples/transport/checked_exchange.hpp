@@ -95,7 +95,7 @@ inline void checked_secret(const std::shared_ptr<CurlDriver> &driver, const bigi
     auto providers = bigip::Providers::journal(required_env("BIGIP_JOURNAL"));
     providers.secrets(secrets);
     bigip::Drivers drivers;
-    auto connection = bigip::transport::Connection::driver(driver).with_account(required_env("BIGIP_USERNAME"));
+    auto connection = bigip::transport::Connection::exchange(driver).with_account(required_env("BIGIP_USERNAME"));
     const auto authority = required_env("BIGIP_HOST") + ":" + (std::getenv("BIGIP_REST_PORT") ? std::getenv("BIGIP_REST_PORT") : "443");
     drivers.add(authority, bigip::Driver::rest(connection));
     const auto adaptor = bigip::Adaptor::open(drivers, providers);

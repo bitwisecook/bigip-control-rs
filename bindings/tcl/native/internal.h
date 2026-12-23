@@ -39,18 +39,10 @@ typedef struct Handle {
     struct Handle *parent;
 } Handle;
 
-/* The answer of the driver call in progress, for `fixture_answer`. */
-typedef struct {
-    bigip_rest_answer *answer;
-    bool used;
-    bool ok;
-} Pending;
-
 typedef struct {
     Tcl_HashTable handles;
     unsigned long next;
     Tcl_Encoding utf8;
-    Pending pending;
     int depth;
 } State;
 

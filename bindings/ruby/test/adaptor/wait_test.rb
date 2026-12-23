@@ -185,4 +185,20 @@ class WaitTest < AdaptorCase
       GC.stress = false
     end
   end
+
+  def test_an_exchange_can_load_from_the_device_that_calls_it
+    lab = fixture
+    hook = nil
+    exchange = Forward.new(lab) do |_request|
+      now = hook
+      hook = nil
+      now&.call
+    end
+    device = device_of(rest_over(exchange))
+    keys = [device.key("ltm/pool", POOL)]
+    nested = 0
+    hook = -> { nested = device.load(keys: keys).size }
+    assert_equal 1, device.load(keys: keys, timeout: 20).size
+    assert_equal 1, nested
+  end
 end

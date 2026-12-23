@@ -468,6 +468,40 @@ mod tests {
         assert!(!format!("{session:?}").contains("right"));
     }
 
+    /// The login needs a password before the handshake, so each try asks for
+    /// one.
+    #[test]
+    fn a_refused_certificate_asks_the_provider_once() {
+        use bigip_call::credential::{CredentialProvider, Password};
+        use std::sync::Arc;
+
+        struct Stranger;
+        impl HttpExchange for Stranger {
+            fn exchange(&self, _: &Call, _: &HttpRequest) -> Result<HttpReply, Problem> {
+                Err(Problem::new(
+                    Class::Integrity,
+                    "bigip.transport.certificate",
+                    "the certificate of bigip:443 is not trusted",
+                )
+                .delivered(Delivery::NotSent))
+            }
+        }
+
+        let asked = Arc::new(Mutex::new(0));
+        let count = Arc::clone(&asked);
+        let provider: Arc<dyn CredentialProvider> = Arc::new(move |_: &Call, _: &str, _: &str| {
+            *count.lock().unwrap() += 1;
+            Ok(Password::new("right"))
+        });
+        let slot = CredentialSlot::with(provider);
+        let session = Session::new(Stranger, Credentials::provided("admin", "bigip:443", slot));
+        let error = crate::RestDriver::new(session)
+            .get(&Call::new(), "/mgmt/tm/sys/version")
+            .unwrap_err();
+        assert_eq!(error.code, "bigip.transport.certificate");
+        assert_eq!(*asked.lock().unwrap(), 1);
+    }
+
     #[test]
     fn a_provided_login_without_a_provider_sends_nothing() {
         let session = provided(CredentialSlot::default());

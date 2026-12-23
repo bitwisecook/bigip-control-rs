@@ -171,6 +171,9 @@ A checked write of the password of an `ltm/monitor/http` or `ltm/monitor/https` 
 double quote or a backslash as `bigip.secret.invalid-value`, and sends no value.
 BIG-IP 21.1.0.4 adds a backslash before each one, through REST and tmsh, and no
 readback shows it. The raw calls of a driver do not have this check.
+Each secret of a declaration, and each secret in a document for Declarative
+Onboarding, has the same check. The Declarative API answers 200 and changes such
+a password. Declarative Onboarding accepts the request and can then roll it back.
 Checked writes report device refusal, uncertain delivery and verification failure
 through the transaction's error or outcome. A cleartext readback is an integrity
 failure with code `bigip.secret.not-encrypted`.
@@ -316,7 +319,7 @@ try {
 }
 ```
 
-- `-errorcode` is `{BIGIP <TYPE> <code> <fields>}`. `<TYPE>` is the class in capitals, or `IN-DOUBT` or `PARTIAL`. `<fields>` is a dictionary, with the class in it, in a native object type that keeps its typed values behind its string form.
+- `-errorcode` is `{BIGIP <TYPE> <code> <fields>}`. `<TYPE>` is the class in capitals, or `IN-DOUBT` or `PARTIAL`. `<fields>` is a dictionary, with the class in it, in a native object type that keeps its typed values behind its string form. `outcomes` has the name and the error of each item of a partial error.
 - `trap` matches on a prefix, so a program can match a class or one code.
 - `-errorinfo` shows the stack of each layer. `interp cancel` stops the wait of a blocking call at its next check, with the error of Tcl itself, `TCL CANCEL`. `$tx run` has the handle. The run continues. A test proves this for Tcl, the JVM and Python before the bindings claim it.
 - `bigip::retryable $options` gives the answer of the [rule](#one-taxonomy).
@@ -341,7 +344,7 @@ if (bigip_tx_commit(tx, &err) != BIGIP_OK) {
 ```
 
 - A function returns a `bigip_status`, and an error object through an out parameter. There is no global state, so the library is safe in threads. C has no error types to extend; `bigip_error_errno` gives the nearest `errno` value for code that wants one.
-- Accessor functions give each field. `bigip_error_cause` gives the next error in the chain. The caller frees the error.
+- Accessor functions give each field. `bigip_error_cause` gives the next error in the chain, and `bigip_error_outcome_name` and `bigip_error_outcome_error` each item of a partial error. The caller frees the error.
 - `bigip_error_retryable` gives the answer of the [rule](#one-taxonomy). `bigip_error_errno` gives no `errno` of a network failure or a timeout for an error in doubt.
 
 #### C++

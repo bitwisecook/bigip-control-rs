@@ -12,6 +12,7 @@ import io.github.bitwisecook.bigip.model.TypedObject;
 
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * WAF policy.
@@ -133,6 +134,126 @@ public final class Policy extends TypedObject {
      */
     public Optional<Boolean> isModified() {
         return readFlag("is-modified");
+    }
+
+    /**
+     * Enforcement readiness period, in days.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public OptionalLong enforcementReadinessPeriod() {
+        return readInteger("enforcement-readiness-period");
+    }
+
+    /**
+     * Mask credit card numbers in the request log.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<Boolean> maskCreditCardNumbersInRequest() {
+        return readFlag("mask-credit-card-numbers-in-request");
+    }
+
+    /**
+     * Handling of path parameters.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> pathParameterHandling() {
+        return readText("path-parameter-handling");
+    }
+
+    /**
+     * Trigger WAF iRule events.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> triggerAsmIruleEvent() {
+        return readText("trigger-asm-irule-event");
+    }
+
+    /**
+     * Trust the XFF header.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<Boolean> trustXff() {
+        return readFlag("trust-xff");
+    }
+
+    /**
+     * Event correlation.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<Boolean> enableEventCorrelation() {
+        return readFlag("enable-event-correlation");
+    }
+
+    /**
+     * Maximum cookie header length.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> maximumCookieHeaderLength() {
+        return readText("maximum-cookie-header-length");
+    }
+
+    /**
+     * Maximum HTTP header length.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> maximumHttpHeaderLength() {
+        return readText("maximum-http-header-length");
+    }
+
+    /**
+     * Fully automatic policy building.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<Boolean> fullyAutomaticLearning() {
+        return readFlag("fully-automatic-learning");
+    }
+
+    /**
+     * Learning mode.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> learningMode() {
+        return readText("learning-mode");
+    }
+
+    /**
+     * Minimum accuracy of signatures that are added automatically.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> minimumAccuracyForAutoAddedSignatures() {
+        return readText("minimum-accuracy-for-auto-added-signatures");
+    }
+
+    /**
+     * Signature staging.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<Boolean> signatureStaging() {
+        return readFlag("signature-staging");
     }
 
     /**

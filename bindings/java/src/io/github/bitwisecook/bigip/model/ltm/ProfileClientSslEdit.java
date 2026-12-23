@@ -41,6 +41,20 @@ public final class ProfileClientSslEdit extends Edit {
     }
 
     /**
+     * Sets: Certificate.
+     *
+     * @param value the value. Null is refused: call <code>clearCert</code>
+     */
+    public void setCert(String value) {
+        change("cert", value, "clearCert");
+    }
+
+    /** Clears <code>cert</code>: the field takes its default. */
+    public void clearCert() {
+        clearField("cert");
+    }
+
+    /**
      * Sets: Parent profile.
      *
      * @param value the value. Null is refused: call <code>clearDefaultsFrom</code>
@@ -66,6 +80,34 @@ public final class ProfileClientSslEdit extends Edit {
     /** Clears <code>cipher-group</code>: the field takes its default. */
     public void clearCipherGroup() {
         clearField("cipher-group");
+    }
+
+    /**
+     * Sets: Key.
+     *
+     * @param value the value. Null is refused: call <code>clearKey</code>
+     */
+    public void setKeyValue(String value) {
+        change("key", value, "clearKey");
+    }
+
+    /** Clears <code>key</code>: the field takes its default. */
+    public void clearKey() {
+        clearField("key");
+    }
+
+    /**
+     * Sets: Chain.
+     *
+     * @param value the value. Null is refused: call <code>clearChain</code>
+     */
+    public void setChain(String value) {
+        change("chain", value, "clearChain");
+    }
+
+    /** Clears <code>chain</code>: the field takes its default. */
+    public void clearChain() {
+        clearField("chain");
     }
 
     /**
@@ -265,20 +307,6 @@ public final class ProfileClientSslEdit extends Edit {
     }
 
     /**
-     * Sets: cert.
-     *
-     * @param value the value. Null is refused: call <code>clearCert</code>
-     */
-    public void setCert(String value) {
-        change("cert", value, "clearCert");
-    }
-
-    /** Clears <code>cert</code>: the field takes its default. */
-    public void clearCert() {
-        clearField("cert");
-    }
-
-    /**
      * Sets: cert-extension-includes.
      *
      * @param value the value. Null is refused: call <code>clearCertExtensionIncludes</code>
@@ -318,20 +346,6 @@ public final class ProfileClientSslEdit extends Edit {
     /** Clears <code>cert-lookup-by-ipaddr-port</code>: the field takes its default. */
     public void clearCertLookupByIpaddrPort() {
         clearField("cert-lookup-by-ipaddr-port");
-    }
-
-    /**
-     * Sets: chain.
-     *
-     * @param value the value. Null is refused: call <code>clearChain</code>
-     */
-    public void setChain(String value) {
-        change("chain", value, "clearChain");
-    }
-
-    /** Clears <code>chain</code>: the field takes its default. */
-    public void clearChain() {
-        clearField("chain");
     }
 
     /**
@@ -490,20 +504,6 @@ public final class ProfileClientSslEdit extends Edit {
     /** Clears <code>inherit-certkeychain</code>: the field takes its default. */
     public void clearInheritCertkeychain() {
         clearField("inherit-certkeychain");
-    }
-
-    /**
-     * Sets: key.
-     *
-     * @param value the value. Null is refused: call <code>clearKey</code>
-     */
-    public void setKeyValue(String value) {
-        change("key", value, "clearKey");
-    }
-
-    /** Clears <code>key</code>: the field takes its default. */
-    public void clearKey() {
-        clearField("key");
     }
 
     /**

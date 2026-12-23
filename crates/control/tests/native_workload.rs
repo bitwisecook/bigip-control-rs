@@ -900,6 +900,30 @@ fn checked_transaction_commits_and_reverts_without_writing_borrowed_pool() {
 }
 
 #[test]
+fn the_revert_of_a_workload_keeps_an_adoption_with_a_list() {
+    let (device, fixture) = fixture();
+    let call = Call::new();
+    let backend = [pool("/P/backend")];
+    let mut make = device.transaction(None);
+    make.add(&backend[0], []);
+    assert!(make.commit(&call).unwrap().is_committed());
+    let mut list = claim("payments");
+    list.managed = vec!["load-balancing-mode".into()];
+    device.adopt(&call, &backend, &list, None).unwrap();
+    let adopted = device.claims(&backend).unwrap();
+    fixture.state().pools.remove("/P/backend");
+
+    let mut tx = device
+        .workload(&workload(POOL_WORKLOAD), Some("made-again"))
+        .unwrap();
+    let outcome = tx.commit(&call).unwrap();
+    assert!(outcome.is_committed());
+    assert!(outcome.revert(&call).unwrap().is_committed());
+    assert!(!fixture.state().pools.contains_key("/P/backend"));
+    assert_eq!(device.claims(&backend).unwrap(), adopted);
+}
+
+#[test]
 fn dependency_that_disappeared_after_admission_refuses_to_apply() {
     let (device, fixture) = fixture();
     let call = Call::new();
@@ -2755,13 +2779,16 @@ components:
     name: /P/answers-new
     spec:
       members:
-        /P/edge-new:/P/listener: {ratio: 2}
-        /P/edge-new:spare: null
+        /Common/edge-new:/P/listener: {ratio: 2}
+        /Common/edge-new:spare: null
   z-edge:
     kind: gtm/server
     role: west
-    name: /P/edge-new
+    name: /Common/edge-new
     spec:
+      devices:
+        edge-1: {addresses: [192.0.2.1, '2001:DB8:0::1']}
+        edge-2: {addresses: 192.0.2.2, description: spare}
       virtual-servers:
         /P/listener: {destination: '192.0.2.10:443'}
         spare: {destination: '192.0.2.11:443'}
@@ -2785,11 +2812,12 @@ fn a_document_makes_dns_objects_with_their_entries_in_order() {
         found.unwrap_or_else(|| panic!("{kind} {name} in {keys:?}"))
     };
     let server = place("gtm/server/virtual-servers", "spare");
-    let member = place("gtm/pool/a/members", "/P/edge-new:/P/listener");
+    let member = place("gtm/pool/a/members", "/Common/edge-new:/P/listener");
     let first = place("gtm/wideip/a/pools", "/P/answers-new");
     let second = place("gtm/wideip/a/pools", "/P/more");
+    let edge = place("gtm/server/devices", "edge-1");
     assert!(
-        server < member && member < first && first < second,
+        edge < server && server < member && member < first && first < second,
         "{keys:?}"
     );
     assert!(place("gtm/pool/a", "/P/more") < first);
@@ -2797,6 +2825,12 @@ fn a_document_makes_dns_objects_with_their_entries_in_order() {
         panic!("a pool of the wide IP")
     };
     assert_eq!(desired["ratio"], bigip_planner::Desired::Value(4.into()));
+
+    let Edit::Converge { desired, .. } = &plan.edits()[edge] else {
+        panic!("a device of the server")
+    };
+    let addresses = bigip_planner::Desired::Value("192.0.2.1 2001:db8::1".into());
+    assert_eq!(desired["addresses"], addresses);
 
     let west = dns_fixture();
     let device = dns_device(&west, Providers::in_memory());
@@ -2806,6 +2840,88 @@ fn a_document_makes_dns_objects_with_their_entries_in_order() {
     assert_eq!(preview.blockers, []);
     assert_eq!(preview.preserved, []);
     assert_only_reads(&[&west]);
+}
+
+#[test]
+fn a_new_dns_server_needs_common_and_a_device_with_an_address() {
+    let blockers = |before: &str, after: &str| -> Vec<String> {
+        let text = DNS_ENTRIES.replace(before, after);
+        assert_ne!(text, DNS_ENTRIES);
+        let west = dns_fixture();
+        let device = dns_device(&west, Providers::in_memory());
+        let mut tx = device
+            .workload(&on_west(&text).unwrap(), Some("dns"))
+            .unwrap();
+        tx.load(&Call::new()).unwrap();
+        let preview = tx.preview();
+        let found = preview.blockers.iter();
+        let found = found.map(|one| format!("{} {}", one.code, one.message));
+        let found = found.collect();
+        assert_only_reads(&[&west]);
+        found
+    };
+    let found = blockers("/Common/edge-new", "/P/edge-new");
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert!(found[0].starts_with("bigip.preview.path"), "{found:?}");
+    assert!(found[0].contains("is not in /Common"), "{found:?}");
+    let devices = &DNS_ENTRIES[DNS_ENTRIES.find("      devices:").unwrap()..];
+    let devices = &devices[..devices.find("      virtual-servers:").unwrap()];
+    for without in ["", "      devices: {edge-1: null}\n"] {
+        let found = blockers(devices, without);
+        assert!(
+            found
+                .iter()
+                .any(|one| one.contains("needs an entry in devices")),
+            "{found:?}"
+        );
+    }
+}
+
+#[test]
+#[ignore = "needs BIGIP_PRIVATE_CATALOGUE with create and delete on route:rest-object:1, and add-part, remove-part and set-member-field on route:rest-part:1, of gtm/server, gtm/pool/a and gtm/wideip/a"]
+fn a_new_dns_server_commits_and_a_revert_needs_no_acceptance() {
+    let call = Call::new();
+    let west = dns_fixture();
+    let device = dns_device(&west, Providers::in_memory());
+    let plan = on_west(DNS_ENTRIES).unwrap();
+    let made = device
+        .workload(&plan, Some("dns"))
+        .unwrap()
+        .commit(&call)
+        .unwrap();
+    assert!(made.is_committed());
+    let server = west.state().gtm["gtm/server"]["/Common/edge-new"].clone();
+    let devices = &server["devicesReference"]["items"];
+    assert_eq!(devices[0]["name"], "edge-1");
+    assert_eq!(
+        devices[0]["addresses"],
+        serde_json::json!([{"name": "192.0.2.1"}, {"name": "2001:db8::1"}])
+    );
+    assert_eq!(server["addresses"].as_array().unwrap().len(), 3);
+    let mut again = device.workload(&plan, Some("dns-again")).unwrap();
+    again.load(&call).unwrap();
+    assert_eq!(again.preview().blockers, []);
+    assert_eq!(again.preview().units, []);
+
+    let moved = on_west(&DNS_ENTRIES.replace("addresses: 192.0.2.2", "addresses: 192.0.2.3"));
+    let moved = device
+        .workload(&moved.unwrap(), Some("dns-move"))
+        .unwrap()
+        .commit(&call)
+        .unwrap();
+    assert!(moved.is_committed());
+    let address = |west: &Fixture| {
+        let server = &west.state().gtm["gtm/server"]["/Common/edge-new"];
+        server["devicesReference"]["items"][1]["addresses"][0]["name"].clone()
+    };
+    assert_eq!(address(&west), "192.0.2.3");
+    assert!(moved.revert(&call).unwrap().is_committed());
+    assert_eq!(address(&west), "192.0.2.2");
+
+    assert!(made.revert(&call).unwrap().is_committed());
+    let state = west.state();
+    assert!(!state.gtm["gtm/server"].contains_key("/Common/edge-new"));
+    assert!(!state.gtm["gtm/pool/a"].contains_key("/P/answers-new"));
 }
 
 #[test]
@@ -2861,10 +2977,21 @@ fn a_table_of_entries_refuses_what_it_cannot_name_or_write() {
     for (before, after, expected) in [
         ("[z-answers, more]", "[z-edge]", "wrong kind"),
         (
-            "/P/edge-new:spare: null",
-            "/P/edge-new: null",
+            "/Common/edge-new:spare: null",
+            "/Common/edge-new: null",
             "such as /P/server:/P/virtual",
         ),
+        (
+            "addresses: 192.0.2.2",
+            "addresses: edge.example.net",
+            "needs an IP address",
+        ),
+        (
+            "addresses: 192.0.2.2",
+            "addresses: []",
+            "needs an IP address",
+        ),
+        ("edge-2: {", "/P/edge-2: {", "such as edge-1"),
         (
             "/P/answers-new: {ratio: 4}",
             "answers: {ratio: 4}",

@@ -12,6 +12,7 @@
 #include <iostream>
 #include <string>
 #include <type_traits>
+#include <unordered_set>
 #include <utility>
 #include <vector>
 
@@ -122,6 +123,20 @@ static void an_edit_of_a_pool_field_is_in_the_preview() {
     assert(changes.size() == 1 && changes[0].path == std::vector<std::string_view>{"description"});
 }
 
+static void endpoints_are_equal_by_their_parts() {
+    struct Case { const char *one, *other; bool equal; };
+    for (const auto &[one, other, equal] : std::vector<Case>{
+        {"/Common/10.0.0.1%5:any", "/Common/10.0.0.1%5:0", true}, {"[2001:db8:0::1]:443", "2001:db8::1.443", true},
+        {"10.0.0.1:443", "10.0.0.1%0:443", false}, {"10.0.0.1:443", "10.0.0.1:80", false},
+        {"10.0.0.1:443", "10.0.0.1", false}, {"10.0.0.1:443", "10.0.0.2:443", false},
+        {"10.0.0.1:443", "/Common/10.0.0.1:443", false}, {"10.0.0.1:443", "web.example.test:443", false},
+    }) {
+        assert((bigip::parse_endpoint(one) == bigip::parse_endpoint(other)) == equal);
+        const std::unordered_set<bigip::Endpoint> found{bigip::parse_endpoint(one), bigip::parse_endpoint(other)};
+        assert(found.size() == (equal ? 1U : 2U));
+    }
+}
+
 int main() {
     a_class_reads_typed_fields_of_an_observation();
     a_field_that_the_load_did_not_read_throws_not_empty();
@@ -129,6 +144,7 @@ int main() {
     an_edit_class_sets_and_clears_through_the_transaction();
     an_edit_of_a_pool_field_is_in_the_preview();
     assert(bigip::model::catalogue.substr(0, 7) == "sha256:");
+    endpoints_are_equal_by_their_parts();
     std::cout << "c++ model kinds: ok\n";
     return 0;
 }

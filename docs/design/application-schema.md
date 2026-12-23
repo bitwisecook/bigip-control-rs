@@ -328,12 +328,15 @@ backend:
 |---|---|---|
 | `ltm/pool` | `members` | `/P/node:443` |
 | `gtm/pool/*` | `members` | `/P/server:/P/virtual` |
+| `gtm/server` | `devices` | A name without a folder |
 | `gtm/server` | `virtual-servers` | `/P/virtual`, or a name without a folder |
 | `gtm/wideip/*` | `pools` | `/P/pool` |
 
 - Each entry has its own edit. A field that an entry does not state stays as it is, and a null entry states no fields.
 - `unlisted: preserve` is the default and the only value. The preview names each entry that the plan leaves alone in `preserved`.
 - A wide IP can take its pools through `uses: {pools: [first, second]}`. Then each pool is made before the wide IP, and new pools go last in the listed order. A pool that is there keeps its place. `spec.pools` can give the fields of the same pools, such as `order` or `ratio`.
+- A device of a DNS server has `addresses`: one IP address or a list, such as `edge-1: {addresses: [192.0.2.1]}`. Their order has no meaning. A list replaces all addresses of the device. If one of them has a translation, the field has no known value and a write of it is refused.
+- A new `gtm/server` must be in `/Common` and must have a device with an address. If not, the preview has the blocker `bigip.preview.path`.
 - The server of a DNS pool member, and the pool of a wide IP, go first when the document has them.
 - An entry that is in a map and in a managed bridge is refused.
 

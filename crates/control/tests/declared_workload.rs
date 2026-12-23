@@ -1115,6 +1115,51 @@ fn a_protected_declaration_needs_a_version_a_resolver_and_a_verified_transport()
 }
 
 #[test]
+fn a_protected_value_that_the_device_changes_is_never_sent() {
+    let appliance = Arc::new(Mutex::new(ProtectedAppliance::default()));
+    let resolver = |lookup: &bigip_control::secret::SecretLookup| {
+        let value = match lookup.version.as_deref() {
+            Some("quote") => "hunter\"2",
+            Some("backslash") => "hunter\\2",
+            _ => PROTECTED_VALUES[0],
+        };
+        Ok(Some(value.to_owned().into()))
+    };
+    let directory = std::env::temp_dir().join(format!("bigip-exact-{}", std::process::id()));
+    let providers = Providers::journal(&directory)
+        .unwrap()
+        .secrets(Arc::new(resolver));
+    let adaptor = protected_adaptor(&appliance, providers, true);
+    let device = adaptor.device("edge").unwrap();
+    let call = Call::new();
+    let commit = |version: &str| {
+        let mut tx = device
+            .declared_workload(&probe_version(version), "payments", Some(version))
+            .unwrap();
+        tx.load(&call).unwrap();
+        tx.accept_irreversible();
+        tx.commit(&call)
+    };
+    let refused = |version: &str| {
+        let error = commit(version).unwrap_err();
+        assert_eq!(error.problem().code, "bigip.secret.invalid-value");
+        assert_eq!(error.problem().delivery, bigip_call::Delivery::NotSent);
+        assert!(!format!("{error:?} {error}").contains("hunter"));
+        let run = adaptor.run_for_request(version).unwrap();
+        assert_ne!(run.status().unwrap().state, "committed");
+    };
+    refused("quote");
+    assert_eq!(appliance.lock().unwrap().writes, [] as [String; 0]);
+    commit("1").unwrap();
+    // A replacement has the same check as a create.
+    refused("backslash");
+    assert_eq!(appliance.lock().unwrap().writes.len(), 1);
+    assert!(!journal_text(&directory).contains("hunter"));
+    drop(adaptor);
+    std::fs::remove_dir_all(directory).unwrap();
+}
+
+#[test]
 fn a_protected_declaration_keeps_the_diagnosis_and_not_its_value() {
     let appliance = Arc::new(Mutex::new(ProtectedAppliance {
         lost_mcpd: true,

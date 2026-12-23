@@ -127,7 +127,7 @@ impl FileSession {
                     driver.carries_secrets()?;
                     let identity = driver.appliance_identity(call)?;
                     driver.save_encrypted_ucs(call, name.as_str(), token)?;
-                    Ok(identity)
+                    Ok((identity, Vec::new()))
                 })?;
             driver
                 .verify_appliance(call, &identity, name.as_str())
@@ -1128,9 +1128,9 @@ impl Transfer {
     }
 
     /// The paths that have no file now. None without a device shell.
-    fn absent(&self, call: &Call, paths: &[String]) -> Result<Vec<String>, FileError> {
-        let Some(shell) = self.shell().filter(|_| !paths.is_empty()) else {
-            return Ok(Vec::new());
+    fn absent(&self, call: &Call, paths: &[String]) -> Result<Option<Vec<String>>, FileError> {
+        let Some(shell) = self.shell() else {
+            return Ok(None);
         };
         let tests: Vec<String> = paths
             .iter()
@@ -1138,7 +1138,7 @@ impl Transfer {
             .collect();
         let out = Self::run_shell(&**shell, call, &ShellRequest::new(tests.join("; ")))?;
         let absent = |path: &&String| out.lines().any(|line| line == path.as_str());
-        Ok(paths.iter().filter(absent).cloned().collect())
+        Ok(Some(paths.iter().filter(absent).cloned().collect()))
     }
 
     /// Removes files that a command of this session made.

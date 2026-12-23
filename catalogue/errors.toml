@@ -315,6 +315,12 @@ facts = { class = "refused", delivery = "answered" }
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.abi.version"
+facts = { class = "unsupported", advice = "never", template = "the native library has another version of the ABI than the binding needs" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.access.no-mechanism"
 facts = { class = "denied", advice = "never", template = "" }
 
@@ -477,6 +483,12 @@ facts = { class = "any", advice = "never", template = "" }
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.artefact.exists"
+facts = { class = "conflict", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.artefact.filter"
 facts = { class = "invalid", advice = "never", template = "a capture filter has only letters, digits, spaces and . : / - _" }
 
@@ -491,6 +503,12 @@ part = "errors"
 record = "code"
 id = "bigip.artefact.name"
 facts = { class = "invalid", advice = "never", template = "the name of a UCS ends in .ucs" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.artefact.passphrase"
+facts = { class = "denied", advice = "never", template = "the device does not permit the export of a UCS or an SCF without a passphrase; give a passphrase" }
 
 [[record]]
 part = "errors"

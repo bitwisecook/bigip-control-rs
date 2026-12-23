@@ -9,6 +9,7 @@ import java.util.Arrays;
 import java.util.Map;
 import java.util.Objects;
 import java.util.OptionalLong;
+import io.github.bitwisecook.bigip.NativeLibrary;
 import io.github.bitwisecook.bigip.NativeText;
 
 /**
@@ -185,7 +186,7 @@ public final class FixtureDevice implements AutoCloseable {
     public void close() { cleanable.clean(); }
 
     private static final class Native {
-        static { System.loadLibrary("bigip_control_jni"); }
+        static { NativeLibrary.load(); }
 
         private static native long pool(byte[] pool, byte[][] names, long[] ratios);
         private static native long verified(long device);

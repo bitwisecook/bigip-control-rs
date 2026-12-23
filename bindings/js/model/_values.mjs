@@ -89,6 +89,17 @@ export class Endpoint {
   get hostname() { return this.family === null ? this.address : null; }
   get partition() { return this.folder?.partition ?? null; }
 
+  /** One text for all endpoints that are equal, for the key of a Map. */
+  get id() { return JSON.stringify([this.folder?.path ?? null, this.address, this.routeDomain, this.port]); }
+
+  /**
+   * True if the folder, the address, the route domain and the port number are equal. The spelling does not count. No
+   * route domain is not route domain 0.
+   * @param {unknown} other Another endpoint.
+   * @returns {boolean}
+   */
+  equals(other) { return other instanceof Endpoint && other.id === this.id; }
+
   toString() { return this.source; }
   toJSON() { return this.source; }
 }

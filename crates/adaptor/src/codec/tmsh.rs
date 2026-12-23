@@ -14,7 +14,8 @@ use bigip_call::{Call, Class, Delivery, Problem};
 mod projected;
 
 #[doc(hidden)]
-pub use projected::{managed_output, managed_read};
+pub use projected::managed_output;
+pub use projected::managed_read;
 
 use std::fmt::Write as _;
 
@@ -36,6 +37,7 @@ mod counters;
 mod device_groups;
 pub(crate) mod device_step;
 mod failover;
+mod file_objects;
 mod license;
 mod network;
 mod network_objects;
@@ -124,7 +126,7 @@ pub fn read_files(files: &[TextFile<'_>], plan: &ReadPlan, source: &str) -> Batc
         }
     }
     for key in &plan.names {
-        let name = key.name.as_deref();
+        let name = key.name.as_deref().filter(|name| !name.is_empty());
         match read
             .inputs
             .iter()
@@ -144,9 +146,13 @@ pub fn read_files(files: &[TextFile<'_>], plan: &ReadPlan, source: &str) -> Batc
 /// Adds a part for each entry that the catalogue has only as text. The text of the field stays.
 /// Text that is not complete, or that the source states twice, has no parts.
 fn text_parts(input: &mut Input, folder: &str) {
-    let Some((field, kind)) = crate::codec::text_entries(&input.kind) else {
-        return;
-    };
+    for (field, kind) in crate::codec::text_entries(&input.kind) {
+        read_entries(input, folder, field, &kind);
+    }
+    crate::codec::dns::drop_copies(input);
+}
+
+fn read_entries(input: &mut Input, folder: &str, field: &str, kind: &Kind) {
     let Some([text]) = input.lists.get(field).map(Vec::as_slice) else {
         return;
     };
@@ -158,7 +164,7 @@ fn text_parts(input: &mut Input, folder: &str) {
     if !complete {
         return;
     }
-    let known = crate::schema().get(&kind);
+    let known = crate::schema().get(kind);
     let entries = blocks.iter().map(|block| {
         let name = tmsh::unquote(block.header.trim());
         let mut part = if matches!(field, "members" | "pools") && !name.starts_with('/') {
@@ -185,6 +191,7 @@ fn text_parts(input: &mut Input, folder: &str) {
                 part.lists.entry(key.into()).or_default().push(value.into());
             }
         }
+        crate::codec::dns::from_tmsh(&mut part);
         part
     });
     let entries: Vec<_> = entries.collect();
@@ -320,7 +327,10 @@ impl<C: TmshCarrier> TmshCodec<C> {
             return self.read_software_boot_into(call, key, batch);
         }
         let provisioning = key.kind.path() == bigip_planner::baseline::PROVISION;
-        let name = key.name.as_deref().map(quote);
+        let name = key.name.as_deref().map(|name| match name {
+            "" => name.into(),
+            name => quote(name),
+        });
         match self.driver.list(call, key.kind.as_str(), name.as_deref()) {
             Ok(text) => {
                 // The driver runs `cd /` first, so a short name is relative
@@ -1302,7 +1312,7 @@ fn entry_clauses(object: &Observation, parts: &[&Operation]) -> Result<Vec<Strin
                 let settings = fields
                     .iter()
                     .map(|(field, value)| {
-                        entry_setting(kind, &op.target, field, &Change::Set(value.clone()))
+                        entry_setting(kind, &op.target, field, &Change::Set(value.clone()), true)
                     })
                     .collect::<Result<_, _>>()?;
                 ("add", settings)
@@ -1318,14 +1328,17 @@ fn entry_clauses(object: &Observation, parts: &[&Operation]) -> Result<Vec<Strin
                     .target(owner.to_string()));
                 }
                 let field = field.unwrap_or_default();
-                ("modify", vec![entry_setting(kind, owner, field, change)?])
+                (
+                    "modify",
+                    vec![entry_setting(kind, owner, field, change, false)?],
+                )
             }
         };
         let path = kind.path();
         crate::codec::firewall::check_entry(op)?;
         let supported = path == crate::MEMBER
             || crate::codec::firewall::is_rule(kind)
-            || crate::codec::text_entries(&owner.kind).is_some_and(|(_, part)| part == *kind);
+            || crate::codec::text_entries(&owner.kind).any(|(_, part)| part == *kind);
         if !supported {
             return Err(unsupported(
                 owner,
@@ -1373,7 +1386,11 @@ fn entry_setting(
     key: &ObjectRef,
     name: &str,
     change: &Change,
+    new: bool,
 ) -> Result<String, Problem> {
+    if let Some(setting) = crate::codec::dns::tmsh_setting(kind, key, name, change, new) {
+        return setting;
+    }
     if let Some(known) = field(kind, name)
         && let Some((opposite, _)) = &known.opposite
     {

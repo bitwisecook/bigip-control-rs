@@ -8,10 +8,14 @@ import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.util.Optional;
 import java.util.OptionalLong;
+import io.github.bitwisecook.bigip.NativeLibrary;
 import io.github.bitwisecook.bigip.NativeText;
 
 /**
  * BIG-IP address with an optional port.
+ *
+ * <p>Two endpoints are equal if the folder, the address, the route domain and the port number are
+ * equal. No route domain is not route domain 0.
  *
  * @param host IP address or DNS name
  * @param folder path of the folder with its partition, if the source has one
@@ -42,7 +46,14 @@ public record Endpoint(Host host, Optional<String> folder, OptionalLong routeDom
      * @param number port number, where zero matches all ports
      * @param spelling port as the source has it
      */
-    public record Port(int number, String spelling) {}
+    public record Port(int number, String spelling) {
+        /** Compares the number. The spelling does not count. */
+        @Override
+        public boolean equals(Object other) { return other instanceof Port port && port.number == number; }
+
+        @Override
+        public int hashCode() { return Integer.hashCode(number); }
+    }
 
     /**
      * Parses a BIG-IP address and port. It does not connect to a device or use DNS.
@@ -76,7 +87,7 @@ public record Endpoint(Host host, Optional<String> folder, OptionalLong routeDom
     }
 
     private static final class Native {
-        static { System.loadLibrary("bigip_control_jni"); }
+        static { NativeLibrary.load(); }
 
         private static native Endpoint parse(byte[] source);
         /** Returns null if the endpoint is not known. */

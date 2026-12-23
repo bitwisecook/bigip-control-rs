@@ -322,7 +322,12 @@ fn a_device_setting_needs_a_role_for_the_whole_device() {
         let check = |role: &str, scope: &str| access(role, scope).grants.check_unit(&unit);
         assert_eq!(check("admin", "all-partitions"), Ok(()), "{kind}");
         // The lab shows only these changes for this role.
-        let shown = [network::KIND, device_groups::KIND, failover::KIND];
+        let shown = [
+            network::KIND,
+            device_groups::KIND,
+            failover::KIND,
+            trust::KIND,
+        ];
         let limited = check("resource-admin", "all-partitions").map_err(|problem| problem.code);
         if shown.contains(&kind) {
             assert_eq!(limited, Ok(()), "{kind}");
@@ -340,6 +345,35 @@ fn a_device_setting_needs_a_role_for_the_whole_device() {
         let manager = check("manager", "all-partitions").unwrap_err();
         assert_eq!(manager.code, "bigip.access.not-in-role");
     }
+}
+
+/// The install needs the shell of the device, so the grants of a certificate
+/// manager on the files themselves are not enough.
+#[test]
+fn a_file_object_needs_an_administrator_of_its_partition() {
+    let mut op = member_op("/P/web", "ensure");
+    op.target = ObjectRef::new(
+        bigip_planner::baseline::file_objects::KIND,
+        "/ssl-key/tenant-a/web-2.key",
+    );
+    let unit = unit(op);
+    assert_eq!(unit.partition(), "tenant-a");
+    let check = |role: &str, scope: &str| {
+        let refused = access(role, scope).grants.check_unit(&unit);
+        refused.map_err(|problem| problem.code)
+    };
+    assert_eq!(check("admin", "all-partitions"), Ok(()));
+    for role in ["certificate-manager", "manager", "resource-admin"] {
+        assert_eq!(
+            check(role, "all-partitions").unwrap_err(),
+            "bigip.access.not-in-role",
+            "{role}"
+        );
+    }
+    assert_eq!(
+        check("certificate-manager", "tenant-b").unwrap_err(),
+        "bigip.access.partition"
+    );
 }
 
 #[test]

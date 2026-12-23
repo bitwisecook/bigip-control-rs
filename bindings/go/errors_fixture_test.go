@@ -119,6 +119,13 @@ func TestEachErrorFixtureHasItsTypeFieldsAndStandardErrors(t *testing.T) {
 				}
 			}
 		}
+		var partial *PartialError
+		if errors.As(got, &partial) {
+			items := partial.Outcomes()
+			if len(items) != 2 || items[0].Err != nil || !Retryable(items[1].Err) || !errors.Is(items[1].Err, ErrUnavailable) {
+				t.Errorf("%s: the items are %+v", c.Name, items)
+			}
+		}
 		if c.Name == "exhausted" && (problem == nil || problem.RetryAfter != 30*time.Second) {
 			t.Errorf("%s: RetryAfter is not 30 s", c.Name)
 		}

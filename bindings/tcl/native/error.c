@@ -62,6 +62,18 @@ error_fields(State *state, const bigip_error *error)
     if (cause != NULL) {
         put(fields, "cause", error_value(state, cause));
     }
+    const size_t count = bigip_error_outcome_count(error);
+    if (count != 0) {
+        Tcl_Obj *outcomes = Tcl_NewListObj(0, NULL);
+        for (size_t i = 0; i < count; ++i) {
+            const bigip_error *failure = bigip_error_outcome_error(error, i);
+            Tcl_ListObjAppendElement(NULL, outcomes,
+                                     new_text(state, bigip_error_outcome_name(error, i)));
+            Tcl_ListObjAppendElement(NULL, outcomes,
+                                     failure == NULL ? Tcl_NewObj() : error_value(state, failure));
+        }
+        put(fields, "outcomes", outcomes);
+    }
     return fields;
 }
 

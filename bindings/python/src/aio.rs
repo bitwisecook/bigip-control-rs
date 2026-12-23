@@ -616,6 +616,29 @@ impl AsyncDevice {
             .map(|tx| AsyncTransaction(shared(tx)))
     }
 
+    /// Reads the state of each object of a native workload, as
+    /// `Device.workload_status` does.
+    #[pyo3(signature = (document, *, placement = None))]
+    fn workload_status<'py>(
+        &self,
+        py: Python<'py>,
+        document: &str,
+        placement: Option<bigip_control::application::native::Placement>,
+    ) -> PyResult<Bound<'py, PyAny>> {
+        use crate::device::{compiled, status_list};
+        let workload = compiled(py, &self.0, document, placement)?;
+        let device = self.0.clone();
+        if device.place() == blocking::Place::Caller {
+            let report = core(py, device.workload_status(&Call::new(), &workload))?;
+            return ready(py, status_list(py, report)?);
+        }
+        spawn(
+            py,
+            move |call| device.workload_status(call, &workload),
+            status_list,
+        )
+    }
+
     /// Records ownership claims of existing objects, as `Device.adopt` does.
     #[pyo3(signature = (keys, *, owner, managed = Vec::new(), actor, approval, expected = None))]
     #[expect(clippy::too_many_arguments, reason = "the keyword arguments of Python")]

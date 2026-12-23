@@ -31,6 +31,7 @@ import importlib
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from typing import TYPE_CHECKING, Any, ClassVar, Generic, TypeVar, overload
 
+from bigip_control._native import Key
 from bigip_control.errors import NotLoadedError, _Record
 from bigip_control.model import addresses
 
@@ -227,14 +228,17 @@ class Object:
 # Edits.
 
 
-def _native(value: object) -> object:
-    """The value that a transaction takes."""
-    if isinstance(value, Object):
+def _native(value: object, id: str = "", to: Sequence[str] = ()) -> object:
+    """The value that a transaction takes. An object must have a kind that the field can name."""
+    if isinstance(value, Object | Key):
+        kind = value.KIND if isinstance(value, Object) else value.kind
+        if to and kind not in to:
+            raise TypeError(f"{id} takes {' or '.join(to)}, not {kind}")
         return value.name
     if isinstance(value, bool | int | str):
         return value
     if isinstance(value, Sequence):
-        return [_native(item) for item in value]
+        return [_native(item, id, to) for item in value]
     # An address or a destination of `addresses` gives the BIG-IP text.
     return str(value)
 
@@ -242,10 +246,11 @@ def _native(value: object) -> object:
 class EditField(Generic[T]):
     """A field of an edit class: an assignment sets the value in the transaction."""
 
-    __slots__ = ("id",)
+    __slots__ = ("id", "to")
 
-    def __init__(self, id: str) -> None:
+    def __init__(self, id: str, to: Sequence[str] = ()) -> None:
         self.id = id
+        self.to = to
 
     @overload
     def __get__(self, obj: None, owner: type[Any] | None = None) -> EditField[T]: ...
@@ -259,7 +264,7 @@ class EditField(Generic[T]):
     def __set__(self, obj: Edit, value: T) -> None:
         if value is None:
             raise TypeError(f"None cannot set {self.id}: call clear_ for the field")
-        obj._set(self.id, _native(value))
+        obj._set(self.id, _native(value, self.id, self.to))
 
 
 class PartsEdit(Generic[E]):
@@ -377,7 +382,7 @@ def build(namespace: dict[str, Any], module: str) -> None:
             "__qualname__": f"{class_name}Edit",
             "KIND": kind,
         }
-        for name, id, form, part, part_edit, editable, clear, _ in fields:
+        for name, id, form, part, part_edit, editable, clear, _, to in fields:
             if form == "parts":
                 reads[name] = PartsField(id, part)
                 if editable and part_edit is not None:
@@ -385,7 +390,7 @@ def build(namespace: dict[str, Any], module: str) -> None:
                 continue
             reads[name] = Field(id, _READ.get(form, _text))
             if editable:
-                edits[name] = EditField(id)
+                edits[name] = EditField(id, to)
                 edits[clear] = _clearer(id, clear, f"{class_name}Edit")
         namespace[class_name] = type(class_name, (Object,), reads)
         exported.append(class_name)

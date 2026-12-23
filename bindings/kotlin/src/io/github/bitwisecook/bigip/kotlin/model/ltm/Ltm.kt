@@ -45,6 +45,7 @@ import io.github.bitwisecook.bigip.model.ltm.ClassificationUrldbFile
 import io.github.bitwisecook.bigip.model.ltm.ClientsslOcspStaplingResponses
 import io.github.bitwisecook.bigip.model.ltm.ClientsslProxyCachedCerts
 import io.github.bitwisecook.bigip.model.ltm.DataGroupExternal
+import io.github.bitwisecook.bigip.model.ltm.DataGroupExternalEdit
 import io.github.bitwisecook.bigip.model.ltm.DataGroupInternal
 import io.github.bitwisecook.bigip.model.ltm.DefaultNodeMonitor
 import io.github.bitwisecook.bigip.model.ltm.DnsAnalyticsGlobalSettings
@@ -1287,6 +1288,10 @@ val ClientsslOcspStaplingResponses.clientsslProfile: String?
 val ClientsslOcspStaplingResponses.virtual: String?
     get() = virtual().orElse(null)
 
+/** File. */
+val DataGroupExternal.externalFileName: String?
+    get() = externalFileName().orElse(null)
+
 /** app-service. */
 val DataGroupExternal.appService: String?
     get() = appService().orElse(null)
@@ -1295,10 +1300,6 @@ val DataGroupExternal.appService: String?
 val DataGroupExternal.description: String?
     get() = description().orElse(null)
 
-/** external-file-name. */
-val DataGroupExternal.externalFileName: String?
-    get() = externalFileName().orElse(null)
-
 /** tm-partition. Default: `Common`. */
 val DataGroupExternal.tmPartition: String?
     get() = tmPartition().orElse(null)
@@ -1306,6 +1307,35 @@ val DataGroupExternal.tmPartition: String?
 /** type. */
 val DataGroupExternal.type: String?
     get() = type().orElse(null)
+
+/** Returns the edit of a `ltm/data-group/external` in this transaction. No I/O. */
+fun Transaction.edit(target: DataGroupExternal): DataGroupExternalEdit =
+    edit(target.key(), ::DataGroupExternalEdit)
+
+/** File. */
+var DataGroupExternalEdit.externalFileName: String
+    get() = writeOnly("external-file-name")
+    set(value) = setExternalFileName(value)
+
+/** app-service. */
+var DataGroupExternalEdit.appService: String
+    get() = writeOnly("app-service")
+    set(value) = setAppService(value)
+
+/** description. */
+var DataGroupExternalEdit.description: String
+    get() = writeOnly("description")
+    set(value) = setDescription(value)
+
+/** tm-partition. Default: `Common`. */
+var DataGroupExternalEdit.tmPartition: String
+    get() = writeOnly("tm-partition")
+    set(value) = setTmPartition(value)
+
+/** type. */
+var DataGroupExternalEdit.type: String
+    get() = writeOnly("type")
+    set(value) = setType(value)
 
 /** app-service. */
 val DataGroupInternal.appService: String?
@@ -7367,6 +7397,10 @@ val ProfileClientLdap.description: String?
 val ProfileClientLdap.tmPartition: String?
     get() = tmPartition().orElse(null)
 
+/** Certificate. */
+val ProfileClientSsl.cert: String?
+    get() = cert().orElse(null)
+
 /** Parent profile. */
 val ProfileClientSsl.defaultsFrom: String?
     get() = defaultsFrom().orElse(null)
@@ -7374,6 +7408,14 @@ val ProfileClientSsl.defaultsFrom: String?
 /** Cipher group. */
 val ProfileClientSsl.cipherGroup: String?
     get() = cipherGroup().orElse(null)
+
+/** Key. */
+val ProfileClientSsl.keyValue: String?
+    get() = keyValue().orElse(null)
+
+/** Chain. */
+val ProfileClientSsl.chain: String?
+    get() = chain().orElse(null)
 
 /** Ciphers. */
 val ProfileClientSsl.ciphers: String?
@@ -7431,10 +7473,6 @@ val ProfileClientSsl.cacheSize: Long?
 val ProfileClientSsl.cacheTimeout: Long?
     get() = cacheTimeout().orNull()
 
-/** cert. */
-val ProfileClientSsl.cert: String?
-    get() = cert().orElse(null)
-
 /** cert-extension-includes. */
 val ProfileClientSsl.certExtensionIncludes: String?
     get() = certExtensionIncludes().orElse(null)
@@ -7446,10 +7484,6 @@ val ProfileClientSsl.certLifespan: Long?
 /** cert-lookup-by-ipaddr-port. Default: `disabled`. */
 val ProfileClientSsl.certLookupByIpaddrPort: String?
     get() = certLookupByIpaddrPort().orElse(null)
-
-/** chain. */
-val ProfileClientSsl.chain: String?
-    get() = chain().orElse(null)
 
 /** client-cert-ca. */
 val ProfileClientSsl.clientCertCa: String?
@@ -7494,10 +7528,6 @@ val ProfileClientSsl.hostnameWhitelist: String?
 /** inherit-certkeychain. Default: `false`. */
 val ProfileClientSsl.inheritCertkeychain: String?
     get() = inheritCertkeychain().orElse(null)
-
-/** key. */
-val ProfileClientSsl.keyValue: String?
-    get() = keyValue().orElse(null)
 
 /** max-active-handshakes. Default: `0`. */
 val ProfileClientSsl.maxActiveHandshakes: String?
@@ -7647,6 +7677,11 @@ val ProfileClientSsl.uncleanShutdown: String?
 fun Transaction.edit(target: ProfileClientSsl): ProfileClientSslEdit =
     edit(target.key(), ::ProfileClientSslEdit)
 
+/** Certificate. */
+var ProfileClientSslEdit.cert: String
+    get() = writeOnly("cert")
+    set(value) = setCert(value)
+
 /** Parent profile. */
 var ProfileClientSslEdit.defaultsFrom: String
     get() = writeOnly("defaults-from")
@@ -7656,6 +7691,16 @@ var ProfileClientSslEdit.defaultsFrom: String
 var ProfileClientSslEdit.cipherGroup: String
     get() = writeOnly("cipher-group")
     set(value) = setCipherGroup(value)
+
+/** Key. */
+var ProfileClientSslEdit.keyValue: String
+    get() = writeOnly("key")
+    set(value) = setKeyValue(value)
+
+/** Chain. */
+var ProfileClientSslEdit.chain: String
+    get() = writeOnly("chain")
+    set(value) = setChain(value)
 
 /** Ciphers. */
 var ProfileClientSslEdit.ciphers: String
@@ -7727,11 +7772,6 @@ var ProfileClientSslEdit.cacheTimeout: Long
     get() = writeOnly("cache-timeout")
     set(value) = setCacheTimeout(value)
 
-/** cert. */
-var ProfileClientSslEdit.cert: String
-    get() = writeOnly("cert")
-    set(value) = setCert(value)
-
 /** cert-extension-includes. */
 var ProfileClientSslEdit.certExtensionIncludes: String
     get() = writeOnly("cert-extension-includes")
@@ -7746,11 +7786,6 @@ var ProfileClientSslEdit.certLifespan: Long
 var ProfileClientSslEdit.certLookupByIpaddrPort: String
     get() = writeOnly("cert-lookup-by-ipaddr-port")
     set(value) = setCertLookupByIpaddrPort(value)
-
-/** chain. */
-var ProfileClientSslEdit.chain: String
-    get() = writeOnly("chain")
-    set(value) = setChain(value)
 
 /** client-cert-ca. */
 var ProfileClientSslEdit.clientCertCa: String
@@ -7806,11 +7841,6 @@ var ProfileClientSslEdit.hostnameWhitelist: String
 var ProfileClientSslEdit.inheritCertkeychain: String
     get() = writeOnly("inherit-certkeychain")
     set(value) = setInheritCertkeychain(value)
-
-/** key. */
-var ProfileClientSslEdit.keyValue: String
-    get() = writeOnly("key")
-    set(value) = setKeyValue(value)
 
 /** max-active-handshakes. Default: `0`. */
 var ProfileClientSslEdit.maxActiveHandshakes: String
@@ -10040,6 +10070,10 @@ val ProfileServerLdap.description: String?
 val ProfileServerLdap.tmPartition: String?
     get() = tmPartition().orElse(null)
 
+/** Certificate. */
+val ProfileServerSsl.cert: String?
+    get() = cert().orElse(null)
+
 /** Parent profile. */
 val ProfileServerSsl.defaultsFrom: String?
     get() = defaultsFrom().orElse(null)
@@ -10047,6 +10081,14 @@ val ProfileServerSsl.defaultsFrom: String?
 /** Cipher group. */
 val ProfileServerSsl.cipherGroup: String?
     get() = cipherGroup().orElse(null)
+
+/** Key. */
+val ProfileServerSsl.keyValue: String?
+    get() = keyValue().orElse(null)
+
+/** Chain. */
+val ProfileServerSsl.chain: String?
+    get() = chain().orElse(null)
 
 /** Ciphers. */
 val ProfileServerSsl.ciphers: String?
@@ -10100,14 +10142,6 @@ val ProfileServerSsl.cacheSize: Long?
 val ProfileServerSsl.cacheTimeout: Long?
     get() = cacheTimeout().orNull()
 
-/** cert. */
-val ProfileServerSsl.cert: String?
-    get() = cert().orElse(null)
-
-/** chain. */
-val ProfileServerSsl.chain: String?
-    get() = chain().orElse(null)
-
 /** crl-file. */
 val ProfileServerSsl.crlFile: String?
     get() = crlFile().orElse(null)
@@ -10127,10 +10161,6 @@ val ProfileServerSsl.genericAlert: String?
 /** handshake-timeout. */
 val ProfileServerSsl.handshakeTimeout: String?
     get() = handshakeTimeout().orElse(null)
-
-/** key. */
-val ProfileServerSsl.keyValue: String?
-    get() = keyValue().orElse(null)
 
 /** max-active-handshakes. Default: `0`. */
 val ProfileServerSsl.maxActiveHandshakes: String?
@@ -10236,6 +10266,11 @@ val ProfileServerSsl.untrustedCertResponseControl: String?
 fun Transaction.edit(target: ProfileServerSsl): ProfileServerSslEdit =
     edit(target.key(), ::ProfileServerSslEdit)
 
+/** Certificate. */
+var ProfileServerSslEdit.cert: String
+    get() = writeOnly("cert")
+    set(value) = setCert(value)
+
 /** Parent profile. */
 var ProfileServerSslEdit.defaultsFrom: String
     get() = writeOnly("defaults-from")
@@ -10245,6 +10280,16 @@ var ProfileServerSslEdit.defaultsFrom: String
 var ProfileServerSslEdit.cipherGroup: String
     get() = writeOnly("cipher-group")
     set(value) = setCipherGroup(value)
+
+/** Key. */
+var ProfileServerSslEdit.keyValue: String
+    get() = writeOnly("key")
+    set(value) = setKeyValue(value)
+
+/** Chain. */
+var ProfileServerSslEdit.chain: String
+    get() = writeOnly("chain")
+    set(value) = setChain(value)
 
 /** Ciphers. */
 var ProfileServerSslEdit.ciphers: String
@@ -10311,16 +10356,6 @@ var ProfileServerSslEdit.cacheTimeout: Long
     get() = writeOnly("cache-timeout")
     set(value) = setCacheTimeout(value)
 
-/** cert. */
-var ProfileServerSslEdit.cert: String
-    get() = writeOnly("cert")
-    set(value) = setCert(value)
-
-/** chain. */
-var ProfileServerSslEdit.chain: String
-    get() = writeOnly("chain")
-    set(value) = setChain(value)
-
 /** crl-file. */
 var ProfileServerSslEdit.crlFile: String
     get() = writeOnly("crl-file")
@@ -10345,11 +10380,6 @@ var ProfileServerSslEdit.genericAlert: String
 var ProfileServerSslEdit.handshakeTimeout: String
     get() = writeOnly("handshake-timeout")
     set(value) = setHandshakeTimeout(value)
-
-/** key. */
-var ProfileServerSslEdit.keyValue: String
-    get() = writeOnly("key")
-    set(value) = setKeyValue(value)
 
 /** max-active-handshakes. Default: `0`. */
 var ProfileServerSslEdit.maxActiveHandshakes: String

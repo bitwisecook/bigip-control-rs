@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import io.github.bitwisecook.bigip.NativeLibrary;
 import io.github.bitwisecook.bigip.NativeText;
 
 import static io.github.bitwisecook.bigip.profile.NativeStats.counter;
@@ -103,7 +104,7 @@ public record RuleTiming(String path, Optional<BigInteger> generation, List<Even
     private record NativeSample(byte[] member, byte[] version, byte[] build, NativeTiming timing) {}
 
     private static final class Native {
-        static { System.loadLibrary("bigip_control_jni"); }
+        static { NativeLibrary.load(); }
 
         private static native NativeTiming parse(byte[] rule, byte[] document);
         private static native NativeSample sample(long driver, long providers, byte[] rule, long call);

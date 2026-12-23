@@ -240,6 +240,7 @@ impl<E: HttpExchange> RestCodec<E> {
         if let Err(cause) = recorder.receipt(attempt, &receipt) {
             return not_sent(cause);
         }
+        let mut changed = None;
         let posted = self
             .driver
             .post_secret_document(call, DEPLOY, token, |document| {
@@ -248,6 +249,8 @@ impl<E: HttpExchange> RestCodec<E> {
                         "the protected DO document differs from the reviewed scope",
                     ));
                 }
+                super::exact::onboarding(document)
+                    .inspect_err(|problem| changed = Some(problem.clone()))?;
                 self.driver
                     .verify_appliance(call, &device, DEPLOY)
                     .map_err(|error| error.delivered(Delivery::NotSent))
@@ -255,7 +258,7 @@ impl<E: HttpExchange> RestCodec<E> {
         let reply = match posted {
             Ok(reply) => reply,
             Err(error) if error.delivery == Delivery::NotSent => {
-                return not_sent(safe_error(error));
+                return not_sent(changed.unwrap_or_else(|| safe_error(error)));
             }
             Err(error) => return in_doubt(Some(receipt), safe_error(error)),
         };

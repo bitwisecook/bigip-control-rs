@@ -63,8 +63,8 @@ module BigIP
       native_writes
     end
 
-    # Answers a RestRequest that your exchange got, during that call of the exchange. The
-    # exchange then returns anything: the library uses this answer.
+    # Gives a RestRequest that your exchange got to the fixture, during that call of the exchange.
+    # Returns the status, the headers and the body, which the exchange can return.
     def answer(request)
       native_answer(request)
     end

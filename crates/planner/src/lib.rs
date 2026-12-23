@@ -454,6 +454,7 @@ pub fn plan(baselines: &BTreeMap<ObjectRef, Observation>, edits: &[Edit]) -> Pla
         planner.edit(edit);
     }
     parts::check_places(baselines, &mut planner.plan);
+    parts::check_servers(&mut planner.plan);
     planner.plan.preserved = parts::preserved(baselines, edits);
     planner.plan
 }
@@ -1110,7 +1111,10 @@ fn restorable(
     for (name, state) in &baseline.fields {
         // The entries of a covered collection come back with their own
         // creates.
-        if is_secret_field(name) || collections.contains(&**name) {
+        if is_secret_field(name)
+            || collections.contains(&**name)
+            || parts::is_subcollection(&collections, name, state)
+        {
             continue;
         }
         match state {

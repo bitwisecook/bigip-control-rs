@@ -657,6 +657,42 @@ class Policy(Object):
     def is_modified(self) -> bool | None:
         """Changes not applied. The device sets it."""
     @property
+    def enforcement_readiness_period(self) -> int | None:
+        """Enforcement readiness period, in days."""
+    @property
+    def mask_credit_card_numbers_in_request(self) -> bool | None:
+        """Mask credit card numbers in the request log."""
+    @property
+    def path_parameter_handling(self) -> str | None:
+        """Handling of path parameters."""
+    @property
+    def trigger_asm_irule_event(self) -> str | None:
+        """Trigger WAF iRule events."""
+    @property
+    def trust_xff(self) -> bool | None:
+        """Trust the XFF header."""
+    @property
+    def enable_event_correlation(self) -> bool | None:
+        """Event correlation."""
+    @property
+    def maximum_cookie_header_length(self) -> str | None:
+        """Maximum cookie header length."""
+    @property
+    def maximum_http_header_length(self) -> str | None:
+        """Maximum HTTP header length."""
+    @property
+    def fully_automatic_learning(self) -> bool | None:
+        """Fully automatic policy building."""
+    @property
+    def learning_mode(self) -> str | None:
+        """Learning mode."""
+    @property
+    def minimum_accuracy_for_auto_added_signatures(self) -> str | None:
+        """Minimum accuracy of signatures that are added automatically."""
+    @property
+    def signature_staging(self) -> bool | None:
+        """Signature staging."""
+    @property
     def urls(self) -> Mapping[str, PolicyUrl]:
         """URLs."""
     @property
@@ -736,6 +772,90 @@ class PolicyEdit(Edit):
         """Policy type. Default: ``security``. Only a replacement of the object changes it."""
     def clear_type(self) -> None:
         """Clears ``type``."""
+    @property
+    def enforcement_readiness_period(self) -> int | None: ...
+    @enforcement_readiness_period.setter
+    def enforcement_readiness_period(self, value: int) -> None:
+        """Enforcement readiness period, in days."""
+    def clear_enforcement_readiness_period(self) -> None:
+        """Clears ``enforcement-readiness-period``."""
+    @property
+    def mask_credit_card_numbers_in_request(self) -> bool | None: ...
+    @mask_credit_card_numbers_in_request.setter
+    def mask_credit_card_numbers_in_request(self, value: bool) -> None:
+        """Mask credit card numbers in the request log."""
+    def clear_mask_credit_card_numbers_in_request(self) -> None:
+        """Clears ``mask-credit-card-numbers-in-request``."""
+    @property
+    def path_parameter_handling(self) -> str | None: ...
+    @path_parameter_handling.setter
+    def path_parameter_handling(self, value: str) -> None:
+        """Handling of path parameters."""
+    def clear_path_parameter_handling(self) -> None:
+        """Clears ``path-parameter-handling``."""
+    @property
+    def trigger_asm_irule_event(self) -> str | None: ...
+    @trigger_asm_irule_event.setter
+    def trigger_asm_irule_event(self, value: str) -> None:
+        """Trigger WAF iRule events."""
+    def clear_trigger_asm_irule_event(self) -> None:
+        """Clears ``trigger-asm-irule-event``."""
+    @property
+    def trust_xff(self) -> bool | None: ...
+    @trust_xff.setter
+    def trust_xff(self, value: bool) -> None:
+        """Trust the XFF header."""
+    def clear_trust_xff(self) -> None:
+        """Clears ``trust-xff``."""
+    @property
+    def enable_event_correlation(self) -> bool | None: ...
+    @enable_event_correlation.setter
+    def enable_event_correlation(self, value: bool) -> None:
+        """Event correlation."""
+    def clear_enable_event_correlation(self) -> None:
+        """Clears ``enable-event-correlation``."""
+    @property
+    def maximum_cookie_header_length(self) -> str | None: ...
+    @maximum_cookie_header_length.setter
+    def maximum_cookie_header_length(self, value: str) -> None:
+        """Maximum cookie header length."""
+    def clear_maximum_cookie_header_length(self) -> None:
+        """Clears ``maximum-cookie-header-length``."""
+    @property
+    def maximum_http_header_length(self) -> str | None: ...
+    @maximum_http_header_length.setter
+    def maximum_http_header_length(self, value: str) -> None:
+        """Maximum HTTP header length."""
+    def clear_maximum_http_header_length(self) -> None:
+        """Clears ``maximum-http-header-length``."""
+    @property
+    def fully_automatic_learning(self) -> bool | None: ...
+    @fully_automatic_learning.setter
+    def fully_automatic_learning(self, value: bool) -> None:
+        """Fully automatic policy building."""
+    def clear_fully_automatic_learning(self) -> None:
+        """Clears ``fully-automatic-learning``."""
+    @property
+    def learning_mode(self) -> str | None: ...
+    @learning_mode.setter
+    def learning_mode(self, value: str) -> None:
+        """Learning mode."""
+    def clear_learning_mode(self) -> None:
+        """Clears ``learning-mode``."""
+    @property
+    def minimum_accuracy_for_auto_added_signatures(self) -> str | None: ...
+    @minimum_accuracy_for_auto_added_signatures.setter
+    def minimum_accuracy_for_auto_added_signatures(self, value: str) -> None:
+        """Minimum accuracy of signatures that are added automatically."""
+    def clear_minimum_accuracy_for_auto_added_signatures(self) -> None:
+        """Clears ``minimum-accuracy-for-auto-added-signatures``."""
+    @property
+    def signature_staging(self) -> bool | None: ...
+    @signature_staging.setter
+    def signature_staging(self, value: bool) -> None:
+        """Signature staging."""
+    def clear_signature_staging(self) -> None:
+        """Clears ``signature-staging``."""
     @property
     def urls(self) -> PartsEdit[PolicyUrlEdit]:
         """URLs."""

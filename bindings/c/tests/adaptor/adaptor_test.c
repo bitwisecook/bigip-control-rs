@@ -155,6 +155,31 @@ static void a_load_gives_a_typed_view(void) {
     bigip_fixture_device_free(lab);
 }
 
+static void a_workload_status_names_the_unknown_and_the_absent(void) {
+    const char *document = "{\"version\":1,\"application\":\"checkout\",\"owner\":\"payments\",\"components\":{"
+        "\"a\":{\"kind\":\"ltm/pool\",\"role\":\"edge\",\"name\":\"/P/checkout\","
+        "\"spec\":{\"load-balancing-mode\":\"ratio-member\"}},"
+        "\"b\":{\"kind\":\"ltm/pool\",\"role\":\"edge\",\"name\":\"/P/new\","
+        "\"spec\":{\"load-balancing-mode\":\"ratio-member\"}}}}";
+    bigip_fixture_device *lab = fixture();
+    bigip_adaptor *adaptor = open_fixture(lab);
+    bigip_device *device = device_of(adaptor);
+    char *json = NULL;
+    bigip_error *error = NULL;
+    assert(bigip_device_workload_status(device, document, "{\"edge\":\"east-a\"}", NULL, &json, NULL) == BIGIP_SUCCEEDED);
+    assert(strstr(json, "\"no_status\":\"not-reported\"") != NULL);
+    assert(strstr(json, "\"state\":\"absent\"") != NULL);
+    bigip_text_free(json);
+    json = NULL;
+    assert(bigip_device_workload_status(device, document, "{\"edge\":\"other\"}", NULL, &json, &error) == BIGIP_FAILED);
+    assert(json == NULL);
+    expect_code(error, "bigip.preview.path");
+    assert(bigip_device_workload_status(device, NULL, "{}", NULL, &json, NULL) == BIGIP_FAILED);
+    bigip_device_free(device);
+    bigip_adaptor_free(adaptor);
+    bigip_fixture_device_free(lab);
+}
+
 static void a_transaction_commits_and_reverts(void) {
     bigip_fixture_device *lab = fixture();
     bigip_adaptor *adaptor = open_fixture(lab);
@@ -1203,6 +1228,55 @@ static bool send_with_identity(void *context, const bigip_rest_message *request,
            bigip_rest_answer_add_body(answer, (const uint8_t *)member, sizeof member - 1);
 }
 
+typedef struct {
+    const bigip_fixture_device *lab;
+    bigip_device *device;
+    const bigip_key *pool;
+    unsigned nested, releases;
+} reentrant_state;
+
+static bool load_again(void *context, const bigip_rest_message *request, bigip_rest_answer *answer) {
+    reentrant_state *state = context;
+    if (state->device != NULL && state->nested++ == 0) {
+        bigip_view *view = NULL;
+        const bigip_load_options options = {.keys = &state->pool, .key_count = 1};
+        assert(bigip_device_load(state->device, &options, &view, NULL) == BIGIP_SUCCEEDED);
+        assert(bigip_view_count(view) == 1);
+        bigip_view_free(view);
+    }
+    return bigip_fixture_device_answer(state->lab, request, answer);
+}
+
+static void release_state(void *context) { ++((reentrant_state *)context)->releases; }
+
+static void an_exchange_can_load_from_the_device_that_calls_it(void) {
+    bigip_fixture_device *lab = fixture();
+    reentrant_state state = {.lab = lab};
+    const bigip_exchange *exchange = bigip_exchange_new(load_again, &state, release_state, NULL);
+    bigip_drivers *drivers = bigip_drivers_new();
+    bigip_connection *connection = driver_connection(exchange);
+    add_driver(drivers, "east-a", connection, bigip_driver_rest);
+    bigip_exchange_free(exchange);
+    bigip_adaptor *adaptor = open_drivers(drivers, NULL);
+    bigip_device *device = device_of(adaptor);
+    bigip_key *pool = key_of(device, "ltm/pool", POOL);
+    state.pool = pool;
+    state.device = device;
+    bigip_view *view = NULL;
+    const bigip_load_options options = {.keys = &state.pool, .key_count = 1};
+    assert(bigip_device_load(device, &options, &view, NULL) == BIGIP_SUCCEEDED);
+    assert(bigip_view_count(view) == 1 && state.nested > 1);
+
+    // The library releases the context one time, after the last handle that can call it.
+    bigip_view_free(view);
+    bigip_key_free(pool);
+    bigip_adaptor_free(adaptor);
+    assert(state.releases == 0);
+    bigip_device_free(device);
+    assert(state.releases == 1);
+    bigip_fixture_device_free(lab);
+}
+
 #define ID(authority, kind, name) \
     "{\"authority\":\"" authority "\",\"kind\":\"" kind "\",\"name\":\"/Common/" name "\"}"
 #define OBJECT(id, desired, requires) "{\"id\":" id ",\"desired\":" desired ",\"requires\":[" requires "]}"
@@ -1317,9 +1391,21 @@ static void private_authorities_need_a_certificate_and_verification(void) {
     bigip_connection_free(connection);
 }
 
+static void the_library_refuses_headers_of_another_version(void) {
+    bigip_error *error = NULL;
+    assert(bigip_abi_version() == BIGIP_ABI_VERSION);
+    assert(bigip_abi_check(BIGIP_ABI_VERSION, &error) == BIGIP_SUCCEEDED && error == NULL);
+    assert(bigip_abi_check(BIGIP_ABI_VERSION + 1, NULL) == BIGIP_FAILED);
+    assert(bigip_abi_check(BIGIP_ABI_VERSION + 1, &error) == BIGIP_FAILED);
+    assert(strcmp(bigip_error_class(error), "unsupported") == 0);
+    expect_code(error, "bigip.abi.version");
+}
+
 int main(void) {
+    the_library_refuses_headers_of_another_version();
     private_authorities_need_a_certificate_and_verification();
     a_load_gives_a_typed_view();
+    a_workload_status_names_the_unknown_and_the_absent();
     a_transaction_commits_and_reverts();
     a_named_entry_is_added_or_deleted();
     edits_converge_pending_and_a_stored_preview();
@@ -1335,6 +1421,7 @@ int main(void) {
     estate_rules_run_before_any_prepare_write();
     the_statistics_facet_preserves_counts_and_diagnostics();
     a_driver_runs_raw_operations_without_an_adaptor();
+    an_exchange_can_load_from_the_device_that_calls_it();
     puts("adaptor: ok");
     return 0;
 }

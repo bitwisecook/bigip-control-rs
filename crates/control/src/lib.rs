@@ -56,7 +56,7 @@ pub mod baseline {
             TaskState,
         };
     }
-    pub use bigip_adaptor::baseline::{first_contact, ha, license, services};
+    pub use bigip_adaptor::baseline::{file_objects, first_contact, ha, license, services};
     pub use bigip_planner::baseline::ProvisionLevel;
     pub use bigip_planner::baseline::{
         counters, device_groups, failover, network, network_objects, trust,
@@ -198,6 +198,46 @@ pub use bigip_adaptor::files;
 /// Observations projected from native BIG-IP values.
 #[doc(inline)]
 pub use bigip_adaptor::projection;
+/// Reads of the managed fields of one object, each with a revision.
+///
+/// `ManagedReads` reads over REST, `managed_read` over tmsh, and
+/// `ManagedArchive` from an archive. Each gives a [`projection::Projected`].
+/// The projection has a few fields of rules, virtual servers, pools,
+/// monitors and DNS pools and names. For all fields of a kind, use
+/// [`Device::load`].
+///
+/// ```
+/// use bigip_control::managed::managed_read;
+/// use bigip_control::projection::Projected;
+/// use bigip_control::transport::{TmshReadCarrier, TmshReply};
+/// use bigip_control::{Call, ObjectId, Problem};
+///
+/// struct Recorded;
+///
+/// impl TmshReadCarrier for Recorded {
+///     fn read_tmsh(&self, _: &Call, _: &str, _: &str) -> Result<TmshReply, Problem> {
+///         Ok(TmshReply {
+///             stdout: "ltm monitor http /Common/probe {\n    interval 5\n}\n".into(),
+///             stderr: String::new(),
+///             exit: Some(0),
+///         })
+///     }
+/// }
+///
+/// let probe = ObjectId::new("east-a", "ltm/monitor/http", "/Common/probe");
+/// let fields = serde_json::json!({"interval": null});
+/// let read = managed_read(&Call::new(), &Recorded, &probe, &fields)?;
+/// let Projected::Present { value, .. } = read else {
+///     panic!("the monitor is there");
+/// };
+/// assert_eq!(value["interval"], 5);
+/// # Ok::<(), Problem>(())
+/// ```
+pub mod managed {
+    pub use bigip_adaptor::codec::archive::{ArchiveCodec, ManagedArchive};
+    pub use bigip_adaptor::codec::rest::ManagedReads;
+    pub use bigip_adaptor::codec::tmsh::managed_read;
+}
 /// Statistics facets, typed samples and catalogue identities.
 pub use bigip_adaptor::stats;
 /// The state that a device reports for each object of a workload.

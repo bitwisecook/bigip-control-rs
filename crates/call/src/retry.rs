@@ -194,7 +194,9 @@ impl<'a> Retrying<'a> {
         });
         let policy = self.call.retry_policy();
         let tries = u32::try_from(self.tries.len()).unwrap_or(u32::MAX);
-        if tries >= policy.max_attempts()
+        // Another try gets the same certificate or the same wrong content.
+        if problem.class == Class::Integrity
+            || tries >= policy.max_attempts()
             || !policy.permits(self.class)
             || !self.class.driver_may_resend(delivery)
         {
@@ -320,6 +322,16 @@ mod tests {
         let mut once = Retrying::new(&call, RetryClass::Once);
         assert!(!once.again(&lost(), None));
         assert!(!once.again(&refused(), None), "the policy leaves out once");
+    }
+
+    #[test]
+    fn a_refused_certificate_gets_one_try() {
+        let call = quick();
+        let mut read = Retrying::new(&call, RetryClass::Read);
+        let refused = Problem::new(Class::Integrity, "bigip.transport.certificate", "refused")
+            .delivered(Delivery::NotSent);
+        assert!(!read.again(&refused, None));
+        assert_eq!(read.fail(refused).native.attempts.len(), 1);
     }
 
     #[test]

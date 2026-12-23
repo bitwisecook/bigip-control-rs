@@ -349,6 +349,17 @@ pub fn classify(problem: &mut Problem) {
     }
 }
 
+/// The kinds whose one field is the state of a device step.
+const STEPS: [&str; 7] = [
+    bigip_planner::baseline::network_objects::KIND,
+    bigip_planner::baseline::license::KIND,
+    bigip_planner::baseline::trust::KIND,
+    bigip_planner::baseline::device_groups::KIND,
+    bigip_planner::baseline::failover::KIND,
+    bigip_planner::baseline::counters::KIND,
+    bigip_planner::baseline::file_objects::KIND,
+];
+
 /// The schema of the adaptor, with the catalogue and the internal DO
 /// and iApps evidence used to qualify engine transactions.
 #[must_use]
@@ -388,52 +399,10 @@ pub fn schema() -> &'static Schema {
             .fold(KindSchema::new(network::KIND), |schema, field| {
                 schema.field(Field::new(field, Form::Text))
             });
-        let steps = [
-            bigip_planner::baseline::network_objects::KIND,
-            bigip_planner::baseline::license::KIND,
-            bigip_planner::baseline::trust::KIND,
-            bigip_planner::baseline::device_groups::KIND,
-            bigip_planner::baseline::failover::KIND,
-            bigip_planner::baseline::counters::KIND,
-        ]
-        .map(|kind| {
+        let steps = STEPS.map(|kind| {
             KindSchema::new(kind)
                 .field(Field::new(bigip_planner::baseline::step::STATE, Form::Text))
         });
-        // The catalogue has no kind for an entry of a wide IP.
-        let wide_ip_pools: Vec<_> = catalogue
-            .kinds()
-            .filter(|known| known.kind.path().starts_with("gtm/wideip/"))
-            .filter_map(|known| codec::text_entries(&known.kind))
-            .map(|(_, kind)| {
-                ["order", "ratio"]
-                    .into_iter()
-                    .fold(KindSchema::new(kind.as_str()), |schema, field| {
-                        schema.field(Field::new(field, Form::Integer))
-                    })
-            })
-            .collect();
-        // The catalogue has this kind with no fields.
-        let dns_members: Vec<_> = catalogue
-            .kinds()
-            .filter(|known| known.kind.path().starts_with("gtm/pool/"))
-            .filter_map(|known| codec::text_entries(&known.kind))
-            .map(|(_, kind)| {
-                KindSchema::new(kind.as_str())
-                    .field(
-                        Field::new("member-order", Form::Integer)
-                            .named("member-order", "memberOrder"),
-                    )
-                    .field(Field::new("ratio", Form::Integer).omitted("1"))
-                    .field(
-                        Field::new("enabled", Form::Flag)
-                            .opposite("disabled", "disabled")
-                            .omitted("true"),
-                    )
-                    .field(Field::new("description", Form::Text).keywords(&["none"]))
-                    .field(Field::new("monitor", Form::Text))
-            })
-            .collect();
         let records = KindSchema::new("ltm/data-group/internal/records")
             .field(Field::new("data", Form::Text));
         let mut schema = Schema::new(
@@ -451,8 +420,7 @@ pub fn schema() -> &'static Schema {
                 ])
                 .chain(steps)
                 .chain(iapps)
-                .chain(wide_ip_pools)
-                .chain(dns_members),
+                .chain(codec::dns::kinds(&catalogue)),
         );
         schema.supplied = catalogue.supplied;
         schema.digest = catalogue.digest;
@@ -629,7 +597,9 @@ fn observe(
         let given = input.words.contains_key(name)
             || input.lists.contains_key(name)
             || input.collections.contains_key(name);
+        let unfit = codec::rest::unfit(input, name);
         let state = match &field.form {
+            _ if let Some(text) = unfit => FieldState::Opaque(text.into()),
             // A part that a source gives without its whole collection, such
             // as a minimal policy document, is kept; the collection is
             // unread.
@@ -1419,6 +1389,10 @@ fn assemble_with(
         .inputs
         .into_iter()
         .map(|native| native.input)
+        .map(|mut input| {
+            codec::rest::unfit_as_text(&mut input, schema());
+            input
+        })
         .collect();
     view(authority, inputs, observations, coverage)
 }

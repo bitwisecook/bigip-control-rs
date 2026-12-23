@@ -573,6 +573,104 @@ impl<'v> Policy<'v> {
         self.0.flag("is-modified")
     }
 
+    /// Enforcement readiness period, in days.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn enforcement_readiness_period(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("enforcement-readiness-period")
+    }
+
+    /// Mask credit card numbers in the request log.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn mask_credit_card_numbers_in_request(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("mask-credit-card-numbers-in-request")
+    }
+
+    /// Handling of path parameters.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn path_parameter_handling(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("path-parameter-handling")
+    }
+
+    /// Trigger WAF iRule events.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn trigger_asm_irule_event(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("trigger-asm-irule-event")
+    }
+
+    /// Trust the XFF header.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn trust_xff(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("trust-xff")
+    }
+
+    /// Event correlation.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn enable_event_correlation(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("enable-event-correlation")
+    }
+
+    /// Maximum cookie header length.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn maximum_cookie_header_length(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("maximum-cookie-header-length")
+    }
+
+    /// Maximum HTTP header length.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn maximum_http_header_length(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("maximum-http-header-length")
+    }
+
+    /// Fully automatic policy building.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn fully_automatic_learning(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("fully-automatic-learning")
+    }
+
+    /// Learning mode.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn learning_mode(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("learning-mode")
+    }
+
+    /// Minimum accuracy of signatures that are added automatically.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn minimum_accuracy_for_auto_added_signatures(
+        &self,
+    ) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("minimum-accuracy-for-auto-added-signatures")
+    }
+
+    /// Signature staging.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn signature_staging(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("signature-staging")
+    }
+
     /// URLs.
     #[must_use]
     pub fn urls(&self) -> BTreeMap<&'v str, PolicyUrl<'v>> {
@@ -725,6 +823,186 @@ impl PolicyEdit<'_> {
     /// Clears `type`.
     pub fn clear_type(&mut self) -> &mut Self {
         self.0.clear("type");
+        self
+    }
+
+    /// Sets `enforcement-readiness-period`.
+    ///
+    /// Enforcement readiness period, in days.
+    pub fn set_enforcement_readiness_period(&mut self, value: i64) -> &mut Self {
+        self.0
+            .set("enforcement-readiness-period", Value::Integer(value));
+        self
+    }
+
+    /// Clears `enforcement-readiness-period`.
+    pub fn clear_enforcement_readiness_period(&mut self) -> &mut Self {
+        self.0.clear("enforcement-readiness-period");
+        self
+    }
+
+    /// Sets `mask-credit-card-numbers-in-request`.
+    ///
+    /// Mask credit card numbers in the request log.
+    pub fn set_mask_credit_card_numbers_in_request(&mut self, value: bool) -> &mut Self {
+        self.0
+            .set("mask-credit-card-numbers-in-request", Value::Flag(value));
+        self
+    }
+
+    /// Clears `mask-credit-card-numbers-in-request`.
+    pub fn clear_mask_credit_card_numbers_in_request(&mut self) -> &mut Self {
+        self.0.clear("mask-credit-card-numbers-in-request");
+        self
+    }
+
+    /// Sets `path-parameter-handling`.
+    ///
+    /// Handling of path parameters.
+    pub fn set_path_parameter_handling(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("path-parameter-handling", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `path-parameter-handling`.
+    pub fn clear_path_parameter_handling(&mut self) -> &mut Self {
+        self.0.clear("path-parameter-handling");
+        self
+    }
+
+    /// Sets `trigger-asm-irule-event`.
+    ///
+    /// Trigger WAF iRule events.
+    pub fn set_trigger_asm_irule_event(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("trigger-asm-irule-event", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `trigger-asm-irule-event`.
+    pub fn clear_trigger_asm_irule_event(&mut self) -> &mut Self {
+        self.0.clear("trigger-asm-irule-event");
+        self
+    }
+
+    /// Sets `trust-xff`.
+    ///
+    /// Trust the XFF header.
+    pub fn set_trust_xff(&mut self, value: bool) -> &mut Self {
+        self.0.set("trust-xff", Value::Flag(value));
+        self
+    }
+
+    /// Clears `trust-xff`.
+    pub fn clear_trust_xff(&mut self) -> &mut Self {
+        self.0.clear("trust-xff");
+        self
+    }
+
+    /// Sets `enable-event-correlation`.
+    ///
+    /// Event correlation.
+    pub fn set_enable_event_correlation(&mut self, value: bool) -> &mut Self {
+        self.0.set("enable-event-correlation", Value::Flag(value));
+        self
+    }
+
+    /// Clears `enable-event-correlation`.
+    pub fn clear_enable_event_correlation(&mut self) -> &mut Self {
+        self.0.clear("enable-event-correlation");
+        self
+    }
+
+    /// Sets `maximum-cookie-header-length`.
+    ///
+    /// Maximum cookie header length.
+    pub fn set_maximum_cookie_header_length(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("maximum-cookie-header-length", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `maximum-cookie-header-length`.
+    pub fn clear_maximum_cookie_header_length(&mut self) -> &mut Self {
+        self.0.clear("maximum-cookie-header-length");
+        self
+    }
+
+    /// Sets `maximum-http-header-length`.
+    ///
+    /// Maximum HTTP header length.
+    pub fn set_maximum_http_header_length(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("maximum-http-header-length", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `maximum-http-header-length`.
+    pub fn clear_maximum_http_header_length(&mut self) -> &mut Self {
+        self.0.clear("maximum-http-header-length");
+        self
+    }
+
+    /// Sets `fully-automatic-learning`.
+    ///
+    /// Fully automatic policy building.
+    pub fn set_fully_automatic_learning(&mut self, value: bool) -> &mut Self {
+        self.0.set("fully-automatic-learning", Value::Flag(value));
+        self
+    }
+
+    /// Clears `fully-automatic-learning`.
+    pub fn clear_fully_automatic_learning(&mut self) -> &mut Self {
+        self.0.clear("fully-automatic-learning");
+        self
+    }
+
+    /// Sets `learning-mode`.
+    ///
+    /// Learning mode.
+    pub fn set_learning_mode(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("learning-mode", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `learning-mode`.
+    pub fn clear_learning_mode(&mut self) -> &mut Self {
+        self.0.clear("learning-mode");
+        self
+    }
+
+    /// Sets `minimum-accuracy-for-auto-added-signatures`.
+    ///
+    /// Minimum accuracy of signatures that are added automatically.
+    pub fn set_minimum_accuracy_for_auto_added_signatures(
+        &mut self,
+        value: impl Into<Box<str>>,
+    ) -> &mut Self {
+        self.0.set(
+            "minimum-accuracy-for-auto-added-signatures",
+            Value::Text(value.into()),
+        );
+        self
+    }
+
+    /// Clears `minimum-accuracy-for-auto-added-signatures`.
+    pub fn clear_minimum_accuracy_for_auto_added_signatures(&mut self) -> &mut Self {
+        self.0.clear("minimum-accuracy-for-auto-added-signatures");
+        self
+    }
+
+    /// Sets `signature-staging`.
+    ///
+    /// Signature staging.
+    pub fn set_signature_staging(&mut self, value: bool) -> &mut Self {
+        self.0.set("signature-staging", Value::Flag(value));
+        self
+    }
+
+    /// Clears `signature-staging`.
+    pub fn clear_signature_staging(&mut self) -> &mut Self {
+        self.0.clear("signature-staging");
         self
     }
 

@@ -1175,11 +1175,14 @@ class ClientsslOcspStaplingResponses(Object):
 class DataGroupExternal(Object):
     """ltm/data-group/external.
 
-    Kind ``ltm/data-group/external``. Access: read.
+    Kind ``ltm/data-group/external``. Access: manage.
     """
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
+    @property
+    def external_file_name(self) -> str | None:
+        """File."""
     @property
     def app_service(self) -> str | None:
         """app-service."""
@@ -1187,14 +1190,53 @@ class DataGroupExternal(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def external_file_name(self) -> str | None:
-        """external-file-name."""
-    @property
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
     @property
     def type_(self) -> str | None:
         """type."""
+
+class DataGroupExternalEdit(Edit):
+    """The changes to one ``ltm/data-group/external`` in a transaction. Assign a field to set it, and call
+    its ``clear_`` method to clear it.
+    """
+
+    KIND: ClassVar[str]
+    @property
+    def external_file_name(self) -> str | None: ...
+    @external_file_name.setter
+    def external_file_name(self, value: Object | str) -> None:
+        """File."""
+    def clear_external_file_name(self) -> None:
+        """Clears ``external-file-name``."""
+    @property
+    def app_service(self) -> str | None: ...
+    @app_service.setter
+    def app_service(self, value: str) -> None:
+        """app-service."""
+    def clear_app_service(self) -> None:
+        """Clears ``app-service``."""
+    @property
+    def description(self) -> str | None: ...
+    @description.setter
+    def description(self, value: str) -> None:
+        """description."""
+    def clear_description(self) -> None:
+        """Clears ``description``."""
+    @property
+    def tm_partition(self) -> str | None: ...
+    @tm_partition.setter
+    def tm_partition(self, value: str) -> None:
+        """tm-partition. Default: ``Common``."""
+    def clear_tm_partition(self) -> None:
+        """Clears ``tm-partition``."""
+    @property
+    def type_(self) -> str | None: ...
+    @type_.setter
+    def type_(self, value: str) -> None:
+        """type."""
+    def clear_type(self) -> None:
+        """Clears ``type``."""
 
 class DataGroupInternal(Object):
     """ltm/data-group/internal.
@@ -7238,11 +7280,20 @@ class ProfileClientSsl(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
     @property
+    def cert(self) -> str | None:
+        """Certificate."""
+    @property
     def defaults_from(self) -> str | None:
         """Parent profile."""
     @property
     def cipher_group(self) -> str | None:
         """Cipher group."""
+    @property
+    def key_value(self) -> str | None:
+        """Key."""
+    @property
+    def chain(self) -> str | None:
+        """Chain."""
     @property
     def ciphers(self) -> str | None:
         """Ciphers."""
@@ -7286,9 +7337,6 @@ class ProfileClientSsl(Object):
     def cache_timeout(self) -> int | None:
         """cache-timeout."""
     @property
-    def cert(self) -> str | None:
-        """cert."""
-    @property
     def cert_extension_includes(self) -> str | None:
         """cert-extension-includes."""
     @property
@@ -7297,9 +7345,6 @@ class ProfileClientSsl(Object):
     @property
     def cert_lookup_by_ipaddr_port(self) -> str | None:
         """cert-lookup-by-ipaddr-port. Default: ``disabled``."""
-    @property
-    def chain(self) -> str | None:
-        """chain."""
     @property
     def client_cert_ca(self) -> str | None:
         """client-cert-ca."""
@@ -7333,9 +7378,6 @@ class ProfileClientSsl(Object):
     @property
     def inherit_certkeychain(self) -> str | None:
         """inherit-certkeychain. Default: ``false``."""
-    @property
-    def key_value(self) -> str | None:
-        """key."""
     @property
     def max_active_handshakes(self) -> str | None:
         """max-active-handshakes. Default: ``0``."""
@@ -7452,6 +7494,13 @@ class ProfileClientSslEdit(Edit):
 
     KIND: ClassVar[str]
     @property
+    def cert(self) -> str | None: ...
+    @cert.setter
+    def cert(self, value: Object | str) -> None:
+        """Certificate."""
+    def clear_cert(self) -> None:
+        """Clears ``cert``."""
+    @property
     def defaults_from(self) -> str | None: ...
     @defaults_from.setter
     def defaults_from(self, value: Object | str) -> None:
@@ -7465,6 +7514,20 @@ class ProfileClientSslEdit(Edit):
         """Cipher group."""
     def clear_cipher_group(self) -> None:
         """Clears ``cipher-group``."""
+    @property
+    def key_value(self) -> str | None: ...
+    @key_value.setter
+    def key_value(self, value: Object | str) -> None:
+        """Key."""
+    def clear_key(self) -> None:
+        """Clears ``key``."""
+    @property
+    def chain(self) -> str | None: ...
+    @chain.setter
+    def chain(self, value: Object | str) -> None:
+        """Chain."""
+    def clear_chain(self) -> None:
+        """Clears ``chain``."""
     @property
     def ciphers(self) -> str | None: ...
     @ciphers.setter
@@ -7564,13 +7627,6 @@ class ProfileClientSslEdit(Edit):
     def clear_cache_timeout(self) -> None:
         """Clears ``cache-timeout``."""
     @property
-    def cert(self) -> str | None: ...
-    @cert.setter
-    def cert(self, value: str) -> None:
-        """cert."""
-    def clear_cert(self) -> None:
-        """Clears ``cert``."""
-    @property
     def cert_extension_includes(self) -> str | None: ...
     @cert_extension_includes.setter
     def cert_extension_includes(self, value: str) -> None:
@@ -7591,13 +7647,6 @@ class ProfileClientSslEdit(Edit):
         """cert-lookup-by-ipaddr-port. Default: ``disabled``."""
     def clear_cert_lookup_by_ipaddr_port(self) -> None:
         """Clears ``cert-lookup-by-ipaddr-port``."""
-    @property
-    def chain(self) -> str | None: ...
-    @chain.setter
-    def chain(self, value: str) -> None:
-        """chain."""
-    def clear_chain(self) -> None:
-        """Clears ``chain``."""
     @property
     def client_cert_ca(self) -> str | None: ...
     @client_cert_ca.setter
@@ -7675,13 +7724,6 @@ class ProfileClientSslEdit(Edit):
         """inherit-certkeychain. Default: ``false``."""
     def clear_inherit_certkeychain(self) -> None:
         """Clears ``inherit-certkeychain``."""
-    @property
-    def key_value(self) -> str | None: ...
-    @key_value.setter
-    def key_value(self, value: str) -> None:
-        """key."""
-    def clear_key(self) -> None:
-        """Clears ``key``."""
     @property
     def max_active_handshakes(self) -> str | None: ...
     @max_active_handshakes.setter
@@ -9975,11 +10017,20 @@ class ProfileServerSsl(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
     @property
+    def cert(self) -> str | None:
+        """Certificate."""
+    @property
     def defaults_from(self) -> str | None:
         """Parent profile."""
     @property
     def cipher_group(self) -> str | None:
         """Cipher group."""
+    @property
+    def key_value(self) -> str | None:
+        """Key."""
+    @property
+    def chain(self) -> str | None:
+        """Chain."""
     @property
     def ciphers(self) -> str | None:
         """Ciphers."""
@@ -10020,12 +10071,6 @@ class ProfileServerSsl(Object):
     def cache_timeout(self) -> int | None:
         """cache-timeout."""
     @property
-    def cert(self) -> str | None:
-        """cert."""
-    @property
-    def chain(self) -> str | None:
-        """chain."""
-    @property
     def crl_file(self) -> str | None:
         """crl-file."""
     @property
@@ -10040,9 +10085,6 @@ class ProfileServerSsl(Object):
     @property
     def handshake_timeout(self) -> str | None:
         """handshake-timeout."""
-    @property
-    def key_value(self) -> str | None:
-        """key."""
     @property
     def max_active_handshakes(self) -> str | None:
         """max-active-handshakes. Default: ``0``."""
@@ -10126,6 +10168,13 @@ class ProfileServerSslEdit(Edit):
 
     KIND: ClassVar[str]
     @property
+    def cert(self) -> str | None: ...
+    @cert.setter
+    def cert(self, value: Object | str) -> None:
+        """Certificate."""
+    def clear_cert(self) -> None:
+        """Clears ``cert``."""
+    @property
     def defaults_from(self) -> str | None: ...
     @defaults_from.setter
     def defaults_from(self, value: Object | str) -> None:
@@ -10139,6 +10188,20 @@ class ProfileServerSslEdit(Edit):
         """Cipher group."""
     def clear_cipher_group(self) -> None:
         """Clears ``cipher-group``."""
+    @property
+    def key_value(self) -> str | None: ...
+    @key_value.setter
+    def key_value(self, value: Object | str) -> None:
+        """Key."""
+    def clear_key(self) -> None:
+        """Clears ``key``."""
+    @property
+    def chain(self) -> str | None: ...
+    @chain.setter
+    def chain(self, value: Object | str) -> None:
+        """Chain."""
+    def clear_chain(self) -> None:
+        """Clears ``chain``."""
     @property
     def ciphers(self) -> str | None: ...
     @ciphers.setter
@@ -10231,20 +10294,6 @@ class ProfileServerSslEdit(Edit):
     def clear_cache_timeout(self) -> None:
         """Clears ``cache-timeout``."""
     @property
-    def cert(self) -> str | None: ...
-    @cert.setter
-    def cert(self, value: str) -> None:
-        """cert."""
-    def clear_cert(self) -> None:
-        """Clears ``cert``."""
-    @property
-    def chain(self) -> str | None: ...
-    @chain.setter
-    def chain(self, value: str) -> None:
-        """chain."""
-    def clear_chain(self) -> None:
-        """Clears ``chain``."""
-    @property
     def crl_file(self) -> str | None: ...
     @crl_file.setter
     def crl_file(self, value: str) -> None:
@@ -10279,13 +10328,6 @@ class ProfileServerSslEdit(Edit):
         """handshake-timeout."""
     def clear_handshake_timeout(self) -> None:
         """Clears ``handshake-timeout``."""
-    @property
-    def key_value(self) -> str | None: ...
-    @key_value.setter
-    def key_value(self, value: str) -> None:
-        """key."""
-    def clear_key(self) -> None:
-        """Clears ``key``."""
     @property
     def max_active_handshakes(self) -> str | None: ...
     @max_active_handshakes.setter
@@ -12941,6 +12983,7 @@ __all__ = [
     "ClientsslOcspStaplingResponses",
     "ClientsslProxyCachedCerts",
     "DataGroupExternal",
+    "DataGroupExternalEdit",
     "DataGroupInternal",
     "DefaultNodeMonitor",
     "DnsAnalyticsGlobalSettings",

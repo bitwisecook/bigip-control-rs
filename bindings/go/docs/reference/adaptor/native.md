@@ -216,6 +216,11 @@ device reads the staged RPM digest before the package task is sent.
 JSON workload. Placement maps roles to authorities. The document supplies the
 owner and declares which resources the workload only reads.
 
+`device.WorkloadStatus(ctx, document, placement)` reads the state of each object
+and entry that the workload writes: `available`, `offline`, `absent` or
+`unknown`. `NoStatus` tells why a state is unknown. The other fields have the
+words of the device. The read changes no run.
+
 `device.DeclaredWorkload(document, owner, requestID)` drafts a Declarative
 API workload from JSON. The baseline determines whether the draft creates or
 replaces the application. Use a stable request ID and a durable journal for

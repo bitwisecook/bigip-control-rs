@@ -344,11 +344,15 @@ typedef struct bigip_ltm_clientssl_ocsp_stapling_responses {
 /**
  * ltm/data-group/external.
  *
- * Kind `ltm/data-group/external`. Access: read.
+ * Kind `ltm/data-group/external`. Access: manage.
  */
 typedef struct bigip_ltm_data_group_external {
     const bigip_observation *observation; /**< The observation, which its view lends. */
 } bigip_ltm_data_group_external;
+/** The changes to one `ltm/data-group/external` in a transaction. */
+typedef struct bigip_ltm_data_group_external_edit {
+    bigip_edit edit; /**< Where the changes go. */
+} bigip_ltm_data_group_external_edit;
 
 /**
  * ltm/data-group/internal.
@@ -4515,12 +4519,18 @@ static inline bigip_got bigip_ltm_clientssl_ocsp_stapling_responses_get_virtual(
 
 /** The kind `ltm/data-group/external`. */
 #define BIGIP_LTM_DATA_GROUP_EXTERNAL_KIND "ltm/data-group/external"
-/** The access to `ltm/data-group/external`: `read`. */
-#define BIGIP_LTM_DATA_GROUP_EXTERNAL_ACCESS "read"
+/** The access to `ltm/data-group/external`: `manage`. */
+#define BIGIP_LTM_DATA_GROUP_EXTERNAL_ACCESS "manage"
 /** True, and the object, if the observation has the kind `ltm/data-group/external`. */
 static inline bool bigip_ltm_data_group_external_of(const bigip_observation *observation,
                                                     bigip_ltm_data_group_external *object) {
     return bigip_model_of(observation, "ltm/data-group/external", &object->observation);
+}
+/** File. */
+static inline bigip_got
+bigip_ltm_data_group_external_get_external_file_name(bigip_ltm_data_group_external object,
+                                                     const char **value) {
+    return bigip_model_text(object.observation, "external-file-name", value);
 }
 /** app-service. */
 static inline bigip_got
@@ -4534,12 +4544,6 @@ bigip_ltm_data_group_external_get_description(bigip_ltm_data_group_external obje
                                               const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
-/** external-file-name. */
-static inline bigip_got
-bigip_ltm_data_group_external_get_external_file_name(bigip_ltm_data_group_external object,
-                                                     const char **value) {
-    return bigip_model_text(object.observation, "external-file-name", value);
-}
 /** tm-partition. Default: `Common`. */
 static inline bigip_got
 bigip_ltm_data_group_external_get_tm_partition(bigip_ltm_data_group_external object,
@@ -4550,6 +4554,74 @@ bigip_ltm_data_group_external_get_tm_partition(bigip_ltm_data_group_external obj
 static inline bigip_got bigip_ltm_data_group_external_get_type(bigip_ltm_data_group_external object,
                                                                const char **value) {
     return bigip_model_text(object.observation, "type", value);
+}
+
+/** True, and the edit, if the key has the kind `ltm/data-group/external`. The edit borrows the
+ * transaction and the key. */
+static inline bool bigip_ltm_data_group_external_edit_of(bigip_transaction *transaction,
+                                                         const bigip_key *key,
+                                                         bigip_ltm_data_group_external_edit *edit) {
+    return bigip_model_edit(transaction, key, "ltm/data-group/external", &edit->edit);
+}
+/** Sets `external-file-name`. */
+static inline bigip_result
+bigip_ltm_data_group_external_set_external_file_name(bigip_ltm_data_group_external_edit edit,
+                                                     const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "external-file-name", value, error);
+}
+/** Gives `external-file-name` back its default. */
+static inline bigip_result
+bigip_ltm_data_group_external_clear_external_file_name(bigip_ltm_data_group_external_edit edit,
+                                                       bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "external-file-name", error);
+}
+/** Sets `app-service`. */
+static inline bigip_result
+bigip_ltm_data_group_external_set_app_service(bigip_ltm_data_group_external_edit edit,
+                                              const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "app-service", value, error);
+}
+/** Gives `app-service` back its default. */
+static inline bigip_result
+bigip_ltm_data_group_external_clear_app_service(bigip_ltm_data_group_external_edit edit,
+                                                bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "app-service", error);
+}
+/** Sets `description`. */
+static inline bigip_result
+bigip_ltm_data_group_external_set_description(bigip_ltm_data_group_external_edit edit,
+                                              const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "description", value, error);
+}
+/** Gives `description` back its default. */
+static inline bigip_result
+bigip_ltm_data_group_external_clear_description(bigip_ltm_data_group_external_edit edit,
+                                                bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "description", error);
+}
+/** Sets `tm-partition`. */
+static inline bigip_result
+bigip_ltm_data_group_external_set_tm_partition(bigip_ltm_data_group_external_edit edit,
+                                               const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "tm-partition", value, error);
+}
+/** Gives `tm-partition` back its default. */
+static inline bigip_result
+bigip_ltm_data_group_external_clear_tm_partition(bigip_ltm_data_group_external_edit edit,
+                                                 bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "tm-partition", error);
+}
+/** Sets `type`. */
+static inline bigip_result
+bigip_ltm_data_group_external_set_type(bigip_ltm_data_group_external_edit edit, const char *value,
+                                       bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "type", value, error);
+}
+/** Gives `type` back its default. */
+static inline bigip_result
+bigip_ltm_data_group_external_clear_type(bigip_ltm_data_group_external_edit edit,
+                                         bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "type", error);
 }
 
 // ltm/data-group/internal
@@ -14734,6 +14806,11 @@ static inline bool bigip_ltm_profile_client_ssl_of(const bigip_observation *obse
                                                    bigip_ltm_profile_client_ssl *object) {
     return bigip_model_of(observation, "ltm/profile/client-ssl", &object->observation);
 }
+/** Certificate. */
+static inline bigip_got bigip_ltm_profile_client_ssl_get_cert(bigip_ltm_profile_client_ssl object,
+                                                              const char **value) {
+    return bigip_model_text(object.observation, "cert", value);
+}
 /** Parent profile. */
 static inline bigip_got
 bigip_ltm_profile_client_ssl_get_defaults_from(bigip_ltm_profile_client_ssl object,
@@ -14745,6 +14822,17 @@ static inline bigip_got
 bigip_ltm_profile_client_ssl_get_cipher_group(bigip_ltm_profile_client_ssl object,
                                               const char **value) {
     return bigip_model_text(object.observation, "cipher-group", value);
+}
+/** Key. */
+static inline bigip_got
+bigip_ltm_profile_client_ssl_get_key_value(bigip_ltm_profile_client_ssl object,
+                                           const char **value) {
+    return bigip_model_text(object.observation, "key", value);
+}
+/** Chain. */
+static inline bigip_got bigip_ltm_profile_client_ssl_get_chain(bigip_ltm_profile_client_ssl object,
+                                                               const char **value) {
+    return bigip_model_text(object.observation, "chain", value);
 }
 /** Ciphers. */
 static inline bigip_got
@@ -14826,11 +14914,6 @@ bigip_ltm_profile_client_ssl_get_cache_timeout(bigip_ltm_profile_client_ssl obje
                                                int64_t *value) {
     return bigip_model_integer(object.observation, "cache-timeout", value);
 }
-/** cert. */
-static inline bigip_got bigip_ltm_profile_client_ssl_get_cert(bigip_ltm_profile_client_ssl object,
-                                                              const char **value) {
-    return bigip_model_text(object.observation, "cert", value);
-}
 /** cert-extension-includes. */
 static inline bigip_got
 bigip_ltm_profile_client_ssl_get_cert_extension_includes(bigip_ltm_profile_client_ssl object,
@@ -14848,11 +14931,6 @@ static inline bigip_got
 bigip_ltm_profile_client_ssl_get_cert_lookup_by_ipaddr_port(bigip_ltm_profile_client_ssl object,
                                                             const char **value) {
     return bigip_model_text(object.observation, "cert-lookup-by-ipaddr-port", value);
-}
-/** chain. */
-static inline bigip_got bigip_ltm_profile_client_ssl_get_chain(bigip_ltm_profile_client_ssl object,
-                                                               const char **value) {
-    return bigip_model_text(object.observation, "chain", value);
 }
 /** client-cert-ca. */
 static inline bigip_got
@@ -14917,12 +14995,6 @@ static inline bigip_got
 bigip_ltm_profile_client_ssl_get_inherit_certkeychain(bigip_ltm_profile_client_ssl object,
                                                       const char **value) {
     return bigip_model_text(object.observation, "inherit-certkeychain", value);
-}
-/** key. */
-static inline bigip_got
-bigip_ltm_profile_client_ssl_get_key_value(bigip_ltm_profile_client_ssl object,
-                                           const char **value) {
-    return bigip_model_text(object.observation, "key", value);
 }
 /** max-active-handshakes. Default: `0`. */
 static inline bigip_got
@@ -15145,6 +15217,18 @@ static inline bool bigip_ltm_profile_client_ssl_edit_of(bigip_transaction *trans
                                                         bigip_ltm_profile_client_ssl_edit *edit) {
     return bigip_model_edit(transaction, key, "ltm/profile/client-ssl", &edit->edit);
 }
+/** Sets `cert`. */
+static inline bigip_result
+bigip_ltm_profile_client_ssl_set_cert(bigip_ltm_profile_client_ssl_edit edit, const char *value,
+                                      bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "cert", value, error);
+}
+/** Gives `cert` back its default. */
+static inline bigip_result
+bigip_ltm_profile_client_ssl_clear_cert(bigip_ltm_profile_client_ssl_edit edit,
+                                        bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "cert", error);
+}
 /** Sets `defaults-from`. */
 static inline bigip_result
 bigip_ltm_profile_client_ssl_set_defaults_from(bigip_ltm_profile_client_ssl_edit edit,
@@ -15168,6 +15252,30 @@ static inline bigip_result
 bigip_ltm_profile_client_ssl_clear_cipher_group(bigip_ltm_profile_client_ssl_edit edit,
                                                 bigip_error **error) {
     return bigip_model_clear(&edit.edit, "cipher-group", error);
+}
+/** Sets `key`. */
+static inline bigip_result
+bigip_ltm_profile_client_ssl_set_key_value(bigip_ltm_profile_client_ssl_edit edit,
+                                           const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "key", value, error);
+}
+/** Gives `key` back its default. */
+static inline bigip_result
+bigip_ltm_profile_client_ssl_clear_key(bigip_ltm_profile_client_ssl_edit edit,
+                                       bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "key", error);
+}
+/** Sets `chain`. */
+static inline bigip_result
+bigip_ltm_profile_client_ssl_set_chain(bigip_ltm_profile_client_ssl_edit edit, const char *value,
+                                       bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "chain", value, error);
+}
+/** Gives `chain` back its default. */
+static inline bigip_result
+bigip_ltm_profile_client_ssl_clear_chain(bigip_ltm_profile_client_ssl_edit edit,
+                                         bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "chain", error);
 }
 /** Sets `ciphers`. */
 static inline bigip_result
@@ -15333,18 +15441,6 @@ bigip_ltm_profile_client_ssl_clear_cache_timeout(bigip_ltm_profile_client_ssl_ed
                                                  bigip_error **error) {
     return bigip_model_clear(&edit.edit, "cache-timeout", error);
 }
-/** Sets `cert`. */
-static inline bigip_result
-bigip_ltm_profile_client_ssl_set_cert(bigip_ltm_profile_client_ssl_edit edit, const char *value,
-                                      bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "cert", value, error);
-}
-/** Gives `cert` back its default. */
-static inline bigip_result
-bigip_ltm_profile_client_ssl_clear_cert(bigip_ltm_profile_client_ssl_edit edit,
-                                        bigip_error **error) {
-    return bigip_model_clear(&edit.edit, "cert", error);
-}
 /** Sets `cert-extension-includes`. */
 static inline bigip_result
 bigip_ltm_profile_client_ssl_set_cert_extension_includes(bigip_ltm_profile_client_ssl_edit edit,
@@ -15378,18 +15474,6 @@ static inline bigip_result bigip_ltm_profile_client_ssl_set_cert_lookup_by_ipadd
 static inline bigip_result bigip_ltm_profile_client_ssl_clear_cert_lookup_by_ipaddr_port(
     bigip_ltm_profile_client_ssl_edit edit, bigip_error **error) {
     return bigip_model_clear(&edit.edit, "cert-lookup-by-ipaddr-port", error);
-}
-/** Sets `chain`. */
-static inline bigip_result
-bigip_ltm_profile_client_ssl_set_chain(bigip_ltm_profile_client_ssl_edit edit, const char *value,
-                                       bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "chain", value, error);
-}
-/** Gives `chain` back its default. */
-static inline bigip_result
-bigip_ltm_profile_client_ssl_clear_chain(bigip_ltm_profile_client_ssl_edit edit,
-                                         bigip_error **error) {
-    return bigip_model_clear(&edit.edit, "chain", error);
 }
 /** Sets `client-cert-ca`. */
 static inline bigip_result
@@ -15520,18 +15604,6 @@ static inline bigip_result
 bigip_ltm_profile_client_ssl_clear_inherit_certkeychain(bigip_ltm_profile_client_ssl_edit edit,
                                                         bigip_error **error) {
     return bigip_model_clear(&edit.edit, "inherit-certkeychain", error);
-}
-/** Sets `key`. */
-static inline bigip_result
-bigip_ltm_profile_client_ssl_set_key_value(bigip_ltm_profile_client_ssl_edit edit,
-                                           const char *value, bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "key", value, error);
-}
-/** Gives `key` back its default. */
-static inline bigip_result
-bigip_ltm_profile_client_ssl_clear_key(bigip_ltm_profile_client_ssl_edit edit,
-                                       bigip_error **error) {
-    return bigip_model_clear(&edit.edit, "key", error);
 }
 /** Sets `max-active-handshakes`. */
 static inline bigip_result
@@ -19369,6 +19441,11 @@ static inline bool bigip_ltm_profile_server_ssl_of(const bigip_observation *obse
                                                    bigip_ltm_profile_server_ssl *object) {
     return bigip_model_of(observation, "ltm/profile/server-ssl", &object->observation);
 }
+/** Certificate. */
+static inline bigip_got bigip_ltm_profile_server_ssl_get_cert(bigip_ltm_profile_server_ssl object,
+                                                              const char **value) {
+    return bigip_model_text(object.observation, "cert", value);
+}
 /** Parent profile. */
 static inline bigip_got
 bigip_ltm_profile_server_ssl_get_defaults_from(bigip_ltm_profile_server_ssl object,
@@ -19380,6 +19457,17 @@ static inline bigip_got
 bigip_ltm_profile_server_ssl_get_cipher_group(bigip_ltm_profile_server_ssl object,
                                               const char **value) {
     return bigip_model_text(object.observation, "cipher-group", value);
+}
+/** Key. */
+static inline bigip_got
+bigip_ltm_profile_server_ssl_get_key_value(bigip_ltm_profile_server_ssl object,
+                                           const char **value) {
+    return bigip_model_text(object.observation, "key", value);
+}
+/** Chain. */
+static inline bigip_got bigip_ltm_profile_server_ssl_get_chain(bigip_ltm_profile_server_ssl object,
+                                                               const char **value) {
+    return bigip_model_text(object.observation, "chain", value);
 }
 /** Ciphers. */
 static inline bigip_got
@@ -19455,16 +19543,6 @@ bigip_ltm_profile_server_ssl_get_cache_timeout(bigip_ltm_profile_server_ssl obje
                                                int64_t *value) {
     return bigip_model_integer(object.observation, "cache-timeout", value);
 }
-/** cert. */
-static inline bigip_got bigip_ltm_profile_server_ssl_get_cert(bigip_ltm_profile_server_ssl object,
-                                                              const char **value) {
-    return bigip_model_text(object.observation, "cert", value);
-}
-/** chain. */
-static inline bigip_got bigip_ltm_profile_server_ssl_get_chain(bigip_ltm_profile_server_ssl object,
-                                                               const char **value) {
-    return bigip_model_text(object.observation, "chain", value);
-}
 /** crl-file. */
 static inline bigip_got
 bigip_ltm_profile_server_ssl_get_crl_file(bigip_ltm_profile_server_ssl object, const char **value) {
@@ -19493,12 +19571,6 @@ static inline bigip_got
 bigip_ltm_profile_server_ssl_get_handshake_timeout(bigip_ltm_profile_server_ssl object,
                                                    const char **value) {
     return bigip_model_text(object.observation, "handshake-timeout", value);
-}
-/** key. */
-static inline bigip_got
-bigip_ltm_profile_server_ssl_get_key_value(bigip_ltm_profile_server_ssl object,
-                                           const char **value) {
-    return bigip_model_text(object.observation, "key", value);
 }
 /** max-active-handshakes. Default: `0`. */
 static inline bigip_got
@@ -19655,6 +19727,18 @@ static inline bool bigip_ltm_profile_server_ssl_edit_of(bigip_transaction *trans
                                                         bigip_ltm_profile_server_ssl_edit *edit) {
     return bigip_model_edit(transaction, key, "ltm/profile/server-ssl", &edit->edit);
 }
+/** Sets `cert`. */
+static inline bigip_result
+bigip_ltm_profile_server_ssl_set_cert(bigip_ltm_profile_server_ssl_edit edit, const char *value,
+                                      bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "cert", value, error);
+}
+/** Gives `cert` back its default. */
+static inline bigip_result
+bigip_ltm_profile_server_ssl_clear_cert(bigip_ltm_profile_server_ssl_edit edit,
+                                        bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "cert", error);
+}
 /** Sets `defaults-from`. */
 static inline bigip_result
 bigip_ltm_profile_server_ssl_set_defaults_from(bigip_ltm_profile_server_ssl_edit edit,
@@ -19678,6 +19762,30 @@ static inline bigip_result
 bigip_ltm_profile_server_ssl_clear_cipher_group(bigip_ltm_profile_server_ssl_edit edit,
                                                 bigip_error **error) {
     return bigip_model_clear(&edit.edit, "cipher-group", error);
+}
+/** Sets `key`. */
+static inline bigip_result
+bigip_ltm_profile_server_ssl_set_key_value(bigip_ltm_profile_server_ssl_edit edit,
+                                           const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "key", value, error);
+}
+/** Gives `key` back its default. */
+static inline bigip_result
+bigip_ltm_profile_server_ssl_clear_key(bigip_ltm_profile_server_ssl_edit edit,
+                                       bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "key", error);
+}
+/** Sets `chain`. */
+static inline bigip_result
+bigip_ltm_profile_server_ssl_set_chain(bigip_ltm_profile_server_ssl_edit edit, const char *value,
+                                       bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "chain", value, error);
+}
+/** Gives `chain` back its default. */
+static inline bigip_result
+bigip_ltm_profile_server_ssl_clear_chain(bigip_ltm_profile_server_ssl_edit edit,
+                                         bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "chain", error);
 }
 /** Sets `ciphers`. */
 static inline bigip_result
@@ -19833,30 +19941,6 @@ bigip_ltm_profile_server_ssl_clear_cache_timeout(bigip_ltm_profile_server_ssl_ed
                                                  bigip_error **error) {
     return bigip_model_clear(&edit.edit, "cache-timeout", error);
 }
-/** Sets `cert`. */
-static inline bigip_result
-bigip_ltm_profile_server_ssl_set_cert(bigip_ltm_profile_server_ssl_edit edit, const char *value,
-                                      bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "cert", value, error);
-}
-/** Gives `cert` back its default. */
-static inline bigip_result
-bigip_ltm_profile_server_ssl_clear_cert(bigip_ltm_profile_server_ssl_edit edit,
-                                        bigip_error **error) {
-    return bigip_model_clear(&edit.edit, "cert", error);
-}
-/** Sets `chain`. */
-static inline bigip_result
-bigip_ltm_profile_server_ssl_set_chain(bigip_ltm_profile_server_ssl_edit edit, const char *value,
-                                       bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "chain", value, error);
-}
-/** Gives `chain` back its default. */
-static inline bigip_result
-bigip_ltm_profile_server_ssl_clear_chain(bigip_ltm_profile_server_ssl_edit edit,
-                                         bigip_error **error) {
-    return bigip_model_clear(&edit.edit, "chain", error);
-}
 /** Sets `crl-file`. */
 static inline bigip_result
 bigip_ltm_profile_server_ssl_set_crl_file(bigip_ltm_profile_server_ssl_edit edit, const char *value,
@@ -19914,18 +19998,6 @@ static inline bigip_result
 bigip_ltm_profile_server_ssl_clear_handshake_timeout(bigip_ltm_profile_server_ssl_edit edit,
                                                      bigip_error **error) {
     return bigip_model_clear(&edit.edit, "handshake-timeout", error);
-}
-/** Sets `key`. */
-static inline bigip_result
-bigip_ltm_profile_server_ssl_set_key_value(bigip_ltm_profile_server_ssl_edit edit,
-                                           const char *value, bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "key", value, error);
-}
-/** Gives `key` back its default. */
-static inline bigip_result
-bigip_ltm_profile_server_ssl_clear_key(bigip_ltm_profile_server_ssl_edit edit,
-                                       bigip_error **error) {
-    return bigip_model_clear(&edit.edit, "key", error);
 }
 /** Sets `max-active-handshakes`. */
 static inline bigip_result

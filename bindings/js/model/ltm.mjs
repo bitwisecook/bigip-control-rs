@@ -50,6 +50,7 @@ export const {
   ClientsslOcspStaplingResponses,
   ClientsslProxyCachedCerts,
   DataGroupExternal,
+  DataGroupExternalEdit,
   DataGroupInternal,
   DefaultNodeMonitor,
   DnsAnalyticsGlobalSettings,

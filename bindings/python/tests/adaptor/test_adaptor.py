@@ -21,6 +21,7 @@ from bigip_control import (
     ConflictError,
     FieldState,
     InDoubtError,
+    ObjectStatus,
     Observation,
     Place,
     ArchiveDriver,
@@ -457,6 +458,68 @@ class AdaptorTest(unittest.TestCase):
                     self.assertEqual(exchange.deletes, 1)
                     run = await adaptor.run(outcome.run.id)
                     self.assertTrue((await run.outcome()).committed)
+
+        asyncio.run(check_async())
+
+    def test_a_workload_status_keeps_the_words_of_the_device(self) -> None:
+        replies = {
+            "/mgmt/tm/ltm/pool/~P~web": {
+                "fullPath": "/P/web", "generation": 7, "membersReference": {"items": [
+                    {"name": "node:80", "fullPath": "/P/node:80", "address": "192.0.2.1", "generation": 7},
+                ]},
+            },
+            "/mgmt/tm/ltm/pool/stats": {"entries": {"web": {"nestedStats": {"entries": {
+                "tmName": {"description": "/P/web"},
+                "status.availabilityState": {"description": "available"},
+                "status.enabledState": {"description": "disabled"},
+                "status.statusReason": {"description": "The pool is available"},
+            }}}}},
+            "/mgmt/tm/sys/folder/~P": {"fullPath": "/P"},
+        }
+
+        class StatusExchange(transport.Exchange):
+            def send(self, request: Request) -> Response:
+                assert request.method == "GET"
+                body = replies.get(request.target.split("?")[0])
+                return Response(200 if body else 404, (), json.dumps(body or {"code": 404}).encode())
+
+        document = """
+version: 1
+application: checkout
+owner: payments
+components:
+  service:
+    kind: ltm/pool
+    role: edge
+    name: /P/web
+    spec: {members: {"/P/node:80": {ratio: 1}, "/P/gone:80": {ratio: 1}}}
+"""
+        roles = {"edge": "east-a"}
+        drivers = {"east-a": RestDriver(Connection.exchange(StatusExchange()))}
+        device = Adaptor.open(drivers).device("east-a")
+        report = {status.key.name: status for status in device.workload_status(document, placement=roles)}
+        self.assertEqual(
+            {name: (status.state, status.no_status) for name, status in report.items()},
+            {
+                "/P/web": ("available", None),
+                "/P/node:80": ("unknown", "not-reported"),
+                "/P/gone:80": ("absent", None),
+            },
+        )
+        pool_status = report["/P/web"]
+        self.assertIsInstance(pool_status, ObjectStatus)
+        self.assertEqual(
+            (pool_status.state, pool_status.availability, pool_status.enabled, pool_status.reason),
+            ("available", "available", "disabled", "The pool is available"),
+        )
+        with self.assertRaises(BigipError) as wrong_device:
+            device.workload_status(document, placement={"edge": "other"})
+        self.assertEqual(wrong_device.exception.code, "bigip.preview.path")
+
+        async def check_async() -> None:
+            async with AsyncAdaptor.open(drivers) as adaptor:
+                found = await adaptor.device("east-a").workload_status(document, placement=roles)
+                self.assertEqual({s.key.name: s.state for s in found}, {n: s.state for n, s in report.items()})
 
         asyncio.run(check_async())
 

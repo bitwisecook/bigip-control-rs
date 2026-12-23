@@ -9,6 +9,7 @@
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <string.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -56,6 +57,40 @@ const bigip_endpoint *bigip_pool_member_endpoint(const char *name, const char *a
 
 /** Frees an endpoint and its strings. NULL is safe. */
 void bigip_endpoint_free(const bigip_endpoint *endpoint);
+
+/**
+ * True if the folder, the address, the route domain and the port number are equal. The spelling of
+ * the port does not count. No route domain is not route domain 0. NULL equals only NULL.
+ */
+static inline bool bigip_endpoint_equal(const bigip_endpoint *one, const bigip_endpoint *other) {
+    if (one == NULL || other == NULL) return one == other;
+    return one->family == other->family && strcmp(one->address, other->address) == 0
+        && (one->folder == NULL) == (other->folder == NULL)
+        && (one->folder == NULL || strcmp(one->folder, other->folder) == 0)
+        && one->has_route_domain == other->has_route_domain
+        && (!one->has_route_domain || one->route_domain == other->route_domain)
+        && (one->port_spelling == NULL) == (other->port_spelling == NULL)
+        && (one->port_spelling == NULL || one->port == other->port);
+}
+
+/** A hash that is the same for each two endpoints that bigip_endpoint_equal() says are equal. */
+static inline uint64_t bigip_endpoint_hash(const bigip_endpoint *endpoint) {
+    uint64_t hash = UINT64_C(14695981039346656037);
+    if (endpoint == NULL) return hash;
+    const char *const texts[] = {endpoint->address, endpoint->folder ? endpoint->folder : ""};
+    for (size_t i = 0; i < 2; ++i) {
+        for (const char *at = texts[i];; ++at) {
+            hash = (hash ^ (uint8_t)*at) * UINT64_C(1099511628211);
+            if (*at == '\0') break;
+        }
+    }
+    const uint64_t numbers[] = {
+        endpoint->has_route_domain ? endpoint->route_domain + UINT64_C(1) : 0,
+        endpoint->port_spelling ? endpoint->port + UINT64_C(1) : 0,
+    };
+    for (size_t i = 0; i < 2; ++i) hash = (hash ^ numbers[i]) * UINT64_C(1099511628211);
+    return hash;
+}
 
 /** How a monitor policy uses its monitors. */
 typedef uint32_t bigip_monitor_mode;

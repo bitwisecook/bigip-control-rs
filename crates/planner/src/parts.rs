@@ -205,6 +205,63 @@ pub(crate) fn no_owner(key: &ObjectRef) -> Problem {
     )
 }
 
+/// Whether a field is the native REST name of a subcollection. Its entries come
+/// back with their own creates, and an empty one gives only its marker.
+pub(crate) fn is_subcollection(
+    collections: &BTreeSet<String>,
+    name: &str,
+    state: &FieldState,
+) -> bool {
+    let Some(word) = name.strip_suffix("Reference") else {
+        return false;
+    };
+    let word: String = word
+        .chars()
+        .flat_map(|c| {
+            let dash = c.is_ascii_uppercase().then_some('-');
+            dash.into_iter().chain([c.to_ascii_lowercase()])
+        })
+        .collect();
+    collections.contains(&word) || matches!(state, FieldState::Opaque(text) if **text == *"true")
+}
+
+/// A blocker for each new DNS server that the device cannot take.
+pub(crate) fn check_servers(plan: &mut Plan) {
+    let mut blockers = Vec::new();
+    for op in &plan.operations {
+        let key = &op.target;
+        if key.kind.path() != "gtm/server" || !matches!(op.change, Change::Create(_)) {
+            continue;
+        }
+        let mut refuse = |code: &str, text: String| {
+            blockers.push(blocker(Class::Invalid, code, text, key));
+        };
+        if !key
+            .name
+            .as_deref()
+            .unwrap_or_default()
+            .starts_with("/Common/")
+        {
+            refuse(
+                "bigip.preview.path",
+                format!("{key} is not in /Common, and BIG-IP keeps a DNS server only there"),
+            );
+        }
+        let has_address = plan.operations.iter().any(|part| {
+            part.target.parent.as_deref() == Some(key)
+                && part.target.kind.path() == "gtm/server/devices"
+                && matches!(&part.change, Change::Create(fields) if fields.contains_key("addresses"))
+        });
+        if !has_address {
+            refuse(
+                "bigip.preview.path",
+                format!("{key} is new, so it needs an entry in devices with its addresses"),
+            );
+        }
+    }
+    plan.blockers.extend(blockers);
+}
+
 /// Whether a field that the catalogue does not describe has the value that
 /// the device gives to each new pool member. A create gives it again.
 pub(crate) fn implied(kind: &Kind, name: &str, text: &str) -> bool {

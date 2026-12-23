@@ -87,6 +87,12 @@ uint64_t bigip_error_retry_after(const bigip_error *error);
 size_t bigip_error_attempts(const bigip_error *error);
 /** Error of the layer below, which the error lends, or NULL. */
 const bigip_error *bigip_error_cause(const bigip_error *error);
+/** Number of items of a partial error, such as the participants of an estate, or 0. */
+size_t bigip_error_outcome_count(const bigip_error *error);
+/** Name of an item of a partial error, or NULL after the last one. */
+const char *bigip_error_outcome_name(const bigip_error *error, size_t index);
+/** Error of an item, which the partial error lends, or NULL if the item succeeded. */
+const bigip_error *bigip_error_outcome_error(const bigip_error *error, size_t index);
 /** True for an error in doubt: an effect was possibly applied. Never send again. */
 bool bigip_error_is_in_doubt(const bigip_error *error);
 /** `errno` of the meaning of the class, such as `ECONNREFUSED`, or 0. */
@@ -557,6 +563,14 @@ bigip_result bigip_device_declared_retirement(const bigip_device *device, const 
 bigip_result bigip_device_workload(const bigip_device *device, const char *document,
                                    const char *placement, const char *request_id,
                                    bigip_transaction **transaction, bigip_error **error);
+/** Reads the state that the device reports for each object and entry that a native workload writes.
+ *  It changes no run. The JSON is a list of object, state (available, offline, absent or unknown),
+ *  no_status (unsupported, denied, not-reported or other, for an unknown state), availability,
+ *  enabled and reason. The last three have the words of the device or null. The call can be NULL.
+ *  Free the result with bigip_text_free(). */
+bigip_result bigip_device_workload_status(const bigip_device *device, const char *document,
+                                          const char *placement, const bigip_call *call,
+                                          char **json, bigip_error **error);
 /** A transaction from the stored form of a preview. Qualify reads again. */
 bigip_result bigip_device_restore(const bigip_device *device, const char *stored,
                                   bigip_transaction **transaction, bigip_error **error);

@@ -27,8 +27,11 @@ export type Parts<T extends KindObject> = ReadonlyMap<string, T>;
 /** A field of a list of links, such as the rules of a virtual server. */
 export type Links = readonly string[];
 
-/** A value that names an object: a generated object or its full path. */
-export type LinkInput = KindObject | string;
+/**
+ * A value that names an object: a generated object, its key or its full path. An object or a key of a kind that the
+ * field cannot name is a `TypeError`.
+ */
+export type LinkInput = KindObject | Key | string;
 
 /**
  * An object of one kind, read from an observation of a view. A field gives null when it is not set or is null, and

@@ -46,15 +46,63 @@ pub fn object(kind: &str, full_path: &str, generation: u64, fields: &Value) -> V
 
 /// The entries of an object that REST has in a subcollection: the segment of
 /// the route, the word in the body of a create, and the kind of an entry.
-fn entries(kind: &str) -> Option<(&'static str, &'static str, &'static str)> {
+fn entries(kind: &str) -> &'static [(&'static str, &'static str, &'static str)] {
     match kind {
-        "gtm/server" => Some((
-            "virtual-servers",
-            "virtualServers",
-            "tm:gtm:server:virtual-servers:virtual-serversstate",
-        )),
-        "gtm/pool/a" => Some(("members", "members", "tm:gtm:pool:a:members:membersstate")),
-        _ => None,
+        "gtm/server" => &[
+            ("devices", "devices", "tm:gtm:server:devices:devicesstate"),
+            (
+                "virtual-servers",
+                "virtualServers",
+                "tm:gtm:server:virtual-servers:virtual-serversstate",
+            ),
+        ],
+        "gtm/pool/a" => &[("members", "members", "tm:gtm:pool:a:members:membersstate")],
+        _ => &[],
+    }
+}
+
+/// Refuses a new server outside `/Common` or without a device address (LAB-81).
+fn server_is_complete(full_path: &str, body: &Value) -> Result<(), (u16, String)> {
+    if !full_path.starts_with("/Common/") {
+        return Err((
+            400,
+            format!("0107141a:3: The server ({full_path}) must be in /Common."),
+        ));
+    }
+    let devices = body["devices"].as_array().map_or(&[][..], Vec::as_slice);
+    let has_address = |device: &Value| {
+        device["addresses"]
+            .as_array()
+            .is_some_and(|all| !all.is_empty())
+    };
+    if devices.is_empty() || !devices.iter().all(has_address) {
+        return Err((
+            400,
+            format!("The server ({full_path}) needs a device with an address."),
+        ));
+    }
+    Ok(())
+}
+
+/// The addresses of all devices again, as the server reply has them for older
+/// versions.
+fn repeat_addresses(server: &mut Value) {
+    let mut all = Vec::new();
+    for device in server["devicesReference"]["items"]
+        .as_array()
+        .into_iter()
+        .flatten()
+    {
+        for address in device["addresses"].as_array().into_iter().flatten() {
+            all.push(json!({
+                "name": address["name"],
+                "deviceName": device["name"],
+                "translation": address.get("translation").cloned().unwrap_or(json!("none")),
+            }));
+        }
+    }
+    if !all.is_empty() {
+        server["addresses"] = json!(all);
     }
 }
 
@@ -104,8 +152,10 @@ fn apply_entry(
     body: &Value,
     generation: u64,
 ) -> Option<Result<Value, (u16, String)>> {
-    let (segment, word, state) = entries(kind)?;
-    let name = tail.strip_prefix(segment)?.trim_start_matches('/');
+    let (name, word, state) = entries(kind).iter().find_map(|(segment, word, state)| {
+        let name = tail.strip_prefix(segment)?;
+        Some((name.trim_start_matches('/'), word, state))
+    })?;
     if method == "POST"
         && kind != "gtm/server"
         && let Err(refused) = member_exists(objects, body)
@@ -150,6 +200,7 @@ fn apply_entry(
     };
     if answer.is_ok() {
         object["generation"] = json!(generation);
+        repeat_addresses(object);
     }
     Some(answer)
 }
@@ -211,8 +262,13 @@ pub fn apply(
             if of_kind.contains_key(&full_path) {
                 return Some(Err((409, format!("{full_path} already exists"))));
             }
+            if kind == "gtm/server"
+                && let Err(refused) = server_is_complete(&full_path, body)
+            {
+                return Some(Err(refused));
+            }
             let mut created = object(kind, &full_path, generation, body);
-            if let Some((_, word, state)) = entries(kind) {
+            for (_, word, state) in entries(kind) {
                 let items: Vec<Value> = body[word]
                     .as_array()
                     .into_iter()
@@ -222,9 +278,10 @@ pub fn apply(
                 created[format!("{word}Reference")] =
                     json!({"isSubcollection": true, "items": items});
                 if let Some(created) = created.as_object_mut() {
-                    created.remove(word);
+                    created.remove(*word);
                 }
             }
+            repeat_addresses(&mut created);
             of_kind.insert(full_path, created.clone());
             Ok(created)
         }

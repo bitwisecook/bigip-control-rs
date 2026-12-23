@@ -9,7 +9,7 @@ use bigip_adaptor::codec::tmsh::{read_text, units};
 use bigip_adaptor::port::{ChangeSet, Step};
 use bigip_adaptor::{Read, ReadPlan, assemble};
 use bigip_object::{Kind, ObjectRef, Observation, Value};
-use bigip_planner::{Desired, Edit, plan, root};
+use bigip_planner::{Desired, Edit, FieldPath, plan, root};
 
 const DEVICE: &str = "\
 gtm wideip a /P/www.example.net {
@@ -34,6 +34,21 @@ gtm pool a /P/answers {
     }
 }
 gtm server /P/edge {
+    devices {
+        edge-1 {
+            addresses {
+                192.0.2.101 { }
+                192.0.2.102 { }
+            }
+        }
+        edge-2 {
+            addresses {
+                192.0.2.103 {
+                    translation 198.51.100.3
+                }
+            }
+        }
+    }
     virtual-servers {
         /P/a {
             destination 192.0.2.1:80
@@ -162,6 +177,56 @@ fn dns_entries_take_the_word_of_their_collection_and_the_last_place() {
             "modify gtm server /P/edge virtual-servers add { /P/c { destination 192.0.2.3:80 } }",
             "modify gtm pool a /P/answers members add { /P/edge:/P/c { disabled member-order 2 } }",
             "modify gtm wideip a /P/www.example.net pools add { /P/three { order 2 } }",
+        ]
+    );
+}
+
+#[test]
+fn the_devices_of_a_dns_server_have_their_addresses() {
+    const KIND: &str = "gtm/server/devices";
+    let server = owner("gtm/server", "/P/edge");
+    let edits = [
+        add(
+            server.clone().part(KIND, "edge-3"),
+            &[("addresses", "192.0.2.105 2001:db8::5".into())],
+        ),
+        Edit::Set {
+            key: server.clone().part(KIND, "edge-1"),
+            path: FieldPath::new(["addresses"]),
+            value: "192.0.2.104".into(),
+        },
+    ];
+    let seen = baselines(&edits);
+    let device = |name: &str| {
+        let key = server.clone().part(KIND, name);
+        let part = seen[&server].parts.values().find(|part| part.key == key);
+        part.unwrap().fields["addresses"].clone()
+    };
+    assert_eq!(
+        device("edge-1").value(),
+        Some(&"192.0.2.101 192.0.2.102".into())
+    );
+    assert_eq!(device("edge-2").value(), None, "it has a translation");
+    assert_eq!(
+        commands(&edits),
+        [
+            "modify gtm server /P/edge devices modify { edge-1 { addresses replace-all-with { 192.0.2.104 { } } } }",
+            "modify gtm server /P/edge devices add { edge-3 { addresses add { 192.0.2.105 { } 2001:db8::5 { } } } }",
+        ]
+    );
+
+    let new = owner("gtm/server", "/Common/new");
+    let edits = [
+        add(new.clone(), &[]),
+        add(
+            new.clone().part(KIND, "edge-1"),
+            &[("addresses", "192.0.2.1".into())],
+        ),
+    ];
+    assert_eq!(
+        commands(&edits),
+        [
+            "create gtm server /Common/new { devices add { edge-1 { addresses add { 192.0.2.1 { } } } } }"
         ]
     );
 }

@@ -142,6 +142,180 @@ public final class PolicyEdit extends Edit {
     }
 
     /**
+     * Sets: Enforcement readiness period, in days.
+     *
+     * @param value the value
+     */
+    public void setEnforcementReadinessPeriod(long value) {
+        change("enforcement-readiness-period", Value.of(value));
+    }
+
+    /** Clears <code>enforcement-readiness-period</code>: the field takes its default. */
+    public void clearEnforcementReadinessPeriod() {
+        clearField("enforcement-readiness-period");
+    }
+
+    /**
+     * Sets: Mask credit card numbers in the request log.
+     *
+     * @param value the value
+     */
+    public void setMaskCreditCardNumbersInRequest(boolean value) {
+        change("mask-credit-card-numbers-in-request", Value.of(value));
+    }
+
+    /** Clears <code>mask-credit-card-numbers-in-request</code>: the field takes its default. */
+    public void clearMaskCreditCardNumbersInRequest() {
+        clearField("mask-credit-card-numbers-in-request");
+    }
+
+    /**
+     * Sets: Handling of path parameters.
+     *
+     * @param value the value. Null is refused: call <code>clearPathParameterHandling</code>
+     */
+    public void setPathParameterHandling(String value) {
+        change("path-parameter-handling", value, "clearPathParameterHandling");
+    }
+
+    /** Clears <code>path-parameter-handling</code>: the field takes its default. */
+    public void clearPathParameterHandling() {
+        clearField("path-parameter-handling");
+    }
+
+    /**
+     * Sets: Trigger WAF iRule events.
+     *
+     * @param value the value. Null is refused: call <code>clearTriggerAsmIruleEvent</code>
+     */
+    public void setTriggerAsmIruleEvent(String value) {
+        change("trigger-asm-irule-event", value, "clearTriggerAsmIruleEvent");
+    }
+
+    /** Clears <code>trigger-asm-irule-event</code>: the field takes its default. */
+    public void clearTriggerAsmIruleEvent() {
+        clearField("trigger-asm-irule-event");
+    }
+
+    /**
+     * Sets: Trust the XFF header.
+     *
+     * @param value the value
+     */
+    public void setTrustXff(boolean value) {
+        change("trust-xff", Value.of(value));
+    }
+
+    /** Clears <code>trust-xff</code>: the field takes its default. */
+    public void clearTrustXff() {
+        clearField("trust-xff");
+    }
+
+    /**
+     * Sets: Event correlation.
+     *
+     * @param value the value
+     */
+    public void setEnableEventCorrelation(boolean value) {
+        change("enable-event-correlation", Value.of(value));
+    }
+
+    /** Clears <code>enable-event-correlation</code>: the field takes its default. */
+    public void clearEnableEventCorrelation() {
+        clearField("enable-event-correlation");
+    }
+
+    /**
+     * Sets: Maximum cookie header length.
+     *
+     * @param value the value. Null is refused: call <code>clearMaximumCookieHeaderLength</code>
+     */
+    public void setMaximumCookieHeaderLength(String value) {
+        change("maximum-cookie-header-length", value, "clearMaximumCookieHeaderLength");
+    }
+
+    /** Clears <code>maximum-cookie-header-length</code>: the field takes its default. */
+    public void clearMaximumCookieHeaderLength() {
+        clearField("maximum-cookie-header-length");
+    }
+
+    /**
+     * Sets: Maximum HTTP header length.
+     *
+     * @param value the value. Null is refused: call <code>clearMaximumHttpHeaderLength</code>
+     */
+    public void setMaximumHttpHeaderLength(String value) {
+        change("maximum-http-header-length", value, "clearMaximumHttpHeaderLength");
+    }
+
+    /** Clears <code>maximum-http-header-length</code>: the field takes its default. */
+    public void clearMaximumHttpHeaderLength() {
+        clearField("maximum-http-header-length");
+    }
+
+    /**
+     * Sets: Fully automatic policy building.
+     *
+     * @param value the value
+     */
+    public void setFullyAutomaticLearning(boolean value) {
+        change("fully-automatic-learning", Value.of(value));
+    }
+
+    /** Clears <code>fully-automatic-learning</code>: the field takes its default. */
+    public void clearFullyAutomaticLearning() {
+        clearField("fully-automatic-learning");
+    }
+
+    /**
+     * Sets: Learning mode.
+     *
+     * @param value the value. Null is refused: call <code>clearLearningMode</code>
+     */
+    public void setLearningMode(String value) {
+        change("learning-mode", value, "clearLearningMode");
+    }
+
+    /** Clears <code>learning-mode</code>: the field takes its default. */
+    public void clearLearningMode() {
+        clearField("learning-mode");
+    }
+
+    /**
+     * Sets: Minimum accuracy of signatures that are added automatically.
+     *
+     * @param value the value. Null is refused: call <code>
+     *     clearMinimumAccuracyForAutoAddedSignatures</code>
+     */
+    public void setMinimumAccuracyForAutoAddedSignatures(String value) {
+        change(
+                "minimum-accuracy-for-auto-added-signatures",
+                value,
+                "clearMinimumAccuracyForAutoAddedSignatures");
+    }
+
+    /**
+     * Clears <code>minimum-accuracy-for-auto-added-signatures</code>: the field takes its default.
+     */
+    public void clearMinimumAccuracyForAutoAddedSignatures() {
+        clearField("minimum-accuracy-for-auto-added-signatures");
+    }
+
+    /**
+     * Sets: Signature staging.
+     *
+     * @param value the value
+     */
+    public void setSignatureStaging(boolean value) {
+        change("signature-staging", Value.of(value));
+    }
+
+    /** Clears <code>signature-staging</code>: the field takes its default. */
+    public void clearSignatureStaging() {
+        clearField("signature-staging");
+    }
+
+    /**
      * URLs.
      *
      * @return the edits of the parts, by name

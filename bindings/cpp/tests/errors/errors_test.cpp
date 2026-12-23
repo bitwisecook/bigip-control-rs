@@ -200,6 +200,15 @@ int main() {
                 << ",\"operation\":" << quoted(error.operation()) << ",\"attempts\":" << error.attempts()
                 << ",\"cause\":" << quoted(nested) << ",\"builtin\":" << names(builtin(thrown))
                 << ",\"never\":" << names(never);
+            out << ",\"outcomes\":[";
+            const char *separator = "";
+            for (const auto &[item, failure] : error.outcomes()) {
+                out << separator << '[' << quoted(item) << ','
+                    << quoted(failure ? std::optional<std::string>(failure->code_text()) : std::nullopt) << ','
+                    << (failure && failure->retryable() ? "true" : "false") << ']';
+                separator = ",";
+            }
+            out << ']';
             // An error in doubt and a partial error have no errc: they are never a network failure.
             if (error.errc()) out << ",\"errno\":" << quoted(errno_name(error.errc()));
             out << '}';

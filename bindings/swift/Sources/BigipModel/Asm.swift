@@ -1375,6 +1375,86 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.flag(observation, Self.kind, "is-modified") }
         }
 
+        /// Enforcement readiness period, in days.
+        public var enforcementReadinessPeriod: Swift.Int64? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "enforcement-readiness-period")
+            }
+        }
+
+        /// Mask credit card numbers in the request log.
+        public var maskCreditCardNumbersInRequest: Swift.Bool? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.flag(observation, Self.kind, "mask-credit-card-numbers-in-request")
+            }
+        }
+
+        /// Handling of path parameters.
+        public var pathParameterHandling: Swift.String? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "path-parameter-handling")
+            }
+        }
+
+        /// Trigger WAF iRule events.
+        public var triggerAsmIruleEvent: Swift.String? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "trigger-asm-irule-event")
+            }
+        }
+
+        /// Trust the XFF header.
+        public var trustXff: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.flag(observation, Self.kind, "trust-xff") }
+        }
+
+        /// Event correlation.
+        public var enableEventCorrelation: Swift.Bool? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.flag(observation, Self.kind, "enable-event-correlation")
+            }
+        }
+
+        /// Maximum cookie header length.
+        public var maximumCookieHeaderLength: Swift.String? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "maximum-cookie-header-length")
+            }
+        }
+
+        /// Maximum HTTP header length.
+        public var maximumHttpHeaderLength: Swift.String? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "maximum-http-header-length")
+            }
+        }
+
+        /// Fully automatic policy building.
+        public var fullyAutomaticLearning: Swift.Bool? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.flag(observation, Self.kind, "fully-automatic-learning")
+            }
+        }
+
+        /// Learning mode.
+        public var learningMode: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "learning-mode") }
+        }
+
+        /// Minimum accuracy of signatures that are added automatically.
+        public var minimumAccuracyForAutoAddedSignatures: Swift.String? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "minimum-accuracy-for-auto-added-signatures")
+            }
+        }
+
+        /// Signature staging.
+        public var signatureStaging: Swift.Bool? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.flag(observation, Self.kind, "signature-staging")
+            }
+        }
+
         /// URLs.
         public var urls: [Swift.String: BigipModel.Asm.PolicyUrl] {
             BigipModel._Read.parts(
@@ -1491,6 +1571,108 @@ extension Asm {
         }
         /// Gives `type` back its default.
         public func clearType() throws(BigipErrors.BigipError) { try _target.clear("type") }
+
+        /// Sets `enforcement-readiness-period`.
+        public func set(enforcementReadinessPeriod value: Swift.Int64) throws(BigipErrors.BigipError) {
+            try _target.set("enforcement-readiness-period", .integer(value))
+        }
+        /// Gives `enforcement-readiness-period` back its default.
+        public func clearEnforcementReadinessPeriod() throws(BigipErrors.BigipError) {
+            try _target.clear("enforcement-readiness-period")
+        }
+
+        /// Sets `mask-credit-card-numbers-in-request`.
+        public func set(maskCreditCardNumbersInRequest value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("mask-credit-card-numbers-in-request", .flag(value))
+        }
+        /// Gives `mask-credit-card-numbers-in-request` back its default.
+        public func clearMaskCreditCardNumbersInRequest() throws(BigipErrors.BigipError) {
+            try _target.clear("mask-credit-card-numbers-in-request")
+        }
+
+        /// Sets `path-parameter-handling`.
+        public func set(pathParameterHandling value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("path-parameter-handling", .text(value))
+        }
+        /// Gives `path-parameter-handling` back its default.
+        public func clearPathParameterHandling() throws(BigipErrors.BigipError) {
+            try _target.clear("path-parameter-handling")
+        }
+
+        /// Sets `trigger-asm-irule-event`.
+        public func set(triggerAsmIruleEvent value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("trigger-asm-irule-event", .text(value))
+        }
+        /// Gives `trigger-asm-irule-event` back its default.
+        public func clearTriggerAsmIruleEvent() throws(BigipErrors.BigipError) {
+            try _target.clear("trigger-asm-irule-event")
+        }
+
+        /// Sets `trust-xff`.
+        public func set(trustXff value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("trust-xff", .flag(value))
+        }
+        /// Gives `trust-xff` back its default.
+        public func clearTrustXff() throws(BigipErrors.BigipError) { try _target.clear("trust-xff") }
+
+        /// Sets `enable-event-correlation`.
+        public func set(enableEventCorrelation value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("enable-event-correlation", .flag(value))
+        }
+        /// Gives `enable-event-correlation` back its default.
+        public func clearEnableEventCorrelation() throws(BigipErrors.BigipError) {
+            try _target.clear("enable-event-correlation")
+        }
+
+        /// Sets `maximum-cookie-header-length`.
+        public func set(maximumCookieHeaderLength value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("maximum-cookie-header-length", .text(value))
+        }
+        /// Gives `maximum-cookie-header-length` back its default.
+        public func clearMaximumCookieHeaderLength() throws(BigipErrors.BigipError) {
+            try _target.clear("maximum-cookie-header-length")
+        }
+
+        /// Sets `maximum-http-header-length`.
+        public func set(maximumHttpHeaderLength value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("maximum-http-header-length", .text(value))
+        }
+        /// Gives `maximum-http-header-length` back its default.
+        public func clearMaximumHttpHeaderLength() throws(BigipErrors.BigipError) {
+            try _target.clear("maximum-http-header-length")
+        }
+
+        /// Sets `fully-automatic-learning`.
+        public func set(fullyAutomaticLearning value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("fully-automatic-learning", .flag(value))
+        }
+        /// Gives `fully-automatic-learning` back its default.
+        public func clearFullyAutomaticLearning() throws(BigipErrors.BigipError) {
+            try _target.clear("fully-automatic-learning")
+        }
+
+        /// Sets `learning-mode`.
+        public func set(learningMode value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("learning-mode", .text(value))
+        }
+        /// Gives `learning-mode` back its default.
+        public func clearLearningMode() throws(BigipErrors.BigipError) { try _target.clear("learning-mode") }
+
+        /// Sets `minimum-accuracy-for-auto-added-signatures`.
+        public func set(minimumAccuracyForAutoAddedSignatures value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("minimum-accuracy-for-auto-added-signatures", .text(value))
+        }
+        /// Gives `minimum-accuracy-for-auto-added-signatures` back its default.
+        public func clearMinimumAccuracyForAutoAddedSignatures() throws(BigipErrors.BigipError) {
+            try _target.clear("minimum-accuracy-for-auto-added-signatures")
+        }
+
+        /// Sets `signature-staging`.
+        public func set(signatureStaging value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("signature-staging", .flag(value))
+        }
+        /// Gives `signature-staging` back its default.
+        public func clearSignatureStaging() throws(BigipErrors.BigipError) { try _target.clear("signature-staging") }
 
         /// The edits of the parts of `urls`, by name.
         public var urls: BigipModel.PartsEdit<BigipModel.Asm.PolicyUrlEdit> { BigipModel.PartsEdit(_target, "urls") }

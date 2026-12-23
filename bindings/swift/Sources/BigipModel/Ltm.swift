@@ -2102,10 +2102,10 @@ extension Ltm {
 
     /// ltm/data-group/external.
     ///
-    /// Kind `ltm/data-group/external`. Access: read.
+    /// Kind `ltm/data-group/external`. Access: manage.
     public struct DataGroupExternal: BigipModel.ModelObject {
         public static let kind = "ltm/data-group/external"
-        public static let access = BigipModel.KindAccess.read
+        public static let access = BigipModel.KindAccess.manage
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
@@ -2118,6 +2118,13 @@ extension Ltm {
             self.observation = observation
         }
 
+        /// File.
+        public var externalFileName: Swift.String? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "external-file-name")
+            }
+        }
+
         /// app-service.
         public var appService: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "app-service") }
@@ -2126,13 +2133,6 @@ extension Ltm {
         /// description.
         public var descriptionValue: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "description") }
-        }
-
-        /// external-file-name.
-        public var externalFileName: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "external-file-name")
-            }
         }
 
         /// tm-partition. Default: `Common`.
@@ -2144,6 +2144,57 @@ extension Ltm {
         public var type: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "type") }
         }
+    }
+
+    /// The changes to one `ltm/data-group/external` in a transaction. Each `set` sets a field, and each `clear`
+    /// function gives a field back its default. No I/O.
+    public struct DataGroupExternalEdit: BigipModel.ModelEdit {
+        public static let kind = "ltm/data-group/external"
+        public let _target: BigipModel.EditTarget
+
+        /// The changes to the object of a key. It throws `BigipError.invalid` for a key of another kind.
+        public init(_ transaction: BigipAdaptor.Transaction, _ key: BigipAdaptor.Key) throws(BigipErrors.BigipError) {
+            _target = try BigipModel.EditTarget(transaction, key, Self.kind, "BigipModel.Ltm.DataGroupExternalEdit")
+        }
+
+        public init(_target: BigipModel.EditTarget) {
+            self._target = _target
+        }
+
+        /// Sets `external-file-name`.
+        public func set(externalFileName value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("external-file-name", .text(value))
+        }
+        /// Gives `external-file-name` back its default.
+        public func clearExternalFileName() throws(BigipErrors.BigipError) { try _target.clear("external-file-name") }
+
+        /// Sets `app-service`.
+        public func set(appService value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("app-service", .text(value))
+        }
+        /// Gives `app-service` back its default.
+        public func clearAppService() throws(BigipErrors.BigipError) { try _target.clear("app-service") }
+
+        /// Sets `description`.
+        public func set(descriptionValue value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("description", .text(value))
+        }
+        /// Gives `description` back its default.
+        public func clearDescription() throws(BigipErrors.BigipError) { try _target.clear("description") }
+
+        /// Sets `tm-partition`.
+        public func set(tmPartition value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("tm-partition", .text(value))
+        }
+        /// Gives `tm-partition` back its default.
+        public func clearTmPartition() throws(BigipErrors.BigipError) { try _target.clear("tm-partition") }
+
+        /// Sets `type`.
+        public func set(type value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("type", .text(value))
+        }
+        /// Gives `type` back its default.
+        public func clearType() throws(BigipErrors.BigipError) { try _target.clear("type") }
     }
 
     /// ltm/data-group/internal.
@@ -13005,6 +13056,11 @@ extension Ltm {
             self.observation = observation
         }
 
+        /// Certificate.
+        public var cert: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "cert") }
+        }
+
         /// Parent profile.
         public var defaultsFrom: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "defaults-from") }
@@ -13013,6 +13069,16 @@ extension Ltm {
         /// Cipher group.
         public var cipherGroup: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "cipher-group") }
+        }
+
+        /// Key.
+        public var keyValue: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "key") }
+        }
+
+        /// Chain.
+        public var chain: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "chain") }
         }
 
         /// Ciphers.
@@ -13095,11 +13161,6 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "cache-timeout") }
         }
 
-        /// cert.
-        public var cert: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "cert") }
-        }
-
         /// cert-extension-includes.
         public var certExtensionIncludes: Swift.String? {
             get throws(BigipErrors.BigipError) {
@@ -13117,11 +13178,6 @@ extension Ltm {
             get throws(BigipErrors.BigipError) {
                 try BigipModel._Read.text(observation, Self.kind, "cert-lookup-by-ipaddr-port")
             }
-        }
-
-        /// chain.
-        public var chain: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "chain") }
         }
 
         /// client-cert-ca.
@@ -13191,11 +13247,6 @@ extension Ltm {
             get throws(BigipErrors.BigipError) {
                 try BigipModel._Read.text(observation, Self.kind, "inherit-certkeychain")
             }
-        }
-
-        /// key.
-        public var keyValue: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "key") }
         }
 
         /// max-active-handshakes. Default: `0`.
@@ -13430,6 +13481,13 @@ extension Ltm {
             self._target = _target
         }
 
+        /// Sets `cert`.
+        public func set(cert value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("cert", .text(value))
+        }
+        /// Gives `cert` back its default.
+        public func clearCert() throws(BigipErrors.BigipError) { try _target.clear("cert") }
+
         /// Sets `defaults-from`.
         public func set(defaultsFrom value: Swift.String) throws(BigipErrors.BigipError) {
             try _target.set("defaults-from", .text(value))
@@ -13443,6 +13501,20 @@ extension Ltm {
         }
         /// Gives `cipher-group` back its default.
         public func clearCipherGroup() throws(BigipErrors.BigipError) { try _target.clear("cipher-group") }
+
+        /// Sets `key`.
+        public func set(keyValue value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("key", .text(value))
+        }
+        /// Gives `key` back its default.
+        public func clearKey() throws(BigipErrors.BigipError) { try _target.clear("key") }
+
+        /// Sets `chain`.
+        public func set(chain value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("chain", .text(value))
+        }
+        /// Gives `chain` back its default.
+        public func clearChain() throws(BigipErrors.BigipError) { try _target.clear("chain") }
 
         /// Sets `ciphers`.
         public func set(ciphers value: Swift.String) throws(BigipErrors.BigipError) {
@@ -13548,13 +13620,6 @@ extension Ltm {
         /// Gives `cache-timeout` back its default.
         public func clearCacheTimeout() throws(BigipErrors.BigipError) { try _target.clear("cache-timeout") }
 
-        /// Sets `cert`.
-        public func set(cert value: Swift.String) throws(BigipErrors.BigipError) {
-            try _target.set("cert", .text(value))
-        }
-        /// Gives `cert` back its default.
-        public func clearCert() throws(BigipErrors.BigipError) { try _target.clear("cert") }
-
         /// Sets `cert-extension-includes`.
         public func set(certExtensionIncludes value: Swift.String) throws(BigipErrors.BigipError) {
             try _target.set("cert-extension-includes", .text(value))
@@ -13579,13 +13644,6 @@ extension Ltm {
         public func clearCertLookupByIpaddrPort() throws(BigipErrors.BigipError) {
             try _target.clear("cert-lookup-by-ipaddr-port")
         }
-
-        /// Sets `chain`.
-        public func set(chain value: Swift.String) throws(BigipErrors.BigipError) {
-            try _target.set("chain", .text(value))
-        }
-        /// Gives `chain` back its default.
-        public func clearChain() throws(BigipErrors.BigipError) { try _target.clear("chain") }
 
         /// Sets `client-cert-ca`.
         public func set(clientCertCa value: Swift.String) throws(BigipErrors.BigipError) {
@@ -13671,13 +13729,6 @@ extension Ltm {
         public func clearInheritCertkeychain() throws(BigipErrors.BigipError) {
             try _target.clear("inherit-certkeychain")
         }
-
-        /// Sets `key`.
-        public func set(keyValue value: Swift.String) throws(BigipErrors.BigipError) {
-            try _target.set("key", .text(value))
-        }
-        /// Gives `key` back its default.
-        public func clearKey() throws(BigipErrors.BigipError) { try _target.clear("key") }
 
         /// Sets `max-active-handshakes`.
         public func set(maxActiveHandshakes value: Swift.String) throws(BigipErrors.BigipError) {
@@ -17907,6 +17958,11 @@ extension Ltm {
             self.observation = observation
         }
 
+        /// Certificate.
+        public var cert: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "cert") }
+        }
+
         /// Parent profile.
         public var defaultsFrom: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "defaults-from") }
@@ -17915,6 +17971,16 @@ extension Ltm {
         /// Cipher group.
         public var cipherGroup: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "cipher-group") }
+        }
+
+        /// Key.
+        public var keyValue: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "key") }
+        }
+
+        /// Chain.
+        public var chain: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "chain") }
         }
 
         /// Ciphers.
@@ -17992,16 +18058,6 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "cache-timeout") }
         }
 
-        /// cert.
-        public var cert: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "cert") }
-        }
-
-        /// chain.
-        public var chain: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "chain") }
-        }
-
         /// crl-file.
         public var crlFile: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "crl-file") }
@@ -18029,11 +18085,6 @@ extension Ltm {
             get throws(BigipErrors.BigipError) {
                 try BigipModel._Read.text(observation, Self.kind, "handshake-timeout")
             }
-        }
-
-        /// key.
-        public var keyValue: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "key") }
         }
 
         /// max-active-handshakes. Default: `0`.
@@ -18195,6 +18246,13 @@ extension Ltm {
             self._target = _target
         }
 
+        /// Sets `cert`.
+        public func set(cert value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("cert", .text(value))
+        }
+        /// Gives `cert` back its default.
+        public func clearCert() throws(BigipErrors.BigipError) { try _target.clear("cert") }
+
         /// Sets `defaults-from`.
         public func set(defaultsFrom value: Swift.String) throws(BigipErrors.BigipError) {
             try _target.set("defaults-from", .text(value))
@@ -18208,6 +18266,20 @@ extension Ltm {
         }
         /// Gives `cipher-group` back its default.
         public func clearCipherGroup() throws(BigipErrors.BigipError) { try _target.clear("cipher-group") }
+
+        /// Sets `key`.
+        public func set(keyValue value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("key", .text(value))
+        }
+        /// Gives `key` back its default.
+        public func clearKey() throws(BigipErrors.BigipError) { try _target.clear("key") }
+
+        /// Sets `chain`.
+        public func set(chain value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("chain", .text(value))
+        }
+        /// Gives `chain` back its default.
+        public func clearChain() throws(BigipErrors.BigipError) { try _target.clear("chain") }
 
         /// Sets `ciphers`.
         public func set(ciphers value: Swift.String) throws(BigipErrors.BigipError) {
@@ -18304,20 +18376,6 @@ extension Ltm {
         /// Gives `cache-timeout` back its default.
         public func clearCacheTimeout() throws(BigipErrors.BigipError) { try _target.clear("cache-timeout") }
 
-        /// Sets `cert`.
-        public func set(cert value: Swift.String) throws(BigipErrors.BigipError) {
-            try _target.set("cert", .text(value))
-        }
-        /// Gives `cert` back its default.
-        public func clearCert() throws(BigipErrors.BigipError) { try _target.clear("cert") }
-
-        /// Sets `chain`.
-        public func set(chain value: Swift.String) throws(BigipErrors.BigipError) {
-            try _target.set("chain", .text(value))
-        }
-        /// Gives `chain` back its default.
-        public func clearChain() throws(BigipErrors.BigipError) { try _target.clear("chain") }
-
         /// Sets `crl-file`.
         public func set(crlFile value: Swift.String) throws(BigipErrors.BigipError) {
             try _target.set("crl-file", .text(value))
@@ -18354,13 +18412,6 @@ extension Ltm {
         }
         /// Gives `handshake-timeout` back its default.
         public func clearHandshakeTimeout() throws(BigipErrors.BigipError) { try _target.clear("handshake-timeout") }
-
-        /// Sets `key`.
-        public func set(keyValue value: Swift.String) throws(BigipErrors.BigipError) {
-            try _target.set("key", .text(value))
-        }
-        /// Gives `key` back its default.
-        public func clearKey() throws(BigipErrors.BigipError) { try _target.clear("key") }
 
         /// Sets `max-active-handshakes`.
         public func set(maxActiveHandshakes value: Swift.String) throws(BigipErrors.BigipError) {

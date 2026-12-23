@@ -141,6 +141,7 @@ struct ErrorRecord {
     std::size_t attempts = 0;
     int error_number = 0;
     std::shared_ptr<const ErrorRecord> cause;
+    std::vector<std::pair<std::string, std::shared_ptr<const ErrorRecord>>> outcomes;
     std::string record;
 };
 }
@@ -227,6 +228,11 @@ public:
      * std::rethrow_if_nested gives it.
      */
     std::optional<error> cause() const;
+    /**
+     * The items of a partial error, such as the participants of an estate: each name with its error,
+     * or no error if the item succeeded. Another error has no items.
+     */
+    std::vector<std::pair<std::string, std::optional<error>>> outcomes() const;
     /** The whole record as JSON, with the outcomes of a partial error. */
     const std::string &record() const noexcept { return record_->record; }
 
@@ -318,7 +324,7 @@ BIGIP_ERROR_TYPE(unknown_error, std::runtime_error)
  * Never send again. It is never a network or timeout error.
  */
 BIGIP_ERROR_TYPE(in_doubt_error, std::runtime_error)
-/** Some items or participants failed and others succeeded. record() has each outcome. */
+/** Some items or participants failed and others succeeded. outcomes() has each item. */
 BIGIP_ERROR_TYPE(partial_error, std::runtime_error)
 
 #undef BIGIP_ERROR_TYPE
@@ -376,6 +382,11 @@ inline std::shared_ptr<const ErrorRecord> error_record(const bigip_error *native
     record->attempts = bigip_error_attempts(native);
     record->error_number = bigip_error_errno(native);
     if (const auto *cause = bigip_error_cause(native)) record->cause = error_record(cause);
+    for (std::size_t i = 0; i < bigip_error_outcome_count(native); ++i) {
+        const auto *failure = bigip_error_outcome_error(native, i);
+        record->outcomes.emplace_back(error_text(bigip_error_outcome_name(native, i)),
+                                      failure ? error_record(failure) : nullptr);
+    }
     record->kind = error_text(bigip_error_kind(native));
     record->code = error_text(bigip_error_code(native));
     record->class_name = error_text(bigip_error_class(native));
@@ -492,6 +503,15 @@ void control_call(Call call) {
     throw_typed(error_record(owned.get()), native.take());
 }
 
+/** Checks one time that the library is from the release of the headers. */
+inline void check_abi() {
+    static const bool checked = [] {
+        control_call([](bigip_error **error) { return bigip_abi_check(BIGIP_ABI_VERSION, error); });
+        return true;
+    }();
+    static_cast<void>(checked);
+}
+
 template <typename Type, void (*Free)(Type *)>
 struct Free_ {
     void operator()(Type *value) const noexcept { Free(value); }
@@ -505,6 +525,14 @@ inline void error::raise() const { detail::throw_typed(record_, nullptr); }
 inline std::optional<error> error::cause() const {
     if (!record_->cause) return std::nullopt;
     return error(record_->cause);
+}
+
+inline std::vector<std::pair<std::string, std::optional<error>>> error::outcomes() const {
+    std::vector<std::pair<std::string, std::optional<error>>> out;
+    for (const auto &[name, failure] : record_->outcomes) {
+        out.emplace_back(name, failure ? std::optional<error>(error(failure)) : std::nullopt);
+    }
+    return out;
 }
 
 inline error error::from_record(std::string_view json) {
@@ -1734,6 +1762,7 @@ public:
         std::vector<bigip_fixture_member> native;
         for (std::size_t i = 0; i < members.size(); ++i) native.push_back({names[i].c_str(), members[i].ratio});
         bigip_fixture_device *device = nullptr;
+        detail::check_abi();
         detail::control_call([&](bigip_error **error) {
             return bigip_fixture_device_pool(name.c_str(), native.data(), native.size(), &device, error);
         });
@@ -1834,9 +1863,9 @@ private:
 
 namespace detail {
 /** A driver from a function. */
-class FunctionDriver final : public Exchange {
+class FunctionExchange final : public Exchange {
 public:
-    FunctionDriver(std::function<RestAnswer(const RestMessage &)> send, bool verifies)
+    FunctionExchange(std::function<RestAnswer(const RestMessage &)> send, bool verifies)
         : send_(std::move(send)), verifies_(verifies) {}
     RestAnswer send(const RestMessage &request) override { return send_(request); }
     bool verifies_tls() const override { return verifies_; }
@@ -1947,29 +1976,29 @@ public:
         });
     }
     /**
-     * iControl REST through your driver, a subclass of Exchange, which adds the credentials
+     * iControl REST through your exchange, a subclass of Exchange, which adds the credentials
      * itself. If send() throws, the library gets no answer.
      */
-    static Connection driver(const std::shared_ptr<Exchange> &driver) {
-        const auto native = detail::make_exchange(driver);
+    static Connection exchange(const std::shared_ptr<Exchange> &mine) {
+        const auto native = detail::make_exchange(mine);
         return make([&](bigip_connection **connection, bigip_error **error) {
             return bigip_connection_exchange(native.get(), connection, error);
         });
     }
-    /** iControl REST through a copy of your driver. */
-    template <typename Driver, typename = std::enable_if_t<std::is_base_of_v<Exchange, std::decay_t<Driver>>>>
-    static Connection driver(Driver &&driver) {
-        return Connection::driver(
-            std::shared_ptr<Exchange>(std::make_shared<std::decay_t<Driver>>(std::forward<Driver>(driver))));
+    /** iControl REST through a copy of your exchange. */
+    template <typename Mine, typename = std::enable_if_t<std::is_base_of_v<Exchange, std::decay_t<Mine>>>>
+    static Connection exchange(Mine &&mine) {
+        return Connection::exchange(
+            std::shared_ptr<Exchange>(std::make_shared<std::decay_t<Mine>>(std::forward<Mine>(mine))));
     }
     /**
      * iControl REST through a function, such as a lambda, that sends one request. Set `verifies_tls`
      * only if it verifies the certificate of the appliance.
      */
-    static Connection driver(std::function<RestAnswer(const RestMessage &)> send, bool verifies_tls = false) {
-        if (!send) detail::throw_argument("The driver function is empty");
-        return Connection::driver(
-            std::shared_ptr<Exchange>(std::make_shared<detail::FunctionDriver>(std::move(send), verifies_tls)));
+    static Connection exchange(std::function<RestAnswer(const RestMessage &)> send, bool verifies_tls = false) {
+        if (!send) detail::throw_argument("The exchange function is empty");
+        return Connection::exchange(
+            std::shared_ptr<Exchange>(std::make_shared<detail::FunctionExchange>(std::move(send), verifies_tls)));
     }
     /**
      * A copy for another account. A driver reads the roles of the account at the first qualify.
@@ -1994,6 +2023,7 @@ private:
     template <typename Make>
     static Connection make(Make make) {
         bigip_connection *connection = nullptr;
+        detail::check_abi();
         detail::control_call([&](bigip_error **error) { return make(&connection, error); });
         return Connection(connection);
     }
@@ -2343,6 +2373,7 @@ public:
 private:
     static Adaptor open(const Drivers &drivers, const bigip_providers *providers, const Call &call) {
         bigip_adaptor *adaptor = nullptr;
+        detail::check_abi();
         detail::control_call([&](bigip_error **error) {
             return bigip_adaptor_open(drivers.drivers_.get(), providers, call.native(), &adaptor, error);
         });

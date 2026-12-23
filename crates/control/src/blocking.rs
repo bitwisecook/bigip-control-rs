@@ -963,6 +963,36 @@ impl Device {
         Ok(transaction)
     }
 
+    /// Reads one certificate, key or data group file: its checksum, and never
+    /// its content.
+    ///
+    /// # Errors
+    /// The problem of the driver, or an incomplete native stanza.
+    pub fn file_object(
+        &self,
+        call: &Call,
+        object: &crate::baseline::file_objects::FileObject,
+    ) -> Result<crate::baseline::file_objects::Observed, Error> {
+        use bigip_planner::baseline::file_objects::FileStep;
+        self.step_state::<FileStep>(call, &object.key())
+    }
+
+    /// Drafts the install or the removal of one file.
+    /// [`install`](crate::baseline::file_objects::install) makes the step of a
+    /// new file, which needs a tmsh driver with a shell of the same device.
+    /// To switch to the file, change the reference in a transaction of its
+    /// own: the inverse of that change names the earlier file again.
+    ///
+    /// # Errors
+    /// A name, a digest or a size outside the reviewed form.
+    pub fn ensure_file_object(
+        &self,
+        step: &crate::baseline::file_objects::FileStep,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        self.draft_step(step, request_id)
+    }
+
     /// Reads the licence evidence that a licence step compares. It holds
     /// digests of the registration key and of the licence file, not their text.
     ///

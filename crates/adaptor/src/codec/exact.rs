@@ -6,6 +6,9 @@
 use bigip_call::secret::{self, SecretToken};
 use bigip_call::{Delivery, Problem};
 use bigip_object::ObjectRef;
+use serde_json::Value as Json;
+
+const CHANGED: [char; 2] = ['"', '\\'];
 
 /// The secret fields that the device rewrites, by kind and field. On
 /// 21.1.0.4 build 0.0.3 it puts a backslash before each double quote and
@@ -30,7 +33,7 @@ pub(super) fn check(
     value: &str,
 ) -> Result<(), Problem> {
     let kind = key.kind.path();
-    if !REWRITTEN.contains(&(kind.as_str(), field)) || !value.contains(['"', '\\']) {
+    if !REWRITTEN.contains(&(kind.as_str(), field)) || !value.contains(CHANGED) {
         return Ok(());
     }
     Err(secret::problem(
@@ -44,8 +47,73 @@ pub(super) fn check(
     .delivered(Delivery::NotSent))
 }
 
+/// Refuses a secret of a declaration with a double quote or a backslash. The
+/// Declarative API answers 200 and puts a backslash before each one in the
+/// password of an HTTPS monitor (LAB-74). No device has shown that it keeps
+/// another secret of a declaration, so each field has this check. Add an
+/// exception only with a readback of the exact value through a declaration.
+///
+/// # Errors
+/// As [`check`].
+pub(super) fn declared(pointer: &str, token: &SecretToken, value: &str) -> Result<(), Problem> {
+    if !value.contains(CHANGED) {
+        return Ok(());
+    }
+    Err(secret::problem(
+        "invalid_value",
+        format!(
+            "the value for {token} in {pointer} has a double quote or a backslash, and the \
+             Declarative API can store a different value, so the declaration was not sent"
+        ),
+    )
+    .delivered(Delivery::NotSent))
+}
+
+/// Refuses a Declarative Onboarding document that has a secret with a double
+/// quote or a backslash. DO 1.47.0 accepts a double quote, or a backslash at the
+/// end, with 202, and then rolls the task back (LAB-74). No device has shown
+/// what it stores for another backslash.
+///
+/// # Errors
+/// As [`check`].
+pub(super) fn onboarding(document: &Json) -> Result<(), Problem> {
+    match changed(document, "") {
+        None => Ok(()),
+        Some(pointer) => Err(secret::problem(
+            "invalid_value",
+            format!(
+                "the secret in {pointer} has a double quote or a backslash, and Declarative \
+                 Onboarding can fail on it, so the document was not sent"
+            ),
+        )
+        .delivered(Delivery::NotSent)),
+    }
+}
+
+/// The pointer of the first secret text with a character that can change.
+fn changed(value: &Json, path: &str) -> Option<String> {
+    match value {
+        Json::Object(fields) => fields.iter().find_map(|(name, value)| {
+            let path = format!("{path}/{}", name.replace('~', "~0").replace('/', "~1"));
+            match value {
+                Json::String(text) if secret::is_secret_field(name) => {
+                    text.contains(CHANGED).then_some(path)
+                }
+                _ => changed(value, &path),
+            }
+        }),
+        Json::Array(items) => items
+            .iter()
+            .enumerate()
+            .find_map(|(index, item)| changed(item, &format!("{path}/{index}"))),
+        _ => None,
+    }
+}
+
 #[cfg(test)]
 mod tests {
+    use serde_json::json;
+
     use super::*;
 
     #[test]
@@ -63,5 +131,43 @@ mod tests {
                 assert_eq!(refused, rewritten && changed, "{kind} {value}");
             }
         }
+    }
+
+    #[test]
+    fn each_secret_of_a_declaration_refuses_a_quote_or_a_backslash() {
+        let token = SecretToken::new("probe")
+            .unwrap()
+            .with_version("1")
+            .unwrap();
+        for value in [r#"hunter"2"#, r"hunter\2", "hunter2\\"] {
+            let refused = declared("/resources/0/properties/password", &token, value).unwrap_err();
+            assert_eq!(refused.code, "bigip.secret.invalid-value");
+            assert_eq!(refused.delivery, Delivery::NotSent);
+            assert!(refused.message.contains("/resources/0/properties/password"));
+            assert!(!refused.to_string().contains("hunter"));
+        }
+        assert!(declared("/x/password", &token, "hunter'2 {$[;").is_ok());
+    }
+
+    #[test]
+    fn an_onboarding_document_is_searched_for_each_secret() {
+        let with = |value: &str| {
+            json!({"Common": {
+                "class": "Tenant",
+                "banner": {"text": r#"a "quoted" \ text"#},
+                "auth": {"radius": {"servers": [{"secret": "plain"}, {"secret": value}]}},
+            }})
+        };
+        for value in [r#"hunter"2"#, r"hunter\2", "hunter2\\"] {
+            let refused = onboarding(&with(value)).unwrap_err();
+            assert_eq!(refused.code, "bigip.secret.invalid-value");
+            assert!(
+                refused
+                    .message
+                    .contains("/Common/auth/radius/servers/1/secret")
+            );
+            assert!(!refused.to_string().contains("hunter"));
+        }
+        assert!(onboarding(&with("hunter'2 {$[;")).is_ok());
     }
 }

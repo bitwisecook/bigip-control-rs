@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Supplier;
+import io.github.bitwisecook.bigip.NativeLibrary;
 import io.github.bitwisecook.bigip.NativeText;
 import io.github.bitwisecook.bigip.profile.ConnectionSample;
 
@@ -543,7 +544,7 @@ public final class Declared {
     }
 
     private static final class Native {
-        static { System.loadLibrary("bigip_control_jni"); }
+        static { NativeLibrary.load(); }
 
         private static native NativeResult plan(byte[][] previous, byte[][] desired);
         private static native NativeResult compare(byte[][] declaration, byte[] response);

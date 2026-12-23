@@ -122,10 +122,10 @@ module BigIP
 
       # The names of these methods start with "_": no field has such a name.
 
-      def _set_field(id, value)
+      def _set_field(id, to, value)
         raise ArgumentError, "nil cannot set #{id}: call the clear_ method of the field" if value.nil?
 
-        @tx.set(@key, @path + [id], Kinds.plain(value))
+        @tx.set(@key, @path + [id], Kinds.plain(value, id, to))
       end
 
       def _clear_field(id)
@@ -219,11 +219,15 @@ module BigIP
         end.freeze
       end
 
-      # The value that a transaction takes.
-      def self.plain(value)
+      # The value that a transaction takes. An object must have a kind that the field can name.
+      def self.plain(value, id, to)
         case value
-        when KindObject then value.name
-        when Array then value.map { |item| plain(item) }
+        when KindObject, Key
+          kind = (value.is_a?(Key) ? value : value.key).kind
+          raise TypeError, "#{id} takes #{to.join(' or ')}, not #{kind}" unless to.empty? || to.include?(kind)
+
+          value.name
+        when Array then value.map { |item| plain(item, id, to) }
         when String, Numeric, true, false then value
         else value.to_s
         end
@@ -270,7 +274,8 @@ module BigIP
         read.__send__(:define_method, name) { Kinds.read(self, id, convert) }
         return unless field.fetch("editable")
 
-        edit.__send__(:define_method, "#{name}=") { |value| _set_field(id, value) }
+        to = AdaptorNative.deep_freeze(field.fetch("to"))
+        edit.__send__(:define_method, "#{name}=") { |value| _set_field(id, to, value) }
         edit.__send__(:define_method, field.fetch("clear")) { _clear_field(id) }
       end
       private_class_method :build_kind, :add_field

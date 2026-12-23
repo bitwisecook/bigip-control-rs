@@ -11,7 +11,7 @@ use bigip_call::{Class, Problem};
 use bigip_object::ObjectRef;
 use bigip_planner::Change;
 
-use crate::claim::{Claim, Creation, claim_id, no_claims, owned_object};
+use crate::claim::{Claim, Creation, claim_changed, claim_id, no_claims, owned_object};
 use crate::{Executor, RunRecord, now, store_problem};
 
 /// Include only explicit managed objects. Generated staging objects and
@@ -120,6 +120,7 @@ impl Executor<'_> {
             )
         })?;
         let unit = Unit::from_json(&attempt.unit)?;
+        self.settle_adopted(&record, &unit)?;
         if let Some(instance) = unit.engine_instance(readback) {
             return self.settle_engine_instance(&record, &instance, readback);
         }
@@ -166,6 +167,43 @@ impl Executor<'_> {
         Ok(())
     }
 
+    /// Keeps the run that made an object again under an adoption with a list of
+    /// fields, so that the revert of that run can delete the object. A delete
+    /// drops the receipt, and the adoption stays.
+    fn settle_adopted(&self, record: &RunRecord, unit: &Unit) -> Result<(), Problem> {
+        for op in unit.each().flat_map(|one| &one.operations) {
+            let creation = match op.change {
+                Change::Create(_) => Some(Creation {
+                    run: record.id.clone(),
+                    pending: false,
+                }),
+                Change::Delete => None,
+                _ => continue,
+            };
+            let old = self
+                .store
+                .get_claim(&claim_id(&record.authority, &op.target))?
+                .filter(|claim| {
+                    !claim.managed.is_empty()
+                        && Some(claim.owner.as_str()) == record.owner.as_deref()
+                });
+            let Some(old) = old.filter(|claim| claim.creation != creation) else {
+                continue;
+            };
+            let claim = Claim {
+                creation,
+                ..old.clone()
+            };
+            // The commit is a fact, so a claim that changed since the read
+            // does not fail the run.
+            match self.store.put_claim(&claim, Some(&old)) {
+                Err(problem) if problem.code == claim_changed("").code => {}
+                result => result?,
+            }
+        }
+        Ok(())
+    }
+
     /// Records the owner of an instance that an engine made, or drops the claim
     /// of one that it removed. An engine has no device fence, so nothing is
     /// claimed before the commit is attributed.
@@ -178,11 +216,16 @@ impl Executor<'_> {
         let Some(owner) = record.owner.as_deref() else {
             return Ok(());
         };
+        let (EngineInstance::Made(key) | EngineInstance::Removed(key)) = instance;
+        let old = self.store.get_claim(&claim_id(&record.authority, key))?;
+        // An adoption with a list of fields stays as it is.
+        if old.as_ref().is_some_and(|claim| !claim.managed.is_empty()) {
+            return Ok(());
+        }
         match instance {
             EngineInstance::Made(key) => {
                 // The commit is a fact, so nothing here can fail the run: a
                 // claim of another owner stays, and a store can keep none.
-                let old = self.store.get_claim(&claim_id(&record.authority, key))?;
                 if old.as_ref().is_some_and(|claim| claim.owner != owner) {
                     return Ok(());
                 }
@@ -206,9 +249,8 @@ impl Executor<'_> {
                     result => result,
                 }
             }
-            EngineInstance::Removed(key) => {
-                let claim = self.store.get_claim(&claim_id(&record.authority, key))?;
-                match claim.filter(|claim| claim.creation.is_some() && claim.owner == owner) {
+            EngineInstance::Removed(_) => {
+                match old.filter(|claim| claim.creation.is_some() && claim.owner == owner) {
                     Some(claim) => self.store.remove_claim(&claim),
                     None => Ok(()),
                 }

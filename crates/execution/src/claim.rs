@@ -47,7 +47,8 @@ pub struct Claim {
     pub approval: String,
     /// Seconds since 1970 of the adoption.
     pub at: u64,
-    /// The creation receipt for automatically managed objects.
+    /// The run that created the object: of an automatic claim, or of an object
+    /// that the owner made again under an adoption with a list of fields.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub creation: Option<Creation>,
 }
@@ -98,8 +99,22 @@ impl Claim {
         (!managed.is_empty()).then(|| added.cloned().collect())
     }
 
-    /// Checks that the edits of the object change only the managed fields.
-    fn check_fields(&self, object: &ObjectRef, edits: &[&Edit]) -> Result<(), Problem> {
+    /// Whether `run` is the revert of the run that created the object.
+    fn is_reverted_by(&self, run: Option<&str>) -> bool {
+        self.creation.as_ref().is_some_and(|creation| {
+            !creation.pending
+                && run == Some(crate::run_id(&format!("revert-{}", creation.run)).as_str())
+        })
+    }
+
+    /// Checks that the edits of the object change only the managed fields. A
+    /// run can always delete the object that the run which it reverts created.
+    fn check_fields(
+        &self,
+        object: &ObjectRef,
+        edits: &[&Edit],
+        run: Option<&str>,
+    ) -> Result<(), Problem> {
         if self.managed.is_empty() {
             return Ok(());
         }
@@ -107,6 +122,9 @@ impl Claim {
             .iter()
             .any(|edit| matches!(edit, Edit::Delete { key } if key == object))
         {
+            if self.is_reverted_by(run) {
+                return Ok(());
+            }
             "a delete of the full object".to_owned()
         } else {
             let fields: BTreeSet<_> = edits.iter().flat_map(|edit| fields(object, edit)).collect();
@@ -273,7 +291,7 @@ pub fn claims_against(
         if let Some(claim) = store.get_claim(&claim_id(authority, object))?
             && let Err(problem) = claim
                 .check(object, owner, run)
-                .and_then(|()| claim.check_fields(object, &edits))
+                .and_then(|()| claim.check_fields(object, &edits, run))
         {
             found.push(problem);
             continue;

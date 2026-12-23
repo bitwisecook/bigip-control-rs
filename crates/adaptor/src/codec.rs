@@ -5,6 +5,7 @@
 pub mod archive;
 pub mod asm;
 pub mod declared;
+pub(crate) mod dns;
 mod exact;
 pub(crate) mod extensions;
 pub mod firewall;
@@ -121,14 +122,16 @@ pub(crate) fn bare_names(input: &mut Input, folder: &str) {
 
 /// The entries of an object that the catalogue has only as text: the native
 /// field and the kind of each entry. Each codec reads them as parts.
-pub(crate) fn text_entries(kind: &Kind) -> Option<(&'static str, Kind)> {
+pub(crate) fn text_entries(kind: &Kind) -> impl Iterator<Item = (&'static str, Kind)> + use<> {
     let path = kind.path();
-    let field = match path.split('/').collect::<Vec<_>>()[..] {
-        ["ltm", "data-group", "internal"] => "records",
-        ["gtm", "server"] => "virtual-servers",
-        ["gtm", "pool", _] => "members",
-        ["gtm", "wideip", _] => "pools",
-        _ => return None,
+    let fields: &[&str] = match path.split('/').collect::<Vec<_>>()[..] {
+        ["ltm", "data-group", "internal"] => &["records"],
+        ["gtm", "server"] => &["devices", "virtual-servers"],
+        ["gtm", "pool", _] => &["members"],
+        ["gtm", "wideip", _] => &["pools"],
+        _ => &[],
     };
-    Some((field, Kind::new(&format!("{path}/{field}"))))
+    fields
+        .iter()
+        .map(move |field| (*field, Kind::new(&format!("{path}/{field}"))))
 }

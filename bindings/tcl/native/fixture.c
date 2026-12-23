@@ -162,17 +162,14 @@ cmd_fixture_counts(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
     return TCL_OK;
 }
 
-/* fixture_answer fixture request: gives the request to the fixture, which writes the answer of the
- * driver call in progress. */
+/* fixture_answer fixture request: gives the request to the fixture. The result is its answer, as
+ * the command of an exchange gives it. */
 int
 cmd_fixture_answer(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
 {
     Handle *fixture = get_handle(interp, state, objv[0], FIXTURE);
     if (fixture == NULL) {
         return TCL_ERROR;
-    }
-    if (state->pending.answer == NULL || state->pending.used) {
-        return invalid(interp, "a fixture answers one time, in the command of a driver that the library calls");
     }
     Tcl_Obj *method, *target, *headers, *body;
     Tcl_Obj *names[] = {Tcl_NewStringObj("method", -1), Tcl_NewStringObj("target", -1),
@@ -210,8 +207,25 @@ cmd_fixture_answer(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
         arena_text(&arena, state, method), arena_text(&arena, state, target), list, (size_t) (count / 2),
         {length > 0 ? data : NULL, (size_t) length},
     };
-    state->pending.used = true;
-    state->pending.ok = bigip_fixture_device_answer(fixture->pointer, &message, state->pending.answer);
+    const bigip_rest_response *reply = NULL;
+    bigip_error *error = NULL;
+    bigip_result result = bigip_fixture_device_exchange(fixture->pointer, &message, &reply, &error);
     arena_free(&arena);
+    if (result != BIGIP_SUCCEEDED) {
+        return fail(interp, state, error);
+    }
+    Tcl_Obj *answer = Tcl_NewDictObj();
+    put(answer, "status", Tcl_NewIntObj(bigip_rest_response_status(reply)));
+    /* A header is bytes, as an exchange reads it: one character for each byte. */
+    Tcl_Obj *pairs = Tcl_NewListObj(0, NULL);
+    bigip_rest_header header;
+    for (size_t i = 0; bigip_rest_response_header(reply, i, &header); ++i) {
+        Tcl_ListObjAppendElement(NULL, pairs, new_bytes(header.name));
+        Tcl_ListObjAppendElement(NULL, pairs, new_bytes(header.value));
+    }
+    put(answer, "headers", pairs);
+    put(answer, "body", new_bytes(bigip_rest_response_body(reply)));
+    bigip_rest_response_free(reply);
+    Tcl_SetObjResult(interp, answer);
     return TCL_OK;
 }

@@ -54,6 +54,14 @@ header in the folder [bigip](../bigip): `model.h`, `secret.h`, `transport.h`,
 one layer header if your program uses only that layer. The examples and the
 tests are in folders with the same names as the layers.
 
+## Check the version of the library
+
+The headers and the library must come from the same release. Call
+`bigip_abi_check(BIGIP_ABI_VERSION, &error)` first. If the library is older or
+newer, the call fails with the code `bigip.abi.version`. C++, Go and Swift do
+this check before the first connection. The other bindings do it when they load
+their native module.
+
 ## Open an adaptor and change a pool
 
 [`control.h`](../bigip/control.h) is the front door. Make a connection to each
@@ -132,6 +140,12 @@ Call `bigip_device_license_status` through a protected live REST or tmsh
 carrier to read the licensed version, platform, end date and service-check
 date reported by the running device. Missing fields are JSON null. Free the
 result with `bigip_text_free`.
+
+Call `bigip_device_workload_status` with a native workload document and its
+placement to read the state of each object and entry that the workload writes.
+The JSON gives `available`, `offline`, `absent` or `unknown`, next to the words
+of the device. `no_status` tells why a state is unknown. The read changes no
+run. Free the result with `bigip_text_free`.
 
 Call `bigip_device_network_settings` with `dns` or `ntp` to read the device's
 management lists. `bigip_device_network_baseline` drafts their replacement from

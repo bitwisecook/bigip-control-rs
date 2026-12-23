@@ -69,6 +69,54 @@ val Policy.active: Boolean?
 val Policy.isModified: Boolean?
     get() = isModified().orElse(null)
 
+/** Enforcement readiness period, in days. */
+val Policy.enforcementReadinessPeriod: Long?
+    get() = enforcementReadinessPeriod().orNull()
+
+/** Mask credit card numbers in the request log. */
+val Policy.maskCreditCardNumbersInRequest: Boolean?
+    get() = maskCreditCardNumbersInRequest().orElse(null)
+
+/** Handling of path parameters. */
+val Policy.pathParameterHandling: String?
+    get() = pathParameterHandling().orElse(null)
+
+/** Trigger WAF iRule events. */
+val Policy.triggerAsmIruleEvent: String?
+    get() = triggerAsmIruleEvent().orElse(null)
+
+/** Trust the XFF header. */
+val Policy.trustXff: Boolean?
+    get() = trustXff().orElse(null)
+
+/** Event correlation. */
+val Policy.enableEventCorrelation: Boolean?
+    get() = enableEventCorrelation().orElse(null)
+
+/** Maximum cookie header length. */
+val Policy.maximumCookieHeaderLength: String?
+    get() = maximumCookieHeaderLength().orElse(null)
+
+/** Maximum HTTP header length. */
+val Policy.maximumHttpHeaderLength: String?
+    get() = maximumHttpHeaderLength().orElse(null)
+
+/** Fully automatic policy building. */
+val Policy.fullyAutomaticLearning: Boolean?
+    get() = fullyAutomaticLearning().orElse(null)
+
+/** Learning mode. */
+val Policy.learningMode: String?
+    get() = learningMode().orElse(null)
+
+/** Minimum accuracy of signatures that are added automatically. */
+val Policy.minimumAccuracyForAutoAddedSignatures: String?
+    get() = minimumAccuracyForAutoAddedSignatures().orElse(null)
+
+/** Signature staging. */
+val Policy.signatureStaging: Boolean?
+    get() = signatureStaging().orElse(null)
+
 /** URLs. */
 val Policy.urls: Map<String, PolicyUrl>
     get() = urls()
@@ -138,6 +186,66 @@ var PolicyEdit.enablePassiveMode: Boolean
 var PolicyEdit.type: String
     get() = writeOnly("type")
     set(value) = setType(value)
+
+/** Enforcement readiness period, in days. */
+var PolicyEdit.enforcementReadinessPeriod: Long
+    get() = writeOnly("enforcement-readiness-period")
+    set(value) = setEnforcementReadinessPeriod(value)
+
+/** Mask credit card numbers in the request log. */
+var PolicyEdit.maskCreditCardNumbersInRequest: Boolean
+    get() = writeOnly("mask-credit-card-numbers-in-request")
+    set(value) = setMaskCreditCardNumbersInRequest(value)
+
+/** Handling of path parameters. */
+var PolicyEdit.pathParameterHandling: String
+    get() = writeOnly("path-parameter-handling")
+    set(value) = setPathParameterHandling(value)
+
+/** Trigger WAF iRule events. */
+var PolicyEdit.triggerAsmIruleEvent: String
+    get() = writeOnly("trigger-asm-irule-event")
+    set(value) = setTriggerAsmIruleEvent(value)
+
+/** Trust the XFF header. */
+var PolicyEdit.trustXff: Boolean
+    get() = writeOnly("trust-xff")
+    set(value) = setTrustXff(value)
+
+/** Event correlation. */
+var PolicyEdit.enableEventCorrelation: Boolean
+    get() = writeOnly("enable-event-correlation")
+    set(value) = setEnableEventCorrelation(value)
+
+/** Maximum cookie header length. */
+var PolicyEdit.maximumCookieHeaderLength: String
+    get() = writeOnly("maximum-cookie-header-length")
+    set(value) = setMaximumCookieHeaderLength(value)
+
+/** Maximum HTTP header length. */
+var PolicyEdit.maximumHttpHeaderLength: String
+    get() = writeOnly("maximum-http-header-length")
+    set(value) = setMaximumHttpHeaderLength(value)
+
+/** Fully automatic policy building. */
+var PolicyEdit.fullyAutomaticLearning: Boolean
+    get() = writeOnly("fully-automatic-learning")
+    set(value) = setFullyAutomaticLearning(value)
+
+/** Learning mode. */
+var PolicyEdit.learningMode: String
+    get() = writeOnly("learning-mode")
+    set(value) = setLearningMode(value)
+
+/** Minimum accuracy of signatures that are added automatically. */
+var PolicyEdit.minimumAccuracyForAutoAddedSignatures: String
+    get() = writeOnly("minimum-accuracy-for-auto-added-signatures")
+    set(value) = setMinimumAccuracyForAutoAddedSignatures(value)
+
+/** Signature staging. */
+var PolicyEdit.signatureStaging: Boolean
+    get() = writeOnly("signature-staging")
+    set(value) = setSignatureStaging(value)
 
 /** URLs. */
 val PolicyEdit.urls: PartsEdit<PolicyUrlEdit>

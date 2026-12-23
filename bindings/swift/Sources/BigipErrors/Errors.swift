@@ -241,10 +241,22 @@ package func attempt(_ body: (UnsafeMutablePointer<OpaquePointer?>) -> bigip_res
     }
 }
 
+/// The error of a library that is not from the release of the headers, or nil. The first call that
+/// makes a handle checks it.
+private let abiMismatch: BigipError? = {
+    do throws(BigipError) {
+        try attempt { bigip_abi_check(UInt32(BIGIP_ABI_VERSION), $0) }
+        return nil
+    } catch {
+        return error
+    }
+}()
+
 /// Runs a call that gives a handle, and throws its error.
 package func make(
     _ body: (UnsafeMutablePointer<OpaquePointer?>, UnsafeMutablePointer<OpaquePointer?>) -> bigip_result
 ) throws(BigipError) -> OpaquePointer {
+    if let abiMismatch { throw abiMismatch }
     var out: OpaquePointer?
     var error: OpaquePointer?
     if body(&out, &error) != 0 {

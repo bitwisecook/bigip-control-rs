@@ -342,7 +342,10 @@ its IP and address family are empty. An absent route domain or port is empty,
 and an explicit zero stays zero. If the route domain is explicit,
 [method route_domain_object] returns a RouteDomain with [method id] and
 [method text]. An endpoint from a driver can have the normalised spelling
-of the device.
+of the device. [method equals] [arg endpoint] is true if the folder, the
+address, the route domain and the port number are equal. The spelling does not
+count, and an absent route domain is not route domain 0. [method id] gives one
+value for all endpoints that are equal, for the key of a dictionary.
 [call [cmd ::bigip::Endpoint] [method of_member] [arg observation]]
 Returns the endpoint of a pool member, from its observation in the [const parts] of the pool.
 The value is empty if the member has no address that the library can read.

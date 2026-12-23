@@ -49,7 +49,7 @@ change them through a transaction. A transaction gives a durable run and its
 outcome.
 
 ```cpp
-const auto connection = bigip::transport::Connection::driver(std::make_shared<CurlDriver>());
+const auto connection = bigip::transport::Connection::exchange(std::make_shared<CurlDriver>());
 bigip::Drivers drivers;
 drivers.add("east-a", bigip::Driver::rest(connection));
 const auto adaptor = bigip::Adaptor::open(drivers);

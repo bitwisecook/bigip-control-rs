@@ -50,6 +50,9 @@ def expected(case: dict) -> dict:
         "operation": (record["operation"] or {}).get("name"),
         "attempts": len(record["attempts"]),
         "cause": (record["cause"] or {}).get("code"),
+        "outcomes": [
+            [name, error and error["code"], bool(error and error["retryable"])] for name, error in record.get("outcomes", [])
+        ],
     }
     code = record["code"]
     # An error in doubt or a partial error gives no errno: errors.md "C".
