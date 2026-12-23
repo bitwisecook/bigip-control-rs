@@ -1021,6 +1021,7 @@ pub fn preview(
         preview_with(baselines, edits, codec)
     } else {
         let mut plan = plan(baselines, edits);
+        refuse_fixed(&mut plan);
         let activations = activations(edits, &mut plan);
         let change = change(baselines, &plan);
         let units = if change
@@ -1042,12 +1043,33 @@ pub fn preview(
     }
 }
 
+/// Refuses a change of a field that the device takes only at creation. REST
+/// can answer 200 to such a change and keep the old value (LAB-94).
+fn refuse_fixed(plan: &mut bigip_planner::Plan) {
+    let fixed = plan.operations.iter().filter_map(|op| {
+        let field = crate::schema().get(&op.target.kind)?.get(op.field.as_deref()?)?;
+        field.fixed.then(|| {
+            Problem::new(
+                Class::Unsupported,
+                "bigip.units.field",
+                format!(
+                    "{} {} can be set only at creation: make a new object with this value, then change what names the old one",
+                    op.target, field.name
+                ),
+            )
+            .target(op.target.to_string())
+        })
+    });
+    plan.blockers.extend(fixed);
+}
+
 fn preview_with(
     baselines: &BTreeMap<ObjectRef, Observation>,
     edits: &[Edit],
     codec: &dyn Transactions,
 ) -> Preview {
     let mut plan = plan(baselines, edits);
+    refuse_fixed(&mut plan);
     let activations = activations(edits, &mut plan);
     let units = codec.arrange(baselines, &change(baselines, &plan), &activations);
     let units: Vec<Unit> = match units {

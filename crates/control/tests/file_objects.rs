@@ -18,9 +18,11 @@ use bigip_control::driver::tmsh::TmshDriver;
 use bigip_control::transport::Connection;
 use bigip_control::{Call, Class, Delivery, Problem};
 use bigip_object::ObjectRef;
+use bigip_planner::Edit;
 use bigip_secrets::{SecretValue, SuppliedSecrets};
 use bigip_transport::{
-    ShellCarrier, ShellReply, ShellRequest, TmshCarrier, TmshReply, TmshRequest,
+    HttpExchange, HttpReply, HttpRequest, ShellCarrier, ShellReply, ShellRequest, TmshCarrier,
+    TmshReply, TmshRequest,
 };
 
 const PEM_KEY: &str = "-----BEGIN PRIVATE KEY-----\nc2VjcmV0LWtleQ==\n-----END PRIVATE KEY-----\n";
@@ -450,80 +452,151 @@ fn hides(shown: &str) {
     }
 }
 
-/// The whole rotation: the new file, the switch, the way back, the switch
-/// again, and the removal of the old file.
+/// The whole rotation: the new files, the switch, the way back, the switch
+/// again, and the removal of the old certificate.
 #[test]
-fn a_new_file_goes_beside_the_old_one_and_a_reference_switches_to_it() {
+fn a_new_certificate_goes_beside_the_old_one_and_a_profile_switches_to_it() {
     let lab = Lab::new(Reply::Acknowledge);
-    let old = lab.remove(FileKind::DataGroup, "/Common/hosts-1");
-    let step = lab.install(FileKind::DataGroup, "/Common/hosts-2", RECORDS);
-    committed(&lab.run(&step));
-    assert!(satisfied(lab.draft(&step)));
-    let state = lab.fixture.state.lock().unwrap();
-    assert_eq!(state.files["data-group /Common/hosts-2"], RECORDS);
-    assert_eq!(
-        state.references[&(GROUP, "external-file-name")],
-        "/Common/hosts-1"
-    );
-    drop(state);
-
-    let link = |file| {
-        lab.switch(
-            "ltm/data-group/external",
-            "/Common/hosts",
-            &[("external-file-name", file)],
-        )
-    };
-    let used = |file: &str| {
-        let state = lab.fixture.state.lock().unwrap();
-        assert_eq!(state.references[&(GROUP, "external-file-name")], file);
-    };
-    let forward = link("/Common/hosts-2");
-    // The way back is a full path. tmsh shows the name without its first slash.
-    assert!(format!("{:?}", forward.operations[0].inverse).contains("\"/Common/hosts-1\""));
-    committed(&lab.submit(&forward));
-    used("/Common/hosts-2");
-    committed(&lab.submit(&link("/Common/hosts-1")));
-    used("/Common/hosts-1");
-
-    // The device keeps a file that a reference names.
-    let outcome = lab.run(&old);
-    assert!(matches!(outcome, Outcome::Refused { .. }), "{outcome:?}");
-    assert!(lab.has("data-group /Common/hosts-1"));
-
-    committed(&lab.submit(&link("/Common/hosts-2")));
-    committed(&lab.run(&old));
-    assert!(!lab.has("data-group /Common/hosts-1"));
-    assert!(satisfied(lab.draft(&old)));
-}
-
-#[test]
-fn a_certificate_and_its_key_switch_in_one_command() {
-    let lab = Lab::new(Reply::Acknowledge);
+    let old = lab.remove(FileKind::SslCert, "/Common/web-1.crt");
     for (kind, name, content) in [
         (FileKind::SslCert, "/Common/web-2.crt", PEM_CERT),
         (FileKind::SslKey, "/Common/web-2.key", PEM_KEY),
     ] {
-        let unit = unit(lab.draft(&lab.install(kind, name, content)));
+        let step = lab.install(kind, name, content);
+        let unit = unit(lab.draft(&step));
         hides(&unit.to_json().to_string());
         committed(&lab.submit(&unit));
+        assert!(satisfied(lab.draft(&step)));
     }
-    let switch = lab.switch(
-        "ltm/profile/client-ssl",
-        "/Common/web",
-        &[("cert", "/Common/web-2.crt"), ("key", "/Common/web-2.key")],
-    );
-    let [Step::Tmsh { command }] = switch.steps.as_slice() else {
-        panic!("{:?}", switch.steps);
+    let used = |pair: &str| {
+        let state = lab.fixture.state.lock().unwrap();
+        for (field, end) in [("cert", "crt"), ("key", "key")] {
+            let name = format!("/Common/{pair}.{end}");
+            assert_eq!(state.references[&(PROFILE, field)], name);
+        }
+    };
+    used("web-1");
+    let link = |pair: &str| {
+        let (cert, key) = (format!("/Common/{pair}.crt"), format!("/Common/{pair}.key"));
+        lab.switch(
+            "ltm/profile/client-ssl",
+            "/Common/web",
+            &[("cert", &cert), ("key", &key)],
+        )
+    };
+    let forward = link("web-2");
+    // The device refuses one of the two without the other.
+    let [Step::Tmsh { command }] = forward.steps.as_slice() else {
+        panic!("{:?}", forward.steps);
     };
     assert!(
         command.contains("cert /Common/web-2.crt") && command.contains("key /Common/web-2.key")
     );
-    committed(&lab.submit(&switch));
-    let state = lab.fixture.state.lock().unwrap();
-    assert_eq!(state.references[&(PROFILE, "cert")], "/Common/web-2.crt");
-    assert_eq!(state.references[&(PROFILE, "key")], "/Common/web-2.key");
-    hides(&state.sent.concat());
+    // The way back is a full path. tmsh shows the name without its first slash.
+    assert!(format!("{:?}", forward.operations[0].inverse).contains("\"/Common/web-1.crt\""));
+    committed(&lab.submit(&forward));
+    used("web-2");
+    committed(&lab.submit(&link("web-1")));
+    used("web-1");
+
+    // The device keeps a file that a reference names.
+    let outcome = lab.run(&old);
+    assert!(matches!(outcome, Outcome::Refused { .. }), "{outcome:?}");
+    assert!(lab.has("ssl-cert /Common/web-1.crt"));
+
+    committed(&lab.submit(&link("web-2")));
+    committed(&lab.run(&old));
+    assert!(!lab.has("ssl-cert /Common/web-1.crt"));
+    assert!(satisfied(lab.draft(&old)));
+    hides(&lab.fixture.state.lock().unwrap().sent.concat());
+}
+
+/// tmsh refuses another file for a data group that exists. REST answers 200
+/// and keeps the old one (LAB-94).
+#[test]
+fn a_data_group_takes_its_file_only_at_creation() {
+    use bigip_control::driver::rest::RestDriver;
+
+    let lab = Lab::new(Reply::Acknowledge);
+    committed(&lab.run(&lab.install(FileKind::DataGroup, "/Common/hosts-2", RECORDS)));
+    let sent = lab.sent();
+    let rest = RestDriver::new(Connection::exchange(Group));
+    let rest = Adaptor::open([("edge", Drivers::from(rest))], Providers::in_memory()).unwrap();
+    for device in [lab.device(), rest.device("edge").unwrap()] {
+        let mut tx = device.transaction(None);
+        tx.set(
+            &ObjectRef::new("ltm/data-group/external", "/Common/hosts"),
+            &["external-file-name"],
+            "/Common/hosts-2".into(),
+        );
+        let problem = blocker(tx);
+        assert_eq!(problem.class, Class::Unsupported);
+        assert_eq!(problem.code, "bigip.units.field");
+        assert!(problem.message.contains("only at creation"), "{problem:?}");
+        assert_eq!(problem.delivery, Delivery::NotSent);
+    }
+    assert_eq!(lab.sent(), sent);
+}
+
+/// A data group that names its file. It takes only reads.
+struct Group;
+
+impl HttpExchange for Group {
+    fn exchange(&self, _: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
+        assert_eq!(request.method, "GET");
+        let body = r#"{"kind":"tm:ltm:data-group:external:externalstate","name":"hosts","partition":"Common","fullPath":"/Common/hosts","generation":1,"externalFileName":"/Common/hosts-1","type":"string"}"#;
+        Ok(HttpReply {
+            status: 200,
+            headers: vec![],
+            body: body.into(),
+        })
+    }
+}
+
+/// The way that works: a new data group with the new file, which an iRule
+/// can name in place of the old one.
+#[test]
+fn a_new_data_group_takes_the_new_file() {
+    use bigip_adaptor::codec::{rest, tmsh};
+    use bigip_object::{Observation, Presence, Provenance};
+
+    let key = ObjectRef::new("ltm/data-group/external", "/Common/hosts-b");
+    let provenance = Provenance {
+        source: "rest".into(),
+        revision: Some(1),
+        complete: true,
+    };
+    let old = Observation::present("edge", key.clone(), provenance);
+    let mut absent = old.clone();
+    absent.presence = Presence::Absent;
+    let edits = [Edit::Add {
+        key: key.clone(),
+        fields: BTreeMap::from([("external-file-name".into(), "/Common/hosts-2".into())]),
+    }];
+    let baselines = BTreeMap::from([(key.clone(), absent)]);
+    let preview = bigip_adaptor::appliance::preview(&baselines, &edits, None);
+    assert!(preview.is_ready(), "{:?}", preview.blockers);
+    let change = bigip_adaptor::port::ChangeSet {
+        operations: bigip_planner::plan(&baselines, &edits).operations,
+        baselines: baselines.into_values().collect(),
+    };
+    let steps = |units: Vec<Unit>| format!("{:?}", units[0].steps);
+    let shown = steps(tmsh::units(&change).unwrap());
+    assert!(shown.contains("create ltm data-group external /Common/hosts-b"));
+    assert!(
+        shown.contains("external-file-name /Common/hosts-2"),
+        "{shown}"
+    );
+    let shown = steps(rest::units(&change).unwrap());
+    assert!(shown.contains("externalFileName"), "{shown}");
+
+    // A delete and a create of one group can leave a group that nobody can
+    // read, so they are never in one plan.
+    let [add] = edits;
+    let again = [Edit::Delete { key: key.clone() }, add];
+    let baselines = BTreeMap::from([(key, old)]);
+    let preview = bigip_adaptor::appliance::preview(&baselines, &again, None);
+    assert_eq!(preview.blockers[0].code, "bigip.preview.exists");
 }
 
 #[test]

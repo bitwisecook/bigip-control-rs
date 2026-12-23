@@ -5,7 +5,9 @@
 //!
 //! A step adds a file under a new name or removes a file. It never changes the
 //! content of a file, so the change of a reference is the switch, and the
-//! earlier file stays until a later step removes it. A step names its content
+//! earlier file stays until a later step removes it. An external data group
+//! takes its file only at creation, so there a new data group is the switch. A
+//! step names its content
 //! by token and by digest. No content is in an edit, a preview or a journal.
 
 use bigip_call::secret::SecretToken;
