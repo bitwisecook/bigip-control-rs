@@ -1103,6 +1103,7 @@ fn restorable(
         if is_secret_field(name)
             || collections.contains(&**name)
             || parts::is_subcollection(&collections, name, state)
+            || parts::is_reported(&key.kind, name, state)
         {
             continue;
         }

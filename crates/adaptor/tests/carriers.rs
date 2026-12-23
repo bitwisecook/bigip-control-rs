@@ -167,13 +167,32 @@ fn a_member_with_an_address_can_come_back_after_its_removal() {
         Bound::Codec(Arc::new(RestCodec::new(device))),
         Bound::Codec(Arc::new(TmshCodec::new(shell))),
     ] {
-        let baseline = view(&case, &bound).observation(&pool).unwrap().clone();
+        let baseline: bigip_object::Observation =
+            view(&case, &bound).observation(&pool).unwrap().clone();
         let entry = baseline.parts.values().next().unwrap().key.clone();
         let plan = plan(
-            &[(pool.clone(), baseline)].into(),
-            &[Edit::Delete { key: entry }],
+            &[(pool.clone(), baseline.clone())].into(),
+            &[Edit::Delete { key: entry.clone() }],
         );
         assert!(plan.irreversible.is_empty(), "{:?}", plan.irreversible);
-        assert!(matches!(plan.operations[0].inverse, Change::Create(_)));
+        let Change::Create(fields) = &plan.operations[0].inverse else {
+            panic!("a create")
+        };
+        let names: Vec<_> = fields.keys().map(AsRef::as_ref).collect();
+        assert_eq!(names, ["address", "monitor", "priority-group", "ratio"]);
+
+        let mut gone = baseline.clone();
+        gone.parts.retain(|_, part| part.key != entry);
+        let undo = Edit::Add {
+            key: entry,
+            fields: fields.clone(),
+        };
+        let undo = bigip_planner::plan(&[(pool.clone(), gone)].into(), &[undo]);
+        assert_eq!(undo.blockers, []);
+        for op in &undo.operations {
+            bigip_adaptor::content::content()
+                .check_operation(op)
+                .unwrap();
+        }
     }
 }
