@@ -112,10 +112,10 @@ when they land.
 | A secret provider | C, C++, Java, JavaScript and Ruby run `test_secrets.py` from the package | Partial |
 | Durable recovery with the journal opened again | [native.mjs](../../bindings/js/test/installed/native.mjs), and the Go suite from a downloaded module | Partial |
 | ABI mismatch | None | **Gap G1** |
-| Teardown and reentrancy of callbacks | A Node.js Worker that closes during a wait, in the source tree | **Gap G10** for the packages |
-| Equality and hash of an endpoint across layers | None. Java compares a whole pool | **Gap G10** |
+| Teardown and reentrancy of callbacks | Python: [test_callbacks.py](../../bindings/python/tests/adaptor/test_callbacks.py). A Node.js Worker that closes during a wait | **Gap G10** for the other languages |
+| Equality and hash of an endpoint across layers | Python: [test_endpoint.py](../../bindings/python/tests/model/test_endpoint.py). The other languages have no such comparison, or one that also compares the spelling | **Gap G10**, code and tests |
 | Retry classes of a partial batch | None | **Gap G10** |
-| Refusal of a wrong link | The compiler refuses it in the typed languages. No test shows that it does | **Gap G10** |
+| Refusal of a wrong link | Python: [test_kinds.py](../../bindings/python/tests/model/test_kinds.py) `test_a_link_refuses_an_object_of_another_kind`. JavaScript and Ruby take an object of each kind and write its name. C, C++, Java and Tcl take a name only. The typed objects of Go have no test that the compiler refuses one | **Gap G10**, code and tests in JavaScript and Ruby |
 | Swift and Kotlin | The package helper does not build them | **Gap G11** |
 | Hosted package matrix | The `packages` job runs only for a tag or by hand. No run by hand is recorded | Open. Start it for the release candidate |
 

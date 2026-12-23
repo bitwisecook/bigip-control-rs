@@ -3,7 +3,11 @@
 
 //! The destination of a virtual server, or the endpoint of a pool member.
 
-use bigip_conf_tree::value::{Address, Destination, Endpoint as NativeEndpoint, RouteDomain};
+use std::hash::{DefaultHasher, Hash as _, Hasher as _};
+
+use bigip_conf_tree::value::{
+    Address, Destination, Endpoint as NativeEndpoint, Folder, RouteDomain,
+};
 use pyo3::{prelude::*, types::PyString};
 
 use crate::adaptor::value_error;
@@ -12,6 +16,22 @@ use crate::adaptor::value_error;
 #[derive(Clone)]
 pub(crate) struct Endpoint(Destination);
 
+impl Endpoint {
+    /// What two equal endpoints have in common. The spelling does not count.
+    fn parts(&self) -> (Option<&Folder>, String, Option<u32>, Option<u16>) {
+        let host = match &self.0.address {
+            Address::Ip(ip) => ip.addr.to_string(),
+            Address::Fqdn(name) => name.to_string(),
+        };
+        (
+            self.0.folder.as_ref(),
+            host,
+            self.route_domain(),
+            self.port(),
+        )
+    }
+}
+
 #[pymethods]
 impl Endpoint {
     /// Return the endpoint for BIG-IP text. The route domain and the port are
@@ -19,6 +39,18 @@ impl Endpoint {
     #[staticmethod]
     fn parse(value: &str) -> PyResult<Self> {
         Destination::parse(value).map(Self).map_err(value_error)
+    }
+
+    /// Two endpoints are equal if the folder, the address, the route domain and
+    /// the port number are equal. No route domain is not route domain 0.
+    fn __eq__(&self, other: &Self) -> bool {
+        self.parts() == other.parts()
+    }
+
+    fn __hash__(&self) -> u64 {
+        let mut hasher = DefaultHasher::new();
+        self.parts().hash(&mut hasher);
+        hasher.finish()
     }
 
     fn __str__(&self) -> String {
