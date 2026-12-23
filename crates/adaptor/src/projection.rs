@@ -145,6 +145,13 @@ pub fn observe_in(view: &View, id: &ObjectId, fields: &Value, options: &Options)
             Projected::Unknown
         };
     };
+    // A text that defines the object two times does not say which one is in use.
+    if object
+        .observation()
+        .is_some_and(|seen| matches!(seen.presence, Presence::Unknown(_)))
+    {
+        return Projected::Unknown;
+    }
     let value: Option<Map<String, Value>> = requested
         .keys()
         .map(|key| Some((key.clone(), field(object, key, options)?)))
