@@ -348,6 +348,35 @@ fn a_device_setting_needs_a_role_for_the_whole_device() {
     }
 }
 
+#[test]
+fn a_reset_of_counters_needs_a_manager_of_the_partition_of_the_object() {
+    use bigip_planner::baseline::counters::{Counted, CounterReset};
+    use bigip_planner::baseline::step::DeviceStep;
+    for kind in [Counted::Virtual, Counted::Pool, Counted::Rule] {
+        let check = |role: &str, scope: &str, name: &str| {
+            let mut op = member_op("/P/web", "ensure");
+            op.target = CounterReset {
+                kind,
+                name: name.into(),
+            }
+            .key();
+            let result = access(role, scope).grants.check_unit(&unit(op));
+            result.map_err(|problem| problem.code)
+        };
+        let own = "/tenant-a/app/web";
+        assert_eq!(check("admin", "all-partitions", own), Ok(()));
+        assert_eq!(check("manager", "tenant-a", own), Ok(()));
+        for (role, name, code) in [
+            ("manager", "/tenant-b/web", "bigip.access.partition"),
+            ("manager", "/Common/web", "bigip.access.not-in-role"),
+            ("guest", own, "bigip.access.not-in-role"),
+            ("operator", own, "bigip.access.not-in-role"),
+        ] {
+            assert_eq!(check(role, "tenant-a", name).unwrap_err(), code, "{role}");
+        }
+    }
+}
+
 /// The install needs the shell of the device, so the grants of a certificate
 /// manager on the files themselves are not enough.
 #[test]
