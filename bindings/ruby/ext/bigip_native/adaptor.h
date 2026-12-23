@@ -71,9 +71,7 @@ struct call_context {
 };
 
 typedef struct exchange {
-    const bigip_rest_message *request;
-    bigip_rest_answer *answer;
-    bool answered;
+    const bigip_rest_message *request; /* NULL after the call */
 } exchange;
 
 enum {

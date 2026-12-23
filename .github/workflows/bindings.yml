@@ -395,6 +395,7 @@ jobs:
           ln -s "$CARGO_TARGET_DIR/debug/lib_native.so" "$PYTHONPATH/bigip_control/_native.so"
           python bindings/tests/test_abi_version.py "$PYTHONPATH" bigip_control/_abi.py -- python -c "import bigip_control"
           python -m unittest discover -s bindings/python/tests -t bindings/python
+          python bindings/tests/test_error_matrix.py python -- python bindings/python/tests/driver/error_matrix.py
           python bindings/tests/test_rest_fixture.py -- python -m unittest discover -s bindings/python/tests -t bindings/python -p test_rest.py
           python bindings/tests/test_rest_target.py -- python bindings/python/examples/driver/rest_target.py
           python bindings/tests/test_rest_catalogue.py -- python bindings/python/tests/driver/rest_catalogue_fixture.py

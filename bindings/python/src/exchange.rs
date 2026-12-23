@@ -6,7 +6,7 @@
 use std::cell::RefCell;
 
 use bigip_control::transport::{HttpExchange, HttpReply, HttpRequest};
-use bigip_control::{Call, Problem};
+use bigip_control::{Call, Class, Problem};
 use pyo3::prelude::*;
 use pyo3::types::{PyBytes, PyDict, PyTuple};
 
@@ -55,8 +55,12 @@ impl HttpExchange for PyExchange {
         Python::attach(|py| {
             let raised = |e: PyErr| {
                 keep(Some(e.clone_ref(py)));
-                problem_of_raised(py, &e, "bigip.driver.raised")
-                    .delivered(bigip_control::Delivery::MaybeDelivered)
+                let mut problem = problem_of_raised(py, &e, "bigip.driver.raised");
+                // An exchange that raises gave no answer, as in each other language.
+                if problem.class == Class::Unknown {
+                    problem.class = Class::Unavailable;
+                }
+                problem.delivered(bigip_control::Delivery::MaybeDelivered)
             };
             let fields = PyDict::new(py);
             fields.set_item("method", &request.method).map_err(raised)?;

@@ -124,6 +124,11 @@ def check_error_table(language, *command, env):
     run(sys.executable, ROOT / "bindings/tests/test_errors.py", language, "--", *command, env=env)
 
 
+def check_fault_table(language, *command, env):
+    """An exchange of the program that fails gives the result of the fault table through the installed package."""
+    run(sys.executable, ROOT / "bindings/tests/test_error_matrix.py", language, "--", *command, env=env)
+
+
 def check_old_library(root, file, *command, env):
     """The package refuses a native library that is older than itself."""
     run(sys.executable, ROOT / "bindings/tests/test_abi_version.py", root, file, "--", *command, env=env)
@@ -246,6 +251,8 @@ def c_package(package, scratch, env):
             run(binary, env=env)
         build(f"tests/errors/errors_test.{extension}")
         check_error_table(folder, binary, env=env)
+        build(f"tests/driver/error_matrix.{extension}")
+        check_fault_table(folder, binary, env=env)
         build(f"examples/driver/inspect_rest.{extension}")
         run(sys.executable, ROOT / "bindings/tests/test_private_ca.py", *(["--typed"] if folder == "cpp" else []),
             "--", binary, env=env)
@@ -310,6 +317,9 @@ def go_package(package, scratch, env):
     (layout / "fixtures").symlink_to(ROOT / "fixtures")
     (layout / "bindings/tests").symlink_to(BINDING / "tests")
     run("go", "test", "./...", cwd=module, env=installed_env)
+    faults = scratch / "error-matrix"
+    run("go", "build", "-o", faults, "./internal/test/errormatrix", cwd=module, env=installed_env)
+    check_fault_table("go", faults, env=installed_env)
     # Go does not see a change of a header in a subfolder, so each run has its own flag and cache entry.
     check_old_library(module, "adaptor/native/bigip/call.h", "sh", "-c",
                       'CGO_CFLAGS="-DRUN=$$" exec go test -run HeadersOfAnotherVersion ./adaptor/native',
@@ -356,7 +366,7 @@ def java_package(package, scratch, env):
     # The tests of the typed layer: lifecycle, secrets, cancellation, errors and durable outcomes.
     run("javac", "--release", "21", "-encoding", "UTF-8", "-cp", f"{jar}{os.pathsep}{example}", "-d", example,
         BINDING / "java/test/adaptor/AdaptorTest.java", BINDING / "java/test/model/KindsTest.java",
-        BINDING / "java/test/errors/ErrorsTest.java")
+        BINDING / "java/test/errors/ErrorsTest.java", BINDING / "java/test/driver/ErrorMatrix.java")
     java = ("java", "--enable-native-access=ALL-UNNAMED", "-Xcheck:jni", "-ea", f"-Djava.library.path={package}",
             "-cp", f"{jar}{os.pathsep}{example}")
     loader = "io/github/bitwisecook/bigip/NativeLibrary.java"
@@ -367,6 +377,7 @@ def java_package(package, scratch, env):
     run(*java, "AdaptorTest", env=env)
     run(*java, "KindsTest", env=env)
     check_error_table("java", *java, "ErrorsTest", env=env)
+    check_fault_table("java", *java, "ErrorMatrix", env=env)
     run(sys.executable, ROOT / "bindings/tests/test_private_ca.py", "--typed", "--", *java, "BigipInspectRest", env=env)
     run(sys.executable, ROOT / "bindings/tests/test_archive_fixture.py", "--", "java",
         "--enable-native-access=ALL-UNNAMED", "-Xcheck:jni", "-ea", f"-Djava.library.path={package}",
@@ -530,6 +541,8 @@ console.log(invoke({json.dumps(REQUEST)}));"""
             env=dict(env, BIGIP_NATIVE_REQUIRED="1",
                      BIGIP_ARCHIVE_FIXTURES=str(ROOT.parent / "bigip-archive-rs/fixtures")))
         check_error_table("js", "node", tests / "errors.fixture.mjs", env=env)
+        for entry in ("async", "sync"):
+            check_fault_table(f"js {entry}", "node", tests / "error-matrix.fixture.mjs", entry, env=env)
         entry = (package_dir / "index.mjs").as_uri()
         smoke = f"""import {{ Endpoint }} from {json.dumps(entry)};
 const endpoint = Endpoint.parse("/Common/App/[2001:db8::1%0]:any");
@@ -577,6 +590,7 @@ def python_package(package, scratch, env):
     check_old_library(Path(where).parents[1], "bigip_control/_abi.py", python, "-c", "import bigip_control", env=env)
     # Lifecycle, secrets, cancellation, errors and durable outcomes. The source package is not on this path.
     run(python, "-m", "unittest", "discover", "-s", BINDING / "python/tests", "-t", BINDING / "python", env=env)
+    check_fault_table("python", python, BINDING / "python/tests/driver/error_matrix.py", env=env)
     for program, check, *options in (
         ("examples/driver/declared", "test_declared.py", "--taxonomy-codes"),
         ("tests/secret/write_secret", "test_write_secret.py"),
@@ -630,6 +644,7 @@ def ruby_package(package, scratch, env):
         run("ruby", "-w", BINDING / f"ruby/test/adaptor/{test}_test.rb", env=testing)
     run("ruby", "-w", BINDING / "ruby/test/model/kinds_test.rb", env=testing)
     check_error_table("ruby", "ruby", "-w", BINDING / "ruby/test/adaptor/errors_fixture.rb", env=installed)
+    check_fault_table("ruby", "ruby", "-w", BINDING / "ruby/test/driver/error_matrix.rb", env=installed)
     run(sys.executable, ROOT / "bindings/tests/test_private_ca.py", "--", "ruby",
         source / "examples/driver/inspect_rest.rb", env=installed)
     for ruby in ruby_binding.rubies():
