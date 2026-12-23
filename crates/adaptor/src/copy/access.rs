@@ -6,7 +6,7 @@
 //! generation. The device makes the customization groups of the copy. The
 //! switch moves each virtual server from the profile to the copy.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use bigip_object::{FieldState, ObjectRef, Observation, Presence, Value};
 use serde_json::{Value as Json, json};
@@ -27,34 +27,60 @@ pub const DEFAULT_CUSTOMIZATION: &str = "SHA1:62:fd61541c1097d460e42c50904684def
 /// The virtual servers in the view whose profiles name `profile`.
 #[must_use]
 pub fn access_users(baselines: &BTreeMap<ObjectRef, Observation>, profile: &str) -> Vec<ObjectRef> {
+    named(baselines)
+        .filter(|(_, name)| name == profile)
+        .map(|(key, _)| key.clone())
+        .collect::<BTreeSet<_>>()
+        .into_iter()
+        .collect()
+}
+
+/// Each virtual server in the view with each full name in its fields.
+pub(super) fn named(
+    baselines: &BTreeMap<ObjectRef, Observation>,
+) -> impl Iterator<Item = (&ObjectRef, String)> {
     baselines
         .iter()
         .filter(|(key, observation)| {
             key.kind.path() == "ltm/virtual"
                 && key.parent.is_none()
                 && observation.presence == Presence::Present
-                && observation.fields.values().any(|s| names(s, profile))
         })
-        .map(|(key, _)| key.clone())
-        .collect()
+        .flat_map(|(key, observation)| {
+            let names = observation.fields.iter().flat_map(|(f, s)| names(f, s));
+            names.map(move |name| (key, name))
+        })
 }
 
-/// True when a field holds the name as a word of its text, or as an item.
-fn names(state: &FieldState, name: &str) -> bool {
-    let word = |text: &str| {
-        text.split(|c: char| c.is_whitespace() || matches!(c, '{' | '}' | '"' | ','))
-            .any(|t| t == name)
+/// The full names in a field: the words of its text, or its items. tmsh
+/// lists the profiles from the root folder, without the first slash, and can
+/// leave `Common` out.
+fn names(field: &str, state: &FieldState) -> Vec<String> {
+    let full = |word: &str| match word.find('/') {
+        Some(0) => word.to_owned(),
+        Some(_) => format!("/{word}"),
+        None if field == "profiles" => format!("/Common/{word}"),
+        None => word.to_owned(),
     };
-    match state {
-        FieldState::Opaque(text) => word(text),
-        _ => match state.value() {
-            Some(Value::Text(text)) => &**text == name,
-            Some(Value::List(items)) => items
-                .iter()
-                .any(|i| matches!(i, Value::Text(t) if &**t == name)),
-            _ => false,
-        },
+    if let FieldState::Opaque(text) = state {
+        return text
+            .split(|c: char| c.is_whitespace() || matches!(c, '{' | '}' | '"' | ','))
+            .filter(|word| !word.is_empty())
+            .map(full)
+            .collect();
     }
+    let items = match state.value() {
+        Some(Value::List(items)) => items.as_slice(),
+        Some(value) => std::slice::from_ref(value),
+        None => &[],
+    };
+    items
+        .iter()
+        .filter_map(|item| match item {
+            Value::Text(text) => Some(text.to_string()),
+            _ => None,
+        })
+        .collect()
 }
 
 /// The unit that stages a copy of the access profile `source` as `copy`.
@@ -283,6 +309,8 @@ fn rename_words(text: &str, renames: &Renames) -> String {
 
 #[cfg(test)]
 mod tests {
+    use std::slice;
+
     use super::*;
 
     fn renames() -> Renames {
@@ -350,7 +378,16 @@ mod tests {
             FieldState::Opaque("/Common/http\n/P/ap\nall".into()),
         );
         let baselines = BTreeMap::from([(key.clone(), observation)]);
-        assert_eq!(access_users(&baselines, "/P/ap"), vec![key]);
+        assert_eq!(access_users(&baselines, "/P/ap"), slice::from_ref(&key));
         assert_eq!(access_users(&baselines, "/P/a"), Vec::<ObjectRef>::new());
+        // The text of tmsh, listed from the root folder.
+        let text = "{\n P/ap {\n context all\n }\n portal { }\n}";
+        let mut baselines = baselines;
+        let fields = &mut baselines.get_mut(&key).unwrap().fields;
+        *fields = [("profiles".into(), FieldState::Opaque(text.into()))].into();
+        for name in ["/P/ap", "/Common/portal"] {
+            assert_eq!(access_users(&baselines, name), slice::from_ref(&key));
+        }
+        assert_eq!(access_users(&baselines, "/P/portal"), []);
     }
 }
