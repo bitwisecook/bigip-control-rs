@@ -724,6 +724,35 @@ driver = "tmsh"
 route = "route:tmsh-transaction:1"
 version = "21.1.0.4"
 
+# A field of a rule in a firewall policy, over REST and over tmsh, and the
+# apply that waits for the compiler of the firewall (LAB-89).
+[[capability]]
+id = "security/firewall/policy#set-member-field@rest-part"
+operation = "set-member-field"
+kind = "security/firewall/policy"
+driver = "rest"
+route = "route:rest-part:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "security/firewall/policy#set-member-field@tmsh-transaction"
+operation = "set-member-field"
+kind = "security/firewall/policy"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "security/firewall/current-state#apply"
+operation = "apply"
+kind = "security/firewall/current-state"
+driver = "firewall"
+route = "route:firewall-apply:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
 # The WAF policy and its parts: every change to one policy, and its apply,
 # in one bulk task of the WAF service, through HTTPS or a device shell.
 
