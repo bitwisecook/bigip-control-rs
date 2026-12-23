@@ -1153,6 +1153,29 @@ fn tmsh_change(
     }
 }
 
+/// The word of a flag with two keywords, such as `vlans-enabled` and
+/// `vlans-disabled`. Neither takes a value.
+fn flag_word(
+    kind: &Kind,
+    key: &ObjectRef,
+    name: &str,
+    change: &Change,
+) -> Option<Result<String, Problem>> {
+    let known = field(kind, name)?;
+    let (opposite, _) = known.opposite.as_ref()?;
+    let on = match change {
+        Change::Set(Value::Flag(on)) => *on,
+        Change::Clear => known.omitted.as_deref() != Some("false"),
+        _ => {
+            return Some(Err(unsupported(
+                key,
+                format!("{name} takes only true or false"),
+            )));
+        }
+    };
+    Some(Ok(if on { &known.tmsh } else { opposite }.to_string()))
+}
+
 /// The setting that a change of one field of a new or an old object writes: its
 /// name and its text.
 fn tmsh_setting(
@@ -1164,6 +1187,9 @@ fn tmsh_setting(
 ) -> Result<String, Problem> {
     if let Some(setting) = crate::codec::listener::tmsh_setting(kind, key, name, change, new) {
         return setting;
+    }
+    if let Some(word) = flag_word(kind, key, name, change) {
+        return word;
     }
     let value = tmsh_change(kind, key, name, change)?;
     Ok(format!("{} {value}", tmsh_name(kind, name)))
@@ -1237,6 +1263,10 @@ fn merge_stanza(object: &Observation, ops: &[&Operation]) -> Result<Option<Strin
             // A file has a list without the verb of a command.
             let setting = setting?.replacen(" add {", " {", 1);
             let _ = writeln!(stanza, "    {setting}");
+            continue;
+        }
+        if let Some(word) = flag_word(kind, key, name, &change) {
+            let _ = writeln!(stanza, "    {}", word?);
             continue;
         }
         let text = match value {
@@ -1458,15 +1488,8 @@ fn entry_setting(
     if let Some(setting) = crate::codec::dns::tmsh_setting(kind, key, name, change, new) {
         return setting;
     }
-    if let Some(known) = field(kind, name)
-        && let Some((opposite, _)) = &known.opposite
-    {
-        let on = match change {
-            Change::Set(Value::Flag(on)) => *on,
-            Change::Clear => known.omitted.as_deref() != Some("false"),
-            _ => return Err(unsupported(key, format!("{name} takes only true or false"))),
-        };
-        return Ok(if on { &known.tmsh } else { opposite }.to_string());
+    if let Some(word) = flag_word(kind, key, name, change) {
+        return word;
     }
     let value = tmsh_change(kind, key, name, change)?;
     if let Some(setting) = crate::codec::firewall::tmsh_setting(kind, name, &value) {
