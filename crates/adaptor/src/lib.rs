@@ -424,7 +424,8 @@ pub fn schema() -> &'static Schema {
                 ])
                 .chain(steps)
                 .chain(iapps)
-                .chain(codec::dns::kinds(&catalogue)),
+                .chain(codec::dns::kinds(&catalogue))
+                .chain(codec::listener::kinds(&catalogue)),
         );
         schema.supplied = catalogue.supplied;
         schema.digest = catalogue.digest;

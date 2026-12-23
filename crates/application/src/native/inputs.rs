@@ -41,16 +41,42 @@ pub(super) fn with_artefacts(
     Ok(resolved)
 }
 
+fn is_rule(kind: &KindSchema) -> bool {
+    kind.code.is_some() && matches!(kind.kind.path().as_str(), "ltm/rule" | "gtm/rule")
+}
+
+/// The source of an iRule that a document has in its text, or `None` for
+/// another field.
+pub(super) fn inline_code<'a>(
+    instance: &super::dimensions::Instance<'_>,
+    kind: &KindSchema,
+    field: &str,
+    value: &'a Json,
+) -> Result<Option<&'a str>, Problem> {
+    if field != CODE || !is_rule(kind) {
+        return Ok(None);
+    }
+    let component = &instance.id;
+    if instance.component.document.is_some() {
+        return Err(invalid(format!(
+            "component {component} has its code in both spec and document"
+        )));
+    }
+    match value.as_str() {
+        Some(text) if !text.trim().is_empty() => Ok(Some(text)),
+        _ => Err(invalid(format!(
+            "component {component} needs the text of an iRule in {CODE}"
+        ))),
+    }
+}
+
 /// The code that an artefact gives an object of this kind.
 pub(super) fn code_of<'a>(
     component: &str,
     kind: &KindSchema,
     content: &'a Content,
 ) -> Result<&'a str, Problem> {
-    if content.format != IRULE
-        || kind.code.is_none()
-        || !matches!(kind.kind.path().as_str(), "ltm/rule" | "gtm/rule")
-    {
+    if content.format != IRULE || !is_rule(kind) {
         return Err(invalid(format!(
             "component {component} requires a content codec for {} in the format {}",
             kind.kind.path(),

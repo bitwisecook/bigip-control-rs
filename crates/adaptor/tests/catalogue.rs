@@ -164,7 +164,7 @@ fn the_approved_writes_are_capability_records() {
         "set-field",
         bigip_adaptor::codec::rest::OBJECT_ROUTE
     ));
-    assert_eq!(routes.len(), 84);
+    assert_eq!(routes.len(), 91);
     // The attach of a WAF policy changes the profiles of a virtual server.
     let effects = catalogue().switch_effects();
     assert!(effects.iter().any(|e| &*e.kind == "asm/policy"

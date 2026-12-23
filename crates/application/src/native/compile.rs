@@ -465,6 +465,10 @@ fn compile_component(
         if super::tables::is_table_field(key, name) {
             continue;
         }
+        if let Some(text) = super::inputs::inline_code(instance, known, name, value)? {
+            desired.insert(name.as_str().into(), Desired::Value(text.into()));
+            continue;
+        }
         let field = field(name)?;
         if let Some((_, token)) = secrets.iter().find(|(pointer, _)| {
             pointer == &format!("/{}", name.replace('~', "~0").replace('/', "~1"))
@@ -520,7 +524,8 @@ fn compile_component(
         desired,
     }];
     edits.extend(secret_edits);
-    let entries = super::tables::edits(key, &component.spec, &used, schema)?;
+    let components: Vec<_> = inputs.keys.values().collect();
+    let entries = super::tables::edits(key, &component.spec, &used, &components, schema)?;
     links.entry_targets(&entries);
     edits.extend(entries);
     Ok((edits, links.dependencies))
@@ -648,13 +653,15 @@ impl Links<'_> {
     /// Puts the component that an entry names before the consumer, such as the
     /// server of a DNS pool member.
     fn entry_targets(&mut self, entries: &[Edit]) {
-        for target in entries
+        for (kinds, name) in entries
             .iter()
             .filter_map(|edit| super::tables::target(edit.key()))
         {
             let provider = self.inputs.keys.iter().find(|(id, key)| {
                 let placed = self.inputs.locations[*id];
-                **key == target && placed.is_none_or(|placed| placed == self.authority)
+                key.name.as_deref() == Some(name)
+                    && kinds.iter().any(|kind| key.kind.is(kind))
+                    && placed.is_none_or(|placed| placed == self.authority)
             });
             self.dependencies.extend(provider.map(|(id, _)| id.clone()));
         }
