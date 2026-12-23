@@ -734,10 +734,18 @@ export class Policy extends $kinds.KindObject {
   get trustXff(): boolean | null;
   /** Event correlation. */
   get enableEventCorrelation(): boolean | null;
+  /** Behavioural enforcement. */
+  get enableBehavioralEnforcement(): boolean | null;
   /** Maximum cookie header length. */
   get maximumCookieHeaderLength(): string | null;
   /** Maximum HTTP header length. */
   get maximumHttpHeaderLength(): string | null;
+  /** Database protection. */
+  get databaseProtectionEnabled(): boolean | null;
+  /** Source of the user for database protection. */
+  get databaseProtectionUserSource(): string | null;
+  /** Inspect file uploads for viruses. */
+  get inspectHttpUploads(): boolean | null;
   /** Fully automatic policy building. */
   get fullyAutomaticLearning(): boolean | null;
   /** Learning mode. */
@@ -746,6 +754,32 @@ export class Policy extends $kinds.KindObject {
   get minimumAccuracyForAutoAddedSignatures(): string | null;
   /** Signature staging. */
   get signatureStaging(): boolean | null;
+  /** Data guard. */
+  get dataGuardEnabled(): boolean | null;
+  /** Data guard: credit card numbers. */
+  get dataGuardCreditCardNumbers(): boolean | null;
+  /** Data guard: US social security numbers. */
+  get dataGuardUsSocialSecurityNumbers(): boolean | null;
+  /** Data guard: custom patterns. */
+  get dataGuardCustomPatterns(): boolean | null;
+  /** Data guard: exception patterns. */
+  get dataGuardExceptionPatterns(): boolean | null;
+  /** Data guard: file content detection. */
+  get dataGuardFileContentDetection(): boolean | null;
+  /** Data guard: mask the data. */
+  get dataGuardMaskData(): boolean | null;
+  /** Data guard: URLs that it applies to. */
+  get dataGuardEnforcementMode(): string | null;
+  /** Data guard: last digits of a card number to show. */
+  get dataGuardLastCcnDigitsToExpose(): bigint | null;
+  /** Data guard: last digits of a social security number to show. */
+  get dataGuardLastSsnDigitsToExpose(): bigint | null;
+  /** CSRF protection. */
+  get csrfProtectionEnabled(): boolean | null;
+  /** CSRF token expiration, in seconds. */
+  get csrfExpirationTime(): bigint | null;
+  /** CSRF protection for HTTPS only. */
+  get csrfSslOnly(): boolean | null;
   /** URLs. */
   get urls(): $kinds.Parts<PolicyUrl>;
   /** Parameters. */
@@ -835,6 +869,11 @@ export class PolicyEdit extends $kinds.KindEdit {
   set enableEventCorrelation(value: boolean);
   /** Clears `enable-event-correlation`. */
   clearEnableEventCorrelation(): void;
+  /** Behavioural enforcement. */
+  get enableBehavioralEnforcement(): never;
+  set enableBehavioralEnforcement(value: boolean);
+  /** Clears `enable-behavioral-enforcement`. */
+  clearEnableBehavioralEnforcement(): void;
   /** Maximum cookie header length. */
   get maximumCookieHeaderLength(): never;
   set maximumCookieHeaderLength(value: string);
@@ -845,6 +884,21 @@ export class PolicyEdit extends $kinds.KindEdit {
   set maximumHttpHeaderLength(value: string);
   /** Clears `maximum-http-header-length`. */
   clearMaximumHttpHeaderLength(): void;
+  /** Database protection. */
+  get databaseProtectionEnabled(): never;
+  set databaseProtectionEnabled(value: boolean);
+  /** Clears `database-protection-enabled`. */
+  clearDatabaseProtectionEnabled(): void;
+  /** Source of the user for database protection. */
+  get databaseProtectionUserSource(): never;
+  set databaseProtectionUserSource(value: string);
+  /** Clears `database-protection-user-source`. */
+  clearDatabaseProtectionUserSource(): void;
+  /** Inspect file uploads for viruses. */
+  get inspectHttpUploads(): never;
+  set inspectHttpUploads(value: boolean);
+  /** Clears `inspect-http-uploads`. */
+  clearInspectHttpUploads(): void;
   /** Fully automatic policy building. */
   get fullyAutomaticLearning(): never;
   set fullyAutomaticLearning(value: boolean);
@@ -865,6 +919,71 @@ export class PolicyEdit extends $kinds.KindEdit {
   set signatureStaging(value: boolean);
   /** Clears `signature-staging`. */
   clearSignatureStaging(): void;
+  /** Data guard. */
+  get dataGuardEnabled(): never;
+  set dataGuardEnabled(value: boolean);
+  /** Clears `data-guard-enabled`. */
+  clearDataGuardEnabled(): void;
+  /** Data guard: credit card numbers. */
+  get dataGuardCreditCardNumbers(): never;
+  set dataGuardCreditCardNumbers(value: boolean);
+  /** Clears `data-guard-credit-card-numbers`. */
+  clearDataGuardCreditCardNumbers(): void;
+  /** Data guard: US social security numbers. */
+  get dataGuardUsSocialSecurityNumbers(): never;
+  set dataGuardUsSocialSecurityNumbers(value: boolean);
+  /** Clears `data-guard-us-social-security-numbers`. */
+  clearDataGuardUsSocialSecurityNumbers(): void;
+  /** Data guard: custom patterns. */
+  get dataGuardCustomPatterns(): never;
+  set dataGuardCustomPatterns(value: boolean);
+  /** Clears `data-guard-custom-patterns`. */
+  clearDataGuardCustomPatterns(): void;
+  /** Data guard: exception patterns. */
+  get dataGuardExceptionPatterns(): never;
+  set dataGuardExceptionPatterns(value: boolean);
+  /** Clears `data-guard-exception-patterns`. */
+  clearDataGuardExceptionPatterns(): void;
+  /** Data guard: file content detection. */
+  get dataGuardFileContentDetection(): never;
+  set dataGuardFileContentDetection(value: boolean);
+  /** Clears `data-guard-file-content-detection`. */
+  clearDataGuardFileContentDetection(): void;
+  /** Data guard: mask the data. */
+  get dataGuardMaskData(): never;
+  set dataGuardMaskData(value: boolean);
+  /** Clears `data-guard-mask-data`. */
+  clearDataGuardMaskData(): void;
+  /** Data guard: URLs that it applies to. */
+  get dataGuardEnforcementMode(): never;
+  set dataGuardEnforcementMode(value: string);
+  /** Clears `data-guard-enforcement-mode`. */
+  clearDataGuardEnforcementMode(): void;
+  /** Data guard: last digits of a card number to show. */
+  get dataGuardLastCcnDigitsToExpose(): never;
+  set dataGuardLastCcnDigitsToExpose(value: bigint | number);
+  /** Clears `data-guard-last-ccn-digits-to-expose`. */
+  clearDataGuardLastCcnDigitsToExpose(): void;
+  /** Data guard: last digits of a social security number to show. */
+  get dataGuardLastSsnDigitsToExpose(): never;
+  set dataGuardLastSsnDigitsToExpose(value: bigint | number);
+  /** Clears `data-guard-last-ssn-digits-to-expose`. */
+  clearDataGuardLastSsnDigitsToExpose(): void;
+  /** CSRF protection. */
+  get csrfProtectionEnabled(): never;
+  set csrfProtectionEnabled(value: boolean);
+  /** Clears `csrf-protection-enabled`. */
+  clearCsrfProtectionEnabled(): void;
+  /** CSRF token expiration, in seconds. */
+  get csrfExpirationTime(): never;
+  set csrfExpirationTime(value: bigint | number);
+  /** Clears `csrf-expiration-time`. */
+  clearCsrfExpirationTime(): void;
+  /** CSRF protection for HTTPS only. */
+  get csrfSslOnly(): never;
+  set csrfSslOnly(value: boolean);
+  /** Clears `csrf-ssl-only`. */
+  clearCsrfSslOnly(): void;
   /** URLs. */
   get urls(): $kinds.PartsEdit<PolicyUrlEdit>;
   /** Parameters. */
@@ -947,6 +1066,10 @@ export class PolicyCookie extends $kinds.KindObject {
   get securedOverHttpsConnection(): boolean | null;
   /** HttpOnly. Default: `false`. */
   get accessibleOnlyThroughTheHttpProtocol(): boolean | null;
+  /** Base64 decoding of the value. */
+  get decodeValueAsBase64(): string | null;
+  /** Mask value in logs. */
+  get maskValueInLogs(): boolean | null;
 }
 
 /**
@@ -995,6 +1118,16 @@ export class PolicyCookieEdit extends $kinds.KindEdit {
   set accessibleOnlyThroughTheHttpProtocol(value: boolean);
   /** Clears `accessible-only-through-the-http-protocol`. */
   clearAccessibleOnlyThroughTheHttpProtocol(): void;
+  /** Base64 decoding of the value. */
+  get decodeValueAsBase64(): never;
+  set decodeValueAsBase64(value: string);
+  /** Clears `decode-value-as-base64`. */
+  clearDecodeValueAsBase64(): void;
+  /** Mask value in logs. */
+  get maskValueInLogs(): never;
+  set maskValueInLogs(value: boolean);
+  /** Clears `mask-value-in-logs`. */
+  clearMaskValueInLogs(): void;
 }
 
 /**
@@ -1126,6 +1259,18 @@ export class PolicyHeader extends $kinds.KindObject {
   get allowRepeatedOccurrences(): boolean | null;
   /** Mask value in logs. Default: `false`. */
   get maskValueInLogs(): boolean | null;
+  /** Detect a binary value. */
+  get autoDetectBinaryValue(): boolean | null;
+  /** Base64 decoding of the value. */
+  get decodeValueAsBase64(): string | null;
+  /** HTML normalisation. */
+  get htmlNormalization(): boolean | null;
+  /** Violations of normalisation. */
+  get normalizationViolations(): boolean | null;
+  /** Percent decoding. */
+  get percentDecoding(): boolean | null;
+  /** URL normalisation. */
+  get urlNormalization(): boolean | null;
 }
 
 /**
@@ -1164,6 +1309,36 @@ export class PolicyHeaderEdit extends $kinds.KindEdit {
   set maskValueInLogs(value: boolean);
   /** Clears `mask-value-in-logs`. */
   clearMaskValueInLogs(): void;
+  /** Detect a binary value. */
+  get autoDetectBinaryValue(): never;
+  set autoDetectBinaryValue(value: boolean);
+  /** Clears `auto-detect-binary-value`. */
+  clearAutoDetectBinaryValue(): void;
+  /** Base64 decoding of the value. */
+  get decodeValueAsBase64(): never;
+  set decodeValueAsBase64(value: string);
+  /** Clears `decode-value-as-base64`. */
+  clearDecodeValueAsBase64(): void;
+  /** HTML normalisation. */
+  get htmlNormalization(): never;
+  set htmlNormalization(value: boolean);
+  /** Clears `html-normalization`. */
+  clearHtmlNormalization(): void;
+  /** Violations of normalisation. */
+  get normalizationViolations(): never;
+  set normalizationViolations(value: boolean);
+  /** Clears `normalization-violations`. */
+  clearNormalizationViolations(): void;
+  /** Percent decoding. */
+  get percentDecoding(): never;
+  set percentDecoding(value: boolean);
+  /** Clears `percent-decoding`. */
+  clearPercentDecoding(): void;
+  /** URL normalisation. */
+  get urlNormalization(): never;
+  set urlNormalization(value: boolean);
+  /** Clears `url-normalization`. */
+  clearUrlNormalization(): void;
 }
 
 /**

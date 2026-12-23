@@ -123,4 +123,88 @@ public final class PolicyHeaderEdit extends Edit {
     public void clearMaskValueInLogs() {
         clearField("mask-value-in-logs");
     }
+
+    /**
+     * Sets: Detect a binary value.
+     *
+     * @param value the value
+     */
+    public void setAutoDetectBinaryValue(boolean value) {
+        change("auto-detect-binary-value", Value.of(value));
+    }
+
+    /** Clears <code>auto-detect-binary-value</code>: the field takes its default. */
+    public void clearAutoDetectBinaryValue() {
+        clearField("auto-detect-binary-value");
+    }
+
+    /**
+     * Sets: Base64 decoding of the value.
+     *
+     * @param value the value. Null is refused: call <code>clearDecodeValueAsBase64</code>
+     */
+    public void setDecodeValueAsBase64(String value) {
+        change("decode-value-as-base64", value, "clearDecodeValueAsBase64");
+    }
+
+    /** Clears <code>decode-value-as-base64</code>: the field takes its default. */
+    public void clearDecodeValueAsBase64() {
+        clearField("decode-value-as-base64");
+    }
+
+    /**
+     * Sets: HTML normalisation.
+     *
+     * @param value the value
+     */
+    public void setHtmlNormalization(boolean value) {
+        change("html-normalization", Value.of(value));
+    }
+
+    /** Clears <code>html-normalization</code>: the field takes its default. */
+    public void clearHtmlNormalization() {
+        clearField("html-normalization");
+    }
+
+    /**
+     * Sets: Violations of normalisation.
+     *
+     * @param value the value
+     */
+    public void setNormalizationViolations(boolean value) {
+        change("normalization-violations", Value.of(value));
+    }
+
+    /** Clears <code>normalization-violations</code>: the field takes its default. */
+    public void clearNormalizationViolations() {
+        clearField("normalization-violations");
+    }
+
+    /**
+     * Sets: Percent decoding.
+     *
+     * @param value the value
+     */
+    public void setPercentDecoding(boolean value) {
+        change("percent-decoding", Value.of(value));
+    }
+
+    /** Clears <code>percent-decoding</code>: the field takes its default. */
+    public void clearPercentDecoding() {
+        clearField("percent-decoding");
+    }
+
+    /**
+     * Sets: URL normalisation.
+     *
+     * @param value the value
+     */
+    public void setUrlNormalization(boolean value) {
+        change("url-normalization", Value.of(value));
+    }
+
+    /** Clears <code>url-normalization</code>: the field takes its default. */
+    public void clearUrlNormalization() {
+        clearField("url-normalization");
+    }
 }

@@ -675,11 +675,23 @@ class Policy(Object):
     def enable_event_correlation(self) -> bool | None:
         """Event correlation."""
     @property
+    def enable_behavioral_enforcement(self) -> bool | None:
+        """Behavioural enforcement."""
+    @property
     def maximum_cookie_header_length(self) -> str | None:
         """Maximum cookie header length."""
     @property
     def maximum_http_header_length(self) -> str | None:
         """Maximum HTTP header length."""
+    @property
+    def database_protection_enabled(self) -> bool | None:
+        """Database protection."""
+    @property
+    def database_protection_user_source(self) -> str | None:
+        """Source of the user for database protection."""
+    @property
+    def inspect_http_uploads(self) -> bool | None:
+        """Inspect file uploads for viruses."""
     @property
     def fully_automatic_learning(self) -> bool | None:
         """Fully automatic policy building."""
@@ -692,6 +704,45 @@ class Policy(Object):
     @property
     def signature_staging(self) -> bool | None:
         """Signature staging."""
+    @property
+    def data_guard_enabled(self) -> bool | None:
+        """Data guard."""
+    @property
+    def data_guard_credit_card_numbers(self) -> bool | None:
+        """Data guard: credit card numbers."""
+    @property
+    def data_guard_us_social_security_numbers(self) -> bool | None:
+        """Data guard: US social security numbers."""
+    @property
+    def data_guard_custom_patterns(self) -> bool | None:
+        """Data guard: custom patterns."""
+    @property
+    def data_guard_exception_patterns(self) -> bool | None:
+        """Data guard: exception patterns."""
+    @property
+    def data_guard_file_content_detection(self) -> bool | None:
+        """Data guard: file content detection."""
+    @property
+    def data_guard_mask_data(self) -> bool | None:
+        """Data guard: mask the data."""
+    @property
+    def data_guard_enforcement_mode(self) -> str | None:
+        """Data guard: URLs that it applies to."""
+    @property
+    def data_guard_last_ccn_digits_to_expose(self) -> int | None:
+        """Data guard: last digits of a card number to show."""
+    @property
+    def data_guard_last_ssn_digits_to_expose(self) -> int | None:
+        """Data guard: last digits of a social security number to show."""
+    @property
+    def csrf_protection_enabled(self) -> bool | None:
+        """CSRF protection."""
+    @property
+    def csrf_expiration_time(self) -> int | None:
+        """CSRF token expiration, in seconds."""
+    @property
+    def csrf_ssl_only(self) -> bool | None:
+        """CSRF protection for HTTPS only."""
     @property
     def urls(self) -> Mapping[str, PolicyUrl]:
         """URLs."""
@@ -815,6 +866,13 @@ class PolicyEdit(Edit):
     def clear_enable_event_correlation(self) -> None:
         """Clears ``enable-event-correlation``."""
     @property
+    def enable_behavioral_enforcement(self) -> bool | None: ...
+    @enable_behavioral_enforcement.setter
+    def enable_behavioral_enforcement(self, value: bool) -> None:
+        """Behavioural enforcement."""
+    def clear_enable_behavioral_enforcement(self) -> None:
+        """Clears ``enable-behavioral-enforcement``."""
+    @property
     def maximum_cookie_header_length(self) -> str | None: ...
     @maximum_cookie_header_length.setter
     def maximum_cookie_header_length(self, value: str) -> None:
@@ -828,6 +886,27 @@ class PolicyEdit(Edit):
         """Maximum HTTP header length."""
     def clear_maximum_http_header_length(self) -> None:
         """Clears ``maximum-http-header-length``."""
+    @property
+    def database_protection_enabled(self) -> bool | None: ...
+    @database_protection_enabled.setter
+    def database_protection_enabled(self, value: bool) -> None:
+        """Database protection."""
+    def clear_database_protection_enabled(self) -> None:
+        """Clears ``database-protection-enabled``."""
+    @property
+    def database_protection_user_source(self) -> str | None: ...
+    @database_protection_user_source.setter
+    def database_protection_user_source(self, value: str) -> None:
+        """Source of the user for database protection."""
+    def clear_database_protection_user_source(self) -> None:
+        """Clears ``database-protection-user-source``."""
+    @property
+    def inspect_http_uploads(self) -> bool | None: ...
+    @inspect_http_uploads.setter
+    def inspect_http_uploads(self, value: bool) -> None:
+        """Inspect file uploads for viruses."""
+    def clear_inspect_http_uploads(self) -> None:
+        """Clears ``inspect-http-uploads``."""
     @property
     def fully_automatic_learning(self) -> bool | None: ...
     @fully_automatic_learning.setter
@@ -856,6 +935,97 @@ class PolicyEdit(Edit):
         """Signature staging."""
     def clear_signature_staging(self) -> None:
         """Clears ``signature-staging``."""
+    @property
+    def data_guard_enabled(self) -> bool | None: ...
+    @data_guard_enabled.setter
+    def data_guard_enabled(self, value: bool) -> None:
+        """Data guard."""
+    def clear_data_guard_enabled(self) -> None:
+        """Clears ``data-guard-enabled``."""
+    @property
+    def data_guard_credit_card_numbers(self) -> bool | None: ...
+    @data_guard_credit_card_numbers.setter
+    def data_guard_credit_card_numbers(self, value: bool) -> None:
+        """Data guard: credit card numbers."""
+    def clear_data_guard_credit_card_numbers(self) -> None:
+        """Clears ``data-guard-credit-card-numbers``."""
+    @property
+    def data_guard_us_social_security_numbers(self) -> bool | None: ...
+    @data_guard_us_social_security_numbers.setter
+    def data_guard_us_social_security_numbers(self, value: bool) -> None:
+        """Data guard: US social security numbers."""
+    def clear_data_guard_us_social_security_numbers(self) -> None:
+        """Clears ``data-guard-us-social-security-numbers``."""
+    @property
+    def data_guard_custom_patterns(self) -> bool | None: ...
+    @data_guard_custom_patterns.setter
+    def data_guard_custom_patterns(self, value: bool) -> None:
+        """Data guard: custom patterns."""
+    def clear_data_guard_custom_patterns(self) -> None:
+        """Clears ``data-guard-custom-patterns``."""
+    @property
+    def data_guard_exception_patterns(self) -> bool | None: ...
+    @data_guard_exception_patterns.setter
+    def data_guard_exception_patterns(self, value: bool) -> None:
+        """Data guard: exception patterns."""
+    def clear_data_guard_exception_patterns(self) -> None:
+        """Clears ``data-guard-exception-patterns``."""
+    @property
+    def data_guard_file_content_detection(self) -> bool | None: ...
+    @data_guard_file_content_detection.setter
+    def data_guard_file_content_detection(self, value: bool) -> None:
+        """Data guard: file content detection."""
+    def clear_data_guard_file_content_detection(self) -> None:
+        """Clears ``data-guard-file-content-detection``."""
+    @property
+    def data_guard_mask_data(self) -> bool | None: ...
+    @data_guard_mask_data.setter
+    def data_guard_mask_data(self, value: bool) -> None:
+        """Data guard: mask the data."""
+    def clear_data_guard_mask_data(self) -> None:
+        """Clears ``data-guard-mask-data``."""
+    @property
+    def data_guard_enforcement_mode(self) -> str | None: ...
+    @data_guard_enforcement_mode.setter
+    def data_guard_enforcement_mode(self, value: str) -> None:
+        """Data guard: URLs that it applies to."""
+    def clear_data_guard_enforcement_mode(self) -> None:
+        """Clears ``data-guard-enforcement-mode``."""
+    @property
+    def data_guard_last_ccn_digits_to_expose(self) -> int | None: ...
+    @data_guard_last_ccn_digits_to_expose.setter
+    def data_guard_last_ccn_digits_to_expose(self, value: int) -> None:
+        """Data guard: last digits of a card number to show."""
+    def clear_data_guard_last_ccn_digits_to_expose(self) -> None:
+        """Clears ``data-guard-last-ccn-digits-to-expose``."""
+    @property
+    def data_guard_last_ssn_digits_to_expose(self) -> int | None: ...
+    @data_guard_last_ssn_digits_to_expose.setter
+    def data_guard_last_ssn_digits_to_expose(self, value: int) -> None:
+        """Data guard: last digits of a social security number to show."""
+    def clear_data_guard_last_ssn_digits_to_expose(self) -> None:
+        """Clears ``data-guard-last-ssn-digits-to-expose``."""
+    @property
+    def csrf_protection_enabled(self) -> bool | None: ...
+    @csrf_protection_enabled.setter
+    def csrf_protection_enabled(self, value: bool) -> None:
+        """CSRF protection."""
+    def clear_csrf_protection_enabled(self) -> None:
+        """Clears ``csrf-protection-enabled``."""
+    @property
+    def csrf_expiration_time(self) -> int | None: ...
+    @csrf_expiration_time.setter
+    def csrf_expiration_time(self, value: int) -> None:
+        """CSRF token expiration, in seconds."""
+    def clear_csrf_expiration_time(self) -> None:
+        """Clears ``csrf-expiration-time``."""
+    @property
+    def csrf_ssl_only(self) -> bool | None: ...
+    @csrf_ssl_only.setter
+    def csrf_ssl_only(self, value: bool) -> None:
+        """CSRF protection for HTTPS only."""
+    def clear_csrf_ssl_only(self) -> None:
+        """Clears ``csrf-ssl-only``."""
     @property
     def urls(self) -> PartsEdit[PolicyUrlEdit]:
         """URLs."""
@@ -949,6 +1119,12 @@ class PolicyCookie(Object):
     @property
     def accessible_only_through_the_http_protocol(self) -> bool | None:
         """HttpOnly. Default: ``false``."""
+    @property
+    def decode_value_as_base64(self) -> str | None:
+        """Base64 decoding of the value."""
+    @property
+    def mask_value_in_logs(self) -> bool | None:
+        """Mask value in logs."""
 
 class PolicyCookieEdit(Edit):
     """The changes to one ``asm/policy/cookie`` in a transaction. Assign a field to set it, and call
@@ -1012,6 +1188,20 @@ class PolicyCookieEdit(Edit):
         """HttpOnly. Default: ``false``."""
     def clear_accessible_only_through_the_http_protocol(self) -> None:
         """Clears ``accessible-only-through-the-http-protocol``."""
+    @property
+    def decode_value_as_base64(self) -> str | None: ...
+    @decode_value_as_base64.setter
+    def decode_value_as_base64(self, value: str) -> None:
+        """Base64 decoding of the value."""
+    def clear_decode_value_as_base64(self) -> None:
+        """Clears ``decode-value-as-base64``."""
+    @property
+    def mask_value_in_logs(self) -> bool | None: ...
+    @mask_value_in_logs.setter
+    def mask_value_in_logs(self, value: bool) -> None:
+        """Mask value in logs."""
+    def clear_mask_value_in_logs(self) -> None:
+        """Clears ``mask-value-in-logs``."""
 
 class PolicyFiletype(Object):
     """File type.
@@ -1185,6 +1375,24 @@ class PolicyHeader(Object):
     @property
     def mask_value_in_logs(self) -> bool | None:
         """Mask value in logs. Default: ``false``."""
+    @property
+    def auto_detect_binary_value(self) -> bool | None:
+        """Detect a binary value."""
+    @property
+    def decode_value_as_base64(self) -> str | None:
+        """Base64 decoding of the value."""
+    @property
+    def html_normalization(self) -> bool | None:
+        """HTML normalisation."""
+    @property
+    def normalization_violations(self) -> bool | None:
+        """Violations of normalisation."""
+    @property
+    def percent_decoding(self) -> bool | None:
+        """Percent decoding."""
+    @property
+    def url_normalization(self) -> bool | None:
+        """URL normalisation."""
 
 class PolicyHeaderEdit(Edit):
     """The changes to one ``asm/policy/header`` in a transaction. Assign a field to set it, and call
@@ -1234,6 +1442,48 @@ class PolicyHeaderEdit(Edit):
         """Mask value in logs. Default: ``false``."""
     def clear_mask_value_in_logs(self) -> None:
         """Clears ``mask-value-in-logs``."""
+    @property
+    def auto_detect_binary_value(self) -> bool | None: ...
+    @auto_detect_binary_value.setter
+    def auto_detect_binary_value(self, value: bool) -> None:
+        """Detect a binary value."""
+    def clear_auto_detect_binary_value(self) -> None:
+        """Clears ``auto-detect-binary-value``."""
+    @property
+    def decode_value_as_base64(self) -> str | None: ...
+    @decode_value_as_base64.setter
+    def decode_value_as_base64(self, value: str) -> None:
+        """Base64 decoding of the value."""
+    def clear_decode_value_as_base64(self) -> None:
+        """Clears ``decode-value-as-base64``."""
+    @property
+    def html_normalization(self) -> bool | None: ...
+    @html_normalization.setter
+    def html_normalization(self, value: bool) -> None:
+        """HTML normalisation."""
+    def clear_html_normalization(self) -> None:
+        """Clears ``html-normalization``."""
+    @property
+    def normalization_violations(self) -> bool | None: ...
+    @normalization_violations.setter
+    def normalization_violations(self, value: bool) -> None:
+        """Violations of normalisation."""
+    def clear_normalization_violations(self) -> None:
+        """Clears ``normalization-violations``."""
+    @property
+    def percent_decoding(self) -> bool | None: ...
+    @percent_decoding.setter
+    def percent_decoding(self, value: bool) -> None:
+        """Percent decoding."""
+    def clear_percent_decoding(self) -> None:
+        """Clears ``percent-decoding``."""
+    @property
+    def url_normalization(self) -> bool | None: ...
+    @url_normalization.setter
+    def url_normalization(self, value: bool) -> None:
+        """URL normalisation."""
+    def clear_url_normalization(self) -> None:
+        """Clears ``url-normalization``."""
 
 class PolicyHostName(Object):
     """Host name.

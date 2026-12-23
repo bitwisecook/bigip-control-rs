@@ -153,4 +153,32 @@ public final class PolicyCookieEdit extends Edit {
     public void clearAccessibleOnlyThroughTheHttpProtocol() {
         clearField("accessible-only-through-the-http-protocol");
     }
+
+    /**
+     * Sets: Base64 decoding of the value.
+     *
+     * @param value the value. Null is refused: call <code>clearDecodeValueAsBase64</code>
+     */
+    public void setDecodeValueAsBase64(String value) {
+        change("decode-value-as-base64", value, "clearDecodeValueAsBase64");
+    }
+
+    /** Clears <code>decode-value-as-base64</code>: the field takes its default. */
+    public void clearDecodeValueAsBase64() {
+        clearField("decode-value-as-base64");
+    }
+
+    /**
+     * Sets: Mask value in logs.
+     *
+     * @param value the value
+     */
+    public void setMaskValueInLogs(boolean value) {
+        change("mask-value-in-logs", Value.of(value));
+    }
+
+    /** Clears <code>mask-value-in-logs</code>: the field takes its default. */
+    public void clearMaskValueInLogs() {
+        clearField("mask-value-in-logs");
+    }
 }
