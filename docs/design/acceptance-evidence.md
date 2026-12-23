@@ -26,7 +26,7 @@ The states are:
 | 4. Mixed-driver policy release | Open | The firewall-rule edit has fixtures only (G8, LAB-89). The staged release passes live in LAB-23, without a check of the serving population. |
 | 5. Customer estate extension | Fixture | Each case has a fixture in Rust and in Python. The drain of an address has no lab check. |
 | 6. Installed languages | Open | The installed checks of chunk 5 come first. Then G1 and the cases in the table below. |
-| 7. Estate boundaries | Open | The release strategy and the traffic control can be replaced in Rust only (G9). LAB-03 to LAB-06 have not run. |
+| 7. Estate boundaries | Open | The policy of a security team and an egress path are not in the same-service scenario (G9). LAB-03 to LAB-06 have not run. |
 
 ## Milestone 1, contracts
 
@@ -128,8 +128,8 @@ when they land.
 | A compensation that keeps unresolved dependencies | [traffic.rs](../../crates/control/tests/traffic.rs) `grouped_revert_reopens_multiple_independent_inverses_in_reverse_order` | Fixture, with the overlay. Live is LAB-05 |
 | Independent peers | [control slice.rs](../../crates/control/tests/slice.rs) `a_refusal_after_the_decision_switches_back_the_participants_that_switched` | Fixture. Live is LAB-03 and LAB-04 |
 | A delegated DNS and the cohort that serves | [traffic.rs](../../crates/control/tests/traffic.rs) `the_switch_of_the_wide_ip_moves_the_traffic_after_every_device` | Fixture. Live is LAB-06 |
-| A release strategy of the customer, and an operation provider | [application.rs](../../crates/orchestrator/tests/estate/application.rs) `a_strategy_of_the_user_moves_and_restores_traffic_as_a_built_in_one`, `a_stage_of_a_strategy_is_checked_before_it_can_run`, and [release.rs](../../crates/control/tests/release.rs) `a_stage_needs_each_peer_and_only_the_declared_objects` | Fixture in Rust. No binding has them |
-| One service through three estates | [release.rs](../../crates/control/tests/release.rs) runs the [same-service scenario](planning.md#prove-both-boundaries-with-one-service): `each_strategy_and_dispatch_moves_the_same_service`, `the_estate_and_a_direct_call_plan_the_same_change`, `a_delegated_folder_limits_the_control_and_a_wider_one_exposes_nothing`, `a_dns_that_cannot_tell_the_revisions_apart_is_not_a_control`, `a_new_process_resolves_the_stage_and_continues_from_its_record` | Fixture in Rust. The strategy of the customer in an installed binding is open |
+| A release strategy of the customer, and an operation provider | [application.rs](../../crates/orchestrator/tests/estate/application.rs) `a_strategy_of_the_user_moves_and_restores_traffic_as_a_built_in_one`, `a_stage_of_a_strategy_is_checked_before_it_can_run`, and [release.rs](../../crates/control/tests/release.rs) `a_stage_needs_each_peer_and_only_the_declared_objects` | Fixture, also from Python in [test_traffic.py](../../bindings/python/tests/estate/test_traffic.py) |
+| One service through three estates | [release.rs](../../crates/control/tests/release.rs) runs the [same-service scenario](planning.md#prove-both-boundaries-with-one-service): `each_strategy_and_dispatch_moves_the_same_service`, `the_estate_and_a_direct_call_plan_the_same_change`, `a_delegated_folder_limits_the_control_and_a_wider_one_exposes_nothing`, `a_dns_that_cannot_tell_the_revisions_apart_is_not_a_control`, `a_new_process_resolves_the_stage_and_continues_from_its_record` | Fixture, also from Python in [test_traffic.py](../../bindings/python/tests/estate/test_traffic.py). The run from an installed wheel is open |
 | Bounded dispatch of work | [parallel.rs](../../crates/control/tests/parallel.rs) `a_stage_works_on_no_more_devices_than_its_limit` for the devices of a stage, and [gate.rs](../../crates/execution/src/gate.rs) `units_with_separate_keys_run_together_and_the_same_key_waits` for the writes on one device | Fixture |
 
 ## Gaps
@@ -147,7 +147,7 @@ manuals state.
 | G6 | No reset of counters as an operation without an inverse. | Code or a limit | Chunks 1 and 2b |
 | G7 | No test of a direct edit under a declaration, or of a create in the folder of an application. | Fixture, then a lab check of the marker that the device sets | 4b |
 | G8 | The firewall-rule edit has code and fixtures, and no live record. | LAB-89, with AFM provisioned | Chunks 1 and 2b |
-| G9 | No binding has the release strategy, the traffic control or the limit for parallel work. The scenario in Rust does not import the policy of a security team or an egress path, and the exclusion of DNS is an input that nothing derives from the addresses. | Code and fixture in Python | 7b, after G4 |
+| G9 | The same-service scenario does not import the policy of a security team or an egress path. The exclusion of DNS is an input that nothing derives from the addresses. No test runs the strategy from the installed wheel. | Code and fixture in Rust, and the run from the wheel with chunk 5 | 7b |
 | G10 | The shared runtime cases of milestone 6 have no installed test. | Tests in each package | Chunk 5, then 7b |
 | G11 | No package check for Swift and Kotlin. | Package helper, and a macOS run | Chunk 5 |
 | G12 | Closed. The tests that need an overlay were counted as passed without a check. The workflow now runs them, and Cargo shows a test without its capability as ignored. | See the next section | 7b |

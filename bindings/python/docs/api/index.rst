@@ -284,6 +284,28 @@ The example prints each stage, with its allocations before and after the change.
 .. literalinclude:: examples/estate.py
    :language: python
 
+Move traffic with your own strategy
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+A program can replace the strategy of a release, and the control that moves the traffic
+on a device. The example uses two simulated peers.
+
+.. literalinclude:: examples/traffic.py
+   :language: python
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.release.traffic_stages
+   bigip_control.release.TrafficControl
+   bigip_control.release.ReleaseView
+   bigip_control.release.Scope
+   bigip_control.release.StageIntent
+   bigip_control.release.TrafficStage
+   bigip_control.release.Share
+   bigip_control.release.ReleaseRecord
+
 iRule profiling
 ~~~~~~~~~~~~~~~
 

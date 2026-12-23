@@ -35,7 +35,7 @@ use crate::error::{core, problem_of_raised};
 use crate::fixture::PyFixture;
 use crate::value::py_json;
 
-fn input<T: DeserializeOwned>(value: &Bound<'_, PyAny>) -> PyResult<T> {
+pub(super) fn input<T: DeserializeOwned>(value: &Bound<'_, PyAny>) -> PyResult<T> {
     let text: String = value
         .py()
         .import("bigip_control.extension")?
@@ -48,13 +48,13 @@ fn optional<T: DeserializeOwned + Default>(value: Option<&Bound<'_, PyAny>>) -> 
     value.map_or_else(|| Ok(T::default()), input)
 }
 
-fn output<'py>(py: Python<'py>, value: &impl Serialize) -> PyResult<Bound<'py, PyAny>> {
+pub(super) fn output<'py>(py: Python<'py>, value: &impl Serialize) -> PyResult<Bound<'py, PyAny>> {
     py_json(py, &json!(value))
 }
 
 /// What the program raised. A request that raised was possibly delivered,
 /// unless an error of the library says that it was not.
-fn raised(py: Python<'_>, error: &PyErr) -> Problem {
+pub(super) fn raised(py: Python<'_>, error: &PyErr) -> Problem {
     let problem = problem_of_raised(py, error, "bigip.source.raised");
     let known = py
         .import("bigip_control.errors")

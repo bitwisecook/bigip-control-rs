@@ -4,6 +4,7 @@
 //! The estate: one transaction across the devices of a stage.
 
 mod extension;
+mod release;
 
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex, PoisonError};
@@ -730,5 +731,6 @@ pub(crate) fn register(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_class::<PyEstateTransaction>()?;
     module.add_class::<PyPreparedEstate>()?;
     module.add_class::<PyEstateStatus>()?;
-    extension::register(module)
+    extension::register(module)?;
+    release::register(module)
 }
