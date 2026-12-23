@@ -10,7 +10,7 @@ mod ssh;
 use std::collections::BTreeMap;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use bigip_adaptor::codec::tmsh::TmshCodec;
 use bigip_adaptor::{Appliance, Bound, Writes};
@@ -233,4 +233,20 @@ fn a_closed_channel_with_a_bash_login_settles_by_the_fence() {
 #[test]
 fn a_closed_channel_with_a_tmsh_login_settles_by_the_fence() {
     cut_each(Login::Tmsh, Close::Channel);
+}
+
+#[test]
+fn a_silent_peer_ends_the_exchange_before_its_limit() {
+    std::thread::scope(|scope| {
+        for login in [Login::Bash, Login::Tmsh] {
+            for point in [Point::AfterRequest, Point::AfterEffect] {
+                scope.spawn(move || {
+                    let start = Instant::now();
+                    cut(login, point, Close::Silence, Kind::Change);
+                    let limit = bigip_transport_ssh::DEFAULT_TIMEOUT;
+                    assert!(start.elapsed() < limit, "{login:?} {point:?}");
+                });
+            }
+        }
+    });
 }

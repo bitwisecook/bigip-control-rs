@@ -416,6 +416,10 @@ fn config() -> client::Config {
         .extend([kex::ECDH_SHA2_NISTP256, kex::ECDH_SHA2_NISTP384]);
     client::Config {
         preferred,
+        // A peer that is silent for 15 seconds has lost the connection. sshd
+        // answers also while a command runs.
+        keepalive_interval: Some(Duration::from_secs(5)),
+        keepalive_max: 2,
         ..client::Config::default()
     }
 }
