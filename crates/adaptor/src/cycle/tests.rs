@@ -307,6 +307,44 @@ fn tmsh_gives_the_same_cycle_steps() {
     assert_eq!(units[1].baseline, Some(3));
 }
 
+/// A codec that sends nothing: a preview is pure.
+struct NoCarrier;
+
+impl bigip_transport::TmshCarrier for NoCarrier {
+    fn run(
+        &self,
+        _: &bigip_call::Call,
+        _: &bigip_transport::TmshRequest,
+    ) -> Result<bigip_transport::TmshReply, Problem> {
+        unreachable!("a preview sends nothing")
+    }
+}
+
+#[test]
+fn tmsh_shows_an_attached_access_profile_in_place_and_refuses_its_copy() {
+    let mut baselines = access();
+    let (key, mut server) = present("ltm/virtual", "/P/vs", &[]);
+    let profiles = "{\n    P/ap {\n        context all\n    }\n}";
+    server
+        .fields
+        .insert("profiles".into(), FieldState::Opaque(profiles.into()));
+    baselines.insert(key, server);
+    let ent = ObjectRef::new("apm/policy/policy-item", "/P/ent");
+    let profile = ObjectRef::new("apm/profile/access", "/P/ap");
+    let codec = crate::codec::tmsh::TmshCodec::new(NoCarrier);
+    let mut edits = vec![set(&ent, "caption", text("Begin"))];
+    let preview = crate::appliance::preview(&baselines, &edits, Some(&codec));
+    assert!(preview.blockers.is_empty(), "{:?}", preview.blockers);
+    assert_eq!(preview.in_place.len(), 1);
+    edits.push(Edit::Activation {
+        key: profile,
+        mode: Mode::Copy,
+    });
+    let preview = crate::appliance::preview(&baselines, &edits, Some(&codec));
+    assert_eq!(preview.blockers.len(), 1);
+    assert_eq!(preview.blockers[0].code, "bigip.copy.driver");
+}
+
 #[test]
 fn the_markers_give_the_activation() {
     let profile = ObjectRef::new("apm/profile/access", "/P/ap");

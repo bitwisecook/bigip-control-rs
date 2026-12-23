@@ -1125,6 +1125,7 @@ fn planned(
     let edits = crate::full_names::complete(edits);
     let mut plan = plan_with(baselines, &edits, Some(crate::schema()));
     refuse_fixed(&mut plan);
+    crate::copy::successor::settle(&mut plan, baselines);
     crate::full_names::refuse_short(&mut plan);
     refuse_script_text(&mut plan);
     declare_one_way(&mut plan);

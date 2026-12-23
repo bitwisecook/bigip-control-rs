@@ -9,7 +9,7 @@ use std::sync::{Arc, Mutex};
 use bigip_adaptor::codec::archive::ArchiveCodec;
 use bigip_adaptor::codec::rest::RestCodec;
 use bigip_adaptor::codec::tmsh::TmshCodec;
-use bigip_adaptor::{Bound, Read, Source, View, kinds};
+use bigip_adaptor::{Bound, Read, ReadPlan, Source, View, kinds};
 use bigip_call::{Call, Class, Problem};
 use bigip_object::{Endpoint, Kind, Object, ObjectRef, Reason, Value, Via, name};
 use bigip_transport::{HttpExchange, HttpReply, HttpRequest, TmshCarrier, TmshReply, TmshRequest};
@@ -976,4 +976,65 @@ fn a_refusal_tells_a_wrong_field_name_from_a_field_that_was_not_read() {
             "{message}"
         );
     }
+}
+
+/// A device whose profiles are one HTTP profile and two caches. A list of the
+/// objects in a cache needs the name of the cache.
+struct Caches;
+
+impl HttpExchange for Caches {
+    fn exchange(&self, _: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
+        let path = request.path.split('?').next().unwrap();
+        let link = |kind| {
+            let link = format!("https://localhost/mgmt/tm/ltm/profile/{kind}?ver=21.1.0");
+            json!({"reference": {"link": link}})
+        };
+        let (status, body) = match path {
+            "/mgmt/tm/ltm/profile" => (
+                200,
+                json!({"items": (["http", "ramcache", "wa-cache"].map(link))}),
+            ),
+            "/mgmt/tm/ltm/profile/http" => (
+                200,
+                json!({
+                    "kind": "tm:ltm:profile:http:httpcollectionstate",
+                    "totalItems": 1,
+                    "items": [{"name": "web", "partition": "P", "fullPath": "/P/web"}],
+                }),
+            ),
+            _ => (
+                400,
+                json!({"code": 400, "message": "enter ramcache identifier"}),
+            ),
+        };
+        Ok(HttpReply {
+            status,
+            headers: vec![],
+            body: body.to_string().into_bytes(),
+        })
+    }
+}
+
+#[test]
+fn a_kind_with_records_of_the_running_system_is_not_configuration() {
+    for kind in [
+        "ltm/persistence/persist-records",
+        "ltm/profile/ramcache",
+        "ltm/profile/wa-cache",
+    ] {
+        let refused = kinds(&Read::kind(kind)).unwrap_err();
+        assert_eq!(refused.code, "bigip.load.runtime", "{kind}");
+        assert_eq!(refused.class, Class::Unsupported);
+    }
+    let plan = ReadPlan {
+        kinds: [Kind::new("ltm profile *")].into(),
+        ..ReadPlan::default()
+    };
+    let batch = RestCodec::new(Caches).read(&Call::new(), &plan).unwrap();
+    let names: Vec<_> = batch
+        .inputs
+        .iter()
+        .map(|native| native.input.name.as_deref())
+        .collect();
+    assert_eq!(names, [Some("/P/web")]);
 }

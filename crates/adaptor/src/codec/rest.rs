@@ -764,6 +764,7 @@ impl<E: HttpExchange> RestCodec<E> {
                 last.ok_or_else(|| unreadable(format!("{path} lists an unexpected address")))?;
             kinds.push(Kind::new(&format!("{family} {last}")));
         }
+        kinds.retain(|kind| !crate::codec::is_runtime(kind));
         Ok(kinds)
     }
 

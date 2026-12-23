@@ -22,7 +22,7 @@ use bigip_object::catalogue::{Catalogue, Part, Record};
 use bigip_planner::Operation;
 use bigip_planner::baseline::WHOLE_DEVICE;
 use bigip_transport::{HttpExchange, TmshCarrier, TmshRequest};
-use serde_json::Value as Json;
+use serde_json::{Value as Json, json};
 
 use crate::port::{Unit, operation_name};
 
@@ -576,10 +576,13 @@ impl Grants {
         input_line(&names)
     }
 
-    fn can_save_all(&self, partitions: &BTreeSet<Box<str>>) -> bool {
-        self.by_partition
-            .get(&Partition::All)
-            .is_some_and(|role| role.save == Save::All)
+    /// Whether a save of these partitions is a full save.
+    fn saves_all(&self, partitions: &BTreeSet<Box<str>>) -> bool {
+        partitions.contains("Common")
+            && self
+                .by_partition
+                .get(&Partition::All)
+                .is_some_and(|role| role.save == Save::All)
             && partitions.iter().all(|partition| {
                 self.role_in(partition)
                     .is_some_and(|role| role.save == Save::All)
@@ -591,19 +594,23 @@ impl Grants {
     #[must_use]
     pub fn save_command(&self, partitions: &BTreeSet<Box<str>>) -> Option<String> {
         let names = self.save_partition_names(partitions)?;
-        if partitions.contains("Common") && self.can_save_all(partitions) {
+        if self.saves_all(partitions) {
             Some("save sys config".into())
         } else {
             Some(format!("save sys config partitions {{ {names} }}"))
         }
     }
 
-    /// Whether a REST session can save the changes of a plan in these
-    /// partitions. REST has no save of one partition, so only a role that
-    /// saves the full configuration can.
+    /// The body of `POST /mgmt/tm/sys/config` that saves the scope of
+    /// [`Self::save_command`] over REST.
     #[must_use]
-    pub fn rest_save(&self, partitions: &BTreeSet<Box<str>>) -> bool {
-        self.can_save_all(partitions) && self.save_partition_names(partitions).is_some()
+    pub fn rest_save(&self, partitions: &BTreeSet<Box<str>>) -> Option<Json> {
+        let names = self.save_partition_names(partitions)?;
+        let mut body = json!({"command": "save"});
+        if !self.saves_all(partitions) {
+            body["options"] = json!([{"partitions": format!("{{ {names} }}")}]);
+        }
+        Some(body)
     }
 }
 

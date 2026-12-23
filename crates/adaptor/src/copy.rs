@@ -26,6 +26,7 @@ use crate::lock::GroupChange;
 use crate::port::{Evidence, Guarantee, Need, Outcome, Proof, Step, Unit, next_check};
 
 pub mod access;
+pub mod successor;
 
 /// The route of a unit that stages a copy of a WAF policy.
 pub const WAF_COPY_ROUTE: &str = "route:waf-copy:1";
@@ -239,26 +240,31 @@ pub fn waf_users(
     baselines: &BTreeMap<ObjectRef, Observation>,
     waf: &str,
 ) -> Vec<(ObjectRef, String, String)> {
-    let mut out = Vec::new();
-    for (key, observation) in baselines {
-        if key.kind.path() != "ltm/policy" || observation.presence != Presence::Present {
-            continue;
-        }
-        for rule in observation.parts.values() {
-            for action in rule.parts.values() {
-                let names = action.key.kind.path() == "ltm/policy/rules/actions"
-                    && matches!(
-                        action.field("policy"),
-                        FieldState::Known { value: Value::Text(text), .. } if &*text == waf
-                    );
-                if names {
-                    let name = |key: &ObjectRef| key.name.as_deref().unwrap_or_default().to_owned();
-                    out.push((key.clone(), name(&rule.key), name(&action.key)));
-                }
-            }
-        }
-    }
-    out
+    let name = |key: &ObjectRef| key.name.as_deref().unwrap_or_default().to_owned();
+    waf_actions(baselines)
+        .filter(|(.., named)| **named == *waf)
+        .map(|(policy, rule, action, _)| (policy.clone(), name(rule), name(action)))
+        .collect()
+}
+
+/// Each action of an LTM policy in the view that names a WAF policy: the LTM
+/// policy, the rule, the action and the name.
+fn waf_actions(
+    baselines: &BTreeMap<ObjectRef, Observation>,
+) -> impl Iterator<Item = (&ObjectRef, &ObjectRef, &ObjectRef, Box<str>)> {
+    baselines
+        .iter()
+        .filter(|(key, seen)| key.kind.path() == "ltm/policy" && seen.presence == Presence::Present)
+        .flat_map(|(key, seen)| seen.parts.values().map(move |rule| (key, rule)))
+        .flat_map(|(key, rule)| rule.parts.values().map(move |action| (key, rule, action)))
+        .filter(|(.., action)| action.key.kind.path() == "ltm/policy/rules/actions")
+        .filter_map(|(key, rule, action)| match action.field("policy") {
+            FieldState::Known {
+                value: Value::Text(text),
+                ..
+            } => Some((key, &rule.key, &action.key, text)),
+            _ => None,
+        })
 }
 
 /// The WAF policy that a step of [`retarget_step`] attaches, if it is one.
