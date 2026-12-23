@@ -215,16 +215,24 @@ impl HttpExchange for NoRest {
     }
 }
 
+/// The text of a stopped `httpd` is from 21.1.0.4 (LAB-09).
 #[test]
 fn the_shell_names_the_service_that_keeps_rest_away() {
     for proxy in [false, true] {
+        let alone = device(Driver::from(RestDriver::new(Connection::exchange(NoRest(
+            proxy,
+        )))));
+        let error = alone
+            .service_readiness(&Call::new(), Purpose::Rest)
+            .unwrap_err();
+        assert_eq!(error.problem().class, Class::Unavailable);
         let device = device([
             Driver::from(RestDriver::new(Connection::exchange(NoRest(proxy)))),
             shell(
                 READY,
                 &[
                     ("mcpd", "mcpd run (pid 5912) 3 days\n"),
-                    ("httpd", "httpd down 12 seconds, normally up\n"),
+                    ("httpd", "httpd down, normally up\n"),
                     ("restjavad", "restjavad run (pid 6100) 40 days\n"),
                 ],
             ),
