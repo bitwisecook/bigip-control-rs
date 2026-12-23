@@ -161,6 +161,25 @@ impl Estate {
         let (estate, call) = (self.inner.clone(), call.clone());
         pool::run(move || estate.recover(&call)).await
     }
+
+    /// Ends a decided stage that no recovery can finish.
+    ///
+    /// # Errors
+    /// As [`blocking::Estate::close`].
+    pub async fn close(
+        &self,
+        call: &Call,
+        id: &str,
+        actor: &str,
+        reason: &str,
+    ) -> Result<EstateStatus, Error> {
+        if self.adaptor.0.has_caller_sources() {
+            return self.inner.close(call, id, actor, reason);
+        }
+        let (estate, call) = (self.inner.clone(), call.clone());
+        let (id, actor, reason) = (id.to_owned(), actor.to_owned(), reason.to_owned());
+        pool::run(move || estate.close(&call, &id, &actor, &reason)).await
+    }
 }
 
 /// The draft of one estate stage.

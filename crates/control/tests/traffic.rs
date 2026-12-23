@@ -1170,6 +1170,95 @@ mod sync_group {
         not(fixture_deferred_inverse),
         ignore = "needs the deferred group inverse"
     )]
+    fn a_person_ends_a_stage_whose_revert_stopped_for_another_writer() -> Result<(), Error> {
+        let call = Call::new();
+        let mut unsettled = 0;
+        for after in 1.. {
+            let directory = Directory(
+                std::env::temp_dir()
+                    .join(format!("bigip-estate-close-{after}-{}", std::process::id())),
+            );
+            let (estate, ha, peer, dns) = lab(&directory.0)?;
+            ha.forward_ack.store(true, SeqCst);
+            ha.outside.after.store(after, SeqCst);
+            let mut tx = estate.transaction("outside", &stage());
+            tx.policy(ReleasePolicy::Revert).sync_group(
+                "east-a",
+                audit(),
+                Some(FLOATING.into()),
+                true,
+            )?;
+            set_ratio(&mut tx, 6)?;
+            let prepared = tx.prepare(&call)?;
+            let id = prepared.id().to_owned();
+            dns.fault("PATCH", "/mgmt/tm/transaction/", false);
+            let error = prepared.commit(&call).unwrap_err();
+            assert!(ha.outside.done.load(SeqCst), "no revert stopped");
+            let change = |request: &str| {
+                let mut tx = estate
+                    .adaptor()
+                    .device("east-b")?
+                    .transaction(Some(request));
+                tx.edit(&pool(POOL), |pool| {
+                    pool.member(WEB1).set_ratio(5);
+                });
+                tx.commit(&call)
+            };
+            if !error.to_string().contains("just before the commit") {
+                // The stage ends, unless its push has no known result.
+                match estate.close(&call, &id, "dana", "keep 5") {
+                    Ok(status) => {
+                        assert_eq!(status.state, EstateState::Partial, "{after}");
+                        assert!(change("after-the-end")?.is_committed(), "{after}");
+                    }
+                    Err(error) => {
+                        assert_eq!(error.problem().code, "bigip.lock.held", "{after}");
+                        assert!(error.to_string().contains("run sync-"), "{after}: {error}");
+                        assert_eq!(estate.status(&id)?.closed, None);
+                        unsettled += 1;
+                    }
+                }
+                continue;
+            }
+            assert_eq!(ratio(&ha.writer), 5, "the value of the other writer");
+
+            // No recovery finishes the stage, and it keeps both peers reserved.
+            for _ in 0..2 {
+                assert_eq!(estate.recover(&call)?[0].state, EstateState::Decided);
+            }
+            let held = change("while-decided").unwrap_err();
+            assert_eq!(held.problem().code, "bigip.lock.held");
+
+            let nobody = estate.close(&call, &id, " ", "keep 5").unwrap_err();
+            assert_eq!(nobody.problem().class, Class::Invalid);
+            let sent = (ha.inverse_sends.load(SeqCst), ha.pushes.load(SeqCst));
+            let status = estate.close(&call, &id, "dana", "keep 5")?;
+            assert_eq!(status.state, EstateState::Partial);
+            let closed = status.closed.as_ref().unwrap();
+            assert_eq!((&*closed.actor, &*closed.reason), ("dana", "keep 5"));
+
+            // The end writes to no device, and a second end changes nothing.
+            assert_eq!(ratio(&ha.writer), 5);
+            assert_eq!(
+                sent,
+                (ha.inverse_sends.load(SeqCst), ha.pushes.load(SeqCst))
+            );
+            assert_eq!(estate.close(&call, &id, "lee", "again")?, status);
+            assert_eq!(estate.recover(&call)?, []);
+
+            assert!(change("after-the-end")?.is_committed());
+            assert_eq!(ratio(&peer), 5);
+            break;
+        }
+        assert!(unsettled > 0);
+        Ok(())
+    }
+
+    #[test]
+    #[cfg_attr(
+        not(fixture_deferred_inverse),
+        ignore = "needs the deferred group inverse"
+    )]
     fn a_group_revert_never_overwrites_another_writer() -> Result<(), Error> {
         let call = Call::new();
         let (mut lost, mut stopped) = (0, false);
