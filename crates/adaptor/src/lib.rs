@@ -600,7 +600,9 @@ fn observe(
         let given = input.words.contains_key(name)
             || input.lists.contains_key(name)
             || input.collections.contains_key(name);
+        let unfit = codec::rest::unfit(input, name);
         let state = match &field.form {
+            _ if let Some(text) = unfit => FieldState::Opaque(text.into()),
             // A part that a source gives without its whole collection, such
             // as a minimal policy document, is kept; the collection is
             // unread.
@@ -1390,6 +1392,10 @@ fn assemble_with(
         .inputs
         .into_iter()
         .map(|native| native.input)
+        .map(|mut input| {
+            codec::rest::unfit_as_text(&mut input, schema());
+            input
+        })
         .collect();
     view(authority, inputs, observations, coverage)
 }
