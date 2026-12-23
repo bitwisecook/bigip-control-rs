@@ -3548,10 +3548,10 @@ fn one_commit_that_adds_and_removes_a_dns_member_is_reverted() {
     let members = || items(&west, "gtm/pool/a", "/P/answers", "membersReference");
     let before = members();
     let device = dns_device(&west, Providers::in_memory());
-    let commit = |request: &str| {
+    let commit = |request: &str, gone: &str| {
         let mut tx = device.transaction(Some(request));
         tx.add(&member("/P/edge-blue:spare"), []);
-        tx.delete(&member("/P/edge-green:/P/listener-green"));
+        tx.delete(&member(gone));
         let made = tx.commit(&call).unwrap();
         assert!(made.is_committed());
         // The run sent the place 2, and the device closed the gap.
@@ -3559,16 +3559,21 @@ fn one_commit_that_adds_and_removes_a_dns_member_is_reverted() {
         assert_eq!(members()[1]["memberOrder"], 1);
         made
     };
-    assert!(commit("swap").revert(&call).unwrap().is_committed());
     let named = |all: &serde_json::Value| -> Vec<_> {
         let all = all.as_array().unwrap().iter();
         all.map(|one| (one["name"].clone(), one["memberOrder"].clone()))
             .collect()
     };
-    assert_eq!(named(&members()), named(&before));
+    // The place of the first member goes to the second one, and the last place is free.
+    for member in before.as_array().unwrap() {
+        let gone = member["name"].as_str().unwrap();
+        let made = commit(gone, gone);
+        assert!(made.revert(&call).unwrap().is_committed(), "{gone}");
+        assert_eq!(named(&members()), named(&before), "{gone}");
+    }
 
     // Another writer moves the new member after the commit.
-    let made = commit("swap-again");
+    let made = commit("swap-again", "/P/edge-green:/P/listener-green");
     {
         let mut state = west.state();
         state.generation += 1;

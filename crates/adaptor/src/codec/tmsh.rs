@@ -1491,7 +1491,7 @@ type Clause = (String, &'static str, Vec<(String, Vec<String>)>);
 fn entry_clauses(object: &Observation, parts: &[&Operation]) -> Result<Vec<String>, Problem> {
     let owner = &object.key;
     let mut clauses: Vec<Clause> = Vec::new();
-    for op in parts {
+    for op in bigip_planner::parts::by_place(parts) {
         let kind = &op.target.kind;
         let name = op.target.name.as_deref().unwrap_or_default();
         let (verb, settings) = match (&op.change, op.field.as_deref()) {
