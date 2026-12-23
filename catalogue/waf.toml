@@ -263,6 +263,24 @@ rest = "data-guard/lastCustomCharactersToExpose"
 display = "Data guard: last characters of a custom pattern to show"
 
 [[kind.field]]
+name = "csrf-protection-enabled"
+form = "flag"
+rest = "csrf-protection/enabled"
+display = "CSRF protection"
+
+[[kind.field]]
+name = "csrf-expiration-time"
+form = "integer"
+rest = "csrf-protection/expirationTimeInSeconds"
+display = "CSRF token expiration, in seconds"
+
+[[kind.field]]
+name = "csrf-ssl-only"
+form = "flag"
+rest = "csrf-protection/sslOnly"
+display = "CSRF protection for HTTPS only"
+
+[[kind.field]]
 name = "urls"
 form = "parts"
 # The reply names the collection `urlReference`.
