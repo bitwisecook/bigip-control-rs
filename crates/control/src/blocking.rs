@@ -38,6 +38,7 @@ use bigip_adaptor::{Appliance, Bound, ObservationSource, Preview, Read, Source, 
 use bigip_call::credential::CredentialProvider;
 use bigip_call::secret::SecretToken;
 use bigip_call::{Call, Class, Conflict, Error, Problem, RunRef};
+use bigip_execution::allocation::{AllocationProvider, Binding};
 use bigip_execution::{
     AuditPolicy, Claim, Executor, FileStore, Gate, LastWriter, MemoryStore, RunRecord, RunState,
     Store, problem_of,
@@ -49,11 +50,13 @@ use serde_json::{Value as Json, json};
 
 use crate::transport::Connection;
 
+mod allocation;
 mod config_sync;
 mod drivers;
 mod estate;
 mod traffic;
 
+pub use allocation::Allocations;
 pub use drivers::{Driver, Drivers};
 
 pub use bigip_execution::estate::{EstateState, Phase, ReleasePolicy, SyncParticipant};
@@ -74,13 +77,14 @@ fn preview_digest(preview: &Json) -> String {
     bigip_adaptor::stored_digest(preview)
 }
 
-/// The providers of an adaptor: the journal, the resolver of secrets, and the
-/// credentials provider.
+/// The providers of an adaptor: the journal, the resolver of secrets, the
+/// credentials provider and the allocators.
 #[derive(Clone)]
 pub struct Providers {
     store: Arc<dyn Store>,
     secrets: Option<Arc<dyn SecretResolver>>,
     credentials: Option<Arc<dyn CredentialProvider>>,
+    allocators: BTreeMap<String, Arc<dyn AllocationProvider>>,
 }
 
 impl std::fmt::Debug for Providers {
@@ -127,6 +131,7 @@ impl Providers {
             store: Arc::new(FileStore::open(&directory.into())?),
             secrets: None,
             credentials: None,
+            allocators: BTreeMap::new(),
         })
     }
 
@@ -158,6 +163,7 @@ impl Providers {
             store: Arc::new(MemoryStore::default()),
             secrets: None,
             credentials: None,
+            allocators: BTreeMap::new(),
         }
     }
 
@@ -168,6 +174,7 @@ impl Providers {
             store,
             secrets: None,
             credentials: None,
+            allocators: BTreeMap::new(),
         }
     }
 
@@ -193,6 +200,14 @@ impl Providers {
         self.credentials = Some(provider);
         self
     }
+
+    /// The providers with an allocator, such as an IPAM. Its name selects it in
+    /// [`Adaptor::allocations`]. A second one with the same name replaces it.
+    #[must_use]
+    pub fn allocator(mut self, provider: Arc<dyn AllocationProvider>) -> Self {
+        self.allocators.insert(provider.identity().name, provider);
+        self
+    }
 }
 
 struct Registered {
@@ -205,6 +220,7 @@ struct Registered {
 struct Shared {
     devices: RwLock<BTreeMap<String, Registered>>,
     store: Arc<dyn Store>,
+    allocators: BTreeMap<String, Arc<dyn AllocationProvider>>,
 }
 
 /// The one front door. It holds the devices, the providers and the journal.
@@ -279,6 +295,7 @@ impl Adaptor {
         Ok(Self(Arc::new(Shared {
             devices: RwLock::new(devices),
             store: providers.store,
+            allocators: providers.allocators,
         })))
     }
 
@@ -3051,6 +3068,7 @@ impl Estate {
             transactions: vec![],
             workload_scope: None,
             sync_groups: BTreeMap::new(),
+            allocations: BTreeMap::new(),
             policy: ReleasePolicy::default(),
         }
     }
@@ -3066,6 +3084,8 @@ pub struct EstateTransaction {
     transactions: Vec<Transaction>,
     workload_scope: Option<String>,
     sync_groups: BTreeMap<String, bigip_execution::estate::SyncParticipant>,
+    /// The reservations of the stage, with the objects that use them.
+    allocations: BTreeMap<String, Binding>,
 }
 
 impl EstateTransaction {

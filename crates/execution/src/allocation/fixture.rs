@@ -10,8 +10,8 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 use bigip_call::{Call, Class, Delivery, Problem};
 
 use super::{
-    Allocation, AllocationProvider, Candidate, Candidates, Family, Identity, Proposal, Query,
-    Status,
+    Allocation, AllocationProvider, Binding, Candidate, Candidates, Family, Identity, Proof,
+    Proposal, Query, Status,
 };
 use crate::now;
 
@@ -155,6 +155,35 @@ impl FixtureAllocator {
         self.inner.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
+    /// Changes a reservation of the expected epoch. `change` gives false if the
+    /// status does not permit it.
+    fn update(
+        &self,
+        name: &str,
+        held: &Allocation,
+        change: impl FnOnce(&mut Allocation) -> bool,
+    ) -> Result<Allocation, Problem> {
+        self.change(name, &held.operation, |inner| {
+            let own = inner.allocations.get(&held.operation);
+            let next = own.filter(|own| own.epoch == held.epoch).cloned();
+            if let Some(mut next) = next
+                && change(&mut next)
+            {
+                next.epoch += 1;
+                inner.revision += 1;
+                inner
+                    .allocations
+                    .insert(held.operation.clone(), next.clone());
+                return next;
+            }
+            Allocation {
+                status: Status::Refused,
+                reason: Some("the reservation is not as expected".into()),
+                ..held.clone()
+            }
+        })
+    }
+
     /// Does one change, with the next fault.
     fn change(
         &self,
@@ -289,19 +318,34 @@ impl AllocationProvider for FixtureAllocator {
     }
 
     fn renew(&self, _call: &Call, held: &Allocation, until: u64) -> Result<Allocation, Problem> {
-        self.change("renew", &held.operation, |inner| {
-            match inner.allocations.get_mut(&held.operation) {
-                Some(own) if own.status == Status::Tentative && own.epoch == held.epoch => {
-                    own.until = Some(until);
-                    own.epoch += 1;
-                    own.clone()
-                }
-                _ => Allocation {
-                    status: Status::Refused,
-                    reason: Some("the epoch of the reservation is different".into()),
-                    ..held.clone()
-                },
-            }
+        self.update("renew", held, |own| {
+            own.until = Some(until);
+            own.status == Status::Tentative
+        })
+    }
+
+    fn commit(
+        &self,
+        _call: &Call,
+        held: &Allocation,
+        _binding: &Binding,
+    ) -> Result<Allocation, Problem> {
+        self.update("commit", held, |own| {
+            own.until = None;
+            std::mem::replace(&mut own.status, Status::Committed) == Status::Tentative
+        })
+    }
+
+    fn release(
+        &self,
+        _call: &Call,
+        held: &Allocation,
+        _proof: &Proof,
+    ) -> Result<Allocation, Problem> {
+        self.update("release", held, |own| {
+            let reserved = own.reserves();
+            own.status = Status::Released;
+            reserved
         })
     }
 }

@@ -442,6 +442,7 @@ impl EstateTransaction {
         self.check_sync_drafts(call)?;
         let workload_binding = self.workload_binding()?;
         let previews = self.preflight(call, approval)?;
+        self.check_allocations(call)?;
         let traffic = self.plan_traffic(call, &previews)?;
         let adaptor = self.estate.adaptor.clone();
         let store = Arc::clone(&adaptor.0.store);
@@ -455,6 +456,7 @@ impl EstateTransaction {
             EstateRecord::new(&self.release, &self.stage.name, self.policy, &participants);
         record.workload_binding = workload_binding;
         record.workload_approval = approval.map(str::to_owned);
+        record.allocations.clone_from(&self.allocations);
         for participant in &mut record.participants[..self.transactions.len()] {
             participant.sync = self.sync_groups.get(&participant.authority).cloned();
         }
@@ -763,6 +765,7 @@ impl PreparedEstate {
             return Err(Problem::new(Class::Conflict, "bigip.estate.lock-lost", message).into());
         }
         self.review_group_decision(call)?;
+        self.commit_allocations(call)?;
         // The commit point of the estate.
         self.record.decision = Some(super::now_seconds());
         self.record.state = EstateState::Decided;
@@ -793,6 +796,22 @@ impl PreparedEstate {
             }
         }
         Ok(())
+    }
+
+    /// Keeps the reservations of the stage. Without them, no participant
+    /// switches.
+    fn commit_allocations(&mut self, call: &Call) -> Result<(), Error> {
+        let kept = self
+            .adaptor
+            .commit_allocations(call, &self.record.allocations);
+        if let Err(error) = &kept {
+            let problem = error.problem();
+            self.record
+                .failed("allocation", &problem.code, &problem.message);
+            self.prepared.clear();
+            abort(&self.adaptor, &mut self.record, call, false)?;
+        }
+        kept
     }
 
     /// Aborts before the decision: each participant removes what it staged

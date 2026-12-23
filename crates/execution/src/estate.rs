@@ -7,12 +7,13 @@
 //! point of the estate. Before it, a failure aborts every participant;
 //! after it, the release policy decides.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use bigip_adaptor::baseline::ha::{Convergence, GroupAudit, Revision};
 use bigip_call::{Call, Class, Problem};
 use serde::{Deserialize, Serialize};
 
+use crate::allocation::Binding;
 use crate::{RunState, Store, config_sync, run_id, unsettled_effect};
 
 /// What the coordinator does when a participant refuses after the
@@ -236,6 +237,10 @@ pub struct EstateRecord {
     pub policy: ReleasePolicy,
     /// The participants, in the order of the release.
     pub participants: Vec<Participant>,
+    /// The reservations that the stage uses, each with the objects that have
+    /// its address.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub allocations: BTreeMap<String, Binding>,
     /// Seconds since 1970 of the decision `commit`: the commit point.
     pub decision: Option<u64>,
     /// A compensation decision supersedes forward execution without releasing reservations.
@@ -289,6 +294,7 @@ impl EstateRecord {
                     sync: None,
                 })
                 .collect(),
+            allocations: BTreeMap::new(),
             decision: None,
             compensation: None,
             state: EstateState::Preparing,

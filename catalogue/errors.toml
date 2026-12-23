@@ -387,6 +387,12 @@ facts = { class = "conflict", advice = "refresh", template = "" }
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.allocation.in-use"
+facts = { class = "conflict", advice = "operator-action", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.allocation.lost"
 facts = { class = "conflict", advice = "refresh", template = "" }
 

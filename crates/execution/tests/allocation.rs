@@ -3,14 +3,16 @@
 
 //! Reservations of an allocator outside the journal, with lost replies.
 
+use std::collections::BTreeSet;
 use std::net::IpAddr;
 use std::path::PathBuf;
 
 use bigip_call::{Call, Error};
 use bigip_execution::allocation::{
-    AllocationProvider, Allocations, Family, Fault, FixtureAllocator, Proposal, Query, State,
-    Status, id_for, reserved,
+    AllocationProvider, Allocations, Binding, Family, Fault, FixtureAllocator, Object, Proposal,
+    Query, State, Status, id_for, reserved,
 };
+use bigip_execution::estate::{EstateRecord, EstateState, ReleasePolicy};
 use bigip_execution::{FileStore, MemoryStore, Store};
 
 struct Folder(PathBuf);
@@ -282,7 +284,7 @@ fn a_renewal_moves_the_expiry_after_a_lost_reply() {
     let other = allocations.renew(&call, id, until + 60).unwrap_err();
     assert!(matches!(other, Error::InDoubt(_)));
     let renewed = allocations.renew(&call, id, until).unwrap();
-    assert_eq!(renewed.renewing, None);
+    assert_eq!(renewed.pending, None);
     assert_eq!(renewed.allocation.unwrap().until, Some(until));
 
     ipam.advance(601);
@@ -324,4 +326,171 @@ fn a_reservation_needs_a_durable_journal() {
         .unwrap_err();
     assert_eq!(code(&error), "bigip.preview.requirements");
     assert_eq!(ipam.requests(), Vec::<String>::new());
+}
+
+fn object(authority: &str) -> Object {
+    Object {
+        authority: authority.into(),
+        kind: "ltm/virtual".into(),
+        name: "/P/web".into(),
+    }
+}
+
+fn binding(keep_until: Option<u64>) -> Binding {
+    Binding {
+        objects: [object("east"), object("west")].into(),
+        keep_until,
+    }
+}
+
+/// A stage that used the reservation, in this state.
+fn stage(journal: &FileStore, id: &str, binding: &Binding, state: EstateState, decided: bool) {
+    let mut record = EstateRecord::new("release", "edge", ReleasePolicy::Revert, &[]);
+    record.allocations = [(id.to_owned(), binding.clone())].into();
+    record.state = state;
+    record.decision = decided.then_some(1);
+    journal.put_estate(&record).unwrap();
+}
+
+#[test]
+fn a_committed_allocation_has_no_expiry_and_one_binding() {
+    let folder = Folder::new("commit");
+    let (journal, ipam, call) = (folder.journal(), ipam(), Call::new());
+    let allocations = Allocations::new(&journal, &ipam);
+    let id = allocations
+        .reserve(&call, "one", &proposal("one", None), "0")
+        .unwrap()
+        .id;
+    let users = binding(None);
+
+    // The reply is lost, then the provider does not answer the inspection.
+    ipam.fail(Fault::LostReply);
+    ipam.silent(true);
+    let doubt = allocations.commit(&call, &id, &users).unwrap_err();
+    assert!(matches!(doubt, Error::InDoubt(_)));
+    ipam.silent(false);
+    let found = allocations.recover(&call).unwrap();
+    assert!(found[0].is_committed());
+    assert_eq!(found[0].binding, Some(users.clone()));
+    allocations.commit(&call, &id, &users).unwrap();
+    assert_eq!(ipam.requests().len(), 2);
+
+    ipam.advance(10_000);
+    allocations.check(&call, &id).unwrap();
+    let other = Binding {
+        objects: [object("north")].into(),
+        keep_until: None,
+    };
+    let error = allocations.commit(&call, &id, &other).unwrap_err();
+    assert_eq!(code(&error), "bigip.allocation.held");
+}
+
+#[test]
+fn a_reservation_that_expired_cannot_be_committed() {
+    let folder = Folder::new("commit-expired");
+    let (journal, ipam, call) = (folder.journal(), ipam(), Call::new());
+    let allocations = Allocations::new(&journal, &ipam);
+    let id = allocations
+        .reserve(&call, "one", &proposal("one", None), "0")
+        .unwrap()
+        .id;
+    ipam.advance(601);
+    let error = allocations.commit(&call, &id, &binding(None)).unwrap_err();
+    assert_eq!(code(&error), "bigip.allocation.lost");
+}
+
+#[test]
+fn a_release_needs_a_drain_and_a_later_read_of_each_object() {
+    let folder = Folder::new("release");
+    let (journal, ipam, call) = (folder.journal(), ipam(), Call::new());
+    let allocations = Allocations::new(&journal, &ipam);
+    let id = allocations
+        .reserve(&call, "one", &proposal("one", None), "0")
+        .unwrap()
+        .id;
+    let users = binding(None);
+    allocations.commit(&call, &id, &users).unwrap();
+    let refused = |unused: &BTreeSet<Object>, why: &str| {
+        let error = allocations.release(&call, &id, unused).unwrap_err();
+        assert_eq!(code(&error), "bigip.allocation.in-use");
+        let message = &error.problem().message;
+        assert!(message.contains(why), "{message}");
+    };
+
+    refused(&users.objects, "drain");
+    stage(&journal, &id, &users, EstateState::Decided, true);
+    refused(&users.objects, "not complete");
+    stage(&journal, &id, &users, EstateState::Committed, true);
+    allocations
+        .drained(&call, &id, &[object("east")].into())
+        .unwrap();
+    refused(&users.objects, "on west has no proof");
+    let stranger = allocations
+        .drained(&call, &id, &[object("north")].into())
+        .unwrap_err();
+    assert_eq!(code(&stranger), "bigip.allocation.in-use");
+    allocations.drained(&call, &id, &users.objects).unwrap();
+    refused(&[object("east")].into(), "on west can still have it");
+    assert_eq!(ipam.requests().len(), 2);
+
+    // A lost reply to the release is resolved by the same operation.
+    ipam.fail(Fault::LostReply);
+    ipam.silent(true);
+    let doubt = allocations.release(&call, &id, &users.objects).unwrap_err();
+    assert!(matches!(doubt, Error::InDoubt(_)));
+    assert_eq!(
+        code(&allocations.check(&call, &id).unwrap_err()),
+        "bigip.allocation.lost"
+    );
+    assert_eq!(
+        reserved(&journal, "internet").unwrap(),
+        [address(10)].into()
+    );
+    ipam.silent(false);
+    let released = allocations.release(&call, &id, &users.objects).unwrap();
+    assert_eq!(released.state, State::Released);
+    assert_eq!(ipam.requests().len(), 3);
+    assert!(reserved(&journal, "internet").unwrap().is_empty());
+
+    // The address is free for a new request.
+    allocations
+        .reserve(&call, "two", &proposal("one", Some(address(10))), "0")
+        .unwrap();
+}
+
+#[test]
+fn a_rollback_window_keeps_the_allocation_of_the_old_cohort() {
+    let folder = Folder::new("window");
+    let (journal, ipam, call) = (folder.journal(), ipam(), Call::new());
+    let allocations = Allocations::new(&journal, &ipam);
+    let id = allocations
+        .reserve(&call, "one", &proposal("one", None), "0")
+        .unwrap()
+        .id;
+    let users = binding(Some(later(600)));
+    allocations.commit(&call, &id, &users).unwrap();
+    allocations.drained(&call, &id, &users.objects).unwrap();
+    stage(&journal, &id, &users, EstateState::Committed, true);
+    let error = allocations.release(&call, &id, &users.objects).unwrap_err();
+    assert_eq!(code(&error), "bigip.allocation.in-use");
+
+    // A stage that stopped before its decision never served.
+    stage(&journal, &id, &users, EstateState::Aborted, false);
+    allocations.release(&call, &id, &users.objects).unwrap();
+}
+
+#[test]
+fn a_reservation_that_nothing_used_can_be_released() {
+    let folder = Folder::new("unused");
+    let (journal, ipam, call) = (folder.journal(), ipam(), Call::new());
+    let allocations = Allocations::new(&journal, &ipam);
+    let id = allocations
+        .reserve(&call, "one", &proposal("one", None), "0")
+        .unwrap()
+        .id;
+    // Something else moved it, so the request can only give it back.
+    ipam.alter(&id, |held| held.address = Some(address(99)));
+    assert!(allocations.check(&call, &id).is_err());
+    let released = allocations.release(&call, &id, &BTreeSet::new()).unwrap();
+    assert_eq!(released.state, State::Released);
 }

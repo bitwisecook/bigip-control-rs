@@ -212,6 +212,21 @@ impl EstateTransaction {
         )
     }
 
+    /// Uses a reservation in this stage, for the objects that get its address.
+    ///
+    /// # Errors
+    /// As [`blocking::EstateTransaction::use_allocation`].
+    pub fn use_allocation(
+        &mut self,
+        id: &str,
+        binding: crate::allocation::Binding,
+    ) -> Result<(), Error> {
+        self.inner
+            .lock()
+            .map_err(poisoned)?
+            .use_allocation(id, binding)
+    }
+
     /// Reads the prior revision of every group in the stage.
     ///
     /// # Errors

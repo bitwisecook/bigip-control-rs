@@ -61,6 +61,11 @@ pub mod baseline {
     pub use bigip_planner::baseline::{software, software_boot};
 }
 pub use bigip_call::clock;
+/// Allocations from an allocator outside the journal, such as an IPAM.
+pub mod allocation {
+    #[doc(inline)]
+    pub use bigip_execution::allocation::*;
+}
 /// The password of an account at each login: the function of the program, and
 /// the slot of each connection that holds it.
 pub mod credential {
@@ -68,7 +73,8 @@ pub mod credential {
     pub use bigip_call::credential::{CredentialProvider, CredentialSlot, Password};
 }
 pub use adaptor::{
-    Adaptor, Device, Estate, EstateTransaction, Prepared, PreparedEstate, Run, Transaction,
+    Adaptor, Allocations, Device, Estate, EstateTransaction, Prepared, PreparedEstate, Run,
+    Transaction,
 };
 pub use bigip_call::{
     Advice, Call, Class, Delivery, DeviceIdentity, Error, InDoubt, Problem, Report, Result,
