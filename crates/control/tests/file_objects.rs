@@ -168,6 +168,13 @@ impl TmshCarrier for Fixture {
     fn run(&self, call: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
         let mut state = self.state.lock().unwrap();
         if let Some(input) = &request.input {
+            let lines = input.lines();
+            let lines = lines.filter(|line| line.starts_with("modify") || line.contains(" ltm "));
+            let taken =
+                answered(&"Command added to the current transaction\n".repeat(lines.count()));
+            if !input.contains("submit cli transaction") {
+                return Ok(taken);
+            }
             let (switches, fence): (Vec<_>, Vec<_>) = input.lines().partition(|line| {
                 line.starts_with("modify ltm data-group external")
                     || line.starts_with("modify ltm profile")
@@ -183,7 +190,7 @@ impl TmshCarrier for Fixture {
                 command: None,
                 secret: false,
             };
-            return self.fences.run(call, &request);
+            return self.fences.run(call, &request).map(|_| taken);
         }
         let command = request.command.as_deref().unwrap();
         let words: Vec<_> = command.split_whitespace().collect();

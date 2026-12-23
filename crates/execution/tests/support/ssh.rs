@@ -75,6 +75,8 @@ pub enum Close {
 pub struct Control {
     /// The changes that arrived.
     pub changes: AtomicUsize,
+    /// Whether a transaction arrived without its `submit`.
+    pub rehearsed: AtomicBool,
     /// The logins.
     pub logins: AtomicUsize,
     /// Each read gives its output with no exit status.
@@ -185,7 +187,8 @@ impl Connection {
         session: &mut Session,
     ) -> Result<(), russh::Error> {
         session.channel_success(channel)?;
-        if self.server.point == Point::BeforeRequest {
+        let rehearsed = &self.server.control.rehearsed;
+        if self.server.point == Point::BeforeRequest && rehearsed.load(Ordering::SeqCst) {
             self.server.control.changes.fetch_add(1, Ordering::SeqCst);
             return self.cut(channel, session).await;
         }
@@ -199,10 +202,18 @@ impl Connection {
         input: &str,
         session: &mut Session,
     ) -> Result<(), russh::Error> {
+        if !input.contains("submit cli transaction") {
+            self.server.control.rehearsed.store(true, Ordering::SeqCst);
+            let (status, output, _) = self.tmsh(None, Some(input));
+            session.data(channel, output.into_bytes())?;
+            session.exit_status_request(channel, status)?;
+            return session.close(channel);
+        }
         self.server.control.changes.fetch_add(1, Ordering::SeqCst);
         if self.server.point.applies() {
-            let reply = self.tmsh(None, Some(input));
-            assert_eq!(reply, (0, String::new(), String::new()), "{input}");
+            let (status, output, errors) = self.tmsh(None, Some(input));
+            assert_eq!((status, errors.as_str()), (0, ""), "{input}");
+            assert!(!output.contains("failed"), "{input}: {output}");
         }
         let shown = match self.server.point {
             Point::PartOfOutput => &NOTE[..NOTE.len() / 2],

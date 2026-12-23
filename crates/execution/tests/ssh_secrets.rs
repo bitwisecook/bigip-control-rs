@@ -113,7 +113,7 @@ impl Bench {
     fn sends(&self) -> Vec<String> {
         let state = self.device.state();
         let secret =
-            |text: &str| text.contains("create cli transaction") && text.contains("password");
+            |text: &str| text.contains("submit cli transaction") && text.contains("password");
         let log = state.log.iter();
         log.filter(|(method, text)| method == "TMSH" && secret(text))
             .map(|(_, text)| text.clone())

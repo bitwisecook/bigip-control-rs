@@ -33,7 +33,8 @@ struct Silent {
 
 impl TmshCarrier for Silent {
     fn run(&self, call: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
-        if request.input.is_none() {
+        let submits = |input: &String| input.contains("submit cli transaction");
+        if !request.input.as_ref().is_some_and(submits) {
             return self.device.run(call, request);
         }
         if self.applies {
