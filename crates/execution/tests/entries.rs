@@ -444,10 +444,8 @@ fn a_dns_entry_and_its_pool_member_keep_the_order_of_the_others() {
     let device = dns();
     let store = MemoryStore::default();
     let entry = ObjectRef::new("gtm/server", "/P/edge").part("gtm/server/virtual-servers", "/P/c");
-    let edits = [
-        add(entry, &[("destination", "192.0.2.3:80".into())]),
-        add(dns_member("/P/edge:/P/c"), &[]),
-    ];
+    let listener = add(entry, &[("destination", "192.0.2.3:80".into())]);
+    let edits = [listener.clone(), add(dns_member("/P/edge:/P/c"), &[])];
     let record = run(&device, &store, "add", &edits);
     assert_eq!(record.state, RunState::Committed, "{record:#?}");
     let all = |names: &[(&str, i64)]| -> Vec<(String, i64)> {
@@ -470,12 +468,20 @@ fn a_dns_entry_and_its_pool_member_keep_the_order_of_the_others() {
     run(&device, &store, "restore", &inverse(&record));
     assert_eq!(orders(&device), all(&[("a", 0), ("b", 1)]));
 
-    // A place that another member has is refused.
-    let taken = [add(
-        dns_member("/P/edge:/P/c"),
-        &[("member-order", 1.into())],
-    )];
-    let planned = preview(&device, &taken);
+    // A new member gets the place of another one, which moves up.
+    let place = |name: &str| add(dns_member(name), &[("member-order", 1.into())]);
+    let record = run(
+        &device,
+        &store,
+        "insert",
+        &[listener, place("/P/edge:/P/c")],
+    );
+    assert_eq!(record.state, RunState::Committed, "{record:#?}");
+    assert_eq!(orders(&device), all(&[("a", 0), ("c", 1), ("b", 2)]));
+
+    // The device does not say which of two new members comes first.
+    let both = [place("/P/edge:/P/d"), place("/P/edge:/P/e")];
+    let planned = preview(&device, &both);
     assert_eq!(planned.blockers[0].code, "bigip.preview.exists");
     assert!(planned.blockers[0].message.contains("member-order 1"));
 }
