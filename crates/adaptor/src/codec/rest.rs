@@ -653,6 +653,66 @@ fn unreadable(what: String) -> Problem {
     Problem::new(Class::Invalid, "bigip.rest.reply", what).operation("adaptor.load")
 }
 
+fn no_list(what: String) -> Problem {
+    Problem::new(Class::Unsupported, "bigip.load.no-list", what).operation("adaptor.load")
+}
+
+/// Checks that a reply is a page of the list of a kind. The type of most lists
+/// follows from the path. The services beside tmsh, such as those of `asm` and
+/// `access`, have other types, so the link of the page to itself must fit there.
+fn check_page(kind: &Kind, reply: &Json) -> Result<(), Problem> {
+    let path = kind.path();
+    let last = path.rsplit('/').next().unwrap_or_default();
+    let exact = format!("tm:{}:{last}collectionstate", path.replace('/', ":"));
+    let own = reply["selfLink"].as_str().is_some_and(|link| {
+        let link = link.split('?').next().unwrap_or_default();
+        link.split_once("/mgmt/")
+            .is_some_and(|(_, rest)| rest.strip_prefix("tm/") == Some(&*path))
+    });
+    let fits = match reply["kind"].as_str() {
+        Some(native) if native == exact => true,
+        Some(native) if own && native.ends_with("stats") => {
+            return Err(Problem::new(
+                Class::Unsupported,
+                "bigip.load.runtime",
+                format!("{kind} has records of the running system, and no configuration"),
+            )
+            .operation("adaptor.load"));
+        }
+        Some(native) => own && native.ends_with("collectionstate"),
+        // `cloud services iapp` gives a list without a type and a link.
+        None => reply["selfLink"].is_null() && reply["items"].is_array(),
+    };
+    if fits && (reply["items"].is_array() || !bigip_driver_rest::has_references(reply)) {
+        return Ok(());
+    }
+    Err(unreadable(format!("{kind}: the reply is not a page")))
+}
+
+/// Checks that each item of a list has a name of its own, because a view finds
+/// an object by its name.
+fn check_names(kind: &Kind, items: &[Json]) -> Result<(), Problem> {
+    let is_group = |item: &Json| {
+        let mut names = ["fullPath", "name", "id"].iter();
+        item["reference"]["link"].is_string() && names.all(|name| item[name].is_null())
+    };
+    if !items.is_empty() && items.iter().all(is_group) {
+        return Err(no_list(format!(
+            "{kind} is a group of kinds and has no objects: load one of its kinds"
+        )));
+    }
+    let mut names = std::collections::BTreeSet::new();
+    let mut without = items
+        .iter()
+        .filter(|item| item["fullPath"].is_null() && item["selfLink"].is_string());
+    if without.any(|item| !item["name"].as_str().is_some_and(|name| names.insert(name))) {
+        return Err(no_list(format!(
+            "iControl REST gives the objects of {kind} without a name of their own, so a load cannot tell them apart"
+        )));
+    }
+    Ok(())
+}
+
 impl<E: HttpExchange> RestCodec<E> {
     fn read_key(&self, call: &Call, key: &ObjectRef, batch: &mut Batch) -> Result<(), Problem> {
         match key.kind.path().as_str() {
@@ -786,6 +846,8 @@ impl<E: HttpExchange> RestCodec<E> {
                     unread.insert(one, no_kind(kind, problem));
                     continue;
                 }
+                // A family has only configuration.
+                Err(problem) if one != *kind && problem.code == "bigip.load.runtime" => continue,
                 contents => contents?,
             };
             let kind = one;
@@ -859,9 +921,6 @@ impl<E: HttpExchange> RestCodec<E> {
     ///
     /// A kind without names, such as `sys dns`, answers with its one object.
     fn contents(&self, call: &Call, kind: &Kind) -> Result<Contents, Problem> {
-        let words: Vec<_> = kind.as_str().split(' ').collect();
-        let last = words.last().copied().unwrap_or_default();
-        let state = format!("tm:{}:{last}collectionstate", words.join(":"));
         let mut items: Vec<Json> = vec![];
         loop {
             let path = format!(
@@ -873,9 +932,7 @@ impl<E: HttpExchange> RestCodec<E> {
             if items.is_empty() && is_single(kind, &reply) {
                 return Ok(Contents::Single(reply));
             }
-            if reply["kind"] != state.as_str() {
-                return Err(unreadable(format!("{kind}: the reply is not a page")));
-            }
+            check_page(kind, &reply)?;
             let page = match reply.get_mut("items").map(Json::take) {
                 Some(Json::Array(page)) => page,
                 None => vec![],
@@ -888,13 +945,15 @@ impl<E: HttpExchange> RestCodec<E> {
             let count = page.len();
             items.extend(page);
             match reply["totalItems"].as_u64() {
-                Some(total) if items.len() as u64 == total => return Ok(Contents::Items(items)),
+                Some(total) if items.len() as u64 == total => break,
                 Some(total) if count > 0 && (items.len() as u64) < total => {}
-                None if count < PAGE => return Ok(Contents::Items(items)),
+                None if count < PAGE => break,
                 None => {}
                 _ => return Err(unreadable(format!("{kind}: the pages do not add up"))),
             }
         }
+        check_names(kind, &items)?;
+        Ok(Contents::Items(items))
     }
 }
 
