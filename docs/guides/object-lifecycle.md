@@ -82,6 +82,12 @@ submit again.
 | `InDoubt` | The run may have had an effect. Use the existing run to recover it. |
 | `LostRace` | An attempt from another run won. |
 
+A run can end `InDoubt` with `bigip.load.unstable`, because another writer
+changed the configuration during each read. Call `adaptor.recover()`, which
+continues the run. If the run was a change with the activation `copy` and it
+stopped before the switch, traffic is still on the original. The same change in
+a new run uses the unfinished copy.
+
 Keep the original diagnostic, even if compensation also has an error.
 [Commit outcomes](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/blocking/struct.CommitOutcome.html) · [Run states](../../crates/execution/src/lib.rs)
 

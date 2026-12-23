@@ -414,3 +414,35 @@ fn a_read_of_a_member_reads_the_kinds_that_reach_its_owner() {
     assert_eq!(reach("ltm/policy"), Vec::<String>::new());
     assert_eq!(reach("ltm/pool"), Vec::<String>::new());
 }
+
+#[test]
+fn a_copy_that_a_stopped_run_left_is_used_again() {
+    let mut baselines = access();
+    let (key, mut server) = present("ltm/virtual", "/P/vs", &[]);
+    let profiles = FieldState::Opaque("/P/ap".into());
+    server.fields.insert("profiles".into(), profiles);
+    baselines.insert(key, server);
+    let edits = [
+        set(
+            &ObjectRef::new("apm/policy/policy-item", "/P/ent"),
+            "caption",
+            text("Begin"),
+        ),
+        Edit::Activation {
+            key: ObjectRef::new("apm/profile/access", "/P/ap"),
+            mode: Mode::Copy,
+        },
+    ];
+    let units = rest_units(&baselines, &edits);
+    let copy = units[0].key.clone();
+    assert!(copy.name.as_deref().unwrap().starts_with("/P/ap_g"));
+    // The stopped run stored its change in the copy and did not apply it.
+    let mut left = access_with(Unapplied::Yes)
+        .remove(&ObjectRef::new("apm/profile/access", "/P/ap"))
+        .unwrap();
+    left.key = copy.clone();
+    let policy = FieldState::explicit(text(copy.name.as_deref().unwrap()));
+    left.fields.insert("access-policy".into(), policy);
+    baselines.insert(copy, left);
+    assert_eq!(rest_units(&baselines, &edits).len(), units.len());
+}
