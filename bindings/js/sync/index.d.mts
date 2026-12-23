@@ -80,8 +80,11 @@ export type SyncCredentialsFunction = (authority: string, account: string) => st
 /** The transport to one authority. It holds no password: at each login the driver asks `Providers.credentials`. */
 export class Connection {
   private constructor();
-  /** HTTPS to a management authority, such as `bigip.example:443`, for one account. */
-  static https(authority: string, account: string, options?: { verifyTls?: boolean }): Connection;
+  /**
+   * HTTPS to a management authority, such as `bigip.example:443`, for one account. The certificate of the device must
+   * come from a public certificate authority, or from those in the options.
+   */
+  static https(authority: string, account: string, options?: HttpsOptions): Connection;
   /** SSH to an authority for one account, with an OpenSSH known-hosts file. */
   static ssh(authority: string, account: string, knownHosts: string): Connection;
   /** The device shell and tmsh through the iControl REST driver of an HTTPS connection. */

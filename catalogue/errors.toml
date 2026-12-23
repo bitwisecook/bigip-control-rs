@@ -561,6 +561,12 @@ facts = { class = "invalid", advice = "never", template = "{authority} is not a 
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.connection.ca"
+facts = { class = "invalid", advice = "never", template = "the certificate authorities are not valid: {reason}" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.connection.carrier"
 facts = { class = "unsupported", advice = "never", template = "a {kind} connection does not carry {carrier}" }
 
@@ -1397,6 +1403,12 @@ part = "errors"
 record = "code"
 id = "bigip.transaction.switch"
 facts = { class = "any", advice = "never", template = "a switch needs a unit" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.transport.certificate"
+facts = { class = "integrity", advice = "never", template = "the certificate of {authority} is not trusted: {reason}" }
 
 [[record]]
 part = "errors"

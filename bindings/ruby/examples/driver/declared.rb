@@ -16,7 +16,8 @@ application = ARGV.first
 host = ENV.fetch("BIGIP_HOST")
 connection = BigIP::Connection.https(
   "#{host}:#{ENV.fetch('BIGIP_REST_PORT', '443')}", ENV.fetch("BIGIP_USERNAME"),
-  verify_tls: !(host == "127.0.0.1" && ENV["BIGIP_REST_TEST_INSECURE"] == "1")
+  verify_tls: !(host == "127.0.0.1" && ENV["BIGIP_REST_TEST_INSECURE"] == "1"),
+  ca_file: ENV["BIGIP_CA_FILE"]
 )
 providers = BigIP::Providers.in_memory(credentials: ->(_authority, _account) { ENV.fetch("BIGIP_PASSWORD") })
 driver = BigIP::RestDriver.new(connection)

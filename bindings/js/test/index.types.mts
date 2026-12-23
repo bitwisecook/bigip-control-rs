@@ -119,3 +119,7 @@ export function rewire(manifest: DesiredManifest, ingress: Record<string, Ingres
     topology: manifest, blueRevision: "blue", greenRevision: "green", ingress, rollout: { strategy: "blue_green" },
   });
 }
+
+Connection.https("bigip.example:443", "deploy", { caFile: process.env.BIGIP_CA_FILE });
+// @ts-expect-error: the authorities are PEM text
+Connection.https("bigip.example:443", "deploy", { caPem: new Uint8Array() });

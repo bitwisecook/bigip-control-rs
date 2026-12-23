@@ -67,6 +67,14 @@ proc ::adaptor_test::a_list_of_drivers_reads_and_writes_through_its_first_driver
         refused {BIGIP INVALID bigip.tcl.argument} {::bigip::RestDriver new $https -tmui $rest}
         refused {BIGIP INVALID bigip.tcl.argument} {::bigip::RestDriver new $rest}
         refused {BIGIP INVALID bigip.tcl.argument} {::bigip::Connection fixture nothing}
+        foreach options {
+            {-ca_pem {no certificate}} {-ca_pem {}} {-ca_file missing.pem}
+            {-ca_file missing.pem -ca_pem {no certificate}} {-ca_pem {no certificate} -verify_tls 0}
+        } {
+            refused {BIGIP INVALID bigip.connection.ca} {
+                ::bigip::Connection https bigip.example admin {*}$options
+            }
+        }
         refused {BIGIP INVALID bigip.tcl.argument} {::bigip::Connection exchange ::adaptor_test::send}
         refused {BIGIP INVALID bigip.tcl.argument} {::bigip::Connection https 127.0.0.1:1 ops -verify_tls maybe}
         if {![catch {::bigip::Connection new handle}]} {error "a connection has a public constructor"}

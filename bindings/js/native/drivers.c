@@ -28,7 +28,13 @@ static bool connection_arg(napi_env env, napi_value spec, bool sync, arena *text
         if (kind[0] == 'h') {
             bool verify = true;
             napi_get_value_bool(env, c, &verify);
-            result = bigip_connection_https(authority, account, verify, connection, error);
+            bigip_tls_options tls = {.insecure_skip_verify = !verify};
+            napi_value ca_file, ca_pem;
+            bool ok = element(env, spec, 4, &ca_file) && element(env, spec, 5, &ca_pem);
+            if (ok) tls.ca_file = optional_text(env, ca_file, texts, &ok);
+            if (ok) tls.ca_pem = optional_text(env, ca_pem, texts, &ok);
+            if (!ok) return false;
+            result = bigip_connection_https(authority, account, &tls, connection, error);
         } else {
             char *known_hosts = text_arg(env, c, texts);
             if (known_hosts == NULL) return false;

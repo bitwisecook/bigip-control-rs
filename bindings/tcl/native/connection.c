@@ -17,7 +17,7 @@ made(Tcl_Interp *interp, State *state, bigip_result result, Type type, void *poi
     return TCL_OK;
 }
 
-/* connection_https authority account verifies */
+/* connection_https authority account verifies ca: the ca has -ca_file and -ca_pem of the caller. */
 int
 cmd_connection_https(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
 {
@@ -25,11 +25,25 @@ cmd_connection_https(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
     if (Tcl_GetBooleanFromObj(interp, objv[2], &verifies) != TCL_OK) {
         return TCL_ERROR;
     }
+    Tcl_Size count;
+    Tcl_Obj **ca;
+    if (Tcl_ListObjGetElements(interp, objv[3], &count, &ca) != TCL_OK) {
+        return TCL_ERROR;
+    }
     Arena arena = {0};
+    bigip_tls_options tls = {.insecure_skip_verify = verifies == 0};
+    for (Tcl_Size i = 0; i + 1 < count; i += 2) {
+        const char *text = arena_text(&arena, state, ca[i + 1]);
+        if (strcmp(Tcl_GetString(ca[i]), "-ca_file") == 0) {
+            tls.ca_file = text;
+        } else {
+            tls.ca_pem = text;
+        }
+    }
     bigip_connection *connection = NULL;
     bigip_error *error = NULL;
     bigip_result result = bigip_connection_https(arena_text(&arena, state, objv[0]), arena_text(&arena, state, objv[1]),
-                                                 verifies != 0, &connection, &error);
+                                                 &tls, &connection, &error);
     arena_free(&arena);
     return made(interp, state, result, CONNECTION, connection, error);
 }

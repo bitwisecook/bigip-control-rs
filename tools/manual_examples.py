@@ -12,7 +12,8 @@ try:
 except ImportError:
     highlight = None
 
-REST_ENV = "Set BIGIP_HOST to the management host, BIGIP_USERNAME to the account and BIGIP_PASSWORD to its password."
+REST_ENV = "Set BIGIP_HOST to the management host, BIGIP_USERNAME to the account and BIGIP_PASSWORD to its password. " \
+    "If a private certificate authority signed the certificate of the device, set BIGIP_CA_FILE to its PEM file."
 
 
 def example_styles():

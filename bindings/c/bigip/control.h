@@ -136,8 +136,28 @@ typedef struct bigip_data {
  * uses a connection keeps it, so you can free yours.
  */
 typedef struct bigip_connection bigip_connection;
-/** HTTPS to a management authority, such as `bigip.example:443`, for one account. */
-bigip_result bigip_connection_https(const char *authority, const char *account, bool verify_tls,
+/**
+ * Whom an HTTPS connection trusts. Set all members to zero for the default: the certificate of the
+ * device must come from a public certificate authority. ca_file or ca_pem gives your own authorities,
+ * such as that of your company, as a PEM file or PEM text with one or more certificates. Then only
+ * those are trusted. The error code is `bigip.connection.ca` if you set both, or one of them with
+ * insecure_skip_verify, or if there is no certificate.
+ *
+ * The device must have a certificate with the name or the address that you connect to in its subject
+ * alternative name. The certificate that a new BIG-IP makes for itself normally does not have it, so
+ * it fails also when ca_file has that certificate.
+ */
+typedef struct bigip_tls_options {
+    bool insecure_skip_verify; /**< Only for a lab. The connection then carries no secret. */
+    const char *ca_file; /**< Path of a PEM file, or NULL. */
+    const char *ca_pem; /**< PEM text, or NULL. */
+} bigip_tls_options;
+/**
+ * HTTPS to a management authority, such as `bigip.example:443`, for one account. NULL options are the
+ * default. A certificate that is not trusted fails the first call, with the code
+ * `bigip.transport.certificate`, before the request is sent.
+ */
+bigip_result bigip_connection_https(const char *authority, const char *account, const bigip_tls_options *tls,
                                     bigip_connection **connection, bigip_error **error);
 /**
  * SSH to an authority, such as `bigip.example` or `bigip.example:2222`, for one account, with an

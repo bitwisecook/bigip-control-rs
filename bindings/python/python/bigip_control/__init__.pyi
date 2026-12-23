@@ -140,7 +140,28 @@ class Connection:
     """The transport to one authority. It holds no password: each login asks ``Providers.credentials``."""
 
     @staticmethod
-    def https(authority: str, account: str, *, verify_tls: bool = True) -> Connection: ...
+    def https(
+        authority: str,
+        account: str,
+        *,
+        verify_tls: bool = True,
+        ca_file: str | PathLike[str] | None = None,
+        ca_pem: str | bytes | None = None,
+    ) -> Connection:
+        """HTTPS to a management authority, such as ``bigip.example:443``, for one account.
+
+        The certificate of the device must come from a public certificate authority. ``ca_file`` or
+        ``ca_pem`` gives your own authorities, such as that of your company, as a PEM file or PEM text.
+        Then only those are trusted. The error code is ``bigip.connection.ca`` if you give both, or one
+        of them with ``verify_tls=False``, or if there is no certificate.
+
+        The first call fails with the code ``bigip.transport.certificate`` if the certificate is not
+        trusted, or does not have the name or the address that you connect to in its subject
+        alternative name. The certificate that a new BIG-IP makes for itself normally does not have it,
+        so it fails also as its own authority.
+
+        Turn ``verify_tls`` off only for a lab. The connection then carries no secret.
+        """
     @staticmethod
     def ssh(authority: str, account: str, known_hosts: str | PathLike[str]) -> Connection: ...
     @staticmethod

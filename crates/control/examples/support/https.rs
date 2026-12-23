@@ -4,7 +4,7 @@
 
 #![allow(dead_code, reason = "each example uses a part")]
 
-use std::{env, error::Error, sync::Arc};
+use std::{env, error::Error, path::PathBuf, sync::Arc};
 
 use bigip_control::{
     Call, Problem,
@@ -12,7 +12,10 @@ use bigip_control::{
     credential::{CredentialProvider, Password},
     driver::rest::RestDriver,
     secret::SecretResolver,
-    transport::{Connection, https::Options},
+    transport::{
+        Connection,
+        https::{CaCertificates, Options},
+    },
 };
 
 /// The credentials provider of the examples: the password is in
@@ -34,9 +37,12 @@ pub fn password() -> Arc<dyn CredentialProvider> {
 pub fn connection() -> Result<Connection, Box<dyn Error>> {
     let host = env::var("BIGIP_HOST")?;
     let port: u16 = env::var("BIGIP_REST_PORT").map_or(Ok(443), |value| value.parse())?;
+    // The certificate authority of your company or lab, if it is not a public one.
+    let ca_file = env::var_os("BIGIP_CA_FILE").map(PathBuf::from);
     let options = Options {
         verify_tls: host != "127.0.0.1"
             || env::var("BIGIP_REST_TEST_INSECURE").as_deref() != Ok("1"),
+        ca: CaCertificates::from_options(ca_file.as_deref(), None)?,
         ..Options::default()
     };
     Ok(Connection::https(

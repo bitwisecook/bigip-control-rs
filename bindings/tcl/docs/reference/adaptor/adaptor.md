@@ -53,7 +53,7 @@ try {
   handle and the objects that it owns. When the interpreter is deleted, the handles that
   stay are freed.
 - **Connection.** The transport to one authority. `https authority account
-  ?-verify_tls bool?`, `ssh authority account knownHosts`, `shell_over_rest https`,
+  ?-verify_tls bool? ?-ca_file path? ?-ca_pem text?`, `ssh authority account knownHosts`, `shell_over_rest https`,
   `asm_shell shell`, `file path`, `bytes name content`, `fixture device` (iControl REST and
   tmsh of the fixture) and `exchange exchange`. The exchange has the contract of
   [`Exchange`](../../index.md#write-an-exchange-in-tcl). A connection holds no password,

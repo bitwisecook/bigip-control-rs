@@ -41,6 +41,7 @@ The adaptor classifies a failure by the transport event, the HTTP status, and th
 | Event | Class | Second try |
 |---|---|---|
 | Connection refused, reset or closed; TLS or SSH failure; no reply before the exchange limit | `unavailable` | By the retry class and the delivery |
+| A TLS certificate or an SSH host key that is not trusted | `integrity` | No second try. The request was not sent. |
 | HTTP 502, 503 or 504; the REST service restarts; the configuration database is not in the running phase | `unavailable` | By the retry class. The driver waits for the running phase. |
 | HTTP 401 with an expired token | `unauthenticated` | One login, then again as `NotSent`, because the device did not act on the request |
 | HTTP 429, a limit of tokens or sessions, a task already in progress | `exhausted` | After the delay that the device gives, or a backoff |
@@ -100,7 +101,7 @@ Every layer has its own Rust error type, and each converts to one public error. 
 | `CancelledError` | `cancelled` | The caller cancelled. Before admission, nothing was sent. After admission, only the wait stopped: the run continues, and the field `run` has its handle. A language with a native cancellation gives that in place of this type. | Nothing before admission. After it, wait for the run, or stop it. |
 | `InDoubtError` | any | An effect was possibly applied. It carries the run. | Keep the run ID; `run.outcome()` later. Never send again. |
 | `PartialError` | any | Some items or participants failed and others succeeded. It carries each outcome. | Handle each item |
-| `IntegrityError` | `integrity` | A digest, a readback, an audit or an invariant does not agree | Stop, and report |
+| `IntegrityError` | `integrity` | A digest, a readback, an audit or an invariant does not agree, or the device does not prove its identity | Stop, and report |
 | `InternalError` | `internal` | A fault in the library | Report it |
 
 `InDoubtError` and `PartialError` are not classes. They wrap the problem of the last cause, with its class. In each language they are separate types, because a program must handle them in a different way.
