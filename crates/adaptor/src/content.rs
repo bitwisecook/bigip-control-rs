@@ -323,7 +323,8 @@ pub(crate) fn not_ascii(kind: &str, field: &str, value: &Value) -> Option<Proble
     let Value::Text(text) = value else {
         return None;
     };
-    if kind != "ltm/rule" || !matches!(field, crate::CODE | "definition") {
+    let source = [crate::CODE, "definition", "api-anonymous", "apiAnonymous"];
+    if kind != "ltm/rule" || !source.contains(&field) {
         return None;
     }
     let (at, found) = text.char_indices().find(|(_, c)| !c.is_ascii())?;
@@ -501,6 +502,10 @@ mod tests {
         assert!(check("when HTTP_REQUEST {\n    # plain\n}").is_ok());
         let refused = check("when HTTP_REQUEST {\n    # Gr\u{fc}\u{df}e\n}").unwrap_err();
         assert_eq!(refused.code, "bigip.content.ascii");
+        for name in ["definition", "api-anonymous", "apiAnonymous"] {
+            let refused = content().check("ltm/rule", name, &"# é".into());
+            assert_eq!(refused.unwrap_err().code, "bigip.content.ascii", "{name}");
+        }
         assert!(
             refused
                 .message
