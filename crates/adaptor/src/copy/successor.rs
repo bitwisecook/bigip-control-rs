@@ -9,22 +9,29 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use bigip_call::{Class, Problem};
 use bigip_object::{FieldState, ObjectRef, Observation, Origin, Presence, Value};
-use bigip_planner::{Change, Classification, Difference, Operation, Plan, root};
+use bigip_planner::{Change, Classification, Difference, Edit, Operation, Plan, root};
 
 use super::{access, logical_name, user_kinds, waf_actions};
 
 type Baselines = BTreeMap<ObjectRef, Observation>;
+/// The copy that traffic uses, for each object that gets traffic back.
+type SwitchBack = BTreeMap<ObjectRef, ObjectRef>;
+
+/// The names of the owner kind of `owner` that traffic uses.
+fn used(baselines: &Baselines, owner: &ObjectRef) -> BTreeSet<String> {
+    if crate::codec::asm::is_waf(&owner.kind) {
+        let names = waf_actions(baselines).map(|(.., named)| named.into());
+        names.collect()
+    } else {
+        access::named(baselines).map(|(_, named)| named).collect()
+    }
+}
 
 /// The other generations of `owner` that traffic uses, when it does not use
 /// `owner`: a switch put them in the place of `owner`.
 fn successors(baselines: &Baselines, owner: &ObjectRef) -> Vec<ObjectRef> {
     let name = owner.name.as_deref().unwrap_or_default();
-    let used: BTreeSet<String> = if crate::codec::asm::is_waf(&owner.kind) {
-        let names = waf_actions(baselines).map(|(.., named)| named.into());
-        names.collect()
-    } else {
-        access::named(baselines).map(|(_, named)| named).collect()
-    };
+    let used = used(baselines, owner);
     if used.contains(name) {
         return vec![];
     }
@@ -36,7 +43,7 @@ fn successors(baselines: &Baselines, owner: &ObjectRef) -> Vec<ObjectRef> {
 
 /// The generations that traffic uses in the place of the owners of `key`.
 /// Empty when traffic uses an owner, or when an owner has no copy.
-fn in_effect(baselines: &Baselines, key: &ObjectRef) -> Vec<ObjectRef> {
+fn in_effect(baselines: &Baselines, key: &ObjectRef, back: &SwitchBack) -> Vec<ObjectRef> {
     if user_kinds(&key.kind).is_empty() {
         return vec![];
     }
@@ -46,6 +53,9 @@ fn in_effect(baselines: &Baselines, key: &ObjectRef) -> Vec<ObjectRef> {
     };
     let mut out = Vec::new();
     for owner in owners {
+        if back.contains_key(&owner) {
+            return vec![];
+        }
         let copies = successors(baselines, &owner);
         if copies.is_empty() {
             return vec![];
@@ -79,7 +89,7 @@ fn counterpart(key: &ObjectRef, copy: &ObjectRef) -> ObjectRef {
 pub fn to_read(baselines: &Baselines, names: &[ObjectRef]) -> Vec<ObjectRef> {
     let mut out = BTreeSet::new();
     for key in names.iter().map(root) {
-        for copy in in_effect(baselines, key) {
+        for copy in in_effect(baselines, key, &SwitchBack::new()) {
             out.insert(counterpart(key, &copy));
             out.insert(copy);
         }
@@ -88,9 +98,75 @@ pub fn to_read(baselines: &Baselines, names: &[ObjectRef]) -> Vec<ObjectRef> {
     out.into_iter().collect()
 }
 
+/// The switches back of the edits. One whose copy is no longer in effect is a
+/// blocker, because a later change is in the place of the copy.
+fn switch_back(plan: &mut Plan, baselines: &Baselines, edits: &[Edit]) -> SwitchBack {
+    let mut out = SwitchBack::new();
+    for edit in edits {
+        let Edit::SwitchBack { key, copy } = edit else {
+            continue;
+        };
+        let name = |key: &ObjectRef| key.name.as_deref().unwrap_or_default().to_owned();
+        let used = used(baselines, key);
+        let other = used.iter().find(|one| {
+            logical_name(one) == logical_name(&name(key))
+                && **one != name(key)
+                && **one != name(copy)
+        });
+        if other.is_none() && used.contains(&name(copy)) {
+            out.insert(key.clone(), copy.clone());
+        } else if other.is_some() || !used.contains(&name(key)) {
+            plan.blockers.push(
+                Problem::new(
+                    Class::Stale,
+                    "bigip.revert.copy",
+                    format!("traffic no longer uses {copy}, so {key} cannot take its place again"),
+                )
+                .target(key.to_string()),
+            );
+        }
+    }
+    out
+}
+
+/// The operation on an object of `copy`, as one on the object of `original`.
+/// None for an operation outside the copy.
+#[must_use]
+pub fn on_original(op: &Operation, copy: &ObjectRef, original: &ObjectRef) -> Option<Operation> {
+    let owner = op.owner();
+    let of_copy = |name: &str| renamed(name, copy) == name;
+    if user_kinds(&owner.kind).is_empty() || !of_copy(owner.name.as_deref()?) {
+        return None;
+    }
+    let mut op = op.clone();
+    op.target = counterpart(&op.target, original);
+    for change in [&mut op.change, &mut op.inverse] {
+        if let Change::Set(value) = change {
+            rename(value, &|name| {
+                (name.starts_with('/') && of_copy(name)).then(|| renamed(name, original))
+            });
+        }
+    }
+    Some(op)
+}
+
+fn rename(value: &mut Value, new: &dyn Fn(&str) -> Option<String>) {
+    match value {
+        Value::Text(text) => {
+            if let Some(name) = new(text) {
+                *text = name.into();
+            }
+        }
+        Value::List(items) => items.iter_mut().for_each(|item| rename(item, new)),
+        _ => {}
+    }
+}
+
 /// Takes the operations out of the plan that the copy in effect already
-/// has, and refuses the others.
-pub fn settle(plan: &mut Plan, baselines: &Baselines) {
+/// has, and refuses the others. Gives the switches back that can go on: a
+/// change of their objects reaches the users.
+pub fn settle(plan: &mut Plan, baselines: &Baselines, edits: &[Edit]) -> SwitchBack {
+    let back = switch_back(plan, baselines, edits);
     let mut settled: BTreeSet<ObjectRef> = BTreeSet::new();
     let mut refused: BTreeMap<ObjectRef, ObjectRef> = BTreeMap::new();
     // A field that the original already has can be different in the copy.
@@ -100,7 +176,7 @@ pub fn settle(plan: &mut Plan, baselines: &Baselines) {
         .filter(|one| one.classification == Classification::NoChange)
         .filter_map(|one| unchanged(baselines, one));
     for op in kept.chain(plan.operations.iter().cloned()) {
-        let copies = in_effect(baselines, op.owner());
+        let copies = in_effect(baselines, op.owner(), &back);
         match copies.iter().find(|copy| !holds(baselines, &op, copy)) {
             Some(copy) => {
                 refused.insert(op.owner().clone(), copy.clone());
@@ -126,6 +202,7 @@ pub fn settle(plan: &mut Plan, baselines: &Baselines) {
             .target(owner.to_string()),
         );
     }
+    back
 }
 
 /// The state that an unchanged field keeps, as an operation. None for a whole

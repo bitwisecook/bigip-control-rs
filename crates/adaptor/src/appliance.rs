@@ -1092,8 +1092,7 @@ pub fn preview(
     if let Some(codec) = codec {
         preview_with(baselines, edits, codec)
     } else {
-        let (mut plan, warnings) = planned(baselines, edits);
-        let activations = activations(edits, &mut plan);
+        let (mut plan, warnings, choices) = planned(baselines, edits);
         let change = change(baselines, &plan);
         let units = if change
             .operations
@@ -1105,30 +1104,35 @@ pub fn preview(
             crate::codec::rest::units(&change)
         }
         .unwrap_or_default();
-        let units = crate::cycle::arrange_with(baselines, units, false, &activations)
-            .unwrap_or_else(|problem| {
+        let units = crate::cycle::arrange_with(baselines, units, false, &choices).unwrap_or_else(
+            |problem| {
                 plan.blockers.push(problem);
                 vec![]
-            });
-        let mut preview = in_place(Preview::new(plan, units), baselines, &activations);
+            },
+        );
+        let mut preview = in_place(Preview::new(plan, units), baselines, &choices.activations);
         preview.warnings.extend(warnings);
         preview
     }
 }
 
-/// The plan with the rules of BIG-IP on top of those of the planner, and its
-/// warnings.
+/// The plan with the rules of BIG-IP on top of those of the planner, its
+/// warnings, and the choices of the program.
 fn planned(
     baselines: &BTreeMap<ObjectRef, Observation>,
     edits: &[Edit],
-) -> (bigip_planner::Plan, Vec<Problem>) {
+) -> (bigip_planner::Plan, Vec<Problem>, crate::cycle::Choices) {
     let edits = crate::full_names::complete(edits);
     let edits = crate::codec::listener::one_translation(&edits, baselines);
     let mut plan = plan_with(baselines, &edits, Some(crate::schema()));
     crate::codec::listener::leave_out(&mut plan);
     refuse_fixed(&mut plan);
     refuse_device_set(&mut plan);
-    crate::copy::successor::settle(&mut plan, baselines);
+    let switch_back = crate::copy::successor::settle(&mut plan, baselines, &edits);
+    let choices = crate::cycle::Choices {
+        activations: activations(&edits, &mut plan),
+        switch_back,
+    };
     crate::full_names::refuse_short(&mut plan);
     refuse_script_text(&mut plan);
     declare_one_way(&mut plan);
@@ -1137,7 +1141,7 @@ fn planned(
     crate::codec::ssl::check(&edits, baselines, &mut plan);
     crate::new_secrets::refuse_missing(&mut plan, baselines);
     let warnings = crate::codec::listener::excluded_vlans(&plan.operations, baselines);
-    (plan, warnings)
+    (plan, warnings, choices)
 }
 
 /// Refuses a change of a field that the device takes only at creation. REST
@@ -1248,9 +1252,8 @@ fn preview_with(
     edits: &[Edit],
     codec: &dyn Transactions,
 ) -> Preview {
-    let (mut plan, warnings) = planned(baselines, edits);
-    let activations = activations(edits, &mut plan);
-    let units = codec.arrange(baselines, &change(baselines, &plan), &activations);
+    let (mut plan, warnings, choices) = planned(baselines, edits);
+    let units = codec.arrange(baselines, &change(baselines, &plan), &choices);
     let units: Vec<Unit> = match units {
         Ok(units) => units,
         Err(problem) => {
@@ -1259,7 +1262,7 @@ fn preview_with(
         }
     };
     let groups = groups(&units, codec);
-    let mut preview = in_place(Preview::new(plan, units), baselines, &activations);
+    let mut preview = in_place(Preview::new(plan, units), baselines, &choices.activations);
     preview.groups = groups;
     preview.warnings.extend(warnings);
     preview
