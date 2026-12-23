@@ -65,6 +65,7 @@ fn device() -> Device {
             "customPatterns": false, "exceptionPatterns": false, "fileContentDetection": false,
             "maskData": true, "enforcementMode": "ignore-urls-in-list",
             "lastCcnDigitsToExpose": 4, "lastSsnDigitsToExpose": 4},
+        "csrf-protection": {"enabled": true, "expirationTimeInSeconds": "disabled", "sslOnly": false},
         "behavioral-enforcement": {"enableBehavioralEnforcement": false},
         "cookie-settings": {"maximumCookieHeaderLength": "8192"},
         "header-settings": {"maximumHttpHeaderLength": "8192"},
@@ -210,8 +211,9 @@ fn revert(outcome: &blocking::CommitOutcome) {
 /// Sets each field to its first or its second value.
 fn set_all(tx: &mut blocking::Transaction, key: &ObjectRef, at: usize) {
     for field in writable(&key.kind) {
-        // The device gives the details of data guard only while it is on.
-        let at = if &*field.name == "data-guard-enabled" {
+        // The device gives the details of these two only while they are on.
+        let switch = ["data-guard-enabled", "csrf-protection-enabled"];
+        let at = if switch.contains(&&*field.name) {
             0
         } else {
             at
