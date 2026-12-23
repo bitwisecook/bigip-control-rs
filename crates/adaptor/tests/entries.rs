@@ -688,6 +688,9 @@ ltm virtual /P/shop {
     // An empty list with the flag on: the virtual server listens nowhere.
     assert_eq!(warnings(ENABLED, &[list(&[])]), 1);
     assert_eq!(warnings(ENABLED, &[list(&[]), flag(false)]), 0);
+    // Only the flag changes.
+    assert_eq!(warnings(LISTENER, &[flag(true)]), 1);
+    assert_eq!(warnings(ENABLED, &[flag(false)]), 1);
     // The order of the names has no meaning.
     assert_eq!(warnings(ENABLED, &[list(&["/P/b", "/P/a"])]), 0);
     let same = [list(&["/P/b", "/P/a"])];
@@ -697,6 +700,8 @@ ltm virtual /P/shop {
     assert_eq!(warnings("", &new(std::slice::from_ref(&vlans))), 1);
     let both = new(&[vlans, ("vlans-enabled", Value::Flag(true))]);
     assert_eq!(warnings("", &both), 0);
+    let only = new(&[("vlans-enabled", Value::Flag(true))]);
+    assert_eq!(warnings("", &only), 1);
 }
 
 #[test]
