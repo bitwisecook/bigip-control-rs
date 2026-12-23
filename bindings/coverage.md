@@ -32,6 +32,7 @@ that you use.
 | [Estate transaction](../crates/control/src/blocking/estate.rs) | Durable stage prepare, decision, switch and recovery | Rust and the [C ABI](c/docs/index.md#coordinate-an-estate-stage) expose stage transactions with optional DNS traffic paths. |
 | [journal](../crates/journal/src/lib.rs) | Encrypted checkpoints, so that an interrupted transaction can continue | Only in Rust. |
 | [estate::lifecycle](../crates/planner/src/lifecycle.rs) | Managed identity, observations, checked changes and fences | Plans use the identities and the observations. |
+| [managed](../crates/control/src/lib.rs) | Reads of the managed fields of one object, with a revision | Only in Rust. |
 | [model](../crates/control/src/model/mod.rs) | Typed keys and fields for BIG-IP objects | Native bindings use these types to read views and stage edits. |
 | [LTM endpoint projection](../crates/adaptor/src/projection.rs) | Resolves pool member destinations from their address or linked node and their port | Shared by protocol views and drafts and the Rust object example. |
 | [projection](../crates/adaptor/src/projection.rs) | Observations that do not depend on a driver, monitor policies and connection reads | All bindings can parse a monitor policy. All native bindings give observations, and you select the driver. |
@@ -44,7 +45,7 @@ that you use.
 | [driver::rest::routes](../crates/drivers/rest/src/routes.rs) | v21 endpoint catalogue, route binding and inspection | All native bindings can inspect the routes in the catalogue with GET, HEAD and OPTIONS. |
 | [secret](../crates/secrets/src/lib.rs) | Tokens, resolvers and agent maps | All native bindings have the same resolvers in their own language, and a driver and an adaptor that use them. A browser has the tokens and the map. |
 | [stats](../crates/adaptor/src/stats.rs) | Statistics joined to objects in a configuration view, with diagnostics for rows that could not be joined or decoded | Rust, C, C++, Go, Java, Node.js JavaScript and TypeScript, Kotlin, Python, Ruby, Swift and Tcl expose the device statistics facet. WebAssembly joins saved tmstat segments to an offline view. |
-| [status](../crates/adaptor/src/status.rs) | The state that a device gives for each object of a workload | Only in Rust. |
+| [status](../crates/adaptor/src/status.rs) | The state that a device gives for each object of a workload | Rust, C, Go and Python. |
 | [transport::ssh](../crates/transports/ssh/src/lib.rs) | SSH and SFTP carrier | All native bindings can select the SSH carrier for reads. |
 | [tls](../crates/adaptor/src/tls.rs) | Findings on certificates, SSL profiles and ciphers, from the view of a device or an archive | Only in Rust. |
 | [transport](../crates/transports/core/src/lib.rs) | HTTPS transport, credentials and delivery status | The REST connection options of each native binding select the HTTPS transport. Each native binding also accepts a REST driver that you write. |

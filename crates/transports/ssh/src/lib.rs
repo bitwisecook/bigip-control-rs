@@ -6,13 +6,16 @@
 //! The client runs in this process, so a host does not have to install `ssh`,
 //! `scp` or `sshpass`. The caller supplies an OpenSSH known-hosts file and the
 //! password. [`Ssh`] asks the credentials provider of its slot for the
-//! password at each connection, and keeps none. [`SshConnection`] holds the
-//! password itself, for the raw transport. Both are a [`TmshCarrier`], a
+//! password at each login, and keeps none. After a read, it keeps the
+//! connection for a short time for the next request. [`SshConnection`] holds
+//! the password itself, for the raw transport, and logs in for each request. Both are a [`TmshCarrier`], a
 //! [`ShellCarrier`] and a [`FileCarrier`]: they find the login shell of the
 //! account, and run each request in the form that the shell accepts.
 //!
-//! The functions are synchronous. Each exchange uses a private Tokio runtime
+//! The functions are synchronous. Each connection uses a private Tokio runtime
 //! with one thread.
+
+mod reuse;
 
 use std::fmt;
 use std::path::{Path, PathBuf};
@@ -25,18 +28,23 @@ use bigip_transport::{
     FileCarrier, ShellCarrier, ShellReply, ShellRequest, TmshCarrier, TmshReadCarrier, TmshReply,
     TmshRequest,
 };
+use reuse::{Kept, Open};
 use russh::client::{self, AuthResult, KeyboardInteractiveAuthResponse};
 use russh::keys::{PublicKeyOrCertificate, known_hosts, ssh_key};
-use russh::{ChannelMsg, MethodKind, Preferred, kex};
+use russh::{Channel, ChannelMsg, MethodKind, Preferred, kex};
 use russh_sftp::client::SftpSession;
 use russh_sftp::protocol::{OpenFlags, StatusCode};
 use serde::Deserialize;
 use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
+use tokio::net::TcpStream;
 
 pub use russh::Disconnect;
 
 /// The limit of one tmsh or shell request when the call has no deadline.
 pub const DEFAULT_TIMEOUT: Duration = Duration::from_secs(30);
+
+/// The limit to resolve the name and to connect, as in the HTTPS transport.
+const CONNECT_TIMEOUT: Duration = Duration::from_secs(5);
 
 /// Settings for password authentication to one appliance.
 ///
@@ -70,7 +78,12 @@ const fn default_port() -> u16 {
 }
 
 /// SSH to one appliance with the password that a credentials provider gives
-/// at each connection. It keeps no password.
+/// at each login. It keeps no password.
+///
+/// A tmsh read leaves its connection open for the next request, for 10
+/// seconds at most, and for 60 seconds after its login. A request that can
+/// change the device ends the connection, so the next read logs in again.
+/// Clones share the connection.
 ///
 /// If the host is not in `known_hosts`, the first connection records its key.
 /// If the key of a known host changes, the connection fails.
@@ -82,6 +95,7 @@ pub struct Ssh {
     username: String,
     known_hosts: PathBuf,
     credentials: CredentialSlot,
+    kept: Kept,
 }
 
 impl fmt::Debug for Ssh {
@@ -94,7 +108,7 @@ impl fmt::Debug for Ssh {
             .field("username", &self.username)
             .field("known_hosts", &self.known_hosts)
             .field("credentials", &self.credentials)
-            .finish()
+            .finish_non_exhaustive()
     }
 }
 
@@ -120,6 +134,7 @@ impl Ssh {
             username: username.into(),
             known_hosts: known_hosts.into(),
             credentials,
+            kept: Kept::default(),
         })
     }
 
@@ -163,6 +178,17 @@ impl Ssh {
             username: &self.username,
             password: password.reveal(),
             known_hosts: &self.known_hosts,
+        })
+    }
+
+    fn requests<T>(
+        &self,
+        call: &Call,
+        work: impl FnOnce(&Requests<'_>) -> Result<T, Problem>,
+    ) -> Result<T, Problem> {
+        work(&Requests {
+            kept: Some(&self.kept),
+            open: &|| self.with_login(call, |login| Open::new(login, call)),
         })
     }
 }
@@ -211,6 +237,17 @@ impl SshConnection {
             known_hosts: &self.known_hosts,
         }
     }
+
+    fn requests<T>(
+        &self,
+        call: &Call,
+        work: impl FnOnce(&Requests<'_>) -> Result<T, Problem>,
+    ) -> Result<T, Problem> {
+        work(&Requests {
+            kept: None,
+            open: &|| Open::new(&self.login(), call),
+        })
+    }
 }
 
 /// The already prepared forms of one tmsh exchange for the two login shells.
@@ -239,7 +276,7 @@ impl SshConnection {
         call: &Call,
         forms: &TmshForms<'_>,
     ) -> Result<(bool, Finished), Problem> {
-        run_prepared_tmsh(&self.login(), call, forms, &|| call.check())
+        self.requests(call, |to| to.prepared(call, forms, &|| call.check()))
     }
 }
 
@@ -256,37 +293,8 @@ impl Ssh {
         forms: &TmshForms<'_>,
         admit: &dyn Fn() -> Result<(), Problem>,
     ) -> Result<(bool, Finished), Problem> {
-        self.with_login(call, |login| run_prepared_tmsh(login, call, forms, admit))
+        self.requests(call, |to| to.prepared(call, forms, admit))
     }
-}
-
-fn run_prepared_tmsh(
-    login: &Login<'_>,
-    call: &Call,
-    forms: &TmshForms<'_>,
-    admit: &dyn Fn() -> Result<(), Problem>,
-) -> Result<(bool, Finished), Problem> {
-    let tmsh_login = std::cell::Cell::new(false);
-    let finished = exchange_admitted(login, call, admit, async |_, tmsh| {
-        tmsh_login.set(tmsh);
-        let (command, input) = if !tmsh {
-            (Some(forms.shell_command), forms.shell_input)
-        } else if let Some(command) = forms.tmsh_command {
-            (Some(command), None)
-        } else if let Some(input) = forms.tmsh_input {
-            (None, Some(input))
-        } else {
-            return Err(SshError::Output {
-                command: "tmsh".into(),
-                fault: "this change needs an account with a shell, not tmsh",
-            });
-        };
-        Ok((
-            command.map(str::to_owned),
-            input.map(|bytes| bytes.as_bytes().to_vec()),
-        ))
-    })?;
-    Ok((tmsh_login.get(), finished))
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -315,6 +323,14 @@ pub enum SshError {
     HostCertificate(String),
     #[error("host {host} refused the password of user {username}")]
     Password { host: String, username: String },
+    /// No connection, so nothing was sent: the name has no address, or the
+    /// port refused the connection or gave no answer.
+    #[error("cannot connect to {host} port {port}: {source}")]
+    Connect {
+        host: String,
+        port: u16,
+        source: std::io::Error,
+    },
     #[error("SSH failed")]
     Protocol(#[from] russh::Error),
     #[error("the file transfer failed")]
@@ -443,7 +459,15 @@ async fn connect_with(to: &Login<'_>) -> Result<Session, SshError> {
         known_hosts: to.known_hosts.into(),
     };
     let address = (to.host, to.port);
-    let mut session = client::connect(Arc::new(config()), address, policy).await?;
+    let stream = tokio::time::timeout(CONNECT_TIMEOUT, TcpStream::connect(address))
+        .await
+        .unwrap_or_else(|_| Err(std::io::ErrorKind::TimedOut.into()))
+        .map_err(|source| SshError::Connect {
+            host: to.host.into(),
+            port: to.port,
+            source,
+        })?;
+    let mut session = client::connect_stream(Arc::new(config()), stream, policy).await?;
     if log_in(&mut session, to).await? {
         Ok(session)
     } else {
@@ -527,37 +551,8 @@ pub async fn exchange(
     command: Option<&str>,
     input: Option<&str>,
 ) -> Result<Finished, SshError> {
-    const LIMIT: usize = 8 * 1024 * 1024;
-    let mut channel = session.channel_open_session().await?;
-    match command {
-        Some(command) => channel.exec(true, command).await?,
-        None => channel.request_shell(true).await?,
-    }
-    if let Some(input) = input {
-        channel.data(input.as_bytes()).await?;
-        channel.eof().await?;
-    }
-
-    let mut finished = Finished {
-        stdout: Vec::new(),
-        stderr: Vec::new(),
-        status: None,
-    };
-    while let Some(message) = channel.wait().await {
-        match message {
-            ChannelMsg::Data { data } => finished.stdout.extend_from_slice(&data),
-            ChannelMsg::ExtendedData { data, .. } => finished.stderr.extend_from_slice(&data),
-            ChannelMsg::ExitStatus { exit_status } => finished.status = Some(exit_status),
-            _ => {}
-        }
-        if finished.stdout.len() + finished.stderr.len() > LIMIT {
-            return Err(SshError::Output {
-                command: name.into(),
-                fault: "the output is larger than 8 MiB",
-            });
-        }
-    }
-    Ok(finished)
+    let channel = session.channel_open_session().await?;
+    exchange_bytes(channel, name, command, input.map(str::as_bytes)).await
 }
 
 /// Runs a command, and fails on an exit status other than 0.
@@ -731,7 +726,7 @@ async fn shell_download(
     const PART: usize = 4 * 1024 * 1024;
     let path = shell_quote(path);
     let read = async |command: String| {
-        let finished = exchange_bytes(session, Some(&command), None).await?;
+        let finished = exchange(session, &command, Some(&command), None).await?;
         match finished.status {
             Some(status) => Ok((status == 0).then_some(finished.stdout)),
             None => Err(SshError::Output {
@@ -798,7 +793,11 @@ fn problem(error: &SshError, sent: bool) -> Problem {
         SshError::Timeout(_) => Class::Deadline,
         _ => Class::Unavailable,
     };
-    let problem = Problem::new(class, "bigip.transport.ssh", error.to_string());
+    let code = match error {
+        SshError::Connect { .. } => "bigip.transport.not-sent",
+        _ => "bigip.transport.ssh",
+    };
+    let problem = Problem::new(class, code, error.to_string());
     if sent {
         problem.delivered(Delivery::MaybeDelivered)
     } else {
@@ -810,56 +809,34 @@ fn limit(call: &Call) -> Duration {
     call.remaining().unwrap_or(DEFAULT_TIMEOUT)
 }
 
-/// Runs one exchange, and says if the request possibly left this host. A call that
-/// ends during the login sends no request.
-fn exchange_once(
-    to: &Login<'_>,
-    call: &Call,
-    form: impl AsyncFnOnce(&Session, bool) -> Result<(Option<String>, Option<Vec<u8>>), SshError>,
-) -> Result<Finished, Problem> {
-    exchange_admitted(to, call, &|| call.check(), form)
+/// The command and the input of one request.
+type Form = (Option<String>, Option<Vec<u8>>);
+
+/// True for a request that only lists or shows, also after a change of the
+/// folder. A read in another form is only slower, because it logs in again.
+fn only_reads(command: &str) -> bool {
+    let mut words = command
+        .split(';')
+        .map(|part| part.split_whitespace().next());
+    words.all(|word| matches!(word, Some("cd" | "list" | "show")))
 }
 
-fn exchange_admitted(
-    to: &Login<'_>,
-    call: &Call,
-    admit: &dyn Fn() -> Result<(), Problem>,
-    form: impl AsyncFnOnce(&Session, bool) -> Result<(Option<String>, Option<Vec<u8>>), SshError>,
-) -> Result<Finished, Problem> {
-    call.check()?;
-    let sent = std::cell::Cell::new(false);
-    let finished = run(Deadline::after(limit(call)).apply(async {
-        let session = connect_with(to).await?;
-        let is_tmsh = has_tmsh_login(&session).await?;
-        let (command, input) = form(&session, is_tmsh).await?;
-        if let Err(refused) = admit() {
-            return Ok(Err(refused));
-        }
-        sent.set(true);
-        exchange_bytes(&session, command.as_deref(), input.as_deref())
-            .await
-            .map(Ok)
-    }));
-    let finished = finished.map_err(|error| problem(&error, sent.get()))??;
-    // The channel also ends without an error when the connection drops.
-    if finished.status.is_none() {
-        return Err(bigip_transport::lost_reply(
-            "the SSH channel closed without an exit status",
-        ));
-    }
-    Ok(finished)
+/// Where the requests of one account go: to the kept connection, or to a new
+/// one.
+struct Requests<'a> {
+    kept: Option<&'a Kept>,
+    open: &'a dyn Fn() -> Result<(Open, Deadline), Problem>,
 }
 
 /// Starts a command, or the login shell if there is none, with bytes as its
 /// input.
 async fn exchange_bytes(
-    session: &Session,
+    mut channel: Channel<client::Msg>,
+    name: &str,
     command: Option<&str>,
     input: Option<&[u8]>,
 ) -> Result<Finished, SshError> {
     const LIMIT: usize = 8 * 1024 * 1024;
-    let name = command.unwrap_or("the login shell");
-    let mut channel = session.channel_open_session().await?;
     match command {
         Some(command) => channel.exec(true, command).await?,
         None => channel.request_shell(true).await?,
@@ -894,16 +871,29 @@ fn exit(status: Option<u32>) -> Option<i32> {
     status.and_then(|status| i32::try_from(status).ok())
 }
 
-/// The exchanges of one login.
+/// The files of one login.
 impl Login<'_> {
-    /// SFTP: an administrator with a bash login only.
-    fn put(&self, call: &Call, path: &str, bytes: &[u8]) -> Result<(), Problem> {
+    /// Changes a file. A failure before the end of the login sent nothing.
+    fn change(
+        &self,
+        call: &Call,
+        work: impl AsyncFnOnce(&Session) -> Result<(), SshError>,
+    ) -> Result<(), Problem> {
         call.check()?;
+        let sent = std::cell::Cell::new(false);
         run(Deadline::after(limit(call)).apply(async {
             let session = connect_with(self).await?;
-            sftp_upload(&session, path, bytes).await
+            sent.set(true);
+            work(&session).await
         }))
-        .map_err(|error| problem(&error, true))
+        .map_err(|error| problem(&error, sent.get()))
+    }
+
+    /// SFTP: an administrator with a bash login only.
+    fn put(&self, call: &Call, path: &str, bytes: &[u8]) -> Result<(), Problem> {
+        self.change(call, async |session| {
+            sftp_upload(session, path, bytes).await
+        })
     }
 
     fn get(&self, call: &Call, path: &str, limit_bytes: u64) -> Result<Vec<u8>, Problem> {
@@ -936,12 +926,85 @@ impl Login<'_> {
     }
 
     fn remove(&self, call: &Call, path: &str) -> Result<(), Problem> {
+        self.change(call, async |session| delete_files(session, &[path]).await)
+    }
+}
+
+impl Requests<'_> {
+    /// Runs one exchange, and says if the request possibly left this host. A
+    /// request goes one time: only a kept connection that opens no channel
+    /// gives its place to a new login, and nothing was sent on it. After the
+    /// login, `admit` can still refuse to send.
+    fn exchange(
+        &self,
+        call: &Call,
+        reads: bool,
+        admit: &dyn Fn() -> Result<(), Problem>,
+        form: impl FnOnce(bool) -> Result<Form, SshError>,
+    ) -> Result<Finished, Problem> {
         call.check()?;
-        run(Deadline::after(limit(call)).apply(async {
-            let session = connect_with(self).await?;
-            delete_files(&session, &[path]).await
-        }))
-        .map_err(|error| problem(&error, true))
+        let kept = self.kept.map(|kept| (kept, kept.changes()));
+        let deadline = Deadline::after(limit(call));
+        let reused = kept.and_then(|(kept, _)| kept.take(call));
+        let (open, channel, deadline) = if let Some((open, channel)) = reused {
+            (open, channel, deadline)
+        } else {
+            let (open, deadline) = (self.open)()?;
+            let channel = open
+                .channel(deadline)
+                .map_err(|error| problem(&error, false))?;
+            (open, channel, deadline)
+        };
+        let (command, input) = form(open.tmsh).map_err(|error| problem(&error, false))?;
+        admit()?;
+        if let Some((kept, _)) = kept.filter(|_| !reads) {
+            kept.change();
+        }
+        let name = command.as_deref().unwrap_or("the login shell");
+        let finished = open
+            .block_on(deadline, async |_| {
+                exchange_bytes(channel, name, command.as_deref(), input.as_deref()).await
+            })
+            .map_err(|error| problem(&error, true))?;
+        // The channel also ends without an error when the connection drops.
+        if finished.status.is_none() {
+            return Err(bigip_transport::lost_reply(
+                "the SSH channel closed without an exit status",
+            ));
+        }
+        if let Some((kept, changes)) = kept.filter(|_| reads) {
+            kept.put(open, changes);
+        }
+        Ok(finished)
+    }
+
+    fn prepared(
+        &self,
+        call: &Call,
+        forms: &TmshForms<'_>,
+        admit: &dyn Fn() -> Result<(), Problem>,
+    ) -> Result<(bool, Finished), Problem> {
+        let mut tmsh_login = false;
+        let finished = self.exchange(call, false, admit, |tmsh| {
+            tmsh_login = tmsh;
+            let (command, input) = if !tmsh {
+                (Some(forms.shell_command), forms.shell_input)
+            } else if let Some(command) = forms.tmsh_command {
+                (Some(command), None)
+            } else if let Some(input) = forms.tmsh_input {
+                (None, Some(input))
+            } else {
+                return Err(SshError::Output {
+                    command: "tmsh".into(),
+                    fault: "this change needs an account with a shell, not tmsh",
+                });
+            };
+            Ok((
+                command.map(str::to_owned),
+                input.map(|text| text.as_bytes().to_vec()),
+            ))
+        })?;
+        Ok((tmsh_login, finished))
     }
 
     /// Runs tmsh in the form that the login shell accepts. With a tmsh login,
@@ -949,7 +1012,8 @@ impl Login<'_> {
     /// the login shell. With a bash login, the command goes to `tmsh -q -c`,
     /// and the input to `tmsh -q`.
     fn tmsh(&self, call: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
-        let finished = exchange_once(self, call, async |_, is_tmsh| {
+        let reads = request.input.is_none() && request.command.as_deref().is_some_and(only_reads);
+        let finished = self.exchange(call, reads, &|| call.check(), |is_tmsh| {
             Ok(match (is_tmsh, &request.command, &request.input) {
                 (true, Some(command), _) => (Some(command.clone()), None),
                 (true, None, Some(input)) => (None, Some(input.clone().into_bytes())),
@@ -980,10 +1044,15 @@ impl Login<'_> {
         shell_command: &str,
         tmsh_command: &str,
     ) -> Result<TmshReply, Problem> {
-        let finished = exchange_once(self, call, async |_, is_tmsh| {
-            let command = if is_tmsh { tmsh_command } else { shell_command };
-            Ok((Some(command.to_owned()), None))
-        })?;
+        let finished = self.exchange(
+            call,
+            only_reads(tmsh_command),
+            &|| call.check(),
+            |is_tmsh| {
+                let command = if is_tmsh { tmsh_command } else { shell_command };
+                Ok((Some(command.to_owned()), None))
+            },
+        )?;
         let text = |bytes| {
             String::from_utf8(bytes).map_err(|_| {
                 problem(
@@ -1011,7 +1080,7 @@ impl Login<'_> {
     fn shell(&self, call: &Call, request: &ShellRequest) -> Result<ShellReply, Problem> {
         const TRAILER: &str = "__bigip_shell_status=";
         let mut wrapped = false;
-        let finished = exchange_once(self, call, async |_, is_tmsh| {
+        let finished = self.exchange(call, false, &|| call.check(), |is_tmsh| {
             let input = request.input.clone();
             if is_tmsh {
                 wrapped = true;
@@ -1070,7 +1139,7 @@ impl FileCarrier for SshConnection {
 
 impl TmshCarrier for SshConnection {
     fn run(&self, call: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
-        self.login().tmsh(call, request)
+        self.requests(call, |to| to.tmsh(call, request))
     }
 
     fn protects_replies(&self) -> bool {
@@ -1089,17 +1158,17 @@ impl TmshReadCarrier for SshConnection {
         shell_command: &str,
         tmsh_command: &str,
     ) -> Result<TmshReply, Problem> {
-        self.login().read_tmsh(call, shell_command, tmsh_command)
+        self.requests(call, |to| to.read_tmsh(call, shell_command, tmsh_command))
     }
 }
 
 impl ShellCarrier for SshConnection {
     fn run(&self, call: &Call, request: &ShellRequest) -> Result<ShellReply, Problem> {
-        self.login().shell(call, request)
+        self.requests(call, |to| to.shell(call, request))
     }
 }
 
-/// Each exchange asks the provider for the password, before it connects.
+/// Each transfer asks the provider for the password, before it connects.
 impl FileCarrier for Ssh {
     fn put(&self, call: &Call, path: &str, bytes: &[u8]) -> Result<(), Problem> {
         self.with_login(call, |login| login.put(call, path, bytes))
@@ -1116,7 +1185,7 @@ impl FileCarrier for Ssh {
 
 impl TmshCarrier for Ssh {
     fn run(&self, call: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
-        self.with_login(call, |login| login.tmsh(call, request))
+        self.requests(call, |to| to.tmsh(call, request))
     }
 
     fn protects_replies(&self) -> bool {
@@ -1135,15 +1204,13 @@ impl TmshReadCarrier for Ssh {
         shell_command: &str,
         tmsh_command: &str,
     ) -> Result<TmshReply, Problem> {
-        self.with_login(call, |login| {
-            login.read_tmsh(call, shell_command, tmsh_command)
-        })
+        self.requests(call, |to| to.read_tmsh(call, shell_command, tmsh_command))
     }
 }
 
 impl ShellCarrier for Ssh {
     fn run(&self, call: &Call, request: &ShellRequest) -> Result<ShellReply, Problem> {
-        self.with_login(call, |login| login.shell(call, request))
+        self.requests(call, |to| to.shell(call, request))
     }
 }
 
@@ -1272,6 +1339,35 @@ mod tests {
             "[]",
         ] {
             assert!(split_authority(authority).is_err(), "{authority}");
+        }
+    }
+
+    #[test]
+    fn no_connection_is_not_sent() {
+        let dir = TempDir::new();
+        // Port 9 of this host takes no connection, and no name ends in
+        // `.invalid`.
+        for authority in ["127.0.0.1:9", "bigip.invalid"] {
+            let password = |_: &Call, _: &str, _: &str| Ok("fixture".into());
+            let slot = CredentialSlot::with(Arc::new(password));
+            let ssh = Ssh::new(authority, "admin", dir.known_hosts(), slot).unwrap();
+            let request = TmshRequest {
+                command: Some("show sys version".into()),
+                input: None,
+                secret: false,
+            };
+            let call = Call::new();
+            for problem in [
+                TmshCarrier::run(&ssh, &call, &request).unwrap_err(),
+                ssh.put(&call, "/shared/tmp/x", b"x").unwrap_err(),
+                ssh.get(&call, "/shared/tmp/x", 1).unwrap_err(),
+                ssh.remove(&call, "/shared/tmp/x").unwrap_err(),
+            ] {
+                assert_eq!(problem.class, Class::Unavailable, "{problem:?}");
+                assert_eq!(problem.code, "bigip.transport.not-sent");
+                assert_eq!(problem.delivery, Delivery::NotSent);
+                assert!(problem.message.starts_with("cannot connect to "));
+            }
         }
     }
 

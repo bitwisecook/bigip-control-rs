@@ -18,12 +18,13 @@ use bigip_call::{Call, Class, Delivery, Problem};
 use bigip_transport::{HttpExchange, HttpReply, HttpRequest};
 use rustls::pki_types::CertificateDer;
 use rustls::{CertificateError, RootCertStore};
+use ureq::config::Config;
 use ureq::http::header::HOST;
 use ureq::http::uri::Authority;
 use ureq::http::{Request, Response, Uri};
 use ureq::tls::{Certificate, PemItem, RootCerts};
-use ureq::unversioned::resolver::DefaultResolver;
-use ureq::unversioned::transport::{ConnectionDetails, Connector, DefaultConnector};
+use ureq::unversioned::resolver::{DefaultResolver, ResolvedSocketAddrs, Resolver};
+use ureq::unversioned::transport::{ConnectionDetails, Connector, DefaultConnector, NextTimeout};
 
 pub use ureq::http;
 
@@ -147,7 +148,7 @@ pub enum Error {
         reason: String,
     },
     /// No connection, so the request was not sent.
-    #[error("REST connection could not be established")]
+    #[error("REST connection could not be established: {0}")]
     Connect(#[source] ureq::Error),
     /// The exchange failed after the request was possibly sent.
     #[error("REST exchange failed")]
@@ -263,7 +264,7 @@ impl Https {
             agent: ureq::Agent::with_parts(
                 config,
                 ConnectionSetup::default(),
-                DefaultResolver::default(),
+                NameSetup::default(),
             ),
             response_limit: options.response_limit,
             protects_secrets,
@@ -402,10 +403,28 @@ impl Connector for ConnectionSetup {
         details: &ConnectionDetails,
         chained: Option<()>,
     ) -> Result<Option<Self::Out>, ureq::Error> {
-        self.0
-            .connect(details, chained)
-            .map_err(|error| ureq::Error::Io(std::io::Error::other(BeforeSend(error))))
+        self.0.connect(details, chained).map_err(before_send)
     }
+}
+
+/// Resolves the name. The error of the system for a name that has no address
+/// is the same type as the error of a lost connection.
+#[derive(Debug, Default)]
+struct NameSetup(DefaultResolver);
+
+impl Resolver for NameSetup {
+    fn resolve(
+        &self,
+        uri: &Uri,
+        config: &Config,
+        timeout: NextTimeout,
+    ) -> Result<ResolvedSocketAddrs, ureq::Error> {
+        self.0.resolve(uri, config, timeout).map_err(before_send)
+    }
+}
+
+fn before_send(error: ureq::Error) -> ureq::Error {
+    ureq::Error::Io(std::io::Error::other(BeforeSend(error)))
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -509,14 +528,19 @@ mod tests {
             connect_timeout: Duration::from_millis(200),
             ..Options::default()
         };
-        // Port 9 of this host takes no connection.
-        let https = Https::new("127.0.0.1:9", &options).unwrap();
-        let problem = https
-            .exchange(
-                &Call::new(),
-                &HttpRequest::new("GET", "/mgmt/tm/sys/version"),
-            )
-            .unwrap_err();
-        assert_eq!(problem.delivery, Delivery::NotSent, "{problem:?}");
+        // Port 9 of this host takes no connection, and no name ends in
+        // `.invalid`.
+        for authority in ["127.0.0.1:9", "bigip.invalid:443"] {
+            let https = Https::new(authority, &options).unwrap();
+            let problem = https
+                .exchange(
+                    &Call::new(),
+                    &HttpRequest::new("GET", "/mgmt/tm/sys/version"),
+                )
+                .unwrap_err();
+            assert_eq!(problem.class, Class::Unavailable, "{problem:?}");
+            assert_eq!(problem.code, "bigip.transport.not-sent");
+            assert_eq!(problem.delivery, Delivery::NotSent);
+        }
     }
 }

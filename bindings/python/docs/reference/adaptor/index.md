@@ -111,7 +111,9 @@ method returns an async transaction on `AsyncDevice`.
 
 `device.iapp_creation(name, template=(path, generation), parameters=token,
 owner=owner)` drafts creation of a classic iApp from a reviewed template and
-a versioned parameter reference.
+a versioned parameter reference. `tx.preview().warnings` lists what the plan
+cannot check and the program should, each with `code`, `target` and `reason`.
+A warning blocks nothing.
 
 `device.iapp_reconfiguration(name, template=(path, generation), parameters=token,
 owner=owner)` reruns the reviewed template of an existing service. Readback

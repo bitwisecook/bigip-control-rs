@@ -1288,7 +1288,7 @@ val ClientsslOcspStaplingResponses.clientsslProfile: String?
 val ClientsslOcspStaplingResponses.virtual: String?
     get() = virtual().orElse(null)
 
-/** File. */
+/** File. Only a replacement of the object changes it. */
 val DataGroupExternal.externalFileName: String?
     get() = externalFileName().orElse(null)
 
@@ -1312,7 +1312,7 @@ val DataGroupExternal.type: String?
 fun Transaction.edit(target: DataGroupExternal): DataGroupExternalEdit =
     edit(target.key(), ::DataGroupExternalEdit)
 
-/** File. */
+/** File. Only a replacement of the object changes it. */
 var DataGroupExternalEdit.externalFileName: String
     get() = writeOnly("external-file-name")
     set(value) = setExternalFileName(value)
@@ -4841,6 +4841,10 @@ val Nat.vlans: List<String>?
 val Node.address: Endpoint?
     get() = address().orElse(null)
 
+/** Connection limit. Default: `0`. */
+val Node.connectionLimit: Long?
+    get() = connectionLimit().orNull()
+
 /** Description. */
 val Node.description: String?
     get() = description().orElse(null)
@@ -4856,10 +4860,6 @@ val Node.ratio: Long?
 /** app-service. */
 val Node.appService: String?
     get() = appService().orElse(null)
-
-/** connection-limit. Default: `0`. */
-val Node.connectionLimit: Long?
-    get() = connectionLimit().orNull()
 
 /** dynamic-ratio. Default: `1`. */
 val Node.dynamicRatio: Long?
@@ -4897,6 +4897,11 @@ var NodeEdit.address: String
     get() = writeOnly("address")
     set(value) = setAddress(value)
 
+/** Connection limit. Default: `0`. */
+var NodeEdit.connectionLimit: Long
+    get() = writeOnly("connection-limit")
+    set(value) = setConnectionLimit(value)
+
 /** Description. */
 var NodeEdit.description: String
     get() = writeOnly("description")
@@ -4916,11 +4921,6 @@ var NodeEdit.ratio: Long
 var NodeEdit.appService: String
     get() = writeOnly("app-service")
     set(value) = setAppService(value)
-
-/** connection-limit. Default: `0`. */
-var NodeEdit.connectionLimit: Long
-    get() = writeOnly("connection-limit")
-    set(value) = setConnectionLimit(value)
 
 /** dynamic-ratio. Default: `1`. */
 var NodeEdit.dynamicRatio: Long
@@ -6760,6 +6760,10 @@ val PolicyRulesConditions.wsRequest: Boolean?
 val PolicyRulesConditions.wsResponse: Boolean?
     get() = wsResponse().orElse(null)
 
+/** Allow NAT. Default: `yes`. */
+val Pool.allowNat: String?
+    get() = allowNat().orElse(null)
+
 /** Description. */
 val Pool.description: String?
     get() = description().orElse(null)
@@ -6768,6 +6772,10 @@ val Pool.description: String?
 val Pool.loadBalancingMode: String?
     get() = loadBalancingMode().orElse(null)
 
+/** Priority group activation. Default: `0`. */
+val Pool.minActiveMembers: Long?
+    get() = minActiveMembers().orNull()
+
 /** Health monitors. */
 val Pool.monitor: String?
     get() = monitor().orElse(null)
@@ -6775,10 +6783,6 @@ val Pool.monitor: String?
 /** Members. */
 val Pool.members: Map<String, PoolMembers>
     get() = members()
-
-/** allow-nat. Default: `yes`. */
-val Pool.allowNat: String?
-    get() = allowNat().orElse(null)
 
 /** allow-snat. Default: `yes`. */
 val Pool.allowSnat: String?
@@ -6815,10 +6819,6 @@ val Pool.linkQosToClient: String?
 /** link-qos-to-server. Default: `65535`. */
 val Pool.linkQosToServer: String?
     get() = linkQosToServer().orElse(null)
-
-/** min-active-members. Default: `0`. */
-val Pool.minActiveMembers: Long?
-    get() = minActiveMembers().orNull()
 
 /** min-up-members. Default: `0`. */
 val Pool.minUpMembers: Long?
@@ -6871,6 +6871,11 @@ val Pool.profiles: List<String>?
 /** Returns the edit of a `ltm/pool` in this transaction. No I/O. */
 fun Transaction.edit(target: Pool): PoolEdit = edit(target.key(), ::PoolEdit)
 
+/** Allow NAT. Default: `yes`. */
+var PoolEdit.allowNat: String
+    get() = writeOnly("allow-nat")
+    set(value) = setAllowNat(value)
+
 /** Description. */
 var PoolEdit.description: String
     get() = writeOnly("description")
@@ -6881,6 +6886,11 @@ var PoolEdit.loadBalancingMode: String
     get() = writeOnly("load-balancing-mode")
     set(value) = setLoadBalancingMode(value)
 
+/** Priority group activation. Default: `0`. */
+var PoolEdit.minActiveMembers: Long
+    get() = writeOnly("min-active-members")
+    set(value) = setMinActiveMembers(value)
+
 /** Health monitors. */
 var PoolEdit.monitor: String
     get() = writeOnly("monitor")
@@ -6889,11 +6899,6 @@ var PoolEdit.monitor: String
 /** Members. */
 val PoolEdit.members: PartsEdit<PoolMembersEdit>
     get() = members()
-
-/** allow-nat. Default: `yes`. */
-var PoolEdit.allowNat: String
-    get() = writeOnly("allow-nat")
-    set(value) = setAllowNat(value)
 
 /** allow-snat. Default: `yes`. */
 var PoolEdit.allowSnat: String
@@ -6939,11 +6944,6 @@ var PoolEdit.linkQosToClient: String
 var PoolEdit.linkQosToServer: String
     get() = writeOnly("link-qos-to-server")
     set(value) = setLinkQosToServer(value)
-
-/** min-active-members. Default: `0`. */
-var PoolEdit.minActiveMembers: Long
-    get() = writeOnly("min-active-members")
-    set(value) = setMinActiveMembers(value)
 
 /** min-up-members. Default: `0`. */
 var PoolEdit.minUpMembers: Long
@@ -7013,9 +7013,17 @@ val PoolMembers.node: String?
 val PoolMembers.address: Endpoint?
     get() = address().orElse(null)
 
+/** Connection limit. Default: `0`. */
+val PoolMembers.connectionLimit: Long?
+    get() = connectionLimit().orNull()
+
 /** Description. */
 val PoolMembers.description: String?
     get() = description().orElse(null)
+
+/** Connection rate limit. Default: `disabled`. */
+val PoolMembers.rateLimit: String?
+    get() = rateLimit().orElse(null)
 
 /** Priority group. Default: `0`. */
 val PoolMembers.priorityGroup: Long?
@@ -7037,10 +7045,6 @@ val PoolMembers.session: String?
 val PoolMembers.appService: String?
     get() = appService().orElse(null)
 
-/** connection-limit. Default: `0`. */
-val PoolMembers.connectionLimit: Long?
-    get() = connectionLimit().orNull()
-
 /** dynamic-ratio. Default: `1`. */
 val PoolMembers.dynamicRatio: Long?
     get() = dynamicRatio().orNull()
@@ -7056,10 +7060,6 @@ val PoolMembers.inheritProfile: String?
 /** logging. Default: `disabled`. */
 val PoolMembers.logging: String?
     get() = logging().orElse(null)
-
-/** rate-limit. Default: `0`. */
-val PoolMembers.rateLimit: String?
-    get() = rateLimit().orElse(null)
 
 /** state. */
 val PoolMembers.state: String?
@@ -7083,10 +7083,20 @@ var PoolMembersEdit.address: String
     get() = writeOnly("address")
     set(value) = setAddress(value)
 
+/** Connection limit. Default: `0`. */
+var PoolMembersEdit.connectionLimit: Long
+    get() = writeOnly("connection-limit")
+    set(value) = setConnectionLimit(value)
+
 /** Description. */
 var PoolMembersEdit.description: String
     get() = writeOnly("description")
     set(value) = setDescription(value)
+
+/** Connection rate limit. Default: `disabled`. */
+var PoolMembersEdit.rateLimit: String
+    get() = writeOnly("rate-limit")
+    set(value) = setRateLimit(value)
 
 /** Priority group. Default: `0`. */
 var PoolMembersEdit.priorityGroup: Long
@@ -7113,11 +7123,6 @@ var PoolMembersEdit.appService: String
     get() = writeOnly("app-service")
     set(value) = setAppService(value)
 
-/** connection-limit. Default: `0`. */
-var PoolMembersEdit.connectionLimit: Long
-    get() = writeOnly("connection-limit")
-    set(value) = setConnectionLimit(value)
-
 /** dynamic-ratio. Default: `1`. */
 var PoolMembersEdit.dynamicRatio: Long
     get() = writeOnly("dynamic-ratio")
@@ -7132,11 +7137,6 @@ var PoolMembersEdit.inheritProfile: String
 var PoolMembersEdit.logging: String
     get() = writeOnly("logging")
     set(value) = setLogging(value)
-
-/** rate-limit. Default: `0`. */
-var PoolMembersEdit.rateLimit: String
-    get() = writeOnly("rate-limit")
-    set(value) = setRateLimit(value)
 
 /** state. */
 var PoolMembersEdit.state: String
@@ -12014,6 +12014,13 @@ val TrafficClass.sourcePort: Long?
 val UrlcatCloudCache.url: String?
     get() = url().orElse(null)
 
+/**
+ * Address status. Controls whether this virtual contributes to the health shown for its virtual
+ * address. Default: `yes`.
+ */
+val Virtual.addressStatus: String?
+    get() = addressStatus().orElse(null)
+
 /** Description. Operator-supplied description. */
 val Virtual.description: String?
     get() = description().orElse(null)
@@ -12068,13 +12075,6 @@ val Virtual.trafficMatchingCriteria: String?
 /** ACME HTTP-01 challenge. Default: `disabled`. */
 val Virtual.acmev2Challenge: String?
     get() = acmev2Challenge().orElse(null)
-
-/**
- * address-status. Controls whether this virtual contributes to the health shown for its virtual
- * address. Default: `yes`.
- */
-val Virtual.addressStatus: String?
-    get() = addressStatus().orElse(null)
 
 /** app-service. Application service that owns the object. */
 val Virtual.appService: String?
@@ -12345,6 +12345,14 @@ val Virtual.trafficClasses: List<String>?
 /** Returns the edit of a `ltm/virtual` in this transaction. No I/O. */
 fun Transaction.edit(target: Virtual): VirtualEdit = edit(target.key(), ::VirtualEdit)
 
+/**
+ * Address status. Controls whether this virtual contributes to the health shown for its virtual
+ * address. Default: `yes`.
+ */
+var VirtualEdit.addressStatus: String
+    get() = writeOnly("address-status")
+    set(value) = setAddressStatus(value)
+
 /** Description. Operator-supplied description. */
 var VirtualEdit.description: String
     get() = writeOnly("description")
@@ -12410,14 +12418,6 @@ var VirtualEdit.trafficMatchingCriteria: String
 var VirtualEdit.acmev2Challenge: String
     get() = writeOnly("acmev2-challenge")
     set(value) = setAcmev2Challenge(value)
-
-/**
- * address-status. Controls whether this virtual contributes to the health shown for its virtual
- * address. Default: `yes`.
- */
-var VirtualEdit.addressStatus: String
-    get() = writeOnly("address-status")
-    set(value) = setAddressStatus(value)
 
 /** app-service. Application service that owns the object. */
 var VirtualEdit.appService: String

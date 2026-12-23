@@ -46,7 +46,7 @@ public final class DataGroupExternal extends TypedObject {
     }
 
     /**
-     * File.
+     * File. Only a replacement of the object changes it.
      *
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it

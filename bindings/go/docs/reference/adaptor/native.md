@@ -317,6 +317,8 @@ reverted, err := outcome.Revert(ctx)
   switch. `Preview.InPlace` lists each owner that changes in place. Another
   mode is an error of the class `invalid`. An activation for another kind is
   the blocker `bigip.activation.kind`.
+- `Preview.Warnings` lists what the plan cannot check and the program should.
+  A warning blocks nothing.
 - `Device.Restore(stored)` makes a transaction from the stored form, also in
   another process. `Qualify` reads the device again.
 - A transaction has one user at a time. A second call at the same time gets

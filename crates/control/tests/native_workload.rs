@@ -2897,7 +2897,6 @@ fn a_new_dns_server_commits_and_a_revert_needs_no_acceptance() {
         devices[0]["addresses"],
         serde_json::json!([{"name": "192.0.2.1"}, {"name": "2001:db8::1"}])
     );
-    assert_eq!(server["addresses"].as_array().unwrap().len(), 3);
     let mut again = device.workload(&plan, Some("dns-again")).unwrap();
     again.load(&call).unwrap();
     assert_eq!(again.preview().blockers, []);

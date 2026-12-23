@@ -80,6 +80,9 @@ pub struct Preview {
     /// place, before the switch: the guarantee is weaker, and a stop after
     /// its store cannot remove the change.
     pub in_place: Vec<Problem>,
+    /// What the plan cannot check and the program should. A warning blocks
+    /// nothing.
+    pub warnings: Vec<Problem>,
     /// The groups of an ordered plan, when no single driver carries the
     /// switch: each group commits in its own native transaction, with its
     /// readback, so the guarantee is weaker than one switch. Empty when one
@@ -127,6 +130,11 @@ impl Preview {
             blockers: plan.blockers,
             irreversible: plan.irreversible,
             in_place: Vec::new(),
+            warnings: units
+                .iter()
+                .flat_map(Unit::each)
+                .filter_map(protected_inputs)
+                .collect(),
             groups: Vec::new(),
             typed_intent: None,
             creation_claims: None,
@@ -339,6 +347,13 @@ impl Preview {
             let keys = self.preserved.iter().map(crate::port::key_json);
             stored["preserved"] = keys.collect();
         }
+        if !self.warnings.is_empty() {
+            let warnings = self
+                .warnings
+                .iter()
+                .map(|p| json!({"code": p.code, "target": p.target, "reason": p.message}));
+            stored["warnings"] = warnings.collect();
+        }
         if let Some(claims) = &self.creation_claims {
             stored["creation_claims"] = json!(claims);
         }
@@ -353,6 +368,31 @@ impl Preview {
     pub fn digest(&self) -> String {
         stored_digest(&self.to_json())
     }
+}
+
+/// A warning for the protected inputs of an iApp. The plan has only their token,
+/// because a driver gets the value immediately before the write. The template
+/// decides where a value goes, so the driver cannot refuse it either.
+fn protected_inputs(unit: &Unit) -> Option<Problem> {
+    let engine = match unit.key.kind.path().as_str() {
+        bigip_planner::iapps::SERVICE => "iApp",
+        bigip_planner::iapps_lx::KIND => "iApps LX",
+        _ => return None,
+    };
+    unit.operations.iter().find_map(|op| match &op.change {
+        Change::Secret(token) => Some(
+            bigip_call::secret::problem(
+                "invalid_value",
+                format!(
+                    "the plan cannot read the inputs in {token}. If a secret input has a double \
+                     quote or a backslash, and the {engine} template puts it in a monitor, \
+                     BIG-IP can store a different value and report no error"
+                ),
+            )
+            .target(unit.key.to_string()),
+        ),
+        _ => None,
+    })
 }
 
 /// The digest of a stored preview, as [`Preview::digest`] gives it for the

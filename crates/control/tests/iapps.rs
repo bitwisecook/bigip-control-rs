@@ -265,6 +265,7 @@ fn retirement_preview_names_the_folder_and_declines_live_qualification_without_e
         .unwrap();
     transaction.load(&call).unwrap();
     let preview = transaction.preview();
+    assert_eq!(preview.warnings, [], "a retirement has no inputs");
     assert!(preview.is_ready(), "{:?}", preview.blockers);
     assert_eq!(preview.units[0].writes, ["/P/shop.app", "/P/shop.app/shop"]);
     assert_eq!(preview.inverse()[0].change, Change::Irreversible);
@@ -383,6 +384,12 @@ fn protected_creation_checks_the_reviewed_template_and_persists_acknowledgement(
         let preview = transaction.preview();
         assert!(preview.is_ready(), "{:?}", preview.blockers);
         assert_eq!(preview.units[0].writes, ["/P/shop.app", "/P/shop.app/shop"]);
+        assert_eq!(preview.warnings.len(), 1);
+        assert!(
+            preview.warnings[0]
+                .message
+                .contains("a double quote or a backslash")
+        );
         assert_protected_inputs_redacted(&transaction.stored().to_string());
         let unit = &preview.units_for_execution()[0];
         let receipts = Receipts::default();

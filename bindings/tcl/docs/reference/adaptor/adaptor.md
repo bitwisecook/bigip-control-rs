@@ -108,7 +108,9 @@ try {
   the type text. `::bigip::value null` is a null for `converge`. `::bigip::pending source`
   is a value that another resource gives later: `qualify` refuses it.
 - **Preview.** A dictionary with `digest`, `ready`, `changes`, `blockers`, `irreversible`,
-  `in_place`, `groups` and `json`.
+  `in_place`, `warnings`, `groups` and `json`.
+- **Warnings.** Each of `warnings` says what the plan cannot check and the program should:
+  a dictionary with `code`, `target` and `reason`. It blocks nothing.
 - **Irreversible.** Each step of `irreversible` has no inverse: a dictionary with `code`,
   `target` and `reason`.
 - **`accept_irreversible`.** Accepts these steps. Without it, `submit` and `commit` refuse

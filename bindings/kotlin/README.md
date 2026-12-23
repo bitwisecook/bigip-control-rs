@@ -122,6 +122,8 @@ device.transaction {
 - **Activation.** `activation(key, "in-place")` changes a WAF policy or an access
   profile that traffic uses before the switch, with no copy, and
   `preview().inPlace()` lists it. `"copy"` stages a copy and switches to it.
+- **Warnings.** `preview().warnings()` lists what the plan cannot check and the
+  program should. A warning blocks nothing.
 - **Ownership.** `adopt(keys, owner, actor, approval, managed, expected)` is a
   `suspend fun`. It records a `Claim` of each existing object in the journal, and
   writes nothing to the device. With `expected`, a change since that view throws
@@ -169,4 +171,8 @@ java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$sc
 The tests `test/adaptor/AdaptorTest.kt` and `test/model/KindsTest.kt` show each call. Run
 `KindsTestKt` with the classpath of `kotlin-kinds` in place of `kotlin-test`.
 `test/errors/ErrorsTest.kt` reads the shared table of error fixtures through
-`bindings/tests/test_errors.py kotlin`.
+`bindings/tests/test_errors.py kotlin`. `test/driver/ErrorMatrix.kt` fails an exchange in each
+way for `bindings/tests/test_error_matrix.py kotlin`.
+
+`make bundle` builds the module as `bigip-control-*-kotlin.jar`. See
+[Install from a bundle](../../docs/build-bindings.md#install-from-a-bundle).

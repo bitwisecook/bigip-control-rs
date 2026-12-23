@@ -5,7 +5,7 @@
 
 [source]
 name = "ltm-adaptor"
-origin = "Lab reads of 21.1.0.4: a saved configuration leaves out the session of a member that is user-enabled; the public tmsh reference gives the files of an SSL profile and of an external data group as names of file objects, and the defaults of connection-limit, rate-limit, allow-nat, min-active-members and address-status"
+origin = "Lab reads of 21.1.0.4: a saved configuration leaves out the session of a member that is user-enabled; the public tmsh reference gives the files of an SSL profile and of an external data group as names of file objects, and the defaults of connection-limit, rate-limit, allow-nat, min-active-members and address-status; LAB-94: tmsh and mcpd refuse another file for an external data group that exists, and REST answers 200 and keeps the old file"
 scope = "public"
 layer = "reviewed"
 
@@ -126,4 +126,5 @@ id = "ltm/data-group/external"
 name = "external-file-name"
 form = "link"
 to = ["sys/file/data-group"]
+replace-only = true
 display = "File"

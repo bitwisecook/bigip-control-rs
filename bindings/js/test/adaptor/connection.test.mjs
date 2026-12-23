@@ -294,3 +294,30 @@ test("a declared workload commits through the journal in both entries", { skip }
     });
   }
 });
+
+test("the inputs of an iApp give a warning", { skip }, async () => {
+  // A device with no iApp service, and a folder for it.
+  const exchange = {
+    send: async ({ target }) => ({
+      status: target.includes("/application/service/") ? 404 : 200,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ fullPath: "/P" }),
+    }),
+  };
+  const adaptor = await Adaptor.open({ "east-a": new RestDriver(Connection.exchange(exchange)) });
+  const device = adaptor.device("east-a");
+  const service = device.key("sys/application/service", "/P/shop.app/shop");
+  const tx = device.transaction();
+  tx.set(service, ["review"], JSON.stringify({ path: "/P/web", generation: 5 }));
+  tx.secret(service, ["parameters"], new SecretToken("inputs", { version: "v1" }));
+  await tx.load();
+  const preview = tx.preview();
+  assert.equal(preview.ready, true);
+  const [warning, ...others] = preview.warnings;
+  assert.deepEqual(others, []);
+  assert.equal(warning.target, "sys application service /P/shop.app/shop");
+  assert.ok(warning.reason.includes("a double quote or a backslash"), warning.reason);
+  assert.ok(Object.isFrozen(warning));
+  await tx.close();
+  await adaptor.close();
+});

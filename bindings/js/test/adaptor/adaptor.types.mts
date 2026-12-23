@@ -5,7 +5,7 @@
 
 import {
   Adaptor, BigipError, Connection, FixtureDevice, InDoubtError, InvalidError, Pending, Providers, RefusedError,
-  RestDriver, SecretToken, TmctlDriver, TmshDriver, isRetryable, type AttemptRecord, type Claim, type DeviceRef, type OperationRef, type Field, type InPlaceOwner, type IrreversibleStep, type ObservedObject, type Outcome, type Prepared, type Preview,
+  RestDriver, SecretToken, TmctlDriver, TmshDriver, isRetryable, type AttemptRecord, type Claim, type DeviceRef, type OperationRef, type Field, type InPlaceOwner, type IrreversibleStep, type ObservedObject, type Outcome, type Prepared, type Preview, type PreviewWarning,
   type Statistics,
   type OrderedGroup, type Run, type RunStatus, type SourceDifference, type SourceValue, type Value, type View,
 } from "../../index.mjs";
@@ -73,6 +73,8 @@ function statisticsDrivers(https: Connection, syncHttps: sync.Connection) {
   check(steps.length === 0, "a ratio has an inverse");
   const owners: readonly InPlaceOwner[] = tx.preview().inPlace;
   check(owners.length === 0, "a pool has no activation");
+  const warnings: readonly PreviewWarning[] = tx.preview().warnings;
+  check(warnings.length === 0, "a ratio has no warning");
   // @ts-expect-error A mode is copy or in-place.
   void (() => tx.activation(pool, "maybe"));
   tx.acceptIrreversible();
@@ -153,6 +155,8 @@ function statisticsDrivers(https: Connection, syncHttps: sync.Connection) {
   check(step === undefined, "a ratio has an inverse");
   const owner: sync.InPlaceOwner | undefined = tx.preview().inPlace[0];
   check(owner === undefined, "a pool has no activation");
+  const warning: sync.PreviewWarning | undefined = tx.preview().warnings[0];
+  check(warning === undefined, "a ratio has no warning");
   // @ts-expect-error The sync entry refuses an async exchange.
   const refused = new sync.RestDriver(sync.Connection.exchange({ send: async () => ({ status: 200 }) }));
   refuses(() => sync.Adaptor.open({ "east-a": refused }), "bigip.call.async-in-sync");

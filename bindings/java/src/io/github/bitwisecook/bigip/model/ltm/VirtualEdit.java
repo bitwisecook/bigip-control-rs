@@ -43,6 +43,21 @@ public final class VirtualEdit extends Edit {
     }
 
     /**
+     * Sets: Address status. Controls whether this virtual contributes to the health shown for its
+     * virtual address. Default: <code>yes</code>.
+     *
+     * @param value the value. Null is refused: call <code>clearAddressStatus</code>
+     */
+    public void setAddressStatus(String value) {
+        change("address-status", value, "clearAddressStatus");
+    }
+
+    /** Clears <code>address-status</code>: the field takes its default. */
+    public void clearAddressStatus() {
+        clearField("address-status");
+    }
+
+    /**
      * Sets: Description. Operator-supplied description.
      *
      * @param value the value. Null is refused: call <code>clearDescription</code>
@@ -203,21 +218,6 @@ public final class VirtualEdit extends Edit {
     /** Clears <code>acmev2-challenge</code>: the field takes its default. */
     public void clearAcmev2Challenge() {
         clearField("acmev2-challenge");
-    }
-
-    /**
-     * Sets: address-status. Controls whether this virtual contributes to the health shown for its
-     * virtual address. Default: <code>yes</code>.
-     *
-     * @param value the value. Null is refused: call <code>clearAddressStatus</code>
-     */
-    public void setAddressStatus(String value) {
-        change("address-status", value, "clearAddressStatus");
-    }
-
-    /** Clears <code>address-status</code>: the field takes its default. */
-    public void clearAddressStatus() {
-        clearField("address-status");
     }
 
     /**

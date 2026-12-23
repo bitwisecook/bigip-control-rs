@@ -136,7 +136,7 @@ fn a_cut_ssh_connection_is_a_lost_reply_and_not_a_success() {
             drop(seen);
             // An empty output is not an empty configuration.
             let soon = Call::within(std::time::Duration::from_millis(500));
-            assert!(driver.list(&soon, "ltm pool", None).is_err());
+            assert!(driver.list_all(&soon, "ltm pool").is_err());
         }
     }
 }
@@ -167,13 +167,36 @@ fn a_member_with_an_address_can_come_back_after_its_removal() {
         Bound::Codec(Arc::new(RestCodec::new(device))),
         Bound::Codec(Arc::new(TmshCodec::new(shell))),
     ] {
-        let baseline = view(&case, &bound).observation(&pool).unwrap().clone();
+        let baseline: bigip_object::Observation =
+            view(&case, &bound).observation(&pool).unwrap().clone();
         let entry = baseline.parts.values().next().unwrap().key.clone();
         let plan = plan(
-            &[(pool.clone(), baseline)].into(),
-            &[Edit::Delete { key: entry }],
+            &[(pool.clone(), baseline.clone())].into(),
+            &[Edit::Delete { key: entry.clone() }],
         );
         assert!(plan.irreversible.is_empty(), "{:?}", plan.irreversible);
-        assert!(matches!(plan.operations[0].inverse, Change::Create(_)));
+        let Change::Create(fields) = &plan.operations[0].inverse else {
+            panic!("a create")
+        };
+        for name in ["address", "monitor", "priority-group", "ratio"] {
+            assert!(fields.contains_key(name), "{name}");
+        }
+        for name in ["app-service", "metadata", "profiles", "session"] {
+            assert!(!fields.contains_key(name), "{name}");
+        }
+
+        let mut gone = baseline.clone();
+        gone.parts.retain(|_, part| part.key != entry);
+        let undo = Edit::Add {
+            key: entry,
+            fields: fields.clone(),
+        };
+        let undo = bigip_planner::plan(&[(pool.clone(), gone)].into(), &[undo]);
+        assert_eq!(undo.blockers, []);
+        for op in &undo.operations {
+            bigip_adaptor::content::content()
+                .check_operation(op)
+                .unwrap();
+        }
     }
 }

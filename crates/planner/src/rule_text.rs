@@ -7,7 +7,7 @@
 
 use std::collections::BTreeSet;
 
-use bigip_object::{Address, Kind, Value};
+use bigip_object::{Address, Endpoint, Kind, Value};
 
 /// True when both values are the same text of an iRule, apart from the
 /// whitespace before the first word and after the last one. The text between
@@ -29,6 +29,12 @@ pub fn same(kind: &Kind, field: &str, one: &Value, other: &Value) -> bool {
             if field == "addresses" && kind.path() == "gtm/server/devices" =>
         {
             one == other || addresses(one).is_some_and(|all| Some(all) == addresses(other))
+        }
+        (Value::Text(one), Value::Text(other))
+            if field == "destination" && kind.path() == "gtm/server/virtual-servers" =>
+        {
+            let endpoint = |text: &str| text.parse::<Endpoint>().ok();
+            one == other || endpoint(one).is_some_and(|it| Some(it) == endpoint(other))
         }
         _ => one == other,
     }
@@ -73,6 +79,15 @@ mod tests {
         assert!(eq("2001:DB8:0::1  192.0.2.1"));
         assert!(!eq("192.0.2.1"));
         assert!(!eq("192.0.2.1 name"));
+    }
+
+    #[test]
+    fn a_destination_of_a_dns_entry_compares_as_an_endpoint() {
+        let entry = Kind::new("gtm/server/virtual-servers");
+        let eq = |one: &str, other: &str| same(&entry, "destination", &one.into(), &other.into());
+        assert!(eq("2001:db8::1.80", "2001:DB8:0::1.80"));
+        assert!(eq("192.0.2.1:any", "192.0.2.1:0"));
+        assert!(!eq("192.0.2.1:80", "192.0.2.1:81"));
     }
 
     #[test]

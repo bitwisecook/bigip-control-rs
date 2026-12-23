@@ -41,8 +41,10 @@ REQUIREMENTS = {
     "go": ("cargo", "cc", "go"),
     "java": ("cargo", "cc", "javac", "jar", "java"),
     "javascript": ("cargo", "cc", "node", "npm"),
+    "kotlin": ("cargo", "cc", "javac", "jar", "java", "kotlinc"),
     "python": ("cargo", "maturin"),
     "ruby": ("cargo", "cc", "make", "gem", *ruby_binding.rubies()),
+    "swift": ("cargo", "cc", "swift"),
     "tcl": ("cargo", "cc"),
     "wasm": ("cargo", "rustup", "wasm-bindgen", "node", "npm"),
 }
@@ -439,6 +441,75 @@ def java_package(package, scratch, env):
 
 
 
+def kotlin_package(package, scratch, env):
+    """The classes of the Kotlin module, over the JAR and the JNI library of the Java package."""
+    home = Path(shutil.which("kotlinc")).resolve().parents[1]
+    # Homebrew puts the distribution in `libexec`.
+    libraries = next(folder for folder in (home / "libexec/lib", home / "lib") if folder.is_dir())
+    coroutines = libraries / "kotlinx-coroutines-core-jvm.jar"
+    java_jar = package / f"{NAME}.jar"
+    jar = package / f"{NAME}-kotlin.jar"
+    run("kotlinc", "-jvm-target", "21", "-cp", os.pathsep.join(map(str, (java_jar, coroutines))), "-d", jar,
+        BINDING / "kotlin/src")
+    run("jar", "--update", "--file", jar, "-C", ROOT, "LICENSE")
+    tests = scratch / "kotlin-tests"
+    classpath = os.pathsep.join(map(str, (java_jar, jar, coroutines)))
+    # The tests are separate programs that use some names two times.
+    for test in sorted((BINDING / "kotlin/test").rglob("*.kt")):
+        run("kotlinc", "-jvm-target", "21", "-cp", classpath, "-d", tests, test)
+    runtime = os.pathsep.join((classpath, str(tests), str(libraries / "kotlin-stdlib.jar")))
+    options = ("--enable-native-access=ALL-UNNAMED", "-Xcheck:jni", "-ea", f"-Djava.library.path={package}")
+    java = ("java", *options, "-cp", runtime)
+    loader = "io/github/bitwisecook/bigip/NativeLibrary.java"
+    check_old_library(BINDING / "java/src", loader, "sh", "-c",
+                      'javac --release 21 -d classes "$0" && cp="classes:$1" && shift && exec java -cp "$cp" "$@"',
+                      loader, runtime, *options, "KindsTestKt", env=env)
+    run(*java, "AdaptorTestKt", env=env)
+    run(*java, "KindsTestKt", env=env)
+    check_error_table("kotlin", *java, "ErrorsTestKt", env=env)
+    check_fault_table("kotlin", *java, "ErrorMatrixKt", env=env)
+
+
+def swift_package(package, scratch, env):
+    """The Swift sources with the C headers and the static library, for a dependency by path."""
+    sdk = scratch / "swift-sdk"
+    (sdk / "c").mkdir(parents=True)
+    (sdk / "lib").mkdir()
+    shutil.copy(BINDING / "c/bigip.h", sdk / "c")
+    shutil.copytree(BINDING / "c/bigip", sdk / "c/bigip")
+    shutil.copy(C_LIBRARY, sdk / "lib")
+    shutil.copy(ROOT / "LICENSE", sdk)
+    for path in run("git", "ls-files", "-z", "--cached", "--others", "--exclude-standard", "bindings/swift",
+                    capture=True).split("\0"):
+        if path and (ROOT / path).is_file():
+            target = sdk / Path(path).relative_to("bindings")
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(ROOT / path, target)
+    archive = package / f"{NAME}-swift.tar.gz"
+    pack_tar(archive, [(sdk, "bigip-control-swift")])
+
+    # The tests run in the extracted package, with the fixtures at the places that they expect.
+    installed, old = scratch / "swift-installed", scratch / "swift-old"
+    with tarfile.open(archive) as source:
+        source.extractall(installed, filter="data")
+        source.extractall(old, filter="data")
+    root = installed / "bigip-control-swift"
+    (root / "tests").symlink_to(BINDING / "tests")
+    # The library comes from the package, and from no other place.
+    swift_env = {key: value for key, value in env.items() if key not in ("BIGIP_CONTROL_LIB_DIR", "CARGO_TARGET_DIR")}
+    swift_env["BIGIP_ARCHIVE_FIXTURES"] = str(ROOT.parent / "bigip-archive-rs/fixtures")
+    run("swift", "test", cwd=root / "swift", env=swift_env)
+    consumer = root / "swift/Examples/Consumer"
+    output = run("swift", "run", "-q", cwd=consumer, env=swift_env, capture=True)
+    assert "committed: true" in output and "reverted: true" in output, output
+    client = root / "swift/Tests/ErrorMatrix"
+    run("swift", "build", cwd=client, env=swift_env)
+    check_fault_table("swift", client / ".build/debug/ErrorMatrix", env=swift_env)
+    # SwiftPM does not see a change of a system header, so each run is a new build.
+    check_old_library(old / root.name, "c/bigip/call.h", "sh", "-c",
+                      'rm -rf "$0/.build" && swift run -q --package-path "$0"', "swift/Examples/Consumer", env=swift_env)
+
+
 def npm_package(package, scratch, env, wasm=False):
     stage = scratch / ("npm-wasm" if wasm else "npm-js")
     stage.mkdir()
@@ -710,16 +781,18 @@ def bundle(out, strict):
             binary.mkdir()
             shutil.copy2(TARGET / "release/bigip-control-bridge", binary)
             env["PATH"] = str(binary) + os.pathsep + env["PATH"]
-        if any(name in available for name in ("c-cpp", "go", "java", "javascript", "ruby")):
+        if any(name in available for name in ("c-cpp", "go", "java", "javascript", "kotlin", "ruby", "swift")):
             run("cargo", "build", "--locked", "--release", "-p", "bigip-control-c", env=env)
         builders = {
             "cargo": lambda: cargo_sources(package, scratch),
             "c-cpp": lambda: c_package(package, scratch, env),
             "go": lambda: go_package(package, scratch, env),
             "java": lambda: java_package(package, scratch, env),
+            "kotlin": lambda: kotlin_package(package, scratch, env),
             "javascript": lambda: npm_package(package, scratch, env),
             "python": lambda: python_package(package, scratch, env),
             "ruby": lambda: ruby_package(package, scratch, env),
+            "swift": lambda: swift_package(package, scratch, env),
             "tcl": lambda: tcl_package(package, scratch, env),
             "wasm": lambda: npm_package(package, scratch, env, wasm=True),
         }

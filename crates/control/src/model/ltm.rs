@@ -2508,7 +2508,7 @@ read_kind! {
 }
 
 impl<'v> DataGroupExternal<'v> {
-    /// File.
+    /// File. Only a replacement of the object changes it.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -2558,7 +2558,7 @@ edit_kind! {
 impl DataGroupExternalEdit<'_> {
     /// Sets `external-file-name`.
     ///
-    /// File.
+    /// File. Only a replacement of the object changes it.
     pub fn set_external_file_name(&mut self, path: &str) -> &mut Self {
         self.0.set("external-file-name", link(path));
         self
@@ -10595,6 +10595,14 @@ impl<'v> Node<'v> {
         self.0.address("address")
     }
 
+    /// Connection limit. Default: `0`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn connection_limit(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("connection-limit")
+    }
+
     /// Description.
     ///
     /// # Errors
@@ -10625,14 +10633,6 @@ impl<'v> Node<'v> {
     /// `bigip.view.not-loaded` when the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
-    }
-
-    /// connection-limit. Default: `0`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn connection_limit(&self) -> Result<Option<i64>, Error> {
-        self.0.integer("connection-limit")
     }
 
     /// dynamic-ratio. Default: `1`.
@@ -10713,6 +10713,20 @@ impl NodeEdit<'_> {
         self
     }
 
+    /// Sets `connection-limit`.
+    ///
+    /// Connection limit. Default: `0`.
+    pub fn set_connection_limit(&mut self, value: i64) -> &mut Self {
+        self.0.set("connection-limit", Value::Integer(value));
+        self
+    }
+
+    /// Clears `connection-limit`.
+    pub fn clear_connection_limit(&mut self) -> &mut Self {
+        self.0.clear("connection-limit");
+        self
+    }
+
     /// Sets `description`.
     ///
     /// Description.
@@ -10766,20 +10780,6 @@ impl NodeEdit<'_> {
     /// Clears `app-service`.
     pub fn clear_app_service(&mut self) -> &mut Self {
         self.0.clear("app-service");
-        self
-    }
-
-    /// Sets `connection-limit`.
-    ///
-    /// connection-limit. Default: `0`.
-    pub fn set_connection_limit(&mut self, value: i64) -> &mut Self {
-        self.0.set("connection-limit", Value::Integer(value));
-        self
-    }
-
-    /// Clears `connection-limit`.
-    pub fn clear_connection_limit(&mut self) -> &mut Self {
-        self.0.clear("connection-limit");
         self
     }
 
@@ -14652,6 +14652,14 @@ read_kind! {
 }
 
 impl<'v> Pool<'v> {
+    /// Allow NAT. Default: `yes`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn allow_nat(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("allow-nat")
+    }
+
     /// Description.
     ///
     /// # Errors
@@ -14668,6 +14676,14 @@ impl<'v> Pool<'v> {
         self.0.text("load-balancing-mode")
     }
 
+    /// Priority group activation. Default: `0`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn min_active_members(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("min-active-members")
+    }
+
     /// Health monitors.
     ///
     /// # Errors
@@ -14680,14 +14696,6 @@ impl<'v> Pool<'v> {
     #[must_use]
     pub fn members(&self) -> BTreeMap<&'v str, PoolMembers<'v>> {
         self.0.parts()
-    }
-
-    /// allow-nat. Default: `yes`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn allow_nat(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("allow-nat")
     }
 
     /// allow-snat. Default: `yes`.
@@ -14760,14 +14768,6 @@ impl<'v> Pool<'v> {
     /// `bigip.view.not-loaded` when the load did not read it.
     pub fn link_qos_to_server(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("link-qos-to-server")
-    }
-
-    /// min-active-members. Default: `0`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn min_active_members(&self) -> Result<Option<i64>, Error> {
-        self.0.integer("min-active-members")
     }
 
     /// min-up-members. Default: `0`.
@@ -14874,6 +14874,20 @@ edit_kind! {
 }
 
 impl PoolEdit<'_> {
+    /// Sets `allow-nat`.
+    ///
+    /// Allow NAT. Default: `yes`.
+    pub fn set_allow_nat(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("allow-nat", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `allow-nat`.
+    pub fn clear_allow_nat(&mut self) -> &mut Self {
+        self.0.clear("allow-nat");
+        self
+    }
+
     /// Sets `description`.
     ///
     /// Description.
@@ -14902,6 +14916,20 @@ impl PoolEdit<'_> {
         self
     }
 
+    /// Sets `min-active-members`.
+    ///
+    /// Priority group activation. Default: `0`.
+    pub fn set_min_active_members(&mut self, value: i64) -> &mut Self {
+        self.0.set("min-active-members", Value::Integer(value));
+        self
+    }
+
+    /// Clears `min-active-members`.
+    pub fn clear_min_active_members(&mut self) -> &mut Self {
+        self.0.clear("min-active-members");
+        self
+    }
+
     /// Sets `monitor`.
     ///
     /// Health monitors.
@@ -14919,20 +14947,6 @@ impl PoolEdit<'_> {
     /// Members.
     pub fn members(&mut self) -> PartsEdit<'_, PoolMembersEdit<'_>> {
         self.0.parts("members")
-    }
-
-    /// Sets `allow-nat`.
-    ///
-    /// allow-nat. Default: `yes`.
-    pub fn set_allow_nat(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("allow-nat", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `allow-nat`.
-    pub fn clear_allow_nat(&mut self) -> &mut Self {
-        self.0.clear("allow-nat");
-        self
     }
 
     /// Sets `allow-snat`.
@@ -15060,20 +15074,6 @@ impl PoolEdit<'_> {
     /// Clears `link-qos-to-server`.
     pub fn clear_link_qos_to_server(&mut self) -> &mut Self {
         self.0.clear("link-qos-to-server");
-        self
-    }
-
-    /// Sets `min-active-members`.
-    ///
-    /// min-active-members. Default: `0`.
-    pub fn set_min_active_members(&mut self, value: i64) -> &mut Self {
-        self.0.set("min-active-members", Value::Integer(value));
-        self
-    }
-
-    /// Clears `min-active-members`.
-    pub fn clear_min_active_members(&mut self) -> &mut Self {
-        self.0.clear("min-active-members");
         self
     }
 
@@ -15274,12 +15274,28 @@ impl<'v> PoolMembers<'v> {
         self.0.address("address")
     }
 
+    /// Connection limit. Default: `0`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn connection_limit(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("connection-limit")
+    }
+
     /// Description.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
+    }
+
+    /// Connection rate limit. Default: `disabled`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn rate_limit(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("rate-limit")
     }
 
     /// Priority group. Default: `0`.
@@ -15322,14 +15338,6 @@ impl<'v> PoolMembers<'v> {
         self.0.text("app-service")
     }
 
-    /// connection-limit. Default: `0`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn connection_limit(&self) -> Result<Option<i64>, Error> {
-        self.0.integer("connection-limit")
-    }
-
     /// dynamic-ratio. Default: `1`.
     ///
     /// # Errors
@@ -15360,14 +15368,6 @@ impl<'v> PoolMembers<'v> {
     /// `bigip.view.not-loaded` when the load did not read it.
     pub fn logging(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("logging")
-    }
-
-    /// rate-limit. Default: `0`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn rate_limit(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("rate-limit")
     }
 
     /// state.
@@ -15430,6 +15430,20 @@ impl PoolMembersEdit<'_> {
         self
     }
 
+    /// Sets `connection-limit`.
+    ///
+    /// Connection limit. Default: `0`.
+    pub fn set_connection_limit(&mut self, value: i64) -> &mut Self {
+        self.0.set("connection-limit", Value::Integer(value));
+        self
+    }
+
+    /// Clears `connection-limit`.
+    pub fn clear_connection_limit(&mut self) -> &mut Self {
+        self.0.clear("connection-limit");
+        self
+    }
+
     /// Sets `description`.
     ///
     /// Description.
@@ -15441,6 +15455,20 @@ impl PoolMembersEdit<'_> {
     /// Clears `description`.
     pub fn clear_description(&mut self) -> &mut Self {
         self.0.clear("description");
+        self
+    }
+
+    /// Sets `rate-limit`.
+    ///
+    /// Connection rate limit. Default: `disabled`.
+    pub fn set_rate_limit(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("rate-limit", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `rate-limit`.
+    pub fn clear_rate_limit(&mut self) -> &mut Self {
+        self.0.clear("rate-limit");
         self
     }
 
@@ -15514,20 +15542,6 @@ impl PoolMembersEdit<'_> {
         self
     }
 
-    /// Sets `connection-limit`.
-    ///
-    /// connection-limit. Default: `0`.
-    pub fn set_connection_limit(&mut self, value: i64) -> &mut Self {
-        self.0.set("connection-limit", Value::Integer(value));
-        self
-    }
-
-    /// Clears `connection-limit`.
-    pub fn clear_connection_limit(&mut self) -> &mut Self {
-        self.0.clear("connection-limit");
-        self
-    }
-
     /// Sets `dynamic-ratio`.
     ///
     /// dynamic-ratio. Default: `1`.
@@ -15567,20 +15581,6 @@ impl PoolMembersEdit<'_> {
     /// Clears `logging`.
     pub fn clear_logging(&mut self) -> &mut Self {
         self.0.clear("logging");
-        self
-    }
-
-    /// Sets `rate-limit`.
-    ///
-    /// rate-limit. Default: `0`.
-    pub fn set_rate_limit(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("rate-limit", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `rate-limit`.
-    pub fn clear_rate_limit(&mut self) -> &mut Self {
-        self.0.clear("rate-limit");
         self
     }
 
@@ -26764,6 +26764,14 @@ read_kind! {
 }
 
 impl<'v> Virtual<'v> {
+    /// Address status. Controls whether this virtual contributes to the health shown for its virtual address. Default: `yes`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn address_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("address-status")
+    }
+
     /// Description. Operator-supplied description.
     ///
     /// # Errors
@@ -26850,14 +26858,6 @@ impl<'v> Virtual<'v> {
     /// `bigip.view.not-loaded` when the load did not read it.
     pub fn acmev2_challenge(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("acmev2-challenge")
-    }
-
-    /// address-status. Controls whether this virtual contributes to the health shown for its virtual address. Default: `yes`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn address_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("address-status")
     }
 
     /// app-service. Application service that owns the object.
@@ -27308,6 +27308,20 @@ edit_kind! {
 }
 
 impl VirtualEdit<'_> {
+    /// Sets `address-status`.
+    ///
+    /// Address status. Controls whether this virtual contributes to the health shown for its virtual address. Default: `yes`.
+    pub fn set_address_status(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("address-status", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `address-status`.
+    pub fn clear_address_status(&mut self) -> &mut Self {
+        self.0.clear("address-status");
+        self
+    }
+
     /// Sets `description`.
     ///
     /// Description. Operator-supplied description.
@@ -27459,20 +27473,6 @@ impl VirtualEdit<'_> {
     /// Clears `acmev2-challenge`.
     pub fn clear_acmev2_challenge(&mut self) -> &mut Self {
         self.0.clear("acmev2-challenge");
-        self
-    }
-
-    /// Sets `address-status`.
-    ///
-    /// address-status. Controls whether this virtual contributes to the health shown for its virtual address. Default: `yes`.
-    pub fn set_address_status(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("address-status", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `address-status`.
-    pub fn clear_address_status(&mut self) -> &mut Self {
-        self.0.clear("address-status");
         self
     }
 

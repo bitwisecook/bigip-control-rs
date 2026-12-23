@@ -1461,7 +1461,8 @@ class DataGroupExternal : public ::bigip::model::Object {
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit DataGroupExternal(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "DataGroupExternal") {}
-    /** File. @throws bigip::not_loaded_error If the load did not read it. */
+    /** File. Only a replacement of the object changes it. @throws bigip::not_loaded_error If the load did not read it.
+     */
     ::std::optional<::std::string> external_file_name() const { return text_("external-file-name"); }
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
@@ -5137,6 +5138,8 @@ class Node : public ::bigip::model::Object {
     /** Address. Only a replacement of the object changes it. @throws bigip::not_loaded_error If the load did not read
      * it. */
     ::std::optional<::bigip::AddressText> address() const { return address_("address"); }
+    /** Connection limit. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> connection_limit() const { return integer_("connection-limit"); }
     /** Description. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** Health monitors. Default: `default`. @throws bigip::not_loaded_error If the load did not read it. */
@@ -5145,8 +5148,6 @@ class Node : public ::bigip::model::Object {
     ::std::optional<::std::int64_t> ratio() const { return integer_("ratio"); }
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** connection-limit. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::int64_t> connection_limit() const { return integer_("connection-limit"); }
     /** dynamic-ratio. Default: `1`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> dynamic_ratio() const { return integer_("dynamic-ratio"); }
     /** ephemeral. Default: `false`. The device sets it. @throws bigip::not_loaded_error If the load did not read it. */
@@ -5181,6 +5182,10 @@ class NodeEdit : public ::bigip::model::Edit {
     void address(::std::string_view value) { assign_("address", ::bigip::Value(value)); }
     /** Gives `address` back its default. */
     void clear_address() { unset_("address"); }
+    /** Sets `connection-limit`. */
+    void connection_limit(::std::int64_t value) { assign_("connection-limit", ::bigip::Value(value)); }
+    /** Gives `connection-limit` back its default. */
+    void clear_connection_limit() { unset_("connection-limit"); }
     /** Sets `description`. */
     void description(::std::string_view value) { assign_("description", ::bigip::Value(value)); }
     /** Gives `description` back its default. */
@@ -5197,10 +5202,6 @@ class NodeEdit : public ::bigip::model::Edit {
     void app_service(::std::string_view value) { assign_("app-service", ::bigip::Value(value)); }
     /** Gives `app-service` back its default. */
     void clear_app_service() { unset_("app-service"); }
-    /** Sets `connection-limit`. */
-    void connection_limit(::std::int64_t value) { assign_("connection-limit", ::bigip::Value(value)); }
-    /** Gives `connection-limit` back its default. */
-    void clear_connection_limit() { unset_("connection-limit"); }
     /** Sets `dynamic-ratio`. */
     void dynamic_ratio(::std::int64_t value) { assign_("dynamic-ratio", ::bigip::Value(value)); }
     /** Gives `dynamic-ratio` back its default. */
@@ -6432,16 +6433,18 @@ class Pool : public ::bigip::model::Object {
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::manage;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit Pool(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "Pool") {}
+    /** Allow NAT. Default: `yes`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> allow_nat() const { return text_("allow-nat"); }
     /** Description. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** Load balancing method. Default: `round-robin`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> load_balancing_mode() const { return text_("load-balancing-mode"); }
+    /** Priority group activation. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> min_active_members() const { return integer_("min-active-members"); }
     /** Health monitors. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> monitor() const { return text_("monitor"); }
     /** Members. Each part, by name. */
     ::std::map<::std::string, PoolMembers> members() const;
-    /** allow-nat. Default: `yes`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> allow_nat() const { return text_("allow-nat"); }
     /** allow-snat. Default: `yes`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> allow_snat() const { return text_("allow-snat"); }
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
@@ -6460,8 +6463,6 @@ class Pool : public ::bigip::model::Object {
     ::std::optional<::std::string> link_qos_to_client() const { return text_("link-qos-to-client"); }
     /** link-qos-to-server. Default: `65535`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> link_qos_to_server() const { return text_("link-qos-to-server"); }
-    /** min-active-members. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::int64_t> min_active_members() const { return integer_("min-active-members"); }
     /** min-up-members. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> min_up_members() const { return integer_("min-up-members"); }
     /** min-up-members-action. Default: `failover`. @throws bigip::not_loaded_error If the load did not read it. */
@@ -6502,6 +6503,10 @@ class PoolEdit : public ::bigip::model::Edit {
      */
     PoolEdit(::bigip::Transaction &transaction, ::bigip::KeyView key, ::std::vector<::std::string> path = {})
         : ::bigip::model::Edit(transaction, key, kind, "PoolEdit", ::std::move(path)) {}
+    /** Sets `allow-nat`. */
+    void allow_nat(::std::string_view value) { assign_("allow-nat", ::bigip::Value(value)); }
+    /** Gives `allow-nat` back its default. */
+    void clear_allow_nat() { unset_("allow-nat"); }
     /** Sets `description`. */
     void description(::std::string_view value) { assign_("description", ::bigip::Value(value)); }
     /** Gives `description` back its default. */
@@ -6510,16 +6515,16 @@ class PoolEdit : public ::bigip::model::Edit {
     void load_balancing_mode(::std::string_view value) { assign_("load-balancing-mode", ::bigip::Value(value)); }
     /** Gives `load-balancing-mode` back its default. */
     void clear_load_balancing_mode() { unset_("load-balancing-mode"); }
+    /** Sets `min-active-members`. */
+    void min_active_members(::std::int64_t value) { assign_("min-active-members", ::bigip::Value(value)); }
+    /** Gives `min-active-members` back its default. */
+    void clear_min_active_members() { unset_("min-active-members"); }
     /** Sets `monitor`. */
     void monitor(::std::string_view value) { assign_("monitor", ::bigip::Value(value)); }
     /** Gives `monitor` back its default. */
     void clear_monitor() { unset_("monitor"); }
     /** The edits of the parts of `members`, by name. */
     ::bigip::model::PartsEdit<PoolMembersEdit> members() const { return parts_<PoolMembersEdit>("members"); }
-    /** Sets `allow-nat`. */
-    void allow_nat(::std::string_view value) { assign_("allow-nat", ::bigip::Value(value)); }
-    /** Gives `allow-nat` back its default. */
-    void clear_allow_nat() { unset_("allow-nat"); }
     /** Sets `allow-snat`. */
     void allow_snat(::std::string_view value) { assign_("allow-snat", ::bigip::Value(value)); }
     /** Gives `allow-snat` back its default. */
@@ -6560,10 +6565,6 @@ class PoolEdit : public ::bigip::model::Edit {
     void link_qos_to_server(::std::string_view value) { assign_("link-qos-to-server", ::bigip::Value(value)); }
     /** Gives `link-qos-to-server` back its default. */
     void clear_link_qos_to_server() { unset_("link-qos-to-server"); }
-    /** Sets `min-active-members`. */
-    void min_active_members(::std::int64_t value) { assign_("min-active-members", ::bigip::Value(value)); }
-    /** Gives `min-active-members` back its default. */
-    void clear_min_active_members() { unset_("min-active-members"); }
     /** Sets `min-up-members`. */
     void min_up_members(::std::int64_t value) { assign_("min-up-members", ::bigip::Value(value)); }
     /** Gives `min-up-members` back its default. */
@@ -6640,8 +6641,12 @@ class PoolMembers : public ::bigip::model::Object {
     /** Address. Only a replacement of the object changes it. @throws bigip::not_loaded_error If the load did not read
      * it. */
     ::std::optional<::bigip::AddressText> address() const { return address_("address"); }
+    /** Connection limit. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> connection_limit() const { return integer_("connection-limit"); }
     /** Description. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> description() const { return text_("description"); }
+    /** Connection rate limit. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> rate_limit() const { return text_("rate-limit"); }
     /** Priority group. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> priority_group() const { return integer_("priority-group"); }
     /** Ratio. Default: `1`. @throws bigip::not_loaded_error If the load did not read it. */
@@ -6652,8 +6657,6 @@ class PoolMembers : public ::bigip::model::Object {
     ::std::optional<::std::string> session() const { return text_("session"); }
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** connection-limit. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::int64_t> connection_limit() const { return integer_("connection-limit"); }
     /** dynamic-ratio. Default: `1`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> dynamic_ratio() const { return integer_("dynamic-ratio"); }
     /** ephemeral. Default: `false`. The device sets it. @throws bigip::not_loaded_error If the load did not read it. */
@@ -6662,8 +6665,6 @@ class PoolMembers : public ::bigip::model::Object {
     ::std::optional<::std::string> inherit_profile() const { return text_("inherit-profile"); }
     /** logging. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> logging() const { return text_("logging"); }
-    /** rate-limit. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> rate_limit() const { return text_("rate-limit"); }
     /** state. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> state() const { return text_("state"); }
     /** traffic-acceleration-status. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
@@ -6694,10 +6695,18 @@ class PoolMembersEdit : public ::bigip::model::Edit {
     void address(::std::string_view value) { assign_("address", ::bigip::Value(value)); }
     /** Gives `address` back its default. */
     void clear_address() { unset_("address"); }
+    /** Sets `connection-limit`. */
+    void connection_limit(::std::int64_t value) { assign_("connection-limit", ::bigip::Value(value)); }
+    /** Gives `connection-limit` back its default. */
+    void clear_connection_limit() { unset_("connection-limit"); }
     /** Sets `description`. */
     void description(::std::string_view value) { assign_("description", ::bigip::Value(value)); }
     /** Gives `description` back its default. */
     void clear_description() { unset_("description"); }
+    /** Sets `rate-limit`. */
+    void rate_limit(::std::string_view value) { assign_("rate-limit", ::bigip::Value(value)); }
+    /** Gives `rate-limit` back its default. */
+    void clear_rate_limit() { unset_("rate-limit"); }
     /** Sets `priority-group`. */
     void priority_group(::std::int64_t value) { assign_("priority-group", ::bigip::Value(value)); }
     /** Gives `priority-group` back its default. */
@@ -6718,10 +6727,6 @@ class PoolMembersEdit : public ::bigip::model::Edit {
     void app_service(::std::string_view value) { assign_("app-service", ::bigip::Value(value)); }
     /** Gives `app-service` back its default. */
     void clear_app_service() { unset_("app-service"); }
-    /** Sets `connection-limit`. */
-    void connection_limit(::std::int64_t value) { assign_("connection-limit", ::bigip::Value(value)); }
-    /** Gives `connection-limit` back its default. */
-    void clear_connection_limit() { unset_("connection-limit"); }
     /** Sets `dynamic-ratio`. */
     void dynamic_ratio(::std::int64_t value) { assign_("dynamic-ratio", ::bigip::Value(value)); }
     /** Gives `dynamic-ratio` back its default. */
@@ -6734,10 +6739,6 @@ class PoolMembersEdit : public ::bigip::model::Edit {
     void logging(::std::string_view value) { assign_("logging", ::bigip::Value(value)); }
     /** Gives `logging` back its default. */
     void clear_logging() { unset_("logging"); }
-    /** Sets `rate-limit`. */
-    void rate_limit(::std::string_view value) { assign_("rate-limit", ::bigip::Value(value)); }
-    /** Gives `rate-limit` back its default. */
-    void clear_rate_limit() { unset_("rate-limit"); }
     /** Sets `state`. */
     void state(::std::string_view value) { assign_("state", ::bigip::Value(value)); }
     /** Gives `state` back its default. */
@@ -11117,6 +11118,9 @@ class Virtual : public ::bigip::model::Object {
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::manage;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit Virtual(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "Virtual") {}
+    /** Address status. Controls whether this virtual contributes to the health shown for its virtual address. Default:
+     * `yes`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> address_status() const { return text_("address-status"); }
     /** Description. Operator-supplied description. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** Destination. Listener address and service port. A BIG-IP address can include a route-domain suffix. @throws
@@ -11145,9 +11149,6 @@ class Virtual : public ::bigip::model::Object {
     ::std::optional<::std::string> traffic_matching_criteria() const { return text_("traffic-matching-criteria"); }
     /** ACME HTTP-01 challenge. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> acmev2_challenge() const { return text_("acmev2-challenge"); }
-    /** address-status. Controls whether this virtual contributes to the health shown for its virtual address. Default:
-     * `yes`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> address_status() const { return text_("address-status"); }
     /** app-service. Application service that owns the object. @throws bigip::not_loaded_error If the load did not read
      * it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
@@ -11325,6 +11326,10 @@ class VirtualEdit : public ::bigip::model::Edit {
      */
     VirtualEdit(::bigip::Transaction &transaction, ::bigip::KeyView key, ::std::vector<::std::string> path = {})
         : ::bigip::model::Edit(transaction, key, kind, "VirtualEdit", ::std::move(path)) {}
+    /** Sets `address-status`. */
+    void address_status(::std::string_view value) { assign_("address-status", ::bigip::Value(value)); }
+    /** Gives `address-status` back its default. */
+    void clear_address_status() { unset_("address-status"); }
     /** Sets `description`. */
     void description(::std::string_view value) { assign_("description", ::bigip::Value(value)); }
     /** Gives `description` back its default. */
@@ -11377,10 +11382,6 @@ class VirtualEdit : public ::bigip::model::Edit {
     void acmev2_challenge(::std::string_view value) { assign_("acmev2-challenge", ::bigip::Value(value)); }
     /** Gives `acmev2-challenge` back its default. */
     void clear_acmev2_challenge() { unset_("acmev2-challenge"); }
-    /** Sets `address-status`. */
-    void address_status(::std::string_view value) { assign_("address-status", ::bigip::Value(value)); }
-    /** Gives `address-status` back its default. */
-    void clear_address_status() { unset_("address-status"); }
     /** Sets `app-service`. */
     void app_service(::std::string_view value) { assign_("app-service", ::bigip::Value(value)); }
     /** Gives `app-service` back its default. */

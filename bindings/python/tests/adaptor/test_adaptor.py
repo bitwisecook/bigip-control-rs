@@ -69,6 +69,8 @@ class Inventory:
             observation = Observation(key, source=self.name, revision=revision, complete=self.complete)
             if self.complete:
                 # The inventory keeps every field of the catalogue, as the device has it.
+                observation.set("allow-nat", FieldState.explicit("yes"))
+                observation.set("min-active-members", FieldState.explicit(0))
                 observation.set("description", FieldState.unset())
                 observation.set("load-balancing-mode", FieldState.explicit("round-robin"))
                 # The member list is a fact: the names of the members.
@@ -79,6 +81,8 @@ class Inventory:
                         key.part("ltm/pool/members", name), source=self.name, revision=revision
                     )
                     node = name.rsplit(":", 1)[0]
+                    part.set("connection-limit", FieldState.explicit(0))
+                    part.set("rate-limit", FieldState.explicit("disabled"))
                     part.set("address", FieldState.opaque(node.rsplit("/", 1)[-1]))
                     part.set("description", FieldState.unset())
                     part.set("monitor", FieldState.explicit("default"))

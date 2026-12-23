@@ -6,7 +6,8 @@
 //! A connection and a driver never hold a password. They hold a
 //! [`CredentialSlot`], and at each login they ask the [`CredentialProvider`]
 //! in it for the [`Password`] of one account on one authority. Thus a rotation
-//! needs no new connection. The adaptor puts the provider of the program in
+//! needs no new connection. A login that is open stays in use for a short time,
+//! 60 seconds at most over SSH. The adaptor puts the provider of the program in
 //! each slot that has none when it opens.
 //!
 //! ```

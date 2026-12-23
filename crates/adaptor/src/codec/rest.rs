@@ -354,7 +354,7 @@ pub fn native(kind: &bigip_object::Kind, reply: &Json) -> Result<Native, Problem
             if word == "pools" {
                 entry.name = reply::link_name(item).map(Into::into);
             }
-            crate::codec::dns::from_rest(&mut entry, item);
+            crate::codec::dns::from_rest(&mut entry, item, reply);
             input.parts.push(entry);
         }
     }

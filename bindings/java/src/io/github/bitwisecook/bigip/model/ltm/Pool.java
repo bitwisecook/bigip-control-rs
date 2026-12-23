@@ -48,6 +48,16 @@ public final class Pool extends TypedObject {
     }
 
     /**
+     * Allow NAT. Default: <code>yes</code>.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> allowNat() {
+        return readText("allow-nat");
+    }
+
+    /**
      * Description.
      *
      * @return the value, or empty when it is not set or is null
@@ -68,6 +78,16 @@ public final class Pool extends TypedObject {
     }
 
     /**
+     * Priority group activation. Default: <code>0</code>.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public OptionalLong minActiveMembers() {
+        return readInteger("min-active-members");
+    }
+
+    /**
      * Health monitors.
      *
      * @return the value, or empty when it is not set or is null
@@ -84,16 +104,6 @@ public final class Pool extends TypedObject {
      */
     public Map<String, PoolMembers> members() {
         return readParts(PoolMembers.KIND, PoolMembers::new);
-    }
-
-    /**
-     * allow-nat. Default: <code>yes</code>.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public Optional<String> allowNat() {
-        return readText("allow-nat");
     }
 
     /**
@@ -184,16 +194,6 @@ public final class Pool extends TypedObject {
      */
     public Optional<String> linkQosToServer() {
         return readText("link-qos-to-server");
-    }
-
-    /**
-     * min-active-members. Default: <code>0</code>.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public OptionalLong minActiveMembers() {
-        return readInteger("min-active-members");
     }
 
     /**

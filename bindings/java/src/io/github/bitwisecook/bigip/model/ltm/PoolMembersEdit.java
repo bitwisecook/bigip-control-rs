@@ -75,6 +75,20 @@ public final class PoolMembersEdit extends Edit {
     }
 
     /**
+     * Sets: Connection limit. Default: <code>0</code>.
+     *
+     * @param value the value
+     */
+    public void setConnectionLimit(long value) {
+        change("connection-limit", Value.of(value));
+    }
+
+    /** Clears <code>connection-limit</code>: the field takes its default. */
+    public void clearConnectionLimit() {
+        clearField("connection-limit");
+    }
+
+    /**
      * Sets: Description.
      *
      * @param value the value. Null is refused: call <code>clearDescription</code>
@@ -86,6 +100,20 @@ public final class PoolMembersEdit extends Edit {
     /** Clears <code>description</code>: the field takes its default. */
     public void clearDescription() {
         clearField("description");
+    }
+
+    /**
+     * Sets: Connection rate limit. Default: <code>disabled</code>.
+     *
+     * @param value the value. Null is refused: call <code>clearRateLimit</code>
+     */
+    public void setRateLimit(String value) {
+        change("rate-limit", value, "clearRateLimit");
+    }
+
+    /** Clears <code>rate-limit</code>: the field takes its default. */
+    public void clearRateLimit() {
+        clearField("rate-limit");
     }
 
     /**
@@ -159,20 +187,6 @@ public final class PoolMembersEdit extends Edit {
     }
 
     /**
-     * Sets: connection-limit. Default: <code>0</code>.
-     *
-     * @param value the value
-     */
-    public void setConnectionLimit(long value) {
-        change("connection-limit", Value.of(value));
-    }
-
-    /** Clears <code>connection-limit</code>: the field takes its default. */
-    public void clearConnectionLimit() {
-        clearField("connection-limit");
-    }
-
-    /**
      * Sets: dynamic-ratio. Default: <code>1</code>.
      *
      * @param value the value
@@ -212,20 +226,6 @@ public final class PoolMembersEdit extends Edit {
     /** Clears <code>logging</code>: the field takes its default. */
     public void clearLogging() {
         clearField("logging");
-    }
-
-    /**
-     * Sets: rate-limit. Default: <code>0</code>.
-     *
-     * @param value the value. Null is refused: call <code>clearRateLimit</code>
-     */
-    public void setRateLimit(String value) {
-        change("rate-limit", value, "clearRateLimit");
-    }
-
-    /** Clears <code>rate-limit</code>: the field takes its default. */
-    public void clearRateLimit() {
-        clearField("rate-limit");
     }
 
     /**

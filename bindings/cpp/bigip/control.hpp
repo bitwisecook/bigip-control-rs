@@ -1089,6 +1089,18 @@ public:
         return owners;
     }
     /**
+     * What the plan cannot check and the program should. message() gives the advice, and record()
+     * names the target. A warning blocks nothing.
+     */
+    std::vector<error> warnings() const {
+        std::vector<error> warnings;
+        const auto count = bigip_preview_warning_count(preview_.get());
+        for (std::size_t i = 0; i < count; ++i) {
+            warnings.emplace_back(detail::error_record(bigip_preview_warning_at(preview_.get(), i)));
+        }
+        return warnings;
+    }
+    /**
      * The ordered groups, in order, when no single driver of the device carries the whole change.
      * Empty when one driver carries it as one switch. Transaction::accept_ordered() accepts them.
      */

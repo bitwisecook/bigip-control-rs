@@ -262,6 +262,25 @@ pub(crate) fn check_servers(plan: &mut Plan) {
     plan.blockers.extend(blockers);
 }
 
+/// Whether a field says what the device reports, and a create cannot set it: an
+/// owner marker with no owner (LAB-86), or the session of a member that is
+/// enabled and has a monitor. A create gives both again.
+pub(crate) fn is_reported(kind: &Kind, name: &str, state: &FieldState) -> bool {
+    let text = match state {
+        FieldState::Opaque(text)
+        | FieldState::Known {
+            value: Value::Text(text),
+            ..
+        } => &**text,
+        _ => return false,
+    };
+    match name {
+        crate::iapps::OWNER => text == "none",
+        "session" => kind.path() == "ltm/pool/members" && text == "monitor-enabled",
+        _ => false,
+    }
+}
+
 /// Whether a field that the catalogue does not describe has the value that
 /// the device gives to each new pool member. A create gives it again.
 pub(crate) fn implied(kind: &Kind, name: &str, text: &str) -> bool {
@@ -278,6 +297,7 @@ pub(crate) fn implied(kind: &Kind, name: &str, text: &str) -> bool {
         "dynamicratio" => text == "1",
         "ephemeral" => text == "false",
         "logging" | "ratelimit" => text == "disabled",
+        "metadata" | "profiles" => text == "none",
         "fqdn" => no_domain_name(text),
         "inheritprofile" => text == "enabled",
         // A status that the monitor gives, and not a setting.

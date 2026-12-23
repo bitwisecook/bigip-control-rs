@@ -1182,7 +1182,7 @@ class DataGroupExternal(Object):
     ACCESS: ClassVar[str]
     @property
     def external_file_name(self) -> str | None:
-        """File."""
+        """File. Only a replacement of the object changes it."""
     @property
     def app_service(self) -> str | None:
         """app-service."""
@@ -1206,7 +1206,7 @@ class DataGroupExternalEdit(Edit):
     def external_file_name(self) -> str | None: ...
     @external_file_name.setter
     def external_file_name(self, value: Object | str) -> None:
-        """File."""
+        """File. Only a replacement of the object changes it."""
     def clear_external_file_name(self) -> None:
         """Clears ``external-file-name``."""
     @property
@@ -4919,6 +4919,9 @@ class Node(Object):
     def address(self) -> addresses.Address | None:
         """Address. Only a replacement of the object changes it."""
     @property
+    def connection_limit(self) -> int | None:
+        """Connection limit. Default: ``0``."""
+    @property
     def description(self) -> str | None:
         """Description."""
     @property
@@ -4930,9 +4933,6 @@ class Node(Object):
     @property
     def app_service(self) -> str | None:
         """app-service."""
-    @property
-    def connection_limit(self) -> int | None:
-        """connection-limit. Default: ``0``."""
     @property
     def dynamic_ratio(self) -> int | None:
         """dynamic-ratio. Default: ``1``."""
@@ -4969,6 +4969,13 @@ class NodeEdit(Edit):
     def clear_address(self) -> None:
         """Clears ``address``."""
     @property
+    def connection_limit(self) -> int | None: ...
+    @connection_limit.setter
+    def connection_limit(self, value: int) -> None:
+        """Connection limit. Default: ``0``."""
+    def clear_connection_limit(self) -> None:
+        """Clears ``connection-limit``."""
+    @property
     def description(self) -> str | None: ...
     @description.setter
     def description(self, value: str) -> None:
@@ -4996,13 +5003,6 @@ class NodeEdit(Edit):
         """app-service."""
     def clear_app_service(self) -> None:
         """Clears ``app-service``."""
-    @property
-    def connection_limit(self) -> int | None: ...
-    @connection_limit.setter
-    def connection_limit(self, value: int) -> None:
-        """connection-limit. Default: ``0``."""
-    def clear_connection_limit(self) -> None:
-        """Clears ``connection-limit``."""
     @property
     def dynamic_ratio(self) -> int | None: ...
     @dynamic_ratio.setter
@@ -6573,20 +6573,23 @@ class Pool(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
     @property
+    def allow_nat(self) -> str | None:
+        """Allow NAT. Default: ``yes``."""
+    @property
     def description(self) -> str | None:
         """Description."""
     @property
     def load_balancing_mode(self) -> str | None:
         """Load balancing method. Default: ``round-robin``."""
     @property
+    def min_active_members(self) -> int | None:
+        """Priority group activation. Default: ``0``."""
+    @property
     def monitor(self) -> str | None:
         """Health monitors."""
     @property
     def members(self) -> Mapping[str, PoolMembers]:
         """Members."""
-    @property
-    def allow_nat(self) -> str | None:
-        """allow-nat. Default: ``yes``."""
     @property
     def allow_snat(self) -> str | None:
         """allow-snat. Default: ``yes``."""
@@ -6614,9 +6617,6 @@ class Pool(Object):
     @property
     def link_qos_to_server(self) -> str | None:
         """link-qos-to-server. Default: ``65535``."""
-    @property
-    def min_active_members(self) -> int | None:
-        """min-active-members. Default: ``0``."""
     @property
     def min_up_members(self) -> int | None:
         """min-up-members. Default: ``0``."""
@@ -6661,6 +6661,13 @@ class PoolEdit(Edit):
 
     KIND: ClassVar[str]
     @property
+    def allow_nat(self) -> str | None: ...
+    @allow_nat.setter
+    def allow_nat(self, value: str) -> None:
+        """Allow NAT. Default: ``yes``."""
+    def clear_allow_nat(self) -> None:
+        """Clears ``allow-nat``."""
+    @property
     def description(self) -> str | None: ...
     @description.setter
     def description(self, value: str) -> None:
@@ -6675,6 +6682,13 @@ class PoolEdit(Edit):
     def clear_load_balancing_mode(self) -> None:
         """Clears ``load-balancing-mode``."""
     @property
+    def min_active_members(self) -> int | None: ...
+    @min_active_members.setter
+    def min_active_members(self, value: int) -> None:
+        """Priority group activation. Default: ``0``."""
+    def clear_min_active_members(self) -> None:
+        """Clears ``min-active-members``."""
+    @property
     def monitor(self) -> str | None: ...
     @monitor.setter
     def monitor(self, value: str) -> None:
@@ -6684,13 +6698,6 @@ class PoolEdit(Edit):
     @property
     def members(self) -> PartsEdit[PoolMembersEdit]:
         """Members."""
-    @property
-    def allow_nat(self) -> str | None: ...
-    @allow_nat.setter
-    def allow_nat(self, value: str) -> None:
-        """allow-nat. Default: ``yes``."""
-    def clear_allow_nat(self) -> None:
-        """Clears ``allow-nat``."""
     @property
     def allow_snat(self) -> str | None: ...
     @allow_snat.setter
@@ -6754,13 +6761,6 @@ class PoolEdit(Edit):
         """link-qos-to-server. Default: ``65535``."""
     def clear_link_qos_to_server(self) -> None:
         """Clears ``link-qos-to-server``."""
-    @property
-    def min_active_members(self) -> int | None: ...
-    @min_active_members.setter
-    def min_active_members(self, value: int) -> None:
-        """min-active-members. Default: ``0``."""
-    def clear_min_active_members(self) -> None:
-        """Clears ``min-active-members``."""
     @property
     def min_up_members(self) -> int | None: ...
     @min_up_members.setter
@@ -6861,8 +6861,14 @@ class PoolMembers(Object):
     def address(self) -> addresses.Address | None:
         """Address. Only a replacement of the object changes it."""
     @property
+    def connection_limit(self) -> int | None:
+        """Connection limit. Default: ``0``."""
+    @property
     def description(self) -> str | None:
         """Description."""
+    @property
+    def rate_limit(self) -> str | None:
+        """Connection rate limit. Default: ``disabled``."""
     @property
     def priority_group(self) -> int | None:
         """Priority group. Default: ``0``."""
@@ -6879,9 +6885,6 @@ class PoolMembers(Object):
     def app_service(self) -> str | None:
         """app-service."""
     @property
-    def connection_limit(self) -> int | None:
-        """connection-limit. Default: ``0``."""
-    @property
     def dynamic_ratio(self) -> int | None:
         """dynamic-ratio. Default: ``1``."""
     @property
@@ -6893,9 +6896,6 @@ class PoolMembers(Object):
     @property
     def logging(self) -> str | None:
         """logging. Default: ``disabled``."""
-    @property
-    def rate_limit(self) -> str | None:
-        """rate-limit. Default: ``0``."""
     @property
     def state(self) -> str | None:
         """state."""
@@ -6927,12 +6927,26 @@ class PoolMembersEdit(Edit):
     def clear_address(self) -> None:
         """Clears ``address``."""
     @property
+    def connection_limit(self) -> int | None: ...
+    @connection_limit.setter
+    def connection_limit(self, value: int) -> None:
+        """Connection limit. Default: ``0``."""
+    def clear_connection_limit(self) -> None:
+        """Clears ``connection-limit``."""
+    @property
     def description(self) -> str | None: ...
     @description.setter
     def description(self, value: str) -> None:
         """Description."""
     def clear_description(self) -> None:
         """Clears ``description``."""
+    @property
+    def rate_limit(self) -> str | None: ...
+    @rate_limit.setter
+    def rate_limit(self, value: str) -> None:
+        """Connection rate limit. Default: ``disabled``."""
+    def clear_rate_limit(self) -> None:
+        """Clears ``rate-limit``."""
     @property
     def priority_group(self) -> int | None: ...
     @priority_group.setter
@@ -6969,13 +6983,6 @@ class PoolMembersEdit(Edit):
     def clear_app_service(self) -> None:
         """Clears ``app-service``."""
     @property
-    def connection_limit(self) -> int | None: ...
-    @connection_limit.setter
-    def connection_limit(self, value: int) -> None:
-        """connection-limit. Default: ``0``."""
-    def clear_connection_limit(self) -> None:
-        """Clears ``connection-limit``."""
-    @property
     def dynamic_ratio(self) -> int | None: ...
     @dynamic_ratio.setter
     def dynamic_ratio(self, value: int) -> None:
@@ -6996,13 +7003,6 @@ class PoolMembersEdit(Edit):
         """logging. Default: ``disabled``."""
     def clear_logging(self) -> None:
         """Clears ``logging``."""
-    @property
-    def rate_limit(self) -> str | None: ...
-    @rate_limit.setter
-    def rate_limit(self, value: str) -> None:
-        """rate-limit. Default: ``0``."""
-    def clear_rate_limit(self) -> None:
-        """Clears ``rate-limit``."""
     @property
     def state(self) -> str | None: ...
     @state.setter
@@ -12015,6 +12015,9 @@ class Virtual(Object):
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
     @property
+    def address_status(self) -> str | None:
+        """Address status. Controls whether this virtual contributes to the health shown for its virtual address. Default: ``yes``."""
+    @property
     def description(self) -> str | None:
         """Description. Operator-supplied description."""
     @property
@@ -12047,9 +12050,6 @@ class Virtual(Object):
     @property
     def acmev2_challenge(self) -> str | None:
         """ACME HTTP-01 challenge. Default: ``disabled``."""
-    @property
-    def address_status(self) -> str | None:
-        """address-status. Controls whether this virtual contributes to the health shown for its virtual address. Default: ``yes``."""
     @property
     def app_service(self) -> str | None:
         """app-service. Application service that owns the object."""
@@ -12223,6 +12223,13 @@ class VirtualEdit(Edit):
 
     KIND: ClassVar[str]
     @property
+    def address_status(self) -> str | None: ...
+    @address_status.setter
+    def address_status(self, value: str) -> None:
+        """Address status. Controls whether this virtual contributes to the health shown for its virtual address. Default: ``yes``."""
+    def clear_address_status(self) -> None:
+        """Clears ``address-status``."""
+    @property
     def description(self) -> str | None: ...
     @description.setter
     def description(self, value: str) -> None:
@@ -12299,13 +12306,6 @@ class VirtualEdit(Edit):
         """ACME HTTP-01 challenge. Default: ``disabled``."""
     def clear_acmev2_challenge(self) -> None:
         """Clears ``acmev2-challenge``."""
-    @property
-    def address_status(self) -> str | None: ...
-    @address_status.setter
-    def address_status(self, value: str) -> None:
-        """address-status. Controls whether this virtual contributes to the health shown for its virtual address. Default: ``yes``."""
-    def clear_address_status(self) -> None:
-        """Clears ``address-status``."""
     @property
     def app_service(self) -> str | None: ...
     @app_service.setter

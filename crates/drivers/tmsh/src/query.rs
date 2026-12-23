@@ -13,6 +13,7 @@ mod output;
 mod words;
 
 pub use compiled::Query;
+pub(crate) use compiled::{is_about_command, recursive_as_name, refuses_an_option};
 pub use component::{Component, ComponentError};
 pub use output::{Entry, Output};
 pub use words::Argument;

@@ -84,16 +84,19 @@ fn server_is_complete(full_path: &str, body: &Value) -> Result<(), (u16, String)
     Ok(())
 }
 
-/// The addresses of all devices again, as the server reply has them for older
-/// versions.
-fn repeat_addresses(server: &mut Value) {
+/// The expanded reply of an object. That of a server has the addresses of its
+/// devices in one list, and not in the devices (LAB-81).
+fn expanded(object: &Value) -> Value {
+    let mut server = object.clone();
     let mut all = Vec::new();
-    for device in server["devicesReference"]["items"]
-        .as_array()
+    for device in server
+        .pointer_mut("/devicesReference/items")
+        .and_then(Value::as_array_mut)
         .into_iter()
         .flatten()
     {
-        for address in device["addresses"].as_array().into_iter().flatten() {
+        let addresses = device.as_object_mut().and_then(|d| d.remove("addresses"));
+        for address in addresses.iter().filter_map(Value::as_array).flatten() {
             all.push(json!({
                 "name": address["name"],
                 "deviceName": device["name"],
@@ -104,6 +107,7 @@ fn repeat_addresses(server: &mut Value) {
     if !all.is_empty() {
         server["addresses"] = json!(all);
     }
+    server
 }
 
 fn entry(state: &str, body: &Value) -> Value {
@@ -200,7 +204,6 @@ fn apply_entry(
     };
     if answer.is_ok() {
         object["generation"] = json!(generation);
-        repeat_addresses(object);
     }
     Some(answer)
 }
@@ -281,7 +284,6 @@ pub fn apply(
                     created.remove(*word);
                 }
             }
-            repeat_addresses(&mut created);
             of_kind.insert(full_path, created.clone());
             Ok(created)
         }
@@ -324,11 +326,11 @@ pub fn get(objects: &Objects, route: &str) -> Option<Result<Value, (u16, String)
     Some(match name {
         None => Ok(json!({
             "kind": format!("tm:{}:{}collectionstate", kind.replace('/', ":"), kind.rsplit('/').next().unwrap_or(kind)),
-            "items": of_kind.map_or_else(Vec::new, |o| o.values().cloned().collect::<Vec<_>>()),
+            "items": of_kind.map_or_else(Vec::new, |o| o.values().map(expanded).collect::<Vec<_>>()),
         })),
         Some(name) => of_kind
             .and_then(|o| o.get(&name))
-            .cloned()
+            .map(expanded)
             .ok_or_else(|| (404, format!("{name} was not found"))),
     })
 }

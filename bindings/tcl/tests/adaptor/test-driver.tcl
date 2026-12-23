@@ -118,6 +118,34 @@ proc ::adaptor_test::a_secret_write_example_uses_the_native_transaction {root} {
     }
 }
 
+# A device with no iApp service, and a folder for it.
+proc ::adaptor_test::iapp_reply {request} {
+    set status [expr {[string first /application/service/ [dict get $request target]] < 0 ? 200 : 404}]
+    return [dict create status $status headers {Content-Type application/json} body {{"fullPath":"/P"}}]
+}
+
+proc ::adaptor_test::the_inputs_of_an_iapp_give_a_warning {} {
+    set adaptor [::bigip::Adaptor open [dict create east-a [exchange_driver ::adaptor_test::iapp_reply]]]
+    try {
+        set device [$adaptor device east-a]
+        set service [$device key sys/application/service /P/shop.app/shop]
+        set tx [$device transaction]
+        $tx set $service review {{"path":"/P/web","generation":5}}
+        $tx secret $service parameters [::bigip::SecretToken new inputs {version v1}]
+        $tx load
+        set preview [$tx preview]
+        same [dict get $preview ready] 1 "ready of the iApp preview"
+        set warnings [dict get $preview warnings]
+        same [llength $warnings] 1 "warnings"
+        same [dict get [lindex $warnings 0] target] "sys application service /P/shop.app/shop" "warning target"
+        if {[string first "a double quote or a backslash" [dict get [lindex $warnings 0] reason]] < 0} {
+            error "the warning does not say what to check"
+        }
+    } finally {
+        $adaptor destroy
+    }
+}
+
 proc ::adaptor_test::an_exchange_in_tcl_carries_a_secret {} {
     variable calls
     set plain [fixture]

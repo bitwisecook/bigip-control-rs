@@ -114,6 +114,8 @@ try {
   profile that traffic uses before the switch, with no copy, and
   `Preview::in_place()` lists it. `"copy"` stages a copy and switches to it.
   Another mode throws `invalid_error`.
+- `Preview::warnings()` gives what the plan cannot check and the program should,
+  as a `bigip::error`. A warning blocks nothing.
 - `Drivers::add("east-a", {Driver::rest(https), Driver::tmsh(ssh)})` reaches
   one device through more than one driver, in this order. A read uses
   the next driver only when the driver before it did not send. A write goes

@@ -327,6 +327,7 @@ fn a_device_setting_needs_a_role_for_the_whole_device() {
             device_groups::KIND,
             failover::KIND,
             trust::KIND,
+            PROVISION,
         ];
         let limited = check("resource-admin", "all-partitions").map_err(|problem| problem.code);
         if shown.contains(&kind) {
