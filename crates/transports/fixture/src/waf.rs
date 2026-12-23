@@ -41,7 +41,8 @@ pub struct Policies {
 const POLICIES: &str = "/mgmt/tm/asm/policies";
 /// The settings resources that a build can have. A policy without one of them
 /// answers as a build that does not know the route.
-const SETTINGS: [&str; 8] = [
+const SETTINGS: [&str; 9] = [
+    "data-guard",
     "antivirus",
     "behavioral-enforcement",
     "cookie-settings",

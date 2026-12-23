@@ -95,19 +95,7 @@ controls = [
   "addDataGuardUrlInput",
   "addPatternInput_custom",
   "addPatternInput_exception",
-  "dataGuard.creditCardNumbers",
-  "dataGuard.customPatterns",
-  "dataGuard.enabled",
-  "dataGuard.enforcementMode",
-  "dataGuard.exceptionPatterns",
-  "dataGuard.fileContentDetection",
   "dataGuard.fileContentDetectionFormatReferences",
-  "dataGuard.firstCustomCharactersToExpose",
-  "dataGuard.lastCcnDigitsToExpose",
-  "dataGuard.lastCustomCharactersToExpose",
-  "dataGuard.lastSsnDigitsToExpose",
-  "dataGuard.maskData",
-  "dataGuard.usSocialSecurityNumbers",
 ]
 
 [[gap]]
