@@ -103,7 +103,7 @@ pub(crate) fn keep(options: &mut Map<String, Value>, body: &Value) {
 }
 
 /// `slowRampTime` for `slow-ramp-time`.
-fn rest_name(tmsh: &str) -> String {
+pub(crate) fn rest_name(tmsh: &str) -> String {
     let mut parts = tmsh.split('-');
     let mut name = parts.next().unwrap_or_default().to_owned();
     for part in parts {
@@ -114,7 +114,7 @@ fn rest_name(tmsh: &str) -> String {
     name
 }
 
-fn tmsh_name(rest: &str) -> String {
+pub(crate) fn tmsh_name(rest: &str) -> String {
     let mut name = String::new();
     for c in rest.chars() {
         if c.is_uppercase() {

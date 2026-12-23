@@ -221,13 +221,18 @@ fn read_entries(input: &mut Input, folder: &str, field: &str, kind: &Kind) {
             if let Some((name, on)) = flag {
                 part.words.insert(name.into(), on.to_string().into());
             } else if known.is_some_and(|known| known.get(&key).is_some()) {
-                let text = unescape(tmsh::unquote(&value));
+                let text = if crate::codec::ltm_policy::is_raw(kind, &key) {
+                    value
+                } else {
+                    unescape(tmsh::unquote(&value))
+                };
                 part.words.insert(key.into(), text.into());
             } else {
                 part.lists.entry(key.into()).or_default().push(value.into());
             }
         }
         crate::codec::dns::from_tmsh(&mut part);
+        crate::codec::ltm_policy::from_tmsh(&mut part, folder);
         part
     });
     let entries: Vec<_> = entries.collect();
@@ -1252,13 +1257,16 @@ fn needs_merge(name: &str, value: &Value) -> bool {
 /// that exists, and for a part in the same draft.
 fn merge_stanza(object: &Observation, ops: &[&Operation]) -> Result<Option<String>, Problem> {
     let key = &object.key;
-    let wants = ops
-        .iter()
-        .any(|op| match (&op.change, op.field.as_deref()) {
-            (Change::Create(fields), _) => fields.iter().any(|(n, v)| needs_merge(n, v)),
-            (Change::Set(value), Some(name)) => needs_merge(name, value),
-            _ => false,
-        });
+    // The lines of a rule of an LTM policy go in one tmsh line.
+    let rule = |op: &Operation| op.target.kind.path() == bigip_planner::policy_text::RULE;
+    let wants =
+        ops.iter()
+            .filter(|op| !rule(op))
+            .any(|op| match (&op.change, op.field.as_deref()) {
+                (Change::Create(fields), _) => fields.iter().any(|(n, v)| needs_merge(n, v)),
+                (Change::Set(value), Some(name)) => needs_merge(name, value),
+                _ => false,
+            });
     if !wants {
         return Ok(None);
     }
@@ -1585,6 +1593,9 @@ fn entry_setting(
     new: bool,
 ) -> Result<String, Problem> {
     if let Some(setting) = crate::codec::dns::tmsh_setting(kind, key, name, change, new) {
+        return setting;
+    }
+    if let Some(setting) = crate::codec::ltm_policy::tmsh_setting(kind, key, name, change, new) {
         return setting;
     }
     if let Some(word) = flag_word(kind, key, name, change) {

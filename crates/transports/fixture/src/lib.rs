@@ -25,6 +25,7 @@ pub mod firewall;
 pub mod gtm;
 mod members;
 mod plain;
+mod policy;
 mod traffic;
 pub mod waf;
 
@@ -795,13 +796,23 @@ fn ltm_policy_json(full_path: &str, generation: u64, rules: &Value) -> Value {
         "strategy": "/Common/first-match",
         "status": if sub_path.is_some() { "draft" } else { "published" },
         "requires": ["http"],
-        "controls": ["asm"],
+        "controls": policy::controls(rules),
         "rulesReference": rules.clone(),
     });
     if let Some(sub_path) = sub_path {
         policy["subPath"] = json!(sub_path);
     }
     policy
+}
+
+/// The copy of a policy with the settings of the other one.
+fn same_policy(policy: &Value, mut copy: Value) -> Value {
+    for field in ["description", "strategy"] {
+        if let Some(value) = policy.get(field) {
+            copy[field] = value.clone();
+        }
+    }
+    copy
 }
 
 /// The draft of an LTM policy: the same name in the folder `Drafts`.
@@ -873,12 +884,14 @@ impl State {
             for (old, new) in before.iter().zip(names(Some(&policy))) {
                 self.waf.move_attachment(old, &new);
             }
-            self.ltm_policies.insert(
-                published.clone(),
-                ltm_policy_json(&published, generation, &rules),
-            );
+            let published_policy =
+                same_policy(&policy, ltm_policy_json(&published, generation, &rules));
+            self.ltm_policies.insert(published, published_policy);
             self.generation = generation;
             return Ok(json!({"command": "publish", "name": draft}));
+        }
+        if method == "POST" && route == "/mgmt/tm/ltm/policy" {
+            return self.new_ltm_draft(body, generation);
         }
         let rest = route.trim_start_matches("/mgmt/tm/ltm/policy/");
         let (object, tail) = rest.split_once('/').unwrap_or((rest, ""));
@@ -896,6 +909,7 @@ impl State {
                 }
                 let policy = self.ltm_policies.get(&name).ok_or_else(|| missing(&name))?;
                 let copy = ltm_policy_json(&draft, generation, &policy["rulesReference"]);
+                let copy = same_policy(policy, copy);
                 self.ltm_policies.insert(draft, copy);
             }
             ("DELETE", "", _) => {
@@ -903,11 +917,16 @@ impl State {
                     .remove(&name)
                     .ok_or_else(|| missing(&name))?;
             }
-            ("PATCH", tail, _) if tail.starts_with("rules/") => {
-                let words: Vec<&str> = tail.split('/').collect();
-                let ["rules", rule, "actions", action] = words.as_slice() else {
-                    return Err((400, format!("unsupported {method} {path}")));
-                };
+            ("PATCH", "", _) => {
+                let policy = self
+                    .ltm_policies
+                    .get_mut(&name)
+                    .ok_or_else(|| missing(&name))?;
+                for (field, value) in body.as_object().into_iter().flatten() {
+                    policy[field] = value.clone();
+                }
+            }
+            (_, tail, _) if tail.starts_with("rules") => {
                 if !name.contains("/Drafts/") {
                     return Err((
                         400,
@@ -918,24 +937,59 @@ impl State {
                     .ltm_policies
                     .get_mut(&name)
                     .ok_or_else(|| missing(&name))?;
-                let actions = policy["rulesReference"]["items"]
-                    .as_array_mut()
-                    .and_then(|rules| rules.iter_mut().find(|r| r["name"] == *rule))
-                    .and_then(|r| r["actionsReference"]["items"].as_array_mut())
-                    .ok_or((404, format!("no rule {rule} in {name}")))?;
-                let found = actions
-                    .iter_mut()
-                    .find(|a| a["name"] == *action)
-                    .ok_or((404, format!("no action {action} in {name}")))?;
-                for (field, value) in body.as_object().into_iter().flatten() {
-                    found[field] = value.clone();
-                }
-                found["generation"] = json!(generation);
+                let words: Vec<String> = tail.split('/').map(path_name).collect();
+                let words: Vec<&str> = words.iter().map(String::as_str).collect();
+                policy::write(policy, method, &words, body)?;
             }
             _ => return Err((400, format!("unsupported {method} {path}"))),
         }
         self.generation = generation;
         Ok(json!({}))
+    }
+
+    fn new_ltm_draft(&mut self, body: &Value, generation: u64) -> Result<Value, (u16, String)> {
+        let text = |field: &str| body[field].as_str().unwrap_or_default();
+        if text("subPath") != "Drafts" {
+            return Err((
+                400,
+                "01071712:3: A new policy must be in the folder Drafts".into(),
+            ));
+        }
+        let draft = format!("/{}/Drafts/{}", text("partition"), text("name"));
+        let mut made = ltm_policy_json(&draft, generation, &policy::rules(body));
+        if let Some(strategy) = body["strategy"].as_str() {
+            made["strategy"] = json!(strategy);
+        }
+        self.ltm_policies.insert(draft, made);
+        self.generation = generation;
+        Ok(json!({}))
+    }
+
+    /// One tmsh line about an LTM policy, as the requests that REST has for it.
+    fn ltm_policy_line(&mut self, words: &[&str], name: &str) -> Result<(), String> {
+        let requests = policy::requests(words)
+            .ok_or_else(|| format!("Syntax Error: the fixture does not model {words:?}"))?;
+        let generation = self.generation + 1;
+        for (method, tail, mut body) in requests {
+            let path = if method == "POST" && tail.is_empty() {
+                let mut parts = name.trim_start_matches('/').rsplitn(2, '/');
+                let short = parts.next().unwrap_or_default();
+                if body["command"].is_null()
+                    && let Some((partition, folder)) =
+                        parts.next().and_then(|rest| rest.split_once('/'))
+                {
+                    body["name"] = json!(short);
+                    body["partition"] = json!(partition);
+                    body["subPath"] = json!(folder);
+                }
+                "/mgmt/tm/ltm/policy".to_owned()
+            } else {
+                format!("/mgmt/tm/ltm/policy/{}{tail}", name.replace('/', "~"))
+            };
+            self.apply_ltm_policy(method, &path, &body, generation)
+                .map_err(|(_, message)| message)?;
+        }
+        Ok(())
     }
 
     fn get_ltm_policy(&self, route: &str) -> HttpReply {
@@ -2344,8 +2398,7 @@ fn fixed_answer(command: &str) -> Option<String> {
     if command == "show sys version" {
         return Some("Sys::Version\nMain Package\n  Product     BIG-IP\n  Version     21.1.0.4\n  Build       0.0.3\n".into());
     }
-    // The fixture keeps no LTM policy in tmsh form: a list finds none.
-    command.contains("list ltm policy").then(String::new)
+    None
 }
 
 impl Device {
@@ -2366,6 +2419,7 @@ impl Device {
             state.listeners.clone(),
             state.virtual_fields.clone(),
         );
+        let ltm_policies = state.ltm_policies.clone();
         let mut folder = "/Common".to_owned();
         let mut inside = false;
         let mut submitted = false;
@@ -2395,6 +2449,7 @@ impl Device {
                 {
                     traffic::line(&mut state, line, verb, words[2], name)
                 }
+                [_, "ltm", "policy", name, ..] if inside => state.ltm_policy_line(&words, name),
                 ["modify", "ltm", "virtual", name, "policies", rest @ ..] if inside => {
                     traffic::policy_line(&mut state, name, rest)
                 }
@@ -2444,6 +2499,7 @@ impl Device {
                 state.listeners,
                 state.virtual_fields,
             ) = saved;
+            state.ltm_policies = ltm_policies;
         }
         if let Some(message) = failure.filter(|_| submitted) {
             let _ = writeln!(stdout, "transaction failed: {message}");
@@ -2554,6 +2610,12 @@ impl Device {
         }
         if let Some(text) = fixed_answer(&command) {
             return shown(text);
+        }
+        if let Some((_, rest)) = command.split_once("list ltm policy ") {
+            let name = rest.split(' ').next().unwrap_or_default();
+            let state = self.state();
+            let found = state.ltm_policies.get(name);
+            return shown(found.map_or_else(String::new, |found| policy::listing(name, found)));
         }
         if let Some(rest) = command.strip_prefix("cd / ; list asm policy ") {
             return self.state().waf.tmsh_policy(rest);

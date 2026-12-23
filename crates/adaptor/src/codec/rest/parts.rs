@@ -49,7 +49,9 @@ fn place(owner: &ObjectRef, kind: &Kind) -> Result<Place, Problem> {
         ["ltm", "profile", "client-ssl", crate::codec::ssl::ENTRIES] => {
             Ok(Place::Inline(crate::codec::ssl::PROPERTY))
         }
-        ["security", "firewall", "policy", "rules"] => Ok(Place::Subcollection("rules", "rules")),
+        ["ltm", "policy", "rules"] | ["security", "firewall", "policy", "rules"] => {
+            Ok(Place::Subcollection("rules", "rules"))
+        }
         _ => Err(unsupported(
             owner,
             format!("no REST route adds, changes or removes an entry of {path}"),
