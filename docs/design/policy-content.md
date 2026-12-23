@@ -320,6 +320,8 @@ host-routing:
         - {kind: ltm/pool, select: {app: checkout}}
 ```
 
+**Comparison.** A device removes the blank lines and the spaces at the ends of the source. So a comparison leaves out the whitespace at both ends, and a write sends the source as you gave it. All other text compares exactly, with its line ends. Without this rule, a source with a blank first line is different after each write.
+
 **References.** The source stays a valid iRule that you can test and lint alone. `bind` links a name in the source to a component. The renderer replaces that name with the real BIG-IP name of the component. It does this only where an analyser recognises the name as an object argument. It never does a plain text search.
 
 If a literal name has no binding, the plan reports it and treats the object as borrowed. A name that the code builds at run time cannot be traced. Thus `may-use` declares the objects that such a name can select. Those objects are protected from rename and retirement.

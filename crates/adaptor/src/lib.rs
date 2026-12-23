@@ -536,6 +536,9 @@ fn compare(
             && !opaque(kept)
             && !opaque(state)
             && !kept.same_value(state)
+            && !kept.value().zip(state.value()).is_some_and(|(one, other)| {
+                bigip_planner::rule_text::same(&theirs.key.kind, name, one, other)
+            })
         {
             mine.differences
                 .entry(name.clone())

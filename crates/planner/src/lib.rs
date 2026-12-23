@@ -18,6 +18,7 @@ pub mod iapps_lx;
 pub mod lifecycle;
 pub mod order;
 pub mod parts;
+pub mod rule_text;
 
 /// A path in an object, such as `members` / `/P/web1:8443` / `ratio`.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -693,7 +694,9 @@ impl Planner<'_> {
             _ => {}
         }
         let same = match &change {
-            Change::Set(value) => before.value() == Some(value),
+            Change::Set(value) => before
+                .value()
+                .is_some_and(|now| rule_text::same(&object.key.kind, &field, now, value)),
             Change::Null => before == FieldState::ExplicitNull,
             _ => matches!(
                 before,

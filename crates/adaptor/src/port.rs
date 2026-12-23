@@ -1606,6 +1606,11 @@ pub(crate) fn shows(owner: Option<&Observation>, expect: &Expect) -> bool {
     let state = object.field(field);
     match &expect.expected {
         Expected::Value(value) => match (state.value(), value) {
+            (Some(got), want)
+                if bigip_planner::rule_text::same(&expect.target.kind, field, got, want) =>
+            {
+                true
+            }
             // A script body compares after the change that the device makes.
             (Some(Value::Text(got)), Value::Text(want))
                 if field.as_ref() == crate::CODE
