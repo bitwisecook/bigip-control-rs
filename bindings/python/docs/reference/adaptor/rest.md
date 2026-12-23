@@ -9,6 +9,8 @@ providers = Providers(credentials=credentials)
 
 The credentials function receives the authority and account when the REST driver
 logs in. For an estate authority, use the device identity as its writer.
+For a device with a certificate from your own authority, add
+`ca_file="company-ca.pem"` to `Connection.https`.
 
 [Observations](../../adaptor.md#observations) · [Preview an estate with drivers](../estate/preview-with-drivers.md)
 

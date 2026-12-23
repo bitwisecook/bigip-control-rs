@@ -69,13 +69,15 @@ pub(crate) fn from_tmsh(text: &str) -> LicenseStatus {
     }
 }
 
+/// Whether a reply without an error says that no licence is loaded. 21.1.0.4
+/// exits 0 with this text on the output.
+pub(crate) fn says_not_loaded(text: &str) -> bool {
+    text.trim() == NOT_LOADED
+}
+
 pub(crate) fn not_loaded(problem: &Problem) -> bool {
     problem.delivery == bigip_call::Delivery::Answered
-        && problem
-            .native
-            .text
-            .as_deref()
-            .is_some_and(|text| text.trim() == NOT_LOADED)
+        && problem.native.text.as_deref().is_some_and(says_not_loaded)
 }
 
 pub(crate) fn needs_protected_reply() -> Problem {
@@ -124,6 +126,9 @@ fn date(text: &str) -> Option<String> {
 /// The facts of the running licence that a step compares. `None` for a report
 /// that does not give each of them clearly.
 pub(crate) fn running(text: &str) -> Option<Running> {
+    if says_not_loaded(text) {
+        return Some(Running::NotLoaded);
+    }
     let show = show::field_fmt(text);
     let [section] = show.sections.as_slice() else {
         return None;

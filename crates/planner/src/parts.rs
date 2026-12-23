@@ -154,6 +154,31 @@ pub(crate) fn check_places(baselines: &BTreeMap<ObjectRef, Observation>, plan: &
     plan.blockers.extend(blockers);
 }
 
+/// The entries of each listed collection that no edit names.
+pub(crate) fn preserved(
+    baselines: &BTreeMap<ObjectRef, Observation>,
+    edits: &[Edit],
+) -> Vec<ObjectRef> {
+    let edited: BTreeSet<&ObjectRef> = edits.iter().map(Edit::key).collect();
+    let tables: BTreeSet<(&ObjectRef, &Kind)> = edits
+        .iter()
+        .filter(|edit| matches!(edit, Edit::Converge { .. }))
+        .filter_map(|edit| Some((edit.key().parent.as_deref()?, &edit.key().kind)))
+        .collect();
+    tables
+        .into_iter()
+        .filter_map(|(owner, kind)| Some((baselines.get(owner)?, kind)))
+        .flat_map(|(owner, kind)| {
+            owner
+                .parts
+                .values()
+                .filter(move |part| part.key.kind == *kind)
+        })
+        .filter(|part| !edited.contains(&part.key))
+        .map(|part| part.key.clone())
+        .collect()
+}
+
 /// The field that has the entries of this kind only as tmsh text, when the read
 /// gave none of them as a part. Then a missing part does not prove an absent entry.
 pub(crate) fn hidden<'k>(

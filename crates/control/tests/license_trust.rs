@@ -184,7 +184,8 @@ impl TmshCarrier for Fixture {
                 state.member
             ),
             "show /sys license field-fmt" => match &state.running {
-                None => return Ok(failure("Can't load license, may not be operational")),
+                // 21.1.0.4 exits 0 here (LAB-08).
+                None => "Can't load license, may not be operational\n".into(),
                 Some((key, checked, end)) => format!(
                     "sys license {{\n{} licensed-version 21.1.0\n registration-key {key}\n service-check-date {checked}\n}}\n",
                     end.as_ref()
@@ -264,6 +265,8 @@ impl TmshCarrier for Fixture {
 
 /// Runs the real script on a scratch folder, so the test covers its guards.
 fn run_script(command: &str, input: &str, file: Option<&str>) -> (i32, Option<String>, bool) {
+    use std::os::unix::fs::PermissionsExt as _;
+
     static NEXT: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
     let next = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
     let folder = std::env::temp_dir().join(format!("bigip-license-{}-{next}", std::process::id()));
@@ -271,11 +274,15 @@ fn run_script(command: &str, input: &str, file: Option<&str>) -> (i32, Option<St
     let path = folder.join("bigip.license");
     if let Some(file) = file {
         std::fs::write(&path, file).unwrap();
+        std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o640)).unwrap();
     }
     let script = format!(
         "reloadlic() {{ touch {0}/reloaded; }}; {1}",
         folder.display(),
-        command.replace("/config/", &format!("{}/", folder.display()))
+        command
+            .replace("/config/", &format!("{}/", folder.display()))
+            // Only root can give a file to root.
+            .replace("chown 0:0", "chown $(id -u):$(id -g)")
     );
     let mut child = Command::new("bash")
         .args(["-c", &script])
@@ -286,6 +293,10 @@ fn run_script(command: &str, input: &str, file: Option<&str>) -> (i32, Option<St
     let _ = std::io::Write::write_all(&mut child.stdin.take().unwrap(), input.as_bytes());
     let exit = child.wait().unwrap().code().unwrap();
     let after = std::fs::read_to_string(&path).ok();
+    if after.is_some() {
+        let mode = std::fs::metadata(&path).unwrap().permissions().mode() & 0o777;
+        assert_eq!(mode, if file.is_some() { 0o640 } else { 0o600 });
+    }
     let reloaded = folder.join("reloaded").exists();
     assert!(!folder.join("bigip.license.control").exists());
     std::fs::remove_dir_all(folder).unwrap();
@@ -529,6 +540,7 @@ fn the_reload_script_keeps_a_changed_file_and_refuses_a_cut_text() {
     let bigip_adaptor::port::Step::Shell { command, .. } = &unit.steps[0] else {
         panic!("a reload is one shell command");
     };
+    assert!(command.contains("chown 0:0 "));
     assert_eq!(run_script(command, &new, None).0, 0);
     assert_eq!(run_script(command, &new, Some(&old)), (3, Some(old), false));
 }

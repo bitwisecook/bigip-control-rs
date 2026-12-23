@@ -16,7 +16,7 @@ handle with state is a TclOO object. Each result without state is a typed dictio
 list. An object owns the objects that it gives. Destroy an object to free its handle and
 the objects that it owns. When the interpreter is deleted, the handles that stay are freed.
 [list_begin definitions]
-[call [cmd ::bigip::Connection] [method https] [arg authority] [arg account] [opt {-verify_tls bool}]]
+[call [cmd ::bigip::Connection] [method https] [arg authority] [arg account] [opt {-verify_tls bool}] [opt {-ca_file path}] [opt {-ca_pem text}]]
 [call [cmd ::bigip::Connection] [method ssh] [arg authority] [arg account] [arg knownHosts]]
 [call [cmd ::bigip::Connection] [method shell_over_rest] [arg https]]
 [call [cmd ::bigip::Connection] [method asm_shell] [arg shell]]
@@ -26,8 +26,16 @@ the objects that it owns. When the interpreter is deleted, the handles that stay
 [call [cmd ::bigip::Connection] [method exchange] [arg exchange]]
 A connection is the transport to one authority. It holds no password: at each login the
 driver asks the [const credentials] command of the providers. HTTPS goes to a management
-authority, such as bigip.example:443, and verifies the certificate unless
-[option -verify_tls] is 0. SSH records the key of a new host in the OpenSSH known-hosts
+authority, such as bigip.example:443, and the certificate of the device must come from a
+public certificate authority. [option -ca_file] or [option -ca_pem] gives your own
+authorities, such as that of your company, as a PEM file or as PEM text. Then only those are
+trusted. The error code is [const bigip.connection.ca] if you give both, or one of them with
+[option -verify_tls] 0, or if there is no certificate. The first call fails with the code
+[const bigip.transport.certificate] if the certificate is not trusted, or does not have the
+name or the address that you connect to in its subject alternative name. The certificate that
+a new BIG-IP makes for itself normally does not have it, so it fails also as its own
+authority. Set [option -verify_tls] to 0 only for a lab. The connection then carries no
+secret. SSH records the key of a new host in the OpenSSH known-hosts
 file, and refuses a changed key. [method shell_over_rest] gives the device shell and tmsh
 through the iControl REST of an HTTPS connection. [method asm_shell] gives the
 /mgmt/tm/asm routes through a shell connection. [method file] and [method bytes] give an

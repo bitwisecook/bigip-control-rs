@@ -91,7 +91,7 @@ module BigIP
     attr_reader authority: String?
     attr_reader account: String?
 
-    def self.https: (String authority, String account, ?verify_tls: bool) -> Connection
+    def self.https: (String authority, String account, ?verify_tls: bool, ?ca_file: (String | _ToS)?, ?ca_pem: String?) -> Connection
     def self.ssh: (String authority, String account, String | _ToS known_hosts) -> Connection
     def self.shell_over_rest: (Connection https) -> Connection
     def self.asm_shell: (Connection shell) -> Connection

@@ -9,6 +9,7 @@
 //! [`Transactions`] of the adaptor, so it
 //! never names a driver.
 
+pub mod allocation;
 mod claim;
 pub mod config_sync;
 mod created_claims;
@@ -307,6 +308,43 @@ pub trait Store: Send + Sync {
         Ok(vec![])
     }
 
+    /// Writes a reservation of an allocator durably. A store without
+    /// reservations refuses.
+    ///
+    /// # Errors
+    /// The problem of the store.
+    fn put_allocation(&self, _record: &allocation::Record) -> Result<(), Problem> {
+        Err(Problem::new(
+            Class::Unsupported,
+            "bigip.journal.allocations",
+            "this journal keeps no reservations",
+        ))
+    }
+
+    /// Takes the lock of one reservation, or of one scope of an allocator.
+    ///
+    /// # Errors
+    /// The problem of the journal or a cancelled or expired wait.
+    fn allocation_lock(&self, _call: &Call, _name: &str) -> Result<Option<Box<dyn Send>>, Problem> {
+        Ok(None)
+    }
+
+    /// Reads a reservation by its operation ID.
+    ///
+    /// # Errors
+    /// The problem of the store.
+    fn get_allocation(&self, _id: &str) -> Result<Option<allocation::Record>, Problem> {
+        Ok(None)
+    }
+
+    /// Every reservation.
+    ///
+    /// # Errors
+    /// The problem of the store.
+    fn allocations(&self) -> Result<Vec<allocation::Record>, Problem> {
+        Ok(vec![])
+    }
+
     /// Writes an ownership claim, only if the claim of its object is now
     /// `replaces`: none for a new claim. Otherwise `conflict`, with the code
     /// `bigip.ownership.changed`. A store without claims refuses.
@@ -428,6 +466,10 @@ impl FileStore {
         self.directory.join("config-sync")
     }
 
+    fn allocation_directory(&self) -> PathBuf {
+        self.directory.join("allocations")
+    }
+
     fn journal_lock(
         &self,
         directory: &Path,
@@ -539,6 +581,24 @@ impl Store for FileStore {
 
     fn config_sync_records(&self) -> Result<Vec<config_sync::Record>, Problem> {
         read_records(&self.config_sync_directory())
+    }
+
+    fn put_allocation(&self, record: &allocation::Record) -> Result<(), Problem> {
+        let directory = self.allocation_directory();
+        fs::create_dir_all(&directory).map_err(store_problem)?;
+        write_record(&directory, &record.id, record)
+    }
+
+    fn allocation_lock(&self, call: &Call, name: &str) -> Result<Option<Box<dyn Send>>, Problem> {
+        self.journal_lock(&self.allocation_directory(), call, name, None)
+    }
+
+    fn get_allocation(&self, id: &str) -> Result<Option<allocation::Record>, Problem> {
+        read_record(&self.allocation_directory(), id)
+    }
+
+    fn allocations(&self) -> Result<Vec<allocation::Record>, Problem> {
+        read_records(&self.allocation_directory())
     }
 
     // A new claim is created atomically, so two owners cannot both adopt one
@@ -961,15 +1021,42 @@ fn now() -> u64 {
 struct StoreRecorder<'a> {
     store: &'a dyn Store,
     run: &'a Mutex<RunRecord>,
+    /// The last read before the commit of a native transaction.
+    look: Option<&'a dyn Fn() -> Result<(), Problem>>,
+}
+
+impl StoreRecorder<'_> {
+    fn put(&self, attempt: &str, receipt: Option<Json>) -> Result<Option<Json>, Problem> {
+        let mut run = self.run.lock().map_err(store_problem)?;
+        let earlier = run
+            .attempts
+            .iter_mut()
+            .find(|a| a.id == attempt)
+            .and_then(|record| std::mem::replace(&mut record.receipt, receipt));
+        self.store.put(&run)?;
+        Ok(earlier)
+    }
 }
 
 impl Recorder for StoreRecorder<'_> {
     fn receipt(&self, attempt: &str, receipt: &Receipt) -> Result<(), Problem> {
-        let mut run = self.run.lock().map_err(store_problem)?;
-        if let Some(record) = run.attempts.iter_mut().find(|a| a.id == attempt) {
-            record.receipt = Some(receipt.to_json());
+        let earlier = self.put(attempt, Some(receipt.to_json()))?;
+        let commits = matches!(
+            receipt,
+            Receipt::Rest {
+                commit_sent: true,
+                ..
+            } | Receipt::Tmsh { submit_sent: true }
+                | Receipt::Merge { sent: true, .. }
+        );
+        if let Some(look) = self.look.filter(|_| commits)
+            && let Err(cause) = look()
+        {
+            // Nothing is sent after this problem, so the receipt goes back.
+            self.put(attempt, earlier)?;
+            return Err(cause);
         }
-        self.store.put(&run)
+        Ok(())
     }
 }
 
@@ -1568,6 +1655,9 @@ impl<'a> Executor<'a> {
                 cause,
             }));
         };
+        if let Some(outcome) = self.stopped_by_other(call, shared, &units) {
+            return Ok(Err(outcome));
+        }
         if approved.first().is_none_or(|old| material(old, &unit)) {
             let cause = Problem::new(
                 Class::Stale,
@@ -1580,6 +1670,94 @@ impl<'a> Executor<'a> {
             }));
         }
         Ok(Ok(unit))
+    }
+
+    /// The outcome that ends a revert or a retry before its send, as
+    /// [`Self::overtaken`] finds it.
+    fn stopped_by_other(
+        &self,
+        call: &Call,
+        shared: &Mutex<RunRecord>,
+        fresh: &[Unit],
+    ) -> Option<Outcome> {
+        let (proof, cause) = match self.overtaken(call, shared, fresh) {
+            Ok(cause) => (Proof::Stale, cause?),
+            Err(cause) => (Proof::NotSent, cause),
+        };
+        Some(Outcome::NotCommitted { proof, cause })
+    }
+
+    /// The problem of a revert or a retry whose starting point is not the
+    /// state that the earlier run left. The admission of such a run reads the
+    /// device late, so it can take the change of another writer as its
+    /// baseline. The request names the earlier run, which also holds for a
+    /// run that another process admitted.
+    fn overtaken(
+        &self,
+        call: &Call,
+        shared: &Mutex<RunRecord>,
+        fresh: &[Unit],
+    ) -> Result<Option<Problem>, Problem> {
+        let request = shared.lock().map_err(store_problem)?.request_id.clone();
+        let earlier = |id: &str| {
+            Ok::<_, Problem>(
+                self.store
+                    .get(id)?
+                    .filter(|run| run.authority == self.appliance.authority()),
+            )
+        };
+        let units = |run: &RunRecord| {
+            let last = (run.done + 1).min(run.units.len());
+            run.units[..last]
+                .iter()
+                .map(Unit::from_json)
+                .collect::<Result<Vec<_>, _>>()
+        };
+        let stale = |message: String| {
+            Problem::new(Class::Stale, "bigip.preview.changed", message)
+                .device(self.appliance.authority())
+        };
+        if let Some(source) = request.strip_prefix("revert-") {
+            let Some(source) = earlier(source)?.filter(|run| run.state == RunState::Committed)
+            else {
+                return Ok(None);
+            };
+            let Some(writes) = self.appliance.writes() else {
+                return Ok(None);
+            };
+            let changed = bigip_adaptor::port::overtaken(
+                writes.source.as_ref(),
+                call,
+                &units(&source)?,
+                fresh,
+            )?;
+            return Ok((!changed.is_empty()).then(|| {
+                stale(format!(
+                    "another writer changed {} after the run that this one reverts",
+                    changed.join(", ")
+                ))
+            }));
+        }
+        if let Some(original) = request
+            .strip_suffix("/retry")
+            .filter(|_| self.estate.is_some())
+        {
+            let Some(original) = earlier(&run_id(original))?.filter(|run| {
+                matches!(run.state, RunState::Refused | RunState::NotCommitted) && run.done == 0
+            }) else {
+                return Ok(None);
+            };
+            let same = units(&original)?
+                .first()
+                .zip(fresh.first())
+                .is_none_or(|(old, new)| old.operations == new.operations);
+            return Ok((!same).then(|| {
+                stale(
+                    "another writer changed the object after the run that this one retries".into(),
+                )
+            }));
+        }
+        Ok(None)
     }
 
     /// Drives a run until it has a final state or is in doubt.
@@ -1712,16 +1890,7 @@ impl<'a> Executor<'a> {
                 attempt
             };
             tx.stage(call, &unit)?;
-            let outcome = tx.submit(
-                call,
-                &unit,
-                &run.0,
-                &attempt,
-                &StoreRecorder {
-                    store: self.store,
-                    run: &shared,
-                },
-            );
+            let outcome = self.submit(call, tx, &shared, run, &unit, &attempt)?;
             let outcome = self.audited(call, &shared, &unit, &attempt, outcome)?;
             self.settle_created_claims(&shared, &outcome)?;
             if switch && matches!(outcome, Outcome::Committed { .. }) {
@@ -1732,6 +1901,43 @@ impl<'a> Executor<'a> {
             }
             return self.end(call, &shared, tx, &outcome);
         }
+    }
+
+    /// Submits one unit, with a last read of its baseline before the commit.
+    fn submit(
+        &self,
+        call: &Call,
+        tx: &dyn Transactions,
+        shared: &Mutex<RunRecord>,
+        run: &RunRef,
+        unit: &Unit,
+        attempt: &str,
+    ) -> Result<Outcome, Problem> {
+        // The baseline of a later unit is from the admission, and the units
+        // before it changed the device since then.
+        let first = shared.lock().map_err(store_problem)?.done == 0;
+        let source = self.appliance.writes().map(|writes| &writes.source);
+        let look = || match source {
+            Some(source) => bigip_adaptor::port::unchanged(source.as_ref(), call, unit),
+            None => Ok(()),
+        };
+        let recorder = StoreRecorder {
+            store: self.store,
+            run: shared,
+            look: first.then_some(&look),
+        };
+        Ok(match tx.submit(call, unit, &run.0, attempt, &recorder) {
+            Outcome::NotCommitted {
+                proof: Proof::NotSent,
+                cause,
+            } if cause.class == Class::Stale && cause.code == "bigip.preview.changed" => {
+                Outcome::NotCommitted {
+                    proof: Proof::Stale,
+                    cause,
+                }
+            }
+            outcome => outcome,
+        })
     }
 
     /// The outcome of a commit with no failure, audited when the policy of

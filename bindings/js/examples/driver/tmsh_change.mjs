@@ -19,6 +19,7 @@ function shell(host, account) {
   }
   return Connection.shellOverRest(Connection.https(`${host}:${env.BIGIP_REST_PORT ?? 443}`, account, {
     verifyTls: !(host === "127.0.0.1" && env.BIGIP_REST_TEST_INSECURE === "1"),
+    caFile: env.BIGIP_CA_FILE,
   }));
 }
 

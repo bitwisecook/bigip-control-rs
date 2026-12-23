@@ -302,7 +302,9 @@ static void a_limit_ends_the_wait_and_not_the_run() {
     auto tx = device.transaction("late");
     set_ratio(tx, pool, WEB1, 6);
 
-    const auto error = expect<bigip::timeout_error>([&] { tx.commit(bigip::Call(50ms)); }, "bigip.wait.timeout");
+    // The limit passes after the admission, while the driver holds the write.
+    tx.load();
+    const auto error = expect<bigip::timeout_error>([&] { tx.commit(bigip::Call(300ms)); }, "bigip.wait.timeout");
     assert(error.code() == std::errc::timed_out && error.class_name() == "cancelled");
     assert(error.error_code() == bigip::error_class::cancelled);
     try {
@@ -314,7 +316,7 @@ static void a_limit_ends_the_wait_and_not_the_run() {
     }
 
     std::optional<bigip::Run> run;
-    for (int i = 0; i < 100 && !(run = tx.run()); ++i) std::this_thread::sleep_for(10ms);
+    for (int i = 0; i < 500 && !(run = tx.run()); ++i) std::this_thread::sleep_for(10ms);
     assert(run);
     assert(error.run_id() && *error.run_id() == run->id());
     const auto outcome = run->outcome();
@@ -345,11 +347,12 @@ static void a_cancel_from_another_thread_ends_the_wait_and_not_the_run() {
     // A cancel from another thread ends a wait in progress. The run continues.
     auto tx = device.transaction("cancelled");
     set_ratio(tx, pool, WEB1, 8);
+    tx.load();
     std::optional<bigip::cancelled_error> error;
     {
         const bigip::Call call;
         std::thread canceller([&call] {
-            std::this_thread::sleep_for(50ms);
+            std::this_thread::sleep_for(300ms);
             call.cancel();
         });
         try {
@@ -364,7 +367,7 @@ static void a_cancel_from_another_thread_ends_the_wait_and_not_the_run() {
     assert(!dynamic_cast<const bigip::timeout_error *>(&*error));
 
     std::optional<bigip::Run> run;
-    for (int i = 0; i < 100 && !(run = tx.run()); ++i) std::this_thread::sleep_for(10ms);
+    for (int i = 0; i < 500 && !(run = tx.run()); ++i) std::this_thread::sleep_for(10ms);
     assert(run);
     assert(error->run_id() && *error->run_id() == run->id());
     const auto outcome = run->outcome();
@@ -487,6 +490,10 @@ static void an_ordered_list_reads_and_writes_through_its_first_driver() {
     mixed.add("east-a", {bigip::Driver::rest(Connection::fixture(lab)),
                          bigip::Driver::archive(Connection::bytes("east-a.scf", "x"))});
     expect<bigip::invalid_error>([&] { bigip::Adaptor::open(mixed); }, "bigip.adaptor.drivers");
+    using bigip::transport::CaCertificates;
+    for (const auto &ca : {CaCertificates::pem("no certificate"), CaCertificates::file("missing.pem")}) {
+        expect<bigip::invalid_error>([&] { Connection::https("bigip.example", "admin", ca); }, "bigip.connection.ca");
+    }
     expect<bigip::invalid_error>(
         [&] { bigip::Drivers().add("east-a", bigip::Driver::tmui(Connection::fixture(lab))); }, "bigip.c.argument");
 }

@@ -114,6 +114,7 @@ The network items give DO, Ansible, Terraform and the native baseline what they 
 | `dns-zone` | A DNS zone, who answers for it, and the space of its addresses |
 | `interface`, `listener` | An address on a device, and an object that gets traffic there. A read of the device can supply both. |
 | `folder` | Configuration that another tool or team owns |
+| `custom` | A thing whose meaning only the user knows, such as a range of addresses. It has a kind with a namespace, such as `acme/vip-pool`, a name, a version, labels, and the devices, groups or roles that have it. |
 | `limit` | Capacity that devices share, or how many of them can change together |
 | `rule` | Functions of the user that examine each device, placement or change |
 | `lookup` | A function that answers one sort of question for the full estate |
@@ -218,6 +219,13 @@ same = Estate.loads(text, functions=[management, ring, headroom, shop])
 | Typed extension of a kind | A lifecycle record on a device | It adds facts to an identity that exists. The pack declares the type, units, version, provenance and visibility. |
 | Kind or relationship of the customer | `acme/vip-pool`, `acme/failure-domain`, `acme/served-by` | It has its own identity, schema, typed references and stored form. The pack declares which standard meaning it exposes for indexes, and which handler reads it. A relationship gets no forwarding or replication semantics until it is registered. |
 | External resource or action | An IPAM reservation, a firewall change, a DNS publication | It has a provider, a qualified footprint, a durable receipt, verification and recovery. The plan admits it as explicit work. |
+
+The `custom` item is the first form of a kind of the customer. Its facts are labels, and `-on` is its only relationship. Each unit in a question has the things that are on it, so `role -prefer`, `role -choose` and `rule -placement` can use them. Typed fields and other relationships are not there yet.
+
+```tcl
+role edge -choose {has-range public}
+custom acme/vip-pool web -version 1 -labels-from ipam -on edge-2
+```
 
 - IDs of kinds, relationships and operations have a namespace and a version.
 - A saved snapshot keeps and shows custom data without the code of its provider. A decision that needs a schema or handler that is not available reports that dependency and its scope. Other decisions continue with their own complete inputs.

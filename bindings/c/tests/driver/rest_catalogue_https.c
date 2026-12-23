@@ -86,7 +86,7 @@ int main(void) {
     bigip_driver *driver = NULL;
     bigip_error *error = NULL;
     if (!bigip_providers_set_credentials(providers, give_password, NULL, NULL) ||
-        bigip_connection_https(authority, "reader", false, &connection, &error) != BIGIP_SUCCEEDED ||
+        bigip_connection_https(authority, "reader", &(bigip_tls_options){.insecure_skip_verify = true}, &connection, &error) != BIGIP_SUCCEEDED ||
         bigip_driver_rest(connection, &driver, &error) != BIGIP_SUCCEEDED) {
         fprintf(stderr, "%s\n", error ? bigip_error_message(error) : "cannot open the fixture driver");
         return EXIT_FAILURE;

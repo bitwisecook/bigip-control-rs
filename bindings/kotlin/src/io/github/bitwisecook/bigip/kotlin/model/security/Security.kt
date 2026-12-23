@@ -10,7 +10,10 @@
 
 package io.github.bitwisecook.bigip.kotlin.model.security
 
+import io.github.bitwisecook.bigip.kotlin.adaptor.Transaction
 import io.github.bitwisecook.bigip.kotlin.model.orNull
+import io.github.bitwisecook.bigip.kotlin.model.writeOnly
+import io.github.bitwisecook.bigip.model.PartsEdit
 import io.github.bitwisecook.bigip.model.security.AnalyticsSettings
 import io.github.bitwisecook.bigip.model.security.AntiFraudEngineUpdate
 import io.github.bitwisecook.bigip.model.security.AntiFraudProfile
@@ -53,7 +56,9 @@ import io.github.bitwisecook.bigip.model.security.FirewallMatchingRule
 import io.github.bitwisecook.bigip.model.security.FirewallOnDemandCompilation
 import io.github.bitwisecook.bigip.model.security.FirewallOnDemandRuleDeploy
 import io.github.bitwisecook.bigip.model.security.FirewallPolicy
+import io.github.bitwisecook.bigip.model.security.FirewallPolicyEdit
 import io.github.bitwisecook.bigip.model.security.FirewallPolicyRules
+import io.github.bitwisecook.bigip.model.security.FirewallPolicyRulesEdit
 import io.github.bitwisecook.bigip.model.security.FirewallPortList
 import io.github.bitwisecook.bigip.model.security.FirewallPortMisusePolicy
 import io.github.bitwisecook.bigip.model.security.FirewallRuleList
@@ -1014,6 +1019,10 @@ val FirewallOnDemandCompilation.mode: String?
 val FirewallOnDemandRuleDeploy.mode: String?
     get() = mode().orElse(null)
 
+/** Rules. */
+val FirewallPolicy.rules: Map<String, FirewallPolicyRules>
+    get() = rules()
+
 /** app-service. */
 val FirewallPolicy.appService: String?
     get() = appService().orElse(null)
@@ -1030,9 +1039,37 @@ val FirewallPolicy.description: String?
 val FirewallPolicy.tmPartition: String?
     get() = tmPartition().orElse(null)
 
-/** rules. */
-val FirewallPolicy.rules: String?
-    get() = rules().orElse(null)
+/** Returns the edit of a `security/firewall/policy` in this transaction. No I/O. */
+fun Transaction.edit(target: FirewallPolicy): FirewallPolicyEdit =
+    edit(target.key(), ::FirewallPolicyEdit)
+
+/** Rules. */
+val FirewallPolicyEdit.rules: PartsEdit<FirewallPolicyRulesEdit>
+    get() = rules()
+
+/** app-service. */
+var FirewallPolicyEdit.appService: String
+    get() = writeOnly("app-service")
+    set(value) = setAppService(value)
+
+/** copy-from. */
+var FirewallPolicyEdit.copyFrom: String
+    get() = writeOnly("copy-from")
+    set(value) = setCopyFrom(value)
+
+/** description. */
+var FirewallPolicyEdit.description: String
+    get() = writeOnly("description")
+    set(value) = setDescription(value)
+
+/** tm-partition. Default: `Common`. */
+var FirewallPolicyEdit.tmPartition: String
+    get() = writeOnly("tm-partition")
+    set(value) = setTmPartition(value)
+
+/** Source address lists. */
+val FirewallPolicyRules.sourceAddressLists: List<String>?
+    get() = sourceAddressLists().orElse(null)
 
 /** action. Default: `none`. */
 val FirewallPolicyRules.action: String?
@@ -1089,6 +1126,81 @@ val FirewallPolicyRules.status: String?
 /** virtual-server. */
 val FirewallPolicyRules.virtualServer: String?
     get() = virtualServer().orElse(null)
+
+/** Source address lists. */
+var FirewallPolicyRulesEdit.sourceAddressLists: List<String>
+    get() = writeOnly("source-address-lists")
+    set(value) = setSourceAddressLists(value)
+
+/** action. Default: `none`. */
+var FirewallPolicyRulesEdit.action: String
+    get() = writeOnly("action")
+    set(value) = setAction(value)
+
+/** app-service. */
+var FirewallPolicyRulesEdit.appService: String
+    get() = writeOnly("app-service")
+    set(value) = setAppService(value)
+
+/** description. */
+var FirewallPolicyRulesEdit.description: String
+    get() = writeOnly("description")
+    set(value) = setDescription(value)
+
+/** ip-protocol. */
+var FirewallPolicyRulesEdit.ipProtocol: String
+    get() = writeOnly("ip-protocol")
+    set(value) = setIpProtocol(value)
+
+/** irule. */
+var FirewallPolicyRulesEdit.irule: String
+    get() = writeOnly("irule")
+    set(value) = setIrule(value)
+
+/** irule-sample-rate. Default: `1`. */
+var FirewallPolicyRulesEdit.iruleSampleRate: Long
+    get() = writeOnly("irule-sample-rate")
+    set(value) = setIruleSampleRate(value)
+
+/** log. Default: `no`. */
+var FirewallPolicyRulesEdit.log: String
+    get() = writeOnly("log")
+    set(value) = setLog(value)
+
+/** place-after. */
+var FirewallPolicyRulesEdit.placeAfter: String
+    get() = writeOnly("place-after")
+    set(value) = setPlaceAfter(value)
+
+/** place-before. */
+var FirewallPolicyRulesEdit.placeBefore: String
+    get() = writeOnly("place-before")
+    set(value) = setPlaceBefore(value)
+
+/** rule-list. */
+var FirewallPolicyRulesEdit.ruleList: String
+    get() = writeOnly("rule-list")
+    set(value) = setRuleList(value)
+
+/** schedule. */
+var FirewallPolicyRulesEdit.schedule: String
+    get() = writeOnly("schedule")
+    set(value) = setSchedule(value)
+
+/** service-policy. */
+var FirewallPolicyRulesEdit.servicePolicy: String
+    get() = writeOnly("service-policy")
+    set(value) = setServicePolicy(value)
+
+/** status. Default: `enabled`. */
+var FirewallPolicyRulesEdit.status: String
+    get() = writeOnly("status")
+    set(value) = setStatus(value)
+
+/** virtual-server. */
+var FirewallPolicyRulesEdit.virtualServer: String
+    get() = writeOnly("virtual-server")
+    set(value) = setVirtualServer(value)
 
 /** app-service. */
 val FirewallPortList.appService: String?

@@ -299,6 +299,62 @@ listener:
 
 `to` is an `asm/policy` component, `name` is the LTM policy, and `entry` is its rule. The plan requires that the rule names the WAF policy, that the virtual server has the LTM policy, and that it has the profile `/Common/websecurity`. This bridge can only be borrowed. No codec writes the rule, or the policies and the profiles of a virtual server. A tmsh or an archive read gives the rules only as text, so the plan reports the rule as not known and stops.
 
+A pool takes its health monitors through `uses`. A list means that all of them must pass, and their order has no meaning:
+
+```yaml
+backend:
+  kind: ltm/pool
+  role: edge
+  name: /P/backend
+  uses: {monitor: [web, port]}
+```
+
+A rule of at least N monitors is refused. The document has no form for it yet.
+
+A component lists the entries of its object as a map from the full name to the fields:
+
+```yaml
+backend:
+  kind: ltm/pool
+  role: edge
+  name: /P/backend
+  spec:
+    members:
+      /P/app-1:443: {address: 192.0.2.11, ratio: 3}
+    unlisted: preserve
+```
+
+| Kind | Map | Name of an entry |
+|---|---|---|
+| `ltm/pool` | `members` | `/P/node:443` |
+| `gtm/pool/*` | `members` | `/P/server:/P/virtual` |
+| `gtm/server` | `virtual-servers` | `/P/virtual`, or a name without a folder |
+| `gtm/wideip/*` | `pools` | `/P/pool` |
+
+- Each entry has its own edit. A field that an entry does not state stays as it is, and a null entry states no fields.
+- `unlisted: preserve` is the default and the only value. The preview names each entry that the plan leaves alone in `preserved`.
+- A wide IP can take its pools through `uses: {pools: [first, second]}`. Then each pool is made before the wide IP, and new pools go last in the listed order. A pool that is there keeps its place. `spec.pools` can give the fields of the same pools, such as `order` or `ratio`.
+- The server of a DNS pool member, and the pool of a wide IP, go first when the document has them.
+- An entry that is in a map and in a managed bridge is refused.
+
+#### Status of a concrete workload
+
+`Device::workload_status` reads what the device reports for each object and entry that the workload writes. It is a report only: it changes no plan, no run and no outcome, and a commit does not wait for it.
+
+| State | When |
+|---|---|
+| `Available`, `Offline` | The device gives that word. |
+| `Absent` | A complete read did not find the object. |
+| `Unknown(Other)` | The device gives another word, such as `unknown` for a member that no monitor tests. |
+| `Unknown(NotReported)` | No single row of the device belongs to the object. |
+| `Unknown(Denied)` | The account cannot read the object or its status. |
+| `Unknown(Unsupported)` | The kind has no status, or no driver of the device reads it. |
+
+- The report gives the words of the device for the availability, the enabled state and the reason. A disabled object can be available.
+- REST and tmsh give the status of `ltm/virtual`, `ltm/pool` and `ltm/pool/members`. The other kinds are unknown.
+- The report leaves out a borrowed object, and an entry in `preserved`.
+- Any other failure of a read, such as a lost connection, is an error.
+
 ### Shapes
 
 A pack describes the contents of a kind with nine shapes. The core uses these shapes to validate, compare and render values, and to trace references. It has no rules for a specific policy language.

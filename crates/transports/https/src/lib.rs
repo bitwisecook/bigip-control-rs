@@ -10,13 +10,18 @@
 //! this host from one that the device possibly got.
 
 use std::fmt;
+use std::path::Path;
+use std::sync::Arc;
 use std::time::Duration;
 
 use bigip_call::{Call, Class, Delivery, Problem};
 use bigip_transport::{HttpExchange, HttpReply, HttpRequest};
+use rustls::pki_types::CertificateDer;
+use rustls::{CertificateError, RootCertStore};
 use ureq::http::header::HOST;
 use ureq::http::uri::Authority;
 use ureq::http::{Request, Response, Uri};
+use ureq::tls::{Certificate, PemItem, RootCerts};
 use ureq::unversioned::resolver::DefaultResolver;
 use ureq::unversioned::transport::{ConnectionDetails, Connector, DefaultConnector};
 
@@ -32,6 +37,9 @@ pub struct Options {
     /// Verify the certificate of the device. Only a verified device gets a
     /// secret.
     pub verify_tls: bool,
+    /// The only certificate authorities to trust, in place of the public
+    /// ones. It needs `verify_tls`.
+    pub ca: Option<CaCertificates>,
     /// The limit of one exchange.
     pub timeout: Option<Duration>,
     /// The limit to resolve the name and to connect.
@@ -44,10 +52,77 @@ impl Default for Options {
     fn default() -> Self {
         Self {
             verify_tls: true,
+            ca: None,
             timeout: Some(Duration::from_secs(30)),
             connect_timeout: Duration::from_secs(5),
             response_limit: 16 * 1024 * 1024,
         }
+    }
+}
+
+/// The certificates of private authorities, such as the authority of a company
+/// or a lab.
+#[derive(Clone)]
+pub struct CaCertificates(Arc<Vec<Certificate<'static>>>);
+
+impl fmt::Debug for CaCertificates {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(formatter, "CaCertificates({})", self.0.len())
+    }
+}
+
+impl CaCertificates {
+    /// Reads one or more certificates from PEM text.
+    ///
+    /// # Errors
+    /// [`Error::Ca`] if the text has no certificate, or one that is damaged.
+    pub fn from_pem(pem: impl AsRef<[u8]>) -> Result<Self, Error> {
+        Self::parse(pem.as_ref(), "the PEM text")
+    }
+
+    /// Reads one or more certificates from a PEM file.
+    ///
+    /// # Errors
+    /// [`Error::Ca`], with the path, if the file cannot be read, has no
+    /// certificate, or has one that is damaged.
+    pub fn from_file(path: impl AsRef<Path>) -> Result<Self, Error> {
+        let path = path.as_ref().display().to_string();
+        let pem = std::fs::read(&path)
+            .map_err(|error| Error::Ca(format!("{path} cannot be read: {error}")))?;
+        Self::parse(&pem, &path)
+    }
+
+    /// Reads the one source that a caller gives, if any.
+    ///
+    /// # Errors
+    /// [`Error::Ca`] for two sources, and as [`Self::from_file`] and
+    /// [`Self::from_pem`].
+    pub fn from_options(file: Option<&Path>, pem: Option<&[u8]>) -> Result<Option<Self>, Error> {
+        match (file, pem) {
+            (Some(_), Some(_)) => Err(Error::Ca("give a file or PEM text, not both".into())),
+            (Some(file), None) => Self::from_file(file).map(Some),
+            (None, Some(pem)) => Self::from_pem(pem).map(Some),
+            (None, None) => Ok(None),
+        }
+    }
+
+    /// The messages name the source and never its content, which can be a key.
+    fn parse(pem: &[u8], source: &str) -> Result<Self, Error> {
+        let damaged = || Error::Ca(format!("{source} has a certificate that is damaged"));
+        let mut store = RootCertStore::empty();
+        let mut certificates = Vec::new();
+        for item in ureq::tls::parse_pem(pem) {
+            if let PemItem::Certificate(certificate) = item.map_err(|_| damaged())? {
+                store
+                    .add(CertificateDer::from(certificate.der()))
+                    .map_err(|_| damaged())?;
+                certificates.push(certificate);
+            }
+        }
+        if certificates.is_empty() {
+            return Err(Error::Ca(format!("{source} has no PEM certificate")));
+        }
+        Ok(Self(Arc::new(certificates)))
     }
 }
 
@@ -58,6 +133,18 @@ pub enum Error {
     /// The request is not valid, so it was not sent.
     #[error("invalid REST request")]
     Request(#[source] Box<dyn std::error::Error + Send + Sync>),
+    /// The private authorities cannot be used.
+    #[error("the certificate authorities are not valid: {0}")]
+    Ca(String),
+    /// The certificate of the device is not trusted, so the request was not
+    /// sent.
+    #[error("the certificate of {authority} is not trusted: {reason}")]
+    Certificate {
+        /// The management authority.
+        authority: String,
+        /// Why.
+        reason: String,
+    },
     /// No connection, so the request was not sent.
     #[error("REST connection could not be established")]
     Connect(#[source] ureq::Error),
@@ -79,7 +166,9 @@ impl Error {
     #[must_use]
     pub fn delivery(&self) -> Delivery {
         match self {
-            Self::Connect(_) | Self::Request(_) => Delivery::NotSent,
+            Self::Connect(_) | Self::Request(_) | Self::Ca(_) | Self::Certificate { .. } => {
+                Delivery::NotSent
+            }
             Self::Exchange(_) | Self::Body(_) => Delivery::MaybeDelivered,
         }
     }
@@ -91,6 +180,12 @@ impl Error {
             Self::Request(_) => {
                 Problem::new(Class::Invalid, "bigip.transport.request", self.to_string())
             }
+            Self::Ca(_) => Problem::new(Class::Invalid, "bigip.connection.ca", self.to_string()),
+            Self::Certificate { .. } => Problem::new(
+                Class::Integrity,
+                "bigip.transport.certificate",
+                self.to_string(),
+            ),
             Self::Connect(_) => Problem::new(
                 Class::Unavailable,
                 "bigip.transport.not-sent",
@@ -128,7 +223,8 @@ impl Https {
     /// An exchange to an HTTPS management authority, for example `bigip:443`.
     ///
     /// # Errors
-    /// Returns an error if the authority is not valid or has credentials.
+    /// Returns an error if the authority is not valid or has credentials, or
+    /// if the options have private authorities without verification.
     pub fn new(authority: &str, options: &Options) -> Result<Self, Error> {
         if authority.contains('@') {
             return Err(Error::request("credentials are not part of the authority"));
@@ -136,8 +232,17 @@ impl Https {
         let authority: Authority = authority
             .parse()
             .map_err(|_| Error::request(format!("invalid management authority {authority:?}")))?;
+        if options.ca.is_some() && !options.verify_tls {
+            return Err(Error::Ca(
+                "they need verification, which is turned off".into(),
+            ));
+        }
+        let roots = options.ca.as_ref().map_or(RootCerts::WebPki, |ca| {
+            RootCerts::Specific(Arc::clone(&ca.0))
+        });
         let tls = ureq::tls::TlsConfig::builder()
             .disable_verification(!options.verify_tls)
+            .root_certs(roots)
             .build();
         let config = ureq::config::Config::builder()
             .tls_config(tls)
@@ -214,7 +319,10 @@ impl Https {
         } else {
             self.response_limit
         };
-        let response = self.agent.run(request).map_err(exchange_error)?;
+        let response = self
+            .agent
+            .run(request)
+            .map_err(|error| exchange_error(error, &self.authority))?;
         let (parts, mut body) = response.into_parts();
         let bytes = body
             .with_config()
@@ -303,7 +411,37 @@ impl Connector for ConnectionSetup {
 #[error(transparent)]
 struct BeforeSend(ureq::Error);
 
-fn exchange_error(error: ureq::Error) -> Error {
+/// Why the certificate of the device was refused, if that is the error. The
+/// check is before the first byte of the request.
+fn certificate_reason(error: &ureq::Error) -> Option<String> {
+    let tls = match error {
+        ureq::Error::Rustls(tls) => tls,
+        ureq::Error::Io(io) => {
+            let inner = io.get_ref()?;
+            if let Some(BeforeSend(error)) = inner.downcast_ref() {
+                return certificate_reason(error);
+            }
+            inner.downcast_ref()?
+        }
+        _ => return None,
+    };
+    match tls {
+        // A bad signature: an authority with the same name but another key.
+        rustls::Error::InvalidCertificate(
+            CertificateError::UnknownIssuer | CertificateError::BadSignature,
+        ) => Some("no trusted certificate authority signed it".into()),
+        rustls::Error::InvalidCertificate(reason) => Some(reason.to_string()),
+        _ => None,
+    }
+}
+
+fn exchange_error(error: ureq::Error, authority: &Authority) -> Error {
+    if let Some(reason) = certificate_reason(&error) {
+        return Error::Certificate {
+            authority: authority.to_string(),
+            reason,
+        };
+    }
     let before_send = match &error {
         ureq::Error::HostNotFound
         | ureq::Error::Timeout(ureq::Timeout::Connect | ureq::Timeout::Resolve) => true,

@@ -4,12 +4,14 @@
 //! The async form. It has the same names as [`crate::blocking`]; only the
 //! return types differ. Calls with no I/O are sync in both forms.
 
+mod allocation;
 mod device;
 mod estate;
 mod prepared;
 mod run;
 mod transaction;
 
+pub use allocation::Allocations;
 pub use device::Device;
 pub use estate::{Estate, EstateTransaction, PreparedEstate};
 pub use prepared::Prepared;
@@ -54,6 +56,14 @@ impl Adaptor {
     /// As [`blocking::Adaptor::device`].
     pub fn device(&self, authority: &str) -> Result<Device, Error> {
         self.0.device(authority).map(Device)
+    }
+
+    /// The reservations of the allocator with this name. No I/O.
+    ///
+    /// # Errors
+    /// As [`blocking::Adaptor::allocations`].
+    pub fn allocations(&self, name: &str) -> Result<Allocations, Error> {
+        self.0.allocations(name).map(Allocations)
     }
 
     /// Finds a run by its ID.

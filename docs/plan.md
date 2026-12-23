@@ -63,7 +63,8 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
   - [x] In fixtures, cover inventory-derived dimensions, bridges to existing DNS entries, pack expansion, iRule artefacts and deferred inputs. A deferred input or a missing bridge entry stops the stage before a write.
   - [x] In fixtures, create and remove the entries of pools, DNS servers and wide IPs on REST and tmsh, with an inverse. The writes stay refused until the lab qualifies them (LAB-64 to LAB-69).
   - [x] In fixtures, a managed bridge makes the DNS server entry and the pool member, claims them and reverts only them. A document edits the records of an internal data group, and can require a WAF policy through a rule of an LTM policy.
-  - [ ] Add the entries of pools, DNS servers, DNS pools and wide IPs to the document, a link from a pool to its monitors, a read of the workload status, and the update of an entry that a workload made (LAB-13). Add codecs for the rules of an LTM policy and for the policies and profiles of a virtual server. Qualify iRule creation, the bridges and the data group records live (LAB-75, LAB-76).
+  - [x] In fixtures, a document lists the monitors of a pool, the members of an LTM or DNS pool, the virtual servers of a DNS server and the pools of a wide IP. Each entry has its own edit, and the preview names the entries that it leaves alone.
+  - [ ] Add a read of the workload status and the update of an entry that a workload made (LAB-13). Add codecs for the rules of an LTM policy and for the policies and profiles of a virtual server. Qualify iRule creation, the bridges, the entries and the data group records live (LAB-75, LAB-76, LAB-81).
 - [ ] **Classic iApps**
   - [x] Preview creation, reconfiguration and retirement from a reviewed template or service. Keep protected inputs out of previews and journals. Verify that creation recovery requires the exact acknowledged service, template and generation, and never repeats the POST.
   - [x] Verify in fixtures that creation and reconfiguration require the installed reviewed template generation, the exact acknowledged service generation and readiness flags. Recovery sends one write and keeps protected values out of the evidence.
@@ -170,7 +171,7 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
 
 ### Acceptance and release
 
-Use the [acceptance evidence matrix](design/acceptance-evidence.md) to review milestone coverage and verification results for the release candidate. It names the test or the gap of each case. The allocation provider, the install of a certificate or data group file with a switch, the reset of counters, the firewall policy edit, and the replaceable release strategy and operation provider (G4, G5, G6, G8 and G9) have no code yet, and each has an owner on the whiteboard.
+Use the [acceptance evidence matrix](design/acceptance-evidence.md) to review milestone coverage and verification results for the release candidate. It names the test or the gap of each case. The allocation provider, the naming policy and the firewall policy edit (G4 and G8) have code and fixtures in Rust, and wait for a binding and a lab record. The install of a certificate or data group file with a switch, the reset of counters, and the replaceable release strategy and operation provider (G5, G6 and G9) have no code on main yet. Each has an owner on the whiteboard.
 
 - [ ] **Milestone 1.** Sign off contracts, providers, negotiated ABI and protected resolution.
 - [ ] **Milestone 2.** Record complete vertical-slice fault and installed-binding evidence.

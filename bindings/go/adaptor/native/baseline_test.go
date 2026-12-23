@@ -220,6 +220,8 @@ func TestDeclaredWorkloadCreatesAndRetiresThroughTheJournal(t *testing.T) {
 			}}}}}`)
 		case request.Method == "GET" && request.Target == "/mgmt/tm/cm/device":
 			return reply(200, `{"items":[{"selfDevice":true,"machineId":"fixture"}]}`)
+		case request.Method == "GET" && request.Target == "/mgmt/tm/sys/folder/~P":
+			return reply(200, `{"fullPath":"/P"}`)
 		case request.Method == "GET" && request.Target == collection:
 			return reply(200, "[]")
 		case request.Method == "GET" && request.Target == collection+"/~P~shop":

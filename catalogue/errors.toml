@@ -375,6 +375,54 @@ facts = { class = "invalid", advice = "never", template = "{authority} has drive
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.allocation.absent"
+facts = { class = "not-found", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.allocation.changed"
+facts = { class = "stale", advice = "refresh", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.allocation.held"
+facts = { class = "conflict", advice = "refresh", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.allocation.in-use"
+facts = { class = "conflict", advice = "operator-action", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.allocation.lost"
+facts = { class = "conflict", advice = "refresh", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.allocation.provider"
+facts = { class = "unsupported", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.allocation.refused"
+facts = { class = "refused", advice = "refresh", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.allocation.unknown"
+facts = { class = "unavailable", advice = "inspect-attempt", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.archive.decrypt"
 facts = { class = "any", advice = "never", template = "" }
 
@@ -563,6 +611,12 @@ part = "errors"
 record = "code"
 id = "bigip.connection.authority"
 facts = { class = "invalid", advice = "never", template = "{authority} is not a valid authority: {reason}" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.connection.ca"
+facts = { class = "invalid", advice = "never", template = "the certificate authorities are not valid: {reason}" }
 
 [[record]]
 part = "errors"
@@ -891,6 +945,12 @@ facts = { class = "internal", advice = "operator-action", template = "" }
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.journal.allocations"
+facts = { class = "unsupported", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.journal.estate"
 facts = { class = "unsupported", advice = "never", template = "" }
 
@@ -953,6 +1013,24 @@ part = "errors"
 record = "code"
 id = "bigip.lock.unsupported"
 facts = { class = "unsupported", advice = "never", template = "this route has no locks" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.naming.conflict"
+facts = { class = "conflict", advice = "operator-action", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.naming.invalid"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.naming.missing"
+facts = { class = "invalid", advice = "never", template = "" }
 
 [[record]]
 part = "errors"
@@ -1403,6 +1481,12 @@ part = "errors"
 record = "code"
 id = "bigip.transaction.switch"
 facts = { class = "any", advice = "never", template = "a switch needs a unit" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.transport.certificate"
+facts = { class = "integrity", advice = "never", template = "the certificate of {authority} is not trusted: {reason}" }
 
 [[record]]
 part = "errors"

@@ -92,6 +92,8 @@ for language in "$@"; do
                 -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" RestTest /Tenant/Apps/checkout >&2
             python3 bindings/tests/test_rest_manual.py --language Java -- java --enable-native-access=ALL-UNNAMED \
                 -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" BigipInspectRest >&2
+            python3 bindings/tests/test_private_ca.py --typed -- java --enable-native-access=ALL-UNNAMED \
+                -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" BigipInspectRest >&2
             python3 bindings/tests/test_rest_target.py -- java --enable-native-access=ALL-UNNAMED \
                 -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" BigipRestTarget >&2
             python3 bindings/tests/test_rest_catalogue.py -- java --enable-native-access=ALL-UNNAMED \

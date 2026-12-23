@@ -56,7 +56,25 @@ fn device() -> Device {
     let device = Device::default();
     // The service gives each of these fields, also at its default.
     let fields = json!({"enforcementMode": "blocking", "description": "start",
-        "protocolIndependent": false, "enablePassiveMode": false});
+        "protocolIndependent": false, "enablePassiveMode": false,
+        "general": {"enforcementReadinessPeriod": 7, "maskCreditCardNumbersInRequest": true,
+            "pathParameterHandling": "as-parameters", "triggerAsmIruleEvent": "disabled",
+            "trustXff": false, "enableEventCorrelation": true,
+            "allowedResponseCodes": [400, 404]},
+        "data-guard": {"enabled": false, "creditCardNumbers": true, "usSocialSecurityNumbers": true,
+            "customPatterns": false, "exceptionPatterns": false, "fileContentDetection": false,
+            "maskData": true, "enforcementMode": "ignore-urls-in-list",
+            "lastCcnDigitsToExpose": 4, "lastSsnDigitsToExpose": 4,
+            "firstCustomCharactersToExpose": 0, "lastCustomCharactersToExpose": 0},
+        "csrf-protection": {"enabled": false, "expirationTimeInSeconds": 600, "sslOnly": false},
+        "behavioral-enforcement": {"enableBehavioralEnforcement": false},
+        "cookie-settings": {"maximumCookieHeaderLength": 8192},
+        "header-settings": {"maximumHttpHeaderLength": 8192},
+        "database-protection": {"databaseProtectionEnabled": false, "userSource": "apm"},
+        "antivirus": {"inspectHttpUploads": false},
+        "policy-builder": {"fullyAutomatic": false, "learningMode": "manual"},
+        "signature-settings": {"minimumAccuracyForAutoAddedSignatures": "low",
+            "signatureStaging": true}});
     device.add_waf_policy_at(ID, POLICY, &fields);
     let sets = [("s1", "Generic"), ("s2", "Other set: 100%")];
     device.state().waf.signature_sets = sets.map(|(id, n)| (id.into(), n.into())).into();
@@ -292,6 +310,32 @@ fn a_signature_set_that_the_device_does_not_have_is_not_sent() {
         tx.add(&set, [("block".to_owned(), Value::Flag(true))]);
         let refused = tx.commit(&Call::new()).unwrap_err();
         assert_eq!(refused.problem().code, "bigip.waf.part", "{carrier}");
+        let state = device.state();
+        let bulk = |(method, path): &&(String, String)| method == "POST" && path.contains("/bulk");
+        assert_eq!(state.log.iter().filter(bulk).count(), 0, "{carrier}");
+    }
+}
+
+#[test]
+fn a_build_without_a_settings_resource_keeps_the_other_fields() {
+    for (carrier, device, adaptor) in carriers() {
+        {
+            let mut state = device.state();
+            let held = state.waf.by_id.get_mut(ID).unwrap();
+            held.fields.remove("policy-builder");
+        }
+        let handle = adaptor.device("east-a").unwrap();
+        let view = handle.load(&Call::new(), &[policy()]).unwrap();
+        let seen = view.observation(&policy()).expect("the policy");
+        assert_eq!(seen.field("trust-xff").value(), Some(&Value::Flag(false)));
+        let missing = seen.field("learning-mode");
+        assert!(
+            matches!(missing, bigip_object::FieldState::Unread(_)),
+            "{carrier}: {missing:?}"
+        );
+        let mut tx = handle.transaction(None);
+        tx.set(&policy(), &["learning-mode"], Value::Text("manual".into()));
+        assert!(tx.commit(&Call::new()).is_err(), "{carrier}");
         let state = device.state();
         let bulk = |(method, path): &&(String, String)| method == "POST" && path.contains("/bulk");
         assert_eq!(state.log.iter().filter(bulk).count(), 0, "{carrier}");

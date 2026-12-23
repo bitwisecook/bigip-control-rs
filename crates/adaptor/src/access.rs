@@ -20,6 +20,7 @@ use bigip_driver_tmsh::{
 };
 use bigip_object::catalogue::{Catalogue, Part, Record};
 use bigip_planner::Operation;
+use bigip_planner::baseline::WHOLE_DEVICE;
 use bigip_transport::{HttpExchange, TmshCarrier, TmshRequest};
 use serde_json::Value as Json;
 
@@ -305,6 +306,8 @@ pub struct Evidence {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Grants {
     by_partition: BTreeMap<Partition, Role>,
+    /// The roles that the catalogue does not give. They grant nothing.
+    unknown: BTreeMap<Partition, Box<str>>,
 }
 
 /// The coverage of a kind for one session.
@@ -317,7 +320,11 @@ pub struct Coverage {
 }
 
 fn partition_of(op: &Operation) -> &str {
-    op.owner()
+    let owner = op.owner();
+    if let Some(partition) = bigip_planner::baseline::partition(owner) {
+        return partition;
+    }
+    owner
         .name
         .as_deref()
         .and_then(|name| name.strip_prefix('/'))
@@ -343,7 +350,15 @@ impl Grants {
                 Some((partition.clone(), self::roles().role(role)?.clone()))
             })
             .collect();
-        Self { by_partition }
+        let unknown = roles
+            .iter()
+            .filter(|(_, role)| self::roles().role(role).is_none())
+            .map(|(partition, role)| (partition.clone(), role.clone()))
+            .collect();
+        Self {
+            by_partition,
+            unknown,
+        }
     }
 
     /// The role of the account in a partition.
@@ -443,6 +458,16 @@ impl Grants {
         partition: &str,
     ) -> Result<(), Problem> {
         let Some(role) = self.role_in(partition) else {
+            let unknown = self
+                .unknown
+                .get(&Partition::Named(partition.into()))
+                .or_else(|| self.unknown.get(&Partition::All));
+            if let Some(role) = unknown {
+                return Err(denied(
+                    "bigip.access.not-in-role",
+                    format!("the catalogue does not say what the role {role} can change"),
+                ));
+            }
             // Every partition role reads /Common, and none changes it.
             if partition == "Common"
                 && let Some(role) = self.by_partition.values().next()
@@ -457,7 +482,11 @@ impl Grants {
             }
             return Err(denied(
                 "bigip.access.partition",
-                format!("the account has no role in the partition {partition}"),
+                if partition == WHOLE_DEVICE {
+                    "the account has no role for the whole device".into()
+                } else {
+                    format!("the account has no role in the partition {partition}")
+                },
             ));
         };
         // A partition role reads /Common, and never changes it.

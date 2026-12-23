@@ -37,10 +37,15 @@ export class Connection {
     Object.freeze(this);
   }
 
-  /** HTTPS to a management authority, such as `bigip.example:443`, for one account. */
-  static https(authority, account, { verifyTls = true } = {}) {
+  /**
+   * HTTPS to a management authority, such as `bigip.example:443`, for one account. `caFile` or `caPem` gives your own
+   * certificate authorities, in place of the public ones.
+   */
+  static https(authority, account, { verifyTls = true, caFile, caPem } = {}) {
     return new Connection(keyBrand, Object.freeze(["https", text(authority, "an authority"),
-      text(account, "an account"), verifyTls !== false]));
+      text(account, "an account"), verifyTls !== false,
+      caFile === undefined ? null : text(caFile, "a certificate authority file"),
+      caPem === undefined ? null : text(caPem, "PEM text")]));
   }
 
   /**

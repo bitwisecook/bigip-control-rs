@@ -557,7 +557,8 @@ impl<E: HttpExchange> RestCodec<E> {
             | bigip_planner::baseline::license::KIND
             | bigip_planner::baseline::trust::KIND
             | bigip_planner::baseline::device_groups::KIND
-            | bigip_planner::baseline::failover::KIND => {
+            | bigip_planner::baseline::failover::KIND
+            | bigip_planner::baseline::counters::KIND => {
                 return Err(Problem::new(
                     Class::Unsupported,
                     "bigip.connection.carrier",
@@ -1095,7 +1096,7 @@ fn state_text(state: &bigip_object::FieldState) -> String {
 /// revision of the object, each field that an operation writes, and for a
 /// whole-pool write each member with the fields that the write carries. Two
 /// sources that read the same object give the same digest.
-fn projection_digest(object: &Observation, ops: &[&Operation]) -> String {
+pub(crate) fn projection_digest(object: &Observation, ops: &[&Operation]) -> String {
     use sha2::{Digest, Sha256};
     let mut hash = Sha256::new();
     hash.update(object.key.to_string());

@@ -1558,10 +1558,13 @@ module BigIP
 
       # security/firewall/policy.
       #
-      # Kind <tt>security/firewall/policy</tt>. Access: read.
+      # Kind <tt>security/firewall/policy</tt>. Access: manage.
       class FirewallPolicy < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Rules.
+        def rules: () -> Hash[String, ::BigIP::Model::Security::FirewallPolicyRules]
 
         # app-service.
         def app_service: () -> String?
@@ -1574,17 +1577,46 @@ module BigIP
 
         # tm-partition. Default: <tt>Common</tt>.
         def tm_partition: () -> String?
+      end
 
-        # rules.
-        def rules: () -> String?
+      # The changes to one <tt>security/firewall/policy</tt> in a transaction. Assign a field to set it, and call its
+      # <tt>clear_</tt> method to clear it.
+      class FirewallPolicyEdit < ::BigIP::Model::KindEdit
+        KIND: String
+
+        # Rules.
+        def rules: () -> ::BigIP::Model::PartsEdit[::BigIP::Model::Security::FirewallPolicyRulesEdit]
+
+        # app-service.
+        def app_service=: (String value) -> String
+        # Clears <tt>app-service</tt>.
+        def clear_app_service: () -> self
+
+        # copy-from.
+        def copy_from=: (String value) -> String
+        # Clears <tt>copy-from</tt>.
+        def clear_copy_from: () -> self
+
+        # description.
+        def description=: (String value) -> String
+        # Clears <tt>description</tt>.
+        def clear_description: () -> self
+
+        # tm-partition. Default: <tt>Common</tt>.
+        def tm_partition=: (String value) -> String
+        # Clears <tt>tm-partition</tt>.
+        def clear_tm_partition: () -> self
       end
 
       # security/firewall/policy/rules.
       #
-      # Kind <tt>security/firewall/policy/rules</tt>. Access: read.
+      # Kind <tt>security/firewall/policy/rules</tt>. Access: manage.
       class FirewallPolicyRules < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Source address lists.
+        def source_address_lists: () -> Array[String]?
 
         # action. Default: <tt>none</tt>.
         def action: () -> String?
@@ -1627,6 +1659,87 @@ module BigIP
 
         # virtual-server.
         def virtual_server: () -> String?
+      end
+
+      # The changes to one <tt>security/firewall/policy/rules</tt> in a transaction. Assign a field to set it, and call its
+      # <tt>clear_</tt> method to clear it.
+      class FirewallPolicyRulesEdit < ::BigIP::Model::KindEdit
+        KIND: String
+
+        # Source address lists.
+        def source_address_lists=: (Array[::BigIP::Model::KindObject | String] value) -> Array[::BigIP::Model::KindObject | String]
+        # Clears <tt>source-address-lists</tt>.
+        def clear_source_address_lists: () -> self
+
+        # action. Default: <tt>none</tt>.
+        def action=: (String value) -> String
+        # Clears <tt>action</tt>.
+        def clear_action: () -> self
+
+        # app-service.
+        def app_service=: (String value) -> String
+        # Clears <tt>app-service</tt>.
+        def clear_app_service: () -> self
+
+        # description.
+        def description=: (String value) -> String
+        # Clears <tt>description</tt>.
+        def clear_description: () -> self
+
+        # ip-protocol.
+        def ip_protocol=: (String value) -> String
+        # Clears <tt>ip-protocol</tt>.
+        def clear_ip_protocol: () -> self
+
+        # irule.
+        def irule=: (String value) -> String
+        # Clears <tt>irule</tt>.
+        def clear_irule: () -> self
+
+        # irule-sample-rate. Default: <tt>1</tt>.
+        def irule_sample_rate=: (Integer value) -> Integer
+        # Clears <tt>irule-sample-rate</tt>.
+        def clear_irule_sample_rate: () -> self
+
+        # log. Default: <tt>no</tt>.
+        def log=: (String value) -> String
+        # Clears <tt>log</tt>.
+        def clear_log: () -> self
+
+        # place-after.
+        def place_after=: (String value) -> String
+        # Clears <tt>place-after</tt>.
+        def clear_place_after: () -> self
+
+        # place-before.
+        def place_before=: (String value) -> String
+        # Clears <tt>place-before</tt>.
+        def clear_place_before: () -> self
+
+        # rule-list.
+        def rule_list=: (String value) -> String
+        # Clears <tt>rule-list</tt>.
+        def clear_rule_list: () -> self
+
+        # schedule.
+        def schedule=: (String value) -> String
+        # Clears <tt>schedule</tt>.
+        def clear_schedule: () -> self
+
+        # service-policy.
+        def service_policy=: (String value) -> String
+        # Clears <tt>service-policy</tt>.
+        def clear_service_policy: () -> self
+
+        # status. Default: <tt>enabled</tt>.
+        def status=: (String value) -> String
+        # Clears <tt>status</tt>.
+        def clear_status: () -> self
+
+        # virtual-server.
+        def virtual_server=: (String value) -> String
+        # Clears <tt>virtual-server</tt>.
+        def clear_virtual_server: () -> self
       end
 
       # security/firewall/port-list.

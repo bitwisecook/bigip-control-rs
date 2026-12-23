@@ -190,6 +190,21 @@ Each call that changes an allocation carries a stable operation ID and the expec
 
 An external allocation does not have to share a distributed transaction with the execution store. The run history records the receipt and the expected epoch of each allocation. A partial allocation gets a checked compensation.
 
+**In Rust.** `bigip_execution::allocation` has the trait and `Allocations`, which joins one provider and one durable journal. `Adaptor::allocations` gives the same operations with the reads of the devices, for a provider that `Providers::allocator` added. No binding has it.
+
+- The caller gives a request ID, and the operation ID comes from it. The journal saves the request before the provider gets it.
+- The provider answers with the status, the epoch, the address, the units and the expiry. An answer that is different from the request has the state `changed` and `bigip.allocation.changed`. The journal keeps its address as reserved.
+- After an error other than `not-sent`, the worker inspects the operation. If the provider cannot prove the outcome, the error is `in-doubt`, and `reserved` still gives the address. The same request sends the operation again only if the provider declares `repeats`.
+- Use `check` before each step that uses the address. It asks the provider, and stops for a reservation that expired, was released or changed.
+- A renewal, a commit and a release send the epoch that they expect. The new epoch must be higher. The journal saves the change before the provider gets it, and a lost reply is resolved by the same operation.
+- `EstateTransaction::use_allocation` joins a reservation to a stage, with the objects that get the address. The prepare checks the reservation, and that the draft gives the address to each object. The stage commits the reservation after each participant prepared and just before the decision. If the commit fails or is in doubt, no participant switches.
+- For an address that the provider selects at execution, reserve it first. Then use its value in the draft, and review that preview.
+- `drain` reads each virtual server of the binding. It records the time only if all of them are disabled and have no connection. Then remove the address from the objects. `release` reads them again.
+- A release gets `bigip.allocation.in-use` while a stage with the reservation is not complete, while the time `keep_until` of the rollback did not pass, or if an object still has the address or has no recorded drain. A stage that stopped before its decision never served, so it needs no drain.
+- After the drain, the library does not detect that an operator enabled the virtual server again before its removal. The fence of the change that removes the address detects it only if the draft came after the drain.
+- The record has the name and the version of the provider. A different name, or a version that the provider does not accept, gets `bigip.allocation.provider`. A second allocator for a scope with a reservation gets the same error.
+- `FixtureAllocator` is an allocator in the process, for tests. It can lose a request or a reply. There is no provider for NetBox or Infoblox.
+
 **By purpose.** The application asks for a purpose. Estate policy resolves it to pools by tenant, site, environment, address family and address space. A candidate is excluded with a typed reason: for example, its target cannot receive traffic for the prefix, its quota is full, or it has no verified route to the required firewall. A user rule can add a score, a constraint, an evidence requirement or a candidate. The core still validates scope, placement, authority, claims, order and retirement.
 
 **Four steps of an allocation.**

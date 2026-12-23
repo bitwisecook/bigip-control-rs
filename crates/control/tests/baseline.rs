@@ -166,6 +166,15 @@ mod license {
             status(tmsh("", "Can't load license, may not be operational", true)).unwrap(),
             LicenseStatus::default()
         );
+        assert_eq!(
+            status(tmsh(
+                "Can't load license, may not be operational\n",
+                "",
+                true
+            ))
+            .unwrap(),
+            LicenseStatus::default()
+        );
         let partial = status(tmsh(
             "sys license {\n platform-id Z100k\n licensed-version 21.1.0\n licensed-version 20.0\n}\n",
             "",
@@ -437,6 +446,8 @@ struct ProvisionFixture {
     level: std::sync::atomic::AtomicBool,
     configuration_unready: std::sync::atomic::AtomicBool,
     provisioning_unready: std::sync::atomic::AtomicBool,
+    /// The reads of the readiness that fail after the change.
+    restarting: std::sync::atomic::AtomicUsize,
     writes: std::sync::atomic::AtomicUsize,
     lose_reply: bool,
     drop_before_effect: bool,
@@ -456,6 +467,14 @@ impl TmshCarrier for ProvisionFixture {
             }
             Some("show /sys mcp-state") => RUNNING,
             Some("show /sys ready field-fmt") => {
+                if self.level.load(SeqCst) && self.restarting.load(SeqCst) > 0 {
+                    self.restarting.fetch_sub(1, SeqCst);
+                    return Ok(TmshReply {
+                        stderr: "The connection to mcpd has been lost, try again.".into(),
+                        exit: Some(1),
+                        ..TmshReply::default()
+                    });
+                }
                 match (
                     self.configuration_unready.load(SeqCst),
                     self.provisioning_unready.load(SeqCst),
@@ -654,7 +673,8 @@ fn acknowledged_provisioning_waits_for_applied_level_and_configuration_readiness
     let unit = &preview.units_for_execution()[0];
     let record = ProvisionReceipt::default();
     let codec = TmshCodec::new(fixture.clone());
-    let initial = codec.submit(&call, unit, "run", "attempt", &record);
+    let brief = Call::within(std::time::Duration::from_millis(50));
+    let initial = codec.submit(&brief, unit, "run", "attempt", &record);
     let Some(Receipt::Provisioning {
         sent: true,
         acknowledged: true,
@@ -697,6 +717,37 @@ fn acknowledged_provisioning_waits_for_applied_level_and_configuration_readiness
         reopened.resolve(&call, unit, "run", "attempt", Some(&legacy)),
         Outcome::Satisfied { .. }
     ));
+    assert_eq!(fixture.writes.load(SeqCst), 1);
+}
+
+#[test]
+fn a_module_change_waits_while_the_device_restarts_services() {
+    use bigip_adaptor::{
+        codec::tmsh::TmshCodec,
+        port::{Outcome, Transactions},
+    };
+    use bigip_control::baseline::ProvisionLevel;
+    use std::sync::{Arc, atomic::Ordering::SeqCst};
+
+    let fixture = Arc::new(ProvisionFixture {
+        restarting: 2.into(),
+        ..ProvisionFixture::default()
+    });
+    let call = Call::new();
+    let mut transaction = provisioning_device(fixture.clone())
+        .provisioning("ltm", ProvisionLevel::Nominal, None)
+        .unwrap();
+    transaction.load(&call).unwrap();
+    let preview = transaction.preview();
+    let outcome = TmshCodec::new(fixture.clone()).submit(
+        &call,
+        &preview.units_for_execution()[0],
+        "run",
+        "attempt",
+        &ProvisionReceipt::default(),
+    );
+    assert!(matches!(outcome, Outcome::Committed { .. }), "{outcome:?}");
+    assert_eq!(fixture.restarting.load(SeqCst), 0);
     assert_eq!(fixture.writes.load(SeqCst), 1);
 }
 

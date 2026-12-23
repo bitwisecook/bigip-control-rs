@@ -50,6 +50,22 @@ pub(super) fn compile_estate(
         .collect()
 }
 
+/// What the placement selected for one component.
+pub(super) struct Target<'a> {
+    pub authority: &'a str,
+    pub labels: Option<&'a BTreeMap<String, String>>,
+    pub folder: Option<&'a str>,
+}
+
+/// The inventory label of each derived dimension.
+pub(super) fn labels_of(document: &Document) -> BTreeMap<&str, &str> {
+    document
+        .dimensions
+        .iter()
+        .filter_map(|(name, dimension)| Some((name.as_str(), dimension.label(name)?)))
+        .collect()
+}
+
 #[derive(Clone, Copy)]
 pub(super) enum PlacementInput<'a> {
     Explicit(&'a Placement),
@@ -57,15 +73,19 @@ pub(super) enum PlacementInput<'a> {
 }
 
 impl<'a> PlacementInput<'a> {
-    fn authority(
+    pub fn target(
         self,
         role: &str,
         bindings: &Bindings,
         labels: &BTreeMap<&str, &str>,
         component: &str,
-    ) -> Result<&'a str, Problem> {
-        let authority = match self {
-            Self::Explicit(roles) => roles.get(role),
+    ) -> Result<Target<'a>, Problem> {
+        let target = match self {
+            Self::Explicit(roles) => roles.get(role).map(|authority| Target {
+                authority,
+                labels: None,
+                folder: None,
+            }),
             Self::Sites(roles) => {
                 let mut selected = roles.get(role).into_iter().flatten().filter(|target| {
                     labels.iter().all(|(dimension, label)| {
@@ -80,12 +100,15 @@ impl<'a> PlacementInput<'a> {
                         "component {component} does not select one authority for role {role}"
                     )));
                 }
-                target.map(|target| &target.authority)
+                target.map(|target| Target {
+                    authority: &target.authority,
+                    labels: Some(&target.labels),
+                    folder: target.folder.as_deref(),
+                })
             }
         };
-        authority
-            .map(String::as_str)
-            .filter(|authority| !authority.trim().is_empty())
+        target
+            .filter(|target| !target.authority.trim().is_empty())
             .ok_or_else(|| {
                 invalid(format!(
                     "component {component} has no role binding for {role}"
@@ -135,11 +158,7 @@ impl<'a> Inputs<'a> {
             )));
         }
         let instances = expand(document, sites)?;
-        let labels = document
-            .dimensions
-            .iter()
-            .filter_map(|(name, dimension)| Some((name.as_str(), dimension.label(name)?)))
-            .collect();
+        let labels = labels_of(document);
         let mut keys = BTreeMap::new();
         let mut authorities = BTreeSet::new();
         let mut locations = BTreeMap::new();
@@ -152,7 +171,8 @@ impl<'a> Inputs<'a> {
                 let id = &instance.id;
                 let authority = match &component.role {
                     Some(role) => {
-                        Some(placement.authority(role, &instance.bindings, &labels, id)?)
+                        let target = placement.target(role, &instance.bindings, &labels, id)?;
+                        Some(target.authority)
                     }
                     None if component.management != Management::Managed => None,
                     None => {
@@ -163,7 +183,14 @@ impl<'a> Inputs<'a> {
                 };
                 authorities.extend(authority);
                 locations.insert(id.clone(), authority);
-                keys.insert(id.clone(), key_of(instance, schema)?);
+                let bound = authority.and_then(|authority| document.names.get(id, authority));
+                let name = match bound {
+                    Some(bound) if component.name.is_none() && bound.kind == component.kind => {
+                        &bound.path
+                    }
+                    _ => &instance.native_name,
+                };
+                keys.insert(id.clone(), key_of(instance, name, schema)?);
             }
         }
         Ok(Self {
@@ -263,6 +290,17 @@ fn compile_on(
             edits.push(edit);
         }
     }
+    for edit in &edits {
+        if let Edit::Ensure { key, .. } = edit
+            && edits
+                .iter()
+                .any(|other| matches!(other, Edit::Converge { .. }) && other.key() == key)
+        {
+            return Err(invalid(format!(
+                "{key} is in a table of the document and in a managed bridge"
+            )));
+        }
+    }
     Ok(Workload {
         application: document.application.clone(),
         owner: document.owner.clone(),
@@ -274,7 +312,11 @@ fn compile_on(
     })
 }
 
-fn key_of(instance: &Instance<'_>, schema: &Schema) -> Result<ObjectRef, Problem> {
+fn key_of(
+    instance: &Instance<'_>,
+    native_name: &str,
+    schema: &Schema,
+) -> Result<ObjectRef, Problem> {
     let name = &instance.id;
     let component = instance.component;
     let kind = Kind::new(&component.kind);
@@ -282,7 +324,7 @@ fn key_of(instance: &Instance<'_>, schema: &Schema) -> Result<ObjectRef, Problem
     if schema.get(&kind).is_none() || kind.path().ends_with('*') {
         return Err(invalid(format!("component {name} needs a catalogue kind")));
     }
-    if !full_path(&instance.native_name) {
+    if !full_path(native_name) {
         return Err(invalid(format!(
             "component {name} needs an explicit native partition path"
         )));
@@ -317,7 +359,7 @@ fn key_of(instance: &Instance<'_>, schema: &Schema) -> Result<ObjectRef, Problem
             "component {name} requires its iApps LX workload codec"
         )));
     }
-    Ok(ObjectRef::new(kind, &instance.native_name))
+    Ok(ObjectRef::new(kind, native_name))
 }
 
 pub(super) fn full_path(path: &str) -> bool {
@@ -430,11 +472,25 @@ fn compile_component(
         }
         desired.insert(name.as_str().into(), spec_value(field, value, &mut links)?);
     }
+    let mut used = Vec::new();
     for (name, references) in &component.uses {
-        if component.spec.contains_key(name) {
+        let slot = super::tables::slot(key, name);
+        if slot.is_none() && component.spec.contains_key(name) {
             return Err(invalid(format!(
                 "{key}.{name} is set in both spec and uses"
             )));
+        }
+        if matches!(references, super::References::Other(_)) {
+            return Err(invalid(format!(
+                "{key}.{name} takes a component or a list of components, and a list means all of them"
+            )));
+        }
+        if let Some(slot) = slot {
+            let names = references.names().iter().map(String::as_str);
+            if let Desired::Value(Value::List(names)) = links.resolve(&slot, names)? {
+                used = names;
+            }
+            continue;
         }
         let field = field(name)?;
         desired.insert(
@@ -452,7 +508,9 @@ fn compile_component(
         desired,
     }];
     edits.extend(secret_edits);
-    edits.extend(super::tables::edits(key, &component.spec)?);
+    let entries = super::tables::edits(key, &component.spec, &used, schema)?;
+    links.entry_targets(&entries);
+    edits.extend(entries);
     Ok((edits, links.dependencies))
 }
 
@@ -460,6 +518,14 @@ fn compile_component(
 pub(super) fn literal(field: &Field, value: &Json) -> Result<Value, Problem> {
     let refuse = || invalid(format!("{} needs a literal value of its type", field.name));
     if secret::is_secret_field(&field.name) {
+        return Err(refuse());
+    }
+    if let Some(word) = value.as_str()
+        && field.keywords.iter().any(|keyword| &**keyword == word)
+    {
+        return Ok(word.into());
+    }
+    if matches!(field.form, Form::Monitors(_)) {
         return Err(refuse());
     }
     let value = match value {
@@ -480,7 +546,10 @@ fn spec_value(field: &Field, value: &Json, links: &mut Links<'_>) -> Result<Desi
         return Err(invalid(format!("{} requires a secret token", field.name)));
     }
     if let Some(source) = expression(value, "deferred") {
-        if matches!(field.form, Form::Link(_) | Form::Links(_) | Form::Parts(_)) {
+        if matches!(
+            field.form,
+            Form::Link(_) | Form::Links(_) | Form::Monitors(_) | Form::Parts(_)
+        ) {
             return Err(invalid(format!(
                 "{} takes no deferred input: use a component reference",
                 field.name
@@ -507,7 +576,7 @@ fn spec_value(field: &Field, value: &Json, links: &mut Links<'_>) -> Result<Desi
     if let Some(reference) = reference(value) {
         return links.resolve(field, [reference]);
     }
-    if matches!(field.form, Form::Links(_))
+    if matches!(field.form, Form::Links(_) | Form::Monitors(_))
         && let Some(values) = value.as_array()
     {
         let references = values
@@ -516,6 +585,13 @@ fn spec_value(field: &Field, value: &Json, links: &mut Links<'_>) -> Result<Desi
             .collect::<Option<Vec<_>>>()
             .ok_or_else(|| invalid(format!("{} requires component references", field.name)))?;
         return links.resolve(field, references);
+    }
+    let keyword = |text: &str| field.keywords.iter().any(|word| &**word == text);
+    if matches!(field.form, Form::Monitors(_)) && !value.as_str().is_some_and(keyword) {
+        return Err(invalid(format!(
+            "{} takes component references, and all of them must pass: a rule of at least N monitors is not supported",
+            field.name
+        )));
     }
     let candidate = match value {
         Json::String(text)
@@ -557,12 +633,30 @@ struct Links<'a> {
 }
 
 impl Links<'_> {
+    /// Puts the component that an entry names before the consumer, such as the
+    /// server of a DNS pool member.
+    fn entry_targets(&mut self, entries: &[Edit]) {
+        for target in entries
+            .iter()
+            .filter_map(|edit| super::tables::target(edit.key()))
+        {
+            let provider = self.inputs.keys.iter().find(|(id, key)| {
+                let placed = self.inputs.locations[*id];
+                **key == target && placed.is_none_or(|placed| placed == self.authority)
+            });
+            self.dependencies.extend(provider.map(|(id, _)| id.clone()));
+        }
+    }
+
     fn resolve<'a>(
         &mut self,
         field: &Field,
         targets: impl IntoIterator<Item = &'a str>,
     ) -> Result<Desired, Problem> {
-        if !matches!(field.form, Form::Link(_) | Form::Links(_)) {
+        if !matches!(
+            field.form,
+            Form::Link(_) | Form::Links(_) | Form::Monitors(_)
+        ) {
             return Err(invalid(format!(
                 "{} has no catalogue link slot",
                 field.name
@@ -608,6 +702,11 @@ impl Links<'_> {
             .extend(selected.iter().map(|name| (*name).into()));
         match field.form {
             Form::Links(_) => Ok(Desired::Value(Value::List(values))),
+            // Each monitor must pass.
+            Form::Monitors(_) if !values.is_empty() => {
+                let names: Vec<_> = values.iter().map(Value::to_string).collect();
+                Ok(Desired::Value(Value::Text(names.join(" and ").into())))
+            }
             _ if values.len() == 1 => Ok(Desired::Value(values.remove(0))),
             _ => Err(invalid(format!(
                 "component {} slot {} needs exactly one component, collected [{}]",

@@ -401,6 +401,7 @@ fn a_load_reads_the_list_and_each_properties_page() {
     let plan = ReadPlan {
         names: vec![key("/Common/gone")],
         kinds: [Kind::new(KIND)].into_iter().collect(),
+        ..ReadPlan::default()
     };
     let batch = Src(codec(&fake))
         .read(&Call::new(), &plan)

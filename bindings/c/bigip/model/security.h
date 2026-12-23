@@ -984,20 +984,28 @@ typedef struct bigip_security_firewall_on_demand_rule_deploy {
 /**
  * security/firewall/policy.
  *
- * Kind `security/firewall/policy`. Access: read.
+ * Kind `security/firewall/policy`. Access: manage.
  */
 typedef struct bigip_security_firewall_policy {
     const bigip_observation *observation; /**< The observation, which its view lends. */
 } bigip_security_firewall_policy;
+/** The changes to one `security/firewall/policy` in a transaction. */
+typedef struct bigip_security_firewall_policy_edit {
+    bigip_edit edit; /**< Where the changes go. */
+} bigip_security_firewall_policy_edit;
 
 /**
  * security/firewall/policy/rules.
  *
- * Kind `security/firewall/policy/rules`. Access: read.
+ * Kind `security/firewall/policy/rules`. Access: manage.
  */
 typedef struct bigip_security_firewall_policy_rules {
     const bigip_observation *observation; /**< The observation, which its view lends. */
 } bigip_security_firewall_policy_rules;
+/** The changes to one `security/firewall/policy/rules` in a transaction. */
+typedef struct bigip_security_firewall_policy_rules_edit {
+    bigip_edit edit; /**< Where the changes go. */
+} bigip_security_firewall_policy_rules_edit;
 
 /**
  * security/firewall/port-list.
@@ -4706,12 +4714,27 @@ static inline bigip_got bigip_security_firewall_on_demand_rule_deploy_get_mode(
 
 /** The kind `security/firewall/policy`. */
 #define BIGIP_SECURITY_FIREWALL_POLICY_KIND "security/firewall/policy"
-/** The access to `security/firewall/policy`: `read`. */
-#define BIGIP_SECURITY_FIREWALL_POLICY_ACCESS "read"
+/** The access to `security/firewall/policy`: `manage`. */
+#define BIGIP_SECURITY_FIREWALL_POLICY_ACCESS "manage"
 /** True, and the object, if the observation has the kind `security/firewall/policy`. */
 static inline bool bigip_security_firewall_policy_of(const bigip_observation *observation,
                                                      bigip_security_firewall_policy *object) {
     return bigip_model_of(observation, "security/firewall/policy", &object->observation);
+}
+/** Rules. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_security_firewall_policy_get_rules(bigip_security_firewall_policy object, const char *name,
+                                         bigip_security_firewall_policy_rules *part) {
+    return bigip_model_part(object.observation, "security/firewall/policy/rules", name,
+                            &part->observation);
+}
+/** The next part of `rules` from a cursor that starts at 0, or false after the last. */
+static inline bool
+bigip_security_firewall_policy_next_rules(bigip_security_firewall_policy object, size_t *cursor,
+                                          const char **name,
+                                          bigip_security_firewall_policy_rules *part) {
+    return bigip_model_next_part(object.observation, "security/firewall/policy/rules", cursor, name,
+                                 &part->observation);
 }
 /** app-service. */
 static inline bigip_got
@@ -4737,24 +4760,87 @@ bigip_security_firewall_policy_get_tm_partition(bigip_security_firewall_policy o
                                                 const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
-/** rules. */
-static inline bigip_got
-bigip_security_firewall_policy_get_rules(bigip_security_firewall_policy object,
-                                         const char **value) {
-    return bigip_model_text(object.observation, "rules", value);
+
+/** True, and the edit, if the key has the kind `security/firewall/policy`. The edit borrows the
+ * transaction and the key. */
+static inline bool
+bigip_security_firewall_policy_edit_of(bigip_transaction *transaction, const bigip_key *key,
+                                       bigip_security_firewall_policy_edit *edit) {
+    return bigip_model_edit(transaction, key, "security/firewall/policy", &edit->edit);
+}
+/** The edit of the part of a name in `rules`. The edit borrows the name. */
+static inline bigip_security_firewall_policy_rules_edit
+bigip_security_firewall_policy_edit_rules(bigip_security_firewall_policy_edit edit,
+                                          const char *name) {
+    bigip_security_firewall_policy_rules_edit part;
+    part.edit = bigip_model_edit_part(edit.edit, "rules", name);
+    return part;
+}
+/** Sets `app-service`. */
+static inline bigip_result
+bigip_security_firewall_policy_set_app_service(bigip_security_firewall_policy_edit edit,
+                                               const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "app-service", value, error);
+}
+/** Gives `app-service` back its default. */
+static inline bigip_result
+bigip_security_firewall_policy_clear_app_service(bigip_security_firewall_policy_edit edit,
+                                                 bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "app-service", error);
+}
+/** Sets `copy-from`. */
+static inline bigip_result
+bigip_security_firewall_policy_set_copy_from(bigip_security_firewall_policy_edit edit,
+                                             const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "copy-from", value, error);
+}
+/** Gives `copy-from` back its default. */
+static inline bigip_result
+bigip_security_firewall_policy_clear_copy_from(bigip_security_firewall_policy_edit edit,
+                                               bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "copy-from", error);
+}
+/** Sets `description`. */
+static inline bigip_result
+bigip_security_firewall_policy_set_description(bigip_security_firewall_policy_edit edit,
+                                               const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "description", value, error);
+}
+/** Gives `description` back its default. */
+static inline bigip_result
+bigip_security_firewall_policy_clear_description(bigip_security_firewall_policy_edit edit,
+                                                 bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "description", error);
+}
+/** Sets `tm-partition`. */
+static inline bigip_result
+bigip_security_firewall_policy_set_tm_partition(bigip_security_firewall_policy_edit edit,
+                                                const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "tm-partition", value, error);
+}
+/** Gives `tm-partition` back its default. */
+static inline bigip_result
+bigip_security_firewall_policy_clear_tm_partition(bigip_security_firewall_policy_edit edit,
+                                                  bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "tm-partition", error);
 }
 
 // security/firewall/policy/rules
 
 /** The kind `security/firewall/policy/rules`. */
 #define BIGIP_SECURITY_FIREWALL_POLICY_RULES_KIND "security/firewall/policy/rules"
-/** The access to `security/firewall/policy/rules`: `read`. */
-#define BIGIP_SECURITY_FIREWALL_POLICY_RULES_ACCESS "read"
+/** The access to `security/firewall/policy/rules`: `manage`. */
+#define BIGIP_SECURITY_FIREWALL_POLICY_RULES_ACCESS "manage"
 /** True, and the object, if the observation has the kind `security/firewall/policy/rules`. */
 static inline bool
 bigip_security_firewall_policy_rules_of(const bigip_observation *observation,
                                         bigip_security_firewall_policy_rules *object) {
     return bigip_model_of(observation, "security/firewall/policy/rules", &object->observation);
+}
+/** Source address lists. */
+static inline bigip_got bigip_security_firewall_policy_rules_get_source_address_lists(
+    bigip_security_firewall_policy_rules object, bigip_links *value) {
+    return bigip_model_links(object.observation, "source-address-lists", value);
 }
 /** action. Default: `none`. */
 static inline bigip_got
@@ -4838,6 +4924,181 @@ static inline bigip_got
 bigip_security_firewall_policy_rules_get_virtual_server(bigip_security_firewall_policy_rules object,
                                                         const char **value) {
     return bigip_model_text(object.observation, "virtual-server", value);
+}
+
+/** True, and the edit, if the key has the kind `security/firewall/policy/rules`. The edit borrows
+ * the transaction and the key. */
+static inline bool
+bigip_security_firewall_policy_rules_edit_of(bigip_transaction *transaction, const bigip_key *key,
+                                             bigip_security_firewall_policy_rules_edit *edit) {
+    return bigip_model_edit(transaction, key, "security/firewall/policy/rules", &edit->edit);
+}
+/** Sets `source-address-lists`. */
+static inline bigip_result bigip_security_firewall_policy_rules_set_source_address_lists(
+    bigip_security_firewall_policy_rules_edit edit, const char *const *names, size_t count,
+    bigip_error **error) {
+    return bigip_model_set_links(&edit.edit, "source-address-lists", names, count, error);
+}
+/** Gives `source-address-lists` back its default. */
+static inline bigip_result bigip_security_firewall_policy_rules_clear_source_address_lists(
+    bigip_security_firewall_policy_rules_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "source-address-lists", error);
+}
+/** Sets `action`. */
+static inline bigip_result
+bigip_security_firewall_policy_rules_set_action(bigip_security_firewall_policy_rules_edit edit,
+                                                const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "action", value, error);
+}
+/** Gives `action` back its default. */
+static inline bigip_result
+bigip_security_firewall_policy_rules_clear_action(bigip_security_firewall_policy_rules_edit edit,
+                                                  bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "action", error);
+}
+/** Sets `app-service`. */
+static inline bigip_result
+bigip_security_firewall_policy_rules_set_app_service(bigip_security_firewall_policy_rules_edit edit,
+                                                     const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "app-service", value, error);
+}
+/** Gives `app-service` back its default. */
+static inline bigip_result bigip_security_firewall_policy_rules_clear_app_service(
+    bigip_security_firewall_policy_rules_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "app-service", error);
+}
+/** Sets `description`. */
+static inline bigip_result
+bigip_security_firewall_policy_rules_set_description(bigip_security_firewall_policy_rules_edit edit,
+                                                     const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "description", value, error);
+}
+/** Gives `description` back its default. */
+static inline bigip_result bigip_security_firewall_policy_rules_clear_description(
+    bigip_security_firewall_policy_rules_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "description", error);
+}
+/** Sets `ip-protocol`. */
+static inline bigip_result
+bigip_security_firewall_policy_rules_set_ip_protocol(bigip_security_firewall_policy_rules_edit edit,
+                                                     const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "ip-protocol", value, error);
+}
+/** Gives `ip-protocol` back its default. */
+static inline bigip_result bigip_security_firewall_policy_rules_clear_ip_protocol(
+    bigip_security_firewall_policy_rules_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "ip-protocol", error);
+}
+/** Sets `irule`. */
+static inline bigip_result
+bigip_security_firewall_policy_rules_set_irule(bigip_security_firewall_policy_rules_edit edit,
+                                               const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "irule", value, error);
+}
+/** Gives `irule` back its default. */
+static inline bigip_result
+bigip_security_firewall_policy_rules_clear_irule(bigip_security_firewall_policy_rules_edit edit,
+                                                 bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "irule", error);
+}
+/** Sets `irule-sample-rate`. */
+static inline bigip_result bigip_security_firewall_policy_rules_set_irule_sample_rate(
+    bigip_security_firewall_policy_rules_edit edit, int64_t value, bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "irule-sample-rate", value, error);
+}
+/** Gives `irule-sample-rate` back its default. */
+static inline bigip_result bigip_security_firewall_policy_rules_clear_irule_sample_rate(
+    bigip_security_firewall_policy_rules_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "irule-sample-rate", error);
+}
+/** Sets `log`. */
+static inline bigip_result
+bigip_security_firewall_policy_rules_set_log(bigip_security_firewall_policy_rules_edit edit,
+                                             const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "log", value, error);
+}
+/** Gives `log` back its default. */
+static inline bigip_result
+bigip_security_firewall_policy_rules_clear_log(bigip_security_firewall_policy_rules_edit edit,
+                                               bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "log", error);
+}
+/** Sets `place-after`. */
+static inline bigip_result
+bigip_security_firewall_policy_rules_set_place_after(bigip_security_firewall_policy_rules_edit edit,
+                                                     const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "place-after", value, error);
+}
+/** Gives `place-after` back its default. */
+static inline bigip_result bigip_security_firewall_policy_rules_clear_place_after(
+    bigip_security_firewall_policy_rules_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "place-after", error);
+}
+/** Sets `place-before`. */
+static inline bigip_result bigip_security_firewall_policy_rules_set_place_before(
+    bigip_security_firewall_policy_rules_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "place-before", value, error);
+}
+/** Gives `place-before` back its default. */
+static inline bigip_result bigip_security_firewall_policy_rules_clear_place_before(
+    bigip_security_firewall_policy_rules_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "place-before", error);
+}
+/** Sets `rule-list`. */
+static inline bigip_result
+bigip_security_firewall_policy_rules_set_rule_list(bigip_security_firewall_policy_rules_edit edit,
+                                                   const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "rule-list", value, error);
+}
+/** Gives `rule-list` back its default. */
+static inline bigip_result
+bigip_security_firewall_policy_rules_clear_rule_list(bigip_security_firewall_policy_rules_edit edit,
+                                                     bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "rule-list", error);
+}
+/** Sets `schedule`. */
+static inline bigip_result
+bigip_security_firewall_policy_rules_set_schedule(bigip_security_firewall_policy_rules_edit edit,
+                                                  const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "schedule", value, error);
+}
+/** Gives `schedule` back its default. */
+static inline bigip_result
+bigip_security_firewall_policy_rules_clear_schedule(bigip_security_firewall_policy_rules_edit edit,
+                                                    bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "schedule", error);
+}
+/** Sets `service-policy`. */
+static inline bigip_result bigip_security_firewall_policy_rules_set_service_policy(
+    bigip_security_firewall_policy_rules_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "service-policy", value, error);
+}
+/** Gives `service-policy` back its default. */
+static inline bigip_result bigip_security_firewall_policy_rules_clear_service_policy(
+    bigip_security_firewall_policy_rules_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "service-policy", error);
+}
+/** Sets `status`. */
+static inline bigip_result
+bigip_security_firewall_policy_rules_set_status(bigip_security_firewall_policy_rules_edit edit,
+                                                const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "status", value, error);
+}
+/** Gives `status` back its default. */
+static inline bigip_result
+bigip_security_firewall_policy_rules_clear_status(bigip_security_firewall_policy_rules_edit edit,
+                                                  bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "status", error);
+}
+/** Sets `virtual-server`. */
+static inline bigip_result bigip_security_firewall_policy_rules_set_virtual_server(
+    bigip_security_firewall_policy_rules_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "virtual-server", value, error);
+}
+/** Gives `virtual-server` back its default. */
+static inline bigip_result bigip_security_firewall_policy_rules_clear_virtual_server(
+    bigip_security_firewall_policy_rules_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "virtual-server", error);
 }
 
 // security/firewall/port-list

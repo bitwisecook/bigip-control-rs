@@ -412,16 +412,18 @@ static void a_limit_ends_the_wait_and_not_the_run(void) {
     assert(bigip_device_transaction(device, "late", &tx, NULL) == BIGIP_SUCCEEDED);
     set_ratio(tx, pool, WEB1, 6);
 
+    // The limit passes after the admission, while the driver holds the write.
+    assert(bigip_transaction_load(tx, NULL, NULL) == BIGIP_SUCCEEDED);
     bigip_outcome *outcome = NULL;
     bigip_error *error = NULL;
-    bigip_call *call = bigip_call_new(50);
+    bigip_call *call = bigip_call_new(300);
     assert(bigip_transaction_commit(tx, call, &outcome, &error) == BIGIP_FAILED && outcome == NULL);
     bigip_call_free(call);
     assert(strcmp(bigip_error_class(error), "cancelled") == 0);
     expect_code(error, "bigip.wait.timeout");
 
     bigip_run *run = NULL;
-    for (int i = 0; i < 100 && !bigip_transaction_run(tx, &run); ++i) {
+    for (int i = 0; i < 500 && !bigip_transaction_run(tx, &run); ++i) {
         struct timespec pause = {0, 10 * 1000000L};
         nanosleep(&pause, NULL);
     }
@@ -441,7 +443,7 @@ static void a_limit_ends_the_wait_and_not_the_run(void) {
 }
 
 static void *cancel_later(void *call) {
-    struct timespec pause = {0, 50 * 1000000L};
+    struct timespec pause = {0, 300 * 1000000L};
     nanosleep(&pause, NULL);
     bigip_call_cancel(call);
     return NULL;
@@ -474,6 +476,7 @@ static void a_cancel_from_another_thread_ends_the_wait_and_not_the_run(void) {
     bigip_transaction *tx = NULL;
     assert(bigip_device_transaction(device, "cancelled", &tx, NULL) == BIGIP_SUCCEEDED);
     set_ratio(tx, pool, WEB1, 8);
+    assert(bigip_transaction_load(tx, NULL, NULL) == BIGIP_SUCCEEDED);
     bigip_call *call = bigip_call_new(0);
     pthread_t canceller;
     assert(pthread_create(&canceller, NULL, cancel_later, call) == 0);
@@ -484,7 +487,7 @@ static void a_cancel_from_another_thread_ends_the_wait_and_not_the_run(void) {
     bigip_call_free(call);
 
     bigip_run *run = NULL;
-    for (int i = 0; i < 100 && !bigip_transaction_run(tx, &run); ++i) {
+    for (int i = 0; i < 500 && !bigip_transaction_run(tx, &run); ++i) {
         struct timespec pause = {0, 10 * 1000000L};
         nanosleep(&pause, NULL);
     }
@@ -1236,7 +1239,26 @@ static void a_driver_runs_raw_operations_without_an_adaptor(void) {
     bigip_fixture_device_free(lab);
 }
 
+static void private_authorities_need_a_certificate_and_verification(void) {
+    const bigip_tls_options refused[] = {
+        {.ca_pem = "no certificate"},
+        {.ca_file = "missing.pem"},
+        {.ca_file = "missing.pem", .ca_pem = "no certificate"},
+        {.insecure_skip_verify = true, .ca_pem = "no certificate"},
+    };
+    bigip_connection *connection = NULL;
+    for (size_t i = 0; i < sizeof refused / sizeof *refused; ++i) {
+        bigip_error *error = NULL;
+        assert(bigip_connection_https("bigip.example", "admin", &refused[i], &connection, &error) == BIGIP_FAILED);
+        assert(connection == NULL);
+        expect_code(error, "bigip.connection.ca");
+    }
+    assert(bigip_connection_https("bigip.example", "admin", NULL, &connection, NULL) == BIGIP_SUCCEEDED);
+    bigip_connection_free(connection);
+}
+
 int main(void) {
+    private_authorities_need_a_certificate_and_verification();
     a_load_gives_a_typed_view();
     a_transaction_commits_and_reverts();
     edits_converge_pending_and_a_stored_preview();

@@ -115,11 +115,7 @@ impl Query {
                 )
                 .delivered(Delivery::MaybeDelivered));
             };
-            let warnings = reply
-                .stderr
-                .lines()
-                .all(|line| line.is_empty() || line.starts_with(WARNING));
-            if status != 0 || !warnings {
+            if status != 0 || !crate::only_warnings(&reply.stderr) {
                 let message = if reply.stderr.trim().is_empty() {
                     reply.stdout
                 } else {
@@ -140,7 +136,7 @@ impl Query {
     }
 }
 
-const WARNING: &str = "[api-status-warning] ";
+pub(crate) const WARNING: &str = "[api-status-warning] ";
 const MAX_OUTPUT: usize = 8 * 1024 * 1024;
 
 struct Answer {

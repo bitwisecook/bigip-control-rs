@@ -1822,6 +1822,27 @@ private:
 
 namespace transport {
 /**
+ * Your own certificate authorities, such as that of your company: PEM with one or more certificates.
+ * Connection::https() reads them, and throws an error with the code `bigip.connection.ca` if there is
+ * no certificate.
+ *
+ * The device must have a certificate with the name or the address that you connect to in its subject
+ * alternative name. The certificate that a new BIG-IP makes for itself normally does not have it, so
+ * it fails also as its own authority.
+ */
+class CaCertificates {
+public:
+    static CaCertificates file(std::string_view path) { return {detail::c_text(path), true}; }
+    static CaCertificates pem(std::string_view text) { return {detail::c_text(text), false}; }
+
+private:
+    friend class Connection;
+    CaCertificates(std::string text, bool is_file) : text_(std::move(text)), is_file_(is_file) {}
+    std::string text_;
+    bool is_file_;
+};
+
+/**
  * The transport to one authority, as a value: HTTPS, SSH, a file, bytes, the fixture device, or
  * your Exchange. It holds no password: at each login it asks Providers::credentials(). A copy
  * shares it.
@@ -1833,13 +1854,24 @@ namespace transport {
  */
 class Connection {
 public:
-    /** HTTPS to a management authority, such as `bigip.example:443`, for one account. */
+    /**
+     * HTTPS to a management authority, such as `bigip.example:443`, for one account. The certificate
+     * of the device must come from a public certificate authority. Turn verify_tls off only for a lab.
+     */
     static Connection https(std::string_view authority, std::string_view account, bool verify_tls = true) {
-        const auto authority_text = detail::c_text(authority);
-        const auto account_text = detail::c_text(account);
-        return make([&](bigip_connection **connection, bigip_error **error) {
-            return bigip_connection_https(authority_text.c_str(), account_text.c_str(), verify_tls, connection, error);
-        });
+        bigip_tls_options tls{};
+        tls.insecure_skip_verify = !verify_tls;
+        return https(authority, account, tls);
+    }
+    /**
+     * HTTPS that trusts only your own certificate authorities. The first call fails with the code
+     * `bigip.transport.certificate` if the certificate of the device is not from them, or has another
+     * name.
+     */
+    static Connection https(std::string_view authority, std::string_view account, const CaCertificates &ca) {
+        bigip_tls_options tls{};
+        (ca.is_file_ ? tls.ca_file : tls.ca_pem) = ca.text_.c_str();
+        return https(authority, account, tls);
     }
     /**
      * SSH to an authority, such as `bigip.example` or `bigip.example:2222`, for one account, with an
@@ -1925,6 +1957,13 @@ public:
 
 private:
     friend class ::bigip::Driver;
+    static Connection https(std::string_view authority, std::string_view account, const bigip_tls_options &tls) {
+        const auto authority_text = detail::c_text(authority);
+        const auto account_text = detail::c_text(account);
+        return make([&](bigip_connection **connection, bigip_error **error) {
+            return bigip_connection_https(authority_text.c_str(), account_text.c_str(), &tls, connection, error);
+        });
+    }
     template <typename Make>
     static Connection make(Make make) {
         bigip_connection *connection = nullptr;

@@ -17,8 +17,7 @@ const IMAGE: &str = "BIGIP-21.1.0.4.0.0.3.iso";
 const MEMBER: &str = "02:00:00:00:00:01";
 const OTHER_MEMBER: &str = "02:00:00:00:00:02";
 const SHA256: &str = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
-const COMMAND: &str =
-    "install /sys software image BIGIP-21.1.0.4.0.0.3.iso volume HD1.2 create-volume";
+const COMMAND: &str = "install /sys software image BIGIP-21.1.0.4.0.0.3.iso volume HD1.2";
 const ACTIVE: &str = "sys software status HD1.1 {\n active yes\n build 0.0.3\n product BIG-IP\n status complete\n version 21.1.0.4\n volume HD1.1\n}\n";
 const EMPTY: &str = "sys software status HD1.2 {\n active no\n build none\n product none\n status complete\n version none\n volume HD1.2\n}\n";
 const INSTALLED: &str = "sys software status HD1.2 {\n active no\n build 0.0.3\n product BIG-IP\n status complete\n version 21.1.0.4\n volume HD1.2\n}\n";
@@ -84,6 +83,7 @@ impl TmshCarrier for Fixture {
                     ),
                     2 => format!("{ACTIVE}{INSTALLED}"),
                     3 => format!("{ACTIVE}{}", EMPTY.replace("active no", "active yes")),
+                    4 => ACTIVE.into(),
                     _ => panic!("unexpected fixture state"),
                 }
             }
@@ -200,6 +200,50 @@ fn the_preview_requires_an_explicitly_inactive_target_and_a_qualified_write_rout
             .software_install(IMAGE, SHA256, "HD1.2 reboot", None)
             .is_err()
     );
+}
+
+#[test]
+fn only_a_new_volume_is_created() {
+    let fixture = Fixture::new(Reply::Acknowledge);
+    fixture.state.store(4, SeqCst);
+    let device = device(&fixture);
+    let preview = |volume: &str| {
+        let mut install = device
+            .software_install(IMAGE, SHA256, volume, None)
+            .unwrap();
+        install.load(&Call::new()).unwrap();
+        install.preview()
+    };
+    let new = preview("HD1.2");
+    assert!(new.is_ready(), "{:?}", new.blockers);
+    assert_eq!(new.units[0].native, format!("{COMMAND} create-volume"));
+    assert!(
+        new.irreversible[0]
+            .message
+            .contains("makes the boot volume HD1.2")
+    );
+    assert!(preview("HD2.1").blockers[0].message.contains("on a disk"));
+
+    // Another writer makes the volume before the send.
+    fixture.state.store(0, SeqCst);
+    let outcome = TmshCodec::new(fixture.clone()).submit(
+        &Call::new(),
+        &new.units_for_execution()[0],
+        "run",
+        "attempt",
+        &*fixture,
+    );
+    assert!(
+        matches!(
+            outcome,
+            Outcome::NotCommitted {
+                proof: Proof::NotSent,
+                ..
+            }
+        ),
+        "{outcome:?}"
+    );
+    assert_eq!(fixture.sends.load(SeqCst), 0);
 }
 
 #[test]
@@ -384,7 +428,7 @@ impl TmshCarrier for BootPreviewFixture {
                 format!("cm cmi-sync-status {{\n mode {}\n}}\n", self.sync_mode)
             }
             Some("show /sys hardware field-fmt") => {
-                "sys hardware platform {\n marketing-name BIG-IP Virtual Edition\n platform Z100\n}\n".into()
+                "sys hardware platform {\n marketing-name BIG-IP Virtual Edition\n}\nsys hardware system-info {\n platform Z100\n}\n".into()
             }
             Some("show /sys software status field-fmt") => {
                 let status = if after > 0 {

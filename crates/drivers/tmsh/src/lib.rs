@@ -210,7 +210,8 @@ impl<C: TmshCarrier> TmshDriver<C> {
     }
 
     /// Runs one request with the retry class of its operation. A reply without
-    /// an exit status is a lost reply, not a success.
+    /// an exit status is a lost reply, not a success. A status warning on the
+    /// error output, such as for a deprecated property, is not a refusal.
     ///
     /// # Errors
     /// As [`Self::list`].
@@ -228,7 +229,7 @@ impl<C: TmshCarrier> TmshDriver<C> {
             match reply.and_then(TmshReply::finished) {
                 Ok(reply)
                     if reply.exit.is_some_and(|code| code != 0)
-                        || !reply.stderr.trim().is_empty() =>
+                        || !only_warnings(&reply.stderr) =>
                 {
                     self.breaker.record(false);
                     let mut problem = native_error(&reply, class).source(SOURCE);
@@ -294,6 +295,13 @@ fn without_text(problem: Problem) -> Problem {
 
 /// The source of a problem of this driver.
 pub const SOURCE: &str = "driver:tmsh";
+
+/// Whether a text of tmsh has no line other than a status warning.
+#[must_use]
+pub fn only_warnings(text: &str) -> bool {
+    text.lines()
+        .all(|line| line.trim().is_empty() || line.starts_with(query::WARNING))
+}
 
 /// Whether the standard output of a transaction shows that tmsh refused it:
 /// a failed `submit`, or a line with a message ID or a syntax error.
@@ -365,6 +373,24 @@ mod tests {
             "Command added to the current transaction\ntransaction failed: 01071473:3: not valid\n"
         ));
         assert!(!failed("Command added to the current transaction\n"));
+    }
+
+    #[test]
+    fn a_status_warning_is_a_refusal_only_with_an_error() {
+        const WARNING: &str =
+            "[api-status-warning] cm/remove-from-trust, properties : deprecated : ca-device\n";
+        for (stderr, exit, accepted) in [
+            (WARNING.to_owned(), 0, true),
+            (WARNING.to_owned(), 1, false),
+            (format!("{WARNING}01070734:3: not valid\n"), 0, false),
+        ] {
+            let reply = TmshReply {
+                stderr,
+                exit: Some(exit),
+                ..TmshReply::default()
+            };
+            assert_eq!(send(true, Ok(reply)).0.is_ok(), accepted);
+        }
     }
 
     #[test]

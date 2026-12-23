@@ -4,6 +4,7 @@
 package io.github.bitwisecook.bigip.kotlin.transport
 
 import io.github.bitwisecook.bigip.transport.AsyncExchange
+import io.github.bitwisecook.bigip.transport.CaCertificates
 import io.github.bitwisecook.bigip.transport.Connection as JavaConnection
 import io.github.bitwisecook.bigip.transport.FixtureDevice
 import io.github.bitwisecook.bigip.transport.RestRequest
@@ -32,9 +33,22 @@ class Connection private constructor(internal val java: JavaConnection) {
     fun withAccount(account: String): Connection = Connection(java.withAccount(account))
 
     companion object {
-        /** HTTPS to a management authority, such as `bigip.example:443`, for one account. */
+        /**
+         * HTTPS to a management authority, such as `bigip.example:443`, for one account. The
+         * certificate of the device must come from a public certificate authority. Turn [verifyTls]
+         * off only for a lab.
+         */
         fun https(authority: String, account: String, verifyTls: Boolean = true): Connection =
             Connection(JavaConnection.https(authority, account, verifyTls))
+
+        /**
+         * HTTPS that trusts only your own certificate authorities, such as
+         * `CaCertificates.ofFile(path)`. The first call fails with the code
+         * `bigip.transport.certificate` if the certificate of the device is not from them, or has
+         * another name.
+         */
+        fun https(authority: String, account: String, ca: CaCertificates): Connection =
+            Connection(JavaConnection.https(authority, account, ca))
 
         /** SSH to an authority, for one account, with an OpenSSH known-hosts file. */
         fun ssh(authority: String, account: String, knownHosts: Path): Connection =

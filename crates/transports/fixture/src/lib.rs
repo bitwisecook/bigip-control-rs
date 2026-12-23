@@ -36,6 +36,17 @@ pub struct Member {
     pub generation: u64,
 }
 
+/// The address, the state and the connections of a virtual server.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Listener {
+    /// The address and the port.
+    pub destination: String,
+    /// False for a virtual server that takes no new connection.
+    pub enabled: bool,
+    /// The connections now, in its statistics.
+    pub connections: u64,
+}
+
 /// One pool.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Pool {
@@ -251,6 +262,8 @@ pub struct State {
     pub ltm_policies: BTreeMap<String, Value>,
     /// The profiles of each virtual server, by full name.
     pub virtuals: BTreeMap<String, Vec<String>>,
+    /// The listeners of the virtual servers that have one.
+    pub listeners: BTreeMap<String, Listener>,
     /// The objects of the DNS module, by kind and full path.
     pub gtm: gtm::Objects,
     /// The firewall policies and their compiler.
@@ -444,6 +457,20 @@ impl Device {
     pub fn add_virtual(&self, name: &str, profiles: &[&str]) {
         let profiles = profiles.iter().map(|p| (*p).to_owned()).collect();
         self.state().virtuals.insert(name.into(), profiles);
+    }
+
+    /// Adds a virtual server that is enabled, with a destination such as
+    /// `192.0.2.10:443`.
+    pub fn add_listener(&self, name: &str, destination: &str) {
+        self.add_virtual(name, &["/Common/tcp"]);
+        self.state().listeners.insert(
+            name.into(),
+            Listener {
+                destination: destination.into(),
+                enabled: true,
+                connections: 0,
+            },
+        );
     }
 
     /// Adds a wide IP of type A with global availability and pools of type
@@ -1233,7 +1260,17 @@ impl State {
                     return Err((404, format!("the profile {profile} is not on {name}")));
                 }
             }
-            ("PATCH", "") => {}
+            ("PATCH", "") => {
+                if let Some(listener) = self.listeners.get_mut(&name) {
+                    if let Some(text) = body["destination"].as_str() {
+                        let text = text.rsplit('/').next().unwrap_or(text);
+                        text.clone_into(&mut listener.destination);
+                    }
+                    if body["enabled"] == json!(true) || body["disabled"] == json!(true) {
+                        listener.enabled = body["enabled"] == json!(true);
+                    }
+                }
+            }
             _ => return Err((400, format!("unsupported {method} on {name}/{tail}"))),
         }
         self.generation = generation;
@@ -1252,6 +1289,20 @@ impl State {
                 200,
                 &json!({"kind": "tm:ltm:virtual:virtualcollectionstate", "items": items}),
             );
+        }
+        if route == "/mgmt/tm/ltm/virtual/stats" {
+            let entries: serde_json::Map<String, Value> = self
+                .listeners
+                .iter()
+                .map(|(name, listener)| {
+                    let entries = json!({
+                        "tmName": {"description": name},
+                        "clientside.curConns": {"value": listener.connections},
+                    });
+                    (name.clone(), json!({"nestedStats": {"entries": entries}}))
+                })
+                .collect();
+            return reply(200, &json!({"entries": entries}));
         }
         let name = path_name(route.trim_start_matches("/mgmt/tm/ltm/virtual/"));
         self.virtual_json(&name).map_or_else(
@@ -1283,12 +1334,23 @@ impl State {
                        "fullPath": p, "context": "all"})
             })
             .collect();
-        Some(json!({
+        let listener = self.listeners.get(name);
+        let destination = listener.map_or("10.0.0.1:80", |listener| &listener.destination);
+        let mut object = json!({
             "kind": "tm:ltm:virtual:virtualstate", "name": short, "partition": partition,
             "fullPath": name, "generation": self.generation,
-            "destination": format!("/{partition}/10.0.0.1:80"), "ipProtocol": "tcp",
+            "destination": format!("/{partition}/{destination}"), "ipProtocol": "tcp",
             "profilesReference": {"link": "x", "isSubcollection": true, "items": items},
-        }))
+        });
+        if let Some(listener) = listener {
+            let state = if listener.enabled {
+                "enabled"
+            } else {
+                "disabled"
+            };
+            object[state] = json!(true);
+        }
+        Some(object)
     }
 
     /// Applies one write. Returns an error text for a refusal.
@@ -1437,6 +1499,7 @@ impl State {
             self.applies,
             self.access_objects.clone(),
             self.virtuals.clone(),
+            self.listeners.clone(),
         );
         let ltm_policies = self.ltm_policies.clone();
         let gtm = self.gtm.clone();
@@ -1451,6 +1514,7 @@ impl State {
                     self.applies,
                     self.access_objects,
                     self.virtuals,
+                    self.listeners,
                 ) = saved;
                 self.ltm_policies = ltm_policies;
                 self.gtm = gtm;

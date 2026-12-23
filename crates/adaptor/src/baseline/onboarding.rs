@@ -6,7 +6,9 @@
 use bigip_call::{Call, Problem};
 use serde_json::Value as Json;
 
-pub use bigip_planner::baseline::onboarding::{Entry, Footprint, History, Preview};
+pub use bigip_planner::baseline::onboarding::{
+    Entry, Footprint, History, InspectionFailure, Preview,
+};
 
 pub use super::TaskId;
 

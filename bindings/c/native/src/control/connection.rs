@@ -5,6 +5,7 @@
 
 use std::collections::BTreeMap;
 use std::ffi::{CString, c_char, c_void};
+use std::path::Path;
 use std::sync::Arc;
 
 use bigip_control::blocking::{self, Providers};
@@ -14,7 +15,7 @@ use bigip_control::driver::{
     rest::RestDriver,
     tmsh::TmshDriver,
 };
-use bigip_control::transport::Connection;
+use bigip_control::transport::{Connection, https};
 use bigip_control::{Call, Class, Problem};
 use bigip_control_protocol::ConnectedDriver;
 
@@ -39,16 +40,47 @@ fn connection(connection: Option<&ConnectionHandle>) -> Outcome<Connection> {
         .clone())
 }
 
+/// Whom an HTTPS connection trusts. All zero is the default: the public
+/// certificate authorities.
+#[repr(C)]
+pub struct TlsOptions {
+    insecure_skip_verify: bool,
+    ca_file: *const c_char,
+    ca_pem: *const c_char,
+}
+
+impl TlsOptions {
+    /// # Safety
+    /// Each text is NULL or a readable C string.
+    unsafe fn options(&self) -> Outcome<https::Options> {
+        let given = |text: *const c_char, name| {
+            // SAFETY: the caller promises readable strings.
+            (!text.is_null()).then(|| unsafe { text_in(text, name) })
+        };
+        let file = given(self.ca_file, "certificate authority file").transpose()?;
+        let pem = given(self.ca_pem, "certificate authorities").transpose()?;
+        let ca = https::CaCertificates::from_options(file.map(Path::new), pem.map(str::as_bytes))
+            .map_err(|error| error.problem())?;
+        Ok(https::Options {
+            verify_tls: !self.insecure_skip_verify,
+            ca,
+            ..Default::default()
+        })
+    }
+}
+
 /// HTTPS to a management authority, such as `bigip.example:443`, for one
-/// account. Each login asks the credentials function of the providers.
+/// account. Each login asks the credentials function of the providers. NULL
+/// options are the default.
 ///
 /// # Safety
-/// The authority and the account are readable C strings.
+/// The authority, the account and the texts of the options are readable C
+/// strings.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn bigip_connection_https(
     authority: *const c_char,
     account: *const c_char,
-    verify_tls: bool,
+    tls: Option<&TlsOptions>,
     out: Out<'_, Option<Box<ConnectionHandle>>>,
     error: ErrorOut<'_>,
 ) -> u32 {
@@ -60,10 +92,11 @@ pub unsafe extern "C" fn bigip_connection_https(
                 text_in(account, "account")?,
             )
         };
-        let options = bigip_control::transport::https::Options {
-            verify_tls,
-            ..Default::default()
-        };
+        // SAFETY: as above.
+        let options = tls.map_or_else(
+            || Ok(https::Options::default()),
+            |tls| unsafe { tls.options() },
+        )?;
         Ok(ConnectionHandle(Connection::https(
             authority, account, &options,
         )?))

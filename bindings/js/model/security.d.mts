@@ -1553,11 +1553,13 @@ export class FirewallOnDemandRuleDeploy extends $kinds.KindObject {
 /**
  * security/firewall/policy.
  *
- * Kind `security/firewall/policy`. Access: read.
+ * Kind `security/firewall/policy`. Access: manage.
  */
 export class FirewallPolicy extends $kinds.KindObject {
   static readonly KIND: "security/firewall/policy";
-  static readonly ACCESS: "read";
+  static readonly ACCESS: "manage";
+  /** Rules. */
+  get rules(): $kinds.Parts<FirewallPolicyRules>;
   /** app-service. */
   get appService(): string | null;
   /** copy-from. */
@@ -1566,18 +1568,48 @@ export class FirewallPolicy extends $kinds.KindObject {
   get description(): string | null;
   /** tm-partition. Default: `Common`. */
   get tmPartition(): string | null;
-  /** rules. */
-  get rules(): string | null;
+}
+
+/**
+ * The changes to one `security/firewall/policy` in a transaction. Set a field to set it, and call its `clear` method to
+ * clear it.
+ */
+export class FirewallPolicyEdit extends $kinds.KindEdit {
+  static readonly KIND: "security/firewall/policy";
+  /** Rules. */
+  get rules(): $kinds.PartsEdit<FirewallPolicyRulesEdit>;
+  /** app-service. */
+  get appService(): never;
+  set appService(value: string);
+  /** Clears `app-service`. */
+  clearAppService(): void;
+  /** copy-from. */
+  get copyFrom(): never;
+  set copyFrom(value: string);
+  /** Clears `copy-from`. */
+  clearCopyFrom(): void;
+  /** description. */
+  get description(): never;
+  set description(value: string);
+  /** Clears `description`. */
+  clearDescription(): void;
+  /** tm-partition. Default: `Common`. */
+  get tmPartition(): never;
+  set tmPartition(value: string);
+  /** Clears `tm-partition`. */
+  clearTmPartition(): void;
 }
 
 /**
  * security/firewall/policy/rules.
  *
- * Kind `security/firewall/policy/rules`. Access: read.
+ * Kind `security/firewall/policy/rules`. Access: manage.
  */
 export class FirewallPolicyRules extends $kinds.KindObject {
   static readonly KIND: "security/firewall/policy/rules";
-  static readonly ACCESS: "read";
+  static readonly ACCESS: "manage";
+  /** Source address lists. */
+  get sourceAddressLists(): $kinds.Links | null;
   /** action. Default: `none`. */
   get action(): string | null;
   /** app-service. */
@@ -1606,6 +1638,89 @@ export class FirewallPolicyRules extends $kinds.KindObject {
   get status(): string | null;
   /** virtual-server. */
   get virtualServer(): string | null;
+}
+
+/**
+ * The changes to one `security/firewall/policy/rules` in a transaction. Set a field to set it, and call its `clear` method to
+ * clear it.
+ */
+export class FirewallPolicyRulesEdit extends $kinds.KindEdit {
+  static readonly KIND: "security/firewall/policy/rules";
+  /** Source address lists. */
+  get sourceAddressLists(): never;
+  set sourceAddressLists(value: readonly $kinds.LinkInput[]);
+  /** Clears `source-address-lists`. */
+  clearSourceAddressLists(): void;
+  /** action. Default: `none`. */
+  get action(): never;
+  set action(value: string);
+  /** Clears `action`. */
+  clearAction(): void;
+  /** app-service. */
+  get appService(): never;
+  set appService(value: string);
+  /** Clears `app-service`. */
+  clearAppService(): void;
+  /** description. */
+  get description(): never;
+  set description(value: string);
+  /** Clears `description`. */
+  clearDescription(): void;
+  /** ip-protocol. */
+  get ipProtocol(): never;
+  set ipProtocol(value: string);
+  /** Clears `ip-protocol`. */
+  clearIpProtocol(): void;
+  /** irule. */
+  get irule(): never;
+  set irule(value: string);
+  /** Clears `irule`. */
+  clearIrule(): void;
+  /** irule-sample-rate. Default: `1`. */
+  get iruleSampleRate(): never;
+  set iruleSampleRate(value: bigint | number);
+  /** Clears `irule-sample-rate`. */
+  clearIruleSampleRate(): void;
+  /** log. Default: `no`. */
+  get log(): never;
+  set log(value: string);
+  /** Clears `log`. */
+  clearLog(): void;
+  /** place-after. */
+  get placeAfter(): never;
+  set placeAfter(value: string);
+  /** Clears `place-after`. */
+  clearPlaceAfter(): void;
+  /** place-before. */
+  get placeBefore(): never;
+  set placeBefore(value: string);
+  /** Clears `place-before`. */
+  clearPlaceBefore(): void;
+  /** rule-list. */
+  get ruleList(): never;
+  set ruleList(value: string);
+  /** Clears `rule-list`. */
+  clearRuleList(): void;
+  /** schedule. */
+  get schedule(): never;
+  set schedule(value: string);
+  /** Clears `schedule`. */
+  clearSchedule(): void;
+  /** service-policy. */
+  get servicePolicy(): never;
+  set servicePolicy(value: string);
+  /** Clears `service-policy`. */
+  clearServicePolicy(): void;
+  /** status. Default: `enabled`. */
+  get status(): never;
+  set status(value: string);
+  /** Clears `status`. */
+  clearStatus(): void;
+  /** virtual-server. */
+  get virtualServer(): never;
+  set virtualServer(value: string);
+  /** Clears `virtual-server`. */
+  clearVirtualServer(): void;
 }
 
 /**

@@ -15,7 +15,8 @@ use bigip_control::{
     },
     secret::{ResolverError, SecretLookup, SecretToken, SecretValue},
     transport::{
-        HttpExchange, ShellCarrier, ShellRequest, TmshReply, shell_over_rest::ShellOverRest,
+        HttpExchange, ShellCarrier, ShellReply, ShellRequest, TmshReply,
+        shell_over_rest::ShellOverRest,
     },
 };
 use serde::Deserialize;
@@ -373,24 +374,32 @@ impl ChangeTransport for RestWriter {
                 .verify_appliance(&call, &self.identity, &target)
                 .map_err(|problem| change.not_sent(problem))?;
         }
-        let reply = self.carrier.run(&call, &request).map_err(|problem| {
-            match (problem.delivery, problem.class, problem.native.status) {
-                (Delivery::NotSent, Class::Unsupported, _) => change.not_sent(Problem::new(
-                    Class::Invalid,
-                    "bigip.tmsh.error",
-                    problem.message.replace("use SSH", "Use SSH"),
-                )),
-                (Delivery::NotSent, _, _) => change.not_sent(problem),
-                (_, _, Some(400..=499)) => change.refused(problem.to_string()),
-                _ => change.uncertain(problem),
-            }
-        })?;
-        let output = String::from_utf8_lossy(&reply.stdout);
-        if reply.exit == Some(0) {
-            Ok(output.into_owned())
-        } else {
-            Err(change.refused(output.trim().chars().take(512).collect::<String>()))
+        change_reply(change, self.carrier.run(&call, &request))
+    }
+}
+
+/// Sorts the reply to a change. Without an exit status, the device possibly made the change.
+fn change_reply(
+    change: &Change,
+    reply: Result<ShellReply, Problem>,
+) -> Result<String, ChangeError> {
+    let reply = reply.and_then(ShellReply::finished).map_err(|problem| {
+        match (problem.delivery, problem.class, problem.native.status) {
+            (Delivery::NotSent, Class::Unsupported, _) => change.not_sent(Problem::new(
+                Class::Invalid,
+                "bigip.tmsh.error",
+                problem.message.replace("use SSH", "Use SSH"),
+            )),
+            (Delivery::NotSent, _, _) => change.not_sent(problem),
+            (_, _, Some(400..=499)) => change.refused(problem.to_string()),
+            _ => change.uncertain(problem),
         }
+    })?;
+    let output = String::from_utf8_lossy(&reply.stdout);
+    if reply.exit == Some(0) {
+        Ok(output.into_owned())
+    } else {
+        Err(change.refused(output.trim().chars().take(512).collect::<String>()))
     }
 }
 
@@ -626,6 +635,29 @@ mod tests {
         let error = invoke_value_over("tmsh_change", all, Device::new(DONE)).unwrap_err();
         assert_eq!(error.code, Code::InvalidRequest);
         assert_eq!(error.detail.unwrap()["tmsh"]["delivery"], "not-sent");
+    }
+
+    #[test]
+    fn a_reply_without_an_exit_status_leaves_the_change_uncertain() {
+        struct Reply(Option<i32>);
+
+        impl ChangeTransport for Reply {
+            fn apply(&self, change: &Change) -> Result<String, ChangeError> {
+                let reply = ShellReply {
+                    stdout: b"half an answer".to_vec(),
+                    stderr: vec![],
+                    exit: self.0,
+                };
+                change_reply(change, Ok(reply))
+            }
+        }
+
+        for (exit, delivery) in [(Some(1), "answered"), (None, "maybe-delivered")] {
+            let error = Writer::new(Reply(exit))
+                .run(&Command::reboot())
+                .unwrap_err();
+            assert_eq!(change_failure(&error).record()["delivery"], delivery);
+        }
     }
 
     #[test]

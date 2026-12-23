@@ -4,9 +4,11 @@
 //! Device-wide scope and possible restores for Declarative Onboarding.
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::fmt;
 
 use bigip_call::{Class, secret::SecretToken};
 use bigip_object::{ObjectRef, Observation, Value};
+use serde::{Deserialize, Serialize};
 
 use crate::{Change, Edit, FieldPath, Operation, Plan, Requirement, blocker};
 
@@ -38,6 +40,29 @@ pub enum History {
     Unknown,
 }
 
+/// The refusal of DO to inspect the device, without names or values of objects.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct InspectionFailure {
+    /// The result code of DO.
+    pub code: u16,
+    /// Each property that the schema of DO does not accept, with the rule.
+    pub reasons: Vec<String>,
+}
+
+impl fmt::Display for InspectionFailure {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(
+            formatter,
+            "DO could not inspect the device (result {}",
+            self.code
+        )?;
+        if !self.reasons.is_empty() {
+            write!(formatter, ": {}", self.reasons.join("; "))?;
+        }
+        formatter.write_str(")")
+    }
+}
+
 /// The known scope of a proposed DO deployment and its possible restores.
 /// The engine controls its native side effects, so the preview is incomplete.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -46,9 +71,10 @@ pub struct Preview {
     pub requested: Footprint,
     /// Entries and properties the last successful declaration owned, if known.
     pub previous: History,
-    /// Entries and properties reported by the engine's live inspection.
-    /// DO may use different object names in readback.
-    pub observed: Footprint,
+    /// Entries and properties reported by the engine's live inspection, or
+    /// the refusal of DO to inspect the device. DO may use different object
+    /// names in readback.
+    pub observed: Result<Footprint, InspectionFailure>,
     /// Device-wide DO classes mentioned by the requested or known prior declaration.
     pub known_classes: BTreeSet<String>,
     /// Previously managed entries or properties that the device may restore.
@@ -60,7 +86,11 @@ impl Preview {
     /// Computes the part of DO's scope that can be established from the
     /// declaration records. An inspection alone cannot establish ownership.
     #[must_use]
-    pub fn new(requested: Footprint, previous: History, observed: Footprint) -> Self {
+    pub fn new(
+        requested: Footprint,
+        previous: History,
+        observed: Result<Footprint, InspectionFailure>,
+    ) -> Self {
         let old = match &previous {
             History::Applied(footprint) => Some(footprint),
             _ => None,
@@ -108,6 +138,8 @@ impl Preview {
 pub const KIND: &str = "sys/declarative-onboarding";
 /// The field that records sampled task and scope evidence.
 pub const STATE: &str = "state";
+/// The part of the state with the refusal of DO to inspect the device.
+pub const INSPECTION: &str = "inspection";
 /// The field carrying the scope of the reviewed document.
 pub const SCOPE: &str = "scope";
 /// The field for the reference to the protected DO document.
@@ -135,6 +167,14 @@ pub fn deployment(scope: String, token: SecretToken) -> [Edit; 2] {
             recorded: None,
         },
     ]
+}
+
+fn failed_inspection(state: &Value) -> Option<InspectionFailure> {
+    let Value::Text(state) = state else {
+        return None;
+    };
+    let state: serde_json::Value = serde_json::from_str(state).ok()?;
+    InspectionFailure::deserialize(&state[INSPECTION]).ok()
 }
 
 pub(crate) fn plan(baselines: &BTreeMap<ObjectRef, Observation>, edits: &[Edit]) -> Plan {
@@ -198,25 +238,37 @@ pub(crate) fn plan(baselines: &BTreeMap<ObjectRef, Observation>, edits: &[Edit])
             ..Plan::default()
         };
     };
-    if baseline.field(STATE).value().is_none() {
+    let state = baseline.field(STATE);
+    let Some(state) = state.value() else {
         return Plan {
             blockers: vec![blocker(
                 Class::Stale,
                 "bigip.preview.incomplete-baseline",
-                "DO has no established prior ownership and live inspection".into(),
+                "DO has no established prior ownership".into(),
                 &target,
             )],
             ..Plan::default()
         };
+    };
+    let effect = |message: String| {
+        blocker(
+            Class::Invalid,
+            "bigip.preview.irreversible",
+            message,
+            &target,
+        )
+    };
+    let mut irreversible = vec![effect(
+        "DO can restore omitted baseline properties, save configuration, restart services or interrupt contact; its native effects and inverse are incomplete".into(),
+    )];
+    if let Some(failure) = failed_inspection(state) {
+        irreversible.push(effect(format!(
+            "{failure}, so a change that another writer made outside DO is not found"
+        )));
     }
     Plan {
         operations,
-        irreversible: vec![blocker(
-            Class::Invalid,
-            "bigip.preview.irreversible",
-            "DO can restore omitted baseline properties, save configuration, restart services or interrupt contact; its native effects and inverse are incomplete".into(),
-            &target,
-        )],
+        irreversible,
         ..Plan::default()
     }
 }

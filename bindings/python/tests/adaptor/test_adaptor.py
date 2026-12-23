@@ -354,6 +354,8 @@ class AdaptorTest(unittest.TestCase):
                     }}}}}).encode())
                 if route == ("GET", "/mgmt/tm/cm/device"):
                     return Response(200, (), b'{"items":[{"selfDevice":true,"machineId":"fixture"}]}')
+                if route == ("GET", "/mgmt/tm/sys/folder/~P"):
+                    return Response(200, (), b'{"fullPath":"/P"}')
                 if route == ("GET", collection):
                     names = [{"name": "shop", "partition": "P"}] if self.posts and not self.deletes else []
                     return Response(200, (), json.dumps(names).encode())
@@ -598,6 +600,20 @@ components:
                 self.assertTrue((await async_workload.commit()).committed)
 
         asyncio.run(check_async())
+
+    def test_private_authorities_need_a_certificate_and_verification(self) -> None:
+        for options in (
+            {"ca_pem": "no certificate"},
+            {"ca_pem": b""},
+            {"ca_file": Path("missing.pem")},
+            {"ca_file": "missing.pem", "ca_pem": "no certificate"},
+            {"ca_pem": "no certificate", "verify_tls": False},
+        ):
+            with self.subTest(options), self.assertRaises(ValueError) as raised:
+                Connection.https("bigip.example", "admin", **options)
+            self.assertEqual(raised.exception.code, "bigip.connection.ca")
+        with self.assertRaises(TypeError):
+            Connection.https("bigip.example", "admin", ca_pem=1)
 
     def test_a_load_names_a_kind_or_keys(self) -> None:
         device = Adaptor.open({"east-a": RestDriver(Connection.exchange(fixture()))}).device("east-a")

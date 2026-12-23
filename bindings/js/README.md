@@ -91,6 +91,14 @@ try {
   `credentials` function of the `Providers`. A driver takes a connection:
   `RestDriver`, `TmshDriver` or `ArchiveDriver`. `TmuiDriver` is only the
   `tmui` option of a REST or tmsh driver.
+- The certificate of a device must come from a public certificate authority.
+  The option `caFile` or `caPem` of `Connection.https` gives your own
+  authorities, such as that of your company, as a PEM file or PEM text. Then
+  only those are trusted. The first call fails with the code
+  `bigip.transport.certificate` if the certificate is not from them, or does
+  not have the name or the address that you connect to in its subject
+  alternative name. The certificate that a new BIG-IP makes for itself normally
+  does not have it, so give the device its own certificate first.
 - A list, such as `[new TmshDriver(ssh), new RestDriver(https)]`, reaches
   one device through more than one driver, in this order. A list takes REST
   and tmsh drivers only: else `Adaptor.open` rejects with

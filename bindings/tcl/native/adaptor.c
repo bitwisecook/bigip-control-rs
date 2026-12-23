@@ -255,7 +255,7 @@ static const Entry ENTRIES[] = {
     {"invoke_drivers", cmd_invoke_drivers, 4, "drivers providers request timeout"},
     {"member_endpoint", cmd_member_endpoint, 2, "name address"},
     {"free", cmd_free, 1, "handle"},
-    {"connection_https", cmd_connection_https, 3, "authority account verifies"},
+    {"connection_https", cmd_connection_https, 4, "authority account verifies ca"},
     {"connection_ssh", cmd_connection_ssh, 3, "authority account knownHosts"},
     {"connection_shell_over_rest", cmd_connection_shell_over_rest, 1, "https"},
     {"connection_asm_shell", cmd_connection_asm_shell, 1, "shell"},

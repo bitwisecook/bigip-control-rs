@@ -38,6 +38,7 @@ use bigip_adaptor::{Appliance, Bound, ObservationSource, Preview, Read, Source, 
 use bigip_call::credential::CredentialProvider;
 use bigip_call::secret::SecretToken;
 use bigip_call::{Call, Class, Conflict, Error, Problem, RunRef};
+use bigip_execution::allocation::{AllocationProvider, Binding};
 use bigip_execution::{
     AuditPolicy, Claim, Executor, FileStore, Gate, LastWriter, MemoryStore, RunRecord, RunState,
     Store, problem_of,
@@ -49,11 +50,13 @@ use serde_json::{Value as Json, json};
 
 use crate::transport::Connection;
 
+mod allocation;
 mod config_sync;
 mod drivers;
 mod estate;
 mod traffic;
 
+pub use allocation::Allocations;
 pub use drivers::{Driver, Drivers};
 
 pub use bigip_execution::estate::{EstateState, Phase, ReleasePolicy, SyncParticipant};
@@ -74,13 +77,14 @@ fn preview_digest(preview: &Json) -> String {
     bigip_adaptor::stored_digest(preview)
 }
 
-/// The providers of an adaptor: the journal, the resolver of secrets, and the
-/// credentials provider.
+/// The providers of an adaptor: the journal, the resolver of secrets, the
+/// credentials provider and the allocators.
 #[derive(Clone)]
 pub struct Providers {
     store: Arc<dyn Store>,
     secrets: Option<Arc<dyn SecretResolver>>,
     credentials: Option<Arc<dyn CredentialProvider>>,
+    allocators: BTreeMap<String, Arc<dyn AllocationProvider>>,
 }
 
 impl std::fmt::Debug for Providers {
@@ -127,6 +131,7 @@ impl Providers {
             store: Arc::new(FileStore::open(&directory.into())?),
             secrets: None,
             credentials: None,
+            allocators: BTreeMap::new(),
         })
     }
 
@@ -158,6 +163,7 @@ impl Providers {
             store: Arc::new(MemoryStore::default()),
             secrets: None,
             credentials: None,
+            allocators: BTreeMap::new(),
         }
     }
 
@@ -168,6 +174,7 @@ impl Providers {
             store,
             secrets: None,
             credentials: None,
+            allocators: BTreeMap::new(),
         }
     }
 
@@ -193,6 +200,14 @@ impl Providers {
         self.credentials = Some(provider);
         self
     }
+
+    /// The providers with an allocator, such as an IPAM. Its name selects it in
+    /// [`Adaptor::allocations`]. A second one with the same name replaces it.
+    #[must_use]
+    pub fn allocator(mut self, provider: Arc<dyn AllocationProvider>) -> Self {
+        self.allocators.insert(provider.identity().name, provider);
+        self
+    }
 }
 
 struct Registered {
@@ -205,6 +220,7 @@ struct Registered {
 struct Shared {
     devices: RwLock<BTreeMap<String, Registered>>,
     store: Arc<dyn Store>,
+    allocators: BTreeMap<String, Arc<dyn AllocationProvider>>,
 }
 
 /// The one front door. It holds the devices, the providers and the journal.
@@ -279,6 +295,7 @@ impl Adaptor {
         Ok(Self(Arc::new(Shared {
             devices: RwLock::new(devices),
             store: providers.store,
+            allocators: providers.allocators,
         })))
     }
 
@@ -792,6 +809,10 @@ impl Device {
     /// The reviewed declaration supplies the schema and scope. The versioned
     /// token names the immutable document to send through the secret resolver.
     ///
+    /// The run waits for the task of the device until the deadline of the
+    /// call, or 10 minutes without a deadline. A run that stops before the
+    /// task ends is in doubt, and a later `outcome` reads the same task.
+    ///
     /// # Errors
     /// An invalid local document or an unversioned document reference.
     pub fn onboarding_deployment(
@@ -1053,6 +1074,21 @@ impl Device {
         self.draft_step(step, request_id)
     }
 
+    /// Drafts a reset of the counters of one object. It has no inverse, it acts
+    /// on this device only, and it is never sent again after an unknown
+    /// result. iControl REST can still give the old values in a read right
+    /// after the reset.
+    ///
+    /// # Errors
+    /// A name that is not the full path of one object.
+    pub fn reset_counters(
+        &self,
+        reset: &crate::baseline::counters::CounterReset,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        self.draft_step(reset, request_id)
+    }
+
     /// Reads the staged software images and boot volume status through tmsh.
     ///
     /// # Errors
@@ -1165,6 +1201,10 @@ impl Device {
     }
 
     /// Makes an install or upgrade transaction for a staged RPM with a known SHA-256 digest.
+    ///
+    /// The run waits for the task of the device until the deadline of the
+    /// call, or 10 minutes without a deadline. A run that stops before the
+    /// task ends is in doubt, and a later `outcome` reads the same task.
     ///
     /// # Errors
     /// A removal action cannot take a staged digest.
@@ -1560,6 +1600,41 @@ impl Device {
         Ok(tx)
     }
 
+    /// Reads the state that this device reports for each object and entry that
+    /// the workload writes, in the order of the plan. The report changes no run
+    /// and no outcome. An object is unknown when the device gives no proof.
+    ///
+    /// # Errors
+    /// `invalid` if placement bound the workload to another device, or the
+    /// problem of the driver.
+    pub fn workload_status(
+        &self,
+        call: &Call,
+        workload: &crate::application::native::Workload,
+    ) -> Result<Vec<bigip_adaptor::status::ObjectStatus>, Error> {
+        self.check_bound(workload)?;
+        let mut objects: Vec<ObjectRef> = vec![];
+        for edit in workload.edits().iter().filter(|e| !e.is_requirement()) {
+            if !objects.contains(edit.key()) {
+                objects.push(edit.key().clone());
+            }
+        }
+        let appliance = self.adaptor.appliance(&self.authority)?;
+        Ok(appliance.status(call, &objects)?)
+    }
+
+    fn check_bound(&self, workload: &crate::application::native::Workload) -> Result<(), Error> {
+        if workload.authority() == self.authority {
+            return Ok(());
+        }
+        Err(Problem::new(
+            Class::Invalid,
+            "bigip.preview.path",
+            "the native workload is bound to a different device",
+        )
+        .into())
+    }
+
     /// Makes a checked transaction from a native workload bound to this device.
     /// The document's owner is checked against the claims in the device journal.
     /// Borrowed resources are read as dependencies.
@@ -1571,14 +1646,7 @@ impl Device {
         workload: &crate::application::native::Workload,
         request_id: Option<&str>,
     ) -> Result<Transaction, Error> {
-        if workload.authority() != self.authority {
-            return Err(Problem::new(
-                Class::Invalid,
-                "bigip.preview.path",
-                "the native workload is bound to a different device",
-            )
-            .into());
-        }
+        self.check_bound(workload)?;
         let mut tx = self.transaction(request_id);
         tx.set_owner(workload.owner());
         for edit in workload.edits() {
@@ -3043,6 +3111,7 @@ impl Estate {
             transactions: vec![],
             workload_scope: None,
             sync_groups: BTreeMap::new(),
+            allocations: BTreeMap::new(),
             policy: ReleasePolicy::default(),
         }
     }
@@ -3058,6 +3127,8 @@ pub struct EstateTransaction {
     transactions: Vec<Transaction>,
     workload_scope: Option<String>,
     sync_groups: BTreeMap<String, bigip_execution::estate::SyncParticipant>,
+    /// The reservations of the stage, with the objects that use them.
+    allocations: BTreeMap<String, Binding>,
 }
 
 impl EstateTransaction {

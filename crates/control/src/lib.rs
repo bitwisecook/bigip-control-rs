@@ -52,15 +52,23 @@ pub mod baseline {
     /// Declarative Onboarding evidence for the device baseline.
     pub mod onboarding {
         pub use bigip_adaptor::baseline::onboarding::{
-            Entry, Extension, Footprint, History, Preview, Task, TaskId, TaskState,
+            Entry, Extension, Footprint, History, InspectionFailure, Preview, Task, TaskId,
+            TaskState,
         };
     }
     pub use bigip_adaptor::baseline::{first_contact, ha, license, services};
     pub use bigip_planner::baseline::ProvisionLevel;
-    pub use bigip_planner::baseline::{device_groups, failover, network, network_objects, trust};
+    pub use bigip_planner::baseline::{
+        counters, device_groups, failover, network, network_objects, trust,
+    };
     pub use bigip_planner::baseline::{software, software_boot};
 }
 pub use bigip_call::clock;
+/// Allocations from an allocator outside the journal, such as an IPAM.
+pub mod allocation {
+    #[doc(inline)]
+    pub use bigip_execution::allocation::*;
+}
 /// The password of an account at each login: the function of the program, and
 /// the slot of each connection that holds it.
 pub mod credential {
@@ -68,7 +76,8 @@ pub mod credential {
     pub use bigip_call::credential::{CredentialProvider, CredentialSlot, Password};
 }
 pub use adaptor::{
-    Adaptor, Device, Estate, EstateTransaction, Prepared, PreparedEstate, Run, Transaction,
+    Adaptor, Allocations, Device, Estate, EstateTransaction, Prepared, PreparedEstate, Run,
+    Transaction,
 };
 pub use bigip_call::{
     Advice, Call, Class, Delivery, DeviceIdentity, Error, InDoubt, Problem, Report, Result,
@@ -191,6 +200,8 @@ pub use bigip_adaptor::files;
 pub use bigip_adaptor::projection;
 /// Statistics facets, typed samples and catalogue identities.
 pub use bigip_adaptor::stats;
+/// The state that a device reports for each object of a workload.
+pub use bigip_adaptor::status;
 pub use bigip_adaptor::tls;
 #[cfg(not(target_family = "wasm"))]
 pub use http;
@@ -216,9 +227,13 @@ pub mod application {
     /// Native workload documents and their checked device placement.
     pub mod native {
         pub use crate::workload_content::Artefacts;
-        pub use crate::workload_placement::{PlacementAuthorities, compile_for_placement};
+        pub use crate::workload_placement::{
+            PlacementAuthorities, compile_for_placement, names_for_placement,
+        };
         pub use bigip_application::native::{
-            Bridge, Document, Origin, Pack, Packs, Placement, Resource, Workload, authority_order,
+            Bridge, Document, NameBinding, NameFacts, NameMatch, NameRequest, NameSource, Names,
+            NamingPolicy, Origin, Pack, Packs, Placement, ProposedName, Resource, Workload,
+            authority_order,
         };
 
         /// Compiles a native workload for one device using the built-in catalogue.

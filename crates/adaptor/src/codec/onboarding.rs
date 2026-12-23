@@ -11,7 +11,8 @@ use serde_json::{Value as Json, json};
 
 use super::rest::RestCodec;
 use crate::baseline::onboarding::{
-    Entry, Extension, Footprint, History, OnboardingSource, Preview, Task, TaskId, TaskState,
+    Entry, Extension, Footprint, History, InspectionFailure, OnboardingSource, Preview, Task,
+    TaskId, TaskState,
 };
 
 use crate::port::{
@@ -92,13 +93,22 @@ impl<E: HttpExchange> RestCodec<E> {
         self.driver.get(call, path).map_err(safe_error)
     }
 
-    fn inspect_onboarding(&self, call: &Call) -> Result<Footprint, Problem> {
+    /// Inspects the device through DO. DO refuses to inspect some valid
+    /// configurations, with HTTP 200 and the refusal in the body.
+    fn inspect_onboarding(
+        &self,
+        call: &Call,
+    ) -> Result<Result<Footprint, InspectionFailure>, Problem> {
         let reply = self.onboarding_get(call, INSPECT)?;
+        if let Some(failure) = refused_inspection(&reply) {
+            return Ok(Err(failure));
+        }
         singleton(&reply)
             .filter(|reply| {
                 result(reply).0 == TaskState::Succeeded && reply["declaration"]["class"] == "DO"
             })
             .and_then(|reply| footprint(&reply["declaration"]["declaration"]))
+            .map(Ok)
             .ok_or_else(|| bad_reply("DO inspection did not return a local Device declaration"))
     }
 
@@ -143,15 +153,18 @@ impl<E: HttpExchange> RestCodec<E> {
         self.driver
             .verify_appliance(call, &device, DEPLOY)
             .map_err(safe_error)?;
-        let state = json!({
+        let mut state = json!({
             "device": device,
             "version": extension.version,
             "schema_minimum": extension.schema_minimum,
             "schema_current": extension.schema_current,
             "previous_task": marker,
             "previous": scope_json(&prior),
-            "observed": scope_json(&observed),
+            "observed": observed.as_ref().ok().map(scope_json),
         });
+        if let Err(failure) = observed {
+            state[plan::INSPECTION] = json!(failure);
+        }
         let mut input = Input::new(plan::KIND, "/declarative-onboarding");
         input
             .words
@@ -289,7 +302,13 @@ impl<E: HttpExchange> RestCodec<E> {
         if let Err(cause) = self.driver.verify_appliance(call, device, DEPLOY) {
             return in_doubt(receipt.cloned(), safe_error(cause));
         }
-        let task = match self.task(call, id) {
+        let task = crate::task::wait(
+            call,
+            crate::task::LIMIT,
+            |task: &Task| task.state == TaskState::Running,
+            || self.task(call, id),
+        );
+        let task = match task {
             Ok(task) => task,
             Err(cause) => return in_doubt(receipt.cloned(), cause),
         };
@@ -335,7 +354,10 @@ impl<E: HttpExchange> RestCodec<E> {
                 path: "scope".into(),
                 baseline: "unknown".into(),
                 after: scope["entries"].to_string(),
-                current: scope_json(&observed).to_string(),
+                current: observed.as_ref().map_or_else(
+                    |failure| format!("unknown: {failure}"),
+                    |observed| scope_json(observed).to_string(),
+                ),
                 standing: crate::audit::Standing::Other,
             }],
         };
@@ -562,12 +584,55 @@ fn result(reply: &Json) -> (TaskState, Option<u16>) {
         .as_u64()
         .and_then(|code| code.try_into().ok());
     let state = match (status, code) {
-        (Some("RUNNING"), Some(202)) => TaskState::Running,
+        // DO has more words than RUNNING, such as for a rollback. Code 202
+        // is for each task that did not end.
+        (Some(status), Some(202)) if status != "OK" => TaskState::Running,
         (Some("OK"), Some(200)) => TaskState::Succeeded,
         (Some("ERROR" | "FAILED"), Some(400..=599)) => TaskState::Failed,
         _ => TaskState::Unknown,
     };
     (state, code)
+}
+
+/// The refusal of DO to inspect the device. A refusal of the account or a busy
+/// service says nothing about the configuration.
+fn refused_inspection(reply: &Json) -> Option<InspectionFailure> {
+    let reply = singleton(reply)?;
+    let (TaskState::Failed, Some(code)) = result(reply) else {
+        return None;
+    };
+    if matches!(code, 401 | 403 | 404 | 429 | 503) {
+        return None;
+    }
+    let mut reasons: Vec<_> = [&reply["result"]["errors"], &reply["errors"]]
+        .into_iter()
+        .filter_map(Json::as_array)
+        .flatten()
+        .filter_map(schema_reason)
+        .collect();
+    reasons.sort_unstable();
+    reasons.dedup();
+    Some(InspectionFailure { code, reasons })
+}
+
+/// The property and the rule of one schema error. The path of the error also
+/// has names of objects, and these are left out.
+fn schema_reason(error: &Json) -> Option<String> {
+    let rule = error["message"].as_str().filter(|_| {
+        // `if` only repeats that a rule below it failed.
+        error["keyword"].is_string() && error["keyword"] != "if"
+    })?;
+    let path = error["dataPath"].as_str()?;
+    let property = match path.rsplit_once("']") {
+        Some((_, property)) => property.strip_prefix('.')?,
+        None => {
+            path.strip_prefix(".declaration.Common.")?
+                .split_once('.')?
+                .1
+        }
+    };
+    let plain = |c: char| c.is_ascii_alphanumeric() || "._[]".contains(c);
+    (!property.is_empty() && property.chars().all(plain)).then(|| format!("{property} {rule}"))
 }
 
 fn history(reply: &Json) -> History {

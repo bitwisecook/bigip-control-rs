@@ -47,7 +47,8 @@ pub struct Readiness {
     pub mcp_phase: Option<String>,
     /// Whether BIG-IP can process configuration changes.
     pub config: Option<bool>,
-    /// Whether BIG-IP can process licensing commands.
+    /// Whether BIG-IP can process licensing commands. It stays true on a
+    /// device without a licence.
     pub license: Option<bool>,
     /// Whether BIG-IP can process provisioning commands.
     pub provision: Option<bool>,

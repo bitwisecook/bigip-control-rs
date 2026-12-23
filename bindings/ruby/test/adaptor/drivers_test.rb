@@ -181,6 +181,12 @@ class DriversTest < AdaptorCase
 
     refused = assert_raises(BigIP::InvalidError) { BigIP::Connection.https("bigip example", "admin") }
     assert_equal "bigip.connection.authority", refused.code
+    [{ ca_pem: "no certificate" }, { ca_pem: "" }, { ca_file: Pathname("missing.pem") },
+     { ca_file: "missing.pem", ca_pem: "no certificate" },
+     { ca_pem: "no certificate", verify_tls: false }].each do |options|
+      refused = assert_raises(BigIP::InvalidError) { BigIP::Connection.https("bigip.example", "admin", **options) }
+      assert_equal "bigip.connection.ca", refused.code
+    end
     assert_raises(TypeError) { BigIP::Connection.https(:host, "admin") }
     assert_raises(TypeError) { BigIP::Connection.fixture("lab") }
     assert_raises(TypeError) { BigIP::Connection.exchange(fixture) }

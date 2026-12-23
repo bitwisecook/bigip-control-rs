@@ -49,9 +49,9 @@ pub use change::{Action, Change, Member, Violation};
 pub use error::Error;
 pub use field::{Amounts, Field, Labels};
 pub use item::{
-    Advertise, Carries, Configures, Device, DnsZone, Folder, Group, Interface, Item, Limit, Link,
-    LinkBy, Listener, Lookup, Management, Nat, Network, Over, Role, RoleBy, Route, Rule, Site,
-    Snat, Space, SyncMode, Tls, Use, Zone,
+    Advertise, Carries, Configures, Custom, Device, DnsZone, Folder, Group, Interface, Item, Limit,
+    Link, LinkBy, Listener, Lookup, Management, Nat, Network, Over, Role, RoleBy, Route, Rule,
+    Site, Snat, Space, SyncMode, Tls, Use, Zone,
 };
 pub use placement::{
     Authority, AuthorityKind, Correction, Demand, DnsAnswer, Part, Placement, Unit,

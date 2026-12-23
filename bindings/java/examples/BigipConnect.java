@@ -12,6 +12,7 @@ import io.github.bitwisecook.bigip.driver.TmshDriver;
 import io.github.bitwisecook.bigip.errors.BigipException;
 import io.github.bitwisecook.bigip.model.Endpoint;
 import io.github.bitwisecook.bigip.secret.SecretValue;
+import io.github.bitwisecook.bigip.transport.CaCertificates;
 import io.github.bitwisecook.bigip.transport.Connection;
 
 /** Opens a driver for the device in the environment. The other examples use it. */
@@ -41,7 +42,11 @@ public final class BigipConnect {
     private static Connection https() {
         boolean fixture = setting("BIGIP_HOST").equals("127.0.0.1")
             && setting("BIGIP_REST_TEST_INSECURE", "0").equals("1");
-        return Connection.https(authority(setting("BIGIP_REST_PORT", "443")), setting("BIGIP_USERNAME"), !fixture);
+        var authority = authority(setting("BIGIP_REST_PORT", "443"));
+        // The certificate authority of your company or lab, if it is not a public one.
+        var ca = System.getenv("BIGIP_CA_FILE");
+        return ca == null ? Connection.https(authority, setting("BIGIP_USERNAME"), !fixture)
+            : Connection.https(authority, setting("BIGIP_USERNAME"), CaCertificates.ofFile(Path.of(ca)));
     }
 
     public static RestDriver rest() { return new RestDriver(https()); }
