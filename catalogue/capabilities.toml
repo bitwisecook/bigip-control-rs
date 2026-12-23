@@ -1130,11 +1130,9 @@ driver = "rest"
 route = "route:rest-object:1"
 version = "21.1.0.4"
 
-# The onboarding engines and the DNS entries (LAB-27), for build 0.0.3 only: each
-# record from here to the end of the file. The lab showed that a stale change is
-# refused, but not yet for `sys/provision`, a create of an iApp service, a create,
-# deactivate or delete of an iApps LX block, an entry of `gtm/server`, and a volume
-# that changes before a software install.
+# The onboarding engines, each with a run through Terraform and one through
+# Ansible (LAB-27), for build 0.0.3 only. No run showed yet that a stale change is
+# refused. The same is true for each record from here to the end of the file.
 [[capability]]
 id = "sys/management-network#configure-ntp"
 operation = "configure-ntp"
@@ -1345,25 +1343,5 @@ operation = "remove-part"
 kind = "gtm/wideip/a"
 driver = "rest"
 route = "route:rest-part:1"
-version = "21.1.0.4"
-build = "0.0.3"
-
-# The push of the configuration from one device of a pair to its group.
-[[capability]]
-id = "cm/device-group#sync"
-operation = "sync"
-kind = "cm/device-group"
-driver = "tmsh"
-route = "route:tmsh-config-sync:1"
-version = "21.1.0.4"
-build = "0.0.3"
-
-# An install on a volume that is absent. The commit waits until it ends (WB-079).
-[[capability]]
-id = "sys/software-install#install"
-operation = "install"
-kind = "sys/software-install"
-driver = "tmsh"
-route = "route:tmsh-software-install:1"
 version = "21.1.0.4"
 build = "0.0.3"
