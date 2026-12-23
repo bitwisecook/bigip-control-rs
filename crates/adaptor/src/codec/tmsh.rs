@@ -32,6 +32,7 @@ use crate::port::{
 };
 use crate::{Batch, DeviceIdentity, Native, ReadPlan, Source};
 
+mod counters;
 mod device_groups;
 pub(crate) mod device_step;
 mod failover;

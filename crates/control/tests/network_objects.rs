@@ -589,6 +589,7 @@ fn a_receipt_without_its_appliance_stays_in_doubt() {
         Receipt::DeviceStep {
             device: None,
             acknowledged: true,
+            witness: None,
         },
         Receipt::Single {
             step: 1,
