@@ -31,6 +31,9 @@ impl TmshCarrier for Shell {
                 reply.stdout = "Sys::MCP State\nRunning Phase  running\n".into();
             }
             "show /sys ready field-fmt" => reply.stdout = self.ready.into(),
+            "cd / ; list auth user watcher partition-access shell" => {
+                reply.stdout = "auth user watcher {\n partition-access {\n all-partitions {\n role operator\n }\n }\n shell tmsh\n}\n".into();
+            }
             _ => {
                 let name = command.strip_prefix("show /sys service ").unwrap();
                 if self.refuse == Some(name) {
@@ -190,4 +193,62 @@ fn rest_supplies_the_gate_and_needs_a_shell_for_services() {
             .unwrap()
             .ready()
     );
+}
+
+/// The replies of 21.1.0.4 build 0.0.3 in LAB-29.
+#[test]
+fn each_reply_of_the_device_has_one_state() {
+    let report = read(
+        READY,
+        Purpose::Waf,
+        &[
+            ("mcpd", "mcpd         run (pid 5912) 3 days\n"),
+            ("tmm", "tmm          run (pid 8000) 3 days\n"),
+            ("asm", "asm          down, Not provisioned\n"),
+        ],
+    );
+    assert_eq!(report.services[&Service::Asm], ServiceState::Down);
+    assert_eq!(report.waiting(), [Service::Asm]);
+    assert_eq!(report.refusal, None);
+
+    for (row, expected) in [
+        ("httpd (pid 7001) is running...\n", ServiceState::Running),
+        ("httpd (pid ) is running...\n", ServiceState::Unknown),
+        ("httpd (pid 7001) is stopped\n", ServiceState::Unknown),
+    ] {
+        let rows: &'static [(&str, &str)] = Box::leak(Box::new([
+            ("mcpd", "mcpd run (pid 5912) 3 days\n"),
+            ("httpd", row),
+            ("restjavad", "restjavad run (pid 6100) 3 days\n"),
+        ]));
+        let report = read(READY, Purpose::Rest, rows);
+        assert_eq!(report.services[&Service::Httpd], expected, "{row}");
+    }
+}
+
+#[test]
+fn a_role_without_root_rights_gives_a_diagnosis_and_no_state() {
+    const ROOT: &str = "You must be root to run this command.\n";
+    let connection = Connection::tmsh(Shell {
+        ready: READY,
+        rows: &[("mcpd", ROOT), ("tmm", ROOT)],
+        refuse: None,
+    });
+    for (connection, role) in [
+        (connection.clone(), "the role of the account"),
+        (connection.with_account("watcher"), "the role operator"),
+    ] {
+        let report = device(Driver::from(TmshDriver::new(connection)))
+            .service_readiness(&Call::new(), Purpose::Traffic)
+            .unwrap();
+        assert!(report.baseline.configuration_ready());
+        assert_eq!(report.services[&Service::Mcpd], ServiceState::Unknown);
+        assert_eq!(report.waiting(), [Service::Mcpd, Service::Tmm]);
+        assert!(!report.ready());
+        let refusal = report.refusal.unwrap();
+        assert_eq!(refusal.class, Class::Denied);
+        assert_eq!(refusal.code, "bigip.access.not-in-role");
+        assert!(refusal.message.starts_with(role), "{}", refusal.message);
+        assert!(refusal.message.contains("mcpd, tmm"));
+    }
 }

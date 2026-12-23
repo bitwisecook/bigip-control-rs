@@ -341,6 +341,9 @@ impl<C: TmshCarrier> TmshCodec<C> {
                 }
             }
             Err(problem) if problem.class == Class::NotFound => {
+                if key.kind.path() == "net/route" {
+                    self.covers_folder_of(call, key.name.as_deref().unwrap_or_default())?;
+                }
                 if !provisioning {
                     batch.epochs.insert(key.clone(), self.epoch(call, key)?);
                 }
@@ -349,6 +352,48 @@ impl<C: TmshCarrier> TmshCodec<C> {
             Err(problem) => return Err(problem),
         }
         Ok(())
+    }
+
+    /// Checks that the account can read the folder of an object, so that a
+    /// not-found shows its absence. Every role reads `/Common`.
+    ///
+    /// # Errors
+    /// Incomplete evidence when the folder was not read.
+    fn covers_folder_of(&self, call: &Call, name: &str) -> Result<(), Problem> {
+        let folder = name.rsplit_once('/').map_or("", |(folder, _)| folder);
+        if folder == "/Common" {
+            return Ok(());
+        }
+        let unread = || {
+            Problem::new(
+                Class::Stale,
+                "bigip.preview.incomplete-baseline",
+                format!("the account did not read the folder of {name}, so the object can exist"),
+            )
+        };
+        let text = match self.driver.list(call, "sys folder", Some(&quote(folder))) {
+            Ok(text) => text,
+            Err(problem)
+                if matches!(
+                    problem.class,
+                    Class::NotFound | Class::Refused | Class::Denied
+                ) =>
+            {
+                return Err(unread());
+            }
+            Err(problem) => return Err(problem),
+        };
+        let (stanzas, complete) = tmsh::stanzas(&text);
+        let found = stanzas.iter().any(|stanza| {
+            matches!(tmsh::words(&stanza.header).as_slice(), [module, kind, found]
+                if module == "sys" && kind == "folder"
+                    && found.trim_start_matches('/') == folder.trim_start_matches('/'))
+        });
+        if complete && found {
+            Ok(())
+        } else {
+            Err(unread())
+        }
     }
 
     /// The copies that the data group of generations of a copy names.
@@ -636,7 +681,7 @@ impl<C: TmshCarrier> Source for TmshCodec<C> {
         &self,
         call: &Call,
         services: &[crate::baseline::services::Service],
-    ) -> Result<Option<crate::baseline::services::States>, Problem> {
+    ) -> Result<Option<crate::baseline::services::Report>, Problem> {
         self.read_services(call, services).map(Some)
     }
 

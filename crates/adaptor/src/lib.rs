@@ -200,7 +200,7 @@ pub trait Source: Send + Sync {
         &self,
         _call: &Call,
         _services: &[baseline::services::Service],
-    ) -> Result<Option<baseline::services::States>, Problem> {
+    ) -> Result<Option<baseline::services::Report>, Problem> {
         Ok(None)
     }
 

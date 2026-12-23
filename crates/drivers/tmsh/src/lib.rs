@@ -232,6 +232,9 @@ impl<C: TmshCarrier> TmshDriver<C> {
                 {
                     self.breaker.record(false);
                     let mut problem = native_error(&reply, class).source(SOURCE);
+                    if absent_route(request.command.as_deref(), &problem) {
+                        problem.class = Class::NotFound;
+                    }
                     (self.classify)(&mut problem);
                     return Err(problem);
                 }
@@ -327,6 +330,29 @@ pub fn native_error(reply: &TmshReply, step: RetryClass) -> Problem {
             text: Some(text.trim().into()),
             ..Native::default()
         })
+}
+
+/// Whether tmsh says that the one route of a `list` is not there. This reply
+/// has no message ID, so only the exact text for the requested name counts.
+fn absent_route(command: Option<&str>, problem: &Problem) -> bool {
+    let Some(command) = command.and_then(|text| text.rsplit(';').next()) else {
+        return false;
+    };
+    let words = bigip_conf_tree::tmsh::words(command);
+    let [list, module, kind, name, ..] = words.as_slice() else {
+        return false;
+    };
+    let plain = |name: &str| name.trim_start_matches('/').to_owned();
+    let found = problem
+        .native
+        .text
+        .as_deref()
+        .and_then(|text| text.strip_prefix("route not found: "));
+    list == "list"
+        && plain(module) == "net"
+        && kind == "route"
+        && !name.contains(['*', '?', '[', '@'])
+        && found.is_some_and(|found| plain(found) == plain(name))
 }
 
 #[cfg(test)]

@@ -247,7 +247,10 @@ impl NativeStep for NetworkObject {
             .run(call, &request, crate::steps::TMSH_READ.class)
         {
             Ok(reply) => parse(component, name, &reply.stdout),
-            Err(problem) if problem.class == Class::NotFound => Ok(Observed::Absent),
+            Err(problem) if problem.class == Class::NotFound => {
+                codec.covers_folder_of(call, name)?;
+                Ok(Observed::Absent)
+            }
             Err(problem) => Err(problem),
         }
     }
