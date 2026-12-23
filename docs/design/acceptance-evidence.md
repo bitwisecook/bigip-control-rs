@@ -25,7 +25,7 @@ The states are:
 | 3. Operation breadth | Open | The install of a certificate has fixtures only (G5). Resets of counters, and a direct edit under a declaration have no live record (G6, G7). |
 | 4. Mixed-driver policy release | Open | The firewall-rule edit has fixtures only (G8, LAB-89). The staged release passes live in LAB-23, and LAB-79 checks the traffic on one guest. The pair is left for LAB-28. |
 | 5. Customer estate extension | Fixture | Each case has a fixture in Rust and in Python. The drain of an address has no lab check. |
-| 6. Installed languages | Open | Each package runs its own tests against its installed files. Swift and Kotlin have no package (G11), and the cases in the table below are open (G10). |
+| 6. Installed languages | Open | Each package runs its own tests against its installed files (G10). Swift and Kotlin have no package (G11), and the hosted package matrix has not run. |
 | 7. Estate boundaries | Open | The exclusion of DNS is an input (G9). LAB-03 fails on `b19f4bef`, and LAB-92 repeats it. LAB-04 to LAB-06 have not run. |
 
 ## Milestone 1, contracts
@@ -102,19 +102,17 @@ The rows are the families of the [breadth matrix](api/conformance.md#breadth-of-
 
 ## Milestone 6, installed languages
 
-The table shows what the package helper proves at `b19f4bef`. Chunk 5 adds
-checks for errors, lifecycle, secrets and cancellation. This section changes
-when they land.
+The table shows what the package helper proves for each installed package.
 
 | Case | Evidence | State |
 | --- | --- | --- |
 | A transport of the caller | C, C++, Go, Java, JavaScript and Ruby run `test_driver.py` or a native fixture from the package | Partial. The Python wheel runs only two example commands |
 | A secret provider | C, C++, Java, JavaScript and Ruby run `test_secrets.py` from the package | Partial |
 | Durable recovery with the journal opened again | [native.mjs](../../bindings/js/test/installed/native.mjs), and the Go suite from a downloaded module | Partial |
-| ABI mismatch | None | **Gap G1** |
-| Teardown and reentrancy of callbacks | An exchange loads from the device that calls it in [Python](../../bindings/python/tests/adaptor/test_callbacks.py), [C](../../bindings/c/tests/adaptor/adaptor_test.c), [C++](../../bindings/cpp/tests/adaptor/adaptor_test.cpp), [Go](../../bindings/go/adaptor/native/callback_test.go), [Java](../../bindings/java/test/adaptor/AdaptorTest.java), [JavaScript](../../bindings/js/test/adaptor/call.test.mjs) and [Ruby](../../bindings/ruby/test/adaptor/wait_test.rb). C, C++ and Python show that the exchange is released after its last use. Go, Java and JavaScript close the adaptor in the exchange. [Tcl](../../bindings/tcl/tests/adaptor/test-driver.tcl) refuses the second call, because the exchange runs on the thread that waits | Closed in the source tree. The package runs come with chunk 5 |
-| Equality and hash of an endpoint across layers | [Python](../../bindings/python/tests/model/test_endpoint.py), [C](../../bindings/c/tests/model/kinds_test.c), [C++](../../bindings/cpp/tests/model/kinds_test.cpp), [Go](../../bindings/go/model/identity_test.go), [Java](../../bindings/java/test/model/KindsTest.java), [JavaScript](../../bindings/js/test/model/kinds.test.mjs), [Ruby](../../bindings/ruby/test/model/kinds_test.rb) and [Tcl](../../bindings/tcl/tests/test-tcl-binding.tcl) use one rule: the [endpoint rule](native-types.md) | Closed in the source tree. The package runs come with chunk 5 |
-| Retry classes of a partial batch | None | **Gap G10** |
+| ABI mismatch | [test_abi_version.py](../../bindings/tests/test_abi_version.py) changes the version in each package | Closed |
+| Teardown and reentrancy of callbacks | An exchange loads from the device that calls it in [Python](../../bindings/python/tests/adaptor/test_callbacks.py), [C](../../bindings/c/tests/adaptor/adaptor_test.c), [C++](../../bindings/cpp/tests/adaptor/adaptor_test.cpp), [Go](../../bindings/go/adaptor/native/callback_test.go), [Java](../../bindings/java/test/adaptor/AdaptorTest.java), [JavaScript](../../bindings/js/test/adaptor/call.test.mjs) and [Ruby](../../bindings/ruby/test/adaptor/wait_test.rb). C, C++ and Python show that the exchange is released after its last use. Go, Java and JavaScript close the adaptor in the exchange. [Tcl](../../bindings/tcl/tests/adaptor/test-driver.tcl) refuses the second call, because the exchange runs on the thread that waits | Closed. The package checks run these tests |
+| Equality and hash of an endpoint across layers | [Python](../../bindings/python/tests/model/test_endpoint.py), [C](../../bindings/c/tests/model/kinds_test.c), [C++](../../bindings/cpp/tests/model/kinds_test.cpp), [Go](../../bindings/go/model/identity_test.go), [Java](../../bindings/java/test/model/KindsTest.java), [JavaScript](../../bindings/js/test/model/kinds.test.mjs), [Ruby](../../bindings/ruby/test/model/kinds_test.rb) and [Tcl](../../bindings/tcl/tests/test-tcl-binding.tcl) use one rule: the [endpoint rule](native-types.md) | Closed. The package checks run these tests |
+| Retry classes of a partial batch | [test_errors.py](../../bindings/tests/test_errors.py) checks each item, and [test_error_matrix.py](../../bindings/tests/test_error_matrix.py) gives 22 faults of an exchange to each language | Closed. A failure before the send, and the tmsh, WAF and access routes, are in Rust only |
 | Refusal of a wrong link | [Python](../../bindings/python/tests/model/test_kinds.py), [JavaScript](../../bindings/js/test/model/kinds.test.mjs) and [Ruby](../../bindings/ruby/test/model/kinds_test.rb) refuse an object or a key of a wrong kind. C, C++, Java and Tcl take a name only. The typed objects of Go have no test that the compiler refuses one | Closed in the source tree, except for the Go compiler test |
 | Swift and Kotlin | The package helper does not build them | **Gap G11** |
 | Hosted package matrix | The `packages` job runs only for a tag or by hand. No run by hand is recorded | Open. Start it for the release candidate |
@@ -148,7 +146,7 @@ manuals state.
 | G7 | A direct edit of a declared object and a create in the folder of an application are refused. LAB-80 proves the edit and the marker of the folder. The create waits for a repeat. | LAB-80, the last part | 4b |
 | G8 | The firewall-rule edit has code and fixtures, and no live record. | LAB-89, with AFM provisioned | Chunks 1 and 2b |
 | G9 | The exclusion of DNS is an input that nothing derives from the addresses. The tests of the strategy run from the installed wheel. | A decision | 7b |
-| G10 | Each installed package runs the tests of lifecycle, secrets, limits and cancellation. The lost replies and refusals have no test through each package, and only Python compares endpoints and checks the kind of a link. | Tests in each package, and the two faults in JavaScript and Ruby | Chunk 5 |
+| G10 | Closed. The installed packages run the tests of lifecycle, secrets, limits, cancellation, endpoints and links, and the fault table of an exchange with the retry class of each item. Swift and Kotlin are in G11. | None | Chunk 5, 7b |
 | G11 | No package check for Swift and Kotlin. | Package helper, and a macOS run | Chunk 5 |
 | G12 | Closed. The tests that need an overlay were counted as passed without a check. The workflow now runs them, and Cargo shows a test without its capability as ignored. | See the next section | 7b |
 
