@@ -1006,3 +1006,33 @@ build = "21.1.0.4-0.0.3"
 page = "dataGuardForm"
 control = "$ctrl.dataGuard.lastSsnDigitsToExpose"
 field = "asm/policy#data-guard-last-ssn-digits-to-expose"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/csrfProtectionForm/csrf-config-enabled"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "csrfProtectionForm"
+control = "$ctrl.csrf.config.enabled"
+field = "asm/policy#csrf-protection-enabled"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/csrfProtectionForm/csrf-config-expirationTimeInSeconds"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "csrfProtectionForm"
+control = "$ctrl.csrf.config.expirationTimeInSeconds"
+field = "asm/policy#csrf-expiration-time"
+
+[[record]]
+part = "waf"
+record = "gui-control"
+id = "gui/csrfProtectionForm/csrf-config-sslOnly"
+[record.facts]
+build = "21.1.0.4-0.0.3"
+page = "csrfProtectionForm"
+control = "$ctrl.csrf.config.sslOnly"
+field = "asm/policy#csrf-ssl-only"

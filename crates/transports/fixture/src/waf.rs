@@ -41,7 +41,8 @@ pub struct Policies {
 pub(crate) const POLICIES: &str = "/mgmt/tm/asm/policies";
 /// The settings resources that a build can have. A policy without one of them
 /// answers as a build that does not know the route.
-const SETTINGS: [&str; 9] = [
+const SETTINGS: [&str; 10] = [
+    "csrf-protection",
     "data-guard",
     "antivirus",
     "behavioral-enforcement",
@@ -409,6 +410,10 @@ fn switched(segment: &str, settings: &mut Map<String, Value>) {
                 "fileContentDetection": false, "maskData": false,
                 "lastCcnDigitsToExpose": 4, "lastSsnDigitsToExpose": 4}),
         ),
+        "csrf-protection" => (
+            ["enabled"].as_slice(),
+            json!({"expirationTimeInSeconds": "disabled", "sslOnly": false}),
+        ),
         _ => return,
     };
     if settings["enabled"] == false {
@@ -423,7 +428,11 @@ fn switched(segment: &str, settings: &mut Map<String, Value>) {
 /// Changes the fields. As the service does, it refuses a value of another type.
 fn merge(fields: &mut Map<String, Value>, body: &Value) -> Result<(), String> {
     for (name, value) in body.as_object().into_iter().flatten() {
-        let same = |old: &Value| std::mem::discriminant(old) == std::mem::discriminant(value);
+        // The expiration of a CSRF token is a number or the word `disabled`.
+        let word = |value: &Value| name == "expirationTimeInSeconds" && value == "disabled";
+        let same = |old: &Value| {
+            word(old) || word(value) || std::mem::discriminant(old) == std::mem::discriminant(value)
+        };
         if fields
             .get(name)
             .is_some_and(|old| !old.is_null() && !same(old))
