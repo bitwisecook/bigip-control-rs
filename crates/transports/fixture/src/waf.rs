@@ -41,7 +41,8 @@ pub struct Policies {
 pub(crate) const POLICIES: &str = "/mgmt/tm/asm/policies";
 /// The settings resources that a build can have. A policy without one of them
 /// answers as a build that does not know the route.
-const SETTINGS: [&str; 8] = [
+const SETTINGS: [&str; 9] = [
+    "data-guard",
     "antivirus",
     "behavioral-enforcement",
     "cookie-settings",
@@ -154,7 +155,13 @@ impl Policies {
             return Some(Ok(reply));
         }
         if let Some(settings) = policy.fields.get(tail).filter(|value| value.is_object()) {
-            return Some(Ok(settings.clone()));
+            let mut settings = settings.clone();
+            // While data guard is off, the device gives no other field of it.
+            if tail == "data-guard" && settings["enabled"] == false {
+                settings =
+                    json!({"enabled": false, "enforcementMode": settings["enforcementMode"]});
+            }
+            return Some(Ok(settings));
         }
         if SETTINGS.contains(&tail) {
             return Some(Err((
