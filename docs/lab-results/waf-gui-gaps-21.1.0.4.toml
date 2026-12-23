@@ -67,15 +67,6 @@ controls = [
 
 [[gap]]
 verdict = "setting"
-part = "cookie"
-page = "cookie-modal"
-controls = [
-  "cookie.decodeValueAsBase64",
-  "cookie.maskValueInLogs",
-]
-
-[[gap]]
-verdict = "setting"
 part = "csrf-protection"
 page = "csrfProtectionForm"
 controls = [
