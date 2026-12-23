@@ -318,6 +318,38 @@ mod sync_group {
         split: AtomicBool,
         markers_advance_revision: AtomicBool,
         markers_changed_revision: AtomicBool,
+        outside: Outside,
+    }
+
+    /// Another writer, with no journal of its own: it changes the pool right
+    /// after the request with the number `after` of a revert.
+    #[derive(Default)]
+    struct Outside {
+        after: AtomicU32,
+        seen: AtomicU32,
+        done: AtomicBool,
+        requests: std::sync::Mutex<Vec<String>>,
+    }
+
+    impl Outside {
+        fn note(&self, ha: &Ha, what: String) {
+            let after = self.after.load(SeqCst);
+            if after == 0 || !ha.restoring.load(SeqCst) {
+                return;
+            }
+            self.requests.lock().unwrap().push(what);
+            if self.seen.fetch_add(1, SeqCst) + 1 == after {
+                set_outside(&ha.writer, 5);
+                self.done.store(true, SeqCst);
+            }
+        }
+    }
+
+    fn set_outside(device: &Device, ratio: i64) {
+        let mut state = device.state();
+        let pool = state.pools.get_mut(POOL).unwrap();
+        pool.members.get_mut(WEB1).unwrap().ratio = ratio;
+        pool.generation += 1;
     }
 
     struct WriterExchange(Arc<Ha>);
@@ -335,6 +367,8 @@ mod sync_group {
                 return Err(lost_reply("writer readback is temporarily unavailable"));
             }
             let reply = ha.writer.exchange(call, request)?;
+            ha.outside
+                .note(ha, format!("{} {}", request.method, request.path));
             if inverse && ha.lose_inverse_reply.swap(false, SeqCst) {
                 assert_eq!(ratio(&ha.writer), 2);
                 ha.block_writer_replies.store(true, SeqCst);
@@ -417,6 +451,17 @@ mod sync_group {
         }
 
         fn run(&self, _: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
+            let reply = self.answer(request)?;
+            let command = request.command.as_deref().unwrap_or_default();
+            self.ha
+                .outside
+                .note(&self.ha, format!("{} tmsh {command:.40}", self.local));
+            Ok(reply)
+        }
+    }
+
+    impl Peer {
+        fn answer(&self, request: &TmshRequest) -> Result<TmshReply, Problem> {
             let command = request.command.as_deref().unwrap();
             let stdout = if command == "show sys version" {
                 "Sys::Version\nMain Package\n  Version  21.1.0.4\n  Build    0.0.3\n".into()
@@ -460,6 +505,10 @@ mod sync_group {
                         ..TmshReply::default()
                     });
                 }
+                if self.ha.outside.done.load(SeqCst) {
+                    self.ha.pushes.fetch_add(1, SeqCst);
+                    return Err(lost_reply("the push of a changed group has no reply"));
+                }
                 let expected_ratio = if self.ha.restoring.load(SeqCst) { 2 } else { 6 };
                 assert_eq!(ratio, expected_ratio);
                 assert_eq!(self.ha.pushes.fetch_add(1, SeqCst), u32::from(forward_ack));
@@ -475,7 +524,9 @@ mod sync_group {
                     self.ha.markers_changed_revision.store(true, SeqCst);
                 }
                 let restoring = self.ha.restoring.load(SeqCst);
-                let writer = if restoring && ratio(&self.ha.writer) == 2 {
+                let writer = if ratio(&self.ha.writer) == 5 {
+                    13
+                } else if restoring && ratio(&self.ha.writer) == 2 {
                     12
                 } else if ratio(&self.ha.writer) == 6
                     || self.ha.markers_changed_revision.load(SeqCst)
@@ -546,6 +597,7 @@ mod sync_group {
             split: AtomicBool::new(false),
             markers_advance_revision: AtomicBool::new(false),
             markers_changed_revision: AtomicBool::new(false),
+            outside: Outside::default(),
         });
         writer.add_virtual("/P/blue", &["/Common/http"]);
         let estate = connect(journal, &ha, &peer, &dns)?;
@@ -1110,6 +1162,54 @@ mod sync_group {
         assert_eq!(reverse.evidence.as_ref().unwrap().expected, revision(12));
         assert_eq!(ha.pushes.load(SeqCst), 2);
         assert!(dns.gtm_pool_enabled(BLUE) && !dns.gtm_pool_enabled(GREEN));
+        Ok(())
+    }
+
+    #[test]
+    #[cfg_attr(
+        not(fixture_deferred_inverse),
+        ignore = "needs the deferred group inverse"
+    )]
+    fn a_group_revert_never_overwrites_another_writer() -> Result<(), Error> {
+        let call = Call::new();
+        let (mut lost, mut stopped) = (0, false);
+        for after in 1.. {
+            let directory = Directory(
+                std::env::temp_dir().join(format!("bigip-outside-{after}-{}", std::process::id())),
+            );
+            let (estate, ha, _, dns) = lab(&directory.0)?;
+            ha.forward_ack.store(true, SeqCst);
+            ha.outside.after.store(after, SeqCst);
+            let mut tx = estate.transaction("outside", &stage());
+            tx.policy(ReleasePolicy::Revert).sync_group(
+                "east-a",
+                audit(),
+                Some(FLOATING.into()),
+                true,
+            )?;
+            set_ratio(&mut tx, 6)?;
+            let prepared = tx.prepare(&call)?;
+            dns.fault("PATCH", "/mgmt/tm/transaction/", false);
+            let error = prepared.commit(&call).unwrap_err();
+            assert!(matches!(error, Error::InDoubt(_)), "{after}: {error:?}");
+            let requests = ha.outside.requests.lock().unwrap().clone();
+            let sent = ha.inverse_sends.load(SeqCst);
+            if !ha.outside.done.load(SeqCst) {
+                assert_eq!((ratio(&ha.writer), sent), (2, 1));
+                assert_eq!(lost, 1, "only the commit request itself is open");
+                assert!(stopped, "the error names the change of the other writer");
+                break;
+            }
+            if ratio(&ha.writer) == 5 {
+                stopped |= error.to_string().contains("just before the commit");
+                continue;
+            }
+            lost += 1;
+            assert!(
+                requests[after as usize].starts_with("PATCH /mgmt/tm/transaction/"),
+                "{after}: {requests:#?}"
+            );
+        }
         Ok(())
     }
 

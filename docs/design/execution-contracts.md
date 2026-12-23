@@ -448,6 +448,15 @@ Stable work IDs support deduplication. The design does not assume that a queue d
 
 In BIG-IP 21.1, one REST transaction can change a pool, a virtual server and a wide IP, and also create a fence. If a second transaction tries to create the same fence, BIG-IP refuses the transaction and changes nothing. A fence cannot protect a change to Advanced WAF, because that change [does not join the transaction](application-schema.md#policy-apply). Stage the change as a copy of the policy, and attach the copy in a transaction with the fence, as a [virtual transaction](layers.md#virtual-transactions) does. Use the exclusive footprint policy for a change in place.
 
+**Writers without the fence.** A person at a tmsh prompt makes no fence, so the fence does not stop them. Two reads find their changes:
+
+- A revert, a compensation and a retry compare the device with the state that the earlier run left, field by field. This also holds for a run that another process admitted, because the request ID names the earlier run. A difference ends the run as `stale`, with nothing sent.
+- For the first unit of a run in a native transaction, the SDK reads the object one more time when everything else is ready: over REST after the last queued step, and over tmsh before the input goes out. A difference from the baseline ends the run as `stale`, and a REST transaction is discarded.
+
+BIG-IP has no conditional commit, over REST or tmsh. Thus a change that arrives after that last read and before the device commits is still overwritten. Over REST this is the time of one request. Over tmsh it is the start of one tmsh process and its transaction. The readback cannot show such a change, because it is gone. Only the audit log of the device has it. A later unit of the same run has no second read, because the units before it changed the device.
+
+A group revert reads the object again before it pushes. If another writer changed it after the inverse, the group stays in doubt, is not `reverted`, and the change is not pushed.
+
 **Exclusive footprint policy.** Some deployers and module interfaces have no fence and no conditional write. An administrator can permit them for a named footprint. To do this, the administrator declares that nothing else writes there.
 
 - The worker claims the full footprint. It reads the footprint again immediately before submission and compares it again after submission.
