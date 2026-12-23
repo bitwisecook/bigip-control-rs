@@ -215,7 +215,7 @@ fn the_approved_writes_are_capability_records() {
         "set-field",
         bigip_adaptor::codec::rest::OBJECT_ROUTE
     ));
-    assert_eq!(routes.len(), 116);
+    assert_eq!(routes.len(), 129);
     // The attach of a WAF policy changes the profiles of a virtual server.
     let effects = catalogue().switch_effects();
     assert!(effects.iter().any(|e| &*e.kind == "asm/policy"
@@ -254,6 +254,36 @@ fn the_objects_of_a_native_application_come_and_go_over_both_drivers() {
             );
         }
     }
+}
+
+/// The operations of a kind that have a record for a route, in order.
+fn recorded(kind: &str, route: &str) -> Vec<String> {
+    let routes = bigip_adaptor::appliance::capabilities();
+    let mut found: Vec<_> = routes
+        .into_iter()
+        .filter(|c| c.kind == kind && c.route == route)
+        .map(|c| c.operation.to_string())
+        .collect();
+    found.sort_unstable();
+    found
+}
+
+#[test]
+fn a_kind_has_only_the_operations_that_a_run_of_the_hosts_showed() {
+    let route = bigip_adaptor::codec::rest::OBJECT_ROUTE;
+    for kind in [
+        "ltm/profile/server-ssl",
+        "net/tunnels/tunnel",
+        "ltm/cipher/rule",
+        "gtm/rule",
+    ] {
+        assert_eq!(
+            recorded(kind, route),
+            ["create", "delete", "set-field"],
+            "{kind}"
+        );
+    }
+    assert_eq!(recorded("apm/policy/access-policy", route), ["set-field"]);
 }
 
 #[test]
