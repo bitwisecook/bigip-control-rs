@@ -201,6 +201,7 @@ dependencies = [
  "tar",
  "thiserror",
  "tokio",
+ "toml",
 ]
 
 [[package]]
