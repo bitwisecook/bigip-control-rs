@@ -216,13 +216,24 @@ pub(crate) fn writable<'a>(kind: &Kind, field: &str, value: &'a Value) -> Cow<'a
     Cow::Borrowed(value)
 }
 
+/// The kind that the capability record of an operation names: the object that
+/// the device stores. The records for the entries of a virtual server came from
+/// its profiles, so an LTM policy there needs a record of its own.
+pub(crate) fn recorded_kind(op: &bigip_planner::Operation) -> String {
+    let entry = &op.target.kind;
+    if entry.path() == listener::POLICIES {
+        return entry.path();
+    }
+    op.owner().kind.path()
+}
+
 /// The entries of an object that the catalogue has only as text: the native
 /// field and the kind of each entry. Each codec reads them as parts.
 pub fn text_entries(kind: &Kind) -> impl Iterator<Item = (&'static str, Kind)> + use<> {
     let path = kind.path();
     let fields: &[&str] = match path.split('/').collect::<Vec<_>>()[..] {
         ["ltm", "data-group", "internal"] => &["records"],
-        ["ltm", "virtual"] => &["profiles"],
+        ["ltm", "virtual"] => &["policies", "profiles"],
         ["ltm", "profile", "client-ssl"] => &[ssl::ENTRIES],
         ["gtm", "server"] => &["devices", "virtual-servers"],
         ["gtm", "pool", _] => &["members"],

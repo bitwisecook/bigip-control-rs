@@ -245,6 +245,37 @@ fn a_replaced_object_is_changed_in_place() {
     ));
 }
 
+/// A default that the program gives is in the create. One that the schema gives is
+/// not, because BIG-IP takes it from the parent of a profile.
+#[test]
+fn a_create_keeps_a_given_default() {
+    let view = checkout();
+    let mut draft = view.draft();
+    let pool = draft.add(POOL, "/A/red").unwrap();
+    for (node, ratio) in [("/A/web1", Some(1)), ("/A/web2", None)] {
+        let node = find(&view, NODE, node);
+        let member = draft.add_part(&pool, MEMBER, node, 80).unwrap();
+        if let Some(ratio) = ratio {
+            draft.set(&member, "ratio", ratio).unwrap();
+        }
+    }
+    let plan = draft.preview().unwrap();
+    verify(&draft, &plan).unwrap();
+    let with_ratio: Vec<_> = plan
+        .steps
+        .iter()
+        .filter_map(|step| match step {
+            Step::Create {
+                object, settings, ..
+            } => settings
+                .get("ratio")
+                .map(|_| object.name.as_deref().unwrap()),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(with_ratio, ["/A/web1:80"]);
+}
+
 #[test]
 fn an_old_name_in_text_stops_a_rename() {
     let mut rule = Input::new(RULE, "/A/route");

@@ -297,7 +297,7 @@ listener:
     - {to: protection, through: ltm/policy/rules, name: /P/routing, entry: waf}
 ```
 
-`to` is an `asm/policy` component, `name` is the LTM policy, and `entry` is its rule. The plan requires that the rule names the WAF policy, that the virtual server has the LTM policy, and that it has the profile `/Common/websecurity`. This bridge can only be borrowed. No codec writes the rule, or the policies of a virtual server. A tmsh or an archive read gives the rules only as text, so the plan reports the rule as not known and stops.
+`to` is an `asm/policy` component, `name` is the LTM policy, and `entry` is its rule. The plan requires that the rule names the WAF policy, that the virtual server has the LTM policy, and that it has the profile `/Common/websecurity`. This bridge can only be borrowed. No codec writes the rule yet. A tmsh or an archive read gives the rules only as text, so the plan reports the rule as not known and stops.
 
 A pool takes its health monitors through `uses`. A list means that all of them must pass, and their order has no meaning:
 
@@ -365,6 +365,7 @@ backend:
 |---|---|---|
 | `ltm/pool` | `members` | `/P/node:443` |
 | `ltm/virtual` | `profiles` | `/P/profile` |
+| `ltm/virtual` | `policies` | `/P/policy`. An entry has no fields. No lab record qualifies this write yet, so the preview refuses it |
 | `gtm/pool/*` | `members` | `/P/server:/P/virtual` |
 | `gtm/server` | `devices` | A name without a folder |
 | `gtm/server` | `virtual-servers` | `/P/virtual`, or a name without a folder |

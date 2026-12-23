@@ -4,6 +4,8 @@
 //! The members of a pool in tmsh, and the members that BIG-IP makes from a
 //! domain name, in the forms that 21.1.0.4 gives.
 
+use std::iter::Peekable;
+
 use serde_json::{Map, Value, json};
 
 use crate::{Member, Pool, State, traffic};
@@ -95,7 +97,7 @@ pub(crate) fn text(member: &Member) -> String {
 }
 
 /// The entries of a block, to its end, as REST has them.
-pub(crate) fn entries<'w>(words: &mut impl Iterator<Item = &'w str>) -> Value {
+pub(crate) fn entries<'w>(words: &mut Peekable<impl Iterator<Item = &'w str>>) -> Value {
     let mut all = vec![];
     while let Some(name) = words.next().filter(|word| *word != "}") {
         words.next();
@@ -133,7 +135,7 @@ pub(crate) fn line(
         let name = name.as_str().unwrap_or_default();
         format!("{path}/{}", name.replace('/', "~"))
     };
-    let mut words = inside.iter().copied();
+    let mut words = inside.iter().copied().peekable();
     let writes: Vec<(&str, String, Value)> = match *verb {
         "delete" => words
             .take_while(|word| *word != "}")
