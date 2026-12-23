@@ -35,12 +35,7 @@ pub use reply::{ReplyError, read_object};
 /// The REST path of an object.
 pub(crate) fn object_path(key: &ObjectRef) -> String {
     let name = key.name.as_deref().unwrap_or_default();
-    let relative = if key.kind.path() == bigip_planner::baseline::PROVISION {
-        name.trim_start_matches('/')
-    } else {
-        name
-    };
-    format!("/mgmt/tm/{}/{}", key.kind.path(), rest_name(relative))
+    format!("/mgmt/tm/{}/{}", key.kind.path(), rest_name(name))
 }
 
 use super::{extensions, iapps, iapps_lx, onboarding};

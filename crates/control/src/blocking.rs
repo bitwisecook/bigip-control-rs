@@ -564,9 +564,16 @@ impl Device {
     ///
     /// # Errors
     /// `invalid` for a kind that is not catalogued or a name that is not a
-    /// full path.
+    /// full path. A `sys/provision` object is in no partition: its name is the
+    /// module, such as `ltm`, and the old form `/ltm` gives the same key.
     pub fn key(&self, kind: &str, path: &str) -> Result<ObjectRef, Error> {
         let kind = bigip_object::Kind::new(kind);
+        if kind.path() == bigip_planner::baseline::PROVISION {
+            let key = ObjectRef::new(kind.clone(), path);
+            let module = bigip_planner::baseline::module(&key)
+                .ok_or_else(|| bigip_adaptor::no_module(&key))?;
+            return Ok(ObjectRef::new(kind, module));
+        }
         if bigip_adaptor::schema().get(&kind).is_none() || !path.starts_with('/') {
             return Err(Problem::new(
                 Class::Invalid,
@@ -1761,24 +1768,25 @@ impl Device {
             .collect();
         let mut claims = Vec::new();
         for key in keys {
-            let claim = store
-                .get_claim(&bigip_execution::claim_id(&self.authority, key))?
-                .ok_or_else(|| {
-                    Problem::new(
-                        Class::NotFound,
-                        "bigip.ownership.none",
-                        format!("{key} has no ownership claim"),
-                    )
-                    .target(key.to_string())
-                })?;
+            let id = bigip_execution::claim_id(&self.authority, key);
+            let claim = store.get_claim(&id)?.ok_or_else(|| {
+                Problem::new(
+                    Class::NotFound,
+                    "bigip.ownership.none",
+                    format!("{key} has no ownership claim"),
+                )
+                .target(key.to_string())
+            })?;
             claim.check(key, Some(&adoption.owner), None)?;
             if let Some(run) = active.iter().find(|run| {
                 run.edits.iter().any(|edit| {
+                    let claimed =
+                        |key: &ObjectRef| bigip_execution::claim_id(&self.authority, key) == id;
                     !matches!(
                         edit["op"].as_str(),
                         Some("require-present" | "require-link")
                     ) && bigip_adaptor::port::json_key(&edit["key"])
-                        .is_some_and(|k| k == *key || bigip_execution::owned_object(&k) == key)
+                        .is_some_and(|k| claimed(&k) || claimed(bigip_execution::owned_object(&k)))
                 })
             }) {
                 return Err(Problem::new(

@@ -1,0 +1,164 @@
+{
+  "id": "run-267d294ad2fe2618",
+  "request_id": "provision",
+  "authority": "edge",
+  "typed_intent": "7c678cbd6a7a9918c010069d9c524e4cf72fe07ed5e91a99bfdaf665e14a1e29",
+  "digest": "51abf07bb4986f7a1d02800b7e065b3f79aa4c7512100cf6e07d37e5a3776c3a",
+  "edits": [
+    {
+      "key": {
+        "kind": "sys/provision",
+        "name": "/ltm",
+        "parent": null
+      },
+      "op": "set",
+      "path": [
+        "level"
+      ],
+      "value": {
+        "text": "nominal"
+      }
+    }
+  ],
+  "units": [
+    {
+      "baseline": null,
+      "baseline_digest": "d2469c6f94f0d5c835c4417711cc746c611fb3ed7dd6e354c0f33d2b74e927b4",
+      "expect": [
+        {
+          "expected": {
+            "value": {
+              "text": "nominal"
+            }
+          },
+          "field": "level",
+          "target": {
+            "kind": "sys/provision",
+            "name": "/ltm",
+            "parent": null
+          }
+        }
+      ],
+      "fence": "",
+      "footprint": [
+        "device.provisioning"
+      ],
+      "guarantee": "per-step",
+      "guard": [],
+      "joined": [],
+      "key": {
+        "kind": "sys/provision",
+        "name": "/ltm",
+        "parent": null
+      },
+      "needs": [
+        [
+          "sys/provision",
+          "set-field",
+          "route:tmsh-provision:1"
+        ]
+      ],
+      "operations": [
+        {
+          "change": {
+            "set": {
+              "text": "nominal"
+            }
+          },
+          "field": "level",
+          "inverse": "irreversible",
+          "target": {
+            "kind": "sys/provision",
+            "name": "/ltm",
+            "parent": null
+          }
+        }
+      ],
+      "route": "route:tmsh-provision:1",
+      "steps": [
+        {
+          "tmsh": "modify /sys provision ltm level nominal"
+        }
+      ]
+    }
+  ],
+  "attempts": [
+    {
+      "id": "run-267d294ad2fe2618.1",
+      "unit": {
+        "baseline": null,
+        "baseline_digest": "d2469c6f94f0d5c835c4417711cc746c611fb3ed7dd6e354c0f33d2b74e927b4",
+        "expect": [
+          {
+            "expected": {
+              "value": {
+                "text": "nominal"
+              }
+            },
+            "field": "level",
+            "target": {
+              "kind": "sys/provision",
+              "name": "/ltm",
+              "parent": null
+            }
+          }
+        ],
+        "fence": "",
+        "footprint": [
+          "device.provisioning"
+        ],
+        "guarantee": "per-step",
+        "guard": [],
+        "joined": [],
+        "key": {
+          "kind": "sys/provision",
+          "name": "/ltm",
+          "parent": null
+        },
+        "needs": [
+          [
+            "sys/provision",
+            "set-field",
+            "route:tmsh-provision:1"
+          ]
+        ],
+        "operations": [
+          {
+            "change": {
+              "set": {
+                "text": "nominal"
+              }
+            },
+            "field": "level",
+            "inverse": "irreversible",
+            "target": {
+              "kind": "sys/provision",
+              "name": "/ltm",
+              "parent": null
+            }
+          }
+        ],
+        "route": "route:tmsh-provision:1",
+        "steps": [
+          {
+            "tmsh": "modify /sys provision ltm level nominal"
+          }
+        ]
+      },
+      "receipt": {
+        "provisioning": {
+          "acknowledged": false,
+          "sent": true
+        }
+      },
+      "revoked": false,
+      "index": 0
+    }
+  ],
+  "state": "admitted",
+  "cause": null,
+  "winner": null,
+  "committed_at": null,
+  "released": false,
+  "done": 0
+}

@@ -312,13 +312,7 @@ impl<C: TmshCarrier> TmshCodec<C> {
             return self.read_software_boot_into(call, key, batch);
         }
         let provisioning = key.kind.path() == bigip_planner::baseline::PROVISION;
-        let name = key.name.as_deref().map(|name| {
-            quote(if provisioning {
-                name.trim_start_matches('/')
-            } else {
-                name
-            })
-        });
+        let name = key.name.as_deref().map(quote);
         match self.driver.list(call, key.kind.as_str(), name.as_deref()) {
             Ok(text) => {
                 // The driver runs `cd /` first, so a short name is relative

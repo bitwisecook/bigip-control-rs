@@ -611,3 +611,45 @@ fn an_object_in_no_partition_keeps_its_bare_name() {
         assert_eq!(batch.inputs.len(), plan.names.len());
     }
 }
+
+#[test]
+fn a_provisioned_module_has_one_name_in_an_archive() {
+    use bigip_driver_archive::Format;
+    use bigip_object::{FieldState, Presence};
+
+    let base = "sys provision ltm {\n    level nominal\n}\nsys provision asm { }\n";
+    let bytes = tar_gzip(&[("config/bigip_base.conf", base)]);
+    let codec = || {
+        let source = Arc::new(Bytes::new("archive", bytes.clone()));
+        Bound::Codec(Arc::new(ArchiveCodec::new(source).format(Format::Ucs)))
+    };
+    let key = |name: &str| ObjectRef::new("sys/provision", name);
+    let load = |read: &Read| bigip_adaptor::load(&Call::new(), "edge", &codec(), read);
+
+    let view = load(&Read::kind("sys/provision")).unwrap();
+    let names: Vec<_> = view.observations().keys().cloned().collect();
+    assert_eq!(names, [key("asm"), key("ltm")]);
+
+    // The old form gives the same module, under the name of the request.
+    for names in [vec!["ltm"], vec!["/ltm"], vec!["/ltm", "ltm"]] {
+        let view = load(&Read::keys(names.iter().map(|name| key(name)))).unwrap();
+        assert_eq!(view.observations().len(), names.len());
+        for name in names {
+            let module = view.observation(&key(name)).unwrap();
+            assert_eq!(module.presence, Presence::Present, "{name}");
+            assert_eq!(
+                module.fields["level"],
+                FieldState::explicit(Value::Text("nominal".into()))
+            );
+        }
+    }
+    let view = load(&Read::key(key("/gtm"))).unwrap();
+    assert_eq!(
+        view.observation(&key("/gtm")).unwrap().presence,
+        Presence::Absent
+    );
+    for name in ["/Common/ltm", "Common/ltm", "//ltm", "/", ""] {
+        let refused = load(&Read::key(key(name))).unwrap_err();
+        assert_eq!(refused.code, "bigip.key.invalid", "{name}");
+    }
+}

@@ -27,7 +27,7 @@ use bigip_planner::Activation;
 
 use crate::appliance::{Capability, capabilities};
 use crate::port::{ChangeSet, Outcome, Receipt, Recorder, Step, Transactions, Unit};
-use crate::{Batch, DeviceIdentity, Native, ReadPlan, Source};
+use crate::{Batch, DeviceIdentity, ReadPlan, Source};
 
 /// One driver of the device: its name, its source and its codec.
 #[derive(Clone)]
@@ -428,7 +428,7 @@ impl Source for Ordered {
                 .inputs
                 .iter()
                 .filter(|n| !n.input.not_given.is_empty())
-                .filter_map(key_of)
+                .filter_map(crate::key_of)
                 .collect();
             if wanted.is_empty() {
                 break;
@@ -447,12 +447,6 @@ impl Source for Ordered {
         }
         Ok(batch)
     }
-}
-
-/// The key of a native record.
-fn key_of(native: &Native) -> Option<ObjectRef> {
-    let name = native.input.name.as_deref()?;
-    Some(ObjectRef::new(native.input.kind.clone(), name))
 }
 
 /// Fills each field that `batch` does not give from `other`, for the same
@@ -680,7 +674,7 @@ mod tests {
     use bigip_object::{Form, Input, Kind, Value};
 
     use super::*;
-    use crate::{Bound, Read};
+    use crate::{Bound, Native, Read};
 
     /// A source that gives one pool with these text fields, and leaves the
     /// `missing` fields out.

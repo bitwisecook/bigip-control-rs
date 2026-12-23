@@ -102,9 +102,15 @@ impl Claim {
     }
 }
 
-/// The ID of the claim of an object.
+/// The ID of the claim of an object. A provisioned module keeps the ID of its
+/// old key, such as `/ltm`, so a claim from before the bare name still
+/// protects it.
 #[must_use]
 pub fn claim_id(authority: &str, key: &ObjectRef) -> String {
+    let key = &bigip_planner::baseline::module(key).map_or_else(
+        || key.clone(),
+        |module| ObjectRef::new(key.kind.clone(), &format!("/{module}")),
+    );
     let mut hash = Sha256::new();
     hash.update(authority.as_bytes());
     hash.update(b"\n");

@@ -19,9 +19,8 @@ use bigip_object::{Field, Form, Input, Kind};
 
 /// The kinds whose objects are in no partition. A bare name of one, such as
 /// `1.1`, is its full name. LAB-55 and LAB-59 show each one except the
-/// signature sets. `sys/provision` is also bare on a device, but its key here
-/// is `/MODULE`, which a journal keeps.
-const NO_FOLDER: [&str; 11] = [
+/// signature sets.
+const NO_FOLDER: [&str; 12] = [
     "asm/signature-sets",
     "auth/partition",
     "auth/user",
@@ -30,6 +29,7 @@ const NO_FOLDER: [&str; 11] = [
     "sys/db",
     "sys/disk/logical-disk",
     "sys/management-ip",
+    bigip_planner::baseline::PROVISION,
     "sys/service",
     "sys/software/image",
     "sys/software/volume",
