@@ -171,6 +171,9 @@ A checked write of the password of an `ltm/monitor/http` or `ltm/monitor/https` 
 double quote or a backslash as `bigip.secret.invalid-value`, and sends no value.
 BIG-IP 21.1.0.4 adds a backslash before each one, through REST and tmsh, and no
 readback shows it. The raw calls of a driver do not have this check.
+Each secret of a declaration, and each secret in a document for Declarative
+Onboarding, has the same check. The Declarative API answers 200 and changes such
+a password. Declarative Onboarding accepts the request and can then roll it back.
 Checked writes report device refusal, uncertain delivery and verification failure
 through the transaction's error or outcome. A cleartext readback is an integrity
 failure with code `bigip.secret.not-encrypted`.

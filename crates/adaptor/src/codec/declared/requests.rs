@@ -164,8 +164,13 @@ impl<E: HttpExchange> Requests<E> {
         if body.is_null() {
             return self.rest.send(call, &request, steps::DEPLOY.class);
         }
-        self.rest
-            .send_filled(call, request, body, steps::DEPLOY.class)
+        self.rest.send_filled(
+            call,
+            request,
+            body,
+            steps::DEPLOY.class,
+            &crate::codec::exact::declared,
+        )
     }
 
     /// Reads one object that an application made, by its REST collection and

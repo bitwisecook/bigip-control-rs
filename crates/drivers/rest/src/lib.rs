@@ -967,26 +967,18 @@ impl<E: HttpExchange> RestDriver<E> {
             let reply = self.send(call, &request, steps::STEP.class)?;
             return Ok(Queued { reply });
         }
-        let reply = self.send_checked(call, request, body, steps::STEP.class, check)?;
+        let reply = self.send_filled(call, request, body, steps::STEP.class, check)?;
         Ok(Queued { reply })
     }
 
     /// Sends one JSON body with the value of each secret token in its place.
+    /// The check gets the pointer, the token and the value of each secret before
+    /// the send.
     ///
     /// # Errors
     /// As [`Self::send`], or a secret problem that is `not-sent` when the
     /// transport or the resolver cannot supply a token.
     pub fn send_filled(
-        &self,
-        call: &Call,
-        request: HttpRequest,
-        body: &Value,
-        class: RetryClass,
-    ) -> Result<Value, Problem> {
-        self.send_checked(call, request, body, class, &|_, _, _| Ok(()))
-    }
-
-    fn send_checked(
         &self,
         call: &Call,
         request: HttpRequest,

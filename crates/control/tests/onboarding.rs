@@ -986,13 +986,17 @@ fn deployment_rechecks_scope_and_appliance_after_secret_resolution() {
         }
     }
 
-    for (change_scope, expected_code) in [
-        (true, "bigip.preview.path"),
-        (false, "bigip.device.identity-changed"),
+    for expected_code in [
+        "bigip.preview.path",
+        "bigip.device.identity-changed",
+        "bigip.secret.invalid-value",
     ] {
-        let document = deploy_document();
+        let mut document = deploy_document();
+        if expected_code == "bigip.secret.invalid-value" {
+            document["Common"]["probe"] = json!({"class": "User", "password": "hunter\\"});
+        }
         let mut replacement = document.clone();
-        if change_scope {
+        if expected_code == "bigip.preview.path" {
             replacement["Common"]["vlan"] = json!({"class": "VLAN", "tag": 500});
         }
         let mut replies = empty_baseline();
@@ -1008,13 +1012,19 @@ fn deployment_rechecks_scope_and_appliance_after_secret_resolution() {
         let read_document = document_resolver(replacement);
         let wire = Arc::clone(&exchange);
         let resolver = move |lookup: &bigip_control::secret::SecretLookup| {
-            if !change_scope {
+            if expected_code == "bigip.device.identity-changed" {
                 *wire.member.lock().unwrap() = "other";
             }
             read_document.resolve(lookup)
         };
         let codec = RestCodec::with_secrets(Arc::clone(&exchange), Arc::new(resolver));
         let outcome = codec.submit(&call, unit, "run", "attempt", &Record);
+        let shown = format!("{outcome:?}");
+        assert!(!shown.contains("hunter"));
+        assert_eq!(
+            shown.contains("/Common/probe/password"),
+            expected_code == "bigip.secret.invalid-value"
+        );
         assert!(matches!(
             outcome,
             Outcome::NotCommitted { proof: Proof::NotSent, cause }
