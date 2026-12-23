@@ -112,6 +112,7 @@ fn mismatch_and_incomplete_catalogue_fail_closed() {
 }
 
 struct FixtureState {
+    build: &'static str,
     state: Option<&'static str>,
     generation: u64,
     writes: Vec<String>,
@@ -199,7 +200,7 @@ impl HttpExchange for WorkloadExchange {
                 200,
                 json!({
                     "entries": {"version": {"nestedStats": {"entries": {
-                        "Version": {"description": "21.1.0.4"}, "Build": {"description": "0.0.3"}
+                        "Version": {"description": "21.1.0.4"}, "Build": {"description": lifecycle.build}
                     }}}}
                 }),
             )),
@@ -267,6 +268,7 @@ impl HttpExchange for WorkloadExchange {
 
 fn workload(state: &'static str, response: MutationResponse) -> (Device, Arc<WorkloadExchange>) {
     let exchange = Arc::new(WorkloadExchange(Mutex::new(FixtureState {
+        build: "0.0.3",
         state: Some(state),
         generation: 9,
         writes: vec![],
@@ -314,6 +316,7 @@ fn bound_and_transitional_blocks_cannot_be_deleted_and_unqualified_writes_are_re
         assert_eq!(exchange.0.lock().unwrap().writes, Vec::<String>::new());
     }
     let (device, exchange) = workload("BOUND", MutationResponse::Acknowledged);
+    exchange.0.lock().unwrap().build = "0.0.9";
     let mut tx = device
         .iapps_lx_retirement(&id, Retirement::Deactivate, "payments", None)
         .unwrap();
@@ -469,6 +472,7 @@ fn input_update_requires_the_acknowledged_generation_in_steady_state() {
         (MutationResponse::WrongBlock, false, false),
     ] {
         let (device, exchange) = workload("BOUND", response);
+        exchange.0.lock().unwrap().build = "0.0.9";
         let token = SecretToken::new("lx-inputs")
             .unwrap()
             .with_version("v2")
