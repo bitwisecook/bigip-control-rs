@@ -168,8 +168,12 @@ fn a_closed_session_logs_in_again() {
     assert_eq!(device.count(), (2, 2, 0));
 }
 
+fn write(session: &impl HttpExchange, path: &str) -> Result<HttpReply, Problem> {
+    session.exchange(&Call::new(), &HttpRequest::new("PATCH", path))
+}
+
 #[test]
-fn a_close_during_a_request_waits_for_its_end() {
+fn a_close_does_not_wait_for_a_read() {
     let device = Device::new();
     let session = device.login();
     read(&session, "/ok").unwrap();
@@ -178,6 +182,27 @@ fn a_close_during_a_request_waits_for_its_end() {
     *device.slow.lock().unwrap() = Some((started, end));
     std::thread::scope(|scope| {
         let slow = scope.spawn(|| read(&session, "/slow").unwrap().status);
+        wait.recv().unwrap();
+        session.close();
+        assert_eq!(device.count(), (1, 1, 0));
+        go.send(()).unwrap();
+        // The fixture looks at the token at the end, so the read logs in again.
+        assert_eq!(slow.join().unwrap(), 200);
+    });
+    drop(session);
+    assert_eq!(device.count(), (2, 2, 0));
+}
+
+#[test]
+fn a_close_during_a_write_waits_for_its_end() {
+    let device = Device::new();
+    let session = device.login();
+    read(&session, "/ok").unwrap();
+    let (started, wait) = channel();
+    let (go, end) = channel();
+    *device.slow.lock().unwrap() = Some((started, end));
+    std::thread::scope(|scope| {
+        let slow = scope.spawn(|| write(&session, "/slow").unwrap().status);
         wait.recv().unwrap();
         session.close();
         assert_eq!(device.count(), (1, 0, 1));

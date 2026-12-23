@@ -216,7 +216,7 @@ class AfmSweeperScheduledReport : public ::bigip::model::Object {
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
     /** next-time. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** predefined-report-name. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
@@ -320,7 +320,7 @@ class ApplicationSecurityAnomaliesScheduledReport : public ::bigip::model::Objec
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
     /** next-time. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** predefined-report-name. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
@@ -452,7 +452,7 @@ class ApplicationSecurityNetworkScheduledReport : public ::bigip::model::Object 
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
     /** next-time. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** predefined-report-name. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
@@ -540,7 +540,7 @@ class ApplicationSecurityScheduledReport : public ::bigip::model::Object {
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
     /** next-time. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** predefined-report-name. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
@@ -628,7 +628,7 @@ class AsmBypassScheduledReport : public ::bigip::model::Object {
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
     /** next-time. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** predefined-report-name. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
@@ -716,7 +716,7 @@ class AsmCpuScheduledReport : public ::bigip::model::Object {
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
     /** next-time. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** predefined-report-name. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
@@ -892,7 +892,7 @@ class AsmMemoryScheduledReport : public ::bigip::model::Object {
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
     /** next-time. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** predefined-report-name. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
@@ -1087,7 +1087,7 @@ class CpuScheduledReport : public ::bigip::model::Object {
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
     /** next-time. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** predefined-report-name. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
@@ -1207,7 +1207,7 @@ class DiskInfoScheduledReport : public ::bigip::model::Object {
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
     /** next-time. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** predefined-report-name. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
@@ -1502,7 +1502,7 @@ class DnsScheduledReport : public ::bigip::model::Object {
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
     /** next-time. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** predefined-report-name. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
@@ -1589,7 +1589,7 @@ class DosL3ScheduledReport : public ::bigip::model::Object {
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
     /** next-time. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** predefined-report-name. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
@@ -1834,7 +1834,7 @@ class GlobalSettings : public ::bigip::model::Object {
     ::std::optional<::std::string> external_logging_publisher() const { return text_("external-logging-publisher"); }
     /** tm-name. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_name() const { return text_("tm-name"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** use-ecm. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> use_ecm() const { return text_("use-ecm"); }
@@ -2012,7 +2012,7 @@ class HttpScheduledReport : public ::bigip::model::Object {
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
     /** next-time. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** predefined-report-name. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
@@ -2100,7 +2100,7 @@ class IpIntelligenceScheduledReport : public ::bigip::model::Object {
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
     /** next-time. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** predefined-report-name. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
@@ -2188,7 +2188,7 @@ class IpLayerScheduledReport : public ::bigip::model::Object {
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
     /** next-time. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** predefined-report-name. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
@@ -2276,7 +2276,7 @@ class LsnPoolScheduledReport : public ::bigip::model::Object {
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
     /** next-time. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** predefined-report-name. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
@@ -2380,7 +2380,7 @@ class MemoryScheduledReport : public ::bigip::model::Object {
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
     /** next-time. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** predefined-report-name. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
@@ -2468,7 +2468,7 @@ class NetworkScheduledReport : public ::bigip::model::Object {
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
     /** next-time. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** predefined-report-name. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
@@ -2581,7 +2581,7 @@ class PemScheduledReport : public ::bigip::model::Object {
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
     /** next-time. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** predefined-report-name. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
@@ -2669,7 +2669,7 @@ class PoolTrafficScheduledReport : public ::bigip::model::Object {
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
     /** next-time. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** predefined-report-name. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
@@ -2720,7 +2720,7 @@ class PredefinedReport : public ::bigip::model::Object {
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
     /** order-by. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> order_by() const { return text_("order-by"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** relative-time-range. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> relative_time_range() const { return integer_("relative-time-range"); }
@@ -2810,7 +2810,7 @@ class ProcCpuScheduledReport : public ::bigip::model::Object {
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
     /** next-time. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** predefined-report-name. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
@@ -2914,7 +2914,7 @@ class ProtocolSecurityHttpScheduledReport : public ::bigip::model::Object {
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
     /** next-time. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** predefined-report-name. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
@@ -3002,7 +3002,7 @@ class ProtocolSecurityScheduledReport : public ::bigip::model::Object {
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
     /** next-time. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** predefined-report-name. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
@@ -3133,7 +3133,7 @@ class SipDosScheduledReport : public ::bigip::model::Object {
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
     /** next-time. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** predefined-report-name. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
@@ -3220,7 +3220,7 @@ class SipScheduledReport : public ::bigip::model::Object {
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
     /** next-time. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** predefined-report-name. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
@@ -3340,7 +3340,7 @@ class SslOrchestratorScheduledReport : public ::bigip::model::Object {
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
     /** next-time. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** predefined-report-name. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
@@ -3428,7 +3428,7 @@ class SwgBlockedScheduledReport : public ::bigip::model::Object {
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
     /** next-time. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** predefined-report-name. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
@@ -3515,7 +3515,7 @@ class SwgScheduledReport : public ::bigip::model::Object {
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
     /** next-time. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** predefined-report-name. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
@@ -3647,7 +3647,7 @@ class TcpAnalyticsScheduledReport : public ::bigip::model::Object {
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
     /** next-time. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** predefined-report-name. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
@@ -3734,7 +3734,7 @@ class TcpScheduledReport : public ::bigip::model::Object {
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
     /** next-time. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** predefined-report-name. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
@@ -3866,7 +3866,7 @@ class TrafficClassificationScheduledReport : public ::bigip::model::Object {
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
     /** next-time. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** predefined-report-name. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
@@ -3953,7 +3953,7 @@ class UdpScheduledReport : public ::bigip::model::Object {
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
     /** next-time. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** predefined-report-name. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
@@ -4055,7 +4055,7 @@ class VcmpScheduledReport : public ::bigip::model::Object {
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
     /** next-time. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** predefined-report-name. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }
@@ -4143,7 +4143,7 @@ class VirtualScheduledReport : public ::bigip::model::Object {
     ::std::optional<::std::string> module_name() const { return text_("module-name"); }
     /** next-time. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> next_time() const { return text_("next-time"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** predefined-report-name. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> predefined_report_name() const { return text_("predefined-report-name"); }

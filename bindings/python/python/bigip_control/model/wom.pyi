@@ -199,7 +199,7 @@ class ProfileCifs(Object):
         """office-2003-extended. Default: ``enabled``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def read_ahead(self) -> str | None:
         """read-ahead. Default: ``enabled``."""
@@ -250,7 +250,7 @@ class ProfileIsession(Object):
         """mode. Default: ``enabled``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def port_transparency(self) -> str | None:
         """port-transparency. Default: ``enabled``."""
@@ -286,7 +286,7 @@ class ProfileMapi(Object):
         """native-compression. Default: ``disabled``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class ProfilePassthruWocPlugin(Object):
     """wom/profile/passthru-woc-plugin.
@@ -298,7 +298,7 @@ class ProfilePassthruWocPlugin(Object):
     ACCESS: ClassVar[str]
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class RemoteEndpoint(Object):
     """wom/remote-endpoint.

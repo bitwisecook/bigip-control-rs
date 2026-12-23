@@ -1160,7 +1160,7 @@ static inline bigip_got bigip_net_arp_get_ip_address(bigip_net_arp object, const
 static inline bigip_got bigip_net_arp_get_mac_address(bigip_net_arp object, const char **value) {
     return bigip_model_text(object.observation, "mac-address", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_net_arp_get_tm_partition(bigip_net_arp object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
@@ -1231,7 +1231,7 @@ static inline bigip_got bigip_net_bwc_policy_get_measure(bigip_net_bwc_policy ob
                                                          const char **value) {
     return bigip_model_text(object.observation, "measure", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_net_bwc_policy_get_tm_partition(bigip_net_bwc_policy object,
                                                               const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -1265,7 +1265,7 @@ bigip_net_bwc_priority_group_get_description(bigip_net_bwc_priority_group object
                                              const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got
 bigip_net_bwc_priority_group_get_tm_partition(bigip_net_bwc_priority_group object,
                                               const char **value) {
@@ -1313,7 +1313,7 @@ static inline bigip_got bigip_net_bwc_probe_get_flow_id(bigip_net_bwc_probe obje
                                                         const char **value) {
     return bigip_model_text(object.observation, "flow-id", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_net_bwc_probe_get_tm_partition(bigip_net_bwc_probe object,
                                                              const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -1578,7 +1578,7 @@ static inline bigip_got bigip_net_dns_resolver_get_idx(bigip_net_dns_resolver ob
                                                        int64_t *value) {
     return bigip_model_integer(object.observation, "idx", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_net_dns_resolver_get_tm_partition(bigip_net_dns_resolver object,
                                                                 const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -1669,7 +1669,7 @@ static inline bigip_got bigip_net_fdb_tunnel_get_app_service(bigip_net_fdb_tunne
                                                              const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_net_fdb_tunnel_get_tm_partition(bigip_net_fdb_tunnel object,
                                                               const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -1708,7 +1708,7 @@ static inline bigip_got bigip_net_fdb_vlan_get_app_service(bigip_net_fdb_vlan ob
                                                            const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_net_fdb_vlan_get_tm_partition(bigip_net_fdb_vlan object,
                                                             const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -2279,7 +2279,7 @@ static inline bigip_got bigip_net_ipsec_ipsec_policy_get_mode(bigip_net_ipsec_ip
                                                               const char **value) {
     return bigip_model_text(object.observation, "mode", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got
 bigip_net_ipsec_ipsec_policy_get_tm_partition(bigip_net_ipsec_ipsec_policy object,
                                               const char **value) {
@@ -2484,7 +2484,7 @@ bigip_net_ipsec_traffic_selector_get_order(bigip_net_ipsec_traffic_selector obje
                                            int64_t *value) {
     return bigip_model_integer(object.observation, "order", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got
 bigip_net_ipsec_traffic_selector_get_tm_partition(bigip_net_ipsec_traffic_selector object,
                                                   const char **value) {
@@ -2680,7 +2680,7 @@ static inline bigip_got bigip_net_ndp_get_ip_address(bigip_net_ndp object, const
 static inline bigip_got bigip_net_ndp_get_mac_address(bigip_net_ndp object, const char **value) {
     return bigip_model_text(object.observation, "mac-address", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_net_ndp_get_tm_partition(bigip_net_ndp object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
@@ -3343,7 +3343,7 @@ static inline bigip_got bigip_net_route_domain_get_parent_value(bigip_net_route_
                                                                 const char **value) {
     return bigip_model_text(object.observation, "parent", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_net_route_domain_get_tm_partition(bigip_net_route_domain object,
                                                                 const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -3787,7 +3787,7 @@ bigip_net_router_advertisement_get_other_config(bigip_net_router_advertisement o
                                                 bool *value) {
     return bigip_model_flag(object.observation, "other-config", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got
 bigip_net_router_advertisement_get_tm_partition(bigip_net_router_advertisement object,
                                                 const char **value) {
@@ -4223,7 +4223,7 @@ static inline bigip_got bigip_net_self_get_inherited_traffic_group(bigip_net_sel
                                                                    const char **value) {
     return bigip_model_text(object.observation, "inherited-traffic-group", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_net_self_get_tm_partition(bigip_net_self object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
@@ -4566,7 +4566,7 @@ static inline bigip_got bigip_net_service_policy_get_description(bigip_net_servi
                                                                  const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_net_service_policy_get_tm_partition(bigip_net_service_policy object,
                                                                   const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -4752,7 +4752,7 @@ static inline bigip_got bigip_net_timer_policy_get_description(bigip_net_timer_p
                                                                const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_net_timer_policy_get_tm_partition(bigip_net_timer_policy object,
                                                                 const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -4888,7 +4888,7 @@ static inline bigip_got bigip_net_tunnels_etherip_get_description(bigip_net_tunn
                                                                   const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_net_tunnels_etherip_get_tm_partition(bigip_net_tunnels_etherip object,
                                                                    const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -4950,7 +4950,7 @@ static inline bigip_got bigip_net_tunnels_fec_get_lzo(bigip_net_tunnels_fec obje
                                                       const char **value) {
     return bigip_model_text(object.observation, "lzo", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_net_tunnels_fec_get_tm_partition(bigip_net_tunnels_fec object,
                                                                const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -5024,7 +5024,7 @@ static inline bigip_got bigip_net_tunnels_geneve_get_flooding_type(bigip_net_tun
                                                                    const char **value) {
     return bigip_model_text(object.observation, "flooding-type", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_net_tunnels_geneve_get_tm_partition(bigip_net_tunnels_geneve object,
                                                                   const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -5071,7 +5071,7 @@ static inline bigip_got bigip_net_tunnels_gre_get_flooding_type(bigip_net_tunnel
                                                                 const char **value) {
     return bigip_model_text(object.observation, "flooding-type", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_net_tunnels_gre_get_tm_partition(bigip_net_tunnels_gre object,
                                                                const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -5118,7 +5118,7 @@ static inline bigip_got bigip_net_tunnels_ipip_get_ds_lite(bigip_net_tunnels_ipi
                                                            const char **value) {
     return bigip_model_text(object.observation, "ds-lite", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_net_tunnels_ipip_get_tm_partition(bigip_net_tunnels_ipip object,
                                                                 const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -5155,7 +5155,7 @@ static inline bigip_got bigip_net_tunnels_ipsec_get_description(bigip_net_tunnel
                                                                 const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_net_tunnels_ipsec_get_tm_partition(bigip_net_tunnels_ipsec object,
                                                                  const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -5202,7 +5202,7 @@ static inline bigip_got bigip_net_tunnels_lw4o6_get_lwtbl_file(bigip_net_tunnels
                                                                const char **value) {
     return bigip_model_text(object.observation, "lwtbl-file", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_net_tunnels_lw4o6_get_tm_partition(bigip_net_tunnels_lw4o6 object,
                                                                  const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -5254,7 +5254,7 @@ static inline bigip_got bigip_net_tunnels_map_get_ip6_prefix(bigip_net_tunnels_m
                                                              const char **value) {
     return bigip_model_text(object.observation, "ip6-prefix", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_net_tunnels_map_get_tm_partition(bigip_net_tunnels_map object,
                                                                const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -5311,7 +5311,7 @@ static inline bigip_got bigip_net_tunnels_ppp_get_lcp_echo_interval(bigip_net_tu
                                                                     int64_t *value) {
     return bigip_model_integer(object.observation, "lcp-echo-interval", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_net_tunnels_ppp_get_tm_partition(bigip_net_tunnels_ppp object,
                                                                const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -5351,7 +5351,7 @@ bigip_net_tunnels_tcp_forward_get_description(bigip_net_tunnels_tcp_forward obje
                                               const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got
 bigip_net_tunnels_tcp_forward_get_tm_partition(bigip_net_tunnels_tcp_forward object,
                                                const char **value) {
@@ -5414,7 +5414,7 @@ static inline bigip_got bigip_net_tunnels_tunnel_get_mtu(bigip_net_tunnels_tunne
                                                          int64_t *value) {
     return bigip_model_integer(object.observation, "mtu", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_net_tunnels_tunnel_get_tm_partition(bigip_net_tunnels_tunnel object,
                                                                   const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -5696,7 +5696,7 @@ static inline bigip_got bigip_net_tunnels_v6rd_get_ipv4prefixlen(bigip_net_tunne
                                                                  int64_t *value) {
     return bigip_model_integer(object.observation, "ipv4prefixlen", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_net_tunnels_v6rd_get_tm_partition(bigip_net_tunnels_v6rd object,
                                                                 const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -5748,7 +5748,7 @@ static inline bigip_got bigip_net_tunnels_vxlan_get_flooding_type(bigip_net_tunn
                                                                   const char **value) {
     return bigip_model_text(object.observation, "flooding-type", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_net_tunnels_vxlan_get_tm_partition(bigip_net_tunnels_vxlan object,
                                                                  const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -5785,7 +5785,7 @@ static inline bigip_got bigip_net_tunnels_wccp_get_description(bigip_net_tunnels
                                                                const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_net_tunnels_wccp_get_tm_partition(bigip_net_tunnels_wccp object,
                                                                 const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -5875,7 +5875,7 @@ static inline bigip_got bigip_net_vlan_get_learning(bigip_net_vlan object, const
 static inline bigip_got bigip_net_vlan_get_mtu(bigip_net_vlan object, int64_t *value) {
     return bigip_model_integer(object.observation, "mtu", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_net_vlan_get_tm_partition(bigip_net_vlan object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
@@ -5971,7 +5971,7 @@ static inline bigip_got bigip_net_vlan_group_get_mode(bigip_net_vlan_group objec
                                                       const char **value) {
     return bigip_model_text(object.observation, "mode", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_net_vlan_group_get_tm_partition(bigip_net_vlan_group object,
                                                               const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);

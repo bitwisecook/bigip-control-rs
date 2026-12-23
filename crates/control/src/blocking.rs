@@ -2465,15 +2465,26 @@ impl Transaction {
                 recorded,
                 ..
             } = edit
-                && let [field] = path.0.as_slice()
             {
-                let now = baseline
-                    .and_then(|view| view.observation(key))
-                    .map(bigip_adaptor::port::baseline_digest);
+                *recorded = None;
+                let Some(owner) = baseline.and_then(|view| view.observation(key)) else {
+                    continue;
+                };
+                let (target, field) = match path.0.as_slice() {
+                    [field] => (&*key, field),
+                    // A field of an entry, such as the passphrase of a
+                    // certificate entry.
+                    [parts, part, field] => match bigip_planner::part_of(owner, parts, part) {
+                        Some(entry) => (&entry.key, field),
+                        None => continue,
+                    },
+                    _ => continue,
+                };
+                let now = Some(bigip_adaptor::port::baseline_digest(owner));
                 *recorded = bigip_execution::recorded_secret(
                     store.as_ref(),
                     &self.device.authority,
-                    key,
+                    target,
                     field,
                     now.as_deref(),
                 )?

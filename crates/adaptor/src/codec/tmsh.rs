@@ -100,6 +100,7 @@ pub fn read_files(files: &[TextFile<'_>], plan: &ReadPlan, source: &str) -> Batc
             None => read,
         };
         for input in &mut read.inputs {
+            crate::codec::listener::acme_challenge(input);
             text_parts(input, file.folder);
             full_parent(input, file.folder);
             crate::codec::listener::from_tmsh(input, file.folder);
@@ -108,6 +109,10 @@ pub fn read_files(files: &[TextFile<'_>], plan: &ReadPlan, source: &str) -> Batc
             crate::codec::script::from_tmsh(input);
             crate::codec::firewall::tmsh_rules(input, file.folder);
             crate::codec::bare_names(input, file.folder);
+            // tmsh knows a WAF policy, but not its settings and parts.
+            if input.kind.path() == "asm/policy" {
+                crate::codec::leave_ungiven(input);
+            }
         }
         inputs.extend(read.inputs);
     }
@@ -1340,51 +1345,78 @@ fn merge_stanza(object: &Observation, ops: &[&Operation]) -> Result<Option<Strin
 
 /// The steps of the operations on one object: the plain commands, then one
 /// command for each secret field. tmsh writes the whole line of a command
-/// that it cannot read to its logs, so no other setting shares the line.
+/// that it cannot read to its logs, so no other setting shares the line. The
+/// one exception is a new object that must have the secret, because tmsh
+/// refuses its create without one.
 fn object_steps(object: &Observation, ops: &[&Operation]) -> Result<Vec<Step>, Problem> {
     let (secret, plain): (Vec<&Operation>, Vec<&Operation>) = ops
         .iter()
         .copied()
         .partition(|op| matches!(op.change, Change::Secret(_)));
+    let key = &object.key;
     let mut steps: Vec<Step> = commands(object, &plain)?
         .into_iter()
         .map(|command| Step::Tmsh { command })
         .collect();
-    let refuse = |message: &str| unsupported(&object.key, message.to_owned());
-    if !secret.is_empty()
-        && plain
-            .iter()
-            .any(|op| op.field.is_none() && op.target.parent.is_none())
-    {
-        return Err(refuse(
-            "tmsh writes a secret only to an object that exists: create the object first, then give the token",
-        ));
-    }
+    let name_text = quote(key.name.as_deref().unwrap_or_default());
+    let component = key.kind.as_str();
     for op in secret {
         let (Change::Secret(token), Some(name)) = (&op.change, op.field.as_deref()) else {
             continue;
         };
-        if op.target.parent.is_some() {
-            return Err(refuse("no tmsh command writes a secret of a part"));
-        }
+        let kind = &op.target.kind;
         // tmsh logs the value of an option that it does not know.
-        let known = field(&object.key.kind, name).ok_or_else(|| {
+        let known = field(kind, name).ok_or_else(|| {
             unsupported(
-                &object.key,
+                key,
                 format!("the catalogue does not know {name}, so tmsh gets no secret for it"),
             )
         })?;
+        let mut step = (format!("modify {component} {name_text}"), String::new());
+        if op.target.parent.is_some() {
+            if !crate::codec::ssl::is_entry(kind) {
+                return Err(unsupported(
+                    key,
+                    format!("no tmsh command writes a secret of {}", kind.path()),
+                ));
+            }
+            let entry = quote(op.target.name.as_deref().unwrap_or_default());
+            let _ = write!(
+                step.0,
+                " {} modify {{ {entry} {{",
+                crate::codec::ssl::ENTRIES
+            );
+        } else if crate::new_secrets::needs(&kind.path(), name)
+            && let Some(at) = steps.iter().position(
+                |step| matches!(step, Step::Tmsh { command } if command.starts_with("create ")),
+            )
+            && let Step::Tmsh { command } = steps.remove(at)
+        {
+            let head = format!("create {component} {name_text}");
+            let settings = command
+                .strip_prefix(&head)
+                .and_then(|rest| rest.strip_prefix(" { ")?.strip_suffix(" }"))
+                .unwrap_or_default();
+            step = (head, settings.trim().to_owned());
+        }
         steps.push(Step::TmshSecret {
-            command: format!(
-                "modify {} {}",
-                object.key.kind.as_str(),
-                quote(object.key.name.as_deref().unwrap_or_default())
-            ),
+            command: step.0,
+            settings: step.1,
             option: known.tmsh.to_string(),
             token: token.clone(),
         });
     }
+    // The create of the object comes before the changes of it.
+    steps.sort_by_key(|step| !step_command(step).starts_with("create "));
     Ok(steps)
+}
+
+/// The command of a tmsh step.
+fn step_command(step: &Step) -> &str {
+    match step {
+        Step::Tmsh { command } | Step::TmshSecret { command, .. } => command,
+        _ => "",
+    }
 }
 
 /// The commands of the operations on one object.
@@ -1806,9 +1838,10 @@ impl<C: TmshCarrier> TmshCodec<C> {
             Step::Tmsh { command } => Ok(command.clone()),
             Step::TmshSecret {
                 command,
+                settings,
                 option,
                 token,
-            } => self.secret_line(key, command, option, token),
+            } => self.secret_line(key, (command, settings), option, token),
             _ => Err(Problem::new(
                 Class::Invalid,
                 "bigip.units.step",
@@ -1831,7 +1864,7 @@ impl<C: TmshCarrier> TmshCodec<C> {
     fn secret_line(
         &self,
         key: &ObjectRef,
-        command: &str,
+        (command, settings): (&str, &str),
         option: &str,
         token: &SecretToken,
     ) -> Result<String, Problem> {
@@ -1855,7 +1888,12 @@ impl<C: TmshCarrier> TmshCodec<C> {
             })?;
         super::exact::check(key, option, token, text)?;
         let text = Zeroizing::new(quote(text).into_owned());
-        Ok(format!("{command} {{ {option} {} }}", text.as_str()))
+        Ok(crate::port::secret_command(
+            command,
+            settings,
+            option,
+            text.as_str(),
+        ))
     }
 
     fn resolver(&self) -> Result<&dyn SecretResolver, Problem> {
@@ -1883,7 +1921,10 @@ impl<C: TmshCarrier> TmshCodec<C> {
         let mut found = false;
         for step in unit.each().flat_map(|one| &one.steps) {
             let Step::TmshSecret {
-                command, option, ..
+                command,
+                settings,
+                option,
+                ..
             } = step
             else {
                 continue;
@@ -1894,6 +1935,10 @@ impl<C: TmshCarrier> TmshCodec<C> {
             // After the first check, an earlier option had a clear answer, so
             // it changed nothing.
             found = true;
+            if !settings.is_empty() {
+                self.check_settings(call, unit, (command, settings), option)
+                    .map_err(not_sent)?;
+            }
             let request = TmshRequest {
                 command: Some(format!("{command} {option}")),
                 input: None,
@@ -1934,6 +1979,31 @@ impl<C: TmshCarrier> TmshCodec<C> {
             }));
         }
         Ok(found)
+    }
+
+    /// Checks that tmsh takes the other settings of a create that has a secret.
+    /// tmsh does not name an option that it does not know when the secret has no
+    /// value, and it would log the line with the value. So the create goes
+    /// without the secret, in a transaction that is never submitted: tmsh must
+    /// take it, or say that only the secret is missing.
+    fn check_settings(
+        &self,
+        call: &Call,
+        unit: &Unit,
+        (command, settings): (&str, &str),
+        option: &str,
+    ) -> Result<(), Problem> {
+        let line = format!("{command} {{ {settings} }}");
+        let folder = format!("/{}", unit.partition());
+        let Err(problem) = self.driver.rehearse(call, &folder, &[line], false) else {
+            return Ok(());
+        };
+        let missing = format!("a value must be provided for \"{option}\"");
+        let text = problem.native.text.as_deref().unwrap_or_default();
+        if problem.delivery == Delivery::Answered && text.contains(&missing) {
+            return Ok(());
+        }
+        Err(problem)
     }
 
     /// The line that makes the fence, if the unit has one.

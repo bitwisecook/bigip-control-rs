@@ -13,8 +13,11 @@ use bigip_adaptor::codec::{rest::RestCodec, tmsh::TmshCodec};
 use bigip_adaptor::port::{ChangeSet, Outcome, Receipt, Recorder, Step, Transactions, Unit};
 use bigip_adaptor::preview::Preview;
 use bigip_adaptor::{Bound, CODE, Read, load, schema};
-use bigip_call::{Call, Problem, secret::SecretToken};
-use bigip_object::{Field, Form, Kind, ObjectRef, Observation, Value};
+use bigip_call::{
+    Call, Problem,
+    secret::{SecretLookup, SecretToken},
+};
+use bigip_object::{Field, FieldState, Form, Kind, ObjectRef, Observation, Presence, Value};
 use bigip_planner::{Change, Edit, FieldPath, Operation};
 use bigip_transport_fixture::{Device, Point, gtm};
 use serde_json::{Value as Json, json};
@@ -485,6 +488,148 @@ fn a_change_over_rest_never_erases_the_passphrase_of_an_entry() {
     let entries = &stored(&device, &key)["certKeyChain"];
     assert_eq!(entries[0]["chain"], "/P/ca.crt");
     assert_eq!(entries[1]["passphrase"], "$M$fixture");
+}
+
+const VALUE: &str = "dummy-one";
+
+fn token(key: &ObjectRef, field: &str) -> Edit {
+    Edit::Secret {
+        key: key.clone(),
+        path: FieldPath::new([field]),
+        token: SecretToken::new("new-one").unwrap(),
+        recorded: None,
+    }
+}
+
+/// The drivers with a resolver that gives the value of each token.
+fn with_value(device: &Device) -> [Codec; 2] {
+    let source = Arc::new(|_: &SecretLookup| Ok(Some(VALUE.to_owned().into())));
+    let rest = Arc::new(RestCodec::with_secrets(device.clone(), source.clone()));
+    let tmsh = Arc::new(TmshCodec::new(device.clone()).with_secrets(source));
+    [
+        Codec {
+            name: "rest",
+            source: Bound::Codec(rest.clone()),
+            writes: rest,
+        },
+        Codec {
+            name: "tmsh",
+            source: Bound::Codec(tmsh.clone()),
+            writes: tmsh,
+        },
+    ]
+}
+
+#[test]
+fn a_new_object_gets_its_secret_in_the_same_write() {
+    let server = ObjectRef::new("ltm/auth/radius-server", "/P/aaa");
+    let profile = ObjectRef::new("ltm/profile/client-ssl", "/P/tls");
+    let entry = profile.clone().part(Kind::new(ENTRY), "rsa");
+    let device = Device::with_pool("/P/checkout", &[]).verified();
+    for codec in &with_value(&device) {
+        // The token can come before the object that it is for.
+        let of_server = [
+            token(&server, "secret"),
+            add(&server, &[("server", "192.0.2.9".into())]),
+        ];
+        let of_entry = [
+            add(&profile, &[]),
+            add(&entry, &pair("a")),
+            token(&entry, "passphrase"),
+        ];
+        for (key, edits) in [(&server, &of_server[..]), (&profile, &of_entry)] {
+            let what = format!("{} {key}", codec.name);
+            let made = plan_all(codec, key, edits);
+            assert_eq!(made.blockers, [], "{what}");
+            assert_eq!(made.irreversible, [], "{what}");
+            assert!(!format!("{made:?}").contains(VALUE), "{what}");
+            let units = made.units_for_execution();
+            assert!(!units[0].to_json().to_string().contains(VALUE), "{what}");
+            send(codec, units, "create");
+            let stored = stored(&device, key).to_string();
+            assert!(stored.contains("$M$fixture"), "{what}: {stored}");
+
+            // Its delete takes the secret away too.
+            let back = units[0].inverse();
+            assert!(
+                back.iter().all(|op| op.change == Change::Delete),
+                "{back:?}"
+            );
+            let baselines = read(codec, key).into_values().collect();
+            let back = ChangeSet {
+                operations: back,
+                baselines,
+            };
+            send(codec, &codec.writes.units(&back).unwrap(), "revert");
+            assert!(device.state().gtm[&key.kind.path()].is_empty(), "{what}");
+        }
+    }
+    // Only a transaction carries the value.
+    let log = device.state().log.clone();
+    let sent = log
+        .iter()
+        .filter(|(how, text)| how == "TMSH" && text.contains(VALUE));
+    assert!(sent.clone().count() > 0);
+    assert!(
+        sent.clone()
+            .all(|(_, text)| text.contains("cli transaction"))
+    );
+}
+
+/// tmsh writes a line that it cannot read to its logs, with the secret in it.
+#[test]
+fn a_setting_that_tmsh_does_not_know_stops_before_the_secret() {
+    let device = Device::with_pool("/P/checkout", &[]).verified();
+    let [_, tmsh] = with_value(&device);
+    let server = ObjectRef::new("ltm/auth/radius-server", "/P/aaa");
+    let edits = [
+        add(
+            &server,
+            &[("server", "192.0.2.9".into()), ("tm-partition", "P".into())],
+        ),
+        token(&server, "secret"),
+    ];
+    let made = plan_all(&tmsh, &server, &edits);
+    let unit = &made.units_for_execution()[0];
+    let outcome = tmsh
+        .writes
+        .submit(&Call::new(), unit, "run", "create", &NoRecord);
+    assert!(
+        matches!(outcome, Outcome::NotCommitted { .. }),
+        "{outcome:?}"
+    );
+    let log = device.state().log.clone();
+    assert!(log.iter().all(|(_, text)| !text.contains(VALUE)), "{log:?}");
+}
+
+#[test]
+fn a_new_object_without_the_secret_that_it_needs_stops_in_the_preview() {
+    let device = Device::with_pool("/P/checkout", &[]);
+    let [rest, _] = codecs(&device);
+    let server = ObjectRef::new("ltm/auth/radius-server", "/P/aaa");
+    let new = add(&server, &[("server", "192.0.2.9".into())]);
+    let (_, blockers) = plan(&rest, new);
+    assert_eq!(codes(&blockers), ["bigip.preview.secret-field"]);
+    assert!(blockers[0].message.contains("needs a token for secret"));
+
+    // An entry needs one only for a key that is encrypted.
+    let profile = ObjectRef::new("ltm/profile/client-ssl", "/P/tls");
+    let file = ObjectRef::new("sys/file/ssl-key", "/P/a.key");
+    let mut baselines = read(&rest, &profile);
+    let edits = [
+        add(&profile, &[]),
+        add(&profile.clone().part(Kind::new(ENTRY), "rsa"), &pair("a")),
+    ];
+    for (kind, expected) in [("normal", 0), ("password", 1)] {
+        let mut key = baselines[&profile].clone();
+        key.key = file.clone();
+        key.presence = Presence::Present;
+        let state = FieldState::explicit(kind);
+        key.fields = [("security-type".into(), state)].into();
+        baselines.insert(file.clone(), key);
+        let made = preview(&baselines, &edits, Some(&*rest.writes));
+        assert_eq!(made.blockers.len(), expected, "{kind}: {:?}", made.blockers);
+    }
 }
 
 /// A script with a description, as REST and tmsh both read it.

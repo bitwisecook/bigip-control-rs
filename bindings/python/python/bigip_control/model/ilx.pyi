@@ -73,7 +73,7 @@ class Plugin(Object):
         """log-publisher. Default: ``/Common/local-db-publisher``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def plugin_id(self) -> int | None:
         """plugin-id. Default: ``0``."""
@@ -157,7 +157,7 @@ class Workspace(Object):
     ACCESS: ClassVar[str]
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def staged_directory(self) -> str | None:
         """staged-directory. The device sets it."""

@@ -97,7 +97,7 @@ export class AppiqConfig extends $kinds.KindObject {
   static readonly ACCESS: "read";
   /** host-ip. */
   get hostIp(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -117,7 +117,7 @@ export class ApplicationAplScript extends $kinds.KindObject {
   get description(): string | null;
   /** ignore-verification. Default: `false`. */
   get ignoreVerification(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** public-cert. */
   get publicCert(): string | null;
@@ -169,7 +169,7 @@ export class ApplicationService extends $kinds.KindObject {
   get inheritedDevicegroup(): string | null;
   /** inherited-traffic-group. */
   get inheritedTrafficGroup(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** strict-updates. Default: `enabled`. */
   get strictUpdates(): string | null;
@@ -195,7 +195,7 @@ export class ApplicationTemplate extends $kinds.KindObject {
   get description(): string | null;
   /** ignore-verification. Default: `false`. */
   get ignoreVerification(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** prerequisite-errors. */
   get prerequisiteErrors(): string | null;
@@ -433,7 +433,7 @@ export class CryptoCaBundleManager extends $kinds.KindObject {
   get description(): string | null;
   /** managed-bundle. */
   get managedBundle(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** proxy-port. Default: `3128`. */
   get proxyPort(): bigint | null;
@@ -553,7 +553,7 @@ export class CryptoCertValidatorOcsp extends $kinds.KindObject {
   get description(): string | null;
   /** dns-resolver. */
   get dnsResolver(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** proxy-server-pool. */
   get proxyServerPool(): string | null;
@@ -627,7 +627,7 @@ export class CryptoClient extends $kinds.KindObject {
   get heartbeat(): bigint | null;
   /** max-retries. Default: `65535`. */
   get maxRetries(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** port. Default: `0`. */
   get port(): bigint | null;
@@ -873,7 +873,7 @@ export class CryptoServer extends $kinds.KindObject {
   get disabled(): boolean | null;
   /** enabled. Default: `true`. */
   get enabled(): boolean | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** port. Default: `0`. */
   get port(): bigint | null;
@@ -1287,7 +1287,7 @@ export class EcmCloudProvider extends $kinds.KindObject {
   get appService(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -1323,7 +1323,7 @@ export class EcmConfig extends $kinds.KindObject {
   get lastCommand(): string | null;
   /** max-num-nodes. */
   get maxNumNodes(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** password. */
   get password(): string | null;
@@ -1431,7 +1431,7 @@ export class FileApacheSslCert extends $kinds.KindObject {
   get lastUpdateTime(): string | null;
   /** mode. Default: `0`. */
   get mode(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** revision. Default: `0`. */
   get revision(): bigint | null;
@@ -1489,7 +1489,7 @@ export class FileBrowserCapabilitiesDb extends $kinds.KindObject {
   get lastUpdateTime(): string | null;
   /** mode. Default: `0`. */
   get mode(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** revision. Default: `0`. */
   get revision(): bigint | null;
@@ -1527,7 +1527,7 @@ export class FileDashboardViewset extends $kinds.KindObject {
   get lastUpdateTime(): string | null;
   /** mode. Default: `0`. */
   get mode(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** revision. Default: `0`. */
   get revision(): bigint | null;
@@ -1565,7 +1565,7 @@ export class FileDataGroup extends $kinds.KindObject {
   get lastUpdateTime(): string | null;
   /** mode. Default: `0`. */
   get mode(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** revision. Default: `0`. */
   get revision(): bigint | null;
@@ -1607,7 +1607,7 @@ export class FileDeviceCapabilitiesDb extends $kinds.KindObject {
   get lastUpdateTime(): string | null;
   /** mode. Default: `0`. */
   get mode(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** revision. Default: `0`. */
   get revision(): bigint | null;
@@ -1645,7 +1645,7 @@ export class FileExternalMonitor extends $kinds.KindObject {
   get lastUpdateTime(): string | null;
   /** mode. Default: `0`. */
   get mode(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** revision. Default: `0`. */
   get revision(): bigint | null;
@@ -1683,7 +1683,7 @@ export class FileIfile extends $kinds.KindObject {
   get lastUpdateTime(): string | null;
   /** mode. Default: `0`. */
   get mode(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** revision. Default: `0`. */
   get revision(): bigint | null;
@@ -1721,7 +1721,7 @@ export class FileLwtunneltbl extends $kinds.KindObject {
   get lastUpdateTime(): string | null;
   /** mode. Default: `0`. */
   get mode(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** revision. Default: `0`. */
   get revision(): bigint | null;
@@ -1797,7 +1797,7 @@ export class FileSslCert extends $kinds.KindObject {
   get lastUpdateTime(): string | null;
   /** mode. Default: `0`. */
   get mode(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** revision. Default: `0`. */
   get revision(): bigint | null;
@@ -1888,7 +1888,7 @@ export class FileSslCertEdit extends $kinds.KindEdit {
   set mode(value: bigint | number);
   /** Clears `mode`. */
   clearMode(): void;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): never;
   set tmPartition(value: string);
   /** Clears `tm-partition`. */
@@ -2001,7 +2001,7 @@ export class FileSslCrl extends $kinds.KindObject {
   get lastUpdateTime(): string | null;
   /** mode. Default: `0`. */
   get mode(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** revision. Default: `0`. */
   get revision(): bigint | null;
@@ -2051,7 +2051,7 @@ export class FileSslCsr extends $kinds.KindObject {
   get lastUpdateTime(): string | null;
   /** mode. Default: `0`. */
   get mode(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** revision. Default: `0`. */
   get revision(): bigint | null;
@@ -2101,7 +2101,7 @@ export class FileSslKey extends $kinds.KindObject {
   get lastUpdateTime(): string | null;
   /** mode. Default: `0`. */
   get mode(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** passphrase. */
   get passphrase(): string | null;
@@ -2181,7 +2181,7 @@ export class FileSystemSslCert extends $kinds.KindObject {
   get lastUpdateTime(): string | null;
   /** mode. Default: `0`. */
   get mode(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** revision. Default: `0`. */
   get revision(): bigint | null;
@@ -2245,7 +2245,7 @@ export class FileSystemSslKey extends $kinds.KindObject {
   get lastUpdateTime(): string | null;
   /** mode. Default: `0`. */
   get mode(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** passphrase. */
   get passphrase(): string | null;
@@ -3733,7 +3733,7 @@ export class SflowDataSourceHttp extends $kinds.KindObject {
   static readonly ACCESS: "read";
   /** app-service. */
   get appService(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -3747,7 +3747,7 @@ export class SflowDataSourceInterface extends $kinds.KindObject {
   static readonly ACCESS: "read";
   /** app-service. */
   get appService(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -3771,7 +3771,7 @@ export class SflowDataSourceVlan extends $kinds.KindObject {
   static readonly ACCESS: "read";
   /** app-service. */
   get appService(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -3851,7 +3851,7 @@ export class SflowReceiver extends $kinds.KindObject {
   get description(): string | null;
   /** max-datagram-size. Default: `1400`. */
   get maxDatagramSize(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** port. Default: `6343`. */
   get port(): bigint | null;
@@ -3879,7 +3879,7 @@ export class SmtpServer extends $kinds.KindObject {
   get fromAddress(): string | null;
   /** local-host-name. */
   get localHostName(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** password. */
   get password(): string | null;
@@ -4497,7 +4497,7 @@ export class UrlDbDownloadResult extends $kinds.KindObject {
   get dbVersion(): bigint | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** ret-code. */
   get retCode(): bigint | null;
@@ -4519,7 +4519,7 @@ export class UrlDbDownloadSchedule extends $kinds.KindObject {
   get downloadNow(): string | null;
   /** end-time. Default: `10800`. */
   get endTime(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** start-time. Default: `3600`. */
   get startTime(): string | null;
@@ -4561,7 +4561,7 @@ export class UrlDbUrlCategory extends $kinds.KindObject {
   get isSecurityCategory(): string | null;
   /** parent-cat-number. */
   get parentCatNumber(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** severity-level. */
   get severityLevel(): bigint | null;

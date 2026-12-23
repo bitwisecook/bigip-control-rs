@@ -33,7 +33,7 @@ The states are:
 | Case | Evidence | State |
 | --- | --- | --- |
 | One lifecycle for a run: preview, admission, attempt, outcome | [slice.rs](../../crates/execution/tests/slice.rs), [prepare.rs](../../crates/execution/tests/prepare.rs) | Fixture |
-| A write without a capability record is refused | [entries.rs](../../crates/execution/tests/entries.rs) `no_device_has_qualified_a_change_of_the_entries`, [ssh_secrets.rs](../../crates/execution/tests/ssh_secrets.rs) `the_public_catalogue_does_not_qualify_the_route` | Fixture |
+| A write without a capability record is refused | [entries.rs](../../crates/execution/tests/entries.rs) `the_entries_of_a_dns_pool_are_qualified_for_one_build`, [ssh_secrets.rs](../../crates/execution/tests/ssh_secrets.rs) `the_public_catalogue_does_not_qualify_the_route` | Fixture |
 | Durable submission: an equal request finds the same run, and another preview does not replace it | [slice.rs](../../crates/execution/tests/slice.rs) `concurrent_admissions_do_not_replace_a_run_with_another_preview` | Fixture |
 | Registration and lifetime of a provider | C, Go, Java, Node.js and Python have tests for callbacks in the source tree. The [callback contract](async-calls.md#the-callback-abi) also asks for a failed registration, a close with calls pending and a late result. | Partial. No table shows each case in each language |
 | Version of the wire protocol | Version 999 gives `bigip.protocol.version`, from a C package on macOS ARM64 at `3b93a691` | Partial. The check was made by hand and no test repeats it |

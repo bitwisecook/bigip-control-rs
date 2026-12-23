@@ -74,6 +74,30 @@ fn entry(op: &Operation, fields: &BTreeMap<Box<str>, Value>) -> Result<Map<Strin
     Ok(body)
 }
 
+/// The tokens for the secrets of an entry, by their names in REST.
+fn tokens(parts: &[&Operation], target: &ObjectRef) -> Result<Vec<(String, Json)>, Problem> {
+    parts
+        .iter()
+        .filter(|op| op.target == *target && matches!(op.change, Change::Secret(_)))
+        .map(|op| {
+            rest_field(
+                &target.kind,
+                target,
+                op.field.as_deref().unwrap_or_default(),
+                &op.change,
+            )
+        })
+        .collect()
+}
+
+/// Whether the operation is the secret of a new entry, which goes with it.
+fn is_with_create(parts: &[&Operation], op: &Operation) -> bool {
+    matches!(op.change, Change::Secret(_))
+        && parts
+            .iter()
+            .any(|other| other.target == op.target && matches!(other.change, Change::Create(_)))
+}
+
 /// Adds the entries of a new object to the body of its create.
 pub(super) fn into_create(
     owner: &ObjectRef,
@@ -81,7 +105,7 @@ pub(super) fn into_create(
     body: &mut Map<String, Json>,
 ) -> Result<(), Problem> {
     let mut lists: BTreeMap<&str, Vec<(Option<i64>, Json)>> = BTreeMap::new();
-    for op in parts {
+    for op in parts.iter().filter(|op| !is_with_create(parts, op)) {
         let Change::Create(fields) = &op.change else {
             return Err(unsupported(
                 owner,
@@ -92,10 +116,12 @@ pub(super) fn into_create(
         let word = match place(owner, &op.target.kind)? {
             Place::Subcollection(_, word) | Place::Inline(word) => word,
         };
+        let mut body = entry(op, fields)?;
+        body.extend(tokens(parts, &op.target)?);
         lists
             .entry(word)
             .or_default()
-            .push((position(op, fields), Json::Object(entry(op, fields)?)));
+            .push((position(op, fields), Json::Object(body)));
     }
     for (word, mut list) in lists {
         list.sort_by_key(|(position, _)| *position);
@@ -122,7 +148,7 @@ pub(super) fn steps(object: &Observation, parts: &[&Operation]) -> Result<Vec<St
     let (mut deletes, mut adds) = (Vec::new(), Vec::new());
     let mut changes: Vec<(String, Map<String, Json>)> = Vec::new();
     let mut inline: Vec<(&Kind, &str)> = Vec::new();
-    for op in parts {
+    for op in parts.iter().filter(|op| !is_with_create(parts, op)) {
         let kind = &op.target.kind;
         let word = match place(owner, kind)? {
             Place::Subcollection(word, _) => word,
@@ -136,11 +162,15 @@ pub(super) fn steps(object: &Observation, parts: &[&Operation]) -> Result<Vec<St
         crate::codec::firewall::check_entry(op)?;
         let path = format!("{base}/{word}/{}", rest_name(name(op)));
         match (&op.change, op.field.as_deref()) {
-            (Change::Create(fields), _) => adds.push(Step::Rest {
-                method: "POST".into(),
-                path: format!("{base}/{word}"),
-                body: Json::Object(entry(op, fields)?),
-            }),
+            (Change::Create(fields), _) => {
+                let mut body = entry(op, fields)?;
+                body.extend(tokens(parts, &op.target)?);
+                adds.push(Step::Rest {
+                    method: "POST".into(),
+                    path: format!("{base}/{word}"),
+                    body: Json::Object(body),
+                });
+            }
             (Change::Delete, _) => deletes.push(Step::Rest {
                 method: "DELETE".into(),
                 path,
@@ -181,7 +211,6 @@ pub(super) fn steps(object: &Observation, parts: &[&Operation]) -> Result<Vec<St
 /// The whole list of the entries of one kind after the operations, in order.
 fn list(object: &Observation, kind: &Kind, parts: &[&Operation]) -> Result<Json, Problem> {
     let mut entries: BTreeMap<&ObjectRef, BTreeMap<Box<str>, Value>> = BTreeMap::new();
-    let mut tokens = Vec::new();
     for part in object.parts.values().filter(|part| part.key.kind == *kind) {
         let mut fields = BTreeMap::new();
         let own: Vec<_> = parts.iter().filter(|op| op.target == part.key).collect();
@@ -226,7 +255,7 @@ fn list(object: &Observation, kind: &Kind, parts: &[&Operation]) -> Result<Json,
             (Change::Delete, _) => {
                 entries.remove(&op.target);
             }
-            (Change::Secret(token), Some(field)) => tokens.push((&op.target, field, token)),
+            (Change::Secret(_), Some(_)) => {}
             (Change::Set(value), Some(field)) => {
                 entries
                     .entry(&op.target)
@@ -266,9 +295,7 @@ fn list(object: &Observation, kind: &Kind, parts: &[&Operation]) -> Result<Json,
             let (word, value) = rest_field(kind, key, &field, &Change::Set(value))?;
             body.insert(word, value);
         }
-        for (_, field, token) in tokens.iter().filter(|(of, ..)| *of == key) {
-            body.insert((*field).to_owned(), json!(token));
-        }
+        body.extend(tokens(parts, key)?);
         list.push((place, Json::Object(body)));
     }
     list.sort_by_key(|(place, _)| *place);

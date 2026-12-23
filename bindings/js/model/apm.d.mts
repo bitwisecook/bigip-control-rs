@@ -50,7 +50,7 @@ export class AaaActiveDirectory extends $kinds.KindObject {
   get locationSpecific(): string | null;
   /** padata. Default: `none`. */
   get padata(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** pool. */
   get pool(): string | null;
@@ -74,7 +74,7 @@ export class AaaActiveDirectoryTrustedDomains extends $kinds.KindObject {
   get appService(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** root-domain. */
   get rootDomain(): string | null;
@@ -106,7 +106,7 @@ export class AaaCrldp extends $kinds.KindObject {
   get description(): string | null;
   /** location-specific. Default: `true`. */
   get locationSpecific(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** pool. */
   get pool(): string | null;
@@ -152,7 +152,7 @@ export class AaaEndpointManagementSystem extends $kinds.KindObject {
   get locationSpecific(): string | null;
   /** mdm-token. */
   get mdmToken(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** password. */
   get password(): string | null;
@@ -224,7 +224,7 @@ export class AaaHttp extends $kinds.KindObject {
   get formUsername(): string | null;
   /** location-specific. Default: `true`. */
   get locationSpecific(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** start-uri. */
   get startUri(): string | null;
@@ -270,7 +270,7 @@ export class AaaKerberos extends $kinds.KindObject {
   get keytabFileObj(): string | null;
   /** location-specific. Default: `true`. */
   get locationSpecific(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** service-name. */
   get serviceName(): string | null;
@@ -300,7 +300,7 @@ export class AaaKerberosKeytabFile extends $kinds.KindObject {
   get localPath(): string | null;
   /** mode. Default: `0`. */
   get mode(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** revision. Default: `0`. */
   get revision(): bigint | null;
@@ -342,7 +342,7 @@ export class AaaLdap extends $kinds.KindObject {
   get isLdaps(): string | null;
   /** location-specific. Default: `true`. */
   get locationSpecific(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** pool. */
   get pool(): string | null;
@@ -372,7 +372,7 @@ export class AaaLocaldb extends $kinds.KindObject {
   get autoUnlockInterval(): bigint | null;
   /** lockout-threshold. Default: `3`. */
   get lockoutThreshold(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -412,7 +412,7 @@ export class AaaOam extends $kinds.KindObject {
   get globalAccessProtocolPassphrase(): string | null;
   /** location-specific. Default: `true`. */
   get locationSpecific(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** transport-security-mode. Default: `open`. */
   get transportSecurityMode(): string | null;
@@ -444,7 +444,7 @@ export class AaaOauthProvider extends $kinds.KindObject {
   get authenticationUri(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** token-uri. */
   get tokenUri(): string | null;
@@ -468,7 +468,7 @@ export class AaaOauthRequest extends $kinds.KindObject {
   get description(): string | null;
   /** method. Default: `post`. */
   get method(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** type. Default: `scope-data-request`. */
   get type(): string | null;
@@ -496,7 +496,7 @@ export class AaaOauthServer extends $kinds.KindObject {
   get dnsResolverName(): string | null;
   /** mode. Default: `client`. */
   get mode(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** provider-name. */
   get providerName(): string | null;
@@ -546,7 +546,7 @@ export class AaaOcsp extends $kinds.KindObject {
   get locationSpecific(): string | null;
   /** nonce. Default: `true`. */
   get nonce(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** sign-digest. Default: `sha1`. */
   get signDigest(): string | null;
@@ -612,7 +612,7 @@ export class AaaPingAccessPropertiesFile extends $kinds.KindObject {
   get localPath(): string | null;
   /** mode. Default: `0`. */
   get mode(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** revision. Default: `0`. */
   get revision(): bigint | null;
@@ -654,7 +654,7 @@ export class AaaRadius extends $kinds.KindObject {
   get nasIpAddress(): string | null;
   /** nas-ipv6-address. */
   get nasIpv6Address(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** pool. */
   get pool(): string | null;
@@ -690,7 +690,7 @@ export class AaaRsaAa extends $kinds.KindObject {
   get description(): string | null;
   /** organization. */
   get organization(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** soap-endpoint-url. */
   get soapEndpointUrl(): string | null;
@@ -740,7 +740,7 @@ export class AaaSaml extends $kinds.KindObject {
   get nameIdPolicyFormat(): string | null;
   /** name-id-policy-sp-name-qualifier. */
   get nameIdPolicySpNameQualifier(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** relay-state. */
   get relayState(): string | null;
@@ -786,7 +786,7 @@ export class AaaSamlIdpAutomation extends $kinds.KindObject {
   get metadataMatchingTag(): string | null;
   /** metadata-urls. */
   get metadataUrls(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -830,7 +830,7 @@ export class AaaSamlIdpConnector extends $kinds.KindObject {
   get locationSpecific(): string | null;
   /** metadata-cert. */
   get metadataCert(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** secondary-idp-certificate. */
   get secondaryIdpCertificate(): string | null;
@@ -870,7 +870,7 @@ export class AaaSecurid extends $kinds.KindObject {
   get description(): string | null;
   /** location-specific. Default: `true`. */
   get locationSpecific(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** source-ip. */
   get sourceIp(): string | null;
@@ -910,7 +910,7 @@ export class AaaTacacsplus extends $kinds.KindObject {
   get encrypt(): string | null;
   /** location-specific. Default: `true`. */
   get locationSpecific(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** pool. */
   get pool(): string | null;
@@ -960,7 +960,7 @@ export class Acl extends $kinds.KindObject {
   get entries(): string | null;
   /** location-specific. Default: `true`. */
   get locationSpecific(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** path-match-case. Default: `true`. */
   get pathMatchCase(): string | null;
@@ -982,7 +982,7 @@ export class ApmAvrConfig extends $kinds.KindObject {
   get avrCollectData(): string | null;
   /** avr-sampling. Default: `true`. */
   get avrSampling(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -1006,7 +1006,7 @@ export class Application extends $kinds.KindObject {
   get description(): string | null;
   /** id. */
   get id(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -1024,7 +1024,7 @@ export class ApplicationFamily extends $kinds.KindObject {
   get description(): string | null;
   /** id. */
   get id(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -1048,7 +1048,7 @@ export class ApplicationFilter extends $kinds.KindObject {
   get intAllowedApplications(): bigint | null;
   /** int-blocked-applications. */
   get intBlockedApplications(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -1062,7 +1062,7 @@ export class ClientPackaging extends $kinds.KindObject {
   static readonly ACCESS: "read";
   /** app-service. */
   get appService(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -1102,7 +1102,7 @@ export class ConfigurationCaptcha extends $kinds.KindObject {
   get expositionThreshold(): bigint | null;
   /** noscript-url. Default: `www.google.com/recaptcha/api/fallback`. */
   get noscriptUrl(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** private-key. */
   get privateKey(): string | null;
@@ -1230,7 +1230,7 @@ export class EpsecEpsecPackage extends $kinds.KindObject {
   get mode(): bigint | null;
   /** oesis-version. */
   get oesisVersion(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** revision. Default: `0`. */
   get revision(): bigint | null;
@@ -1252,7 +1252,7 @@ export class EpsecEpsecPackage extends $kinds.KindObject {
 export class EpsecSoftwareStatus extends $kinds.KindObject {
   static readonly KIND: "apm/epsec/software-status";
   static readonly ACCESS: "read";
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -1288,7 +1288,7 @@ export class LogSetting extends $kinds.KindObject {
   get appService(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -1320,7 +1320,7 @@ export class NtlmMachineAccount extends $kinds.KindObject {
   get machineAccountPassword(): string | null;
   /** netbios-domain-name. */
   get netbiosDomainName(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -1338,7 +1338,7 @@ export class NtlmNtlmAuth extends $kinds.KindObject {
   get dcFqdnList(): string | null;
   /** machine-account-name. */
   get machineAccountName(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** service-id. */
   get serviceId(): bigint | null;
@@ -1356,7 +1356,7 @@ export class OauthDbInstance extends $kinds.KindObject {
   get appService(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** purge-frequency. Default: `daily`. */
   get purgeFrequency(): string | null;
@@ -1476,7 +1476,7 @@ export class OauthOauthClientApp extends $kinds.KindObject {
   get grantToken(): string | null;
   /** logo-url. */
   get logoUrl(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** redirect-uris. */
   get redirectUris(): string | null;
@@ -1556,7 +1556,7 @@ export class OauthOauthResourceServer extends $kinds.KindObject {
   get authType(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** regenerate-resource-server-secret. */
   get regenerateResourceServerSecret(): boolean | null;
@@ -1584,7 +1584,7 @@ export class OauthOauthScope extends $kinds.KindObject {
   get appService(): string | null;
   /** customization-group. */
   get customizationGroup(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** scope-description. */
   get scopeDescription(): string | null;
@@ -1664,7 +1664,7 @@ export class PolicyAccessPolicy extends $kinds.KindObject {
   get macros(): string | null;
   /** max-macro-loop-count. Default: `1`. */
   get maxMacroLoopCount(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** type. Default: `access-policy`. */
   get type(): string | null;
@@ -1711,7 +1711,7 @@ export class PolicyAccessPolicyEdit extends $kinds.KindEdit {
   set maxMacroLoopCount(value: bigint | number);
   /** Clears `max-macro-loop-count`. */
   clearMaxMacroLoopCount(): void;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): never;
   set tmPartition(value: string);
   /** Clears `tm-partition`. */
@@ -1743,7 +1743,7 @@ export class PolicyAgentAaaActiveDirectory extends $kinds.KindObject {
   get hints(): string | null;
   /** max-pwd-reset-attempt. Default: `3`. */
   get maxPwdResetAttempt(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** pwd-complexity-check. Default: `false`. */
   get pwdComplexityCheck(): string | null;
@@ -1777,7 +1777,7 @@ export class PolicyAgentAaaClientCert extends $kinds.KindObject {
   get appService(): string | null;
   /** mode. Default: `request`. */
   get mode(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -1791,7 +1791,7 @@ export class PolicyAgentAaaCrldp extends $kinds.KindObject {
   static readonly ACCESS: "read";
   /** app-service. */
   get appService(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** server. */
   get server(): string | null;
@@ -1829,7 +1829,7 @@ export class PolicyAgentAaaHttp extends $kinds.KindObject {
   get appService(): string | null;
   /** max-logon-attempt. Default: `3`. */
   get maxLogonAttempt(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** server. */
   get server(): string | null;
@@ -1845,7 +1845,7 @@ export class PolicyAgentAaaIdentity extends $kinds.KindObject {
   static readonly ACCESS: "read";
   /** app-service. */
   get appService(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -1873,7 +1873,7 @@ export class PolicyAgentAaaLdap extends $kinds.KindObject {
   get maxPwdResetAttempt(): bigint | null;
   /** modify-type. Default: `add`. */
   get modifyType(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** pwd-complexity-check. Default: `false`. */
   get pwdComplexityCheck(): string | null;
@@ -1903,7 +1903,7 @@ export class PolicyAgentAaaLocaldb extends $kinds.KindObject {
   get localdbInstance(): string | null;
   /** max-logon-attempt. Default: `3`. */
   get maxLogonAttempt(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -1917,7 +1917,7 @@ export class PolicyAgentAaaMadm extends $kinds.KindObject {
   static readonly ACCESS: "read";
   /** app-service. */
   get appService(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** server. */
   get server(): string | null;
@@ -1938,7 +1938,7 @@ export class PolicyAgentAaaManagedEndpointNotification
   get message(): string | null;
   /** message-title. Default: `Message`. */
   get messageTitle(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** server. */
   get server(): string | null;
@@ -1960,7 +1960,7 @@ export class PolicyAgentAaaManagedEndpointQuery extends $kinds.KindObject {
   get locationInfo(): string | null;
   /** network-info. Default: `false`. */
   get networkInfo(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** security-info. Default: `false`. */
   get securityInfo(): string | null;
@@ -1980,7 +1980,7 @@ export class PolicyAgentAaaManagedEndpointStatus extends $kinds.KindObject {
   static readonly ACCESS: "read";
   /** app-service. */
   get appService(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** server. */
   get server(): string | null;
@@ -2000,7 +2000,7 @@ export class PolicyAgentAaaOauth extends $kinds.KindObject {
   get authRedirectRequest(): string | null;
   /** grant-type. Default: `authorization-code`. */
   get grantType(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** redirection-uri. Default: `https://%{session.server.network.name}/oauth/client/redirect`. */
   get redirectionUri(): string | null;
@@ -2032,7 +2032,7 @@ export class PolicyAgentAaaOcsp extends $kinds.KindObject {
   get certificateType(): string | null;
   /** ocsp-responder. */
   get ocspResponder(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -2048,7 +2048,7 @@ export class PolicyAgentAaaRadius extends $kinds.KindObject {
   get appService(): string | null;
   /** max-logon-attempt. Default: `3`. */
   get maxLogonAttempt(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** server. */
   get server(): string | null;
@@ -2094,7 +2094,7 @@ export class PolicyAgentAaaRsaAa extends $kinds.KindObject {
   get outOfBandPhoneMaxRetries(): bigint | null;
   /** out-of-band-phone-min-phone-num. Default: `1`. */
   get outOfBandPhoneMinPhoneNum(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** security-question. Default: `true`. */
   get securityQuestion(): string | null;
@@ -2130,7 +2130,7 @@ export class PolicyAgentAaaSaml extends $kinds.KindObject {
   static readonly ACCESS: "read";
   /** app-service. */
   get appService(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** server. */
   get server(): string | null;
@@ -2148,7 +2148,7 @@ export class PolicyAgentAaaSecurid extends $kinds.KindObject {
   get appService(): string | null;
   /** max-logon-attempt. Default: `3`. */
   get maxLogonAttempt(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** server. */
   get server(): string | null;
@@ -2166,7 +2166,7 @@ export class PolicyAgentAcctRadius extends $kinds.KindObject {
   static readonly ACCESS: "read";
   /** app-service. */
   get appService(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** server. */
   get server(): string | null;
@@ -2182,7 +2182,7 @@ export class PolicyAgentAcctTacacsplus extends $kinds.KindObject {
   static readonly ACCESS: "read";
   /** app-service. */
   get appService(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** server. */
   get server(): string | null;
@@ -2230,7 +2230,7 @@ export class PolicyAgentApplicationFilterLookup extends $kinds.KindObject {
   get appService(): string | null;
   /** filter-name. */
   get filterName(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -2244,7 +2244,7 @@ export class PolicyAgentApplicationLookup extends $kinds.KindObject {
   static readonly ACCESS: "read";
   /** app-service. */
   get appService(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -2262,7 +2262,7 @@ export class PolicyAgentCategoryLookup extends $kinds.KindObject {
   get input(): string | null;
   /** lookup-type. Default: `custom-first`. */
   get lookupType(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** reset-on-failure. Default: `enable`. */
   get resetOnFailure(): string | null;
@@ -2292,7 +2292,7 @@ export class PolicyAgentDecisionBox extends $kinds.KindObject {
   get appService(): string | null;
   /** customization-group. */
   get customizationGroup(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** type. Default: `decision-box`. */
   get type(): string | null;
@@ -2308,7 +2308,7 @@ export class PolicyAgentDynamicAcl extends $kinds.KindObject {
   static readonly ACCESS: "read";
   /** app-service. */
   get appService(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -2332,7 +2332,7 @@ export class PolicyAgentEmail extends $kinds.KindObject {
   get emailRcpt(): string | null;
   /** email-subject. */
   get emailSubject(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** smtp-config-name. */
   get smtpConfigName(): string | null;
@@ -2358,7 +2358,7 @@ export class PolicyAgentEndingAllow extends $kinds.KindObject {
   static readonly ACCESS: "read";
   /** app-service. */
   get appService(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -2374,7 +2374,7 @@ export class PolicyAgentEndingDeny extends $kinds.KindObject {
   get appService(): string | null;
   /** customization-group. */
   get customizationGroup(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -2390,7 +2390,7 @@ export class PolicyAgentEndingRedirect extends $kinds.KindObject {
   get appService(): string | null;
   /** close-session. Default: `true`. */
   get closeSession(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** url. */
   get url(): string | null;
@@ -2406,7 +2406,7 @@ export class PolicyAgentEndingReject extends $kinds.KindObject {
   static readonly ACCESS: "read";
   /** app-service. */
   get appService(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -2428,7 +2428,7 @@ export class PolicyAgentEndpointCheckMachineCert extends $kinds.KindObject {
   get issuer(): string | null;
   /** ocsp-responder-name. */
   get ocspResponderName(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** save-cert. Default: `false`. */
   get saveCert(): string | null;
@@ -2460,7 +2460,7 @@ export class PolicyAgentEndpointCheckSoftware extends $kinds.KindObject {
   get collect(): string | null;
   /** continuous-check. Default: `false`. */
   get continuousCheck(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** type. Default: `antivirus`. */
   get type(): string | null;
@@ -2492,7 +2492,7 @@ export class PolicyAgentEndpointLinuxCheckFile extends $kinds.KindObject {
   get continuousCheck(): string | null;
   /** files. */
   get files(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -2510,7 +2510,7 @@ export class PolicyAgentEndpointLinuxCheckProcess extends $kinds.KindObject {
   get continuousCheck(): string | null;
   /** expression. */
   get expression(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -2528,7 +2528,7 @@ export class PolicyAgentEndpointMacCheckFile extends $kinds.KindObject {
   get continuousCheck(): string | null;
   /** files. */
   get files(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -2546,7 +2546,7 @@ export class PolicyAgentEndpointMacCheckProcess extends $kinds.KindObject {
   get continuousCheck(): string | null;
   /** expression. */
   get expression(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -2560,7 +2560,7 @@ export class PolicyAgentEndpointMachineInfo extends $kinds.KindObject {
   static readonly ACCESS: "read";
   /** app-service. */
   get appService(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -2590,7 +2590,7 @@ export class PolicyAgentEndpointWindowsBrowserCacheCleaner
   get idleTimeoutScreenLock(): bigint | null;
   /** monitor-webtop. Default: `false`. */
   get monitorWebtop(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** remove-connection-entry. Default: `false`. */
   get removeConnectionEntry(): string | null;
@@ -2610,7 +2610,7 @@ export class PolicyAgentEndpointWindowsCheckFile extends $kinds.KindObject {
   get continuousCheck(): string | null;
   /** files. */
   get files(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -2628,7 +2628,7 @@ export class PolicyAgentEndpointWindowsCheckProcess extends $kinds.KindObject {
   get continuousCheck(): string | null;
   /** expression. */
   get expression(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -2646,7 +2646,7 @@ export class PolicyAgentEndpointWindowsCheckRegistry extends $kinds.KindObject {
   get continuousCheck(): string | null;
   /** expression. */
   get expression(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -2670,7 +2670,7 @@ export class PolicyAgentEndpointWindowsInfoOs extends $kinds.KindObject {
   static readonly ACCESS: "read";
   /** app-service. */
   get appService(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -2697,7 +2697,7 @@ export class PolicyAgentEndpointWindowsProtectedWorkspace
   get cleanMemoryOnExit(): string | null;
   /** close-google-desktop-search. Default: `true`. */
   get closeGoogleDesktopSearch(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** server-group-name. */
   get serverGroupName(): string | null;
@@ -2731,7 +2731,7 @@ export class PolicyAgentExternalLogonPage extends $kinds.KindObject {
   static readonly ACCESS: "read";
   /** app-service. */
   get appService(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** split-username. Default: `false`. */
   get splitUsername(): string | null;
@@ -2759,7 +2759,7 @@ export class PolicyAgentHttpHeaderModify extends $kinds.KindObject {
   static readonly ACCESS: "read";
   /** app-service. */
   get appService(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -2795,7 +2795,7 @@ export class PolicyAgentIruleEvent extends $kinds.KindObject {
   get appService(): string | null;
   /** id. */
   get id(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -2811,7 +2811,7 @@ export class PolicyAgentKerberos extends $kinds.KindObject {
   get appService(): string | null;
   /** max-logon-attempt. Default: `3`. */
   get maxLogonAttempt(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** request-based-auth. Default: `true`. */
   get requestBasedAuth(): string | null;
@@ -2843,7 +2843,7 @@ export class PolicyAgentLocaldb extends $kinds.KindObject {
   get appService(): string | null;
   /** localdb-instance. */
   get localdbInstance(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** user-name. Default: `session.logon.last.username`. */
   get userName(): string | null;
@@ -2861,7 +2861,7 @@ export class PolicyAgentLogging extends $kinds.KindObject {
   get appService(): string | null;
   /** log-message. */
   get logMessage(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** variables. */
   get variables(): string | null;
@@ -2917,7 +2917,7 @@ export class PolicyAgentLogonPage extends $kinds.KindObject {
   get fieldtype1(): string | null;
   /** http-401-auth-level. Default: `none`. */
   get http401AuthLevel(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** post-var-name1. Default: `username`. */
   get postVarName1(): string | null;
@@ -2973,7 +2973,7 @@ export class PolicyAgentMessageBox extends $kinds.KindObject {
   get appService(): string | null;
   /** customization-group. */
   get customizationGroup(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -2991,7 +2991,7 @@ export class PolicyAgentOam extends $kinds.KindObject {
   get appService(): string | null;
   /** max-logon-attempt. Default: `3`. */
   get maxLogonAttempt(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** server. */
   get server(): string | null;
@@ -3013,7 +3013,7 @@ export class PolicyAgentOauthAuthz extends $kinds.KindObject {
   get appService(): string | null;
   /** customization-group. */
   get customizationGroup(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** prompt-for-authorization. Default: `true`. */
   get promptForAuthorization(): string | null;
@@ -3043,7 +3043,7 @@ export class PolicyAgentOtpGenerate extends $kinds.KindObject {
   get otpLength(): bigint | null;
   /** otp-timeout. Default: `300`. */
   get otpTimeout(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -3059,7 +3059,7 @@ export class PolicyAgentOtpVerify extends $kinds.KindObject {
   get appService(): string | null;
   /** max-logon-attempt. Default: `3`. */
   get maxLogonAttempt(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -3073,7 +3073,7 @@ export class PolicyAgentProtocolLookup extends $kinds.KindObject {
   static readonly ACCESS: "read";
   /** app-service. */
   get appService(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -3087,7 +3087,7 @@ export class PolicyAgentProxySelect extends $kinds.KindObject {
   static readonly ACCESS: "read";
   /** app-service. */
   get appService(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** password. */
   get password(): string | null;
@@ -3119,7 +3119,7 @@ export class PolicyAgentResourceAssign extends $kinds.KindObject {
   static readonly ACCESS: "read";
   /** app-service. */
   get appService(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** rules. */
   get rules(): string | null;
@@ -3143,7 +3143,7 @@ export class PolicyAgentResponseAnalytics extends $kinds.KindObject {
   get appService(): string | null;
   /** excluded-content-types. */
   get excludedContentTypes(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** reset-on-failure. Default: `enable`. */
   get resetOnFailure(): string | null;
@@ -3173,7 +3173,7 @@ export class PolicyAgentRouteDomainSelection extends $kinds.KindObject {
   get appService(): string | null;
   /** location-specific. Default: `true`. */
   get locationSpecific(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** route-domain. */
   get routeDomain(): string | null;
@@ -3233,7 +3233,7 @@ export class PolicyAgentSslBypassLookup extends $kinds.KindObject {
   static readonly ACCESS: "read";
   /** app-service. */
   get appService(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -3249,7 +3249,7 @@ export class PolicyAgentSslBypassSet extends $kinds.KindObject {
   get action(): string | null;
   /** app-service. */
   get appService(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -3273,7 +3273,7 @@ export class PolicyAgentSsoConfigurationSelect extends $kinds.KindObject {
   static readonly ACCESS: "read";
   /** app-service. */
   get appService(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** null. The device sets it. */
   get null(): string | null;
@@ -3293,7 +3293,7 @@ export class PolicyAgentTacacsplus extends $kinds.KindObject {
   get appService(): string | null;
   /** max-logon-attempt. Default: `3`. */
   get maxLogonAttempt(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** server. */
   get server(): string | null;
@@ -3311,7 +3311,7 @@ export class PolicyAgentUrlFilterLookup extends $kinds.KindObject {
   get appService(): string | null;
   /** filter-name. */
   get filterName(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -3325,7 +3325,7 @@ export class PolicyAgentVariableAssign extends $kinds.KindObject {
   static readonly ACCESS: "read";
   /** app-service. */
   get appService(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** type. Default: `general`. */
   get type(): string | null;
@@ -3357,7 +3357,7 @@ export class PolicyCustomizationGroup extends $kinds.KindObject {
   get localPath(): string | null;
   /** mode. Default: `0`. */
   get mode(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** revision. Default: `0`. */
   get revision(): bigint | null;
@@ -3401,7 +3401,7 @@ export class PolicyCustomizationLanguages extends $kinds.KindObject {
   static readonly ACCESS: "read";
   /** available. */
   get available(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -3441,7 +3441,7 @@ export class PolicyImageFile extends $kinds.KindObject {
   get localPath(): string | null;
   /** mode. Default: `0`. */
   get mode(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** revision. Default: `0`. */
   get revision(): bigint | null;
@@ -3477,7 +3477,7 @@ export class PolicyPolicyItem extends $kinds.KindObject {
   get loop(): string | null;
   /** macro. */
   get macro(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** rules. */
   get rules(): string | null;
@@ -3524,7 +3524,7 @@ export class PolicyPolicyItemEdit extends $kinds.KindEdit {
   set macro(value: string);
   /** Clears `macro`. */
   clearMacro(): void;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): never;
   set tmPartition(value: string);
   /** Clears `tm-partition`. */
@@ -3552,7 +3552,7 @@ export class PolicyPsyncData extends $kinds.KindObject {
   get deviceGroup(): string | null;
   /** has-location-specific. */
   get hasLocationSpecific(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** psync-data-file. */
   get psyncDataFile(): string | null;
@@ -3590,7 +3590,7 @@ export class PolicyPsyncDataFile extends $kinds.KindObject {
   get localPath(): string | null;
   /** mode. Default: `0`. */
   get mode(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** revision. Default: `0`. */
   get revision(): bigint | null;
@@ -3610,7 +3610,7 @@ export class PolicyPsyncDynamicResource extends $kinds.KindObject {
   static readonly ACCESS: "read";
   /** access-profile. */
   get accessProfile(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** resource-name. */
   get resourceName(): string | null;
@@ -3634,7 +3634,7 @@ export class PolicyPsyncHistory extends $kinds.KindObject {
   get deviceGroup(): string | null;
   /** lso-def-false-obj-list. */
   get lsoDefFalseObjList(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** psync-data-file. */
   get psyncDataFile(): string | null;
@@ -3666,7 +3666,7 @@ export class PolicyPsyncStatus extends $kinds.KindObject {
   get accessProfile(): string | null;
   /** create-time. */
   get createTime(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** source-device. */
   get sourceDevice(): string | null;
@@ -3756,7 +3756,7 @@ export class ProfileAccess extends $kinds.KindObject {
   get ntlmAuthName(): string | null;
   /** oauth-profile. */
   get oauthProfile(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** persistent-cookie. Default: `false`. */
   get persistentCookie(): string | null;
@@ -3930,7 +3930,7 @@ export class ProfileAccessEdit extends $kinds.KindEdit {
   set oauthProfile(value: string);
   /** Clears `oauth-profile`. */
   clearOauthProfile(): void;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): never;
   set tmPartition(value: string);
   /** Clears `tm-partition`. */
@@ -4050,7 +4050,7 @@ export class ProfileConnectivity extends $kinds.KindObject {
   get fecName(): string | null;
   /** location-specific. Default: `false`. */
   get locationSpecific(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** tunnel-name. */
   get tunnelName(): string | null;
@@ -4078,7 +4078,7 @@ export class ProfileEca extends $kinds.KindObject {
   static readonly ACCESS: "read";
   /** app-service. */
   get appService(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -4118,7 +4118,7 @@ export class ProfileExchange extends $kinds.KindObject {
   get offlineAddressBookSsoConfig(): string | null;
   /** offline-address-book-url. */
   get offlineAddressBookUrl(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** rpc-over-http-auth-type. Default: `basic`. */
   get rpcOverHttpAuthType(): string | null;
@@ -4158,7 +4158,7 @@ export class ProfileOauth extends $kinds.KindObject {
   get defaultsFrom(): string | null;
   /** generate-refresh-token. Default: `true`. */
   get generateRefreshToken(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** per-user-token-limit. Default: `255`. */
   get perUserTokenLimit(): bigint | null;
@@ -4272,7 +4272,7 @@ export class ProfileOauthplugin extends $kinds.KindObject {
   static readonly ACCESS: "read";
   /** app-service. */
   get appService(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -4286,7 +4286,7 @@ export class ProfilePingAccess extends $kinds.KindObject {
   static readonly ACCESS: "read";
   /** app-service. */
   get appService(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** ping-access-properties. */
   get pingAccessProperties(): string | null;
@@ -4312,7 +4312,7 @@ export class ProfileRemoteDesktop extends $kinds.KindObject {
   get defaultsFrom(): string | null;
   /** location-specific. Default: `false`. */
   get locationSpecific(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -4334,7 +4334,7 @@ export class ProfileVdi extends $kinds.KindObject {
   get description(): string | null;
   /** msrdp-ntlm-auth-name. */
   get msrdpNtlmAuthName(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -4348,7 +4348,7 @@ export class ProfileVmwareView extends $kinds.KindObject {
   static readonly ACCESS: "read";
   /** app-service. */
   get appService(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -4374,7 +4374,7 @@ export class ReportCustomReport extends $kinds.KindObject {
   get appService(): string | null;
   /** constraints. */
   get constraints(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -4396,7 +4396,7 @@ export class ReportCustomReportField extends $kinds.KindObject {
   get fieldPosition(): bigint | null;
   /** tm-name. */
   get tmName(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** report-name. */
   get reportName(): string | null;
@@ -4416,7 +4416,7 @@ export class ReportDefaultReport extends $kinds.KindObject {
   static readonly ACCESS: "read";
   /** app-service. */
   get appService(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** report-name. */
   get reportName(): string | null;
@@ -4434,7 +4434,7 @@ export class ReportFavoriteReport extends $kinds.KindObject {
   static readonly ACCESS: "read";
   /** app-service. */
   get appService(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** report-name. */
   get reportName(): string | null;
@@ -4478,7 +4478,7 @@ export class ResourceAppTunnel extends $kinds.KindObject {
   get javaTunnel(): string | null;
   /** location-specific. Default: `true`. */
   get locationSpecific(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** type. Default: `app-tunnel`. */
   get type(): string | null;
@@ -4518,7 +4518,7 @@ export class ResourceClientRateClass extends $kinds.KindObject {
   get locationSpecific(): string | null;
   /** mode. Default: `borrow`. */
   get mode(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** rate. */
   get rate(): bigint | null;
@@ -4538,7 +4538,7 @@ export class ResourceClientTrafficClassifier extends $kinds.KindObject {
   get appService(): string | null;
   /** location-specific. Default: `true`. */
   get locationSpecific(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** entries. */
   get entries(): string | null;
@@ -4568,7 +4568,7 @@ export class ResourceIpv6Leasepool extends $kinds.KindObject {
   get description(): string | null;
   /** location-specific. Default: `true`. */
   get locationSpecific(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -4586,7 +4586,7 @@ export class ResourceLeasepool extends $kinds.KindObject {
   get description(): string | null;
   /** location-specific. Default: `true`. */
   get locationSpecific(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -4702,7 +4702,7 @@ export class ResourceNetworkAccess extends $kinds.KindObject {
   get microsoftNetworkServer(): string | null;
   /** network-tunnel. Default: `enabled`. */
   get networkTunnel(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** preserve-source-port-strict. Default: `none`. */
   get preserveSourcePortStrict(): string | null;
@@ -4800,7 +4800,7 @@ export class ResourcePortalAccess extends $kinds.KindObject {
   get linkType(): string | null;
   /** location-specific. Default: `true`. */
   get locationSpecific(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** patching-type. Default: `full-patch`. */
   get patchingType(): string | null;
@@ -4866,7 +4866,7 @@ export class ResourceRemoteDesktopCitrix extends $kinds.KindObject {
   get locationSpecific(): string | null;
   /** log. Default: `none`. */
   get log(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** password-source. Default: `session.logon.last.password`. */
   get passwordSource(): string | null;
@@ -4894,7 +4894,7 @@ export class ResourceRemoteDesktopCitrixClientBundle extends $kinds.KindObject {
   get appService(): string | null;
   /** download-url. Default: `receiver.citrix.com`. */
   get downloadUrl(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** sb-windows-package. */
   get sbWindowsPackage(): string | null;
@@ -4966,7 +4966,7 @@ export class ResourceRemoteDesktopRdp extends $kinds.KindObject {
   get log(): string | null;
   /** native-client. Default: `disabled`. */
   get nativeClient(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** password-source. Default: `session.logon.last.password`. */
   get passwordSource(): string | null;
@@ -5050,7 +5050,7 @@ export class ResourceRemoteDesktopVmwareView extends $kinds.KindObject {
   get locationSpecific(): string | null;
   /** log. Default: `none`. */
   get log(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** password-source. Default: `session.logon.last.password`. */
   get passwordSource(): string | null;
@@ -5084,7 +5084,7 @@ export class ResourceSandbox extends $kinds.KindObject {
   get locationSpecific(): string | null;
   /** max-size. Default: `0`. */
   get maxSize(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** files. */
   get files(): string | null;
@@ -5132,7 +5132,7 @@ export class ResourceWebtop extends $kinds.KindObject {
   get locationSpecific(): string | null;
   /** minimize-to-tray. Default: `true`. */
   get minimizeToTray(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** portal-access-start-uri. */
   get portalAccessStartUri(): string | null;
@@ -5168,7 +5168,7 @@ export class ResourceWebtopLink extends $kinds.KindObject {
   get linkType(): string | null;
   /** location-specific. Default: `false`. */
   get locationSpecific(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** sandbox-file. */
   get sandboxFile(): string | null;
@@ -5192,7 +5192,7 @@ export class ResourceWebtopSection extends $kinds.KindObject {
   get displayOrder(): bigint | null;
   /** initial-state. Default: `expanded`. */
   get initialState(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** sort-resources. Default: `by-priority`. */
   get sortResources(): string | null;
@@ -5212,7 +5212,7 @@ export class RiskClass extends $kinds.KindObject {
   get categories(): bigint | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -5242,7 +5242,7 @@ export class SamlArtifactResolutionService extends $kinds.KindObject {
   get description(): string | null;
   /** location-specific. Default: `true`. */
   get locationSpecific(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** virtual-server-name. */
   get virtualServerName(): string | null;
@@ -5284,7 +5284,7 @@ export class SamlAuthContextClassList extends $kinds.KindObject {
   get appService(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -5318,7 +5318,7 @@ export class SsoBasic extends $kinds.KindObject {
   get method(): string | null;
   /** oam-server. */
   get oamServer(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** password-source. Default: `session.sso.token.last.password`. */
   get passwordSource(): string | null;
@@ -5354,7 +5354,7 @@ export class SsoFormBased extends $kinds.KindObject {
   get method(): string | null;
   /** oam-server. */
   get oamServer(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** passthru. Default: `false`. */
   get passthru(): string | null;
@@ -5386,7 +5386,7 @@ export class SsoFormBasedv2 extends $kinds.KindObject {
   get description(): string | null;
   /** log-level. Default: `notice`. */
   get logLevel(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** passthrough-mode. Default: `false`. */
   get passthroughMode(): string | null;
@@ -5426,7 +5426,7 @@ export class SsoKerberos extends $kinds.KindObject {
   get locationSpecific(): string | null;
   /** method. Default: `none`. */
   get method(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** realm. */
   get realm(): string | null;
@@ -5466,7 +5466,7 @@ export class SsoNtlmv1 extends $kinds.KindObject {
   get ntlmDomain(): string | null;
   /** oam-server. */
   get oamServer(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** password-source. Default: `session.sso.token.last.password`. */
   get passwordSource(): string | null;
@@ -5500,7 +5500,7 @@ export class SsoNtlmv2 extends $kinds.KindObject {
   get ntlmDomain(): string | null;
   /** oam-server. */
   get oamServer(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** password-source. Default: `session.sso.token.last.password`. */
   get passwordSource(): string | null;
@@ -5526,7 +5526,7 @@ export class SsoOauthBearer extends $kinds.KindObject {
   get method(): string | null;
   /** oauth-server. */
   get oauthServer(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -5592,7 +5592,7 @@ export class SsoSaml extends $kinds.KindObject {
   get metadataFile(): string | null;
   /** metadata-signkey. */
   get metadataSignkey(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** saml-profiles. Default: `web-browser-sso`. */
   get samlProfiles(): string | null;
@@ -5622,7 +5622,7 @@ export class SsoSamlResource extends $kinds.KindObject {
   get description(): string | null;
   /** location-specific. Default: `false`. */
   get locationSpecific(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** publish-on-webtop. Default: `true`. */
   get publishOnWebtop(): string | null;
@@ -5692,7 +5692,7 @@ export class SsoSamlSpConnector extends $kinds.KindObject {
   get locationSpecific(): string | null;
   /** metadata-cert. */
   get metadataCert(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** relay-state. */
   get relayState(): string | null;
@@ -5730,7 +5730,7 @@ export class SwgContentType extends $kinds.KindObject {
   static readonly ACCESS: "read";
   /** app-service. */
   get appService(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -5754,7 +5754,7 @@ export class SwgScheme extends $kinds.KindObject {
   get description(): string | null;
   /** excluded-content-types. */
   get excludedContentTypes(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** safe-search. Default: `enable`. */
   get safeSearch(): string | null;
@@ -5786,7 +5786,7 @@ export class UrlFilter extends $kinds.KindObject {
   get intBlockedCats(): bigint | null;
   /** int-confirmed-cats. */
   get intConfirmedCats(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** url-filter-type. Default: `url-filter-swg`. */
   get urlFilterType(): string | null;

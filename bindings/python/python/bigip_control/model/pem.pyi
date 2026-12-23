@@ -37,7 +37,7 @@ class ForwardingEndpoint(Object):
         """endpoint-type. Default: ``transparent``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def pool(self) -> str | None:
         """pool."""
@@ -181,7 +181,7 @@ class InterceptionEndpoint(Object):
         """app-service."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def persistence(self) -> str | None:
         """persistence. Default: ``disabled``."""
@@ -226,7 +226,7 @@ class Listener(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def profile_spm(self) -> str | None:
         """profile-spm."""
@@ -253,7 +253,7 @@ class Policy(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def status(self) -> str | None:
         """status. Default: ``enabled``."""
@@ -397,7 +397,7 @@ class ProfileDiameterEndpoint(Object):
         """origin-realm."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def pem_protocol_profile_gx(self) -> str | None:
         """pem-protocol-profile-gx."""
@@ -430,7 +430,7 @@ class ProfileRadiusAaa(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def password(self) -> str | None:
         """password."""
@@ -469,7 +469,7 @@ class ProfileSpm(Object):
         """fast-vs-name."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def global_policies_high_precedence(self) -> list[str] | None:
         """global-policies-high-precedence."""
@@ -502,7 +502,7 @@ class ProfileSubscriberMgmt(Object):
         """drop-unknown-traffic-from-server-side."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def sess_creation_from_server_side(self) -> str | None:
         """sess-creation-from-server-side. Default: ``enabled``."""
@@ -535,7 +535,7 @@ class ProtocolDiameterAvp(Object):
         """parent-avp."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def vendor_id(self) -> int | None:
         """vendor-id."""
@@ -565,7 +565,7 @@ class ProtocolProfileGx(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class ProtocolProfileRadius(Object):
     """pem/protocol/profile/radius.
@@ -583,7 +583,7 @@ class ProtocolProfileRadius(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def subscriber_id_type(self) -> str | None:
         """subscriber-id-type. Default: ``e164``."""
@@ -613,7 +613,7 @@ class ProtocolRadiusAvp(Object):
         """min-length. Default: ``1``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def type_(self) -> int | None:
         """type. Default: ``1``."""
@@ -655,7 +655,7 @@ class QuotaMgmtRatingGroup(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def rating_group_id(self) -> int | None:
         """rating-group-id."""
@@ -682,7 +682,7 @@ class ReportingFormatScript(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class ServiceChainEndpoint(Object):
     """pem/service-chain-endpoint.
@@ -697,7 +697,7 @@ class ServiceChainEndpoint(Object):
         """app-service."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class Sessiondb(Object):
     """pem/sessiondb.
@@ -931,7 +931,7 @@ class Subscriber(Object):
         """ip-address-list."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def subscriber_id_type(self) -> str | None:
         """subscriber-id-type. Default: ``imsi``."""
@@ -961,7 +961,7 @@ class SubscriberAttribute(Object):
         """tm-import. Default: ``enabled``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def well_known_attr_id(self) -> str | None:
         """well-known-attr-id. Default: ``not-defined``."""

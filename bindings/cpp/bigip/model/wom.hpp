@@ -224,7 +224,7 @@ class ProfileCifs : public ::bigip::model::Object {
     ::std::optional<::std::string> fast_set_file_info() const { return text_("fast-set-file-info"); }
     /** office-2003-extended. Default: `enabled`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> office_2003_extended() const { return text_("office-2003-extended"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** read-ahead. Default: `enabled`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> read_ahead() const { return text_("read-ahead"); }
@@ -268,7 +268,7 @@ class ProfileIsession : public ::bigip::model::Object {
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** mode. Default: `enabled`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> mode() const { return text_("mode"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** port-transparency. Default: `enabled`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> port_transparency() const { return text_("port-transparency"); }
@@ -301,7 +301,7 @@ class ProfileMapi : public ::bigip::model::Object {
     ::std::optional<::std::string> discover_exchange_servers() const { return text_("discover-exchange-servers"); }
     /** native-compression. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> native_compression() const { return text_("native-compression"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
 };
 
@@ -319,7 +319,7 @@ class ProfilePassthruWocPlugin : public ::bigip::model::Object {
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit ProfilePassthruWocPlugin(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "ProfilePassthruWocPlugin") {}
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
 };
 

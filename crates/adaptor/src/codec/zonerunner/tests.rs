@@ -69,6 +69,8 @@ struct Device {
     /// applied before the drop.
     drop: Option<(&'static str, bool)>,
     log: Vec<String>,
+    /// The check of the name server refuses each configuration.
+    refuses: bool,
 }
 
 struct Fake(Mutex<Device>);
@@ -267,10 +269,28 @@ impl Device {
             }
             _ => {}
         }
+        if command.starts_with("grep -qF ") {
+            let name = between(command, "grep -qF '", "'").unwrap_or_default();
+            let path = between(command, "test ! -e '", "'").unwrap_or_default();
+            if self.conf.contains(name) {
+                return reply("", 0);
+            }
+            let digest = self.files.get(path).map(|text| digest(text));
+            if digest.is_some() && digest.as_deref() == between(command, " = ", " ]") {
+                self.files.remove(path);
+            }
+            let left = self.files.contains_key(path);
+            return reply(if left { "__bigip_left__\n" } else { "" }, 0);
+        }
         if let Some(path) = between(command, "cat > '", "'") {
-            self.files
+            let before = self
+                .files
                 .insert(path.into(), input.unwrap_or_default().into());
-            if command.contains("named-checkconf") && Conf::read(input.unwrap_or_default()).is_err()
+            if command.starts_with("test ! -e ") {
+                return reply(before.map_or("", |_| "__bigip_there__\n"), 0);
+            }
+            if command.contains("named-checkconf")
+                && (self.refuses || Conf::read(input.unwrap_or_default()).is_err())
             {
                 self.files.remove(path);
                 return reply("", 1);
@@ -728,6 +748,39 @@ fn views_zones_and_options_go_in_one_edit_of_the_file_with_the_daemon_stopped() 
     assert_eq!(order[0], "bigstart stop zrd");
     assert!(order[1].starts_with("[ "));
     assert_eq!(&order[2..], ["rndc reconfig", "bigstart start zrd"]);
+}
+
+#[test]
+fn a_refused_zone_takes_only_its_own_new_file_away() {
+    let path = format!("{ZONES}/db.inside.in.example.");
+    for there in [false, true] {
+        let fake = device();
+        let set = new_view_and_zone(&fake);
+        let unit = one_unit(&set);
+        {
+            let mut device = fake.0.lock().expect("lock");
+            device.refuses = true;
+            if there {
+                device.files.insert(path.clone(), "of another".into());
+            }
+        }
+        let runner = ZoneRunner::new(&fake);
+        let outcome = runner.submit(&Call::new(), &unit, "a1", &Receipts::default(), &Src(&fake));
+        let Outcome::Refused { problem, .. } = &outcome else {
+            panic!("{outcome:#?}");
+        };
+        assert_eq!(problem.code, "bigip.zonerunner.config");
+        assert_eq!(
+            problem.message.contains(&path),
+            there,
+            "{}",
+            problem.message
+        );
+        let device = fake.0.lock().expect("lock");
+        assert_eq!(device.files.contains_key(&path), there);
+        assert!(device.zrd);
+        assert!(!device.conf.contains("in.example."));
+    }
 }
 
 #[test]

@@ -34,7 +34,7 @@ export class ForwardingEndpoint extends $kinds.KindObject {
   get description(): string | null;
   /** endpoint-type. Default: `transparent`. */
   get endpointType(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** pool. */
   get pool(): string | null;
@@ -170,7 +170,7 @@ export class InterceptionEndpoint extends $kinds.KindObject {
   static readonly ACCESS: "read";
   /** app-service. */
   get appService(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** persistence. Default: `disabled`. */
   get persistence(): string | null;
@@ -208,7 +208,7 @@ export class Listener extends $kinds.KindObject {
   get appService(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** profile-spm. */
   get profileSpm(): string | null;
@@ -230,7 +230,7 @@ export class Policy extends $kinds.KindObject {
   get appService(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** status. Default: `enabled`. */
   get status(): string | null;
@@ -338,7 +338,7 @@ export class ProfileDiameterEndpoint extends $kinds.KindObject {
   get originHost(): string | null;
   /** origin-realm. */
   get originRealm(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** pem-protocol-profile-gx. */
   get pemProtocolProfileGx(): string | null;
@@ -364,7 +364,7 @@ export class ProfileRadiusAaa extends $kinds.KindObject {
   get defaultsFrom(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** password. */
   get password(): string | null;
@@ -394,7 +394,7 @@ export class ProfileSpm extends $kinds.KindObject {
   get fastPem(): string | null;
   /** fast-vs-name. */
   get fastVsName(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** global-policies-high-precedence. */
   get globalPoliciesHighPrecedence(): $kinds.Links | null;
@@ -420,7 +420,7 @@ export class ProfileSubscriberMgmt extends $kinds.KindObject {
   get description(): string | null;
   /** drop-unknown-traffic-from-server-side. */
   get dropUnknownTrafficFromServerSide(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** sess-creation-from-server-side. Default: `enabled`. */
   get sessCreationFromServerSide(): string | null;
@@ -446,7 +446,7 @@ export class ProtocolDiameterAvp extends $kinds.KindObject {
   get length(): bigint | null;
   /** parent-avp. */
   get parentAvp(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** vendor-id. */
   get vendorId(): bigint | null;
@@ -474,7 +474,7 @@ export class ProtocolProfileGx extends $kinds.KindObject {
   get appService(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -490,7 +490,7 @@ export class ProtocolProfileRadius extends $kinds.KindObject {
   get appService(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** subscriber-id-type. Default: `e164`. */
   get subscriberIdType(): string | null;
@@ -514,7 +514,7 @@ export class ProtocolRadiusAvp extends $kinds.KindObject {
   get maxLength(): bigint | null;
   /** min-length. Default: `1`. */
   get minLength(): bigint | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** type. Default: `1`. */
   get type(): bigint | null;
@@ -546,7 +546,7 @@ export class QuotaMgmtRatingGroup extends $kinds.KindObject {
   get defaultValidityTime(): bigint | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** rating-group-id. */
   get ratingGroupId(): bigint | null;
@@ -568,7 +568,7 @@ export class ReportingFormatScript extends $kinds.KindObject {
   get definition(): string | null;
   /** description. */
   get description(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -582,7 +582,7 @@ export class ServiceChainEndpoint extends $kinds.KindObject {
   static readonly ACCESS: "read";
   /** app-service. */
   get appService(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
 }
 
@@ -802,7 +802,7 @@ export class Subscriber extends $kinds.KindObject {
   get appService(): string | null;
   /** ip-address-list. */
   get ipAddressList(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** subscriber-id-type. Default: `imsi`. */
   get subscriberIdType(): string | null;
@@ -826,7 +826,7 @@ export class SubscriberAttribute extends $kinds.KindObject {
   get export(): string | null;
   /** tm-import. Default: `enabled`. */
   get tmImport(): string | null;
-  /** tm-partition. Default: `Common`. */
+  /** tm-partition. */
   get tmPartition(): string | null;
   /** well-known-attr-id. Default: `not-defined`. */
   get wellKnownAttrId(): string | null;

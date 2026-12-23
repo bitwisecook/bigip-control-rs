@@ -32,6 +32,7 @@ that you use.
 | [Estate transaction](../crates/control/src/blocking/estate.rs) | Durable stage prepare, decision, switch and recovery | Rust and the [C ABI](c/docs/index.md#coordinate-an-estate-stage) expose stage transactions with optional DNS traffic paths. Python has them too, and Go runs the stage of a native workload. In these four, a person can end a stage that no recovery can finish. The other bindings run no stage. |
 | [journal](../crates/journal/src/lib.rs) | Encrypted checkpoints, so that an interrupted transaction can continue | Only in Rust. |
 | [estate::lifecycle](../crates/planner/src/lifecycle.rs) | Managed identity, observations, checked changes and fences | Plans use the identities and the observations. |
+| [logout](../crates/drivers/rest/src/logout.rs) | A wait at the end of a program, until each closed REST session gave its login token back | Python does it at exit. Go has `native.LogOut`, and C has `bigip_logout_wait` and `bigip_logout_all`. In the other native bindings, the close of a connection gives the token back. |
 | [managed](../crates/control/src/lib.rs) | Reads of the managed fields of one object, with a revision | Only in Rust. |
 | [model](../crates/control/src/model/mod.rs) | Typed keys and fields for BIG-IP objects | Native bindings use these types to read views and stage edits. |
 | [LTM endpoint projection](../crates/adaptor/src/projection.rs) | Resolves pool member destinations from their address or linked node and their port | Shared by protocol views and drafts and the Rust object example. |

@@ -70,8 +70,7 @@ components:
         self.assertEqual(tx.preview().warnings, [])
         tx.load(timeout=10)
         preview = tx.preview()
-        # No lab record permits an iApp service, so the preview is not ready.
-        self.assertEqual([b.code for b in preview.blockers], ["bigip.qualify.capability"])
+        self.assertEqual(preview.blockers, [])
         [warning] = preview.warnings
         self.assertEqual(warning["target"], "sys application service /P/shop.app/shop")
         self.assertIn("a double quote or a backslash", warning["reason"])

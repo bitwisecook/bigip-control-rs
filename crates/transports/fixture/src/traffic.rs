@@ -238,7 +238,18 @@ impl Device {
                 "    source-address-translation {{\n        pool {pool}\n        type {kind}\n    }}"
             );
         }
-        let items = object["profilesReference"]["items"].take();
+        let mut items = object["profilesReference"]["items"].take();
+        // In the root folder, tmsh does not find its hidden profile.
+        if object["acmev2Challenge"] == "enabled" {
+            object["acmev2Challenge"] = json!("disabled");
+            let hidden = json!({"fullPath": "/Common/acme-http01", "context": "clientside"});
+            items = json!(
+                [hidden]
+                    .into_iter()
+                    .chain(items.as_array().into_iter().flatten().cloned())
+                    .collect::<Vec<_>>()
+            );
+        }
         let any = items.as_array().is_some_and(|items| !items.is_empty());
         if any {
             blocks.push_str("    profiles {\n");

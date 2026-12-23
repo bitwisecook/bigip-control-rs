@@ -54,6 +54,15 @@ fn the_list_of_managed_fields_tells_what_a_change_can_do() {
         let fields = schema()
             .kinds()
             .any(|k| k.kind.path() == kind && !k.fields.is_empty());
+        // An engine writes these, and not a plan of fields.
+        let by_engine = [
+            "sys/application/service",
+            "sys/extension-packages",
+            "sys/iapps-lx-block",
+            "sys/management-network",
+            "sys/provision",
+        ];
+        let fields = fields && !by_engine.contains(&&*kind);
         assert!(!fields || kinds.contains_key(&kind), "{kind}");
     }
 
@@ -215,7 +224,7 @@ fn the_approved_writes_are_capability_records() {
         "set-field",
         bigip_adaptor::codec::rest::OBJECT_ROUTE
     ));
-    assert_eq!(routes.len(), 116);
+    assert_eq!(routes.len(), 152);
     // The attach of a WAF policy changes the profiles of a virtual server.
     let effects = catalogue().switch_effects();
     assert!(effects.iter().any(|e| &*e.kind == "asm/policy"
@@ -253,6 +262,83 @@ fn the_objects_of_a_native_application_come_and_go_over_both_drivers() {
                 "{operation} of {kind}"
             );
         }
+    }
+}
+
+/// The operations of a kind that have a record for a route, in order.
+fn recorded(kind: &str, route: &str) -> Vec<String> {
+    let routes = bigip_adaptor::appliance::capabilities();
+    let mut found: Vec<_> = routes
+        .into_iter()
+        .filter(|c| c.kind == kind && c.route == route)
+        .map(|c| c.operation.clone())
+        .collect();
+    found.sort_unstable();
+    found
+}
+
+#[test]
+fn a_kind_has_only_the_operations_that_a_run_of_the_hosts_showed() {
+    let route = bigip_adaptor::codec::rest::OBJECT_ROUTE;
+    for kind in [
+        "ltm/profile/server-ssl",
+        "net/tunnels/tunnel",
+        "ltm/cipher/rule",
+        "gtm/rule",
+    ] {
+        assert_eq!(
+            recorded(kind, route),
+            ["create", "delete", "set-field"],
+            "{kind}"
+        );
+    }
+    assert_eq!(recorded("apm/policy/access-policy", route), ["set-field"]);
+}
+
+#[test]
+fn an_engine_without_a_stale_run_is_recorded_for_one_build() {
+    let entries = ["add-part", "remove-part", "set-member-field"];
+    let states = [
+        "activate",
+        "create",
+        "deactivate",
+        "delete",
+        "update-inputs",
+    ];
+    let expected: [(&str, &str, &[&str]); 8] = [
+        (
+            "sys/management-network",
+            "route:tmsh-management-network:1",
+            &["configure-dns", "configure-ntp"],
+        ),
+        ("sys/provision", "route:tmsh-provision:1", &["set-field"]),
+        (
+            "sys/extension-packages",
+            "route:rest-extension-package:1",
+            &["install", "uninstall", "upgrade"],
+        ),
+        (
+            "sys/application/service",
+            "route:rest-iapp-service:1",
+            &["create", "delete", "reconfigure"],
+        ),
+        ("sys/iapps-lx-block", "route:rest-iapps-lx-block:1", &states),
+        ("gtm/server", "route:rest-part:1", &entries),
+        ("gtm/pool/a", "route:rest-part:1", &entries),
+        ("gtm/wideip/a", "route:rest-part:1", &entries),
+    ];
+    let routes = bigip_adaptor::appliance::capabilities();
+    for (kind, route, operations) in expected {
+        assert_eq!(recorded(kind, route), operations, "{kind}");
+        let mut of_kind = routes.iter().filter(|c| c.kind == kind && c.route == route);
+        assert!(
+            of_kind.all(|c| c.build.as_deref() == Some("0.0.3")),
+            "{kind}"
+        );
+    }
+    // These wait for a run that passes.
+    for kind in ["sys/software-install", "cm/device-group"] {
+        assert!(!routes.iter().any(|c| c.kind == kind), "{kind}");
     }
 }
 

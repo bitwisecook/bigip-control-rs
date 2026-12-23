@@ -863,7 +863,7 @@ static inline bigip_got bigip_gtm_distributed_app_get_description(bigip_gtm_dist
                                                                   const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_gtm_distributed_app_get_tm_partition(bigip_gtm_distributed_app object,
                                                                    const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -1409,7 +1409,7 @@ static inline bigip_got bigip_gtm_listener_get_last_hop_pool(bigip_gtm_listener 
 static inline bigip_got bigip_gtm_listener_get_mask(bigip_gtm_listener object, const char **value) {
     return bigip_model_text(object.observation, "mask", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_gtm_listener_get_tm_partition(bigip_gtm_listener object,
                                                             const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -4443,7 +4443,7 @@ static inline bigip_got bigip_gtm_pool_a_get_max_answers_returned(bigip_gtm_pool
 static inline bigip_got bigip_gtm_pool_a_get_monitor(bigip_gtm_pool_a object, const char **value) {
     return bigip_model_text(object.observation, "monitor", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_gtm_pool_a_get_tm_partition(bigip_gtm_pool_a object,
                                                           const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -4618,7 +4618,7 @@ static inline bigip_got bigip_gtm_pool_aaaa_get_monitor(bigip_gtm_pool_aaaa obje
                                                         const char **value) {
     return bigip_model_text(object.observation, "monitor", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_gtm_pool_aaaa_get_tm_partition(bigip_gtm_pool_aaaa object,
                                                              const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -4755,7 +4755,7 @@ static inline bigip_got bigip_gtm_pool_cname_get_manual_resume(bigip_gtm_pool_cn
                                                                const char **value) {
     return bigip_model_text(object.observation, "manual-resume", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_gtm_pool_cname_get_tm_partition(bigip_gtm_pool_cname object,
                                                               const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -4921,7 +4921,7 @@ static inline bigip_got bigip_gtm_pool_mx_get_max_answers_returned(bigip_gtm_poo
                                                                    int64_t *value) {
     return bigip_model_integer(object.observation, "max-answers-returned", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_gtm_pool_mx_get_tm_partition(bigip_gtm_pool_mx object,
                                                            const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -5059,7 +5059,7 @@ static inline bigip_got bigip_gtm_pool_naptr_get_max_answers_returned(bigip_gtm_
                                                                       int64_t *value) {
     return bigip_model_integer(object.observation, "max-answers-returned", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_gtm_pool_naptr_get_tm_partition(bigip_gtm_pool_naptr object,
                                                               const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -5201,7 +5201,7 @@ static inline bigip_got bigip_gtm_pool_srv_get_max_answers_returned(bigip_gtm_po
                                                                     int64_t *value) {
     return bigip_model_integer(object.observation, "max-answers-returned", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_gtm_pool_srv_get_tm_partition(bigip_gtm_pool_srv object,
                                                             const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -5865,7 +5865,7 @@ static inline bigip_got bigip_gtm_wideip_a_get_minimal_response(bigip_gtm_wideip
                                                                 const char **value) {
     return bigip_model_text(object.observation, "minimal-response", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_gtm_wideip_a_get_tm_partition(bigip_gtm_wideip_a object,
                                                             const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -5972,7 +5972,7 @@ static inline bigip_got bigip_gtm_wideip_aaaa_get_minimal_response(bigip_gtm_wid
                                                                    const char **value) {
     return bigip_model_text(object.observation, "minimal-response", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_gtm_wideip_aaaa_get_tm_partition(bigip_gtm_wideip_aaaa object,
                                                                const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -6081,7 +6081,7 @@ static inline bigip_got bigip_gtm_wideip_cname_get_minimal_response(bigip_gtm_wi
                                                                     const char **value) {
     return bigip_model_text(object.observation, "minimal-response", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_gtm_wideip_cname_get_tm_partition(bigip_gtm_wideip_cname object,
                                                                 const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -6199,7 +6199,7 @@ static inline bigip_got bigip_gtm_wideip_mx_get_minimal_response(bigip_gtm_widei
                                                                  const char **value) {
     return bigip_model_text(object.observation, "minimal-response", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_gtm_wideip_mx_get_tm_partition(bigip_gtm_wideip_mx object,
                                                              const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -6308,7 +6308,7 @@ static inline bigip_got bigip_gtm_wideip_naptr_get_minimal_response(bigip_gtm_wi
                                                                     const char **value) {
     return bigip_model_text(object.observation, "minimal-response", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_gtm_wideip_naptr_get_tm_partition(bigip_gtm_wideip_naptr object,
                                                                 const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -6415,7 +6415,7 @@ static inline bigip_got bigip_gtm_wideip_srv_get_minimal_response(bigip_gtm_wide
                                                                   const char **value) {
     return bigip_model_text(object.observation, "minimal-response", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_gtm_wideip_srv_get_tm_partition(bigip_gtm_wideip_srv object,
                                                               const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);

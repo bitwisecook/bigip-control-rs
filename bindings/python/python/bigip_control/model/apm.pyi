@@ -61,7 +61,7 @@ class AaaActiveDirectory(Object):
         """padata. Default: ``none``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def pool(self) -> str | None:
         """pool."""
@@ -91,7 +91,7 @@ class AaaActiveDirectoryTrustedDomains(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def root_domain(self) -> str | None:
         """root-domain."""
@@ -133,7 +133,7 @@ class AaaCrldp(Object):
         """location-specific. Default: ``true``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def pool(self) -> str | None:
         """pool."""
@@ -196,7 +196,7 @@ class AaaEndpointManagementSystem(Object):
         """mdm-token."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def password(self) -> str | None:
         """password."""
@@ -286,7 +286,7 @@ class AaaHttp(Object):
         """location-specific. Default: ``true``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def start_uri(self) -> str | None:
         """start-uri."""
@@ -337,7 +337,7 @@ class AaaKerberos(Object):
         """location-specific. Default: ``true``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def service_name(self) -> str | None:
         """service-name."""
@@ -376,7 +376,7 @@ class AaaKerberosKeytabFile(Object):
         """mode. Default: ``0``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def revision(self) -> int | None:
         """revision. Default: ``0``."""
@@ -433,7 +433,7 @@ class AaaLdap(Object):
         """location-specific. Default: ``true``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def pool(self) -> str | None:
         """pool."""
@@ -472,7 +472,7 @@ class AaaLocaldb(Object):
         """lockout-threshold. Default: ``3``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class AaaOam(Object):
     """apm/aaa/oam.
@@ -526,7 +526,7 @@ class AaaOam(Object):
         """location-specific. Default: ``true``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def transport_security_mode(self) -> str | None:
         """transport-security-mode. Default: ``open``."""
@@ -562,7 +562,7 @@ class AaaOauthProvider(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def token_uri(self) -> str | None:
         """token-uri."""
@@ -592,7 +592,7 @@ class AaaOauthRequest(Object):
         """method. Default: ``post``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def type_(self) -> str | None:
         """type. Default: ``scope-data-request``."""
@@ -628,7 +628,7 @@ class AaaOauthServer(Object):
         """mode. Default: ``client``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def provider_name(self) -> str | None:
         """provider-name."""
@@ -697,7 +697,7 @@ class AaaOcsp(Object):
         """nonce. Default: ``true``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def sign_digest(self) -> str | None:
         """sign-digest. Default: ``sha1``."""
@@ -784,7 +784,7 @@ class AaaPingAccessPropertiesFile(Object):
         """mode. Default: ``0``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def revision(self) -> int | None:
         """revision. Default: ``0``."""
@@ -841,7 +841,7 @@ class AaaRadius(Object):
         """nas-ipv6-address."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def pool(self) -> str | None:
         """pool."""
@@ -889,7 +889,7 @@ class AaaRsaAa(Object):
         """organization."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def soap_endpoint_url(self) -> str | None:
         """soap-endpoint-url."""
@@ -958,7 +958,7 @@ class AaaSaml(Object):
         """name-id-policy-sp-name-qualifier."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def relay_state(self) -> str | None:
         """relay-state."""
@@ -1021,7 +1021,7 @@ class AaaSamlIdpAutomation(Object):
         """metadata-urls."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class AaaSamlIdpConnector(Object):
     """apm/aaa/saml-idp-connector.
@@ -1081,7 +1081,7 @@ class AaaSamlIdpConnector(Object):
         """metadata-cert."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def secondary_idp_certificate(self) -> str | None:
         """secondary-idp-certificate."""
@@ -1135,7 +1135,7 @@ class AaaSecurid(Object):
         """location-specific. Default: ``true``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def source_ip(self) -> str | None:
         """source-ip."""
@@ -1183,7 +1183,7 @@ class AaaTacacsplus(Object):
         """location-specific. Default: ``true``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def pool(self) -> str | None:
         """pool."""
@@ -1246,7 +1246,7 @@ class Acl(Object):
         """location-specific. Default: ``true``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def path_match_case(self) -> str | None:
         """path-match-case. Default: ``true``."""
@@ -1273,7 +1273,7 @@ class ApmAvrConfig(Object):
         """avr-sampling. Default: ``true``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class Application(Object):
     """apm/application.
@@ -1303,7 +1303,7 @@ class Application(Object):
         """id."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class ApplicationFamily(Object):
     """apm/application-family.
@@ -1324,7 +1324,7 @@ class ApplicationFamily(Object):
         """id."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class ApplicationFilter(Object):
     """apm/application-filter.
@@ -1354,7 +1354,7 @@ class ApplicationFilter(Object):
         """int-blocked-applications."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class ClientPackaging(Object):
     """apm/client-packaging.
@@ -1369,7 +1369,7 @@ class ClientPackaging(Object):
         """app-service."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class ClientImage(Object):
     """apm/client/image.
@@ -1417,7 +1417,7 @@ class ConfigurationCaptcha(Object):
         """noscript-url. Default: ``www.google.com/recaptcha/api/fallback``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def private_key(self) -> str | None:
         """private-key."""
@@ -1555,7 +1555,7 @@ class EpsecEpsecPackage(Object):
         """oesis-version."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def revision(self) -> int | None:
         """revision. Default: ``0``."""
@@ -1582,7 +1582,7 @@ class EpsecSoftwareStatus(Object):
     ACCESS: ClassVar[str]
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class KerberosKerberosAuth(Object):
     """apm/kerberos/kerberos-auth.
@@ -1618,7 +1618,7 @@ class LogSetting(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class NtlmMachineAccount(Object):
     """apm/ntlm/machine-account.
@@ -1660,7 +1660,7 @@ class NtlmMachineAccount(Object):
         """netbios-domain-name."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class NtlmNtlmAuth(Object):
     """apm/ntlm/ntlm-auth.
@@ -1681,7 +1681,7 @@ class NtlmNtlmAuth(Object):
         """machine-account-name."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def service_id(self) -> int | None:
         """service-id."""
@@ -1702,7 +1702,7 @@ class OauthDbInstance(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def purge_frequency(self) -> str | None:
         """purge-frequency. Default: ``daily``."""
@@ -1834,7 +1834,7 @@ class OauthOauthClientApp(Object):
         """logo-url."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def redirect_uris(self) -> str | None:
         """redirect-uris."""
@@ -1924,7 +1924,7 @@ class OauthOauthResourceServer(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def regenerate_resource_server_secret(self) -> bool | None:
         """regenerate-resource-server-secret."""
@@ -1960,7 +1960,7 @@ class OauthOauthScope(Object):
         """customization-group."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def scope_description(self) -> str | None:
         """scope-description."""
@@ -2062,7 +2062,7 @@ class PolicyAccessPolicy(Object):
         """max-macro-loop-count. Default: ``1``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def type_(self) -> str | None:
         """type. Default: ``access-policy``."""
@@ -2126,7 +2126,7 @@ class PolicyAccessPolicyEdit(Edit):
     def tm_partition(self) -> str | None: ...
     @tm_partition.setter
     def tm_partition(self, value: str) -> None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     def clear_tm_partition(self) -> None:
         """Clears ``tm-partition``."""
     @property
@@ -2165,7 +2165,7 @@ class PolicyAgentAaaActiveDirectory(Object):
         """max-pwd-reset-attempt. Default: ``3``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def pwd_complexity_check(self) -> str | None:
         """pwd-complexity-check. Default: ``false``."""
@@ -2210,7 +2210,7 @@ class PolicyAgentAaaClientCert(Object):
         """mode. Default: ``request``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class PolicyAgentAaaCrldp(Object):
     """apm/policy/agent/aaa-crldp.
@@ -2225,7 +2225,7 @@ class PolicyAgentAaaCrldp(Object):
         """app-service."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def server(self) -> str | None:
         """server."""
@@ -2264,7 +2264,7 @@ class PolicyAgentAaaHttp(Object):
         """max-logon-attempt. Default: ``3``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def server(self) -> str | None:
         """server."""
@@ -2282,7 +2282,7 @@ class PolicyAgentAaaIdentity(Object):
         """app-service."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class PolicyAgentAaaLdap(Object):
     """apm/policy/agent/aaa-ldap.
@@ -2318,7 +2318,7 @@ class PolicyAgentAaaLdap(Object):
         """modify-type. Default: ``add``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def pwd_complexity_check(self) -> str | None:
         """pwd-complexity-check. Default: ``false``."""
@@ -2357,7 +2357,7 @@ class PolicyAgentAaaLocaldb(Object):
         """max-logon-attempt. Default: ``3``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class PolicyAgentAaaMadm(Object):
     """apm/policy/agent/aaa-madm.
@@ -2372,7 +2372,7 @@ class PolicyAgentAaaMadm(Object):
         """app-service."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def server(self) -> str | None:
         """server."""
@@ -2396,7 +2396,7 @@ class PolicyAgentAaaManagedEndpointNotification(Object):
         """message-title. Default: ``Message``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def server(self) -> str | None:
         """server."""
@@ -2423,7 +2423,7 @@ class PolicyAgentAaaManagedEndpointQuery(Object):
         """network-info. Default: ``false``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def security_info(self) -> str | None:
         """security-info. Default: ``false``."""
@@ -2447,7 +2447,7 @@ class PolicyAgentAaaManagedEndpointStatus(Object):
         """app-service."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def server(self) -> str | None:
         """server."""
@@ -2471,7 +2471,7 @@ class PolicyAgentAaaOauth(Object):
         """grant-type. Default: ``authorization-code``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def redirection_uri(self) -> str | None:
         """redirection-uri. Default: ``https://%{session.server.network.name}/oauth/client/redirect``."""
@@ -2513,7 +2513,7 @@ class PolicyAgentAaaOcsp(Object):
         """ocsp-responder."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class PolicyAgentAaaRadius(Object):
     """apm/policy/agent/aaa-radius.
@@ -2531,7 +2531,7 @@ class PolicyAgentAaaRadius(Object):
         """max-logon-attempt. Default: ``3``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def server(self) -> str | None:
         """server."""
@@ -2594,7 +2594,7 @@ class PolicyAgentAaaRsaAa(Object):
         """out-of-band-phone-min-phone-num. Default: ``1``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def security_question(self) -> str | None:
         """security-question. Default: ``true``."""
@@ -2642,7 +2642,7 @@ class PolicyAgentAaaSaml(Object):
         """app-service."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def server(self) -> str | None:
         """server."""
@@ -2663,7 +2663,7 @@ class PolicyAgentAaaSecurid(Object):
         """max-logon-attempt. Default: ``3``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def server(self) -> str | None:
         """server."""
@@ -2684,7 +2684,7 @@ class PolicyAgentAcctRadius(Object):
         """app-service."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def server(self) -> str | None:
         """server."""
@@ -2702,7 +2702,7 @@ class PolicyAgentAcctTacacsplus(Object):
         """app-service."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def server(self) -> str | None:
         """server."""
@@ -2750,7 +2750,7 @@ class PolicyAgentApplicationFilterLookup(Object):
         """filter-name."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class PolicyAgentApplicationLookup(Object):
     """apm/policy/agent/application-lookup.
@@ -2765,7 +2765,7 @@ class PolicyAgentApplicationLookup(Object):
         """app-service."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class PolicyAgentCategoryLookup(Object):
     """apm/policy/agent/category-lookup.
@@ -2786,7 +2786,7 @@ class PolicyAgentCategoryLookup(Object):
         """lookup-type. Default: ``custom-first``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def reset_on_failure(self) -> str | None:
         """reset-on-failure. Default: ``enable``."""
@@ -2819,7 +2819,7 @@ class PolicyAgentDecisionBox(Object):
         """customization-group."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def type_(self) -> str | None:
         """type. Default: ``decision-box``."""
@@ -2837,7 +2837,7 @@ class PolicyAgentDynamicAcl(Object):
         """app-service."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class PolicyAgentEmail(Object):
     """apm/policy/agent/email.
@@ -2867,7 +2867,7 @@ class PolicyAgentEmail(Object):
         """email-subject."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def smtp_config_name(self) -> str | None:
         """smtp-config-name."""
@@ -2894,7 +2894,7 @@ class PolicyAgentEndingAllow(Object):
         """app-service."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class PolicyAgentEndingDeny(Object):
     """apm/policy/agent/ending-deny.
@@ -2912,7 +2912,7 @@ class PolicyAgentEndingDeny(Object):
         """customization-group."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class PolicyAgentEndingRedirect(Object):
     """apm/policy/agent/ending-redirect.
@@ -2930,7 +2930,7 @@ class PolicyAgentEndingRedirect(Object):
         """close-session. Default: ``true``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def url(self) -> str | None:
         """url."""
@@ -2948,7 +2948,7 @@ class PolicyAgentEndingReject(Object):
         """app-service."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class PolicyAgentEndpointCheckMachineCert(Object):
     """apm/policy/agent/endpoint-check-machine-cert.
@@ -2975,7 +2975,7 @@ class PolicyAgentEndpointCheckMachineCert(Object):
         """ocsp-responder-name."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def save_cert(self) -> str | None:
         """save-cert. Default: ``false``."""
@@ -3017,7 +3017,7 @@ class PolicyAgentEndpointCheckSoftware(Object):
         """continuous-check. Default: ``false``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def type_(self) -> str | None:
         """type. Default: ``antivirus``."""
@@ -3053,7 +3053,7 @@ class PolicyAgentEndpointLinuxCheckFile(Object):
         """files."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class PolicyAgentEndpointLinuxCheckProcess(Object):
     """apm/policy/agent/endpoint-linux-check-process.
@@ -3074,7 +3074,7 @@ class PolicyAgentEndpointLinuxCheckProcess(Object):
         """expression."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class PolicyAgentEndpointMacCheckFile(Object):
     """apm/policy/agent/endpoint-mac-check-file.
@@ -3095,7 +3095,7 @@ class PolicyAgentEndpointMacCheckFile(Object):
         """files."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class PolicyAgentEndpointMacCheckProcess(Object):
     """apm/policy/agent/endpoint-mac-check-process.
@@ -3116,7 +3116,7 @@ class PolicyAgentEndpointMacCheckProcess(Object):
         """expression."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class PolicyAgentEndpointMachineInfo(Object):
     """apm/policy/agent/endpoint-machine-info.
@@ -3131,7 +3131,7 @@ class PolicyAgentEndpointMachineInfo(Object):
         """app-service."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class PolicyAgentEndpointWindowsBrowserCacheCleaner(Object):
     """apm/policy/agent/endpoint-windows-browser-cache-cleaner.
@@ -3167,7 +3167,7 @@ class PolicyAgentEndpointWindowsBrowserCacheCleaner(Object):
         """monitor-webtop. Default: ``false``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def remove_connection_entry(self) -> str | None:
         """remove-connection-entry. Default: ``false``."""
@@ -3191,7 +3191,7 @@ class PolicyAgentEndpointWindowsCheckFile(Object):
         """files."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class PolicyAgentEndpointWindowsCheckProcess(Object):
     """apm/policy/agent/endpoint-windows-check-process.
@@ -3212,7 +3212,7 @@ class PolicyAgentEndpointWindowsCheckProcess(Object):
         """expression."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class PolicyAgentEndpointWindowsCheckRegistry(Object):
     """apm/policy/agent/endpoint-windows-check-registry.
@@ -3233,7 +3233,7 @@ class PolicyAgentEndpointWindowsCheckRegistry(Object):
         """expression."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class PolicyAgentEndpointWindowsGroupPolicy(Object):
     """apm/policy/agent/endpoint-windows-group-policy.
@@ -3257,7 +3257,7 @@ class PolicyAgentEndpointWindowsInfoOs(Object):
         """app-service."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class PolicyAgentEndpointWindowsProtectedWorkspace(Object):
     """apm/policy/agent/endpoint-windows-protected-workspace.
@@ -3290,7 +3290,7 @@ class PolicyAgentEndpointWindowsProtectedWorkspace(Object):
         """close-google-desktop-search. Default: ``true``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def server_group_name(self) -> str | None:
         """server-group-name."""
@@ -3329,7 +3329,7 @@ class PolicyAgentExternalLogonPage(Object):
         """app-service."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def split_username(self) -> str | None:
         """split-username. Default: ``false``."""
@@ -3359,7 +3359,7 @@ class PolicyAgentHttpHeaderModify(Object):
         """app-service."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class PolicyAgentIpGeolocationLookup(Object):
     """apm/policy/agent/ip-geolocation-lookup.
@@ -3395,7 +3395,7 @@ class PolicyAgentIruleEvent(Object):
         """id."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class PolicyAgentKerberos(Object):
     """apm/policy/agent/kerberos.
@@ -3413,7 +3413,7 @@ class PolicyAgentKerberos(Object):
         """max-logon-attempt. Default: ``3``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def request_based_auth(self) -> str | None:
         """request-based-auth. Default: ``true``."""
@@ -3449,7 +3449,7 @@ class PolicyAgentLocaldb(Object):
         """localdb-instance."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def user_name(self) -> str | None:
         """user-name. Default: ``session.logon.last.username``."""
@@ -3470,7 +3470,7 @@ class PolicyAgentLogging(Object):
         """log-message."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def variables(self) -> str | None:
         """variables."""
@@ -3548,7 +3548,7 @@ class PolicyAgentLogonPage(Object):
         """http-401-auth-level. Default: ``none``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def post_var_name1(self) -> str | None:
         """post-var-name1. Default: ``username``."""
@@ -3626,7 +3626,7 @@ class PolicyAgentMessageBox(Object):
         """customization-group."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class PolicyAgentOam(Object):
     """apm/policy/agent/oam.
@@ -3647,7 +3647,7 @@ class PolicyAgentOam(Object):
         """max-logon-attempt. Default: ``3``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def server(self) -> str | None:
         """server."""
@@ -3674,7 +3674,7 @@ class PolicyAgentOauthAuthz(Object):
         """customization-group."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def prompt_for_authorization(self) -> str | None:
         """prompt-for-authorization. Default: ``true``."""
@@ -3707,7 +3707,7 @@ class PolicyAgentOtpGenerate(Object):
         """otp-timeout. Default: ``300``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class PolicyAgentOtpVerify(Object):
     """apm/policy/agent/otp-verify.
@@ -3725,7 +3725,7 @@ class PolicyAgentOtpVerify(Object):
         """max-logon-attempt. Default: ``3``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class PolicyAgentProtocolLookup(Object):
     """apm/policy/agent/protocol-lookup.
@@ -3740,7 +3740,7 @@ class PolicyAgentProtocolLookup(Object):
         """app-service."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class PolicyAgentProxySelect(Object):
     """apm/policy/agent/proxy-select.
@@ -3755,7 +3755,7 @@ class PolicyAgentProxySelect(Object):
         """app-service."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def password(self) -> str | None:
         """password."""
@@ -3791,7 +3791,7 @@ class PolicyAgentResourceAssign(Object):
         """app-service."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def rules(self) -> str | None:
         """rules."""
@@ -3821,7 +3821,7 @@ class PolicyAgentResponseAnalytics(Object):
         """excluded-content-types."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def reset_on_failure(self) -> str | None:
         """reset-on-failure. Default: ``enable``."""
@@ -3854,7 +3854,7 @@ class PolicyAgentRouteDomainSelection(Object):
         """location-specific. Default: ``true``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def route_domain(self) -> str | None:
         """route-domain."""
@@ -3914,7 +3914,7 @@ class PolicyAgentSslBypassLookup(Object):
         """app-service."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class PolicyAgentSslBypassSet(Object):
     """apm/policy/agent/ssl-bypass-set.
@@ -3932,7 +3932,7 @@ class PolicyAgentSslBypassSet(Object):
         """app-service."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class PolicyAgentSslCheck(Object):
     """apm/policy/agent/ssl-check.
@@ -3956,7 +3956,7 @@ class PolicyAgentSsoConfigurationSelect(Object):
         """app-service."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def null(self) -> str | None:
         """null. The device sets it."""
@@ -3980,7 +3980,7 @@ class PolicyAgentTacacsplus(Object):
         """max-logon-attempt. Default: ``3``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def server(self) -> str | None:
         """server."""
@@ -4001,7 +4001,7 @@ class PolicyAgentUrlFilterLookup(Object):
         """filter-name."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class PolicyAgentVariableAssign(Object):
     """apm/policy/agent/variable-assign.
@@ -4016,7 +4016,7 @@ class PolicyAgentVariableAssign(Object):
         """app-service."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def type_(self) -> str | None:
         """type. Default: ``general``."""
@@ -4058,7 +4058,7 @@ class PolicyCustomizationGroup(Object):
         """mode. Default: ``0``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def revision(self) -> int | None:
         """revision. Default: ``0``."""
@@ -4106,7 +4106,7 @@ class PolicyCustomizationLanguages(Object):
         """available."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class PolicyCustomizationSource(Object):
     """apm/policy/customization-source.
@@ -4154,7 +4154,7 @@ class PolicyImageFile(Object):
         """mode. Default: ``0``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def revision(self) -> int | None:
         """revision. Default: ``0``."""
@@ -4202,7 +4202,7 @@ class PolicyPolicyItem(Object):
         """macro."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def rules(self) -> str | None:
         """rules."""
@@ -4266,7 +4266,7 @@ class PolicyPolicyItemEdit(Edit):
     def tm_partition(self) -> str | None: ...
     @tm_partition.setter
     def tm_partition(self, value: str) -> None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     def clear_tm_partition(self) -> None:
         """Clears ``tm-partition``."""
     @property
@@ -4299,7 +4299,7 @@ class PolicyPsyncData(Object):
         """has-location-specific."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def psync_data_file(self) -> str | None:
         """psync-data-file."""
@@ -4350,7 +4350,7 @@ class PolicyPsyncDataFile(Object):
         """mode. Default: ``0``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def revision(self) -> int | None:
         """revision. Default: ``0``."""
@@ -4374,7 +4374,7 @@ class PolicyPsyncDynamicResource(Object):
         """access-profile."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def resource_name(self) -> str | None:
         """resource-name."""
@@ -4404,7 +4404,7 @@ class PolicyPsyncHistory(Object):
         """lso-def-false-obj-list."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def psync_data_file(self) -> str | None:
         """psync-data-file."""
@@ -4446,7 +4446,7 @@ class PolicyPsyncStatus(Object):
         """create-time."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def source_device(self) -> str | None:
         """source-device."""
@@ -4569,7 +4569,7 @@ class ProfileAccess(Object):
         """oauth-profile."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def persistent_cookie(self) -> str | None:
         """persistent-cookie. Default: ``false``."""
@@ -4813,7 +4813,7 @@ class ProfileAccessEdit(Edit):
     def tm_partition(self) -> str | None: ...
     @tm_partition.setter
     def tm_partition(self, value: str) -> None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     def clear_tm_partition(self) -> None:
         """Clears ``tm-partition``."""
     @property
@@ -4973,7 +4973,7 @@ class ProfileConnectivity(Object):
         """location-specific. Default: ``false``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def tunnel_name(self) -> str | None:
         """tunnel-name."""
@@ -5003,7 +5003,7 @@ class ProfileEca(Object):
         """app-service."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class ProfileExchange(Object):
     """apm/profile/exchange.
@@ -5057,7 +5057,7 @@ class ProfileExchange(Object):
         """offline-address-book-url."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def rpc_over_http_auth_type(self) -> str | None:
         """rpc-over-http-auth-type. Default: ``basic``."""
@@ -5111,7 +5111,7 @@ class ProfileOauth(Object):
         """generate-refresh-token. Default: ``true``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def per_user_token_limit(self) -> int | None:
         """per-user-token-limit. Default: ``255``."""
@@ -5228,7 +5228,7 @@ class ProfileOauthplugin(Object):
         """app-service."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class ProfilePingAccess(Object):
     """apm/profile/ping-access.
@@ -5243,7 +5243,7 @@ class ProfilePingAccess(Object):
         """app-service."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def ping_access_properties(self) -> str | None:
         """ping-access-properties."""
@@ -5276,7 +5276,7 @@ class ProfileRemoteDesktop(Object):
         """location-specific. Default: ``false``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class ProfileVdi(Object):
     """apm/profile/vdi.
@@ -5303,7 +5303,7 @@ class ProfileVdi(Object):
         """msrdp-ntlm-auth-name."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class ProfileVmwareView(Object):
     """apm/profile/vmware-view.
@@ -5318,7 +5318,7 @@ class ProfileVmwareView(Object):
         """app-service."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class ProfileWebssh(Object):
     """apm/profile/webssh.
@@ -5345,7 +5345,7 @@ class ReportCustomReport(Object):
         """constraints."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class ReportCustomReportField(Object):
     """apm/report/custom-report-field.
@@ -5372,7 +5372,7 @@ class ReportCustomReportField(Object):
         """tm-name."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def report_name(self) -> str | None:
         """report-name."""
@@ -5396,7 +5396,7 @@ class ReportDefaultReport(Object):
         """app-service."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def report_name(self) -> str | None:
         """report-name."""
@@ -5417,7 +5417,7 @@ class ReportFavoriteReport(Object):
         """app-service."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def report_name(self) -> str | None:
         """report-name."""
@@ -5471,7 +5471,7 @@ class ResourceAppTunnel(Object):
         """location-specific. Default: ``true``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def type_(self) -> str | None:
         """type. Default: ``app-tunnel``."""
@@ -5519,7 +5519,7 @@ class ResourceClientRateClass(Object):
         """mode. Default: ``borrow``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def rate(self) -> int | None:
         """rate."""
@@ -5543,7 +5543,7 @@ class ResourceClientTrafficClassifier(Object):
         """location-specific. Default: ``true``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def entries(self) -> str | None:
         """entries."""
@@ -5576,7 +5576,7 @@ class ResourceIpv6Leasepool(Object):
         """location-specific. Default: ``true``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class ResourceLeasepool(Object):
     """apm/resource/leasepool.
@@ -5597,7 +5597,7 @@ class ResourceLeasepool(Object):
         """location-specific. Default: ``true``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class ResourceNetworkAccess(Object):
     """apm/resource/network-access.
@@ -5765,7 +5765,7 @@ class ResourceNetworkAccess(Object):
         """network-tunnel. Default: ``enabled``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def preserve_source_port_strict(self) -> str | None:
         """preserve-source-port-strict. Default: ``none``."""
@@ -5885,7 +5885,7 @@ class ResourcePortalAccess(Object):
         """location-specific. Default: ``true``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def patching_type(self) -> str | None:
         """patching-type. Default: ``full-patch``."""
@@ -5972,7 +5972,7 @@ class ResourceRemoteDesktopCitrix(Object):
         """log. Default: ``none``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def password_source(self) -> str | None:
         """password-source. Default: ``session.logon.last.password``."""
@@ -6008,7 +6008,7 @@ class ResourceRemoteDesktopCitrixClientBundle(Object):
         """download-url. Default: ``receiver.citrix.com``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def sb_windows_package(self) -> str | None:
         """sb-windows-package."""
@@ -6095,7 +6095,7 @@ class ResourceRemoteDesktopRdp(Object):
         """native-client. Default: ``disabled``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def password_source(self) -> str | None:
         """password-source. Default: ``session.logon.last.password``."""
@@ -6215,7 +6215,7 @@ class ResourceRemoteDesktopVmwareView(Object):
         """log. Default: ``none``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def password_source(self) -> str | None:
         """password-source. Default: ``session.logon.last.password``."""
@@ -6260,7 +6260,7 @@ class ResourceSandbox(Object):
         """max-size. Default: ``0``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def files(self) -> str | None:
         """files."""
@@ -6314,7 +6314,7 @@ class ResourceWebtop(Object):
         """minimize-to-tray. Default: ``true``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def portal_access_start_uri(self) -> str | None:
         """portal-access-start-uri."""
@@ -6362,7 +6362,7 @@ class ResourceWebtopLink(Object):
         """location-specific. Default: ``false``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def sandbox_file(self) -> str | None:
         """sandbox-file."""
@@ -6392,7 +6392,7 @@ class ResourceWebtopSection(Object):
         """initial-state. Default: ``expanded``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def sort_resources(self) -> str | None:
         """sort-resources. Default: ``by-priority``."""
@@ -6416,7 +6416,7 @@ class RiskClass(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class SamlArtifactResolutionService(Object):
     """apm/saml/artifact-resolution-service.
@@ -6455,7 +6455,7 @@ class SamlArtifactResolutionService(Object):
         """location-specific. Default: ``true``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def virtual_server_name(self) -> str | None:
         """virtual-server-name."""
@@ -6500,7 +6500,7 @@ class SamlAuthContextClassList(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class Session(Object):
     """apm/session.
@@ -6539,7 +6539,7 @@ class SsoBasic(Object):
         """oam-server."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def password_source(self) -> str | None:
         """password-source. Default: ``session.sso.token.last.password``."""
@@ -6587,7 +6587,7 @@ class SsoFormBased(Object):
         """oam-server."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def passthru(self) -> str | None:
         """passthru. Default: ``false``."""
@@ -6629,7 +6629,7 @@ class SsoFormBasedv2(Object):
         """log-level. Default: ``notice``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def passthrough_mode(self) -> str | None:
         """passthrough-mode. Default: ``false``."""
@@ -6677,7 +6677,7 @@ class SsoKerberos(Object):
         """method. Default: ``none``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def realm(self) -> str | None:
         """realm."""
@@ -6731,7 +6731,7 @@ class SsoNtlmv1(Object):
         """oam-server."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def password_source(self) -> str | None:
         """password-source. Default: ``session.sso.token.last.password``."""
@@ -6776,7 +6776,7 @@ class SsoNtlmv2(Object):
         """oam-server."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def password_source(self) -> str | None:
         """password-source. Default: ``session.sso.token.last.password``."""
@@ -6809,7 +6809,7 @@ class SsoOauthBearer(Object):
         """oauth-server."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class SsoOauthBearerJwtAccessTokenClaims(Object):
     """apm/sso/oauth-bearer/jwt-access-token-claims.
@@ -6896,7 +6896,7 @@ class SsoSaml(Object):
         """metadata-signkey."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def saml_profiles(self) -> str | None:
         """saml-profiles. Default: ``web-browser-sso``."""
@@ -6935,7 +6935,7 @@ class SsoSamlResource(Object):
         """location-specific. Default: ``false``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def publish_on_webtop(self) -> str | None:
         """publish-on-webtop. Default: ``true``."""
@@ -7022,7 +7022,7 @@ class SsoSamlSpConnector(Object):
         """metadata-cert."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def relay_state(self) -> str | None:
         """relay-state."""
@@ -7073,7 +7073,7 @@ class SwgContentType(Object):
         """app-service."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class SwgScheme(Object):
     """apm/swg-scheme.
@@ -7103,7 +7103,7 @@ class SwgScheme(Object):
         """excluded-content-types."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def safe_search(self) -> str | None:
         """safe-search. Default: ``enable``."""
@@ -7145,7 +7145,7 @@ class UrlFilter(Object):
         """int-confirmed-cats."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def url_filter_type(self) -> str | None:
         """url-filter-type. Default: ``url-filter-swg``."""

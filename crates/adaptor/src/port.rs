@@ -115,8 +115,12 @@ pub enum Step {
     /// The step names the secret; the codec puts the value in the input just
     /// before the send. A preview, a journal and an error hold only the token.
     TmshSecret {
-        /// The command, up to the settings: `modify ltm monitor http /P/x`.
+        /// The command, up to the settings: `modify ltm monitor http /P/x`. That
+        /// for an entry ends in the open block of the entry.
         command: String,
+        /// The other settings of the command. Only a create of an object that
+        /// must have the secret has them.
+        settings: String,
         /// The option of tmsh for the field.
         option: String,
         /// The secret.
@@ -152,6 +156,15 @@ pub enum Step {
     },
 }
 
+/// The text of a [`Step::TmshSecret`] with a value.
+pub(crate) fn secret_command(command: &str, settings: &str, option: &str, value: &str) -> String {
+    if command.ends_with('{') {
+        return format!("{command} {option} {value} }} }}");
+    }
+    let space = if settings.is_empty() { "" } else { " " };
+    format!("{command} {{ {settings}{space}{option} {value} }}")
+}
+
 impl Step {
     /// The native form, for display only.
     #[must_use]
@@ -166,9 +179,10 @@ impl Step {
             } => command.clone(),
             Self::TmshSecret {
                 command,
+                settings,
                 option,
                 token,
-            } => format!("{command} {{ {option} <secret {token}> }}"),
+            } => secret_command(command, settings, option, &format!("<secret {token}>")),
             Self::TmshMerge { stanza } => format!("load sys config merge from-terminal\n{stanza}"),
             Self::Shell {
                 command,
@@ -205,9 +219,16 @@ impl Step {
             Self::Tmsh { command } => json!({"tmsh": command}),
             Self::TmshSecret {
                 command,
+                settings,
                 option,
                 token,
-            } => json!({"tmsh-secret": {"command": command, "option": option, "token": token}}),
+            } => {
+                let mut secret = json!({"command": command, "option": option, "token": token});
+                if !settings.is_empty() {
+                    secret["settings"] = json!(settings);
+                }
+                json!({"tmsh-secret": secret})
+            }
             Self::TmshMerge { stanza } => json!({"tmsh-merge": stanza}),
             Self::Shell { command, input } => json!({"shell": command, "input": input}),
             Self::Form {
@@ -252,6 +273,7 @@ impl Step {
         if let Some(secret) = value.get("tmsh-secret") {
             return Some(Self::TmshSecret {
                 command: secret["command"].as_str()?.into(),
+                settings: secret["settings"].as_str().unwrap_or_default().into(),
                 option: secret["option"].as_str()?.into(),
                 token: serde_json::from_value(secret["token"].clone()).ok()?,
             });
@@ -560,6 +582,8 @@ impl Unit {
         self.operations
             .iter()
             .rev()
+            // The delete of a new object takes its secret away too.
+            .filter(|op| op.field.is_none() || op.inverse != Change::Delete)
             .map(|op| Operation {
                 target: op.target.clone(),
                 field: op.field.clone(),
@@ -2350,6 +2374,7 @@ mod tests {
     fn a_secret_step_keeps_the_token_in_each_form() {
         let step = Step::TmshSecret {
             command: "modify ltm monitor http /P/probe".into(),
+            settings: String::new(),
             option: "password".into(),
             token: bigip_call::secret::SecretToken::new("probe-v1").unwrap(),
         };
@@ -2357,6 +2382,29 @@ mod tests {
         assert_eq!(
             step.native(),
             "modify ltm monitor http /P/probe { password <secret probe-v1> }"
+        );
+        let of_entry = Step::TmshSecret {
+            command: "modify ltm profile client-ssl /P/x cert-key-chain modify { rsa {".into(),
+            settings: String::new(),
+            option: "passphrase".into(),
+            token: bigip_call::secret::SecretToken::new("probe-v1").unwrap(),
+        };
+        assert_eq!(Step::from_json(&of_entry.to_json()), Some(of_entry.clone()));
+        assert!(
+            of_entry
+                .native()
+                .ends_with("{ rsa { passphrase <secret probe-v1> } }")
+        );
+        let new = Step::TmshSecret {
+            command: "create ltm auth radius-server /P/x".into(),
+            settings: "server 192.0.2.9".into(),
+            option: "secret".into(),
+            token: bigip_call::secret::SecretToken::new("probe-v1").unwrap(),
+        };
+        assert_eq!(Step::from_json(&new.to_json()), Some(new.clone()));
+        assert!(
+            new.native()
+                .ends_with("/P/x { server 192.0.2.9 secret <secret probe-v1> }")
         );
         assert!(step.is_tmsh());
     }

@@ -31,7 +31,7 @@ module BigIP
         # description.
         def description: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
       end
 
@@ -75,7 +75,7 @@ module BigIP
         # multibox. Default: <tt>disabled</tt>.
         def multibox: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # perf-monitor.
@@ -142,7 +142,7 @@ module BigIP
         # group.
         def group: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # predefined. Default: <tt>no</tt>.
@@ -174,7 +174,7 @@ module BigIP
         # hints. Default: <tt>0</tt>.
         def hints: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # predefined. Default: <tt>no</tt>.
@@ -506,7 +506,7 @@ module BigIP
         # members.
         def members: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # type.
@@ -532,7 +532,7 @@ module BigIP
         # domains.
         def domains: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
       end
 
@@ -546,7 +546,7 @@ module BigIP
         # app-service.
         def app_service: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # type.

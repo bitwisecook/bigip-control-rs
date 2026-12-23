@@ -120,7 +120,7 @@ impl<'v> Plugin<'v> {
         self.0.text("log-publisher")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -314,7 +314,7 @@ read_kind! {
 }
 
 impl<'v> Workspace<'v> {
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.

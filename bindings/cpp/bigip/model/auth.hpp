@@ -68,7 +68,7 @@ class ApmAuth : public ::bigip::model::Object {
     ::std::optional<::std::string> debug() const { return text_("debug"); }
     /** description. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** profile-access. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> profile_access() const { return text_("profile-access"); }
@@ -117,7 +117,7 @@ class CertLdap : public ::bigip::model::Object {
     ::std::optional<::std::string> login_filter() const { return text_("login-filter"); }
     /** login-name. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> login_name() const { return text_("login-name"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** port. Default: `389`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> port() const { return integer_("port"); }
@@ -196,7 +196,7 @@ class Ldap : public ::bigip::model::Object {
     ::std::optional<::std::string> ignore_unknown_user() const { return text_("ignore-unknown-user"); }
     /** login-attribute. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> login_attribute() const { return text_("login-attribute"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** port. Default: `389`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> port() const { return integer_("port"); }
@@ -242,7 +242,7 @@ class LoginFailures : public ::bigip::model::Object {
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit LoginFailures(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "LoginFailures") {}
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
 };
 
@@ -278,7 +278,7 @@ class Password : public ::bigip::model::Object {
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit Password(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "Password") {}
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
 };
 
@@ -345,7 +345,7 @@ class Radius : public ::bigip::model::Object {
     ::std::optional<::std::string> debug() const { return text_("debug"); }
     /** description. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** retries. Default: `3`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> retries() const { return integer_("retries"); }
@@ -373,7 +373,7 @@ class RadiusServer : public ::bigip::model::Object {
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** description. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** port. Default: `1812`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> port() const { return integer_("port"); }
@@ -503,7 +503,7 @@ class Tacacs : public ::bigip::model::Object {
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** encryption. Default: `enabled`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> encryption() const { return text_("encryption"); }
-    /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** protocol. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> protocol() const { return text_("protocol"); }

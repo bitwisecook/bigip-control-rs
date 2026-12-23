@@ -465,7 +465,11 @@ pub fn plan_with(
         plan: Plan::default(),
     };
     let made = parts::made(edits);
-    for edit in edits {
+    // The secret of a new object comes after its create.
+    let (later, first): (Vec<&Edit>, Vec<&Edit>) = edits
+        .iter()
+        .partition(|edit| parts::made_owner(baselines, &made, edit).is_some());
+    for edit in first.into_iter().chain(later) {
         let key = edit.key();
         if key.parent.is_some()
             && parts::makes(edit)
@@ -475,6 +479,12 @@ pub fn plan_with(
             && !made.contains(root(key))
         {
             planner.plan.blockers.push(parts::no_owner(key));
+            continue;
+        }
+        if let (Edit::Secret { path, token, .. }, Some(target)) =
+            (edit, parts::made_owner(baselines, &made, edit))
+        {
+            planner.new_secret(target, path, token);
             continue;
         }
         planner.edit(edit);
@@ -488,7 +498,8 @@ pub fn plan_with(
 
 /// The part of an object that a field path names: by the field and the name
 /// where the object has more than one collection of parts, else by the name.
-fn part_of<'b>(owner: &'b Observation, parts: &str, part: &str) -> Option<&'b Observation> {
+#[must_use]
+pub fn part_of<'b>(owner: &'b Observation, parts: &str, part: &str) -> Option<&'b Observation> {
     owner
         .parts
         .get(format!("{parts}/{part}").as_str())
@@ -880,6 +891,38 @@ impl Planner<'_> {
         });
     }
 
+    /// Why no edit can change the field: the read did not give a value to compare.
+    fn without_value(
+        &self,
+        baseline: &Observation,
+        path: &FieldPath,
+        object: &Observation,
+        field: &str,
+        before: &FieldState,
+    ) -> Option<Problem> {
+        let key = &baseline.key;
+        let opaque = |message: String| {
+            let code = "bigip.preview.opaque";
+            Some(blocker(Class::Unsupported, code, message, key))
+        };
+        if !matches!(before, FieldState::Unread(_) | FieldState::Opaque(_)) {
+            return None;
+        }
+        let entry = bigip_object::Kind::new(&format!("{}/{field}", object.key.kind.path()));
+        if object.parts.values().any(|part| part.key.kind == entry) {
+            return opaque(format!(
+                "{key} {path} is a collection that no edit replaces: add or delete each entry, of the kind {}",
+                entry.path()
+            ));
+        }
+        if matches!(before, FieldState::Unread(_)) {
+            return Some(self.unread(key, path, &object.key, field));
+        }
+        opaque(format!(
+            "{key} {path} has a value that the catalogue does not understand"
+        ))
+    }
+
     fn field(&mut self, baseline: &Observation, path: &FieldPath, edit: &FieldEdit<'_>) {
         if !self.present(baseline) {
             return;
@@ -910,22 +953,9 @@ impl Planner<'_> {
             return;
         }
         let before = object.field(&field);
-        match &before {
-            FieldState::Unread(_) => {
-                let blocker = self.unread(key, path, &object.key, &field);
-                self.plan.blockers.push(blocker);
-                return;
-            }
-            FieldState::Opaque(_) => {
-                self.plan.blockers.push(blocker(
-                    Class::Unsupported,
-                    "bigip.preview.opaque",
-                    format!("{key} {path} has a value that the catalogue does not understand"),
-                    key,
-                ));
-                return;
-            }
-            _ => {}
+        if let Some(blocker) = self.without_value(baseline, path, object, &field, &before) {
+            self.plan.blockers.push(blocker);
+            return;
         }
         let same = match &change {
             Change::Set(value) => rule_text::shows(&object.key.kind, &field, &before, value),
@@ -983,6 +1013,40 @@ impl Planner<'_> {
         Some(field.form.read(field.omitted.as_deref()?))
     }
 
+    /// A secret field of an object that this plan creates. The delete of the
+    /// object is its inverse too.
+    fn new_secret(&mut self, target: &ObjectRef, path: &FieldPath, token: &SecretToken) {
+        let created =
+            |op: &Operation| op.target == *target && matches!(op.change, Change::Create(_));
+        let Some(field) = path.0.last() else { return };
+        // A create that did not come into the plan has its own problem there.
+        if !self.plan.operations.iter().any(created) {
+            return;
+        }
+        if !is_secret_field(field) {
+            self.plan.blockers.push(no_secret_field(target, path));
+            return;
+        }
+        if self.unreadable(&target.kind, field) {
+            let problem = self.unread(target, path, target, field);
+            self.plan.blockers.push(problem);
+        }
+        self.plan.operations.push(Operation {
+            target: target.clone(),
+            field: Some(field.clone()),
+            change: Change::Secret(token.clone()),
+            inverse: Change::Delete,
+        });
+        self.plan.differences.push(Difference {
+            key: target.clone(),
+            path: FieldPath::new([field.as_ref()]),
+            before: FieldState::Unset,
+            proposed: Proposed::Secret(token.clone(), SecretEvidence::Unknown),
+            classification: Classification::ManagedChange,
+            baseline: None,
+        });
+    }
+
     /// A secret field: written again unless the journal records this token
     /// and the object did not change after.
     fn secret(
@@ -1000,12 +1064,7 @@ impl Planner<'_> {
             return;
         };
         if !is_secret_field(&field) {
-            self.plan.blockers.push(blocker(
-                Class::Invalid,
-                "bigip.preview.secret-field",
-                format!("{key} {path} is not a field for a secret, so it takes no token"),
-                key,
-            ));
+            self.plan.blockers.push(no_secret_field(key, path));
             return;
         }
         let current = recorded;
@@ -1055,7 +1114,9 @@ impl Planner<'_> {
             self.plan.blockers.push(blocker(
                 Class::Invalid,
                 "bigip.preview.secret-value",
-                format!("{key} {name} is a field for a secret: add the object, then give a token"),
+                format!(
+                    "{key} {name} is a field for a secret: give a token for it, and not a value"
+                ),
                 key,
             ));
             return;
@@ -1248,6 +1309,15 @@ fn restore(before: &FieldState) -> Change {
         FieldState::ExplicitNull => Change::Null,
         _ => Change::Clear,
     }
+}
+
+fn no_secret_field(key: &ObjectRef, path: &FieldPath) -> Problem {
+    blocker(
+        Class::Invalid,
+        "bigip.preview.secret-field",
+        format!("{key} {path} is not a field for a secret, so it takes no token"),
+        key,
+    )
 }
 
 fn blocker(class: Class, code: &str, message: String, key: &ObjectRef) -> Problem {

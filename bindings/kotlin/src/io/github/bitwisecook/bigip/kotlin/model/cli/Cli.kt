@@ -34,7 +34,7 @@ val AliasPrivate.tmCommand: String?
 val AliasPrivate.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val AliasPrivate.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -50,7 +50,7 @@ val AliasShared.tmCommand: String?
 val AliasShared.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val AliasShared.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -114,7 +114,7 @@ val Preference.listAllProperties: String?
 val Preference.pager: String?
     get() = pager().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val Preference.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -182,7 +182,7 @@ val Script.verificationStatus: String?
 val Script.appService: String?
     get() = appService().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val Script.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -233,7 +233,7 @@ var ScriptEdit.appService: String
     get() = writeOnly("app-service")
     set(value) = setAppService(value)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 var ScriptEdit.tmPartition: String
     get() = writeOnly("tm-partition")
     set(value) = setTmPartition(value)

@@ -9,6 +9,7 @@
 
 use std::borrow::Cow;
 use std::collections::{BTreeMap, BTreeSet};
+use std::fmt::Write as _;
 
 use bigip_call::{Class, Problem};
 use bigip_conf_tree::{objects::quote, tmsh};
@@ -29,6 +30,8 @@ pub(crate) const SNATPOOL: &str = "snatpool";
 /// The native names of the translation: in tmsh, then in REST.
 const NATIVE: [&str; 2] = ["source-address-translation", "sourceAddressTranslation"];
 const PROFILES: &str = "profiles";
+/// The partition of an object, by the name that the public reference gives it.
+pub(crate) const PARTITION: &str = "tm-partition";
 
 /// The kinds of the catalogue with the fields that it does not have.
 pub(crate) fn kinds(catalogue: &Schema) -> Vec<KindSchema> {
@@ -42,7 +45,6 @@ pub(crate) fn kinds(catalogue: &Schema) -> Vec<KindSchema> {
     ];
     [
         (VIRTUAL, vec![snat, snatpool]),
-        (ADDRESS, vec![]),
         ("ltm/profile/client-ssl", ssl.clone()),
         ("ltm/profile/server-ssl", ssl),
     ]
@@ -50,15 +52,7 @@ pub(crate) fn kinds(catalogue: &Schema) -> Vec<KindSchema> {
     .filter_map(|(kind, fields)| {
         let known = catalogue.get(&Kind::new(kind))?;
         let new = fields.into_iter().filter(|f| known.get(&f.name).is_none());
-        let mut known = new.fold(known.clone(), KindSchema::field);
-        // The public reference gives these a fixed default, but the device takes
-        // it from the destination and the type when it makes the object.
-        for field in &mut known.fields {
-            if has_no_fixed_default(kind, &field.name) {
-                field.omitted = None;
-            }
-        }
-        Some(known)
+        Some(new.fold(known.clone(), KindSchema::field))
     })
     // The catalogue also has a field `null` here, which is no property.
     .chain([KindSchema::new("ltm/virtual/profiles")
@@ -66,11 +60,12 @@ pub(crate) fn kinds(catalogue: &Schema) -> Vec<KindSchema> {
     .collect()
 }
 
-/// Whether the device takes the default of the field from the other fields of a new
-/// object. The public reference names one fixed value for it.
+/// Whether the device takes the default of the field from the name or the other
+/// fields of a new object. The public reference names one fixed value for it.
 #[must_use]
 pub fn has_no_fixed_default(kind: &str, field: &str) -> bool {
     match kind {
+        _ if field == PARTITION => true,
         VIRTUAL => matches!(
             field,
             "mask" | "source" | "translate-address" | "translate-port"
@@ -122,6 +117,41 @@ pub(crate) fn flat(kind: &Kind, reply: &Json) -> Option<Json> {
     }
     reply[SNAT] = snat;
     Some(reply)
+}
+
+/// Reads the ACME challenge from its hidden profile. In the root folder, `list`
+/// with `all-properties` gives this profile and prints the option as `disabled`; in
+/// another folder it gives the option as it is, and no profile.
+pub(crate) fn acme_challenge(input: &mut Input) {
+    if !is_virtual(&input.kind) {
+        return;
+    }
+    let Some([text]) = input.lists.get(PROFILES).map(Vec::as_slice) else {
+        return;
+    };
+    let inside = text.trim().strip_prefix('{');
+    let Some(inside) = inside.and_then(|text| text.strip_suffix('}')) else {
+        return;
+    };
+    let (blocks, complete) = tmsh::stanzas(inside);
+    let hidden = |block: &tmsh::Stanza| {
+        tmsh::unquote(block.header.trim()).trim_start_matches('/') == "Common/acme-http01"
+    };
+    if !complete || !blocks.iter().any(hidden) {
+        return;
+    }
+    let mut others = String::new();
+    for block in blocks.iter().filter(|block| !hidden(block)) {
+        let _ = writeln!(others, "{} {{{}}}", block.header.trim(), block.body);
+    }
+    if others.is_empty() {
+        input.lists.remove(PROFILES);
+    } else {
+        let text = format!("{{\n{others}}}");
+        input.lists.insert(PROFILES.into(), vec![text.into()]);
+    }
+    let words = &mut input.words;
+    words.insert("acmev2-challenge".into(), "enabled".into());
 }
 
 /// Reads the translation of a virtual server from the block of tmsh, and a size

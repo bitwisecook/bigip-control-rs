@@ -1022,3 +1022,326 @@ driver = "tmui"
 route = "route:gui-form:1"
 version = "21.1.0.4"
 build = "0.0.3"
+
+# Four more kinds of one object, with a stale change refused, over REST through
+# Terraform and Ansible (LAB-27). No run has a clear of a field.
+[[capability]]
+id = "ltm/profile/server-ssl#create@rest-object"
+operation = "create"
+kind = "ltm/profile/server-ssl"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/profile/server-ssl#set-field@rest-object"
+operation = "set-field"
+kind = "ltm/profile/server-ssl"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/profile/server-ssl#delete@rest-object"
+operation = "delete"
+kind = "ltm/profile/server-ssl"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "net/tunnels/tunnel#create@rest-object"
+operation = "create"
+kind = "net/tunnels/tunnel"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "net/tunnels/tunnel#set-field@rest-object"
+operation = "set-field"
+kind = "net/tunnels/tunnel"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "net/tunnels/tunnel#delete@rest-object"
+operation = "delete"
+kind = "net/tunnels/tunnel"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/cipher/rule#create@rest-object"
+operation = "create"
+kind = "ltm/cipher/rule"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/cipher/rule#set-field@rest-object"
+operation = "set-field"
+kind = "ltm/cipher/rule"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/cipher/rule#delete@rest-object"
+operation = "delete"
+kind = "ltm/cipher/rule"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "gtm/rule#create@rest-object"
+operation = "create"
+kind = "gtm/rule"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "gtm/rule#set-field@rest-object"
+operation = "set-field"
+kind = "gtm/rule"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "gtm/rule#delete@rest-object"
+operation = "delete"
+kind = "gtm/rule"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+# A field of an imported Access policy, with the apply of it (LAB-27).
+[[capability]]
+id = "apm/policy/access-policy#set-field@rest-object"
+operation = "set-field"
+kind = "apm/policy/access-policy"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+# The onboarding engines, each with a run through Terraform and one through
+# Ansible (LAB-27), for build 0.0.3 only. No run showed yet that a stale change is
+# refused. The same is true for each record from here to the end of the file.
+[[capability]]
+id = "sys/management-network#configure-ntp"
+operation = "configure-ntp"
+kind = "sys/management-network"
+driver = "tmsh"
+route = "route:tmsh-management-network:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "sys/management-network#configure-dns"
+operation = "configure-dns"
+kind = "sys/management-network"
+driver = "tmsh"
+route = "route:tmsh-management-network:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+# A module that goes on and off, through the restart of the REST service.
+[[capability]]
+id = "sys/provision#set-field"
+operation = "set-field"
+kind = "sys/provision"
+driver = "tmsh"
+route = "route:tmsh-provision:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+# One task for each change of a package.
+[[capability]]
+id = "sys/extension-packages#install"
+operation = "install"
+kind = "sys/extension-packages"
+driver = "rest"
+route = "route:rest-extension-package:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "sys/extension-packages#upgrade"
+operation = "upgrade"
+kind = "sys/extension-packages"
+driver = "rest"
+route = "route:rest-extension-package:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "sys/extension-packages#uninstall"
+operation = "uninstall"
+kind = "sys/extension-packages"
+driver = "rest"
+route = "route:rest-extension-package:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+# A classic iApp service from a reviewed template.
+[[capability]]
+id = "sys/application/service#create"
+operation = "create"
+kind = "sys/application/service"
+driver = "rest"
+route = "route:rest-iapp-service:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "sys/application/service#reconfigure"
+operation = "reconfigure"
+kind = "sys/application/service"
+driver = "rest"
+route = "route:rest-iapp-service:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "sys/application/service#delete"
+operation = "delete"
+kind = "sys/application/service"
+driver = "rest"
+route = "route:rest-iapp-service:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+# An iApps LX block and its states.
+[[capability]]
+id = "sys/iapps-lx-block#create"
+operation = "create"
+kind = "sys/iapps-lx-block"
+driver = "rest"
+route = "route:rest-iapps-lx-block:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "sys/iapps-lx-block#activate"
+operation = "activate"
+kind = "sys/iapps-lx-block"
+driver = "rest"
+route = "route:rest-iapps-lx-block:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "sys/iapps-lx-block#update-inputs"
+operation = "update-inputs"
+kind = "sys/iapps-lx-block"
+driver = "rest"
+route = "route:rest-iapps-lx-block:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "sys/iapps-lx-block#deactivate"
+operation = "deactivate"
+kind = "sys/iapps-lx-block"
+driver = "rest"
+route = "route:rest-iapps-lx-block:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "sys/iapps-lx-block#delete"
+operation = "delete"
+kind = "sys/iapps-lx-block"
+driver = "rest"
+route = "route:rest-iapps-lx-block:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+# A virtual server of a server, a member of a pool and a pool of a wide IP, through
+# Ansible only (LAB-27). No run has a clear of a field.
+[[capability]]
+id = "gtm/server#add-part@rest-part"
+operation = "add-part"
+kind = "gtm/server"
+driver = "rest"
+route = "route:rest-part:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "gtm/server#set-member-field@rest-part"
+operation = "set-member-field"
+kind = "gtm/server"
+driver = "rest"
+route = "route:rest-part:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "gtm/server#remove-part@rest-part"
+operation = "remove-part"
+kind = "gtm/server"
+driver = "rest"
+route = "route:rest-part:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "gtm/pool/a#add-part@rest-part"
+operation = "add-part"
+kind = "gtm/pool/a"
+driver = "rest"
+route = "route:rest-part:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "gtm/pool/a#set-member-field@rest-part"
+operation = "set-member-field"
+kind = "gtm/pool/a"
+driver = "rest"
+route = "route:rest-part:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "gtm/pool/a#remove-part@rest-part"
+operation = "remove-part"
+kind = "gtm/pool/a"
+driver = "rest"
+route = "route:rest-part:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "gtm/wideip/a#add-part@rest-part"
+operation = "add-part"
+kind = "gtm/wideip/a"
+driver = "rest"
+route = "route:rest-part:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "gtm/wideip/a#set-member-field@rest-part"
+operation = "set-member-field"
+kind = "gtm/wideip/a"
+driver = "rest"
+route = "route:rest-part:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "gtm/wideip/a#remove-part@rest-part"
+operation = "remove-part"
+kind = "gtm/wideip/a"
+driver = "rest"
+route = "route:rest-part:1"
+version = "21.1.0.4"
+build = "0.0.3"

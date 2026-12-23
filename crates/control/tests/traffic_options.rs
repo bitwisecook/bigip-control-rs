@@ -8,7 +8,7 @@ use bigip_control::blocking::{self, Driver, Drivers, Providers};
 use bigip_control::driver::rest::RestDriver;
 use bigip_control::driver::tmsh::TmshDriver;
 use bigip_control::transport::Connection;
-use bigip_control::{Call, Class, Error, ObjectRef};
+use bigip_control::{Call, Class, Error, ObjectRef, Read};
 use bigip_object::Value;
 use bigip_transport_fixture::Device;
 use serde_json::Value as Json;
@@ -385,13 +385,32 @@ fn the_source_follows_the_destination() -> Result<(), Error> {
     Ok(())
 }
 
+/// tmsh lists the hidden profile of the ACME challenge. It is not one of the
+/// profiles of the program.
+#[test]
+fn the_acme_challenge_is_no_profile_over_tmsh() -> Result<(), Error> {
+    let lab = Lab::new(Route::Tmsh, VIRTUAL)?;
+    lab.create(&[("acmev2-challenge", "enabled".into())])?;
+    let device = lab.adaptor.device("east-a")?;
+    let view = device.load(&lab.call, Read::keys([lab.key.clone()]))?;
+    let found = view.observation(&lab.key).unwrap();
+    let names: Vec<_> = found.parts.keys().collect();
+    assert!(!names.iter().any(|name| name.contains("acme")), "{names:?}");
+    Ok(())
+}
+
 #[test]
 fn a_rate_limit_of_zero_is_no_limit() -> Result<(), Error> {
-    let lab = Lab::new(Route::Tmsh, VIRTUAL)?;
-    lab.create(&[])?;
-    let mut tx = lab.draft(|tx| tx.set(&lab.key, &["rate-limit"], "0".into()));
-    tx.load(&lab.call)?;
-    assert_eq!(tx.preview().to_json()["units"], serde_json::json!([]));
+    for route in [Route::Rest, Route::Tmsh] {
+        for zero in [Value::Integer(0), "0".into()] {
+            let lab = Lab::new(route, VIRTUAL)?;
+            lab.create(&[])?;
+            let mut tx = lab.draft(|tx| tx.set(&lab.key, &["rate-limit"], zero.clone()));
+            tx.load(&lab.call)?;
+            assert_eq!(tx.preview().to_json()["units"], serde_json::json!([]));
+            lab.set("rate-limit", &Value::Integer(100))?;
+        }
+    }
     Ok(())
 }
 
@@ -449,4 +468,43 @@ fn no_option_of_the_catalogue_is_without_a_test() {
             .collect();
         assert_eq!(missing, [""; 0], "{kind}");
     }
+}
+
+/// BIG-IP switches the ACME challenge off when a write replaces the whole list of
+/// profiles (WB-075). So a profile is an entry that is added or deleted, and a write
+/// of the list is refused.
+#[test]
+fn a_change_of_the_profiles_never_writes_the_whole_list() -> Result<(), Error> {
+    for (route, add, delete) in [
+        (Route::Rest, "POST", "DELETE"),
+        (Route::Tmsh, "profiles add {", "profiles delete {"),
+    ] {
+        let lab = Lab::new(route, VIRTUAL)?;
+        lab.create(&[("acmev2-challenge", "enabled".into())])?;
+        lab.device
+            .add_virtual(NEW, &["/Common/tcp", "/Common/http"]);
+        let profile = |name: &str| lab.key.clone().part("ltm/virtual/profiles", name);
+        let mut tx = lab.draft(|tx| {
+            tx.delete(&profile("/Common/tcp"));
+            tx.add(&profile("/Common/f5-tcp-progressive"), vec![]);
+        });
+        tx.load(&lab.call)?;
+        assert!(tx.preview().is_ready(), "{:?}", tx.preview().blockers);
+        let steps = tx.preview().to_json()["units"][0]["steps"].to_string();
+        assert!(steps.contains(add) && steps.contains(delete), "{steps}");
+        assert!(!steps.contains("PATCH") && !steps.contains("replace-all-with"));
+
+        let list = Value::List(vec!["/Common/tcp".into(), "/Common/http".into()]);
+        let mut tx = lab.draft(|tx| tx.set(&lab.key, &["profiles"], list));
+        tx.load(&lab.call)?;
+        let [problem] = &tx.preview().blockers[..] else {
+            panic!("{:?}", tx.preview().blockers);
+        };
+        assert_eq!(problem.code, "bigip.preview.opaque");
+        assert!(
+            problem.message.contains("ltm/virtual/profiles"),
+            "{problem}"
+        );
+    }
+    Ok(())
 }

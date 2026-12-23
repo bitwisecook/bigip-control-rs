@@ -2327,6 +2327,51 @@ fn tmsh_monitor_line(state: &mut State, line: &str, verb: &str, name: &str) -> R
     Ok(())
 }
 
+fn tmsh_plain_line(state: &mut State, line: &str, words: &[&str]) -> Result<(), String> {
+    state.generation += 1;
+    let generation = state.generation;
+    plain::line(&mut state.gtm, generation, words)
+        .unwrap_or_else(|| Err(format!("Syntax Error: the fixture does not model {line}")))
+}
+
+/// The reply to a `list`, with the text of the objects or of the refusal.
+fn tmsh_listing(listed: Result<String, String>) -> TmshReply {
+    let exit = Some(i32::from(listed.is_err()));
+    let (stdout, stderr) = listed.map_or_else(
+        |refusal| (String::new(), refusal),
+        |text| (text, String::new()),
+    );
+    TmshReply {
+        stdout,
+        stderr,
+        exit,
+    }
+}
+
+/// A reply of tmsh without an error.
+fn shown(stdout: String) -> TmshReply {
+    TmshReply {
+        stdout,
+        stderr: String::new(),
+        exit: Some(0),
+    }
+}
+
+/// The answer to a command that does not need the state of the device.
+fn fixed_answer(command: &str) -> Option<String> {
+    if let Some((_, name)) = command.split_once("list sys folder /") {
+        let name = name.split(' ').next().unwrap_or_default();
+        return Some(format!(
+            "sys folder {name} {{\n    traffic-group none\n}}\n"
+        ));
+    }
+    if command == "show sys version" {
+        return Some("Sys::Version\nMain Package\n  Product     BIG-IP\n  Version     21.1.0.4\n  Build       0.0.3\n".into());
+    }
+    // The fixture keeps no LTM policy in tmsh form: a list finds none.
+    command.contains("list ltm policy").then(String::new)
+}
+
 impl Device {
     /// Runs the lines of a `cli transaction` that the fixture models. As on
     /// the device, a line with a syntax error is not in the transaction, and
@@ -2391,13 +2436,7 @@ impl Device {
                     .then_some(())
                     .ok_or_else(|| format!("01020036:3: The requested rule was not found: {line}")),
                 [] => Ok(()),
-                words if inside => {
-                    state.generation += 1;
-                    let generation = state.generation;
-                    plain::line(&mut state.gtm, generation, words).unwrap_or_else(|| {
-                        Err(format!("Syntax Error: the fixture does not model {line}"))
-                    })
-                }
+                words if inside => tmsh_plain_line(&mut state, line, words),
                 _ => Ok(()),
             };
             match result {
@@ -2430,11 +2469,7 @@ impl Device {
         if let Some(message) = failure.filter(|_| submitted) {
             let _ = writeln!(stdout, "transaction failed: {message}");
         }
-        TmshReply {
-            stdout,
-            stderr: String::new(),
-            exit: Some(0),
-        }
+        shown(stdout)
     }
 }
 
@@ -2538,33 +2573,23 @@ impl Device {
         if let Some(reply) = self.state().firewall.tmsh(&command) {
             return reply;
         }
-        if let Some((_, name)) = command.split_once("list sys folder /") {
-            let name = name.split(' ').next().unwrap_or_default();
-            return TmshReply {
-                stdout: format!("sys folder {name} {{\n    traffic-group none\n}}\n"),
-                stderr: String::new(),
-                exit: Some(0),
-            };
+        if let Some(text) = fixed_answer(&command) {
+            return shown(text);
         }
-        if command == "show sys version" {
-            return TmshReply {
-                stdout: "Sys::Version\nMain Package\n  Product     BIG-IP\n  Version     21.1.0.4\n  Build       0.0.3\n".into(),
-                stderr: String::new(),
-                exit: Some(0),
-            };
-        }
-        // The fixture keeps no LTM policy in tmsh form: a list finds none.
-        if command.contains("list ltm policy") {
-            return TmshReply {
-                stdout: String::new(),
-                stderr: String::new(),
-                exit: Some(0),
-            };
+        if let Some(rest) = command.strip_prefix("cd / ; list asm policy ") {
+            return self.state().waf.tmsh_policy(rest);
         }
         if let ["modify", "ltm", "monitor", "http", name, option] =
             command.split(' ').collect::<Vec<_>>().as_slice()
         {
             return self.tmsh_option(name, option);
+        }
+        if let Some(stderr) = plain::without_value(&command) {
+            return TmshReply {
+                stdout: String::new(),
+                stderr,
+                exit: Some(1),
+            };
         }
         let words = tmsh::words(&command);
         let name = words
@@ -2584,31 +2609,17 @@ impl Device {
             return self.tmsh_monitor(rest);
         }
         if let Some(listed) = plain::list(&self.state().gtm, &command) {
-            let exit = Some(i32::from(listed.is_err()));
-            let (stdout, stderr) =
-                listed.map_or_else(|e| (String::new(), e), |t| (t, String::new()));
-            return TmshReply {
-                stdout,
-                stderr,
-                exit,
-            };
+            return tmsh_listing(listed);
         }
         if let Some((_, rest)) = command.split_once("list ltm virtual ") {
             return self.tmsh_virtual(rest.split(' ').next().unwrap_or_default());
         }
         if command.contains("list ltm pool") {
-            return match self.tmsh_pool(&name) {
-                Some(text) => TmshReply {
-                    stdout: text,
-                    stderr: String::new(),
-                    exit: Some(0),
-                },
-                None => TmshReply {
-                    stdout: String::new(),
-                    stderr: format!("01020036:3: The requested pool ({name}) was not found."),
-                    exit: Some(1),
-                },
-            };
+            return tmsh_listing(
+                self.tmsh_pool(&name).ok_or_else(|| {
+                    format!("01020036:3: The requested pool ({name}) was not found.")
+                }),
+            );
         }
         TmshReply {
             stdout: String::new(),
