@@ -108,8 +108,18 @@ pub(crate) fn append(
     Ok(())
 }
 
-/// A blocker for each entry that the plan puts in the place of another one.
-/// The device does not say which of the two comes first.
+/// Whether a new entry on a taken place gets it, and the others move up. The lab
+/// showed it for a wide IP, which also closes the gap of a removed pool. So the
+/// inverse of a removal can find its place taken. A DNS pool keeps the gap.
+fn inserts(kind: &Kind) -> bool {
+    matches!(
+        kind.path().split('/').collect::<Vec<_>>()[..],
+        ["gtm", "wideip", _, "pools"]
+    )
+}
+
+/// A blocker for each entry that the plan puts in the place of another one, if
+/// the device does not say which of the two comes first.
 pub(crate) fn check_places(baselines: &BTreeMap<ObjectRef, Observation>, plan: &mut Plan) {
     let mut checked = BTreeSet::new();
     let mut blockers = Vec::new();
@@ -136,11 +146,19 @@ pub(crate) fn check_places(baselines: &BTreeMap<ObjectRef, Observation>, plan: &
                         || op.field.as_deref() == Some(field))
             })
         };
+        let new = |key: &ObjectRef| {
+            inserts(&key.kind)
+                && plan
+                    .operations
+                    .iter()
+                    .any(|op| op.target == *key && matches!(op.change, Change::Create(_)))
+        };
         let mut taken: BTreeMap<i64, &ObjectRef> = BTreeMap::new();
         for (key, place) in &entries {
             let Some(place) = place else { continue };
             if let Some(other) = taken.insert(*place, key)
-                && (moved(key) || moved(other))
+                && (moved(key) && moved(other)
+                    || (moved(key) || moved(other)) && !(new(key) || new(other)))
             {
                 blockers.push(blocker(
                     Class::Conflict,
