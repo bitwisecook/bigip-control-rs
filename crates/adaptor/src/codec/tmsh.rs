@@ -168,7 +168,16 @@ fn dns_parts(input: &mut Input, folder: &str) {
             Input::new(kind.clone(), name)
         };
         for tmsh::Setting { key, value } in tmsh::settings(&block.body) {
-            if known.is_some_and(|known| known.get(&key).is_some()) {
+            let flag = known.and_then(|known| {
+                known.fields.iter().find_map(|field| {
+                    let (opposite, _) = field.opposite.as_ref()?;
+                    let on = *field.tmsh == *key;
+                    (on || **opposite == *key).then(|| (field.name.as_ref(), on))
+                })
+            });
+            if let Some((name, on)) = flag {
+                part.words.insert(name.into(), on.to_string().into());
+            } else if known.is_some_and(|known| known.get(&key).is_some()) {
                 part.words.insert(key.into(), value.into());
             } else {
                 part.lists.entry(key.into()).or_default().push(value.into());
@@ -1140,7 +1149,7 @@ fn commands(object: &Observation, ops: &[&Operation]) -> Result<Vec<String>, Pro
         .copied()
         .partition(|op| op.target.parent.is_some());
     if own.iter().any(|op| op.change == Change::Delete) {
-        if ops.len() > 1 {
+        if own.len() > 1 || parts.iter().any(|op| op.change != Change::Delete) {
             return Err(Problem::new(
                 Class::Invalid,
                 "bigip.units.delete",
@@ -1171,6 +1180,10 @@ fn commands(object: &Observation, ops: &[&Operation]) -> Result<Vec<String>, Pro
             (_, None) => {}
         }
     }
+    let mut entries = entry_clauses(object, &parts)?;
+    if verb == "create" {
+        settings.append(&mut entries);
+    }
     let mut out = Vec::new();
     if verb == "create" || !settings.is_empty() {
         out.push(format!(
@@ -1178,43 +1191,116 @@ fn commands(object: &Observation, ops: &[&Operation]) -> Result<Vec<String>, Pro
             settings.join(" ")
         ));
     }
-    if !parts.is_empty() {
-        let member_kind = Kind::new(crate::MEMBER);
-        let mut members: Vec<(String, Vec<String>)> = Vec::new();
-        for op in &parts {
-            let member = op.target.name.as_deref().unwrap_or_default();
-            if !object.parts.contains_key(member) {
-                return Err(Problem::new(
-                    Class::Invalid,
-                    "bigip.units.member",
-                    format!("{member} is not in the baseline"),
-                )
-                .target(key.to_string()));
-            }
-            let field_name = op
-                .field
-                .as_deref()
-                .ok_or_else(|| unsupported(key, "no codec adds or removes a member yet".into()))?;
-            let setting = format!(
-                "{} {}",
-                tmsh_name(&member_kind, field_name),
-                tmsh_change(&member_kind, key, field_name, &op.change)?
-            );
-            match members.iter_mut().find(|(m, _)| m == member) {
-                Some((_, settings)) => settings.push(setting),
-                None => members.push((member.to_owned(), vec![setting])),
-            }
-        }
-        let members: Vec<String> = members
-            .iter()
-            .map(|(m, settings)| format!("{} {{ {} }}", quote(m), settings.join(" ")))
-            .collect();
-        out.push(format!(
-            "modify {component} {name} members modify {{ {} }}",
-            members.join(" ")
-        ));
-    }
+    out.extend(
+        entries
+            .into_iter()
+            .map(|clause| format!("modify {component} {name} {clause}")),
+    );
     Ok(out)
+}
+
+/// The word of the collection, the verb, and each entry with its settings.
+type Clause = (String, &'static str, Vec<(String, Vec<String>)>);
+
+/// The clauses that change the entries of an object, such as
+/// `members add { NAME { ratio 2 } }`. A delete comes first, because a new
+/// entry can take the place of an old one.
+fn entry_clauses(object: &Observation, parts: &[&Operation]) -> Result<Vec<String>, Problem> {
+    let owner = &object.key;
+    let mut clauses: Vec<Clause> = Vec::new();
+    for op in parts {
+        let kind = &op.target.kind;
+        let name = op.target.name.as_deref().unwrap_or_default();
+        let (verb, settings) = match (&op.change, op.field.as_deref()) {
+            (Change::Create(fields), _) => {
+                let settings = fields
+                    .iter()
+                    .map(|(field, value)| {
+                        entry_setting(kind, &op.target, field, &Change::Set(value.clone()))
+                    })
+                    .collect::<Result<_, _>>()?;
+                ("add", settings)
+            }
+            (Change::Delete, _) => ("delete", vec![]),
+            (change, field) => {
+                if !object.parts.values().any(|part| part.key == op.target) {
+                    return Err(Problem::new(
+                        Class::Invalid,
+                        "bigip.units.member",
+                        format!("{name} is not in the baseline"),
+                    )
+                    .target(owner.to_string()));
+                }
+                let field = field.unwrap_or_default();
+                ("modify", vec![entry_setting(kind, owner, field, change)?])
+            }
+        };
+        let path = kind.path();
+        let supported = path == crate::MEMBER
+            || crate::codec::dns_entries(&owner.kind).is_some_and(|(_, part)| part == *kind);
+        if !supported {
+            return Err(unsupported(
+                owner,
+                format!("no tmsh route changes an entry of {path}"),
+            ));
+        }
+        let word = path.rsplit('/').next().unwrap_or_default();
+        let at = clauses
+            .iter()
+            .position(|(w, v, _)| w == word && *v == verb)
+            .unwrap_or_else(|| {
+                clauses.push((word.to_owned(), verb, vec![]));
+                clauses.len() - 1
+            });
+        let entries = &mut clauses[at].2;
+        match entries.iter_mut().find(|(entry, _)| entry == name) {
+            Some((_, all)) => all.extend(settings),
+            None => entries.push((name.to_owned(), settings)),
+        }
+    }
+    clauses.sort_by_key(|(_, verb, _)| match *verb {
+        "delete" => 0,
+        "modify" => 1,
+        _ => 2,
+    });
+    Ok(clauses
+        .into_iter()
+        .map(|(word, verb, entries)| {
+            let entries: Vec<String> = entries
+                .iter()
+                .map(|(name, settings)| match verb {
+                    "delete" => quote(name).into_owned(),
+                    _ if settings.is_empty() => format!("{} {{ }}", quote(name)),
+                    _ => format!("{} {{ {} }}", quote(name), settings.join(" ")),
+                })
+                .collect();
+            format!("{word} {verb} {{ {} }}", entries.join(" "))
+        })
+        .collect())
+}
+
+/// One setting of an entry. A flag with two keywords is one of them.
+fn entry_setting(
+    kind: &Kind,
+    key: &ObjectRef,
+    name: &str,
+    change: &Change,
+) -> Result<String, Problem> {
+    if let Some(known) = field(kind, name)
+        && let Some((opposite, _)) = &known.opposite
+    {
+        let on = match change {
+            Change::Set(Value::Flag(on)) => *on,
+            Change::Clear => known.omitted.as_deref() != Some("false"),
+            _ => return Err(unsupported(key, format!("{name} takes only true or false"))),
+        };
+        return Ok(if on { &known.tmsh } else { opposite }.to_string());
+    }
+    Ok(format!(
+        "{} {}",
+        tmsh_name(kind, name),
+        tmsh_change(kind, key, name, change)?
+    ))
 }
 
 fn provisioning_step(op: &Operation) -> Option<Step> {
@@ -1341,12 +1427,15 @@ pub fn units(change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
         let footprint = ops
             .iter()
             .map(|op| match (&op.field, &op.target.parent) {
-                (Some(f), Some(_)) => format!(
-                    "{name}.members.{}.{f}",
-                    op.target.name.as_deref().unwrap_or_default()
-                ),
+                (field, Some(_)) => {
+                    let kind = op.target.kind.path();
+                    let word = kind.rsplit('/').next().unwrap_or_default();
+                    let entry = op.target.name.as_deref().unwrap_or_default();
+                    let field = field.as_deref().map(|f| format!(".{f}"));
+                    format!("{name}.{word}.{entry}{}", field.unwrap_or_default())
+                }
                 (Some(f), None) => format!("{name}.{f}"),
-                (None, _) => name.to_owned(),
+                (None, None) => name.to_owned(),
             })
             .collect();
         let digest = crate::port::baseline_digest(object);

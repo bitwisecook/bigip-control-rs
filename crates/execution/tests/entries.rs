@@ -1,0 +1,404 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+//! Entries of an object: a create and a delete in one fenced transaction,
+//! with recovery and an inverse that leaves the entries of others. No device
+//! has qualified these routes, so the tests take the fresh preview of the
+//! executor and not `qualify`, which refuses them.
+
+use std::collections::BTreeMap;
+use std::sync::Arc;
+
+use bigip_adaptor::codec::rest::RestCodec;
+use bigip_adaptor::port::Unit;
+use bigip_adaptor::{Appliance, Bound, Preview, Writes};
+use bigip_call::Call;
+use bigip_execution::{Executor, MemoryStore, RunRecord, RunState};
+use bigip_object::{ObjectRef, Value};
+use bigip_planner::{Change, Edit, FieldPath};
+use bigip_transport_fixture::{Device, Point, gtm};
+use serde_json::{Value as Json, json};
+
+const POOL: &str = "/P/checkout";
+
+fn appliance(device: &Device) -> Appliance {
+    let codec = RestCodec::new(device.clone());
+    let writes = Writes {
+        transactions: Arc::new(codec.clone()),
+        source: Arc::new(codec.clone()),
+    };
+    Appliance::new("east-a", Bound::Codec(Arc::new(codec)), Some(writes))
+}
+
+fn member(name: &str) -> ObjectRef {
+    ObjectRef::new("ltm/pool", POOL).part("ltm/pool/members", name)
+}
+
+fn add(key: ObjectRef, fields: &[(&str, Value)]) -> Edit {
+    Edit::Add {
+        key,
+        fields: fields
+            .iter()
+            .map(|(name, value)| ((*name).into(), value.clone()))
+            .collect(),
+    }
+}
+
+fn preview(device: &Device, edits: &[Edit]) -> Preview {
+    let appliance = appliance(device);
+    let mut keys: Vec<_> = edits.iter().map(|edit| edit.read_key().clone()).collect();
+    keys.sort();
+    keys.dedup();
+    let view = appliance.load(&Call::new(), &keys).unwrap();
+    appliance.preview(&view, edits)
+}
+
+/// Admits the edits as one run and drives it.
+fn run(device: &Device, store: &MemoryStore, request: &str, edits: &[Edit]) -> RunRecord {
+    let appliance = appliance(device);
+    let call = Call::new();
+    let planned = preview(device, edits);
+    assert_eq!(planned.blockers, vec![]);
+    let fresh = appliance.refresh(&call, &planned, edits).unwrap();
+    let executor = Executor::new(store, &appliance);
+    let run = executor.admit(request, &fresh, edits).unwrap();
+    executor.drive(&call, &run).unwrap()
+}
+
+/// The edits that undo a run, the last operation first.
+fn inverse(record: &RunRecord) -> Vec<Edit> {
+    let units = record
+        .units
+        .iter()
+        .map(|unit| Unit::from_json(unit).unwrap());
+    let units: Vec<_> = units.collect();
+    units
+        .iter()
+        .rev()
+        .flat_map(|unit| unit.each().collect::<Vec<_>>().into_iter().rev())
+        .flat_map(Unit::inverse)
+        .map(|op| match op.change {
+            Change::Create(fields) => Edit::Add {
+                key: op.target,
+                fields,
+            },
+            Change::Delete => Edit::Delete { key: op.target },
+            Change::Set(value) => Edit::Set {
+                path: FieldPath::new([
+                    "members",
+                    op.target.name.as_deref().unwrap(),
+                    op.field.as_deref().unwrap(),
+                ]),
+                key: bigip_planner::root(&op.target).clone(),
+                value,
+            },
+            other => panic!("{other:?}"),
+        })
+        .collect()
+}
+
+fn ratios(device: &Device) -> BTreeMap<String, i64> {
+    let state = device.state();
+    let members = &state.pools[POOL].members;
+    members.iter().map(|(n, m)| (n.clone(), m.ratio)).collect()
+}
+
+fn writes(device: &Device) -> Vec<(String, String)> {
+    let state = device.state();
+    let log = state.log.iter().filter(|(method, _)| method != "GET");
+    log.cloned().collect()
+}
+
+#[test]
+fn a_member_is_added_and_removed_beside_the_others() {
+    let device = Device::with_pool(POOL, &[("/P/web1:8443", 2), ("/P/web2:8443", 3)]);
+    let store = MemoryStore::default();
+    let edits = [
+        add(member("/P/web3:8443"), &[("ratio", 5.into())]),
+        Edit::Delete {
+            key: member("/P/web1:8443"),
+        },
+        Edit::Set {
+            key: ObjectRef::new("ltm/pool", POOL),
+            path: FieldPath::new(["members", "/P/web2:8443", "ratio"]),
+            value: 4.into(),
+        },
+    ];
+    let planned = preview(&device, &edits);
+    assert_eq!(planned.irreversible, vec![]);
+    let units = planned.units_for_execution();
+    assert_eq!(units.len(), 1);
+    assert_eq!(
+        units[0].footprint,
+        ["web3", "web1", "web2"].map(|m| format!("{POOL}.members./P/{m}:8443"))
+    );
+    let record = run(&device, &store, "change", &edits);
+    assert_eq!(record.state, RunState::Committed, "{record:#?}");
+    let after = [("/P/web2:8443".into(), 4), ("/P/web3:8443".into(), 5)];
+    assert_eq!(ratios(&device), after.into());
+
+    // Another writer adds a member. The inverse leaves it.
+    device.state().pools.get_mut(POOL).unwrap().members.insert(
+        "/P/other:80".into(),
+        bigip_transport_fixture::Member {
+            ratio: 9,
+            session: "user-enabled".into(),
+            generation: 1,
+        },
+    );
+    let record = run(&device, &store, "undo", &inverse(&record));
+    assert_eq!(record.state, RunState::Committed, "{record:#?}");
+    let before = [
+        ("/P/other:80".into(), 9),
+        ("/P/web1:8443".into(), 2),
+        ("/P/web2:8443".into(), 3),
+    ];
+    assert_eq!(ratios(&device), before.into());
+}
+
+#[test]
+fn an_entry_that_exists_is_not_written_and_an_absent_one_is_not_removed() {
+    let device = Device::with_pool(POOL, &[("/P/web1:8443", 2)]);
+    let same = Edit::Converge {
+        key: member("/P/web1:8443"),
+        desired: [("ratio".into(), bigip_planner::Desired::Value(2.into()))].into(),
+        managed: ["ratio".into()].into(),
+    };
+    let gone = Edit::Delete {
+        key: member("/P/web9:8443"),
+    };
+    let planned = preview(&device, &[same, gone]);
+    assert_eq!(planned.blockers, vec![]);
+    assert_eq!(planned.units, vec![]);
+    let again = preview(&device, &[add(member("/P/web1:8443"), &[])]);
+    assert_eq!(again.blockers[0].code, "bigip.preview.exists");
+    // An entry of an object that nothing makes has no place.
+    let lost = ObjectRef::new("ltm/pool", "/P/none").part("ltm/pool/members", "/P/web1:80");
+    let planned = preview(&device, &[add(lost, &[])]);
+    assert_eq!(planned.blockers[0].code, "bigip.preview.absent");
+    assert_eq!(writes(&device), []);
+}
+
+#[test]
+fn a_new_pool_takes_its_members_and_its_inverse_removes_all() {
+    let device = Device::with_pool("/P/shared", &[]);
+    let store = MemoryStore::default();
+    let edits = [
+        add(ObjectRef::new("ltm/pool", POOL), &[]),
+        add(member("/P/web1:8443"), &[("ratio", 2.into())]),
+        add(member("/P/web2:8443"), &[]),
+    ];
+    let record = run(&device, &store, "create", &edits);
+    assert_eq!(record.state, RunState::Committed, "{record:#?}");
+    let members = [("/P/web1:8443".into(), 2), ("/P/web2:8443".into(), 1)];
+    assert_eq!(ratios(&device), members.into());
+    let undo = inverse(&record);
+    assert_eq!(preview(&device, &undo).irreversible, vec![]);
+
+    // A member of another writer has no inverse here, so the plan says so.
+    let fields = json!({"name": "/P/other:80"});
+    let mut state = device.state();
+    let pool = state.pools.get_mut(POOL).unwrap();
+    let kept = pool.members.clone();
+    let mut other = kept["/P/web1:8443"].clone();
+    other.ratio = 7;
+    pool.members
+        .insert(fields["name"].as_str().unwrap().into(), other);
+    drop(state);
+    assert_eq!(
+        preview(&device, &undo).irreversible[0].code,
+        "bigip.preview.irreversible"
+    );
+    device.state().pools.get_mut(POOL).unwrap().members = kept;
+    let record = run(&device, &store, "undo", &undo);
+    assert_eq!(record.state, RunState::Committed, "{record:#?}");
+    assert!(!device.state().pools.contains_key(POOL));
+}
+
+#[test]
+fn a_lost_reply_settles_by_the_fence_and_sends_nothing_again() {
+    for (point, committed) in [(Point::AfterApply, true), (Point::BeforeSend, false)] {
+        let device = Device::with_pool(POOL, &[("/P/web1:8443", 2)]);
+        let store = MemoryStore::default();
+        let edits = [add(member("/P/web2:8443"), &[("ratio", 5.into())])];
+        device.fault_at("PATCH", "/mgmt/tm/transaction/", point);
+        let first = run(&device, &store, "lost", &edits);
+        let sent = |device: &Device| {
+            let log = writes(device);
+            log.iter().filter(|(_, p)| p.ends_with("/members")).count()
+        };
+        assert_eq!(sent(&device), 1);
+        device.clear_faults();
+        let appliance = appliance(&device);
+        let executor = Executor::new(&store, &appliance);
+        if committed {
+            assert_eq!(first.state, RunState::InDoubt);
+            let settled = executor
+                .drive(&Call::new(), &bigip_call::RunRef(first.id))
+                .unwrap();
+            assert_eq!(settled.state, RunState::Committed, "{settled:#?}");
+            assert_eq!(ratios(&device)["/P/web2:8443"], 5);
+        } else {
+            assert_ne!(first.state, RunState::Committed);
+            assert!(!ratios(&device).contains_key("/P/web2:8443"));
+        }
+        assert_eq!(sent(&device), 1, "{point:?}");
+    }
+}
+
+#[test]
+fn a_second_writer_of_the_same_entry_stops_the_run() {
+    let device = Device::with_pool(POOL, &[("/P/web1:8443", 2)]);
+    let store = MemoryStore::default();
+    let edits = [add(member("/P/web2:8443"), &[("ratio", 5.into())])];
+    let appliance = appliance(&device);
+    let call = Call::new();
+    let fresh = appliance
+        .refresh(&call, &preview(&device, &edits), &edits)
+        .unwrap();
+    let executor = Executor::new(&store, &appliance);
+    let admitted = executor.admit("late", &fresh, &edits).unwrap();
+    let other = [add(member("/P/web2:8443"), &[("ratio", 7.into())])];
+    let record = run(&device, &MemoryStore::default(), "other", &other);
+    assert_eq!(record.state, RunState::Committed);
+    let record = executor.drive(&call, &admitted).unwrap();
+    assert_eq!(record.state, RunState::NotCommitted, "{record:#?}");
+    assert_eq!(ratios(&device)["/P/web2:8443"], 7);
+}
+
+fn dns() -> Device {
+    let device = Device::with_pool("/P/shared", &[]);
+    let entry = |name: &str, extra: Json| {
+        let mut entry = json!({"name": name, "fullPath": name, "enabled": true});
+        for (field, value) in extra.as_object().unwrap() {
+            entry[field] = value.clone();
+        }
+        entry
+    };
+    let servers = json!({"virtualServersReference": {"items": [
+        entry("/P/a", json!({"destination": "192.0.2.1:80"})),
+        entry("/P/b", json!({"destination": "192.0.2.2:80"})),
+    ]}});
+    let members = json!({"membersReference": {"items": [
+        entry("/P/edge:/P/a", json!({"memberOrder": 0, "ratio": 1})),
+        entry("/P/edge:/P/b", json!({"memberOrder": 1, "ratio": 3})),
+    ]}});
+    let mut state = device.state();
+    for (kind, name, fields) in [
+        ("gtm/server", "/P/edge", servers),
+        ("gtm/pool/a", "/P/answers", members),
+    ] {
+        let object = gtm::object(kind, name, 100, &fields);
+        state
+            .gtm
+            .entry(kind.into())
+            .or_default()
+            .insert(name.into(), object);
+    }
+    drop(state);
+    device
+}
+
+fn dns_member(name: &str) -> ObjectRef {
+    ObjectRef::new("gtm/pool/a", "/P/answers").part("gtm/pool/a/members", name)
+}
+
+fn orders(device: &Device) -> Vec<(String, i64)> {
+    let state = device.state();
+    let items = &state.gtm["gtm/pool/a"]["/P/answers"]["membersReference"]["items"];
+    let mut out: Vec<_> = items
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|m| {
+            let name = m["name"].as_str().unwrap().to_owned();
+            (name, m["memberOrder"].as_i64().unwrap())
+        })
+        .collect();
+    out.sort_by_key(|(_, order)| *order);
+    out
+}
+
+#[test]
+fn a_dns_entry_and_its_pool_member_keep_the_order_of_the_others() {
+    let device = dns();
+    let store = MemoryStore::default();
+    let entry = ObjectRef::new("gtm/server", "/P/edge").part("gtm/server/virtual-servers", "/P/c");
+    let edits = [
+        add(entry, &[("destination", "192.0.2.3:80".into())]),
+        add(dns_member("/P/edge:/P/c"), &[]),
+    ];
+    let record = run(&device, &store, "add", &edits);
+    assert_eq!(record.state, RunState::Committed, "{record:#?}");
+    let all = |names: &[(&str, i64)]| -> Vec<(String, i64)> {
+        names
+            .iter()
+            .map(|(n, o)| (format!("/P/edge:/P/{n}"), *o))
+            .collect()
+    };
+    assert_eq!(orders(&device), all(&[("a", 0), ("b", 1), ("c", 2)]));
+    let undo = run(&device, &store, "undo", &inverse(&record));
+    assert_eq!(undo.state, RunState::Committed, "{undo:#?}");
+    assert_eq!(orders(&device), all(&[("a", 0), ("b", 1)]));
+
+    // The first member goes, and its inverse gives its place back.
+    let first = [Edit::Delete {
+        key: dns_member("/P/edge:/P/a"),
+    }];
+    let record = run(&device, &store, "remove", &first);
+    assert_eq!(orders(&device), all(&[("b", 1)]));
+    run(&device, &store, "restore", &inverse(&record));
+    assert_eq!(orders(&device), all(&[("a", 0), ("b", 1)]));
+
+    // A place that another member has is refused.
+    let taken = [add(
+        dns_member("/P/edge:/P/c"),
+        &[("member-order", 1.into())],
+    )];
+    let planned = preview(&device, &taken);
+    assert_eq!(planned.blockers[0].code, "bigip.preview.exists");
+    assert!(planned.blockers[0].message.contains("member-order 1"));
+}
+
+#[test]
+fn the_pools_of_a_wide_ip_are_written_in_order() {
+    let device = Device::with_pool("/P/shared", &[]);
+    device.add_wide_ip("/P/www.example.net", &[("/P/one", true), ("/P/two", true)]);
+    let store = MemoryStore::default();
+    let name = ObjectRef::new("gtm/wideip/a", "/P/www.example.net");
+    let pool = |pool: &str| name.clone().part("gtm/wideip/a/pools", pool);
+    let edits = [
+        Edit::Delete {
+            key: pool("/P/one"),
+        },
+        add(pool("/P/zero"), &[("order", 0.into()), ("ratio", 2.into())]),
+    ];
+    let record = run(&device, &store, "swap", &edits);
+    assert_eq!(record.state, RunState::Committed, "{record:#?}");
+    assert_eq!(
+        device.state().gtm["gtm/wideip/a"]["/P/www.example.net"]["pools"],
+        json!([
+            {"name": "/P/zero", "order": 0, "ratio": 2},
+            {"name": "/P/two", "order": 1, "ratio": 1},
+        ])
+    );
+    let record = run(&device, &store, "undo", &inverse(&record));
+    assert_eq!(record.state, RunState::Committed, "{record:#?}");
+    let state = device.state();
+    let pools = &state.gtm["gtm/wideip/a"]["/P/www.example.net"]["pools"];
+    assert_eq!(pools[0]["name"], "/P/one");
+    assert_eq!(pools[1]["name"], "/P/two");
+}
+
+#[test]
+fn no_device_has_qualified_a_change_of_the_entries() {
+    let device = Device::with_pool(POOL, &[("/P/web1:8443", 2)]);
+    let edits = [add(member("/P/web2:8443"), &[])];
+    let planned = preview(&device, &edits);
+    let refused = appliance(&device)
+        .qualify(&Call::new(), &planned, &edits)
+        .unwrap_err();
+    assert_eq!(refused.code, "bigip.qualify.capability");
+    assert!(refused.message.contains("add-part of ltm/pool"));
+    assert_eq!(writes(&device), []);
+}

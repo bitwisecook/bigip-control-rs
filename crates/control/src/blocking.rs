@@ -1837,6 +1837,13 @@ fn parts_field(owner: &ObjectRef, part: &ObjectRef) -> Result<String, Problem> {
             })
         })
         .map(|field| field.name.to_string())
+        .or_else(|| {
+            // An entry that no field of the catalogue holds, such as a
+            // member of a DNS pool, is under the last word of its kind.
+            let word = part.kind.path();
+            let word = word.strip_prefix(&owner.kind.path())?.strip_prefix('/')?;
+            (!word.contains('/')).then(|| word.to_owned())
+        })
         .ok_or_else(|| {
             Problem::new(
                 Class::Integrity,

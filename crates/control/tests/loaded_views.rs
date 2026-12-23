@@ -189,8 +189,16 @@ fn each_driver_gives_the_entries_of_dns_objects_as_typed_parts() {
         assert_eq!(
             entries(view, &pool),
             [
-                part("gtm/pool/a/members", "/Common/edge:/P/blue", ""),
-                part("gtm/pool/a/members", "/Common/edge:/P/green", ""),
+                part(
+                    "gtm/pool/a/members",
+                    "/Common/edge:/P/blue",
+                    "member-order=0"
+                ),
+                part(
+                    "gtm/pool/a/members",
+                    "/Common/edge:/P/green",
+                    "member-order=1"
+                ),
             ],
             "{source}"
         );
@@ -222,12 +230,16 @@ fn each_driver_gives_the_entries_of_dns_objects_as_typed_parts() {
     for (format, view) in archives(DNS_OBJECTS, &keys) {
         check(&view, &format!("{format:?}"));
     }
-    let items = |names: [&str; 2]| json!({"isSubcollection": true, "items": names.map(|name| json!({"name": name, "fullPath": name}))});
     let (_, device) = rest(&[
         (
             "gtm/pool/a",
             "/P/answers",
-            json!({"membersReference": items(["/Common/edge:/P/blue", "/Common/edge:/P/green"])}),
+            json!({"membersReference": {"isSubcollection": true, "items": [
+                {"name": "blue", "partition": "Common", "subPath": "edge:/P",
+                 "fullPath": "/Common/edge:/P/blue", "memberOrder": 0},
+                {"name": "green", "partition": "Common", "subPath": "edge:/P",
+                 "fullPath": "/Common/edge:/P/green", "memberOrder": 1}
+            ]}}),
         ),
         (
             "gtm/wideip/a",

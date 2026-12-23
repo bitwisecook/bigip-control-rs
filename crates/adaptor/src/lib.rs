@@ -383,6 +383,27 @@ pub fn schema() -> &'static Schema {
                     })
             })
             .collect();
+        // The catalogue has this kind with no fields.
+        let dns_members: Vec<_> = catalogue
+            .kinds()
+            .filter(|known| known.kind.path().starts_with("gtm/pool/"))
+            .filter_map(|known| codec::dns_entries(&known.kind))
+            .map(|(_, kind)| {
+                KindSchema::new(kind.as_str())
+                    .field(
+                        Field::new("member-order", Form::Integer)
+                            .named("member-order", "memberOrder"),
+                    )
+                    .field(Field::new("ratio", Form::Integer).omitted("1"))
+                    .field(
+                        Field::new("enabled", Form::Flag)
+                            .opposite("disabled", "disabled")
+                            .omitted("true"),
+                    )
+                    .field(Field::new("description", Form::Text).keywords(&["none"]))
+                    .field(Field::new("monitor", Form::Text))
+            })
+            .collect();
         let mut schema = Schema::new(
             catalogue
                 .kinds()
@@ -397,7 +418,8 @@ pub fn schema() -> &'static Schema {
                 ])
                 .chain(steps)
                 .chain(iapps)
-                .chain(wide_ip_pools),
+                .chain(wide_ip_pools)
+                .chain(dns_members),
         );
         schema.supplied = catalogue.supplied;
         schema.digest = catalogue.digest;

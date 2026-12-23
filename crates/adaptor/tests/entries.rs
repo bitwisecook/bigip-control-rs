@@ -1,0 +1,170 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+//! The tmsh commands that add, change and remove the entries of an object.
+
+use std::collections::BTreeMap;
+
+use bigip_adaptor::codec::tmsh::{read_text, units};
+use bigip_adaptor::port::{ChangeSet, Step};
+use bigip_adaptor::{Read, ReadPlan, assemble};
+use bigip_object::{Kind, ObjectRef, Observation, Value};
+use bigip_planner::{Edit, plan, root};
+
+const DEVICE: &str = "\
+gtm wideip a /P/www.example.net {
+    pools {
+        /P/one {
+            order 0
+        }
+        /P/two {
+            order 1
+        }
+    }
+}
+gtm pool a /P/answers {
+    members {
+        /P/edge:/P/a {
+            disabled
+            member-order 0
+        }
+        /P/edge:/P/b {
+            member-order 1
+        }
+    }
+}
+gtm server /P/edge {
+    virtual-servers {
+        /P/a {
+            destination 192.0.2.1:80
+        }
+    }
+}
+ltm pool /P/web {
+    members {
+        /P/web1:80 {
+            address 192.0.2.1
+            ratio 3
+        }
+    }
+}
+";
+
+fn owner(kind: &str, name: &str) -> ObjectRef {
+    ObjectRef::new(kind, name)
+}
+
+fn add(key: ObjectRef, fields: &[(&str, Value)]) -> Edit {
+    let fields = fields.iter().map(|(n, v)| ((*n).into(), v.clone()));
+    Edit::Add {
+        key,
+        fields: fields.collect(),
+    }
+}
+
+fn baselines(edits: &[Edit]) -> BTreeMap<ObjectRef, Observation> {
+    let names: Vec<_> = edits.iter().map(|e| root(e.key()).clone()).collect();
+    let read = ReadPlan {
+        names: names.clone(),
+        ..ReadPlan::default()
+    };
+    names
+        .into_iter()
+        .map(|key| {
+            let batch = read_text(DEVICE, "/", &read, "tmsh");
+            let view = assemble("east", batch, &Read::key(key.clone())).unwrap();
+            let seen = view.observation(&key).unwrap().clone();
+            (key, seen)
+        })
+        .collect()
+}
+
+fn commands(edits: &[Edit]) -> Vec<String> {
+    let baselines = baselines(edits);
+    let plan = plan(&baselines, edits);
+    assert_eq!(plan.blockers, []);
+    let change = ChangeSet {
+        baselines: baselines.into_values().collect(),
+        operations: plan.operations,
+    };
+    let units = units(&change).unwrap();
+    let steps = units.into_iter().flat_map(|unit| unit.steps);
+    steps
+        .map(|step| match step {
+            Step::Tmsh { command } => command,
+            other => panic!("{other:?}"),
+        })
+        .collect()
+}
+
+#[test]
+fn entries_of_a_pool_are_removed_and_then_added() {
+    let member = |name: &str| owner("ltm/pool", "/P/web").part("ltm/pool/members", name);
+    let edits = [
+        add(member("/P/web2:80"), &[("ratio", 2.into())]),
+        Edit::Delete {
+            key: member("/P/web1:80"),
+        },
+    ];
+    assert_eq!(
+        commands(&edits),
+        [
+            "modify ltm pool /P/web members delete { /P/web1:80 }",
+            "modify ltm pool /P/web members add { /P/web2:80 { ratio 2 } }",
+        ]
+    );
+}
+
+#[test]
+fn a_new_pool_has_its_entries_in_its_create() {
+    let pool = owner("ltm/pool", "/P/new");
+    let edits = [
+        add(pool.clone(), &[("description", "ours".into())]),
+        add(pool.part("ltm/pool/members", "/P/web1:80"), &[]),
+    ];
+    assert_eq!(
+        commands(&edits),
+        ["create ltm pool /P/new { description ours members add { /P/web1:80 { } } }"]
+    );
+}
+
+#[test]
+fn dns_entries_take_the_word_of_their_collection_and_the_last_place() {
+    let server = owner("gtm/server", "/P/edge");
+    let pool = owner("gtm/pool/a", "/P/answers");
+    let name = owner("gtm/wideip/a", "/P/www.example.net");
+    let edits = [
+        add(
+            server.part("gtm/server/virtual-servers", "/P/c"),
+            &[("destination", "192.0.2.3:80".into())],
+        ),
+        add(
+            pool.part("gtm/pool/a/members", "/P/edge:/P/c"),
+            &[("enabled", false.into())],
+        ),
+        add(name.part("gtm/wideip/a/pools", "/P/three"), &[]),
+    ];
+    assert_eq!(
+        commands(&edits),
+        [
+            "modify gtm server /P/edge virtual-servers add { /P/c { destination 192.0.2.3:80 } }",
+            "modify gtm pool a /P/answers members add { /P/edge:/P/c { disabled member-order 2 } }",
+            "modify gtm wideip a /P/www.example.net pools add { /P/three { order 2 } }",
+        ]
+    );
+}
+
+#[test]
+fn a_flag_with_two_keywords_is_read_from_each() {
+    let pool = owner("gtm/pool/a", "/P/answers");
+    let edits = [add(pool.clone().part("gtm/pool/a/members", "x"), &[])];
+    let seen = &baselines(&edits)[&pool];
+    let enabled = |name: &str| {
+        let kind = Kind::new("gtm/pool/a/members");
+        let mut parts = seen.parts.values();
+        let part = parts.find(|p| p.key.kind == kind && p.key.name.as_deref() == Some(name));
+        part.unwrap().field("enabled").value().cloned()
+    };
+    assert_eq!(enabled("/P/edge:/P/a"), Some(Value::Flag(false)));
+    assert_ne!(enabled("/P/edge:/P/b"), Some(Value::Flag(false)));
+}
