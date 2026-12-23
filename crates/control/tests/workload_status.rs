@@ -46,6 +46,7 @@ components:
 const POOL: &str = "/mgmt/tm/ltm/pool/~P~web";
 const VIRTUAL: &str = "/mgmt/tm/ltm/virtual/~P~listener";
 const MONITOR: &str = "/mgmt/tm/ltm/monitor/http/~P~probe";
+const FOLDER: &str = "/mgmt/tm/sys/folder/~P";
 const POOL_STATS: &str = "/mgmt/tm/ltm/pool/stats";
 const MEMBER_STATS: &str = "/mgmt/tm/ltm/pool/~P~web/members/stats";
 const VIRTUAL_STATS: &str = "/mgmt/tm/ltm/virtual/stats";
@@ -93,6 +94,7 @@ fn reads() -> Arc<Reads> {
     };
     let device = Reads::default();
     *device.replies.lock().unwrap() = BTreeMap::from([
+        (FOLDER, (200, json!({"fullPath": "/P"}))),
         (
             POOL,
             (
