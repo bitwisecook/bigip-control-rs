@@ -315,6 +315,16 @@ fn a_device_refusal_of_an_operation_out_of_the_role_is_by_role() {
     // An operation that the role permits keeps the problem of the device.
     let member = member_op("/tenant-a/web", "session");
     assert_eq!(editor.grants.classify(native.clone(), &member), native);
+
+    // BIG-IP 21.1.0.4 gives a REST change out of the role as a 400.
+    let body = br#"{"code":400,"message":"\"virtual\" unexpected argument"}"#;
+    let native = bigip_driver_rest::native_error(400, body, bigip_call::RetryClass::Once);
+    let classified = editor.grants.classify(native.clone(), &op);
+    assert_eq!(native.class, Class::Refused);
+    assert_eq!(classified.class, Class::Denied);
+    assert_eq!(classified.delivery, native.delivery);
+    assert_eq!(classified.native.status, Some(400));
+    assert_eq!(editor.grants.classify(native.clone(), &member), native);
 }
 
 #[test]
