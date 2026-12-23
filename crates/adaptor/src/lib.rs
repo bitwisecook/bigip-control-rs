@@ -120,6 +120,10 @@ pub struct ReadPlan {
     /// The kinds to read in full. A family, such as `ltm monitor *`, is every
     /// kind in it.
     pub kinds: BTreeSet<Kind>,
+    /// True for the last read before a commit. A source leaves out what
+    /// needs a request of its own and is not the object, such as the fences
+    /// that give the epoch.
+    pub last: bool,
 }
 
 /// One native object that a codec read, before normalisation.
@@ -1247,10 +1251,10 @@ pub(crate) fn read_codec(
     read: &Read,
 ) -> Result<View, Problem> {
     type Revisions = BTreeSet<(Kind, Option<Box<str>>, Option<u64>)>;
-    let kinds = kinds(read)?;
     let plan = ReadPlan {
         names: read.names.iter().map(source_key).collect(),
-        kinds: kinds.clone(),
+        kinds: kinds(read)?,
+        last: false,
     };
     let revisions = |batch: &Batch| -> Revisions {
         let each = batch.inputs.iter();
@@ -1274,7 +1278,36 @@ pub(crate) fn read_codec(
         }
         batch = again;
     }
-    answer_old_names(&mut batch, &plan, &read.names);
+    view_of(call, authority, source, read, &plan, batch)
+}
+
+/// As [`read_codec`], with one read and no second one to see that the
+/// revisions hold: for the last read before a commit, where each request
+/// more gives another writer more time.
+pub(crate) fn read_once(
+    call: &Call,
+    authority: &str,
+    source: &dyn Source,
+    read: &Read,
+) -> Result<View, Problem> {
+    let plan = ReadPlan {
+        names: read.names.iter().map(source_key).collect(),
+        kinds: kinds(read)?,
+        last: true,
+    };
+    let batch = source.read(call, &plan)?;
+    view_of(call, authority, source, read, &plan, batch)
+}
+
+fn view_of(
+    call: &Call,
+    authority: &str,
+    source: &dyn Source,
+    read: &Read,
+    plan: &ReadPlan,
+    mut batch: Batch,
+) -> Result<View, Problem> {
+    answer_old_names(&mut batch, plan, &read.names);
     let mut partitions = std::collections::BTreeMap::new();
     let mut hidden = BTreeSet::new();
     for key in &batch.absent {

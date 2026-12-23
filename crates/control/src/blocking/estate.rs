@@ -1308,15 +1308,20 @@ fn begin_group_restore(
             })
         })
         .unwrap_or_else(|| failed_run.to_owned());
-    Err(Error::in_doubt(
-        RunRef(recovery_id),
-        "",
-        Problem::new(
-            Class::Unavailable,
-            "bigip.estate.run",
-            "the estate is recovering group compensation after refusal",
-        ),
-    ))
+    // An inverse that stopped before its send gives its own reason.
+    let cause = store
+        .get(&recovery_id)?
+        .filter(|run| matches!(run.state, RunState::NotCommitted | RunState::Refused))
+        .filter(|run| run.id != failed_run)
+        .and_then(|run| bigip_execution::problem_of(&run))
+        .unwrap_or_else(|| {
+            Problem::new(
+                Class::Unavailable,
+                "bigip.estate.run",
+                "the estate is recovering group compensation after refusal",
+            )
+        });
+    Err(Error::in_doubt(RunRef(recovery_id), "", cause))
 }
 
 /// Settles the `ConfigSync` leg of a durably bound, committed group inverse.
@@ -1733,6 +1738,43 @@ fn finish_deferred_inverse(
         .map_err(|error| hold(error.problem().clone()))
 }
 
+/// Checks that the device still shows what the inverse of a participant
+/// left there.
+fn check_inverse_stays(
+    adaptor: &Adaptor,
+    participant: &bigip_execution::estate::Participant,
+    call: &Call,
+) -> Result<(), Problem> {
+    let appliance = adaptor
+        .appliance(&participant.authority)
+        .map_err(|error| error.problem().clone())?;
+    let run = match &participant.revert {
+        Some(id) => adaptor.0.store.get(id)?,
+        None => None,
+    };
+    let (Some(run), Some(writes)) = (run, appliance.writes()) else {
+        return Ok(());
+    };
+    let units = run
+        .units
+        .iter()
+        .map(bigip_adaptor::port::Unit::from_json)
+        .collect::<Result<Vec<_>, _>>()?;
+    let changed = bigip_adaptor::port::overtaken(writes.source.as_ref(), call, &units, &units)?;
+    if changed.is_empty() {
+        return Ok(());
+    }
+    Err(Problem::new(
+        Class::Stale,
+        "bigip.preview.changed",
+        format!(
+            "another writer changed {} after the revert",
+            changed.join(", ")
+        ),
+    )
+    .device(&participant.authority))
+}
+
 fn restore_group_push(
     adaptor: &Adaptor,
     record: &mut EstateRecord,
@@ -1767,6 +1809,9 @@ fn restore_group_push(
                 **revision != group.before.expected && revision.originator == read.local
             })
             .ok_or_else(|| hold(stale()))?;
+        // The revision can also hold a later change of another writer. The
+        // push must not carry that change as the revert.
+        check_inverse_stays(adaptor, &record.participants[index], call).map_err(&hold)?;
         group.expected = Some(expected.clone());
         record.participants[index].revert_sync = Some(group.clone());
         adaptor.0.store.put_estate(record)?;

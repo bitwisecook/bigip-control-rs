@@ -300,7 +300,13 @@ impl<C: TmshCarrier> TmshCodec<C> {
         }
     }
 
-    fn read_named(&self, call: &Call, key: &ObjectRef, batch: &mut Batch) -> Result<(), Problem> {
+    fn read_named(
+        &self,
+        call: &Call,
+        key: &ObjectRef,
+        last: bool,
+        batch: &mut Batch,
+    ) -> Result<(), Problem> {
         if key.kind.path() == bigip_planner::baseline::network::KIND {
             return self.read_network_into(call, key, batch);
         }
@@ -329,7 +335,7 @@ impl<C: TmshCarrier> TmshCodec<C> {
                     "tmsh",
                 );
                 batch.complete &= one.complete;
-                let epoch = if provisioning {
+                let epoch = if provisioning || last {
                     None
                 } else {
                     Some(self.epoch(call, key)?)
@@ -351,7 +357,7 @@ impl<C: TmshCarrier> TmshCodec<C> {
                 if key.kind.path() == "net/route" {
                     self.covers_folder_of(call, key.name.as_deref().unwrap_or_default())?;
                 }
-                if !provisioning {
+                if !provisioning && !last {
                     batch.epochs.insert(key.clone(), self.epoch(call, key)?);
                 }
                 batch.absent.push(key.clone());
@@ -812,7 +818,7 @@ impl<C: TmshCarrier> Source for TmshCodec<C> {
             }
         }
         for key in names {
-            self.read_named(call, key, &mut batch)
+            self.read_named(call, key, plan.last, &mut batch)
                 .map_err(|problem| problem.operation("adaptor.load"))?;
         }
         for kind in plan

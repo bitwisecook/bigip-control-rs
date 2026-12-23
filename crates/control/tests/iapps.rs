@@ -541,7 +541,7 @@ fn tmsh_ownership_markers_also_block_native_changes() {
     let key = pool("/P/shop.app/pool");
     let read = ReadPlan {
         names: vec![key.clone()],
-        kinds: std::collections::BTreeSet::new(),
+        ..ReadPlan::default()
     };
     let batch = read_text(
         "ltm pool /P/shop.app/pool {\n app-service /P/shop.app/shop\n load-balancing-mode round-robin\n}\n",
