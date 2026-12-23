@@ -59,6 +59,20 @@ public final class NodeEdit extends Edit {
     }
 
     /**
+     * Sets: Connection limit. Default: <code>0</code>.
+     *
+     * @param value the value
+     */
+    public void setConnectionLimit(long value) {
+        change("connection-limit", Value.of(value));
+    }
+
+    /** Clears <code>connection-limit</code>: the field takes its default. */
+    public void clearConnectionLimit() {
+        clearField("connection-limit");
+    }
+
+    /**
      * Sets: Description.
      *
      * @param value the value. Null is refused: call <code>clearDescription</code>
@@ -112,20 +126,6 @@ public final class NodeEdit extends Edit {
     /** Clears <code>app-service</code>: the field takes its default. */
     public void clearAppService() {
         clearField("app-service");
-    }
-
-    /**
-     * Sets: connection-limit. Default: <code>0</code>.
-     *
-     * @param value the value
-     */
-    public void setConnectionLimit(long value) {
-        change("connection-limit", Value.of(value));
-    }
-
-    /** Clears <code>connection-limit</code>: the field takes its default. */
-    public void clearConnectionLimit() {
-        clearField("connection-limit");
     }
 
     /**

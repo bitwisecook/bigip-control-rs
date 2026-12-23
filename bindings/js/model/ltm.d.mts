@@ -3914,6 +3914,8 @@ export class Node extends $kinds.KindObject {
   static readonly ACCESS: "manage";
   /** Address. Only a replacement of the object changes it. */
   get address(): string | null;
+  /** Connection limit. Default: `0`. */
+  get connectionLimit(): bigint | null;
   /** Description. */
   get description(): string | null;
   /** Health monitors. Default: `default`. */
@@ -3922,8 +3924,6 @@ export class Node extends $kinds.KindObject {
   get ratio(): bigint | null;
   /** app-service. */
   get appService(): string | null;
-  /** connection-limit. Default: `0`. */
-  get connectionLimit(): bigint | null;
   /** dynamic-ratio. Default: `1`. */
   get dynamicRatio(): bigint | null;
   /** ephemeral. Default: `false`. The device sets it. */
@@ -3951,6 +3951,11 @@ export class NodeEdit extends $kinds.KindEdit {
   set address(value: string);
   /** Clears `address`. */
   clearAddress(): void;
+  /** Connection limit. Default: `0`. */
+  get connectionLimit(): never;
+  set connectionLimit(value: bigint | number);
+  /** Clears `connection-limit`. */
+  clearConnectionLimit(): void;
   /** Description. */
   get description(): never;
   set description(value: string);
@@ -3971,11 +3976,6 @@ export class NodeEdit extends $kinds.KindEdit {
   set appService(value: string);
   /** Clears `app-service`. */
   clearAppService(): void;
-  /** connection-limit. Default: `0`. */
-  get connectionLimit(): never;
-  set connectionLimit(value: bigint | number);
-  /** Clears `connection-limit`. */
-  clearConnectionLimit(): void;
   /** dynamic-ratio. Default: `1`. */
   get dynamicRatio(): never;
   set dynamicRatio(value: bigint | number);
@@ -5100,16 +5100,18 @@ export class PolicyRulesConditions extends $kinds.KindObject {
 export class Pool extends $kinds.KindObject {
   static readonly KIND: "ltm/pool";
   static readonly ACCESS: "manage";
+  /** Allow NAT. Default: `yes`. */
+  get allowNat(): string | null;
   /** Description. */
   get description(): string | null;
   /** Load balancing method. Default: `round-robin`. */
   get loadBalancingMode(): string | null;
+  /** Priority group activation. Default: `0`. */
+  get minActiveMembers(): bigint | null;
   /** Health monitors. */
   get monitor(): string | null;
   /** Members. */
   get members(): $kinds.Parts<PoolMembers>;
-  /** allow-nat. Default: `yes`. */
-  get allowNat(): string | null;
   /** allow-snat. Default: `yes`. */
   get allowSnat(): string | null;
   /** app-service. */
@@ -5128,8 +5130,6 @@ export class Pool extends $kinds.KindObject {
   get linkQosToClient(): string | null;
   /** link-qos-to-server. Default: `65535`. */
   get linkQosToServer(): string | null;
-  /** min-active-members. Default: `0`. */
-  get minActiveMembers(): bigint | null;
   /** min-up-members. Default: `0`. */
   get minUpMembers(): bigint | null;
   /** min-up-members-action. Default: `failover`. */
@@ -5162,6 +5162,11 @@ export class Pool extends $kinds.KindObject {
  */
 export class PoolEdit extends $kinds.KindEdit {
   static readonly KIND: "ltm/pool";
+  /** Allow NAT. Default: `yes`. */
+  get allowNat(): never;
+  set allowNat(value: string);
+  /** Clears `allow-nat`. */
+  clearAllowNat(): void;
   /** Description. */
   get description(): never;
   set description(value: string);
@@ -5172,6 +5177,11 @@ export class PoolEdit extends $kinds.KindEdit {
   set loadBalancingMode(value: string);
   /** Clears `load-balancing-mode`. */
   clearLoadBalancingMode(): void;
+  /** Priority group activation. Default: `0`. */
+  get minActiveMembers(): never;
+  set minActiveMembers(value: bigint | number);
+  /** Clears `min-active-members`. */
+  clearMinActiveMembers(): void;
   /** Health monitors. */
   get monitor(): never;
   set monitor(value: string);
@@ -5179,11 +5189,6 @@ export class PoolEdit extends $kinds.KindEdit {
   clearMonitor(): void;
   /** Members. */
   get members(): $kinds.PartsEdit<PoolMembersEdit>;
-  /** allow-nat. Default: `yes`. */
-  get allowNat(): never;
-  set allowNat(value: string);
-  /** Clears `allow-nat`. */
-  clearAllowNat(): void;
   /** allow-snat. Default: `yes`. */
   get allowSnat(): never;
   set allowSnat(value: string);
@@ -5229,11 +5234,6 @@ export class PoolEdit extends $kinds.KindEdit {
   set linkQosToServer(value: string);
   /** Clears `link-qos-to-server`. */
   clearLinkQosToServer(): void;
-  /** min-active-members. Default: `0`. */
-  get minActiveMembers(): never;
-  set minActiveMembers(value: bigint | number);
-  /** Clears `min-active-members`. */
-  clearMinActiveMembers(): void;
   /** min-up-members. Default: `0`. */
   get minUpMembers(): never;
   set minUpMembers(value: bigint | number);
@@ -5308,8 +5308,12 @@ export class PoolMembers extends $kinds.KindObject {
   get node(): string | null;
   /** Address. Only a replacement of the object changes it. */
   get address(): string | null;
+  /** Connection limit. Default: `0`. */
+  get connectionLimit(): bigint | null;
   /** Description. */
   get description(): string | null;
+  /** Connection rate limit. Default: `disabled`. */
+  get rateLimit(): string | null;
   /** Priority group. Default: `0`. */
   get priorityGroup(): bigint | null;
   /** Ratio. Default: `1`. */
@@ -5320,8 +5324,6 @@ export class PoolMembers extends $kinds.KindObject {
   get session(): string | null;
   /** app-service. */
   get appService(): string | null;
-  /** connection-limit. Default: `0`. */
-  get connectionLimit(): bigint | null;
   /** dynamic-ratio. Default: `1`. */
   get dynamicRatio(): bigint | null;
   /** ephemeral. Default: `false`. The device sets it. */
@@ -5330,8 +5332,6 @@ export class PoolMembers extends $kinds.KindObject {
   get inheritProfile(): string | null;
   /** logging. Default: `disabled`. */
   get logging(): string | null;
-  /** rate-limit. Default: `0`. */
-  get rateLimit(): string | null;
   /** state. */
   get state(): string | null;
   /** traffic-acceleration-status. Default: `none`. */
@@ -5356,11 +5356,21 @@ export class PoolMembersEdit extends $kinds.KindEdit {
   set address(value: string);
   /** Clears `address`. */
   clearAddress(): void;
+  /** Connection limit. Default: `0`. */
+  get connectionLimit(): never;
+  set connectionLimit(value: bigint | number);
+  /** Clears `connection-limit`. */
+  clearConnectionLimit(): void;
   /** Description. */
   get description(): never;
   set description(value: string);
   /** Clears `description`. */
   clearDescription(): void;
+  /** Connection rate limit. Default: `disabled`. */
+  get rateLimit(): never;
+  set rateLimit(value: string);
+  /** Clears `rate-limit`. */
+  clearRateLimit(): void;
   /** Priority group. Default: `0`. */
   get priorityGroup(): never;
   set priorityGroup(value: bigint | number);
@@ -5386,11 +5396,6 @@ export class PoolMembersEdit extends $kinds.KindEdit {
   set appService(value: string);
   /** Clears `app-service`. */
   clearAppService(): void;
-  /** connection-limit. Default: `0`. */
-  get connectionLimit(): never;
-  set connectionLimit(value: bigint | number);
-  /** Clears `connection-limit`. */
-  clearConnectionLimit(): void;
   /** dynamic-ratio. Default: `1`. */
   get dynamicRatio(): never;
   set dynamicRatio(value: bigint | number);
@@ -5406,11 +5411,6 @@ export class PoolMembersEdit extends $kinds.KindEdit {
   set logging(value: string);
   /** Clears `logging`. */
   clearLogging(): void;
-  /** rate-limit. Default: `0`. */
-  get rateLimit(): never;
-  set rateLimit(value: string);
-  /** Clears `rate-limit`. */
-  clearRateLimit(): void;
   /** state. */
   get state(): never;
   set state(value: string);
@@ -9210,6 +9210,8 @@ export class UrlcatQuery extends $kinds.KindObject {
 export class Virtual extends $kinds.KindObject {
   static readonly KIND: "ltm/virtual";
   static readonly ACCESS: "manage";
+  /** Address status. Controls whether this virtual contributes to the health shown for its virtual address. Default: `yes`. */
+  get addressStatus(): string | null;
   /** Description. Operator-supplied description. */
   get description(): string | null;
   /** Destination. Listener address and service port. A BIG-IP address can include a route-domain suffix. */
@@ -9232,8 +9234,6 @@ export class Virtual extends $kinds.KindObject {
   get trafficMatchingCriteria(): string | null;
   /** ACME HTTP-01 challenge. Default: `disabled`. */
   get acmev2Challenge(): string | null;
-  /** address-status. Controls whether this virtual contributes to the health shown for its virtual address. Default: `yes`. */
-  get addressStatus(): string | null;
   /** app-service. Application service that owns the object. */
   get appService(): string | null;
   /** auto-lasthop. Controls automatic last-hop selection for return traffic. Default: `default`. */
@@ -9352,6 +9352,11 @@ export class Virtual extends $kinds.KindObject {
  */
 export class VirtualEdit extends $kinds.KindEdit {
   static readonly KIND: "ltm/virtual";
+  /** Address status. Controls whether this virtual contributes to the health shown for its virtual address. Default: `yes`. */
+  get addressStatus(): never;
+  set addressStatus(value: string);
+  /** Clears `address-status`. */
+  clearAddressStatus(): void;
   /** Description. Operator-supplied description. */
   get description(): never;
   set description(value: string);
@@ -9407,11 +9412,6 @@ export class VirtualEdit extends $kinds.KindEdit {
   set acmev2Challenge(value: string);
   /** Clears `acmev2-challenge`. */
   clearAcmev2Challenge(): void;
-  /** address-status. Controls whether this virtual contributes to the health shown for its virtual address. Default: `yes`. */
-  get addressStatus(): never;
-  set addressStatus(value: string);
-  /** Clears `address-status`. */
-  clearAddressStatus(): void;
   /** app-service. Application service that owns the object. */
   get appService(): never;
   set appService(value: string);

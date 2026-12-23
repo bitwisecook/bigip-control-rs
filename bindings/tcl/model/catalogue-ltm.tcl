@@ -1901,11 +1901,11 @@
         kind ltm/node access manage
         fields {
             address {address address 1 clear_address {} {}}
+            connection_limit {connection-limit integer 1 clear_connection_limit {} {}}
             description {description text 1 clear_description {} {}}
             monitor {monitor monitors 1 clear_monitor {} {}}
             ratio {ratio integer 1 clear_ratio {} {}}
             app_service {app-service text 1 clear_app_service {} {}}
-            connection_limit {connection-limit integer 1 clear_connection_limit {} {}}
             dynamic_ratio {dynamic-ratio integer 1 clear_dynamic_ratio {} {}}
             ephemeral {ephemeral text 0 clear_ephemeral {} {}}
             logging {logging text 1 clear_logging {} {}}
@@ -2460,11 +2460,12 @@
     Pool {
         kind ltm/pool access manage
         fields {
+            allow_nat {allow-nat text 1 clear_allow_nat {} {}}
             description {description text 1 clear_description {} {}}
             load_balancing_mode {load-balancing-mode text 1 clear_load_balancing_mode {} {}}
+            min_active_members {min-active-members integer 1 clear_min_active_members {} {}}
             monitor {monitor monitors 1 clear_monitor {} {}}
             members {members parts 1 clear_members ::bigip::model::ltm::PoolMembers ::bigip::model::ltm::PoolMembersEdit}
-            allow_nat {allow-nat text 1 clear_allow_nat {} {}}
             allow_snat {allow-snat text 1 clear_allow_snat {} {}}
             app_service {app-service text 1 clear_app_service {} {}}
             autoscale_group_id {autoscale-group-id text 1 clear_autoscale_group_id {} {}}
@@ -2474,7 +2475,6 @@
             ip_tos_to_server {ip-tos-to-server text 1 clear_ip_tos_to_server {} {}}
             link_qos_to_client {link-qos-to-client text 1 clear_link_qos_to_client {} {}}
             link_qos_to_server {link-qos-to-server text 1 clear_link_qos_to_server {} {}}
-            min_active_members {min-active-members integer 1 clear_min_active_members {} {}}
             min_up_members {min-up-members integer 1 clear_min_up_members {} {}}
             min_up_members_action {min-up-members-action text 1 clear_min_up_members_action {} {}}
             min_up_members_checking {min-up-members-checking text 1 clear_min_up_members_checking {} {}}
@@ -2494,18 +2494,18 @@
         fields {
             node {node link 1 clear_node {} {}}
             address {address address 1 clear_address {} {}}
+            connection_limit {connection-limit integer 1 clear_connection_limit {} {}}
             description {description text 1 clear_description {} {}}
+            rate_limit {rate-limit text 1 clear_rate_limit {} {}}
             priority_group {priority-group integer 1 clear_priority_group {} {}}
             ratio {ratio integer 1 clear_ratio {} {}}
             monitor {monitor monitors 1 clear_monitor {} {}}
             session {session text 1 clear_session {} {}}
             app_service {app-service text 1 clear_app_service {} {}}
-            connection_limit {connection-limit integer 1 clear_connection_limit {} {}}
             dynamic_ratio {dynamic-ratio integer 1 clear_dynamic_ratio {} {}}
             ephemeral {ephemeral text 0 clear_ephemeral {} {}}
             inherit_profile {inherit-profile text 1 clear_inherit_profile {} {}}
             logging {logging text 1 clear_logging {} {}}
-            rate_limit {rate-limit text 1 clear_rate_limit {} {}}
             state {state text 1 clear_state {} {}}
             traffic_acceleration_status {traffic-acceleration-status text 1 clear_traffic_acceleration_status {} {}}
             profiles {profiles links 1 clear_profiles {} {}}
@@ -4064,6 +4064,7 @@
     Virtual {
         kind ltm/virtual access manage
         fields {
+            address_status {address-status text 1 clear_address_status {} {}}
             description {description text 1 clear_description {} {}}
             destination {destination endpoint 1 clear_destination {} {}}
             ip_protocol {ip-protocol text 1 clear_ip_protocol {} {}}
@@ -4075,7 +4076,6 @@
             vlans_enabled {vlans-enabled flag 1 clear_vlans_enabled {} {}}
             traffic_matching_criteria {traffic-matching-criteria link 1 clear_traffic_matching_criteria {} {}}
             acmev2_challenge {acmev2-challenge text 1 clear_acmev2_challenge {} {}}
-            address_status {address-status text 1 clear_address_status {} {}}
             app_service {app-service text 1 clear_app_service {} {}}
             auto_lasthop {auto-lasthop text 1 clear_auto_lasthop {} {}}
             bwc_policy {bwc-policy text 1 clear_bwc_policy {} {}}

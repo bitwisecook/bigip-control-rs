@@ -44,6 +44,20 @@ public final class PoolEdit extends Edit {
     }
 
     /**
+     * Sets: Allow NAT. Default: <code>yes</code>.
+     *
+     * @param value the value. Null is refused: call <code>clearAllowNat</code>
+     */
+    public void setAllowNat(String value) {
+        change("allow-nat", value, "clearAllowNat");
+    }
+
+    /** Clears <code>allow-nat</code>: the field takes its default. */
+    public void clearAllowNat() {
+        clearField("allow-nat");
+    }
+
+    /**
      * Sets: Description.
      *
      * @param value the value. Null is refused: call <code>clearDescription</code>
@@ -72,6 +86,20 @@ public final class PoolEdit extends Edit {
     }
 
     /**
+     * Sets: Priority group activation. Default: <code>0</code>.
+     *
+     * @param value the value
+     */
+    public void setMinActiveMembers(long value) {
+        change("min-active-members", Value.of(value));
+    }
+
+    /** Clears <code>min-active-members</code>: the field takes its default. */
+    public void clearMinActiveMembers() {
+        clearField("min-active-members");
+    }
+
+    /**
      * Sets: Health monitors.
      *
      * @param value the value. Null is refused: call <code>clearMonitor</code>
@@ -92,20 +120,6 @@ public final class PoolEdit extends Edit {
      */
     public PartsEdit<PoolMembersEdit> members() {
         return parts("members", PoolMembersEdit::new);
-    }
-
-    /**
-     * Sets: allow-nat. Default: <code>yes</code>.
-     *
-     * @param value the value. Null is refused: call <code>clearAllowNat</code>
-     */
-    public void setAllowNat(String value) {
-        change("allow-nat", value, "clearAllowNat");
-    }
-
-    /** Clears <code>allow-nat</code>: the field takes its default. */
-    public void clearAllowNat() {
-        clearField("allow-nat");
     }
 
     /**
@@ -232,20 +246,6 @@ public final class PoolEdit extends Edit {
     /** Clears <code>link-qos-to-server</code>: the field takes its default. */
     public void clearLinkQosToServer() {
         clearField("link-qos-to-server");
-    }
-
-    /**
-     * Sets: min-active-members. Default: <code>0</code>.
-     *
-     * @param value the value
-     */
-    public void setMinActiveMembers(long value) {
-        change("min-active-members", Value.of(value));
-    }
-
-    /** Clears <code>min-active-members</code>: the field takes its default. */
-    public void clearMinActiveMembers() {
-        clearField("min-active-members");
     }
 
     /**

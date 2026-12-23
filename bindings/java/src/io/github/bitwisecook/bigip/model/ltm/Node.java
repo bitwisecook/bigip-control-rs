@@ -58,6 +58,16 @@ public final class Node extends TypedObject {
     }
 
     /**
+     * Connection limit. Default: <code>0</code>.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public OptionalLong connectionLimit() {
+        return readInteger("connection-limit");
+    }
+
+    /**
      * Description.
      *
      * @return the value, or empty when it is not set or is null
@@ -95,16 +105,6 @@ public final class Node extends TypedObject {
      */
     public Optional<String> appService() {
         return readText("app-service");
-    }
-
-    /**
-     * connection-limit. Default: <code>0</code>.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public OptionalLong connectionLimit() {
-        return readInteger("connection-limit");
     }
 
     /**

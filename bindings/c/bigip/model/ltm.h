@@ -10706,6 +10706,10 @@ static inline bool bigip_ltm_node_of(const bigip_observation *observation, bigip
 static inline bigip_got bigip_ltm_node_get_address(bigip_ltm_node object, const char **value) {
     return bigip_model_text(object.observation, "address", value);
 }
+/** Connection limit. Default: `0`. */
+static inline bigip_got bigip_ltm_node_get_connection_limit(bigip_ltm_node object, int64_t *value) {
+    return bigip_model_integer(object.observation, "connection-limit", value);
+}
 /** Description. */
 static inline bigip_got bigip_ltm_node_get_description(bigip_ltm_node object, const char **value) {
     return bigip_model_text(object.observation, "description", value);
@@ -10721,10 +10725,6 @@ static inline bigip_got bigip_ltm_node_get_ratio(bigip_ltm_node object, int64_t 
 /** app-service. */
 static inline bigip_got bigip_ltm_node_get_app_service(bigip_ltm_node object, const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
-}
-/** connection-limit. Default: `0`. */
-static inline bigip_got bigip_ltm_node_get_connection_limit(bigip_ltm_node object, int64_t *value) {
-    return bigip_model_integer(object.observation, "connection-limit", value);
 }
 /** dynamic-ratio. Default: `1`. */
 static inline bigip_got bigip_ltm_node_get_dynamic_ratio(bigip_ltm_node object, int64_t *value) {
@@ -10771,6 +10771,16 @@ static inline bigip_result bigip_ltm_node_clear_address(bigip_ltm_node_edit edit
                                                         bigip_error **error) {
     return bigip_model_clear(&edit.edit, "address", error);
 }
+/** Sets `connection-limit`. */
+static inline bigip_result bigip_ltm_node_set_connection_limit(bigip_ltm_node_edit edit,
+                                                               int64_t value, bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "connection-limit", value, error);
+}
+/** Gives `connection-limit` back its default. */
+static inline bigip_result bigip_ltm_node_clear_connection_limit(bigip_ltm_node_edit edit,
+                                                                 bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "connection-limit", error);
+}
 /** Sets `description`. */
 static inline bigip_result bigip_ltm_node_set_description(bigip_ltm_node_edit edit,
                                                           const char *value, bigip_error **error) {
@@ -10810,16 +10820,6 @@ static inline bigip_result bigip_ltm_node_set_app_service(bigip_ltm_node_edit ed
 static inline bigip_result bigip_ltm_node_clear_app_service(bigip_ltm_node_edit edit,
                                                             bigip_error **error) {
     return bigip_model_clear(&edit.edit, "app-service", error);
-}
-/** Sets `connection-limit`. */
-static inline bigip_result bigip_ltm_node_set_connection_limit(bigip_ltm_node_edit edit,
-                                                               int64_t value, bigip_error **error) {
-    return bigip_model_set_integer(&edit.edit, "connection-limit", value, error);
-}
-/** Gives `connection-limit` back its default. */
-static inline bigip_result bigip_ltm_node_clear_connection_limit(bigip_ltm_node_edit edit,
-                                                                 bigip_error **error) {
-    return bigip_model_clear(&edit.edit, "connection-limit", error);
 }
 /** Sets `dynamic-ratio`. */
 static inline bigip_result bigip_ltm_node_set_dynamic_ratio(bigip_ltm_node_edit edit, int64_t value,
@@ -13652,6 +13652,10 @@ bigip_ltm_policy_rules_conditions_get_ws_response(bigip_ltm_policy_rules_conditi
 static inline bool bigip_ltm_pool_of(const bigip_observation *observation, bigip_ltm_pool *object) {
     return bigip_model_of(observation, "ltm/pool", &object->observation);
 }
+/** Allow NAT. Default: `yes`. */
+static inline bigip_got bigip_ltm_pool_get_allow_nat(bigip_ltm_pool object, const char **value) {
+    return bigip_model_text(object.observation, "allow-nat", value);
+}
 /** Description. */
 static inline bigip_got bigip_ltm_pool_get_description(bigip_ltm_pool object, const char **value) {
     return bigip_model_text(object.observation, "description", value);
@@ -13660,6 +13664,11 @@ static inline bigip_got bigip_ltm_pool_get_description(bigip_ltm_pool object, co
 static inline bigip_got bigip_ltm_pool_get_load_balancing_mode(bigip_ltm_pool object,
                                                                const char **value) {
     return bigip_model_text(object.observation, "load-balancing-mode", value);
+}
+/** Priority group activation. Default: `0`. */
+static inline bigip_got bigip_ltm_pool_get_min_active_members(bigip_ltm_pool object,
+                                                              int64_t *value) {
+    return bigip_model_integer(object.observation, "min-active-members", value);
 }
 /** Health monitors. */
 static inline bigip_got bigip_ltm_pool_get_monitor(bigip_ltm_pool object, const char **value) {
@@ -13675,10 +13684,6 @@ static inline bool bigip_ltm_pool_next_members(bigip_ltm_pool object, size_t *cu
                                                const char **name, bigip_ltm_pool_members *part) {
     return bigip_model_next_part(object.observation, "ltm/pool/members", cursor, name,
                                  &part->observation);
-}
-/** allow-nat. Default: `yes`. */
-static inline bigip_got bigip_ltm_pool_get_allow_nat(bigip_ltm_pool object, const char **value) {
-    return bigip_model_text(object.observation, "allow-nat", value);
 }
 /** allow-snat. Default: `yes`. */
 static inline bigip_got bigip_ltm_pool_get_allow_snat(bigip_ltm_pool object, const char **value) {
@@ -13722,11 +13727,6 @@ static inline bigip_got bigip_ltm_pool_get_link_qos_to_client(bigip_ltm_pool obj
 static inline bigip_got bigip_ltm_pool_get_link_qos_to_server(bigip_ltm_pool object,
                                                               const char **value) {
     return bigip_model_text(object.observation, "link-qos-to-server", value);
-}
-/** min-active-members. Default: `0`. */
-static inline bigip_got bigip_ltm_pool_get_min_active_members(bigip_ltm_pool object,
-                                                              int64_t *value) {
-    return bigip_model_integer(object.observation, "min-active-members", value);
 }
 /** min-up-members. Default: `0`. */
 static inline bigip_got bigip_ltm_pool_get_min_up_members(bigip_ltm_pool object, int64_t *value) {
@@ -13789,6 +13789,16 @@ static inline bool bigip_ltm_pool_edit_of(bigip_transaction *transaction, const 
                                           bigip_ltm_pool_edit *edit) {
     return bigip_model_edit(transaction, key, "ltm/pool", &edit->edit);
 }
+/** Sets `allow-nat`. */
+static inline bigip_result bigip_ltm_pool_set_allow_nat(bigip_ltm_pool_edit edit, const char *value,
+                                                        bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "allow-nat", value, error);
+}
+/** Gives `allow-nat` back its default. */
+static inline bigip_result bigip_ltm_pool_clear_allow_nat(bigip_ltm_pool_edit edit,
+                                                          bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "allow-nat", error);
+}
 /** Sets `description`. */
 static inline bigip_result bigip_ltm_pool_set_description(bigip_ltm_pool_edit edit,
                                                           const char *value, bigip_error **error) {
@@ -13810,6 +13820,17 @@ static inline bigip_result bigip_ltm_pool_clear_load_balancing_mode(bigip_ltm_po
                                                                     bigip_error **error) {
     return bigip_model_clear(&edit.edit, "load-balancing-mode", error);
 }
+/** Sets `min-active-members`. */
+static inline bigip_result bigip_ltm_pool_set_min_active_members(bigip_ltm_pool_edit edit,
+                                                                 int64_t value,
+                                                                 bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "min-active-members", value, error);
+}
+/** Gives `min-active-members` back its default. */
+static inline bigip_result bigip_ltm_pool_clear_min_active_members(bigip_ltm_pool_edit edit,
+                                                                   bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "min-active-members", error);
+}
 /** Sets `monitor`. */
 static inline bigip_result bigip_ltm_pool_set_monitor(bigip_ltm_pool_edit edit, const char *value,
                                                       bigip_error **error) {
@@ -13826,16 +13847,6 @@ static inline bigip_ltm_pool_members_edit bigip_ltm_pool_edit_members(bigip_ltm_
     bigip_ltm_pool_members_edit part;
     part.edit = bigip_model_edit_part(edit.edit, "members", name);
     return part;
-}
-/** Sets `allow-nat`. */
-static inline bigip_result bigip_ltm_pool_set_allow_nat(bigip_ltm_pool_edit edit, const char *value,
-                                                        bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "allow-nat", value, error);
-}
-/** Gives `allow-nat` back its default. */
-static inline bigip_result bigip_ltm_pool_clear_allow_nat(bigip_ltm_pool_edit edit,
-                                                          bigip_error **error) {
-    return bigip_model_clear(&edit.edit, "allow-nat", error);
 }
 /** Sets `allow-snat`. */
 static inline bigip_result bigip_ltm_pool_set_allow_snat(bigip_ltm_pool_edit edit,
@@ -13933,17 +13944,6 @@ static inline bigip_result bigip_ltm_pool_set_link_qos_to_server(bigip_ltm_pool_
 static inline bigip_result bigip_ltm_pool_clear_link_qos_to_server(bigip_ltm_pool_edit edit,
                                                                    bigip_error **error) {
     return bigip_model_clear(&edit.edit, "link-qos-to-server", error);
-}
-/** Sets `min-active-members`. */
-static inline bigip_result bigip_ltm_pool_set_min_active_members(bigip_ltm_pool_edit edit,
-                                                                 int64_t value,
-                                                                 bigip_error **error) {
-    return bigip_model_set_integer(&edit.edit, "min-active-members", value, error);
-}
-/** Gives `min-active-members` back its default. */
-static inline bigip_result bigip_ltm_pool_clear_min_active_members(bigip_ltm_pool_edit edit,
-                                                                   bigip_error **error) {
-    return bigip_model_clear(&edit.edit, "min-active-members", error);
 }
 /** Sets `min-up-members`. */
 static inline bigip_result bigip_ltm_pool_set_min_up_members(bigip_ltm_pool_edit edit,
@@ -14093,10 +14093,20 @@ static inline bigip_got bigip_ltm_pool_members_get_address(bigip_ltm_pool_member
                                                            const char **value) {
     return bigip_model_text(object.observation, "address", value);
 }
+/** Connection limit. Default: `0`. */
+static inline bigip_got bigip_ltm_pool_members_get_connection_limit(bigip_ltm_pool_members object,
+                                                                    int64_t *value) {
+    return bigip_model_integer(object.observation, "connection-limit", value);
+}
 /** Description. */
 static inline bigip_got bigip_ltm_pool_members_get_description(bigip_ltm_pool_members object,
                                                                const char **value) {
     return bigip_model_text(object.observation, "description", value);
+}
+/** Connection rate limit. Default: `disabled`. */
+static inline bigip_got bigip_ltm_pool_members_get_rate_limit(bigip_ltm_pool_members object,
+                                                              const char **value) {
+    return bigip_model_text(object.observation, "rate-limit", value);
 }
 /** Priority group. Default: `0`. */
 static inline bigip_got bigip_ltm_pool_members_get_priority_group(bigip_ltm_pool_members object,
@@ -14123,11 +14133,6 @@ static inline bigip_got bigip_ltm_pool_members_get_app_service(bigip_ltm_pool_me
                                                                const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
-/** connection-limit. Default: `0`. */
-static inline bigip_got bigip_ltm_pool_members_get_connection_limit(bigip_ltm_pool_members object,
-                                                                    int64_t *value) {
-    return bigip_model_integer(object.observation, "connection-limit", value);
-}
 /** dynamic-ratio. Default: `1`. */
 static inline bigip_got bigip_ltm_pool_members_get_dynamic_ratio(bigip_ltm_pool_members object,
                                                                  int64_t *value) {
@@ -14147,11 +14152,6 @@ static inline bigip_got bigip_ltm_pool_members_get_inherit_profile(bigip_ltm_poo
 static inline bigip_got bigip_ltm_pool_members_get_logging(bigip_ltm_pool_members object,
                                                            const char **value) {
     return bigip_model_text(object.observation, "logging", value);
-}
-/** rate-limit. Default: `0`. */
-static inline bigip_got bigip_ltm_pool_members_get_rate_limit(bigip_ltm_pool_members object,
-                                                              const char **value) {
-    return bigip_model_text(object.observation, "rate-limit", value);
 }
 /** state. */
 static inline bigip_got bigip_ltm_pool_members_get_state(bigip_ltm_pool_members object,
@@ -14198,6 +14198,18 @@ static inline bigip_result bigip_ltm_pool_members_clear_address(bigip_ltm_pool_m
                                                                 bigip_error **error) {
     return bigip_model_clear(&edit.edit, "address", error);
 }
+/** Sets `connection-limit`. */
+static inline bigip_result
+bigip_ltm_pool_members_set_connection_limit(bigip_ltm_pool_members_edit edit, int64_t value,
+                                            bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "connection-limit", value, error);
+}
+/** Gives `connection-limit` back its default. */
+static inline bigip_result
+bigip_ltm_pool_members_clear_connection_limit(bigip_ltm_pool_members_edit edit,
+                                              bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "connection-limit", error);
+}
 /** Sets `description`. */
 static inline bigip_result bigip_ltm_pool_members_set_description(bigip_ltm_pool_members_edit edit,
                                                                   const char *value,
@@ -14208,6 +14220,17 @@ static inline bigip_result bigip_ltm_pool_members_set_description(bigip_ltm_pool
 static inline bigip_result
 bigip_ltm_pool_members_clear_description(bigip_ltm_pool_members_edit edit, bigip_error **error) {
     return bigip_model_clear(&edit.edit, "description", error);
+}
+/** Sets `rate-limit`. */
+static inline bigip_result bigip_ltm_pool_members_set_rate_limit(bigip_ltm_pool_members_edit edit,
+                                                                 const char *value,
+                                                                 bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "rate-limit", value, error);
+}
+/** Gives `rate-limit` back its default. */
+static inline bigip_result bigip_ltm_pool_members_clear_rate_limit(bigip_ltm_pool_members_edit edit,
+                                                                   bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "rate-limit", error);
 }
 /** Sets `priority-group`. */
 static inline bigip_result
@@ -14263,18 +14286,6 @@ static inline bigip_result
 bigip_ltm_pool_members_clear_app_service(bigip_ltm_pool_members_edit edit, bigip_error **error) {
     return bigip_model_clear(&edit.edit, "app-service", error);
 }
-/** Sets `connection-limit`. */
-static inline bigip_result
-bigip_ltm_pool_members_set_connection_limit(bigip_ltm_pool_members_edit edit, int64_t value,
-                                            bigip_error **error) {
-    return bigip_model_set_integer(&edit.edit, "connection-limit", value, error);
-}
-/** Gives `connection-limit` back its default. */
-static inline bigip_result
-bigip_ltm_pool_members_clear_connection_limit(bigip_ltm_pool_members_edit edit,
-                                              bigip_error **error) {
-    return bigip_model_clear(&edit.edit, "connection-limit", error);
-}
 /** Sets `dynamic-ratio`. */
 static inline bigip_result
 bigip_ltm_pool_members_set_dynamic_ratio(bigip_ltm_pool_members_edit edit, int64_t value,
@@ -14308,17 +14319,6 @@ static inline bigip_result bigip_ltm_pool_members_set_logging(bigip_ltm_pool_mem
 static inline bigip_result bigip_ltm_pool_members_clear_logging(bigip_ltm_pool_members_edit edit,
                                                                 bigip_error **error) {
     return bigip_model_clear(&edit.edit, "logging", error);
-}
-/** Sets `rate-limit`. */
-static inline bigip_result bigip_ltm_pool_members_set_rate_limit(bigip_ltm_pool_members_edit edit,
-                                                                 const char *value,
-                                                                 bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "rate-limit", value, error);
-}
-/** Gives `rate-limit` back its default. */
-static inline bigip_result bigip_ltm_pool_members_clear_rate_limit(bigip_ltm_pool_members_edit edit,
-                                                                   bigip_error **error) {
-    return bigip_model_clear(&edit.edit, "rate-limit", error);
 }
 /** Sets `state`. */
 static inline bigip_result bigip_ltm_pool_members_set_state(bigip_ltm_pool_members_edit edit,
@@ -22750,6 +22750,12 @@ static inline bool bigip_ltm_virtual_of(const bigip_observation *observation,
                                         bigip_ltm_virtual *object) {
     return bigip_model_of(observation, "ltm/virtual", &object->observation);
 }
+/** Address status. Controls whether this virtual contributes to the health shown for its virtual
+ * address. Default: `yes`. */
+static inline bigip_got bigip_ltm_virtual_get_address_status(bigip_ltm_virtual object,
+                                                             const char **value) {
+    return bigip_model_text(object.observation, "address-status", value);
+}
 /** Description. Operator-supplied description. */
 static inline bigip_got bigip_ltm_virtual_get_description(bigip_ltm_virtual object,
                                                           const char **value) {
@@ -22803,12 +22809,6 @@ static inline bigip_got bigip_ltm_virtual_get_traffic_matching_criteria(bigip_lt
 static inline bigip_got bigip_ltm_virtual_get_acmev2_challenge(bigip_ltm_virtual object,
                                                                const char **value) {
     return bigip_model_text(object.observation, "acmev2-challenge", value);
-}
-/** address-status. Controls whether this virtual contributes to the health shown for its virtual
- * address. Default: `yes`. */
-static inline bigip_got bigip_ltm_virtual_get_address_status(bigip_ltm_virtual object,
-                                                             const char **value) {
-    return bigip_model_text(object.observation, "address-status", value);
 }
 /** app-service. Application service that owns the object. */
 static inline bigip_got bigip_ltm_virtual_get_app_service(bigip_ltm_virtual object,
@@ -23093,6 +23093,17 @@ static inline bool bigip_ltm_virtual_edit_of(bigip_transaction *transaction, con
                                              bigip_ltm_virtual_edit *edit) {
     return bigip_model_edit(transaction, key, "ltm/virtual", &edit->edit);
 }
+/** Sets `address-status`. */
+static inline bigip_result bigip_ltm_virtual_set_address_status(bigip_ltm_virtual_edit edit,
+                                                                const char *value,
+                                                                bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "address-status", value, error);
+}
+/** Gives `address-status` back its default. */
+static inline bigip_result bigip_ltm_virtual_clear_address_status(bigip_ltm_virtual_edit edit,
+                                                                  bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "address-status", error);
+}
 /** Sets `description`. */
 static inline bigip_result bigip_ltm_virtual_set_description(bigip_ltm_virtual_edit edit,
                                                              const char *value,
@@ -23211,17 +23222,6 @@ static inline bigip_result bigip_ltm_virtual_set_acmev2_challenge(bigip_ltm_virt
 static inline bigip_result bigip_ltm_virtual_clear_acmev2_challenge(bigip_ltm_virtual_edit edit,
                                                                     bigip_error **error) {
     return bigip_model_clear(&edit.edit, "acmev2-challenge", error);
-}
-/** Sets `address-status`. */
-static inline bigip_result bigip_ltm_virtual_set_address_status(bigip_ltm_virtual_edit edit,
-                                                                const char *value,
-                                                                bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "address-status", value, error);
-}
-/** Gives `address-status` back its default. */
-static inline bigip_result bigip_ltm_virtual_clear_address_status(bigip_ltm_virtual_edit edit,
-                                                                  bigip_error **error) {
-    return bigip_model_clear(&edit.edit, "address-status", error);
 }
 /** Sets `app-service`. */
 static inline bigip_result bigip_ltm_virtual_set_app_service(bigip_ltm_virtual_edit edit,
