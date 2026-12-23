@@ -38,6 +38,7 @@ move ltm pool /Shop/green to ltm pool /Shop/green-live
 create ltm pool /Shop/canary
 create ltm pool /Shop/canary members /Shop/v6:8443
   set node ltm node /Shop/v6
+  set ratio 1
 change ltm pool /Shop/blue-old
   clear description
 change ltm pool /Shop/blue-old members /Common/web2:8443
