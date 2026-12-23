@@ -170,15 +170,9 @@ const BARE: [&str; 9] = [
 ];
 
 /// The settings of one block, to its end.
-pub(crate) fn settings<'w>(words: &mut impl Iterator<Item = &'w str>) -> Map<String, Value> {
+fn settings<'w>(words: &mut impl Iterator<Item = &'w str>) -> Map<String, Value> {
     let mut all = Map::new();
     while let Some(name) = words.next().filter(|word| *word != "}") {
-        if name == "members" {
-            // `members add { NAME { … } }`
-            words.by_ref().take(2).for_each(drop);
-            all.insert(name.into(), crate::members::entries(words));
-            continue;
-        }
         let value = if BARE.contains(&name) {
             json!(true)
         } else {

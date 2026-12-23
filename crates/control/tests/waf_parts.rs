@@ -10,14 +10,14 @@ use std::collections::BTreeMap;
 
 use base64::Engine as _;
 use bigip_adaptor::codec::asm::document_view;
-use bigip_control::blocking::{self, Driver, Providers};
+use bigip_control::blocking::{self, Driver, Drivers, Providers};
 use bigip_control::driver::rest::RestDriver;
 use bigip_control::driver::tmsh::TmshDriver;
 use bigip_control::transport::Connection;
-use bigip_control::{Call, Error, ObjectRef, Problem, Value};
-use bigip_object::{Field, Form, Kind};
+use bigip_control::{Call, Error, ObjectRef, Problem, Read, Value};
+use bigip_object::{Field, FieldState, Form, Kind, Presence, UnreadReason};
 use bigip_transport::{HttpExchange as _, HttpRequest, ShellCarrier, ShellReply, ShellRequest};
-use bigip_transport_fixture::Device;
+use bigip_transport_fixture::{Device, Point};
 use serde_json::json;
 
 const POLICY: &str = "/P/wp";
@@ -413,4 +413,132 @@ fn data_guard_and_its_details_change_in_one_request() {
         revert(&outcome);
         assert_eq!(held(), off, "{carrier}");
     }
+}
+
+/// A build that does not give each setting, so the read asks the next driver.
+fn older(name: &str) -> Device {
+    let device = Device::default();
+    device.add_waf_policy_at(
+        ID,
+        name,
+        &json!({"enforcementMode": "blocking", "active": true}),
+    );
+    let urls = vec![json!({"id": "u1", "name": "/a", "protocol": "http", "isAllowed": true})];
+    let mut state = device.state();
+    let parts = &mut state.waf.by_id.get_mut(ID).unwrap().parts;
+    parts.insert("urls".into(), urls);
+    drop(state);
+    device
+}
+
+fn rest(device: &Device) -> Driver {
+    RestDriver::new(Connection::exchange(device.clone())).into()
+}
+
+fn tmsh(device: &Device) -> Driver {
+    TmshDriver::new(Connection::tmsh(device.clone())).into()
+}
+
+/// tmsh does not find a policy outside `/Common` with `all-properties` (WB-077).
+#[test]
+fn a_policy_in_any_partition_is_there_with_each_order_of_the_drivers() -> Result<(), Error> {
+    for name in ["/Common/wp", POLICY] {
+        let device = older(name);
+        let key = ObjectRef::new("asm/policy", name);
+        let missing = ObjectRef::new("asm/policy", "/P/missing");
+        let read = |drivers: Vec<Driver>| {
+            let adaptor = blocking::Adaptor::open(
+                [("east-a", Drivers::from(drivers))],
+                Providers::in_memory(),
+            )?;
+            adaptor
+                .device("east-a")?
+                .load(&Call::new(), Read::keys([key.clone(), missing.clone()]))
+        };
+        let alone = read(vec![rest(&device)])?;
+        let alone = alone.observation(&key).unwrap();
+        assert!(alone.fields.values().any(|state| !state.is_read()));
+        assert_eq!(alone.parts.len(), 1);
+        for drivers in [
+            vec![rest(&device), tmsh(&device)],
+            vec![tmsh(&device), rest(&device)],
+            vec![tmsh(&device)],
+        ] {
+            let count = drivers.len();
+            let view = read(drivers)?;
+            let found = view.observation(&key).unwrap();
+            assert_eq!(found.presence, Presence::Present);
+            for (field, state) in alone.fields.iter().filter(|(_, state)| state.is_read()) {
+                let now = &found.fields[field];
+                assert!(
+                    if count == 1 {
+                        !now.is_read() || now.same_value(state)
+                    } else {
+                        now.same_value(state)
+                    },
+                    "{name} {field}: {now:?} {state:?}"
+                );
+            }
+            let parts = if count == 1 { 0 } else { alone.parts.len() };
+            assert_eq!(found.parts.len(), parts);
+            let absent = view.observation(&missing).unwrap();
+            assert_eq!(absent.presence, Presence::Absent, "{count}");
+        }
+
+        for drivers in [vec![rest(&device), tmsh(&device)], vec![tmsh(&device)]] {
+            let adaptor = blocking::Adaptor::open(
+                [("east-a", Drivers::from(drivers))],
+                Providers::in_memory(),
+            )?;
+            let east = adaptor.device("east-a")?;
+            let all = east.load(&Call::new(), Read::kind("asm/policy"))?;
+            assert!(all.observation(&key).is_some(), "{name}");
+        }
+        let both = Drivers::from([rest(&device), tmsh(&device)]);
+        let adaptor = blocking::Adaptor::open([("east-a", both)], Providers::in_memory())?;
+        let mut tx = adaptor.device("east-a")?.transaction(None);
+        tx.set(&key, &["enforcement-mode"], "blocking".into());
+        tx.load(&Call::new())?;
+        assert!(tx.preview().is_ready(), "{:?}", tx.preview().blockers);
+        assert_eq!(tx.preview().to_json()["units"], json!([]));
+    }
+    Ok(())
+}
+
+/// The first driver has answered, so a failure of the next leaves only the extra
+/// fields unread.
+#[test]
+fn a_refusal_of_the_next_driver_does_not_hide_the_policy() -> Result<(), Error> {
+    let device = older(POLICY);
+    let open = Drivers::from([rest(&device), tmsh(&device)]);
+    let adaptor = blocking::Adaptor::open([("east-a", open)], Providers::in_memory())?;
+    let load = || {
+        adaptor
+            .device("east-a")?
+            .load(&Call::new(), Read::keys([policy()]))
+    };
+    device.fault_at(
+        "TMSH",
+        "list asm policy",
+        Point::Reply(1, "Syntax Error: no such module"),
+    );
+    let view = load()?;
+    let found = view.observation(&policy()).unwrap();
+    assert_eq!(found.presence, Presence::Present);
+    let unread: Vec<_> = found
+        .fields
+        .values()
+        .filter(|state| !state.is_read())
+        .collect();
+    assert_ne!(unread.len(), 0);
+    for state in unread {
+        let FieldState::Unread(UnreadReason::Failed(why)) = state else {
+            panic!("{state:?}");
+        };
+        assert!(
+            why.contains("tmsh driver") && why.contains("no such module"),
+            "{why}"
+        );
+    }
+    Ok(())
 }

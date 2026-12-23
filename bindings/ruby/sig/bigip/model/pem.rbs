@@ -31,7 +31,7 @@ module BigIP
         # endpoint-type. Default: <tt>transparent</tt>.
         def endpoint_type: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # pool.
@@ -165,7 +165,7 @@ module BigIP
         # app-service.
         def app_service: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # persistence. Default: <tt>disabled</tt>.
@@ -208,7 +208,7 @@ module BigIP
         # description.
         def description: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # profile-spm.
@@ -234,7 +234,7 @@ module BigIP
         # description.
         def description: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # status. Default: <tt>enabled</tt>.
@@ -375,7 +375,7 @@ module BigIP
         # origin-realm.
         def origin_realm: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # pem-protocol-profile-gx.
@@ -407,7 +407,7 @@ module BigIP
         # description.
         def description: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # password.
@@ -445,7 +445,7 @@ module BigIP
         # fast-vs-name.
         def fast_vs_name: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # global-policies-high-precedence.
@@ -477,7 +477,7 @@ module BigIP
         # drop-unknown-traffic-from-server-side.
         def drop_unknown_traffic_from_server_side: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # sess-creation-from-server-side. Default: <tt>enabled</tt>.
@@ -509,7 +509,7 @@ module BigIP
         # parent-avp.
         def parent_avp: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # vendor-id.
@@ -537,7 +537,7 @@ module BigIP
         # description.
         def description: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
       end
 
@@ -554,7 +554,7 @@ module BigIP
         # description.
         def description: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # subscriber-id-type. Default: <tt>e164</tt>.
@@ -583,7 +583,7 @@ module BigIP
         # min-length. Default: <tt>1</tt>.
         def min_length: () -> Integer?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # type. Default: <tt>1</tt>.
@@ -624,7 +624,7 @@ module BigIP
         # description.
         def description: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # rating-group-id.
@@ -650,7 +650,7 @@ module BigIP
         # description.
         def description: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
       end
 
@@ -664,7 +664,7 @@ module BigIP
         # app-service.
         def app_service: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
       end
 
@@ -878,7 +878,7 @@ module BigIP
         # ip-address-list.
         def ip_address_list: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # subscriber-id-type. Default: <tt>imsi</tt>.
@@ -907,7 +907,7 @@ module BigIP
         # tm-import. Default: <tt>enabled</tt>.
         def tm_import: () -> String?
 
-        # tm-partition. Default: <tt>Common</tt>.
+        # tm-partition.
         def tm_partition: () -> String?
 
         # well-known-attr-id. Default: <tt>not-defined</tt>.

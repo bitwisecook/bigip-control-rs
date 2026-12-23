@@ -542,3 +542,114 @@ fn an_activation_for_a_kind_without_a_choice_is_a_blocker() -> Result<(), Error>
     assert_eq!(codes, ["bigip.activation.kind"]);
     Ok(())
 }
+
+/// The profile of the virtual server, and the generation that the device
+/// records as current.
+fn access_in_effect(device: &Device) -> (String, String) {
+    let profile = device.virtual_profiles("/P/vs").pop().unwrap();
+    let key = ObjectRef::new("apm/profile/access", PROFILE);
+    let group = format!("/P/{}", bigip_adaptor::copy::generation_group(&key));
+    let current = device.state().data_groups[&group].0["current"].clone();
+    (profile, current)
+}
+
+fn begin(
+    adaptor: &blocking::Adaptor,
+    run: &str,
+    suffix: &str,
+    caption: &str,
+) -> Result<blocking::CommitOutcome, Error> {
+    let mut tx = adaptor.device("east-a")?.transaction(Some(run));
+    let item = ObjectRef::new("apm/policy/policy-item", &format!("{ENTRY}{suffix}"));
+    tx.set(&item, &["caption"], Value::Text(caption.into()));
+    let profile = ObjectRef::new("apm/profile/access", &format!("{PROFILE}{suffix}"));
+    tx.activation(&profile, bigip_control::Activation::Copy);
+    tx.commit(&Call::new())
+}
+
+#[test]
+fn the_revert_of_a_switch_to_an_access_copy_switches_back() -> Result<(), Error> {
+    let device = Device::default();
+    device.add_access_profile(PROFILE, 4);
+    device.add_access_policy(PROFILE, "/P/portal_ap", &[(ENTRY, "Start")]);
+    device.add_virtual("/P/vs", &["/Common/http", PROFILE]);
+    let adaptor = open(&device)?;
+    let call = Call::new();
+    let first = begin(&adaptor, "copy-1", "", "Begin")?;
+    let (copy, _) = access_in_effect(&device);
+    let suffix = copy.trim_start_matches(PROFILE).to_owned();
+    let of_copy = format!("{ENTRY}{suffix}");
+
+    let back = first.revert(&call)?;
+    assert!(back.is_committed());
+    let original = (PROFILE.to_owned(), PROFILE.to_owned());
+    assert_eq!(access_in_effect(&device), original);
+    // Neither generation changes, and the original has no new apply.
+    let state = device.state();
+    assert_eq!(state.access_objects.items[ENTRY], "Start");
+    assert_eq!(state.access_objects.items[&of_copy], "Begin");
+    assert_eq!(state.access[PROFILE], 4);
+    drop(state);
+
+    // The revert of the revert gives the copy its traffic again.
+    let again = back.revert(&call)?;
+    assert_eq!(access_in_effect(&device), (copy.clone(), copy.clone()));
+    again.revert(&call)?;
+    assert_eq!(access_in_effect(&device), original);
+
+    // The original names work again, and the same change uses the same copy.
+    begin(&adaptor, "copy-2", "", "Begin")?;
+    assert_eq!(access_in_effect(&device), (copy.clone(), copy));
+
+    // After a later switch, the first change has no traffic to give back.
+    let later = begin(&adaptor, "copy-3", &suffix, "Next")?;
+    let (newest, _) = access_in_effect(&device);
+    let refused = first.revert(&call).unwrap_err();
+    assert_eq!(refused.problem().code, "bigip.revert.copy");
+    assert_eq!(access_in_effect(&device).0, newest);
+    assert!(later.revert(&call)?.is_committed());
+    assert_eq!(access_in_effect(&device).0, format!("{PROFILE}{suffix}"));
+    Ok(())
+}
+
+#[test]
+fn the_revert_of_a_switch_to_a_waf_copy_switches_back() -> Result<(), Error> {
+    let device = Device::default();
+    device.add_waf_policy_at(
+        "wpid",
+        WAF,
+        &json!({"enforcementMode": "blocking", "virtualServers": ["/P/vs"]}),
+    );
+    device.add_ltm_policy("/P/lp", &[("r1", "0", WAF)]);
+    let adaptor = open(&device)?;
+    let call = Call::new();
+    let change = |run: &str| {
+        let mut tx = adaptor.device("east-a")?.transaction(Some(run));
+        let policy = ObjectRef::new("asm/policy", WAF);
+        tx.set(
+            &policy,
+            &["enforcement-mode"],
+            Value::Text("transparent".into()),
+        );
+        tx.commit(&call)
+    };
+    let used = || device.ltm_policy_waf("/P/lp", "r1", "0").unwrap();
+    let outcome = change("waf-1")?;
+    let copy = used();
+    assert_ne!(copy, WAF);
+    assert!(outcome.revert(&call)?.is_committed());
+    assert_eq!(used(), WAF);
+    let state = device.state();
+    let mode = |name: &str| {
+        let id = state.waf.id_of(name).unwrap();
+        state.waf.by_id[&id].fields["enforcementMode"].clone()
+    };
+    assert_eq!(
+        (mode(WAF), mode(&copy)),
+        (json!("blocking"), json!("transparent"))
+    );
+    drop(state);
+    change("waf-2")?;
+    assert_eq!(used(), copy);
+    Ok(())
+}

@@ -151,6 +151,14 @@ pub enum Edit {
         /// The activation.
         mode: Activation,
     },
+    /// Give traffic back to an object that a switch replaced with a copy. It
+    /// changes no field.
+    SwitchBack {
+        /// The object that traffic used before the switch.
+        key: ObjectRef,
+        /// The copy that traffic must use now.
+        copy: ObjectRef,
+    },
 }
 
 /// How the change of the owner of an apply cycle goes into effect.
@@ -197,6 +205,7 @@ impl Edit {
             | Self::Secret { key, .. }
             | Self::Converge { key, .. }
             | Self::Activation { key, .. }
+            | Self::SwitchBack { key, .. }
             | Self::Ensure { key, .. }
             | Self::RequireLink { key, .. }
             | Self::RequirePresent { key } => key,
@@ -489,7 +498,8 @@ pub fn plan_with(
 
 /// The part of an object that a field path names: by the field and the name
 /// where the object has more than one collection of parts, else by the name.
-fn part_of<'b>(owner: &'b Observation, parts: &str, part: &str) -> Option<&'b Observation> {
+#[must_use]
+pub fn part_of<'b>(owner: &'b Observation, parts: &str, part: &str) -> Option<&'b Observation> {
     owner
         .parts
         .get(format!("{parts}/{part}").as_str())
@@ -622,7 +632,8 @@ impl Planner<'_> {
                 desired, managed, ..
             } => self.converge(baseline, desired, managed),
             Edit::Ensure { fields, .. } => self.ensure(baseline, fields),
-            Edit::RequirePresent { .. } => {
+            // The adaptor plans the switch back.
+            Edit::RequirePresent { .. } | Edit::SwitchBack { .. } => {
                 self.present(baseline);
             }
             Edit::RequireLink { field, name, .. } => self.link(baseline, field, name),
@@ -880,6 +891,38 @@ impl Planner<'_> {
         });
     }
 
+    /// Why no edit can change the field: the read did not give a value to compare.
+    fn without_value(
+        &self,
+        baseline: &Observation,
+        path: &FieldPath,
+        object: &Observation,
+        field: &str,
+        before: &FieldState,
+    ) -> Option<Problem> {
+        let key = &baseline.key;
+        let opaque = |message: String| {
+            let code = "bigip.preview.opaque";
+            Some(blocker(Class::Unsupported, code, message, key))
+        };
+        if !matches!(before, FieldState::Unread(_) | FieldState::Opaque(_)) {
+            return None;
+        }
+        let entry = bigip_object::Kind::new(&format!("{}/{field}", object.key.kind.path()));
+        if object.parts.values().any(|part| part.key.kind == entry) {
+            return opaque(format!(
+                "{key} {path} is a collection that no edit replaces: add or delete each entry, of the kind {}",
+                entry.path()
+            ));
+        }
+        if matches!(before, FieldState::Unread(_)) {
+            return Some(self.unread(key, path, &object.key, field));
+        }
+        opaque(format!(
+            "{key} {path} has a value that the catalogue does not understand"
+        ))
+    }
+
     fn field(&mut self, baseline: &Observation, path: &FieldPath, edit: &FieldEdit<'_>) {
         if !self.present(baseline) {
             return;
@@ -910,22 +953,9 @@ impl Planner<'_> {
             return;
         }
         let before = object.field(&field);
-        match &before {
-            FieldState::Unread(_) => {
-                let blocker = self.unread(key, path, &object.key, &field);
-                self.plan.blockers.push(blocker);
-                return;
-            }
-            FieldState::Opaque(_) => {
-                self.plan.blockers.push(blocker(
-                    Class::Unsupported,
-                    "bigip.preview.opaque",
-                    format!("{key} {path} has a value that the catalogue does not understand"),
-                    key,
-                ));
-                return;
-            }
-            _ => {}
+        if let Some(blocker) = self.without_value(baseline, path, object, &field, &before) {
+            self.plan.blockers.push(blocker);
+            return;
         }
         let same = match &change {
             Change::Set(value) => rule_text::shows(&object.key.kind, &field, &before, value),
@@ -1144,14 +1174,12 @@ impl Planner<'_> {
                     Err("the observed declaration cannot prove complete restoration".into())
                 } else {
                     // The draft removes each entry too, so its own inverse
-                    // gives the entry back. The device makes its own again.
+                    // gives the entry back.
                     let covered = baseline.parts.values().all(|part| {
-                        parts::is_made(part)
-                            || self
-                                .plan
-                                .operations
-                                .iter()
-                                .any(|op| op.target == part.key && op.change == Change::Delete)
+                        self.plan
+                            .operations
+                            .iter()
+                            .any(|op| op.target == part.key && op.change == Change::Delete)
                     });
                     sealed.map_or_else(|| restorable(baseline, covered, self.schema), Err)
                 };

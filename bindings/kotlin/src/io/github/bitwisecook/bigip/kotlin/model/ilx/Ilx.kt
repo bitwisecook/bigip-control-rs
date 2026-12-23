@@ -52,7 +52,7 @@ val Plugin.fromWorkspace: String?
 val Plugin.logPublisher: String?
     get() = logPublisher().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val Plugin.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -140,7 +140,7 @@ val PluginExtensions.restartInterval: Long?
 val PluginExtensions.traceLevel: Long?
     get() = traceLevel().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val Workspace.tmPartition: String?
     get() = tmPartition().orElse(null)
 

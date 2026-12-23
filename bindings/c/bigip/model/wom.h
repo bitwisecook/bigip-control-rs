@@ -445,7 +445,7 @@ static inline bigip_got
 bigip_wom_profile_cifs_get_office_2003_extended(bigip_wom_profile_cifs object, const char **value) {
     return bigip_model_text(object.observation, "office-2003-extended", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_wom_profile_cifs_get_tm_partition(bigip_wom_profile_cifs object,
                                                                 const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -533,7 +533,7 @@ static inline bigip_got bigip_wom_profile_isession_get_mode(bigip_wom_profile_is
                                                             const char **value) {
     return bigip_model_text(object.observation, "mode", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got
 bigip_wom_profile_isession_get_tm_partition(bigip_wom_profile_isession object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -594,7 +594,7 @@ static inline bigip_got bigip_wom_profile_mapi_get_native_compression(bigip_wom_
                                                                       const char **value) {
     return bigip_model_text(object.observation, "native-compression", value);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got bigip_wom_profile_mapi_get_tm_partition(bigip_wom_profile_mapi object,
                                                                 const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
@@ -612,7 +612,7 @@ bigip_wom_profile_passthru_woc_plugin_of(const bigip_observation *observation,
                                          bigip_wom_profile_passthru_woc_plugin *object) {
     return bigip_model_of(observation, "wom/profile/passthru-woc-plugin", &object->observation);
 }
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 static inline bigip_got
 bigip_wom_profile_passthru_woc_plugin_get_tm_partition(bigip_wom_profile_passthru_woc_plugin object,
                                                        const char **value) {

@@ -82,7 +82,7 @@ public final class DataGroupExternalEdit extends Edit {
     }
 
     /**
-     * Sets: tm-partition. Default: <code>Common</code>.
+     * Sets: tm-partition.
      *
      * @param value the value. Null is refused: call <code>clearTmPartition</code>
      */

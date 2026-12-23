@@ -11,7 +11,7 @@ use std::time::{Duration, SystemTime};
 
 use bigip_call::{Call, Class, DeviceIdentity, Problem};
 use bigip_object::{FieldState, Kind, ObjectRef, Observation, Origin, Presence, Value};
-use bigip_planner::{Change, Operation, parts::is_made};
+use bigip_planner::{Change, Operation};
 use serde_json::{Map, Value as Json, json};
 use sha2::{Digest, Sha256};
 
@@ -861,8 +861,7 @@ fn feed(hash: &mut Sha256, object: &Observation) {
         hash.update(name.as_bytes());
         hash.update(format!("{state:?}"));
     }
-    // The next answer of DNS can change the entries that the device made.
-    for part in object.parts.values().filter(|part| !is_made(part)) {
+    for part in object.parts.values() {
         feed(hash, part);
     }
 }
@@ -2030,10 +2029,10 @@ pub trait Transactions: Send + Sync {
         &self,
         baselines: &BTreeMap<ObjectRef, Observation>,
         change: &ChangeSet,
-        activations: &BTreeMap<ObjectRef, bigip_planner::Activation>,
+        choices: &crate::cycle::Choices,
     ) -> Result<Vec<Unit>, Problem> {
         let units = self.units(change)?;
-        crate::cycle::arrange_with(baselines, units, self.tmsh(), activations)
+        crate::cycle::arrange_with(baselines, units, self.tmsh(), choices)
     }
 
     /// True when this codec sends the unit: its route and the form of its

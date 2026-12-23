@@ -411,7 +411,7 @@ impl<'v> ProfileCifs<'v> {
         self.0.text("office-2003-extended")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -532,7 +532,7 @@ impl<'v> ProfileIsession<'v> {
         self.0.text("mode")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -613,7 +613,7 @@ impl<'v> ProfileMapi<'v> {
         self.0.text("native-compression")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -630,7 +630,7 @@ read_kind! {
 }
 
 impl<'v> ProfilePassthruWocPlugin<'v> {
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.

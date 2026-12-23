@@ -64,7 +64,7 @@ impl<'v> AnalyticsSettings<'v> {
         self.0.text("tm-name")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -153,7 +153,7 @@ impl<'v> AntiFraudEngineUpdate<'v> {
         self.0.text("tm-name")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -346,7 +346,7 @@ impl<'v> AntiFraudProfile<'v> {
         self.0.text("javascript-location")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -523,7 +523,7 @@ impl<'v> AntiFraudSignaturesUpdate<'v> {
         self.0.text("tm-name")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -626,7 +626,7 @@ impl<'v> BlacklistPublisherCategory<'v> {
         self.0.text("app-service")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -667,7 +667,7 @@ impl<'v> BlacklistPublisherProfile<'v> {
         self.0.text("description")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -746,7 +746,7 @@ impl<'v> BotDefenseAsmProfile<'v> {
         self.0.text("inject-javascript")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -1029,7 +1029,7 @@ impl<'v> DatasyncDeviceStats<'v> {
         self.0.text("device")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -1174,7 +1174,7 @@ impl<'v> DatasyncGlobalProfile<'v> {
         self.0.text("params")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -1408,7 +1408,7 @@ impl<'v> DatasyncUpdateFile<'v> {
         self.0.text("original-create-time")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -1559,7 +1559,7 @@ impl<'v> DnsProfile<'v> {
         self.0.text("header-opcode-exclusion")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -1679,7 +1679,7 @@ impl<'v> DosBotSignature<'v> {
         self.0.text("domains")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -1736,7 +1736,7 @@ impl<'v> DosBotSignatureCategory<'v> {
         self.0.text("app-service")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -1785,7 +1785,7 @@ impl<'v> DosDeviceConfig<'v> {
         self.0.text("log-publisher")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -1901,7 +1901,7 @@ impl<'v> DosProfile<'v> {
         self.0.text("http-whitelist")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -2199,7 +2199,7 @@ impl<'v> FirewallAddressList<'v> {
         self.0.text("description")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -2277,7 +2277,7 @@ impl<'v> FirewallFqdnEntity<'v> {
         self.0.integer("id")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -2734,7 +2734,7 @@ impl<'v> FirewallPolicy<'v> {
         self.0.text("description")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -2799,7 +2799,7 @@ impl FirewallPolicyEdit<'_> {
 
     /// Sets `tm-partition`.
     ///
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     pub fn set_tm_partition(&mut self, value: impl Into<Box<str>>) -> &mut Self {
         self.0.set("tm-partition", Value::Text(value.into()));
         self
@@ -3186,7 +3186,7 @@ impl<'v> FirewallPortList<'v> {
         self.0.text("description")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -3235,7 +3235,7 @@ impl<'v> FirewallPortMisusePolicy<'v> {
         self.0.text("log-on-l7-mismatch")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -3268,7 +3268,7 @@ impl<'v> FirewallRuleList<'v> {
         self.0.text("description")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -3469,7 +3469,7 @@ impl<'v> FirewallSchedule<'v> {
         self.0.text("description")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -3510,7 +3510,7 @@ impl<'v> FirewallUserDomain<'v> {
         self.0.text("domain")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -3543,7 +3543,7 @@ impl<'v> FirewallUserGroupEntity<'v> {
         self.0.integer("id")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -3576,7 +3576,7 @@ impl<'v> FirewallUserList<'v> {
         self.0.text("description")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -3702,7 +3702,7 @@ impl<'v> HttpProfile<'v> {
         self.0.text("description")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -3743,7 +3743,7 @@ impl<'v> IpIntelligenceBlacklistCategory<'v> {
         self.0.text("description")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -3801,7 +3801,7 @@ impl<'v> IpIntelligenceFeedList<'v> {
         self.0.text("description")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -3849,7 +3849,7 @@ impl<'v> IpIntelligenceGlobalPolicy<'v> {
         self.0.text("tm-name")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -3939,7 +3939,7 @@ impl<'v> IpIntelligencePolicy<'v> {
         self.0.text("description")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -4062,7 +4062,7 @@ impl<'v> LogProfile<'v> {
         self.0.text("dos-network-publisher")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -4467,7 +4467,7 @@ impl<'v> NatDestinationTranslation<'v> {
         self.0.text("description")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -4515,7 +4515,7 @@ impl<'v> NatPolicy<'v> {
         self.0.text("description")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -4669,7 +4669,7 @@ impl<'v> NatSourceTranslation<'v> {
         self.0.text("inbound-mode")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -5105,7 +5105,7 @@ impl<'v> SshProfile<'v> {
         self.0.text("description")
     }
 
-    /// tm-partition. Default: `Common`.
+    /// tm-partition.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.

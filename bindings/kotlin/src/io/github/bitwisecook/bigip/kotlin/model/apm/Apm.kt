@@ -222,7 +222,7 @@ val AaaActiveDirectory.locationSpecific: String?
 val AaaActiveDirectory.padata: String?
     get() = padata().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val AaaActiveDirectory.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -250,7 +250,7 @@ val AaaActiveDirectoryTrustedDomains.appService: String?
 val AaaActiveDirectoryTrustedDomains.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val AaaActiveDirectoryTrustedDomains.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -294,7 +294,7 @@ val AaaCrldp.description: String?
 val AaaCrldp.locationSpecific: String?
     get() = locationSpecific().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val AaaCrldp.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -366,7 +366,7 @@ val AaaEndpointManagementSystem.locationSpecific: String?
 val AaaEndpointManagementSystem.mdmToken: String?
     get() = mdmToken().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val AaaEndpointManagementSystem.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -450,7 +450,7 @@ val AaaHttp.formUsername: String?
 val AaaHttp.locationSpecific: String?
     get() = locationSpecific().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val AaaHttp.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -482,7 +482,7 @@ val AaaKerberos.keytabFileObj: String?
 val AaaKerberos.locationSpecific: String?
     get() = locationSpecific().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val AaaKerberos.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -522,7 +522,7 @@ val AaaKerberosKeytabFile.localPath: String?
 val AaaKerberosKeytabFile.mode: Long?
     get() = mode().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val AaaKerberosKeytabFile.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -586,7 +586,7 @@ val AaaLdap.isLdaps: String?
 val AaaLdap.locationSpecific: String?
     get() = locationSpecific().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val AaaLdap.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -626,7 +626,7 @@ val AaaLocaldb.autoUnlockInterval: Long?
 val AaaLocaldb.lockoutThreshold: Long?
     get() = lockoutThreshold().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val AaaLocaldb.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -686,7 +686,7 @@ val AaaOam.globalAccessProtocolPassphrase: String?
 val AaaOam.locationSpecific: String?
     get() = locationSpecific().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val AaaOam.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -710,7 +710,7 @@ val AaaOauthProvider.authenticationUri: String?
 val AaaOauthProvider.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val AaaOauthProvider.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -738,7 +738,7 @@ val AaaOauthRequest.description: String?
 val AaaOauthRequest.method: String?
     get() = method().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val AaaOauthRequest.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -774,7 +774,7 @@ val AaaOauthServer.dnsResolverName: String?
 val AaaOauthServer.mode: String?
     get() = mode().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val AaaOauthServer.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -854,7 +854,7 @@ val AaaOcsp.locationSpecific: String?
 val AaaOcsp.nonce: String?
     get() = nonce().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val AaaOcsp.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -946,7 +946,7 @@ val AaaPingAccessPropertiesFile.localPath: String?
 val AaaPingAccessPropertiesFile.mode: Long?
     get() = mode().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val AaaPingAccessPropertiesFile.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1010,7 +1010,7 @@ val AaaRadius.nasIpAddress: String?
 val AaaRadius.nasIpv6Address: String?
     get() = nasIpv6Address().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val AaaRadius.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1062,7 +1062,7 @@ val AaaRsaAa.description: String?
 val AaaRsaAa.organization: String?
     get() = organization().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val AaaRsaAa.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1142,7 +1142,7 @@ val AaaSaml.nameIdPolicyFormat: String?
 val AaaSaml.nameIdPolicySpNameQualifier: String?
     get() = nameIdPolicySpNameQualifier().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val AaaSaml.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1214,7 +1214,7 @@ val AaaSamlIdpAutomation.metadataMatchingTag: String?
 val AaaSamlIdpAutomation.metadataUrls: String?
     get() = metadataUrls().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val AaaSamlIdpAutomation.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1282,7 +1282,7 @@ val AaaSamlIdpConnector.locationSpecific: String?
 val AaaSamlIdpConnector.metadataCert: String?
     get() = metadataCert().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val AaaSamlIdpConnector.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1342,7 +1342,7 @@ val AaaSecurid.description: String?
 val AaaSecurid.locationSpecific: String?
     get() = locationSpecific().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val AaaSecurid.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1382,7 +1382,7 @@ val AaaTacacsplus.encrypt: String?
 val AaaTacacsplus.locationSpecific: String?
     get() = locationSpecific().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val AaaTacacsplus.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1442,7 +1442,7 @@ val Acl.entries: String?
 val Acl.locationSpecific: String?
     get() = locationSpecific().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val Acl.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1466,7 +1466,7 @@ val ApmAvrConfig.avrCollectData: String?
 val ApmAvrConfig.avrSampling: String?
     get() = avrSampling().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ApmAvrConfig.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1494,7 +1494,7 @@ val Application.description: String?
 val Application.id: Long?
     get() = id().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val Application.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1510,7 +1510,7 @@ val ApplicationFamily.description: String?
 val ApplicationFamily.id: Long?
     get() = id().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ApplicationFamily.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1538,7 +1538,7 @@ val ApplicationFilter.intAllowedApplications: Long?
 val ApplicationFilter.intBlockedApplications: Long?
     get() = intBlockedApplications().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ApplicationFilter.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1546,7 +1546,7 @@ val ApplicationFilter.tmPartition: String?
 val ClientPackaging.appService: String?
     get() = appService().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ClientPackaging.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1586,7 +1586,7 @@ val ConfigurationCaptcha.expositionThreshold: Long?
 val ConfigurationCaptcha.noscriptUrl: String?
     get() = noscriptUrl().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ConfigurationCaptcha.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1662,7 +1662,7 @@ val EpsecEpsecPackage.mode: Long?
 val EpsecEpsecPackage.oesisVersion: String?
     get() = oesisVersion().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val EpsecEpsecPackage.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1686,7 +1686,7 @@ val EpsecEpsecPackage.updatedBy: String?
 val EpsecEpsecPackage.version: String?
     get() = version().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val EpsecSoftwareStatus.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1698,7 +1698,7 @@ val LogSetting.appService: String?
 val LogSetting.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val LogSetting.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1742,7 +1742,7 @@ val NtlmMachineAccount.machineAccountPassword: String?
 val NtlmMachineAccount.netbiosDomainName: String?
     get() = netbiosDomainName().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val NtlmMachineAccount.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1758,7 +1758,7 @@ val NtlmNtlmAuth.dcFqdnList: String?
 val NtlmNtlmAuth.machineAccountName: String?
     get() = machineAccountName().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val NtlmNtlmAuth.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1774,7 +1774,7 @@ val OauthDbInstance.appService: String?
 val OauthDbInstance.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val OauthDbInstance.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1854,7 +1854,7 @@ val OauthOauthClientApp.grantToken: String?
 val OauthOauthClientApp.logoUrl: String?
     get() = logoUrl().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val OauthOauthClientApp.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1914,7 +1914,7 @@ val OauthOauthResourceServer.authType: String?
 val OauthOauthResourceServer.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val OauthOauthResourceServer.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -1950,7 +1950,7 @@ val OauthOauthScope.appService: String?
 val OauthOauthScope.customizationGroup: String?
     get() = customizationGroup().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val OauthOauthScope.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2050,7 +2050,7 @@ val PolicyAccessPolicy.macros: String?
 val PolicyAccessPolicy.maxMacroLoopCount: Long?
     get() = maxMacroLoopCount().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyAccessPolicy.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2097,7 +2097,7 @@ var PolicyAccessPolicyEdit.maxMacroLoopCount: Long
     get() = writeOnly("max-macro-loop-count")
     set(value) = setMaxMacroLoopCount(value)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 var PolicyAccessPolicyEdit.tmPartition: String
     get() = writeOnly("tm-partition")
     set(value) = setTmPartition(value)
@@ -2131,7 +2131,7 @@ val PolicyAgentAaaActiveDirectory.hints: String?
 val PolicyAgentAaaActiveDirectory.maxPwdResetAttempt: Long?
     get() = maxPwdResetAttempt().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyAgentAaaActiveDirectory.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2179,7 +2179,7 @@ val PolicyAgentAaaClientCert.appService: String?
 val PolicyAgentAaaClientCert.mode: String?
     get() = mode().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyAgentAaaClientCert.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2187,7 +2187,7 @@ val PolicyAgentAaaClientCert.tmPartition: String?
 val PolicyAgentAaaCrldp.appService: String?
     get() = appService().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyAgentAaaCrldp.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2203,7 +2203,7 @@ val PolicyAgentAaaHttp.appService: String?
 val PolicyAgentAaaHttp.maxLogonAttempt: Long?
     get() = maxLogonAttempt().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyAgentAaaHttp.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2215,7 +2215,7 @@ val PolicyAgentAaaHttp.server: String?
 val PolicyAgentAaaIdentity.appService: String?
     get() = appService().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyAgentAaaIdentity.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2251,7 +2251,7 @@ val PolicyAgentAaaLdap.maxPwdResetAttempt: Long?
 val PolicyAgentAaaLdap.modifyType: String?
     get() = modifyType().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyAgentAaaLdap.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2291,7 +2291,7 @@ val PolicyAgentAaaLocaldb.localdbInstance: String?
 val PolicyAgentAaaLocaldb.maxLogonAttempt: Long?
     get() = maxLogonAttempt().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyAgentAaaLocaldb.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2299,7 +2299,7 @@ val PolicyAgentAaaLocaldb.tmPartition: String?
 val PolicyAgentAaaMadm.appService: String?
     get() = appService().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyAgentAaaMadm.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2319,7 +2319,7 @@ val PolicyAgentAaaManagedEndpointNotification.message: String?
 val PolicyAgentAaaManagedEndpointNotification.messageTitle: String?
     get() = messageTitle().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyAgentAaaManagedEndpointNotification.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2343,7 +2343,7 @@ val PolicyAgentAaaManagedEndpointQuery.locationInfo: String?
 val PolicyAgentAaaManagedEndpointQuery.networkInfo: String?
     get() = networkInfo().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyAgentAaaManagedEndpointQuery.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2363,7 +2363,7 @@ val PolicyAgentAaaManagedEndpointQuery.userInfo: String?
 val PolicyAgentAaaManagedEndpointStatus.appService: String?
     get() = appService().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyAgentAaaManagedEndpointStatus.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2383,7 +2383,7 @@ val PolicyAgentAaaOauth.authRedirectRequest: String?
 val PolicyAgentAaaOauth.grantType: String?
     get() = grantType().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyAgentAaaOauth.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2427,7 +2427,7 @@ val PolicyAgentAaaOcsp.certificateType: String?
 val PolicyAgentAaaOcsp.ocspResponder: String?
     get() = ocspResponder().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyAgentAaaOcsp.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2439,7 +2439,7 @@ val PolicyAgentAaaRadius.appService: String?
 val PolicyAgentAaaRadius.maxLogonAttempt: Long?
     get() = maxLogonAttempt().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyAgentAaaRadius.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2511,7 +2511,7 @@ val PolicyAgentAaaRsaAa.outOfBandPhoneMaxRetries: Long?
 val PolicyAgentAaaRsaAa.outOfBandPhoneMinPhoneNum: Long?
     get() = outOfBandPhoneMinPhoneNum().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyAgentAaaRsaAa.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2563,7 +2563,7 @@ val PolicyAgentAaaRsaAa.usernameCaseSenstive: String?
 val PolicyAgentAaaSaml.appService: String?
     get() = appService().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyAgentAaaSaml.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2579,7 +2579,7 @@ val PolicyAgentAaaSecurid.appService: String?
 val PolicyAgentAaaSecurid.maxLogonAttempt: Long?
     get() = maxLogonAttempt().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyAgentAaaSecurid.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2595,7 +2595,7 @@ val PolicyAgentAaaSecurid.showExtendedError: String?
 val PolicyAgentAcctRadius.appService: String?
     get() = appService().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyAgentAcctRadius.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2607,7 +2607,7 @@ val PolicyAgentAcctRadius.server: String?
 val PolicyAgentAcctTacacsplus.appService: String?
     get() = appService().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyAgentAcctTacacsplus.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2623,7 +2623,7 @@ val PolicyAgentApplicationFilterLookup.appService: String?
 val PolicyAgentApplicationFilterLookup.filterName: String?
     get() = filterName().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyAgentApplicationFilterLookup.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2631,7 +2631,7 @@ val PolicyAgentApplicationFilterLookup.tmPartition: String?
 val PolicyAgentApplicationLookup.appService: String?
     get() = appService().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyAgentApplicationLookup.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2647,7 +2647,7 @@ val PolicyAgentCategoryLookup.input: String?
 val PolicyAgentCategoryLookup.lookupType: String?
     get() = lookupType().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyAgentCategoryLookup.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2667,7 +2667,7 @@ val PolicyAgentDecisionBox.appService: String?
 val PolicyAgentDecisionBox.customizationGroup: String?
     get() = customizationGroup().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyAgentDecisionBox.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2679,7 +2679,7 @@ val PolicyAgentDecisionBox.type: String?
 val PolicyAgentDynamicAcl.appService: String?
     get() = appService().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyAgentDynamicAcl.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2707,7 +2707,7 @@ val PolicyAgentEmail.emailRcpt: String?
 val PolicyAgentEmail.emailSubject: String?
     get() = emailSubject().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyAgentEmail.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2719,7 +2719,7 @@ val PolicyAgentEmail.smtpConfigName: String?
 val PolicyAgentEndingAllow.appService: String?
     get() = appService().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyAgentEndingAllow.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2731,7 +2731,7 @@ val PolicyAgentEndingDeny.appService: String?
 val PolicyAgentEndingDeny.customizationGroup: String?
     get() = customizationGroup().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyAgentEndingDeny.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2743,7 +2743,7 @@ val PolicyAgentEndingRedirect.appService: String?
 val PolicyAgentEndingRedirect.closeSession: String?
     get() = closeSession().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyAgentEndingRedirect.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2755,7 +2755,7 @@ val PolicyAgentEndingRedirect.url: String?
 val PolicyAgentEndingReject.appService: String?
     get() = appService().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyAgentEndingReject.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2779,7 +2779,7 @@ val PolicyAgentEndpointCheckMachineCert.issuer: String?
 val PolicyAgentEndpointCheckMachineCert.ocspResponderName: String?
     get() = ocspResponderName().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyAgentEndpointCheckMachineCert.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2823,7 +2823,7 @@ val PolicyAgentEndpointCheckSoftware.collect: String?
 val PolicyAgentEndpointCheckSoftware.continuousCheck: String?
     get() = continuousCheck().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyAgentEndpointCheckSoftware.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2847,7 +2847,7 @@ val PolicyAgentEndpointLinuxCheckFile.continuousCheck: String?
 val PolicyAgentEndpointLinuxCheckFile.files: String?
     get() = files().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyAgentEndpointLinuxCheckFile.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2863,7 +2863,7 @@ val PolicyAgentEndpointLinuxCheckProcess.continuousCheck: String?
 val PolicyAgentEndpointLinuxCheckProcess.expression: String?
     get() = expression().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyAgentEndpointLinuxCheckProcess.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2879,7 +2879,7 @@ val PolicyAgentEndpointMacCheckFile.continuousCheck: String?
 val PolicyAgentEndpointMacCheckFile.files: String?
     get() = files().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyAgentEndpointMacCheckFile.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2895,7 +2895,7 @@ val PolicyAgentEndpointMacCheckProcess.continuousCheck: String?
 val PolicyAgentEndpointMacCheckProcess.expression: String?
     get() = expression().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyAgentEndpointMacCheckProcess.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2903,7 +2903,7 @@ val PolicyAgentEndpointMacCheckProcess.tmPartition: String?
 val PolicyAgentEndpointMachineInfo.appService: String?
     get() = appService().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyAgentEndpointMachineInfo.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2939,7 +2939,7 @@ val PolicyAgentEndpointWindowsBrowserCacheCleaner.idleTimeoutScreenLock: Long?
 val PolicyAgentEndpointWindowsBrowserCacheCleaner.monitorWebtop: String?
     get() = monitorWebtop().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyAgentEndpointWindowsBrowserCacheCleaner.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2959,7 +2959,7 @@ val PolicyAgentEndpointWindowsCheckFile.continuousCheck: String?
 val PolicyAgentEndpointWindowsCheckFile.files: String?
     get() = files().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyAgentEndpointWindowsCheckFile.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2975,7 +2975,7 @@ val PolicyAgentEndpointWindowsCheckProcess.continuousCheck: String?
 val PolicyAgentEndpointWindowsCheckProcess.expression: String?
     get() = expression().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyAgentEndpointWindowsCheckProcess.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2991,7 +2991,7 @@ val PolicyAgentEndpointWindowsCheckRegistry.continuousCheck: String?
 val PolicyAgentEndpointWindowsCheckRegistry.expression: String?
     get() = expression().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyAgentEndpointWindowsCheckRegistry.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -2999,7 +2999,7 @@ val PolicyAgentEndpointWindowsCheckRegistry.tmPartition: String?
 val PolicyAgentEndpointWindowsInfoOs.appService: String?
     get() = appService().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyAgentEndpointWindowsInfoOs.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -3031,7 +3031,7 @@ val PolicyAgentEndpointWindowsProtectedWorkspace.cleanMemoryOnExit: String?
 val PolicyAgentEndpointWindowsProtectedWorkspace.closeGoogleDesktopSearch: String?
     get() = closeGoogleDesktopSearch().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyAgentEndpointWindowsProtectedWorkspace.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -3059,7 +3059,7 @@ val PolicyAgentEndpointWindowsProtectedWorkspace.usbFlashAccess: String?
 val PolicyAgentExternalLogonPage.appService: String?
     get() = appService().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyAgentExternalLogonPage.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -3075,7 +3075,7 @@ val PolicyAgentExternalLogonPage.uri: String?
 val PolicyAgentHttpHeaderModify.appService: String?
     get() = appService().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyAgentHttpHeaderModify.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -3087,7 +3087,7 @@ val PolicyAgentIruleEvent.appService: String?
 val PolicyAgentIruleEvent.id: String?
     get() = id().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyAgentIruleEvent.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -3099,7 +3099,7 @@ val PolicyAgentKerberos.appService: String?
 val PolicyAgentKerberos.maxLogonAttempt: Long?
     get() = maxLogonAttempt().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyAgentKerberos.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -3123,7 +3123,7 @@ val PolicyAgentLocaldb.appService: String?
 val PolicyAgentLocaldb.localdbInstance: String?
     get() = localdbInstance().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyAgentLocaldb.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -3139,7 +3139,7 @@ val PolicyAgentLogging.appService: String?
 val PolicyAgentLogging.logMessage: String?
     get() = logMessage().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyAgentLogging.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -3231,7 +3231,7 @@ val PolicyAgentLogonPage.fieldtype1: String?
 val PolicyAgentLogonPage.http401AuthLevel: String?
     get() = http401AuthLevel().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyAgentLogonPage.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -3323,7 +3323,7 @@ val PolicyAgentMessageBox.appService: String?
 val PolicyAgentMessageBox.customizationGroup: String?
     get() = customizationGroup().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyAgentMessageBox.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -3339,7 +3339,7 @@ val PolicyAgentOam.appService: String?
 val PolicyAgentOam.maxLogonAttempt: Long?
     get() = maxLogonAttempt().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyAgentOam.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -3363,7 +3363,7 @@ val PolicyAgentOauthAuthz.appService: String?
 val PolicyAgentOauthAuthz.customizationGroup: String?
     get() = customizationGroup().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyAgentOauthAuthz.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -3383,7 +3383,7 @@ val PolicyAgentOtpGenerate.otpLength: Long?
 val PolicyAgentOtpGenerate.otpTimeout: Long?
     get() = otpTimeout().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyAgentOtpGenerate.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -3395,7 +3395,7 @@ val PolicyAgentOtpVerify.appService: String?
 val PolicyAgentOtpVerify.maxLogonAttempt: Long?
     get() = maxLogonAttempt().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyAgentOtpVerify.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -3403,7 +3403,7 @@ val PolicyAgentOtpVerify.tmPartition: String?
 val PolicyAgentProtocolLookup.appService: String?
     get() = appService().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyAgentProtocolLookup.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -3411,7 +3411,7 @@ val PolicyAgentProtocolLookup.tmPartition: String?
 val PolicyAgentProxySelect.appService: String?
     get() = appService().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyAgentProxySelect.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -3435,7 +3435,7 @@ val PolicyAgentProxySelect.username: String?
 val PolicyAgentResourceAssign.appService: String?
     get() = appService().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyAgentResourceAssign.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -3463,7 +3463,7 @@ val PolicyAgentResponseAnalytics.appService: String?
 val PolicyAgentResponseAnalytics.excludedContentTypes: String?
     get() = excludedContentTypes().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyAgentResponseAnalytics.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -3483,7 +3483,7 @@ val PolicyAgentRouteDomainSelection.appService: String?
 val PolicyAgentRouteDomainSelection.locationSpecific: String?
     get() = locationSpecific().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyAgentRouteDomainSelection.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -3503,7 +3503,7 @@ val PolicyAgentRouteDomainSelection.snatpool: String?
 val PolicyAgentSslBypassLookup.appService: String?
     get() = appService().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyAgentSslBypassLookup.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -3515,7 +3515,7 @@ val PolicyAgentSslBypassSet.action: String?
 val PolicyAgentSslBypassSet.appService: String?
     get() = appService().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyAgentSslBypassSet.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -3523,7 +3523,7 @@ val PolicyAgentSslBypassSet.tmPartition: String?
 val PolicyAgentSsoConfigurationSelect.appService: String?
     get() = appService().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyAgentSsoConfigurationSelect.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -3543,7 +3543,7 @@ val PolicyAgentTacacsplus.appService: String?
 val PolicyAgentTacacsplus.maxLogonAttempt: Long?
     get() = maxLogonAttempt().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyAgentTacacsplus.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -3559,7 +3559,7 @@ val PolicyAgentUrlFilterLookup.appService: String?
 val PolicyAgentUrlFilterLookup.filterName: String?
     get() = filterName().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyAgentUrlFilterLookup.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -3567,7 +3567,7 @@ val PolicyAgentUrlFilterLookup.tmPartition: String?
 val PolicyAgentVariableAssign.appService: String?
     get() = appService().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyAgentVariableAssign.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -3611,7 +3611,7 @@ val PolicyCustomizationGroup.localPath: String?
 val PolicyCustomizationGroup.mode: Long?
     get() = mode().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyCustomizationGroup.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -3639,7 +3639,7 @@ val PolicyCustomizationGroup.templates: String?
 val PolicyCustomizationLanguages.available: String?
     get() = available().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyCustomizationLanguages.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -3679,7 +3679,7 @@ val PolicyImageFile.localPath: String?
 val PolicyImageFile.mode: Long?
     get() = mode().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyImageFile.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -3731,7 +3731,7 @@ val PolicyPolicyItem.loop: String?
 val PolicyPolicyItem.macro: String?
     get() = macro().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyPolicyItem.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -3778,7 +3778,7 @@ var PolicyPolicyItemEdit.macro: String
     get() = writeOnly("macro")
     set(value) = setMacro(value)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 var PolicyPolicyItemEdit.tmPartition: String
     get() = writeOnly("tm-partition")
     set(value) = setTmPartition(value)
@@ -3804,7 +3804,7 @@ val PolicyPsyncData.deviceGroup: String?
 val PolicyPsyncData.hasLocationSpecific: String?
     get() = hasLocationSpecific().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyPsyncData.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -3860,7 +3860,7 @@ val PolicyPsyncDataFile.localPath: String?
 val PolicyPsyncDataFile.mode: Long?
     get() = mode().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyPsyncDataFile.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -3880,7 +3880,7 @@ val PolicyPsyncDataFile.updatedBy: String?
 val PolicyPsyncDynamicResource.accessProfile: String?
     get() = accessProfile().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyPsyncDynamicResource.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -3908,7 +3908,7 @@ val PolicyPsyncHistory.deviceGroup: String?
 val PolicyPsyncHistory.lsoDefFalseObjList: String?
     get() = lsoDefFalseObjList().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyPsyncHistory.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -3952,7 +3952,7 @@ val PolicyPsyncStatus.accessProfile: String?
 val PolicyPsyncStatus.createTime: String?
     get() = createTime().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val PolicyPsyncStatus.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -4092,7 +4092,7 @@ val ProfileAccess.ntlmAuthName: String?
 val ProfileAccess.oauthProfile: String?
     get() = oauthProfile().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfileAccess.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -4288,7 +4288,7 @@ var ProfileAccessEdit.oauthProfile: String
     get() = writeOnly("oauth-profile")
     set(value) = setOauthProfile(value)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 var ProfileAccessEdit.tmPartition: String
     get() = writeOnly("tm-partition")
     set(value) = setTmPartition(value)
@@ -4428,7 +4428,7 @@ val ProfileConnectivity.fecName: String?
 val ProfileConnectivity.locationSpecific: String?
     get() = locationSpecific().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfileConnectivity.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -4444,7 +4444,7 @@ val ProfileConnectivity.clientPolicy: String?
 val ProfileEca.appService: String?
     get() = appService().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfileEca.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -4504,7 +4504,7 @@ val ProfileExchange.offlineAddressBookSsoConfig: String?
 val ProfileExchange.offlineAddressBookUrl: String?
     get() = offlineAddressBookUrl().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfileExchange.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -4564,7 +4564,7 @@ val ProfileOauth.defaultsFrom: String?
 val ProfileOauth.generateRefreshToken: String?
     get() = generateRefreshToken().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfileOauth.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -4612,7 +4612,7 @@ val ProfileOauth.resourceServers: List<String>?
 val ProfileOauthplugin.appService: String?
     get() = appService().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfileOauthplugin.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -4620,7 +4620,7 @@ val ProfileOauthplugin.tmPartition: String?
 val ProfilePingAccess.appService: String?
     get() = appService().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfilePingAccess.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -4652,7 +4652,7 @@ val ProfileRemoteDesktop.defaultsFrom: String?
 val ProfileRemoteDesktop.locationSpecific: String?
     get() = locationSpecific().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfileRemoteDesktop.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -4676,7 +4676,7 @@ val ProfileVdi.description: String?
 val ProfileVdi.msrdpNtlmAuthName: String?
     get() = msrdpNtlmAuthName().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfileVdi.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -4684,7 +4684,7 @@ val ProfileVdi.tmPartition: String?
 val ProfileVmwareView.appService: String?
     get() = appService().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfileVmwareView.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -4696,7 +4696,7 @@ val ReportCustomReport.appService: String?
 val ReportCustomReport.constraints: String?
     get() = constraints().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ReportCustomReport.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -4720,7 +4720,7 @@ val ReportCustomReportField.fieldPosition: Long?
 val ReportCustomReportField.tmName: String?
     get() = tmName().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ReportCustomReportField.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -4740,7 +4740,7 @@ val ReportCustomReportField.sortOrder: Long?
 val ReportDefaultReport.appService: String?
     get() = appService().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ReportDefaultReport.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -4756,7 +4756,7 @@ val ReportDefaultReport.user: String?
 val ReportFavoriteReport.appService: String?
     get() = appService().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ReportFavoriteReport.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -4804,7 +4804,7 @@ val ResourceAppTunnel.javaTunnel: String?
 val ResourceAppTunnel.locationSpecific: String?
     get() = locationSpecific().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ResourceAppTunnel.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -4844,7 +4844,7 @@ val ResourceClientRateClass.locationSpecific: String?
 val ResourceClientRateClass.mode: String?
     get() = mode().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ResourceClientRateClass.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -4864,7 +4864,7 @@ val ResourceClientTrafficClassifier.appService: String?
 val ResourceClientTrafficClassifier.locationSpecific: String?
     get() = locationSpecific().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ResourceClientTrafficClassifier.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -4884,7 +4884,7 @@ val ResourceIpv6Leasepool.description: String?
 val ResourceIpv6Leasepool.locationSpecific: String?
     get() = locationSpecific().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ResourceIpv6Leasepool.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -4900,7 +4900,7 @@ val ResourceLeasepool.description: String?
 val ResourceLeasepool.locationSpecific: String?
     get() = locationSpecific().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ResourceLeasepool.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -5112,7 +5112,7 @@ val ResourceNetworkAccess.microsoftNetworkServer: String?
 val ResourceNetworkAccess.networkTunnel: String?
     get() = networkTunnel().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ResourceNetworkAccess.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -5224,7 +5224,7 @@ val ResourcePortalAccess.linkType: String?
 val ResourcePortalAccess.locationSpecific: String?
     get() = locationSpecific().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ResourcePortalAccess.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -5316,7 +5316,7 @@ val ResourceRemoteDesktopCitrix.locationSpecific: String?
 val ResourceRemoteDesktopCitrix.log: String?
     get() = log().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ResourceRemoteDesktopCitrix.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -5352,7 +5352,7 @@ val ResourceRemoteDesktopCitrixClientBundle.appService: String?
 val ResourceRemoteDesktopCitrixClientBundle.downloadUrl: String?
     get() = downloadUrl().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ResourceRemoteDesktopCitrixClientBundle.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -5432,7 +5432,7 @@ val ResourceRemoteDesktopRdp.log: String?
 val ResourceRemoteDesktopRdp.nativeClient: String?
     get() = nativeClient().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ResourceRemoteDesktopRdp.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -5580,7 +5580,7 @@ val ResourceRemoteDesktopVmwareView.locationSpecific: String?
 val ResourceRemoteDesktopVmwareView.log: String?
     get() = log().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ResourceRemoteDesktopVmwareView.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -5628,7 +5628,7 @@ val ResourceSandbox.locationSpecific: String?
 val ResourceSandbox.maxSize: Long?
     get() = maxSize().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ResourceSandbox.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -5664,7 +5664,7 @@ val ResourceWebtop.locationSpecific: String?
 val ResourceWebtop.minimizeToTray: String?
     get() = minimizeToTray().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ResourceWebtop.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -5716,7 +5716,7 @@ val ResourceWebtopLink.linkType: String?
 val ResourceWebtopLink.locationSpecific: String?
     get() = locationSpecific().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ResourceWebtopLink.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -5744,7 +5744,7 @@ val ResourceWebtopSection.displayOrder: Long?
 val ResourceWebtopSection.initialState: String?
     get() = initialState().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ResourceWebtopSection.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -5764,7 +5764,7 @@ val RiskClass.categories: Long?
 val RiskClass.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val RiskClass.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -5804,7 +5804,7 @@ val SamlArtifactResolutionService.description: String?
 val SamlArtifactResolutionService.locationSpecific: String?
     get() = locationSpecific().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val SamlArtifactResolutionService.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -5828,7 +5828,7 @@ val SamlAuthContextClassList.appService: String?
 val SamlAuthContextClassList.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val SamlAuthContextClassList.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -5856,7 +5856,7 @@ val SsoBasic.method: String?
 val SsoBasic.oamServer: String?
     get() = oamServer().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val SsoBasic.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -5908,7 +5908,7 @@ val SsoFormBased.method: String?
 val SsoFormBased.oamServer: String?
     get() = oamServer().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val SsoFormBased.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -5952,7 +5952,7 @@ val SsoFormBasedv2.description: String?
 val SsoFormBasedv2.logLevel: String?
     get() = logLevel().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val SsoFormBasedv2.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -5992,7 +5992,7 @@ val SsoKerberos.locationSpecific: String?
 val SsoKerberos.method: String?
     get() = method().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val SsoKerberos.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -6052,7 +6052,7 @@ val SsoNtlmv1.ntlmDomain: String?
 val SsoNtlmv1.oamServer: String?
     get() = oamServer().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val SsoNtlmv1.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -6100,7 +6100,7 @@ val SsoNtlmv2.ntlmDomain: String?
 val SsoNtlmv2.oamServer: String?
     get() = oamServer().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val SsoNtlmv2.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -6132,7 +6132,7 @@ val SsoOauthBearer.method: String?
 val SsoOauthBearer.oauthServer: String?
     get() = oauthServer().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val SsoOauthBearer.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -6227,7 +6227,7 @@ val SsoSaml.metadataFile: String?
 val SsoSaml.metadataSignkey: String?
     get() = metadataSignkey().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val SsoSaml.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -6267,7 +6267,7 @@ val SsoSamlResource.description: String?
 val SsoSamlResource.locationSpecific: String?
     get() = locationSpecific().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val SsoSamlResource.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -6347,7 +6347,7 @@ val SsoSamlSpConnector.locationSpecific: String?
 val SsoSamlSpConnector.metadataCert: String?
     get() = metadataCert().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val SsoSamlSpConnector.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -6403,7 +6403,7 @@ val SsoSamlSpConnector.wantResponseSigned: String?
 val SwgContentType.appService: String?
     get() = appService().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val SwgContentType.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -6431,7 +6431,7 @@ val SwgScheme.description: String?
 val SwgScheme.excludedContentTypes: String?
     get() = excludedContentTypes().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val SwgScheme.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -6475,7 +6475,7 @@ val UrlFilter.intBlockedCats: Long?
 val UrlFilter.intConfirmedCats: Long?
     get() = intConfirmedCats().orNull()
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val UrlFilter.tmPartition: String?
     get() = tmPartition().orElse(null)
 

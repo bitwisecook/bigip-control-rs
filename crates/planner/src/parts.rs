@@ -270,7 +270,7 @@ pub(crate) fn preserved(
                 .values()
                 .filter(move |part| part.key.kind == *kind)
         })
-        .filter(|part| !edited.contains(&part.key) && !is_made(part))
+        .filter(|part| !edited.contains(&part.key))
         .map(|part| part.key.clone())
         .collect()
 }
@@ -383,21 +383,6 @@ pub fn is_reported(kind: &Kind, name: &str, state: &FieldState) -> bool {
     }
 }
 
-/// Whether BIG-IP made the node or the pool member from the answer of DNS for a
-/// domain name. It belongs to the device, and no write can change, delete or
-/// create it.
-#[must_use]
-pub fn is_made(object: &Observation) -> bool {
-    matches!(
-        object.key.kind.path().as_str(),
-        "ltm/node" | "ltm/pool/members"
-    ) && matches!(
-        object.fields.get("ephemeral"),
-        Some(FieldState::Opaque(text) | FieldState::Known { value: Value::Text(text), .. })
-            if &**text == "true"
-    )
-}
-
 /// Whether a field that the catalogue does not describe has the value that
 /// the device gives to each new pool member. A create gives it again.
 pub(crate) fn implied(kind: &Kind, name: &str, text: &str) -> bool {
@@ -418,9 +403,7 @@ pub(crate) fn implied(kind: &Kind, name: &str, text: &str) -> bool {
         "fqdn" => no_domain_name(text),
         "inheritprofile" => text == "enabled",
         // A status that the monitor gives, and not a setting.
-        "state" => {
-            matches!(text, "up" | "down" | "unchecked" | "checking") || text.starts_with("fqdn-")
-        }
+        "state" => matches!(text, "up" | "down" | "unchecked" | "checking"),
         _ => false,
     }
 }

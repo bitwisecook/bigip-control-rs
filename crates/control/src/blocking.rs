@@ -2465,15 +2465,26 @@ impl Transaction {
                 recorded,
                 ..
             } = edit
-                && let [field] = path.0.as_slice()
             {
-                let now = baseline
-                    .and_then(|view| view.observation(key))
-                    .map(bigip_adaptor::port::baseline_digest);
+                *recorded = None;
+                let Some(owner) = baseline.and_then(|view| view.observation(key)) else {
+                    continue;
+                };
+                let (target, field) = match path.0.as_slice() {
+                    [field] => (&*key, field),
+                    // A field of an entry, such as the passphrase of a
+                    // certificate entry.
+                    [parts, part, field] => match bigip_planner::part_of(owner, parts, part) {
+                        Some(entry) => (&entry.key, field),
+                        None => continue,
+                    },
+                    _ => continue,
+                };
+                let now = Some(bigip_adaptor::port::baseline_digest(owner));
                 *recorded = bigip_execution::recorded_secret(
                     store.as_ref(),
                     &self.device.authority,
-                    key,
+                    target,
                     field,
                     now.as_deref(),
                 )?
@@ -3118,15 +3129,49 @@ impl CommitOutcome {
         tx.irreversible = self.irreversible;
         tx.ordered = self.ordered;
         tx.owner = record.owner;
-        for unit in committed.iter().rev() {
-            let unit = Unit::from_json(unit)?;
+        let units = committed
+            .iter()
+            .map(Unit::from_json)
+            .collect::<Result<Vec<_>, _>>()?;
+        let stages = units.iter().flat_map(Unit::each);
+        let copies: Vec<_> = stages.filter_map(bigip_adaptor::copy::staged).collect();
+        for unit in units.iter().rev() {
             // A switch of several units: the joined units, the last first.
             let mut each: Vec<&Unit> = unit.each().collect();
             each.reverse();
             for one in each {
                 for op in one.inverse() {
-                    tx.push(edit_of(&one.key, &op)?);
+                    let original = copies.iter().find_map(|(original, copy)| {
+                        bigip_adaptor::copy::successor::on_original(&op, copy, original)
+                    });
+                    match original {
+                        // The copy stays as it is. The original still has the
+                        // earlier values, or gets them again.
+                        Some(op)
+                            if op.field.is_some()
+                                && !matches!(
+                                    op.change,
+                                    Change::Secret(_) | Change::Irreversible
+                                ) =>
+                        {
+                            tx.push(edit_of(op.owner(), &op)?);
+                        }
+                        Some(_) => {}
+                        None => tx.push(edit_of(&one.key, &op)?),
+                    }
                 }
+            }
+        }
+        for (key, copy) in copies {
+            tx.push(Edit::SwitchBack { key, copy });
+        }
+        // The revert of a switch back gives traffic to the copy again.
+        for edit in record.edits.iter().filter_map(bigip_execution::json_edit) {
+            if let Edit::SwitchBack { key, copy } = edit {
+                tx.push(Edit::SwitchBack {
+                    key: copy,
+                    copy: key,
+                });
             }
         }
         tx.creation_claims = match record.creation_claims {

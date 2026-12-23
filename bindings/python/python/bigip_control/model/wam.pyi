@@ -37,7 +37,7 @@ class AdPolicy(Object):
         """description."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class Application(Object):
     """wam/application.
@@ -82,7 +82,7 @@ class Application(Object):
         """multibox. Default: ``disabled``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def perf_monitor(self) -> str | None:
         """perf-monitor."""
@@ -151,7 +151,7 @@ class ObjectType(Object):
         """group."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def predefined(self) -> str | None:
         """predefined. Default: ``no``."""
@@ -184,7 +184,7 @@ class Policy(Object):
         """hints. Default: ``0``."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def predefined(self) -> str | None:
         """predefined. Default: ``no``."""
@@ -526,7 +526,7 @@ class ResourceConcatSet(Object):
         """members."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def type_(self) -> str | None:
         """type."""
@@ -553,7 +553,7 @@ class ResourceDomainList(Object):
         """domains."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
 
 class ResourceUrl(Object):
     """wam/resource/url.
@@ -568,7 +568,7 @@ class ResourceUrl(Object):
         """app-service."""
     @property
     def tm_partition(self) -> str | None:
-        """tm-partition. Default: ``Common``."""
+        """tm-partition."""
     @property
     def type_(self) -> str | None:
         """type."""

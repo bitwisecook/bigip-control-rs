@@ -190,7 +190,7 @@ val ProfileCifs.fastSetFileInfo: String?
 val ProfileCifs.office2003Extended: String?
     get() = office2003Extended().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfileCifs.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -246,7 +246,7 @@ val ProfileIsession.description: String?
 val ProfileIsession.mode: String?
     get() = mode().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfileIsession.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -282,11 +282,11 @@ val ProfileMapi.discoverExchangeServers: String?
 val ProfileMapi.nativeCompression: String?
     get() = nativeCompression().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfileMapi.tmPartition: String?
     get() = tmPartition().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ProfilePassthruWocPlugin.tmPartition: String?
     get() = tmPartition().orElse(null)
 

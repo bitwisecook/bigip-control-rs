@@ -175,6 +175,8 @@ pub struct Joined {
     pub fields: std::collections::BTreeMap<ObjectRef, std::collections::BTreeMap<Box<str>, String>>,
     /// The batch of each other driver that the read asked, in order.
     pub others: Vec<Batch>,
+    /// Why the last driver did not give the fields that are still unread.
+    pub failed: std::collections::BTreeMap<ObjectRef, String>,
     /// The objects that another driver gave whole, present or absent, because
     /// this one cannot reach their kind: the name of that driver.
     pub objects: std::collections::BTreeMap<ObjectRef, String>,
@@ -444,8 +446,17 @@ pub fn schema() -> &'static Schema {
                 .chain(iapps)
                 .chain(codec::dns::kinds(&catalogue))
                 .chain(codec::listener::kinds(&catalogue))
-                .chain(codec::node::kinds(&catalogue))
-                .chain([codec::ssl::kind()]),
+                .chain(codec::node::kind(&catalogue))
+                .chain([codec::ssl::kind()])
+                .map(|mut known| {
+                    let kind = known.kind.path();
+                    for field in &mut known.fields {
+                        if has_no_fixed_default(&kind, &field.name) {
+                            field.omitted = None;
+                        }
+                    }
+                    known
+                }),
         );
         schema.supplied = catalogue.supplied;
         schema.digest = catalogue.digest;
@@ -550,6 +561,16 @@ fn undeclared_parts(
 /// field that another driver gives with a different value. The first driver
 /// keeps its value.
 fn annotate(authority: &str, observations: &mut [Observation], joined: &Joined) {
+    for mine in observations.iter_mut() {
+        let Some(why) = joined.failed.get(&mine.key) else {
+            continue;
+        };
+        for state in mine.fields.values_mut() {
+            if *state == FieldState::Unread(UnreadReason::Unsupported) {
+                *state = FieldState::Unread(UnreadReason::Failed(why.as_str().into()));
+            }
+        }
+    }
     for other in &joined.others {
         let theirs: BTreeMap<ObjectRef, Observation> = normalise(authority, other)
             .into_iter()
@@ -629,6 +650,19 @@ fn retain_application_service(input: &Input, observation: &mut Observation) {
     }
 }
 
+/// The partition in the full name of an object. It counts as a default, so no create
+/// writes it again.
+fn partition(input: &Input) -> FieldState {
+    let path = input
+        .name
+        .as_deref()
+        .and_then(|name| name.strip_prefix('/'));
+    match path.and_then(|path| path.split_once('/')) {
+        Some((partition, _)) => FieldState::default_value(partition, PACK),
+        None => FieldState::Unset,
+    }
+}
+
 /// The observation of one native record and its parts.
 fn observe(
     authority: &str,
@@ -688,6 +722,8 @@ fn observe(
                 Some(text) => state_of(field, text),
                 // A part such as a pool member is named after its node.
                 None if known.named_after.as_deref() == Some(name) => named(field, input),
+                // No source gives it: the name of the object has it.
+                None if name == codec::listener::PARTITION => partition(input),
                 None => match &field.omitted {
                     Some(default) => FieldState::default_value(field.form.read(default), PACK),
                     None => FieldState::Unset,

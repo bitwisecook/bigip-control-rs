@@ -117,6 +117,20 @@ pub(crate) fn is_short(field: &Field, text: &str) -> bool {
     }
 }
 
+/// Marks each field that the source of an object did not give.
+pub(crate) fn leave_ungiven(input: &mut Input) {
+    let known = crate::schema().get(&input.kind);
+    for field in known.into_iter().flat_map(|known| &known.fields) {
+        let name = &*field.name;
+        let given = input.words.contains_key(name)
+            || input.lists.contains_key(name)
+            || input.collections.contains_key(name);
+        if !given {
+            input.not_given.insert(name.into());
+        }
+    }
+}
+
 /// Takes away the folder that the text reader puts before the bare name of an
 /// object that is in no partition, and before each reference to one.
 pub(crate) fn bare_names(input: &mut Input, folder: &str) {
@@ -167,7 +181,7 @@ pub(crate) fn writable<'a>(kind: &Kind, field: &str, value: &'a Value) -> Cow<'a
 
 /// The entries of an object that the catalogue has only as text: the native
 /// field and the kind of each entry. Each codec reads them as parts.
-pub(crate) fn text_entries(kind: &Kind) -> impl Iterator<Item = (&'static str, Kind)> + use<> {
+pub fn text_entries(kind: &Kind) -> impl Iterator<Item = (&'static str, Kind)> + use<> {
     let path = kind.path();
     let fields: &[&str] = match path.split('/').collect::<Vec<_>>()[..] {
         ["ltm", "data-group", "internal"] => &["records"],

@@ -39,7 +39,7 @@ val ApmAuth.debug: String?
 val ApmAuth.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val ApmAuth.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -107,7 +107,7 @@ val CertLdap.loginFilter: String?
 val CertLdap.loginName: String?
     get() = loginName().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val CertLdap.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -235,7 +235,7 @@ val Ldap.ignoreUnknownUser: String?
 val Ldap.loginAttribute: String?
     get() = loginAttribute().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val Ldap.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -295,7 +295,7 @@ val Ldap.version: Long?
 val Ldap.warnings: String?
     get() = warnings().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val LoginFailures.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -307,7 +307,7 @@ val Partition.defaultRouteDomain: Long?
 val Partition.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val Password.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -379,7 +379,7 @@ val Radius.debug: String?
 val Radius.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val Radius.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -403,7 +403,7 @@ val RadiusServer.appService: String?
 val RadiusServer.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val RadiusServer.tmPartition: String?
     get() = tmPartition().orElse(null)
 
@@ -511,7 +511,7 @@ val Tacacs.description: String?
 val Tacacs.encryption: String?
     get() = encryption().orElse(null)
 
-/** tm-partition. Default: `Common`. */
+/** tm-partition. */
 val Tacacs.tmPartition: String?
     get() = tmPartition().orElse(null)
 

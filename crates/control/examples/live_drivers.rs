@@ -45,7 +45,6 @@ use bigip_control::{
     Call, Class, Edit, FieldPath, Kind, ObjectRef, Observation, Problem, Value, pool,
 };
 use bigip_execution::{Executor, MemoryStore};
-use bigip_planner::Activation;
 use serde_json::json;
 use support::{CurlExchange, Shell, ShellTmsh, digest, error_json, record, tmsh};
 
@@ -137,10 +136,10 @@ impl<C: Transactions> Transactions for NoPools<C> {
         &self,
         baselines: &BTreeMap<ObjectRef, Observation>,
         change: &ChangeSet,
-        activations: &BTreeMap<ObjectRef, Activation>,
+        choices: &bigip_adaptor::cycle::Choices,
     ) -> Result<Vec<Unit>, Problem> {
         self.units(change)?;
-        self.0.arrange(baselines, change, activations)
+        self.0.arrange(baselines, change, choices)
     }
 
     fn owns(&self, unit: &Unit) -> bool {

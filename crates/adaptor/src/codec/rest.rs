@@ -373,7 +373,6 @@ pub fn native(kind: &bigip_object::Kind, reply: &Json) -> Result<Native, Problem
         .filter_map(|(_, value)| value["items"].as_array())
         .flatten();
     let revision = parts
-        .filter(|part| part["ephemeral"] != "true")
         .filter_map(|part| part["generation"].as_u64())
         .chain(reply["generation"].as_u64())
         .max();
@@ -1217,8 +1216,7 @@ pub(crate) fn projection_digest(object: &Observation, ops: &[&Operation]) -> Str
         }
     }
     if ops.iter().any(|op| op.target.parent.is_some()) {
-        let set = |member: &Observation| !bigip_planner::parts::is_made(member);
-        for (name, member) in object.parts.iter().filter(|(_, member)| set(member)) {
+        for (name, member) in &object.parts {
             hash.update(name.as_bytes());
             let mut fields = vec!["ratio", "session"];
             fields.extend(bigip_planner::parts::order_field(&member.key.kind));
