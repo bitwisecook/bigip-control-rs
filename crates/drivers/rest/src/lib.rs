@@ -58,6 +58,56 @@ fn login_text(secret: &bigip_secrets::SecretValue) -> Result<&str, Problem> {
     })
 }
 
+/// Collects each string of a protected document, with the names, longest first.
+fn document_strings(value: &Value, out: &mut Vec<String>) {
+    match value {
+        Value::String(text) if !text.is_empty() => out.push(text.clone()),
+        Value::Array(items) => items.iter().for_each(|item| document_strings(item, out)),
+        Value::Object(fields) => fields.values().for_each(|item| document_strings(item, out)),
+        _ => {}
+    }
+    out.sort_by_key(|text| std::cmp::Reverse(text.len()));
+}
+
+/// The text without the strings of a protected document. A short input, such as `80`,
+/// goes only where it is a word, because most text has its letters.
+fn masked(text: &str, inputs: &[String]) -> String {
+    const SHORT: usize = 4;
+    let mut shown = text.to_owned();
+    for input in inputs {
+        // The device can write a character of a value with a backslash.
+        let escaped: String = input
+            .chars()
+            .flat_map(|c| {
+                (!c.is_alphanumeric())
+                    .then_some('\\')
+                    .into_iter()
+                    .chain([c])
+            })
+            .collect();
+        for form in [&escaped, input] {
+            let mut out = String::new();
+            let mut rest = &*shown;
+            while let Some(at) = rest.find(&**form) {
+                let (before, found) = rest.split_at(at);
+                let after = &found[form.len()..];
+                let is_word = !before.ends_with(char::is_alphanumeric)
+                    && !after.starts_with(char::is_alphanumeric);
+                out.push_str(before);
+                out.push_str(if form.len() >= SHORT || is_word {
+                    "<secret>"
+                } else {
+                    form
+                });
+                rest = after;
+            }
+            out.push_str(rest);
+            shown = out;
+        }
+    }
+    shown
+}
+
 /// Overwrites each string of a JSON value in memory.
 fn zeroize_strings(value: &mut Value) {
     match value {
@@ -417,15 +467,26 @@ impl<E: HttpExchange> RestDriver<E> {
         let mut document = serde_json::from_str(text).map_err(|_| {
             bigip_call::secret::problem("invalid_value", "the protected document is not JSON")
         })?;
+        let mut inputs = zeroize::Zeroizing::new(Vec::new());
+        document_strings(&document, &mut inputs);
         let validated = prepare(&mut document);
         let body = validated.map(|()| zeroize::Zeroizing::new(document.to_string()));
         zeroize_strings(&mut document);
         let mut request = HttpRequest::new(method, path).json(&body?);
         self.sent_secret
             .store(true, std::sync::atomic::Ordering::SeqCst);
-        let result = self.send(call, &request, RetryClass::Once);
+        let result = self.send_raw(call, &request, RetryClass::Once);
         zeroize::Zeroize::zeroize(&mut request.body);
-        result.map_err(|problem| hide(problem, &[value]))
+        let reply = result.map_err(|problem| {
+            let mut problem = hide(problem, &[value]);
+            // The text is of this request, so only its own strings can be in it.
+            let text = problem.native.text.as_mut();
+            text.into_iter()
+                .chain([&mut problem.message])
+                .for_each(|text| *text = masked(text, &inputs));
+            problem
+        })?;
+        json_reply(&reply.body)
     }
 
     /// Requests one encrypted UCS save through verified iControl REST.
