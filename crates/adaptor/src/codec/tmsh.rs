@@ -100,6 +100,7 @@ pub fn read_files(files: &[TextFile<'_>], plan: &ReadPlan, source: &str) -> Batc
         };
         for input in &mut read.inputs {
             text_parts(input, file.folder);
+            full_parent(input, file.folder);
             crate::codec::listener::from_tmsh(input, file.folder);
             crate::codec::firewall::tmsh_rules(input, file.folder);
             crate::codec::bare_names(input, file.folder);
@@ -142,6 +143,22 @@ pub fn read_files(files: &[TextFile<'_>], plan: &ReadPlan, source: &str) -> Batc
         }
     }
     batch
+}
+
+/// Gives the parent of a profile or a monitor its full name. The catalogue has it
+/// as text for most kinds. In the root folder, tmsh leaves `/Common` out.
+fn full_parent(input: &mut Input, folder: &str) {
+    let Some(parent) = input.words.get_mut("defaults-from") else {
+        return;
+    };
+    if parent.starts_with('/') || matches!(&**parent, "" | "none") {
+        return;
+    }
+    let folder = match folder.trim_end_matches('/') {
+        "" if !parent.contains('/') => "/Common",
+        folder => folder,
+    };
+    *parent = format!("{folder}/{parent}").into();
 }
 
 /// Adds a part for each entry that the catalogue has only as text. The text of the field stays.

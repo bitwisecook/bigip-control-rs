@@ -4,13 +4,17 @@
 //! The tmsh commands that add, change and remove the entries of an object.
 
 use std::collections::BTreeMap;
+use std::sync::Arc;
 
 use bigip_adaptor::appliance::preview;
+use bigip_adaptor::codec::archive::ArchiveCodec;
 use bigip_adaptor::codec::tmsh::{read_text, units};
-use bigip_adaptor::port::{ChangeSet, Step};
+use bigip_adaptor::port::{ChangeSet, Step, overtaken};
 use bigip_adaptor::{Read, ReadPlan, assemble};
+use bigip_call::Call;
 use bigip_object::{Kind, ObjectRef, Observation, Value};
 use bigip_planner::{Desired, Edit, FieldPath, plan, root};
+use bigip_transport_file::Bytes;
 
 const DEVICE: &str = "\
 gtm wideip a /P/www.example.net {
@@ -722,4 +726,101 @@ fn a_flag_with_two_keywords_is_one_word_in_tmsh() {
         command(flag(true)),
         "modify ltm virtual /P/shop { vlans-enabled }"
     );
+}
+
+/// tmsh lists the parent of most profiles and monitors without `/Common`.
+#[test]
+fn the_parent_that_tmsh_lists_has_its_full_name() {
+    let kinds = [
+        "ltm/profile/http",
+        "ltm/profile/tcp",
+        "ltm/profile/client-ssl",
+        "ltm/monitor/http",
+        "ltm/monitor/tcp",
+        "ltm/persistence/cookie",
+    ];
+    for kind in kinds {
+        let key = owner(kind, "/P/own");
+        let title = Kind::new(kind).as_str().to_owned();
+        for (listed, full) in [
+            ("base", "/Common/base"),
+            ("Common/base", "/Common/base"),
+            ("P/base", "/P/base"),
+            ("/P/base", "/P/base"),
+        ] {
+            if kind.ends_with("-ssl") && listed == "base" {
+                continue;
+            }
+            let text = format!("{title} P/own {{\n    defaults-from {listed}\n}}\n");
+            let same = [set(kind, "/P/own", "defaults-from", full.into())];
+            let seen = baselines_of(&text, &same);
+            assert_eq!(
+                seen[&key].field("defaults-from").value(),
+                Some(&full.into()),
+                "{kind} {listed}"
+            );
+            assert_eq!(plan(&seen, &same).operations, []);
+        }
+    }
+}
+
+#[test]
+fn a_list_that_tmsh_shows_as_none_or_leaves_out_is_empty() {
+    for stated in ["", "    vlans none\n    rules none\n"] {
+        let text = format!("ltm virtual P/shop {{\n    destination P/192.0.2.1:80\n{stated}}}\n");
+        for field in ["vlans", "rules"] {
+            let clear = [set("ltm/virtual", "/P/shop", field, names(&[]))];
+            let seen = baselines_of(&text, &clear);
+            assert_eq!(plan(&seen, &clear).operations, [], "{field} {stated:?}");
+            let new = [set("ltm/virtual", "/P/shop", field, names(&["/P/a"]))];
+            assert_eq!(plan(&seen, &new).operations.len(), 1);
+        }
+    }
+}
+
+/// The revert of a commit compares the device with what the commit left.
+#[test]
+fn a_revert_knows_an_empty_list_and_a_short_parent() {
+    let source = |text: &str| {
+        let bytes = Bytes::new("bigip.conf", text.as_bytes().to_vec());
+        ArchiveCodec::new(Arc::new(bytes))
+    };
+    let units = |text: &str, edit: Edit| {
+        let edits = [edit];
+        let seen = baselines_of(text, &edits);
+        let operations = plan(&seen, &edits).operations;
+        assert_eq!(operations.len(), 1);
+        let baselines = seen.into_values().collect();
+        units(&ChangeSet {
+            baselines,
+            operations,
+        })
+        .unwrap()
+    };
+    let changed = |text: &str, units: &[_]| {
+        overtaken(&source(text), &Call::new(), units, units)
+            .unwrap()
+            .len()
+    };
+    let server = |vlans: &str| {
+        format!("ltm virtual /P/shop {{\n    destination /P/192.0.2.1:80\n{vlans}}}\n")
+    };
+    let list = |name: &str| format!("    vlans {{\n        /P/{name}\n    }}\n");
+    let cleared = units(
+        &server(&list("a")),
+        set("ltm/virtual", "/P/shop", "vlans", names(&[])),
+    );
+    assert_eq!(changed(&server("    vlans none\n"), &cleared), 0);
+    assert_eq!(changed(&server(""), &cleared), 0);
+    assert_eq!(changed(&server(&list("b")), &cleared), 1);
+
+    let made = add(
+        owner("ltm/monitor/http", "/P/own"),
+        &[("defaults-from", "/Common/http".into())],
+    );
+    let made = units("", made);
+    let monitor =
+        |parent: &str| format!("ltm monitor http /P/own {{\n    defaults-from {parent}\n}}\n");
+    assert_eq!(changed(&monitor("http"), &made), 0);
+    assert_eq!(changed(&monitor("/P/http"), &made), 1);
 }
