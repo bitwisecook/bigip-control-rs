@@ -1101,7 +1101,7 @@ impl Planner<'_> {
                             .iter()
                             .any(|op| op.target == part.key && op.change == Change::Delete)
                     });
-                    sealed.map_or_else(|| restorable(baseline, covered), Err)
+                    sealed.map_or_else(|| restorable(baseline, covered, self.schema), Err)
                 };
                 let inverse = match inverse {
                     Ok(fields) => Change::Create(fields),
@@ -1151,8 +1151,12 @@ impl Planner<'_> {
 fn restorable(
     baseline: &Observation,
     parts_covered: bool,
+    schema: Option<&Schema>,
 ) -> Result<BTreeMap<Box<str>, Value>, String> {
     let key = &baseline.key;
+    let known = schema.and_then(|schema| schema.get(&key.kind));
+    let set_by_device =
+        |name: &str| known.is_some_and(|known| known.get(name).is_some_and(|field| field.device));
     if !parts_covered {
         return Err(format!(
             "{key} has parts that a create does not restore yet"
@@ -1172,6 +1176,15 @@ fn restorable(
             || parts::is_subcollection(&collections, name, state)
             || parts::is_reported(&key.kind, name, state)
         {
+            continue;
+        }
+        if set_by_device(name) {
+            // An operator can force a node down, but a create gives no state.
+            if matches!(state.value(), Some(Value::Text(text)) if &**text == "user-down") {
+                return Err(format!(
+                    "{name} is user-down, which a create does not give back"
+                ));
+            }
             continue;
         }
         match state {

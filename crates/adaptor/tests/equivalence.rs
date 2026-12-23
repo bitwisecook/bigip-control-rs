@@ -13,7 +13,7 @@ use bigip_adaptor::{
     Bound, Read, View, codec::archive::ArchiveCodec, codec::rest::RestCodec, load,
 };
 use bigip_call::{Call, Class, Problem};
-use bigip_object::{FieldState, ObjectRef, Value};
+use bigip_object::{FieldState, ObjectRef, Observation, Value};
 use bigip_transport::{HttpExchange, HttpReply, HttpRequest};
 use bigip_transport_file::Bytes;
 use serde_json::{Value as Json, json};
@@ -73,6 +73,16 @@ fn field<'v>(view: &'v View, key: &ObjectRef, path: &[&str]) -> &'v FieldState {
     &observation.fields[*last]
 }
 
+/// The object without the fields that only the device sets. A saved
+/// configuration does not have them.
+fn configured(object: &Observation) -> Observation {
+    let mut object = object.clone();
+    let known = bigip_adaptor::schema().get(&object.key.kind).unwrap();
+    let is_set_by_device = |name: &str| known.get(name).is_some_and(|field| field.device);
+    object.fields.retain(|name, _| !is_set_by_device(name));
+    object
+}
+
 #[test]
 fn an_archive_and_rest_give_the_same_view_of_the_five_kinds() {
     let (archive, rest) = (archive(SAVED), rest(MONITOR));
@@ -81,9 +91,9 @@ fn an_archive_and_rest_give_the_same_view_of_the_five_kinds() {
             archive.observation(&key).unwrap(),
             rest.observation(&key).unwrap(),
         );
-        assert!(a.same_facts(r), "{key}\narchive {a:#?}\nrest {r:#?}");
+        let same = configured(a).same_facts(&configured(r));
+        assert!(same, "{key}\narchive {a:#?}\nrest {r:#?}");
     }
-    assert!(archive.same_facts(&rest));
 }
 
 #[test]

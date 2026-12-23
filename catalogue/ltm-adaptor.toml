@@ -5,7 +5,7 @@
 
 [source]
 name = "ltm-adaptor"
-origin = "Lab reads of 21.1.0.4: a saved configuration leaves out the session of a member that is user-enabled; the public tmsh reference gives the files of an SSL profile and of an external data group as names of file objects, and the defaults of connection-limit, rate-limit, allow-nat, min-active-members and address-status; LAB-94: tmsh and mcpd refuse another file for an external data group that exists, and REST answers 200 and keeps the old file"
+origin = "Lab reads of 21.1.0.4: a saved configuration leaves out the session of a member that is user-enabled; the public tmsh reference gives the files of an SSL profile and of an external data group as names of file objects, and the defaults of connection-limit, rate-limit, allow-nat, min-active-members and address-status; LAB-94: tmsh and mcpd refuse another file for an external data group that exists, and REST answers 200 and keeps the old file; WB-076: the replies of tmsh and REST of 21.1.0.4 for client SSL profiles, nodes, iRules, cipher rules, cipher groups and tmsh scripts, after a create and after a change of each option"
 scope = "public"
 layer = "reviewed"
 
@@ -43,6 +43,54 @@ form = "integer"
 default = "0"
 rest = "connectionLimit"
 display = "Connection limit"
+
+# A number of connections each second, or the word `disabled`.
+[[kind.field]]
+name = "rate-limit"
+form = "text"
+rest = "rateLimit"
+default = "disabled"
+display = "Connection rate limit"
+
+[[kind.field]]
+name = "dynamic-ratio"
+form = "integer"
+rest = "dynamicRatio"
+default = "1"
+display = "Dynamic ratio"
+
+[[kind.field]]
+name = "delay-timeout"
+form = "integer"
+rest = "delayTimeout"
+default = "0"
+display = "Delay timeout"
+
+[[kind.field]]
+name = "logging"
+form = "text"
+keywords = ["disabled", "enabled"]
+default = "disabled"
+display = "Log of monitor actions"
+
+[[kind.field]]
+name = "session"
+form = "text"
+default = "user-enabled"
+display = "Session"
+
+# The device reports the monitor status here. It also takes `user-down`.
+[[kind.field]]
+name = "state"
+form = "text"
+device = true
+display = "State"
+
+[[kind.field]]
+name = "ephemeral"
+form = "text"
+device = true
+display = "Made from a domain name"
 
 [[kind]]
 id = "ltm/pool"
@@ -98,6 +146,385 @@ form = "link"
 to = ["sys/file/ssl-cert"]
 display = "Chain"
 
+# A profile takes each value that it does not set from its parent, so the
+# options have no default here. Options that only gave `none` in the lab, such
+# as crl-file, hostname-whitelist and proxy-ca-cert, have no record of their form
+# and are not here.
+[[kind.field]]
+name = "allow-dynamic-record-sizing"
+form = "text"
+rest = "allowDynamicRecordSizing"
+keywords = ["disabled", "enabled"]
+display = "Dynamic record sizing"
+
+[[kind.field]]
+name = "allow-expired-crl"
+form = "text"
+rest = "allowExpiredCrl"
+keywords = ["disabled", "enabled"]
+display = "Expired CRL allowed"
+
+[[kind.field]]
+name = "allow-non-ssl"
+form = "text"
+rest = "allowNonSsl"
+keywords = ["disabled", "enabled"]
+display = "Non-SSL connections"
+
+[[kind.field]]
+name = "authenticate"
+form = "text"
+keywords = ["always", "once"]
+display = "Frequency of client authentication"
+
+[[kind.field]]
+name = "authenticate-depth"
+form = "integer"
+rest = "authenticateDepth"
+display = "Certificate chain depth"
+
+[[kind.field]]
+name = "bypass-on-client-cert-fail"
+form = "text"
+rest = "bypassOnClientCertFail"
+keywords = ["disabled", "enabled"]
+display = "Bypass on a client certificate failure"
+
+[[kind.field]]
+name = "bypass-on-handshake-alert"
+form = "text"
+rest = "bypassOnHandshakeAlert"
+keywords = ["disabled", "enabled"]
+display = "Bypass on a handshake alert"
+
+[[kind.field]]
+name = "c3d-drop-unknown-ocsp-status"
+form = "text"
+rest = "c3dDropUnknownOcspStatus"
+display = "Unknown OCSP status of a delegated certificate"
+
+[[kind.field]]
+name = "ca-file"
+form = "link"
+to = ["sys/file/ssl-cert"]
+rest = "caFile"
+keywords = ["none"]
+display = "Trusted certificate authorities"
+
+[[kind.field]]
+name = "cache-size"
+form = "integer"
+rest = "cacheSize"
+display = "Session cache size"
+
+[[kind.field]]
+name = "cache-timeout"
+form = "integer"
+rest = "cacheTimeout"
+display = "Session cache timeout"
+
+[[kind.field]]
+name = "cert-lifespan"
+form = "integer"
+rest = "certLifespan"
+display = "Lifespan of a made certificate"
+
+[[kind.field]]
+name = "cert-lookup-by-ipaddr-port"
+form = "text"
+rest = "certLookupByIpaddrPort"
+keywords = ["disabled", "enabled"]
+display = "Certificate lookup by address and port"
+
+[[kind.field]]
+name = "client-cert-ca"
+form = "link"
+to = ["sys/file/ssl-cert"]
+rest = "clientCertCa"
+keywords = ["none"]
+display = "Advertised certificate authorities"
+
+[[kind.field]]
+name = "data-0rtt"
+form = "text"
+rest = "data_0rtt"
+display = "TLS 1.3 early data"
+
+[[kind.field]]
+name = "forward-proxy-bypass-default-action"
+form = "text"
+rest = "forwardProxyBypassDefaultAction"
+keywords = ["bypass", "intercept"]
+display = "Default action of the forward proxy bypass"
+
+[[kind.field]]
+name = "generic-alert"
+form = "text"
+rest = "genericAlert"
+keywords = ["disabled", "enabled"]
+display = "Generic alert"
+
+[[kind.field]]
+name = "handshake-timeout"
+form = "text"
+rest = "handshakeTimeout"
+keywords = ["indefinite"]
+display = "Handshake timeout"
+
+[[kind.field]]
+name = "inherit-ca-certkeychain"
+form = "text"
+rest = "inheritCaCertkeychain"
+device = true
+display = "CA key chain comes from the parent"
+
+[[kind.field]]
+name = "inherit-certkeychain"
+form = "text"
+rest = "inheritCertkeychain"
+device = true
+display = "Key chain comes from the parent"
+
+[[kind.field]]
+name = "log-publisher"
+form = "link"
+to = ["sys/log-config/publisher"]
+rest = "logPublisher"
+display = "Log publisher"
+
+[[kind.field]]
+name = "log-ssl-c3d-events"
+form = "text"
+rest = "logSslC3dEvents"
+display = "Log level of delegation events"
+
+[[kind.field]]
+name = "log-ssl-client-authentication-events"
+form = "text"
+rest = "logSslClientAuthenticationEvents"
+display = "Log level of client authentication events"
+
+[[kind.field]]
+name = "log-ssl-forward-proxy-events"
+form = "text"
+rest = "logSslForwardProxyEvents"
+display = "Log level of forward proxy events"
+
+[[kind.field]]
+name = "log-ssl-handshake-events"
+form = "text"
+rest = "logSslHandshakeEvents"
+display = "Log level of handshake events"
+
+[[kind.field]]
+name = "max-active-handshakes"
+form = "text"
+rest = "maxActiveHandshakes"
+keywords = ["indefinite"]
+display = "Maximum active handshakes"
+
+[[kind.field]]
+name = "max-aggregate-renegotiation-per-minute"
+form = "text"
+rest = "maxAggregateRenegotiationPerMinute"
+keywords = ["indefinite"]
+display = "Maximum renegotiations of the profile each minute"
+
+[[kind.field]]
+name = "max-renegotiations-per-minute"
+form = "integer"
+rest = "maxRenegotiationsPerMinute"
+display = "Maximum renegotiations of a connection each minute"
+
+[[kind.field]]
+name = "maximum-record-size"
+form = "integer"
+rest = "maximumRecordSize"
+display = "Maximum record size"
+
+[[kind.field]]
+name = "mod-ssl-methods"
+form = "text"
+rest = "modSslMethods"
+keywords = ["disabled", "enabled"]
+display = "ModSSL methods"
+
+[[kind.field]]
+name = "mode"
+form = "text"
+keywords = ["disabled", "enabled"]
+display = "State"
+
+[[kind.field]]
+name = "notify-cert-status-to-virtual-server"
+form = "text"
+rest = "notifyCertStatusToVirtualServer"
+keywords = ["disabled", "enabled"]
+display = "Certificate status goes to the virtual server"
+
+[[kind.field]]
+name = "ocsp-stapling"
+form = "text"
+rest = "ocspStapling"
+keywords = ["disabled", "enabled"]
+display = "OCSP stapling"
+
+[[kind.field]]
+name = "peer-cert-mode"
+form = "text"
+rest = "peerCertMode"
+keywords = ["ignore", "request", "require"]
+display = "Client certificate"
+
+[[kind.field]]
+name = "peer-no-renegotiate-timeout"
+form = "text"
+rest = "peerNoRenegotiateTimeout"
+keywords = ["indefinite"]
+display = "Timeout when the peer does not renegotiate"
+
+[[kind.field]]
+name = "proxy-ssl"
+form = "text"
+rest = "proxySsl"
+keywords = ["disabled", "enabled"]
+display = "Proxy SSL"
+
+[[kind.field]]
+name = "proxy-ssl-passthrough"
+form = "text"
+rest = "proxySslPassthrough"
+keywords = ["disabled", "enabled"]
+display = "Proxy SSL passthrough"
+
+[[kind.field]]
+name = "renegotiate-max-record-delay"
+form = "text"
+rest = "renegotiateMaxRecordDelay"
+keywords = ["indefinite"]
+display = "Maximum record delay of a renegotiation"
+
+[[kind.field]]
+name = "renegotiate-period"
+form = "text"
+rest = "renegotiatePeriod"
+keywords = ["indefinite"]
+display = "Renegotiation period"
+
+[[kind.field]]
+name = "renegotiate-size"
+form = "text"
+rest = "renegotiateSize"
+keywords = ["indefinite"]
+display = "Renegotiation size in megabytes"
+
+[[kind.field]]
+name = "renegotiation"
+form = "text"
+keywords = ["disabled", "enabled"]
+display = "Renegotiation"
+
+[[kind.field]]
+name = "retain-certificate"
+form = "text"
+rest = "retainCertificate"
+keywords = ["false", "true"]
+display = "Client certificate stays in the session"
+
+[[kind.field]]
+name = "secure-renegotiation"
+form = "text"
+rest = "secureRenegotiation"
+keywords = ["request", "require", "require-strict"]
+display = "Secure renegotiation"
+
+[[kind.field]]
+name = "server-name"
+form = "text"
+rest = "serverName"
+keywords = ["none"]
+display = "Server name"
+
+[[kind.field]]
+name = "session-mirroring"
+form = "text"
+rest = "sessionMirroring"
+keywords = ["disabled", "enabled"]
+display = "Session mirroring"
+
+[[kind.field]]
+name = "session-ticket"
+form = "text"
+rest = "sessionTicket"
+keywords = ["disabled", "enabled"]
+display = "Session ticket"
+
+[[kind.field]]
+name = "session-ticket-timeout"
+form = "integer"
+rest = "sessionTicketTimeout"
+display = "Session ticket timeout"
+
+[[kind.field]]
+name = "sni-default"
+form = "text"
+rest = "sniDefault"
+keywords = ["false", "true"]
+display = "Default profile for SNI"
+
+[[kind.field]]
+name = "sni-require"
+form = "text"
+rest = "sniRequire"
+keywords = ["false", "true"]
+display = "SNI is required"
+
+[[kind.field]]
+name = "ssl-c3d"
+form = "text"
+rest = "sslC3d"
+display = "Client certificate constrained delegation"
+
+[[kind.field]]
+name = "ssl-forward-proxy"
+form = "text"
+rest = "sslForwardProxy"
+keywords = ["disabled", "enabled"]
+display = "Forward proxy"
+
+[[kind.field]]
+name = "ssl-forward-proxy-bypass"
+form = "text"
+rest = "sslForwardProxyBypass"
+keywords = ["disabled", "enabled"]
+display = "Forward proxy bypass"
+
+[[kind.field]]
+name = "ssl-forward-proxy-verified-handshake"
+form = "text"
+rest = "sslForwardProxyVerifiedHandshake"
+display = "Verified handshake of the forward proxy"
+
+[[kind.field]]
+name = "ssl-sign-hash"
+form = "text"
+rest = "sslSignHash"
+display = "Signature hash"
+
+[[kind.field]]
+name = "strict-resume"
+form = "text"
+rest = "strictResume"
+keywords = ["disabled", "enabled"]
+display = "Strict resume"
+
+[[kind.field]]
+name = "unclean-shutdown"
+form = "text"
+rest = "uncleanShutdown"
+keywords = ["disabled", "enabled"]
+display = "Unclean shutdown"
+
 [[kind]]
 id = "ltm/profile/server-ssl"
 
@@ -146,3 +573,67 @@ id = "ltm/profile/ramcache"
 part = "model"
 record = "runtime"
 id = "ltm/profile/wa-cache"
+
+[[kind]]
+id = "ltm/cipher/rule"
+
+[[kind.field]]
+name = "description"
+form = "text"
+display = "Description"
+
+[[kind]]
+id = "ltm/cipher/group"
+
+[[kind.field]]
+name = "description"
+form = "text"
+display = "Description"
+
+[[kind.field]]
+name = "ordering"
+form = "text"
+keywords = ["default", "fips", "hardware", "speed", "strength"]
+default = "default"
+display = "Order of the ciphers"
+
+[[kind]]
+id = "ltm/rule"
+
+[[kind.field]]
+name = "ignore-verification"
+form = "text"
+rest = "ignoreVerification"
+keywords = ["false", "true"]
+default = "false"
+display = "Signature is not checked"
+
+[[kind]]
+id = "cli/script"
+
+[[kind.field]]
+name = "description"
+form = "text"
+display = "Description"
+
+[[kind.field]]
+name = "ignore-verification"
+form = "text"
+rest = "ignoreVerification"
+keywords = ["false", "true"]
+default = "false"
+display = "Signature is not checked"
+
+[[kind.field]]
+name = "total-signing-status"
+form = "text"
+rest = "totalSigningStatus"
+device = true
+display = "Signing status"
+
+[[kind.field]]
+name = "verification-status"
+form = "text"
+rest = "verificationStatus"
+device = true
+display = "Result of the signature check"

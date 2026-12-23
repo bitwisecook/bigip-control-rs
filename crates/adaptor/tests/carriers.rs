@@ -15,7 +15,7 @@ use bigip_adaptor::{
 use bigip_call::{Call, Delivery};
 use bigip_driver_rest::RestDriver;
 use bigip_driver_tmsh::TmshDriver;
-use bigip_object::Presence;
+use bigip_object::{Observation, Presence};
 use bigip_transport::{ShellCarrier, ShellRequest};
 use bigip_transport_file::Bytes;
 use bigip_transport_shell_over_rest::ShellOverRest;
@@ -24,6 +24,16 @@ use support::{Case, Device, cases};
 
 fn view(case: &Case, bound: &Bound) -> View {
     load(&Call::new(), "east-a", bound, &Read::from(&case.keys)).unwrap()
+}
+
+/// The object without the fields that only the device sets. The saved text, which
+/// each carrier but REST gives here, does not have them.
+fn configured(object: &Observation) -> Observation {
+    let mut object = object.clone();
+    let known = bigip_adaptor::schema().get(&object.key.kind).unwrap();
+    let is_set_by_device = |name: &str| known.get(name).is_some_and(|field| field.device);
+    object.fields.retain(|name, _| !is_set_by_device(name));
+    object
 }
 
 #[test]
@@ -59,13 +69,15 @@ fn every_carrier_gives_the_same_view_for_every_fixture() {
                     rest.observation(key).unwrap(),
                     other.observation(key).unwrap(),
                 );
+                let same = configured(r).same_facts(&configured(o));
                 assert!(
-                    r.same_facts(o),
+                    same,
                     "{}: {carrier}: {key}\nrest {r:#?}\n{carrier} {o:#?}",
                     case.name
                 );
             }
-            assert!(other.same_facts(&rest), "{}: {carrier}", case.name);
+            let (all, others) = (rest.observations().keys(), other.observations().keys());
+            assert!(all.eq(others), "{}: {carrier}", case.name);
         }
     }
 }

@@ -69,8 +69,16 @@ pub(crate) fn flat(kind: &Kind, reply: &Json) -> Option<Json> {
     Some(reply)
 }
 
-/// Reads the translation of a virtual server from the block of tmsh.
+/// Reads the translation of a virtual server from the block of tmsh, and a size
+/// of an SSL profile without its unit.
 pub(crate) fn from_tmsh(input: &mut Input, folder: &str) {
+    // tmsh adds the unit, and REST does not. Both take the number alone.
+    if input.kind.path() == "ltm/profile/client-ssl"
+        && let Some(size) = input.words.get_mut("renegotiate-size")
+        && let Some(number) = size.strip_suffix("mb").map(Into::into)
+    {
+        *size = number;
+    }
     if !is_virtual(&input.kind) {
         return;
     }
