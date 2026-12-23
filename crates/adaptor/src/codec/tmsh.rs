@@ -138,7 +138,11 @@ pub fn read_files(files: &[TextFile<'_>], plan: &ReadPlan, source: &str) -> Batc
             input: input.clone(),
             revision: None,
         }));
-        if batch.inputs.len() == before && read.complete {
+        if crate::codec::zonerunner::is_zonerunner(&key.kind) {
+            // The configuration text never has it.
+            let problem = crate::codec::zonerunner::unreached(&key.kind);
+            batch.joined.unread.names.insert(key.clone(), problem);
+        } else if batch.inputs.len() == before && read.complete {
             batch.absent.push(key.clone());
         }
     }
@@ -899,6 +903,8 @@ impl<C: TmshCarrier> Source for TmshCodec<C> {
         if let Some(tmui) = &self.tmui {
             tmui.read_into(call, plan, &mut batch)
                 .map_err(|problem| problem.operation("adaptor.load"))?;
+        } else {
+            crate::codec::tmui::leave_unread(plan, &mut batch.joined.unread);
         }
         // WAF policies come from the WAF service where the driver has one.
         let (waf_names, names): (Vec<&ObjectRef>, Vec<&ObjectRef>) = plan

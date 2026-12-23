@@ -1561,7 +1561,7 @@ Three things open a device, one for each layer, with the same names in each bind
 
 - The codec of each source registers what it can do: the operation, the kind or family, the facet, the schema range, the build range and the evidence.
 - `describe` gives the coverage of a kind for each operation: observable, understood and manageable, as the [shared catalogue](shared-catalogue.md#coverage-by-operation) specifies.
-- If an appliance has more than one source, the list of its drivers gives the order: `Adaptor.open({"east-a": [RestDriver(https), TmshDriver(ssh)]})`, with the same names in each binding. Each driver keeps the account of its connection. The adaptor uses the next source only after a failure with `NotSent`. Each observation keeps its own source. Two sources that give different identities stop the read with `bigip.device.identity-changed`.
+- If an appliance has more than one source, the list of its drivers gives the order: `Adaptor.open({"east-a": [RestDriver(https), TmshDriver(ssh)]})`, with the same names in each binding. Each driver keeps the account of its connection. The adaptor uses the next source only after a failure with `NotSent`, or for a kind that the first source cannot reach, such as `zonerunner/view` over REST. A reply that the device has no such kind never makes an object absent: without another source, the object is unknown, and a load of the whole kind fails. Each observation keeps its own source. Two sources that give different identities stop the read with `bigip.device.identity-changed`.
 - SSH and shell over REST are two transports of the tmsh and tmctl drivers. They must pass the same tests.
 
 ### What goes away

@@ -12,6 +12,7 @@ use bigip_object::{Input, ObjectId, View};
 use bigip_secrets::{SecretResolver, SecretValue};
 use bigip_transport::ByteSource;
 
+use crate::codec::zonerunner::{is_zonerunner, unreached};
 use crate::{
     Batch, Bound, DeviceIdentity, Reach, Read, ReadPlan, Source,
     projection::{self, Fields, Options, Projected, Revision},
@@ -212,10 +213,10 @@ impl ManagedArchive {
     }
 }
 
-fn read_set(set: &ConfigSet, plan: &ReadPlan) -> Batch {
+fn read_set(set: &ConfigSet, asked: &ReadPlan) -> Batch {
     // The text holds every object of the configuration, so a read of kinds
     // gives all of them, and the links between them.
-    let mut plan = plan.clone();
+    let mut plan = asked.clone();
     if !plan.kinds.is_empty() {
         plan.kinds = crate::schema()
             .kinds()
@@ -247,6 +248,13 @@ fn read_set(set: &ConfigSet, plan: &ReadPlan) -> Batch {
         not_given(&mut native.input, set.format);
         #[cfg(feature = "certificates")]
         certificate::fill(&mut native.input, &certificates);
+    }
+    for kind in asked.kinds.iter().filter(|kind| is_zonerunner(kind)) {
+        batch
+            .joined
+            .unread
+            .kinds
+            .insert(kind.clone(), unreached(kind));
     }
     batch.reach = match set.format {
         _ if plan.kinds.is_empty() => Reach::Kinds,

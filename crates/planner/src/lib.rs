@@ -513,13 +513,12 @@ fn absent_part(owner: &Observation, key: &ObjectRef) -> Observation {
 
 /// The blocker for an object that the read gave neither as present nor as
 /// absent, such as one in a partition that the account does not see.
-fn unproved(key: &ObjectRef) -> Problem {
-    blocker(
-        Class::Stale,
-        "bigip.preview.incomplete-baseline",
-        format!("the read did not prove if {key} is present or absent"),
-        key,
-    )
+fn unproved(key: &ObjectRef, presence: &Presence) -> Problem {
+    let mut text = format!("the read did not prove if {key} is present or absent");
+    if let Presence::Unknown(UnreadReason::Failed(reason)) = presence {
+        text = format!("{text}: {reason}");
+    }
+    blocker(Class::Stale, "bigip.preview.incomplete-baseline", text, key)
 }
 
 struct Planner<'a> {
@@ -563,7 +562,9 @@ impl Planner<'_> {
             if let Some(owner) = self.baselines.get(root(key))
                 && matches!(owner.presence, Presence::Unknown(_))
             {
-                self.plan.blockers.push(unproved(&owner.key));
+                self.plan
+                    .blockers
+                    .push(unproved(&owner.key, &owner.presence));
                 return;
             }
             let Some(part) = part_baseline(self.baselines, key).or_else(with_owner) else {
@@ -576,7 +577,7 @@ impl Planner<'_> {
         if matches!(baseline.presence, Presence::Unknown(_))
             && !matches!(edit, Edit::Activation { .. })
         {
-            self.plan.blockers.push(unproved(key));
+            self.plan.blockers.push(unproved(key, &baseline.presence));
             return;
         }
         if !edit.is_requirement()
@@ -1048,7 +1049,7 @@ impl Planner<'_> {
                 format!("{key} exists already"),
                 key,
             )),
-            Presence::Unknown(_) => self.plan.blockers.push(unproved(key)),
+            Presence::Unknown(_) => self.plan.blockers.push(unproved(key, &baseline.presence)),
         }
     }
 
@@ -1103,7 +1104,7 @@ impl Planner<'_> {
                 self.object_difference(baseline, Proposed::Absent, true);
             }
             Presence::Absent => self.object_difference(baseline, Proposed::Absent, false),
-            Presence::Unknown(_) => self.plan.blockers.push(unproved(key)),
+            Presence::Unknown(_) => self.plan.blockers.push(unproved(key, &baseline.presence)),
         }
     }
 

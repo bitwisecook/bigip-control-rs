@@ -121,6 +121,24 @@ pub fn is_tmui(kind: &Kind) -> bool {
     item(kind).is_some()
 }
 
+/// Leaves the kinds that only the GUI has unread, for a driver without a tmui
+/// driver.
+pub(crate) fn leave_unread(plan: &ReadPlan, unread: &mut crate::Unread) {
+    let problem = |kind: &Kind| {
+        Problem::new(
+            Class::Unsupported,
+            "bigip.tmui.driver",
+            format!("only a tmui driver of the device gives {}", kind.path()),
+        )
+    };
+    for key in plan.names.iter().filter(|key| is_tmui(&key.kind)) {
+        unread.names.insert(key.clone(), problem(&key.kind));
+    }
+    for kind in plan.kinds.iter().filter(|kind| is_tmui(kind)) {
+        unread.kinds.insert(kind.clone(), problem(kind));
+    }
+}
+
 /// True for a unit of the GUI.
 #[must_use]
 pub fn owns(unit: &Unit) -> bool {
