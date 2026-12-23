@@ -1977,7 +1977,15 @@ impl<C: TmshCarrier> TmshCodec<C> {
         if let Err(cause) = recorder.receipt(attempt, &acknowledged) {
             return provision_pending(Some(&sent), cause);
         }
-        self.provision_resolve(call, unit, attempt, Some(&acknowledged))
+        // The device restarts services after a module change, so its reads can
+        // also fail for a time.
+        let settled = crate::task::wait(
+            call,
+            crate::task::LIMIT,
+            |outcome: &Outcome| matches!(outcome, Outcome::InDoubt { .. }),
+            || Ok(self.provision_resolve(call, unit, attempt, Some(&acknowledged))),
+        );
+        settled.unwrap_or_else(|cause| provision_pending(Some(&acknowledged), cause))
     }
 
     fn provision_resolve(
