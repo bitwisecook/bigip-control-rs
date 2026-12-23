@@ -245,6 +245,10 @@ fn a_change_of_an_attached_access_profile_switches_the_virtual_server_to_a_copy(
     let item = ObjectRef::new("apm/policy/policy-item", ENTRY);
     let mut tx = adaptor.device("east-a")?.transaction(Some("access-copy-1"));
     tx.set(&item, &["caption"], Value::Text("Begin".into()));
+    tx.activation(
+        &ObjectRef::new("apm/profile/access", PROFILE),
+        bigip_control::Activation::Copy,
+    );
     // The load finds the virtual server that uses the profile.
     tx.load(&call)?;
     let effects: Vec<_> = tx.preview().units.into_iter().map(|u| u.native).collect();
@@ -295,6 +299,10 @@ fn a_copy_of_an_access_profile_with_its_own_customization_stops_before_the_switc
     let item = ObjectRef::new("apm/policy/policy-item", ENTRY);
     let mut tx = adaptor.device("east-a")?.transaction(Some("access-copy-2"));
     tx.set(&item, &["caption"], Value::Text("Begin".into()));
+    tx.activation(
+        &ObjectRef::new("apm/profile/access", PROFILE),
+        bigip_control::Activation::Copy,
+    );
     let error = tx.commit(&call).unwrap_err();
     assert_eq!(error.problem().code, "bigip.copy.customized");
     assert_eq!(device.virtual_profiles("/P/vs"), ["/Common/http", PROFILE]);
@@ -363,6 +371,10 @@ fn a_refused_switch_removes_the_staged_access_copy() -> Result<(), Error> {
         .device("east-a")?
         .transaction(Some("access-copy-abort"));
     tx.set(&item, &["caption"], Value::Text("Begin".into()));
+    tx.activation(
+        &ObjectRef::new("apm/profile/access", PROFILE),
+        bigip_control::Activation::Copy,
+    );
     // The device refuses each request of the switch.
     for _ in 0..8 {
         device.fault("POST", "/mgmt/tm/ltm/virtual/~P~vs/profiles", false);
@@ -434,7 +446,7 @@ fn an_attached_waf_policy_set_in_place_changes_without_a_copy() -> Result<(), Er
 }
 
 #[test]
-fn an_attached_access_profile_set_in_place_is_stored_and_applied() -> Result<(), Error> {
+fn an_attached_access_profile_changes_in_place_by_default() -> Result<(), Error> {
     let device = Device::default();
     device.add_access_profile(PROFILE, 4);
     device.add_access_policy(
@@ -451,7 +463,6 @@ fn an_attached_access_profile_set_in_place_is_stored_and_applied() -> Result<(),
         .device("east-a")?
         .transaction(Some("access-in-place-1"));
     tx.set(&item, &["caption"], Value::Text("Begin".into()));
-    tx.activation(&profile, bigip_control::Activation::InPlace);
     tx.load(&call)?;
     let preview = tx.preview();
     assert!(preview.is_ready(), "{:?}", preview.blockers);
@@ -460,6 +471,8 @@ fn an_attached_access_profile_set_in_place_is_stored_and_applied() -> Result<(),
         preview.in_place[0].target.as_deref(),
         Some(profile.to_string().as_str())
     );
+    let ends = "ends each open session";
+    assert!(preview.units.iter().all(|unit| !unit.native.contains(ends)));
     assert!(tx.commit(&call)?.is_committed());
     assert_eq!(device.virtual_profiles("/P/vs"), ["/Common/http", PROFILE]);
     let state = device.state();

@@ -204,11 +204,17 @@ fn the_release_after_the_window_removes_the_access_copies_that_no_generation_nam
         // Each change goes to the item of the copy in effect.
         let suffix = made[n].trim_start_matches("/P/portal").to_owned();
         let key = ObjectRef::new("apm/policy/policy-item", &format!("/P/portal_ent{suffix}"));
-        let edits = vec![Edit::Set {
-            key: key.clone(),
-            path: FieldPath::new(["caption"]),
-            value: Value::Text((*caption).into()),
-        }];
+        let edits = vec![
+            Edit::Set {
+                key: key.clone(),
+                path: FieldPath::new(["caption"]),
+                value: Value::Text((*caption).into()),
+            },
+            Edit::Activation {
+                key: ObjectRef::new("apm/profile/access", &made[n]),
+                mode: bigip_planner::Activation::Copy,
+            },
+        ];
         let view = appliance.load(&call, &[key]).unwrap();
         let preview = appliance
             .qualify(&call, &appliance.preview(&view, &edits), &edits)
