@@ -2033,7 +2033,7 @@ Each milestone gives its contract change, its code, tests that repeat, and an ev
 | Facts for the public packs | Public F5 tables and reviewed packs only, or also data from the iRules registry under a licence that permits it | Public tables and reviews. Data from the registry would need a licence change from its contributors. |
 | `Raw::Json` in `bigip-object` | A `serde_json` feature, or conversion to `Block` in the REST source | Conversion in the source, so the model stays on the standard library |
 | A package for each layer | As shown, or modules in fewer packages | A package for each layer |
-| Saving a partition through REST | Find a scoped form, or use tmsh for the save, or do not save from a REST session of a tenant | Use tmsh where the session has it. Otherwise report that the change is not saved. |
+| Saving a partition through REST | Name the partitions in the options of the save, or use tmsh for the save | Name them: `POST /mgmt/tm/sys/config` with `{"command":"save","options":[{"partitions":"{ P }"}]}`. On 21.1.0.4 it writes only the file of that partition. The scope rule is the one of tmsh. |
 | Remote roles from LDAP, RADIUS or TACACS+ | The same `Access` from the role that the device gives, or a separate model | The same `Access`. Not tested yet. |
 | A driver for the Configuration utility | A driver that reads the WAF pages, or none | None. The pages are a client of the WAF service. See [Advanced WAF](#advanced-waf). |
 | Atomic WAF changes | Separate requests, the bulk task of the WAF service, or the transaction calls of its local interface | The bulk task, one for each policy, then one apply. A lab test showed that the service rolls back the whole task. |

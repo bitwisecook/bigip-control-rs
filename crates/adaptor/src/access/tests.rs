@@ -446,20 +446,23 @@ fn a_tenant_saves_only_its_partitions() {
         manager.grants.save_command(&partitions).as_deref(),
         Some("save sys config partitions { tenant-a }")
     );
-    assert!(!manager.grants.rest_save(&partitions));
+    let scoped = Some(json!({"command": "save", "options": [{"partitions": "{ tenant-a }"}]}));
+    assert_eq!(manager.grants.rest_save(&partitions), scoped);
     let admin = access("admin", "all-partitions");
     assert_eq!(
         admin.grants.save_command(&partitions).as_deref(),
         Some("save sys config partitions { tenant-a }")
     );
+    assert_eq!(admin.grants.rest_save(&partitions), scoped);
     let with_common = BTreeSet::from(["Common".into(), "tenant-a".into()]);
     assert_eq!(
         admin.grants.save_command(&with_common).as_deref(),
         Some("save sys config")
     );
-    assert!(admin.grants.rest_save(&with_common));
+    let full = Some(json!({"command": "save"}));
+    assert_eq!(admin.grants.rest_save(&with_common), full);
     assert_eq!(admin.grants.save_command(&BTreeSet::new()), None);
-    assert!(!admin.grants.rest_save(&BTreeSet::new()));
+    assert_eq!(admin.grants.rest_save(&BTreeSet::new()), None);
 }
 
 #[test]
@@ -477,14 +480,17 @@ fn a_save_requires_a_grant_for_each_named_partition() {
         manager.grants.save_command(&allowed).as_deref(),
         Some("save sys config partitions { tenant-a tenant-b }")
     );
-    assert!(!manager.grants.rest_save(&allowed));
+    assert_eq!(
+        manager.grants.rest_save(&allowed),
+        Some(json!({"command": "save", "options": [{"partitions": "{ tenant-a tenant-b }"}]}))
+    );
     for denied in [
         BTreeSet::from(["tenant-c".into()]),
         BTreeSet::from(["tenant-a".into(), "tenant-c".into()]),
         BTreeSet::from(["tenant-a".into(), "Common".into()]),
     ] {
         assert_eq!(manager.grants.save_command(&denied), None);
-        assert!(!manager.grants.rest_save(&denied));
+        assert_eq!(manager.grants.rest_save(&denied), None);
     }
 }
 
@@ -496,13 +502,16 @@ fn only_an_all_partition_grant_can_make_a_full_save() {
         scoped.grants.save_command(&common).as_deref(),
         Some("save sys config partitions { Common }")
     );
-    assert!(!scoped.grants.rest_save(&common));
+    assert_eq!(
+        scoped.grants.rest_save(&common),
+        Some(json!({"command": "save", "options": [{"partitions": "{ Common }"}]}))
+    );
 
     let admin = access("admin", "all-partitions");
     for invalid in ["", "all", "all-partitions"] {
         let scope = BTreeSet::from(["Common".into(), invalid.into()]);
         assert_eq!(admin.grants.save_command(&scope), None);
-        assert!(!admin.grants.rest_save(&scope));
+        assert_eq!(admin.grants.rest_save(&scope), None);
     }
 }
 
