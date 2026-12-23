@@ -21,7 +21,7 @@ use std::fmt::Write as _;
 
 use bigip_conf_tree::objects::{quote, read_objects};
 use bigip_conf_tree::tmsh;
-use bigip_driver_tmsh::TmshDriver;
+use bigip_driver_tmsh::{Listing, TmshDriver};
 use bigip_object::{Form, Input, Kind, ObjectRef, Observation, Value};
 use bigip_planner::{Change, Operation};
 use bigip_secrets::{SecretResolver, zeroize::Zeroizing};
@@ -330,17 +330,20 @@ impl<C: TmshCarrier> TmshCodec<C> {
             return self.read_software_boot_into(call, key, batch);
         }
         let provisioning = key.kind.path() == bigip_planner::baseline::PROVISION;
-        let name = key.name.as_deref().map(|name| match name {
-            "" => name.into(),
-            name => quote(name),
-        });
-        match self.driver.list(call, key.kind.as_str(), name.as_deref()) {
-            Ok(text) => {
-                // The driver runs `cd /` first, so a short name is relative
-                // to the root folder.
+        let kind = key.kind.as_str();
+        let listing = match key.name.as_deref() {
+            Some("") => self.driver.list(call, kind, "").map(Listing::from),
+            Some(name) => self
+                .driver
+                .list(call, kind, &quote(name))
+                .map(Listing::from),
+            None => self.driver.list_all(call, kind),
+        };
+        match listing {
+            Ok(listing) => {
                 let one = read_text(
-                    &text,
-                    "/",
+                    &listing.text,
+                    &listing.folder,
                     &ReadPlan {
                         names: vec![key.clone()],
                         ..ReadPlan::default()
@@ -403,7 +406,7 @@ impl<C: TmshCarrier> TmshCodec<C> {
     /// Whether the account reads the folder. A folder that it does not see and
     /// a folder that is absent have the same answer.
     fn reads_folder(&self, call: &Call, folder: &str) -> Result<bool, Problem> {
-        let text = match self.driver.list(call, "sys folder", Some(&quote(folder))) {
+        let text = match self.driver.list(call, "sys folder", &quote(folder)) {
             Ok(text) => text,
             Err(problem)
                 if matches!(
@@ -627,7 +630,7 @@ impl<C: TmshCarrier> Source for TmshCodec<C> {
     }
 
     fn folder_owner(&self, call: &Call, folder: &str) -> Result<Option<Box<str>>, Problem> {
-        let text = match self.driver.list(call, "sys folder", Some(&quote(folder))) {
+        let text = match self.driver.list(call, "sys folder", &quote(folder)) {
             Ok(text) => text,
             Err(problem) if problem.class == Class::NotFound => return Ok(None),
             Err(problem) => return Err(problem),
@@ -896,15 +899,15 @@ impl<C: TmshCarrier> Source for TmshCodec<C> {
                 None => vec![kind.clone()],
             };
             for one in kinds {
-                let text = self
+                let listing = self
                     .driver
-                    .list(call, one.as_str(), None)
+                    .list_all(call, one.as_str())
                     .map_err(|problem| problem.operation("adaptor.load"))?;
                 let plan = ReadPlan {
                     kinds: std::collections::BTreeSet::from([kind.clone()]),
                     ..ReadPlan::default()
                 };
-                let all = read_text(&text, "/", &plan, "tmsh");
+                let all = read_text(&listing.text, &listing.folder, &plan, "tmsh");
                 batch.complete &= all.complete;
                 batch.inputs.extend(all.inputs);
             }
@@ -1590,10 +1593,7 @@ impl<C: TmshCarrier> TmshCodec<C> {
             .unwrap_or("Common")
             .to_owned();
         let pattern = format!("/{partition}/{}*", crate::port::fence_prefix(key));
-        let text = match self
-            .driver
-            .list(call, "ltm data-group internal", Some(&pattern))
-        {
+        let text = match self.driver.list(call, "ltm data-group internal", &pattern) {
             Ok(text) => text,
             Err(problem) if problem.class == Class::NotFound => String::new(),
             Err(problem) => return Err(problem.operation("adaptor.load")),
@@ -1609,10 +1609,7 @@ impl<C: TmshCarrier> TmshCodec<C> {
             .collect();
         // The records of the fences of roles that cannot make data groups.
         let shared = format!("/{partition}/{}", crate::port::FENCE_GROUP);
-        match self
-            .driver
-            .list(call, "ltm data-group internal", Some(&shared))
-        {
+        match self.driver.list(call, "ltm data-group internal", &shared) {
             Ok(text) => names.extend(record_names(&text)),
             Err(problem) if problem.class == Class::NotFound => {}
             Err(problem) => return Err(problem.operation("adaptor.load")),
@@ -1642,7 +1639,7 @@ impl<C: TmshCarrier> TmshCodec<C> {
         let name = format!("/{partition}/{name}");
         match self
             .driver
-            .list(call, "ltm data-group internal", Some(&quote(&name)))
+            .list(call, "ltm data-group internal", &quote(&name))
         {
             Ok(text) => Ok(!text.trim().is_empty()),
             Err(problem) if problem.class == Class::NotFound => Ok(false),
@@ -1824,7 +1821,7 @@ impl<C: TmshCarrier> TmshCodec<C> {
         let name = Self::fence_name(unit);
         let text = match self
             .driver
-            .list(call, "ltm data-group internal", Some(&quote(&name)))
+            .list(call, "ltm data-group internal", &quote(&name))
         {
             Ok(text) => text,
             Err(problem) if problem.class == Class::NotFound => return Ok(None),
@@ -2179,10 +2176,7 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
             crate::lock::partition(key),
             crate::lock::held_group(key, token)
         );
-        match self
-            .driver
-            .list(call, "ltm data-group internal", Some(&name))
-        {
+        match self.driver.list(call, "ltm data-group internal", &name) {
             Ok(_) => Ok(true),
             Err(problem)
                 if problem.class == Class::NotFound
