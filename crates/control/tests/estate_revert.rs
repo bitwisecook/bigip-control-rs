@@ -121,6 +121,14 @@ fn codes(error: &Error) -> Vec<Option<&str>> {
         .collect()
 }
 
+/// The part of the message after the policy.
+fn left(error: &Error) -> String {
+    let message = &error.problem().message;
+    let (refusal, left) = message.split_once("; policy revert; ").unwrap();
+    assert_eq!(refusal, "d refused after the decision");
+    left.into()
+}
+
 fn phases(estate: &Estate, id: &str) -> Result<[Phase; 4], Error> {
     let status = estate.status(id)?;
     Ok([0, 1, 2, 3].map(|index| status.participants[index].1))
@@ -130,6 +138,7 @@ fn phases(estate: &Estate, id: &str) -> Result<[Phase; 4], Error> {
 fn separate_devices_go_back_in_reverse_switch_order() -> Result<(), Error> {
     let (lab, estate, id, error) = run(Event::Nothing)?;
     assert_eq!(codes(&error)[..3], [None; 3]);
+    assert_eq!(left(&error), "no device keeps the change");
     assert_eq!(*lab.commits.lock().unwrap(), ["a", "b", "c", "c", "b", "a"]);
     assert_eq!(lab.ratios(), [2; 4]);
     assert_eq!(estate.status(&id)?.state, EstateState::Partial);
@@ -141,7 +150,13 @@ fn separate_devices_go_back_in_reverse_switch_order() -> Result<(), Error> {
 #[test]
 fn a_device_that_does_not_go_back_stops_the_devices_before_it() -> Result<(), Error> {
     let (lab, estate, id, error) = run(Event::NotSent("b"))?;
+    let left = left(&error);
     let codes = codes(&error);
+    let reason = format!(
+        "not switched back: a, b; b did not go back: {}: ",
+        codes[1].unwrap()
+    );
+    assert!(left.starts_with(&reason), "{left}");
     assert_eq!(codes[0], Some("bigip.estate.partial"));
     assert!(codes[1].is_some() && codes[1] != codes[0], "{codes:?}");
     assert_eq!(codes[2], None);
@@ -171,6 +186,9 @@ fn a_change_after_a_switch_back_stops_the_devices_before_it() -> Result<(), Erro
             Some("bigip.preview.changed")
         ]
     );
+    let left = left(&error);
+    let reason = "not switched back: a; c changed after it went back: bigip.preview.changed: ";
+    assert!(left.starts_with(reason), "{left}");
     assert_eq!(lab.ratios(), [4, 2, 9, 2]);
     Ok(())
 }
