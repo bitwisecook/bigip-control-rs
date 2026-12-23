@@ -4,3 +4,6 @@ Package.resolved
 Examples/Consumer/.build/
 Examples/Consumer/.swiftpm/
 Examples/Consumer/Package.resolved
+Tests/ErrorMatrix/.build/
+Tests/ErrorMatrix/.swiftpm/
+Tests/ErrorMatrix/Package.resolved

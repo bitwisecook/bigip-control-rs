@@ -169,4 +169,8 @@ java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$sc
 The tests `test/adaptor/AdaptorTest.kt` and `test/model/KindsTest.kt` show each call. Run
 `KindsTestKt` with the classpath of `kotlin-kinds` in place of `kotlin-test`.
 `test/errors/ErrorsTest.kt` reads the shared table of error fixtures through
-`bindings/tests/test_errors.py kotlin`.
+`bindings/tests/test_errors.py kotlin`. `test/driver/ErrorMatrix.kt` fails an exchange in each
+way for `bindings/tests/test_error_matrix.py kotlin`.
+
+`make bundle` builds the module as `bigip-control-*-kotlin.jar`. See
+[Install from a bundle](../../docs/build-bindings.md#install-from-a-bundle).

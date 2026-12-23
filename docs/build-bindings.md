@@ -31,6 +31,8 @@ Install the tools for the packages that you want to build:
 | C and C++ | A C and C++ compiler and an archiver |
 | Go | Go and a C compiler |
 | Java | JDK 21+ |
+| Kotlin | The tools for Java, and `kotlinc` |
+| Swift | Swift 6 and a C compiler |
 | Ruby | Ruby with its headers, RubyGems, Make and a C compiler |
 | Tcl | The Tcl 8.6 and Tcl 9.0 SDKs and Tcllib, for the complete package |
 | JavaScript | Node with its headers, npm and a C compiler |
@@ -128,6 +130,8 @@ bindings, put the `bin` directory of the tarball on `PATH`.
 | Ruby | Run `gem install --local packages/*.gem`, then `require "bigip"`. The gem is for the platform of the bundle. |
 | Tcl | Install Tcl 8.6, 9.0 or 9.1 and Tcllib. Extract the Tcl archive to a directory on `auto_path` or `TCLLIBPATH`. Then run `package require bigip::binding`. |
 | Java | Add the JAR to your classpath. For all classes except `Client`, add `-Djava.library.path=/path/to/packages --enable-native-access=ALL-UNNAMED` to the JVM command. |
+| Kotlin | Install the Java package. Then add `bigip-control-*-kotlin.jar`, `kotlin-stdlib` and `kotlinx-coroutines-core-jvm` to your classpath. |
+| Swift | Extract the `bigip-control-*-swift.tar.gz` archive. In your `Package.swift`, add `.package(name: "BigipControl", path: "/path/to/bigip-control-swift/swift")`. The archive contains the C headers and the static library. SwiftPM does not accept its linker flag from a dependency by URL. |
 | C and C++ | Extract the headers and the static library. Add the `include` directory to the search path of your compiler. Link `lib/libbigip-control.a` with `-lpthread -ldl -lm`. The typed destination parser runs in your process. |
 | Go | Extract the proxy archive. For your local module, set `GOPROXY=file:///absolute/path/to/go-proxy` and `GONOSUMDB=github.com/bitwisecook/bigip-control-rs/bindings/go`. Then run `go get github.com/bitwisecook/bigip-control-rs/bindings/go@v0.1.0`. |
 | JavaScript and TypeScript | Run `npm install /path/to/packages/bigip-control-0.1.0.tgz` with the version of your bundle. Import `bigip-control`. It includes TypeScript declarations. |
