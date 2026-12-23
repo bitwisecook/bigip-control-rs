@@ -322,7 +322,12 @@ fn a_device_setting_needs_a_role_for_the_whole_device() {
         let check = |role: &str, scope: &str| access(role, scope).grants.check_unit(&unit);
         assert_eq!(check("admin", "all-partitions"), Ok(()), "{kind}");
         // The lab shows only these changes for this role.
-        let shown = [network::KIND, device_groups::KIND, failover::KIND];
+        let shown = [
+            network::KIND,
+            device_groups::KIND,
+            failover::KIND,
+            trust::KIND,
+        ];
         let limited = check("resource-admin", "all-partitions").map_err(|problem| problem.code);
         if shown.contains(&kind) {
             assert_eq!(limited, Ok(()), "{kind}");
