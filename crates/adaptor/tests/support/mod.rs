@@ -109,26 +109,28 @@ pub fn replies(monitor: &str) -> BTreeMap<String, Json> {
         json!({"kind": "tm:ltm:pool:members:membersstate", "name": name,
                "partition": "P", "fullPath": format!("/P/{name}"), "generation": 9,
                "address": address, "monitor": "default", "priorityGroup": 0,
-               "ratio": ratio, "session": session, "state": "checking"})
+               "ratio": ratio, "session": session, "state": "checking",
+               "connectionLimit": 0, "rateLimit": "disabled"})
     };
     BTreeMap::from([
         (
             "/mgmt/tm/ltm/node/~P~web1".into(),
             json!({"name": "web1", "fullPath": "/P/web1", "generation": 3,
                    "address": "10.0.0.1", "monitor": "default", "ratio": 1,
+                   "connectionLimit": 0,
                    "session": "user-enabled", "state": "unchecked"}),
         ),
         (
             "/mgmt/tm/ltm/node/~P~web2".into(),
             json!({"name": "web2", "fullPath": "/P/web2", "generation": 4,
                    "address": "10.0.0.2%2", "description": "second node",
-                   "monitor": "default", "ratio": 4}),
+                   "connectionLimit": 0, "monitor": "default", "ratio": 4}),
         ),
         (
             "/mgmt/tm/ltm/pool/~P~web".into(),
             json!({"name": "web", "fullPath": "/P/web", "generation": 8,
                    "loadBalancingMode": "least-connections-member",
-                   "monitor": monitor,
+                   "monitor": monitor, "allowNat": "yes", "minActiveMembers": 0,
                    "membersReference": {"link": "https://localhost/mgmt/tm/ltm/pool/~P~web/members",
                                         "isSubcollection": true,
                                         "items": [member("web1:443", "10.0.0.1", 1, "monitor-enabled"),
@@ -146,6 +148,7 @@ pub fn replies(monitor: &str) -> BTreeMap<String, Json> {
                    "disabled": true, "ipProtocol": "tcp", "pool": "/P/web",
                    "rules": ["/P/r"], "source": "0.0.0.0/0",
                    "vlans": ["/Common/internal"], "vlansEnabled": true,
+                   "addressStatus": "yes",
                    "policiesReference": {"link": "https://localhost/mgmt/tm/ltm/virtual/~P~vs/policies",
                                          "isSubcollection": true}}),
         ),

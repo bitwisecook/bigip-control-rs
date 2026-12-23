@@ -5,7 +5,7 @@
 
 [source]
 name = "ltm-adaptor"
-origin = "Lab reads of 21.1.0.4: a saved configuration leaves out the session of a member that is user-enabled; the public tmsh reference gives the files of an SSL profile and of an external data group as names of file objects"
+origin = "Lab reads of 21.1.0.4: a saved configuration leaves out the session of a member that is user-enabled; the public tmsh reference gives the files of an SSL profile and of an external data group as names of file objects, and the defaults of connection-limit, rate-limit, allow-nat, min-active-members and address-status"
 scope = "public"
 layer = "reviewed"
 
@@ -18,6 +18,64 @@ form = "text"
 default = "user-enabled"
 display = "Session"
 order = 100
+
+[[kind.field]]
+name = "connection-limit"
+form = "integer"
+default = "0"
+rest = "connectionLimit"
+display = "Connection limit"
+
+# A number of connections each second, or the word `disabled`.
+[[kind.field]]
+name = "rate-limit"
+form = "text"
+default = "disabled"
+rest = "rateLimit"
+display = "Connection rate limit"
+
+[[kind]]
+id = "ltm/node"
+
+[[kind.field]]
+name = "connection-limit"
+form = "integer"
+default = "0"
+rest = "connectionLimit"
+display = "Connection limit"
+
+[[kind]]
+id = "ltm/pool"
+
+[[kind.field]]
+name = "allow-nat"
+form = "text"
+keywords = ["yes", "no"]
+default = "yes"
+rest = "allowNat"
+display = "Allow NAT"
+
+[[kind.field]]
+name = "min-active-members"
+form = "integer"
+default = "0"
+rest = "minActiveMembers"
+display = "Priority group activation"
+
+# The defaults of these fields of a virtual server are not here: the public
+# tmsh reference gives none for auto-lasthop, the public tmsh and REST
+# references disagree on translate-address, and the default of mask depends on
+# the address family.
+[[kind]]
+id = "ltm/virtual"
+
+[[kind.field]]
+name = "address-status"
+form = "text"
+keywords = ["yes", "no"]
+default = "yes"
+rest = "addressStatus"
+display = "Address status"
 
 [[kind]]
 id = "ltm/profile/client-ssl"
