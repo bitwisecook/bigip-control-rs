@@ -31,6 +31,7 @@ pub use cycle::{ACCESS_APPLY_ROUTE, WAF_BULK_ROUTE, access_apply_unit, waf_bulk_
 pub use managed::ManagedReads;
 pub use parts::PART_ROUTE;
 pub use reply::{ReplyError, read_object};
+pub(crate) use reply::{unfit, unfit_as_text};
 
 /// The REST path of an object.
 pub(crate) fn object_path(key: &ObjectRef) -> String {

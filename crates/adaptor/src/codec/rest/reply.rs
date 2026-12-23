@@ -103,6 +103,17 @@ fn read_field(
     let value = fields.get(&*field.rest);
     let is_true = |key: &str| fields.get(key).and_then(Value::as_bool) == Some(true);
     match &field.form {
+        // A list or an object that does not fit the form keeps its JSON form
+        // and stays opaque, so it never reads as a field without a value.
+        form if value.is_some_and(|value| !fits(form, value))
+            && !fields.contains_key(&format!("{}Reference", field.rest)) =>
+        {
+            let text = match value {
+                Some(value @ (Value::Array(_) | Value::Object(_))) => value.to_string(),
+                value => serde_json::json!([value]).to_string(),
+            };
+            input.lists.insert(name.into(), vec![text.into()]);
+        }
         Form::Parts(kind) => {
             let parts = fields.get(&format!("{}Reference", field.rest));
             if parts.is_some() {
@@ -147,6 +158,43 @@ fn read_field(
     Ok(())
 }
 
+/// Whether the reader of a form takes this value. It takes parts only from
+/// the reference to their subcollection.
+fn fits(form: &Form, value: &Value) -> bool {
+    match (form, value) {
+        (_, Value::Null) => true,
+        (Form::Links(_), Value::Array(items)) => items.iter().all(|i| link_name(i).is_some()),
+        (Form::Links(_), Value::String(text)) => matches!(text.as_str(), "" | "none"),
+        (Form::Links(_), _) => false,
+        (_, value) => !matches!(value, Value::Array(_) | Value::Object(_)),
+    }
+}
+
+/// The JSON form of a value that does not fit the form of its field.
+pub(crate) fn unfit<'i>(input: &'i Input, name: &str) -> Option<&'i str> {
+    match input.lists.get(name)?.as_slice() {
+        [text] if text.starts_with(['[', '{']) && serde_json::from_str::<Value>(text).is_ok() => {
+            Some(text)
+        }
+        _ => None,
+    }
+}
+
+/// Moves each value that does not fit to the text that no one described. The
+/// view searches that text for names, and makes no link of the value itself.
+pub(crate) fn unfit_as_text(input: &mut Input, schema: &Schema) {
+    let known = schema.get(&input.kind);
+    for field in known.into_iter().flat_map(|known| &known.fields) {
+        if unfit(input, &field.name).is_some() {
+            let texts = input.lists.remove(&*field.name);
+            input.unread.extend(texts.into_iter().flatten());
+        }
+    }
+    for part in &mut input.parts {
+        unfit_as_text(part, schema);
+    }
+}
+
 /// The full name in one item of a list of links. REST gives a name, or an
 /// object with the name and the partition, as for the rules of a cipher group.
 pub(super) fn link_name(item: &Value) -> Option<String> {
@@ -178,5 +226,105 @@ fn keep_text(value: &Value, texts: &mut Vec<Box<str>>) {
             }
         }
         Value::Null => {}
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use bigip_object::{FieldState, Observation};
+    use bigip_planner::{Change, Operation};
+    use serde_json::json;
+
+    use super::*;
+
+    /// The observation of an object whose reply has the value in each field.
+    fn read(kind: &Kind, fields: &[&Field], value: &Value) -> Observation {
+        let mut reply = json!({"generation": 1});
+        for field in fields {
+            reply[&*field.rest] = value.clone();
+        }
+        reply["fullPath"] = json!("/P/one");
+        let batch = crate::Batch {
+            inputs: vec![super::super::native(kind, &reply).unwrap()],
+            absent: vec![],
+            epochs: std::collections::BTreeMap::new(),
+            source: "rest".into(),
+            complete: true,
+            supplied: true,
+            reach: crate::Reach::Kinds,
+            activations: std::collections::BTreeMap::new(),
+            joined: crate::Joined::default(),
+        };
+        let mut seen = crate::normalise("east-a", &batch);
+        assert_eq!(seen.len(), 1, "{kind}");
+        seen.remove(0)
+    }
+
+    fn revision(seen: &Observation, field: &Field) -> String {
+        let change = Operation {
+            target: seen.key.clone(),
+            field: Some(field.name.as_ref().into()),
+            change: Change::Clear,
+            inverse: Change::Clear,
+        };
+        super::super::projection_digest(seen, &[&change])
+    }
+
+    #[test]
+    fn no_field_loses_a_list_or_an_object() {
+        let values = [
+            json!([]),
+            json!(["alpha"]),
+            json!(["alpha", "beta"]),
+            json!([{"name": "alpha", "port": 1}]),
+            json!({"address": "alpha"}),
+        ];
+        let mut checked = 0;
+        for known in crate::schema().kinds() {
+            let fields: Vec<&Field> = known
+                .fields
+                .iter()
+                .filter(|f| !ENVELOPE.contains(&&*f.rest))
+                .collect();
+            let bare = read(&known.kind, &fields, &Value::Null);
+            let seen = values.each_ref().map(|v| read(&known.kind, &fields, v));
+            for field in fields {
+                checked += 1;
+                let mut revisions = vec![revision(&bare, field)];
+                for (value, seen) in values.iter().zip(&seen) {
+                    let what = format!("{} {}: {value}", known.kind, field.name);
+                    let state = seen.field(&field.name);
+                    if bigip_call::secret::is_secret_field(&field.name) {
+                        assert_eq!(state, FieldState::Opaque(crate::CLEAR.into()), "{what}");
+                        continue;
+                    }
+                    let links = matches!(field.form, Form::Links(_));
+                    let text = match state {
+                        FieldState::Opaque(text) => text.to_string(),
+                        FieldState::Known { value, .. } if links => value.to_string(),
+                        state => panic!("{what} is lost: {state:?}"),
+                    };
+                    assert!(
+                        *value == json!([]) || text.contains("alpha"),
+                        "{what}: {text}"
+                    );
+                    let revision = revision(seen, field);
+                    assert!(links || !revisions.contains(&revision), "{what}");
+                    revisions.push(revision);
+                }
+            }
+        }
+        assert!(checked > 5000, "{checked}");
+    }
+
+    #[test]
+    fn the_view_makes_no_link_of_a_list_that_does_not_fit() {
+        let kind = Kind::new("ltm/policy");
+        let reply = json!({"fullPath": "/P/one", "controls": ["asm"]});
+        let mut input = read_object(&kind, &reply, crate::schema()).unwrap();
+        assert_eq!(unfit(&input, "controls"), Some("[\"asm\"]"));
+        unfit_as_text(&mut input, crate::schema());
+        assert!(!input.lists.contains_key("controls"));
+        assert_eq!(input.unread, ["[\"asm\"]".into()]);
     }
 }
