@@ -102,6 +102,24 @@ driver = "rest"
 route = "route:rest-object:1"
 version = "21.1.0.4"
 
+# A member that comes or goes: one fenced REST transaction for each commit
+# (LAB-86). The tmsh route waits for a repeat of the removal.
+[[capability]]
+id = "ltm/pool#add-part@rest-part"
+operation = "add-part"
+kind = "ltm/pool"
+driver = "rest"
+route = "route:rest-part:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/pool#remove-part@rest-part"
+operation = "remove-part"
+kind = "ltm/pool"
+driver = "rest"
+route = "route:rest-part:1"
+version = "21.1.0.4"
+
 [[capability]]
 id = "ltm/pool#clear-field@rest-object"
 operation = "clear-field"
