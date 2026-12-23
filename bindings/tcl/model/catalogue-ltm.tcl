@@ -433,11 +433,11 @@
         }
     }
     DataGroupExternal {
-        kind ltm/data-group/external access read
+        kind ltm/data-group/external access manage
         fields {
+            external_file_name {external-file-name link 1 clear_external_file_name {} {}}
             app_service {app-service text 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
-            external_file_name {external-file-name text 1 clear_external_file_name {} {}}
             tm_partition {tm-partition text 1 clear_tm_partition {} {}}
             type {type text 1 clear_type {} {}}
         }
@@ -2610,8 +2610,11 @@
     ProfileClientSsl {
         kind ltm/profile/client-ssl access manage
         fields {
+            cert {cert link 1 clear_cert {} {}}
             defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             cipher_group {cipher-group link 1 clear_cipher_group {} {}}
+            key_value {key link 1 clear_key {} {}}
+            chain {chain link 1 clear_chain {} {}}
             ciphers {ciphers text 1 clear_ciphers {} {}}
             options {options text 1 clear_options {} {}}
             alert_timeout {alert-timeout text 1 clear_alert_timeout {} {}}
@@ -2626,11 +2629,9 @@
             ca_file {ca-file text 1 clear_ca_file {} {}}
             cache_size {cache-size integer 1 clear_cache_size {} {}}
             cache_timeout {cache-timeout integer 1 clear_cache_timeout {} {}}
-            cert {cert text 1 clear_cert {} {}}
             cert_extension_includes {cert-extension-includes text 1 clear_cert_extension_includes {} {}}
             cert_lifespan {cert-lifespan integer 1 clear_cert_lifespan {} {}}
             cert_lookup_by_ipaddr_port {cert-lookup-by-ipaddr-port text 1 clear_cert_lookup_by_ipaddr_port {} {}}
-            chain {chain text 1 clear_chain {} {}}
             client_cert_ca {client-cert-ca text 1 clear_client_cert_ca {} {}}
             crl_file {crl-file text 1 clear_crl_file {} {}}
             description {description text 1 clear_description {} {}}
@@ -2642,7 +2643,6 @@
             hostname_blacklist {hostname-blacklist text 1 clear_hostname_blacklist {} {}}
             hostname_whitelist {hostname-whitelist text 1 clear_hostname_whitelist {} {}}
             inherit_certkeychain {inherit-certkeychain text 1 clear_inherit_certkeychain {} {}}
-            key_value {key text 1 clear_key {} {}}
             max_active_handshakes {max-active-handshakes text 1 clear_max_active_handshakes {} {}}
             max_aggregate_renegotiation_per_minute {max-aggregate-renegotiation-per-minute text 1 clear_max_aggregate_renegotiation_per_minute {} {}}
             max_renegotiations_per_minute {max-renegotiations-per-minute integer 1 clear_max_renegotiations_per_minute {} {}}
@@ -3471,8 +3471,11 @@
     ProfileServerSsl {
         kind ltm/profile/server-ssl access manage
         fields {
+            cert {cert link 1 clear_cert {} {}}
             defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             cipher_group {cipher-group link 1 clear_cipher_group {} {}}
+            key_value {key link 1 clear_key {} {}}
+            chain {chain link 1 clear_chain {} {}}
             ciphers {ciphers text 1 clear_ciphers {} {}}
             options {options text 1 clear_options {} {}}
             alert_timeout {alert-timeout text 1 clear_alert_timeout {} {}}
@@ -3486,14 +3489,11 @@
             ca_file {ca-file text 1 clear_ca_file {} {}}
             cache_size {cache-size integer 1 clear_cache_size {} {}}
             cache_timeout {cache-timeout integer 1 clear_cache_timeout {} {}}
-            cert {cert text 1 clear_cert {} {}}
-            chain {chain text 1 clear_chain {} {}}
             crl_file {crl-file text 1 clear_crl_file {} {}}
             description {description text 1 clear_description {} {}}
             expire_cert_response_control {expire-cert-response-control text 1 clear_expire_cert_response_control {} {}}
             generic_alert {generic-alert text 1 clear_generic_alert {} {}}
             handshake_timeout {handshake-timeout text 1 clear_handshake_timeout {} {}}
-            key_value {key text 1 clear_key {} {}}
             max_active_handshakes {max-active-handshakes text 1 clear_max_active_handshakes {} {}}
             mod_ssl_methods {mod-ssl-methods text 1 clear_mod_ssl_methods {} {}}
             mode {mode text 1 clear_mode {} {}}

@@ -2503,11 +2503,19 @@ impl<'v> ClientsslOcspStaplingResponses<'v> {
 read_kind! {
     /// ltm/data-group/external.
     ///
-    /// Kind `ltm/data-group/external`. Access: read.
-    DataGroupExternal, "ltm/data-group/external", Read
+    /// Kind `ltm/data-group/external`. Access: manage.
+    DataGroupExternal, "ltm/data-group/external", Manage
 }
 
 impl<'v> DataGroupExternal<'v> {
+    /// File.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn external_file_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("external-file-name")
+    }
+
     /// app-service.
     ///
     /// # Errors
@@ -2524,14 +2532,6 @@ impl<'v> DataGroupExternal<'v> {
         self.0.text("description")
     }
 
-    /// external-file-name.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn external_file_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("external-file-name")
-    }
-
     /// tm-partition. Default: `Common`.
     ///
     /// # Errors
@@ -2546,6 +2546,84 @@ impl<'v> DataGroupExternal<'v> {
     /// `bigip.view.not-loaded` when the load did not read it.
     pub fn type_(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("type")
+    }
+}
+
+edit_kind! {
+    /// The changes to one `ltm/data-group/external` in a transaction. A \`set_\` method sets a field,
+    /// and a \`clear_\` method clears it.
+    DataGroupExternalEdit, "ltm/data-group/external"
+}
+
+impl DataGroupExternalEdit<'_> {
+    /// Sets `external-file-name`.
+    ///
+    /// File.
+    pub fn set_external_file_name(&mut self, path: &str) -> &mut Self {
+        self.0.set("external-file-name", link(path));
+        self
+    }
+
+    /// Clears `external-file-name`.
+    pub fn clear_external_file_name(&mut self) -> &mut Self {
+        self.0.clear("external-file-name");
+        self
+    }
+
+    /// Sets `app-service`.
+    ///
+    /// app-service.
+    pub fn set_app_service(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("app-service", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `app-service`.
+    pub fn clear_app_service(&mut self) -> &mut Self {
+        self.0.clear("app-service");
+        self
+    }
+
+    /// Sets `description`.
+    ///
+    /// description.
+    pub fn set_description(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("description", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `description`.
+    pub fn clear_description(&mut self) -> &mut Self {
+        self.0.clear("description");
+        self
+    }
+
+    /// Sets `tm-partition`.
+    ///
+    /// tm-partition. Default: `Common`.
+    pub fn set_tm_partition(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("tm-partition", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `tm-partition`.
+    pub fn clear_tm_partition(&mut self) -> &mut Self {
+        self.0.clear("tm-partition");
+        self
+    }
+
+    /// Sets `type`.
+    ///
+    /// type.
+    pub fn set_type(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("type", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `type`.
+    pub fn clear_type(&mut self) -> &mut Self {
+        self.0.clear("type");
+        self
     }
 }
 
@@ -16103,6 +16181,14 @@ read_kind! {
 }
 
 impl<'v> ProfileClientSsl<'v> {
+    /// Certificate.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn cert(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("cert")
+    }
+
     /// Parent profile.
     ///
     /// # Errors
@@ -16117,6 +16203,22 @@ impl<'v> ProfileClientSsl<'v> {
     /// `bigip.view.not-loaded` when the load did not read it.
     pub fn cipher_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("cipher-group")
+    }
+
+    /// Key.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn key_value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("key")
+    }
+
+    /// Chain.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn chain(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("chain")
     }
 
     /// Ciphers.
@@ -16231,14 +16333,6 @@ impl<'v> ProfileClientSsl<'v> {
         self.0.integer("cache-timeout")
     }
 
-    /// cert.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn cert(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("cert")
-    }
-
     /// cert-extension-includes.
     ///
     /// # Errors
@@ -16261,14 +16355,6 @@ impl<'v> ProfileClientSsl<'v> {
     /// `bigip.view.not-loaded` when the load did not read it.
     pub fn cert_lookup_by_ipaddr_port(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("cert-lookup-by-ipaddr-port")
-    }
-
-    /// chain.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn chain(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("chain")
     }
 
     /// client-cert-ca.
@@ -16357,14 +16443,6 @@ impl<'v> ProfileClientSsl<'v> {
     /// `bigip.view.not-loaded` when the load did not read it.
     pub fn inherit_certkeychain(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("inherit-certkeychain")
-    }
-
-    /// key.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn key_value(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("key")
     }
 
     /// max-active-handshakes. Default: `0`.
@@ -16663,6 +16741,20 @@ edit_kind! {
 }
 
 impl ProfileClientSslEdit<'_> {
+    /// Sets `cert`.
+    ///
+    /// Certificate.
+    pub fn set_cert(&mut self, path: &str) -> &mut Self {
+        self.0.set("cert", link(path));
+        self
+    }
+
+    /// Clears `cert`.
+    pub fn clear_cert(&mut self) -> &mut Self {
+        self.0.clear("cert");
+        self
+    }
+
     /// Sets `defaults-from`.
     ///
     /// Parent profile.
@@ -16688,6 +16780,34 @@ impl ProfileClientSslEdit<'_> {
     /// Clears `cipher-group`.
     pub fn clear_cipher_group(&mut self) -> &mut Self {
         self.0.clear("cipher-group");
+        self
+    }
+
+    /// Sets `key`.
+    ///
+    /// Key.
+    pub fn set_key(&mut self, path: &str) -> &mut Self {
+        self.0.set("key", link(path));
+        self
+    }
+
+    /// Clears `key`.
+    pub fn clear_key(&mut self) -> &mut Self {
+        self.0.clear("key");
+        self
+    }
+
+    /// Sets `chain`.
+    ///
+    /// Chain.
+    pub fn set_chain(&mut self, path: &str) -> &mut Self {
+        self.0.set("chain", link(path));
+        self
+    }
+
+    /// Clears `chain`.
+    pub fn clear_chain(&mut self) -> &mut Self {
+        self.0.clear("chain");
         self
     }
 
@@ -16890,20 +17010,6 @@ impl ProfileClientSslEdit<'_> {
         self
     }
 
-    /// Sets `cert`.
-    ///
-    /// cert.
-    pub fn set_cert(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("cert", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `cert`.
-    pub fn clear_cert(&mut self) -> &mut Self {
-        self.0.clear("cert");
-        self
-    }
-
     /// Sets `cert-extension-includes`.
     ///
     /// cert-extension-includes.
@@ -16945,20 +17051,6 @@ impl ProfileClientSslEdit<'_> {
     /// Clears `cert-lookup-by-ipaddr-port`.
     pub fn clear_cert_lookup_by_ipaddr_port(&mut self) -> &mut Self {
         self.0.clear("cert-lookup-by-ipaddr-port");
-        self
-    }
-
-    /// Sets `chain`.
-    ///
-    /// chain.
-    pub fn set_chain(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("chain", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `chain`.
-    pub fn clear_chain(&mut self) -> &mut Self {
-        self.0.clear("chain");
         self
     }
 
@@ -17122,20 +17214,6 @@ impl ProfileClientSslEdit<'_> {
     /// Clears `inherit-certkeychain`.
     pub fn clear_inherit_certkeychain(&mut self) -> &mut Self {
         self.0.clear("inherit-certkeychain");
-        self
-    }
-
-    /// Sets `key`.
-    ///
-    /// key.
-    pub fn set_key(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("key", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `key`.
-    pub fn clear_key(&mut self) -> &mut Self {
-        self.0.clear("key");
         self
     }
 
@@ -22228,6 +22306,14 @@ read_kind! {
 }
 
 impl<'v> ProfileServerSsl<'v> {
+    /// Certificate.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn cert(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("cert")
+    }
+
     /// Parent profile.
     ///
     /// # Errors
@@ -22242,6 +22328,22 @@ impl<'v> ProfileServerSsl<'v> {
     /// `bigip.view.not-loaded` when the load did not read it.
     pub fn cipher_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("cipher-group")
+    }
+
+    /// Key.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn key_value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("key")
+    }
+
+    /// Chain.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn chain(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("chain")
     }
 
     /// Ciphers.
@@ -22348,22 +22450,6 @@ impl<'v> ProfileServerSsl<'v> {
         self.0.integer("cache-timeout")
     }
 
-    /// cert.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn cert(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("cert")
-    }
-
-    /// chain.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn chain(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("chain")
-    }
-
     /// crl-file.
     ///
     /// # Errors
@@ -22402,14 +22488,6 @@ impl<'v> ProfileServerSsl<'v> {
     /// `bigip.view.not-loaded` when the load did not read it.
     pub fn handshake_timeout(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("handshake-timeout")
-    }
-
-    /// key.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn key_value(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("key")
     }
 
     /// max-active-handshakes. Default: `0`.
@@ -22620,6 +22698,20 @@ edit_kind! {
 }
 
 impl ProfileServerSslEdit<'_> {
+    /// Sets `cert`.
+    ///
+    /// Certificate.
+    pub fn set_cert(&mut self, path: &str) -> &mut Self {
+        self.0.set("cert", link(path));
+        self
+    }
+
+    /// Clears `cert`.
+    pub fn clear_cert(&mut self) -> &mut Self {
+        self.0.clear("cert");
+        self
+    }
+
     /// Sets `defaults-from`.
     ///
     /// Parent profile.
@@ -22645,6 +22737,34 @@ impl ProfileServerSslEdit<'_> {
     /// Clears `cipher-group`.
     pub fn clear_cipher_group(&mut self) -> &mut Self {
         self.0.clear("cipher-group");
+        self
+    }
+
+    /// Sets `key`.
+    ///
+    /// Key.
+    pub fn set_key(&mut self, path: &str) -> &mut Self {
+        self.0.set("key", link(path));
+        self
+    }
+
+    /// Clears `key`.
+    pub fn clear_key(&mut self) -> &mut Self {
+        self.0.clear("key");
+        self
+    }
+
+    /// Sets `chain`.
+    ///
+    /// Chain.
+    pub fn set_chain(&mut self, path: &str) -> &mut Self {
+        self.0.set("chain", link(path));
+        self
+    }
+
+    /// Clears `chain`.
+    pub fn clear_chain(&mut self) -> &mut Self {
+        self.0.clear("chain");
         self
     }
 
@@ -22832,34 +22952,6 @@ impl ProfileServerSslEdit<'_> {
         self
     }
 
-    /// Sets `cert`.
-    ///
-    /// cert.
-    pub fn set_cert(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("cert", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `cert`.
-    pub fn clear_cert(&mut self) -> &mut Self {
-        self.0.clear("cert");
-        self
-    }
-
-    /// Sets `chain`.
-    ///
-    /// chain.
-    pub fn set_chain(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("chain", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `chain`.
-    pub fn clear_chain(&mut self) -> &mut Self {
-        self.0.clear("chain");
-        self
-    }
-
     /// Sets `crl-file`.
     ///
     /// crl-file.
@@ -22928,20 +23020,6 @@ impl ProfileServerSslEdit<'_> {
     /// Clears `handshake-timeout`.
     pub fn clear_handshake_timeout(&mut self) -> &mut Self {
         self.0.clear("handshake-timeout");
-        self
-    }
-
-    /// Sets `key`.
-    ///
-    /// key.
-    pub fn set_key(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("key", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `key`.
-    pub fn clear_key(&mut self) -> &mut Self {
-        self.0.clear("key");
         self
     }
 

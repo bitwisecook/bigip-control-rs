@@ -43,7 +43,7 @@
 namespace bigip::model {
 /** The digest of the compiled catalogue of the headers. */
 inline constexpr ::std::string_view catalogue =
-    "sha256:61f3ad01a61d4d575b55d285a591b2c3ae49172e862a66070fca32bd5a28efc6";
+    "sha256:7e0cc61f2021e68404062865930a52c9963f12ddc76d38e693462aacba947922";
 } // namespace bigip::model
 
 #endif

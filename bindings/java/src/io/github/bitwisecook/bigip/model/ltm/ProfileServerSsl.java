@@ -47,6 +47,16 @@ public final class ProfileServerSsl extends TypedObject {
     }
 
     /**
+     * Certificate.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> cert() {
+        return readText("cert");
+    }
+
+    /**
      * Parent profile.
      *
      * @return the value, or empty when it is not set or is null
@@ -64,6 +74,26 @@ public final class ProfileServerSsl extends TypedObject {
      */
     public Optional<String> cipherGroup() {
         return readText("cipher-group");
+    }
+
+    /**
+     * Key.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> keyValue() {
+        return readText("key");
+    }
+
+    /**
+     * Chain.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> chain() {
+        return readText("chain");
     }
 
     /**
@@ -197,26 +227,6 @@ public final class ProfileServerSsl extends TypedObject {
     }
 
     /**
-     * cert.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public Optional<String> cert() {
-        return readText("cert");
-    }
-
-    /**
-     * chain.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public Optional<String> chain() {
-        return readText("chain");
-    }
-
-    /**
      * crl-file.
      *
      * @return the value, or empty when it is not set or is null
@@ -264,16 +274,6 @@ public final class ProfileServerSsl extends TypedObject {
      */
     public Optional<String> handshakeTimeout() {
         return readText("handshake-timeout");
-    }
-
-    /**
-     * key.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public Optional<String> keyValue() {
-        return readText("key");
     }
 
     /**

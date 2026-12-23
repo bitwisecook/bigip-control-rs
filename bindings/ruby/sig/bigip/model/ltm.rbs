@@ -1111,10 +1111,13 @@ module BigIP
 
       # ltm/data-group/external.
       #
-      # Kind <tt>ltm/data-group/external</tt>. Access: read.
+      # Kind <tt>ltm/data-group/external</tt>. Access: manage.
       class DataGroupExternal < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # File.
+        def external_file_name: () -> String?
 
         # app-service.
         def app_service: () -> String?
@@ -1122,14 +1125,42 @@ module BigIP
         # description.
         def description: () -> String?
 
-        # external-file-name.
-        def external_file_name: () -> String?
-
         # tm-partition. Default: <tt>Common</tt>.
         def tm_partition: () -> String?
 
         # type.
         def `type`: () -> String?
+      end
+
+      # The changes to one <tt>ltm/data-group/external</tt> in a transaction. Assign a field to set it, and call its
+      # <tt>clear_</tt> method to clear it.
+      class DataGroupExternalEdit < ::BigIP::Model::KindEdit
+        KIND: String
+
+        # File.
+        def external_file_name=: ((::BigIP::Model::KindObject | String) value) -> (::BigIP::Model::KindObject | String)
+        # Clears <tt>external-file-name</tt>.
+        def clear_external_file_name: () -> self
+
+        # app-service.
+        def app_service=: (String value) -> String
+        # Clears <tt>app-service</tt>.
+        def clear_app_service: () -> self
+
+        # description.
+        def description=: (String value) -> String
+        # Clears <tt>description</tt>.
+        def clear_description: () -> self
+
+        # tm-partition. Default: <tt>Common</tt>.
+        def tm_partition=: (String value) -> String
+        # Clears <tt>tm-partition</tt>.
+        def clear_tm_partition: () -> self
+
+        # type.
+        def `type=`: (String value) -> String
+        # Clears <tt>type</tt>.
+        def clear_type: () -> self
       end
 
       # ltm/data-group/internal.
@@ -6917,11 +6948,20 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Certificate.
+        def cert: () -> String?
+
         # Parent profile.
         def defaults_from: () -> String?
 
         # Cipher group.
         def cipher_group: () -> String?
+
+        # Key.
+        def key_value: () -> String?
+
+        # Chain.
+        def chain: () -> String?
 
         # Ciphers.
         def ciphers: () -> String?
@@ -6965,9 +7005,6 @@ module BigIP
         # cache-timeout.
         def cache_timeout: () -> Integer?
 
-        # cert.
-        def cert: () -> String?
-
         # cert-extension-includes.
         def cert_extension_includes: () -> String?
 
@@ -6976,9 +7013,6 @@ module BigIP
 
         # cert-lookup-by-ipaddr-port. Default: <tt>disabled</tt>.
         def cert_lookup_by_ipaddr_port: () -> String?
-
-        # chain.
-        def chain: () -> String?
 
         # client-cert-ca.
         def client_cert_ca: () -> String?
@@ -7012,9 +7046,6 @@ module BigIP
 
         # inherit-certkeychain. Default: <tt>false</tt>.
         def inherit_certkeychain: () -> String?
-
-        # key.
-        def key_value: () -> String?
 
         # max-active-handshakes. Default: <tt>0</tt>.
         def max_active_handshakes: () -> String?
@@ -7130,6 +7161,11 @@ module BigIP
       class ProfileClientSslEdit < ::BigIP::Model::KindEdit
         KIND: String
 
+        # Certificate.
+        def cert=: ((::BigIP::Model::KindObject | String) value) -> (::BigIP::Model::KindObject | String)
+        # Clears <tt>cert</tt>.
+        def clear_cert: () -> self
+
         # Parent profile.
         def defaults_from=: ((::BigIP::Model::KindObject | String) value) -> (::BigIP::Model::KindObject | String)
         # Clears <tt>defaults-from</tt>.
@@ -7139,6 +7175,16 @@ module BigIP
         def cipher_group=: ((::BigIP::Model::KindObject | String) value) -> (::BigIP::Model::KindObject | String)
         # Clears <tt>cipher-group</tt>.
         def clear_cipher_group: () -> self
+
+        # Key.
+        def key_value=: ((::BigIP::Model::KindObject | String) value) -> (::BigIP::Model::KindObject | String)
+        # Clears <tt>key</tt>.
+        def clear_key: () -> self
+
+        # Chain.
+        def chain=: ((::BigIP::Model::KindObject | String) value) -> (::BigIP::Model::KindObject | String)
+        # Clears <tt>chain</tt>.
+        def clear_chain: () -> self
 
         # Ciphers.
         def ciphers=: (String value) -> String
@@ -7210,11 +7256,6 @@ module BigIP
         # Clears <tt>cache-timeout</tt>.
         def clear_cache_timeout: () -> self
 
-        # cert.
-        def cert=: (String value) -> String
-        # Clears <tt>cert</tt>.
-        def clear_cert: () -> self
-
         # cert-extension-includes.
         def cert_extension_includes=: (String value) -> String
         # Clears <tt>cert-extension-includes</tt>.
@@ -7229,11 +7270,6 @@ module BigIP
         def cert_lookup_by_ipaddr_port=: (String value) -> String
         # Clears <tt>cert-lookup-by-ipaddr-port</tt>.
         def clear_cert_lookup_by_ipaddr_port: () -> self
-
-        # chain.
-        def chain=: (String value) -> String
-        # Clears <tt>chain</tt>.
-        def clear_chain: () -> self
 
         # client-cert-ca.
         def client_cert_ca=: (String value) -> String
@@ -7289,11 +7325,6 @@ module BigIP
         def inherit_certkeychain=: (String value) -> String
         # Clears <tt>inherit-certkeychain</tt>.
         def clear_inherit_certkeychain: () -> self
-
-        # key.
-        def key_value=: (String value) -> String
-        # Clears <tt>key</tt>.
-        def clear_key: () -> self
 
         # max-active-handshakes. Default: <tt>0</tt>.
         def max_active_handshakes=: (String value) -> String
@@ -9459,11 +9490,20 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Certificate.
+        def cert: () -> String?
+
         # Parent profile.
         def defaults_from: () -> String?
 
         # Cipher group.
         def cipher_group: () -> String?
+
+        # Key.
+        def key_value: () -> String?
+
+        # Chain.
+        def chain: () -> String?
 
         # Ciphers.
         def ciphers: () -> String?
@@ -9504,12 +9544,6 @@ module BigIP
         # cache-timeout.
         def cache_timeout: () -> Integer?
 
-        # cert.
-        def cert: () -> String?
-
-        # chain.
-        def chain: () -> String?
-
         # crl-file.
         def crl_file: () -> String?
 
@@ -9524,9 +9558,6 @@ module BigIP
 
         # handshake-timeout.
         def handshake_timeout: () -> String?
-
-        # key.
-        def key_value: () -> String?
 
         # max-active-handshakes. Default: <tt>0</tt>.
         def max_active_handshakes: () -> String?
@@ -9609,6 +9640,11 @@ module BigIP
       class ProfileServerSslEdit < ::BigIP::Model::KindEdit
         KIND: String
 
+        # Certificate.
+        def cert=: ((::BigIP::Model::KindObject | String) value) -> (::BigIP::Model::KindObject | String)
+        # Clears <tt>cert</tt>.
+        def clear_cert: () -> self
+
         # Parent profile.
         def defaults_from=: ((::BigIP::Model::KindObject | String) value) -> (::BigIP::Model::KindObject | String)
         # Clears <tt>defaults-from</tt>.
@@ -9618,6 +9654,16 @@ module BigIP
         def cipher_group=: ((::BigIP::Model::KindObject | String) value) -> (::BigIP::Model::KindObject | String)
         # Clears <tt>cipher-group</tt>.
         def clear_cipher_group: () -> self
+
+        # Key.
+        def key_value=: ((::BigIP::Model::KindObject | String) value) -> (::BigIP::Model::KindObject | String)
+        # Clears <tt>key</tt>.
+        def clear_key: () -> self
+
+        # Chain.
+        def chain=: ((::BigIP::Model::KindObject | String) value) -> (::BigIP::Model::KindObject | String)
+        # Clears <tt>chain</tt>.
+        def clear_chain: () -> self
 
         # Ciphers.
         def ciphers=: (String value) -> String
@@ -9684,16 +9730,6 @@ module BigIP
         # Clears <tt>cache-timeout</tt>.
         def clear_cache_timeout: () -> self
 
-        # cert.
-        def cert=: (String value) -> String
-        # Clears <tt>cert</tt>.
-        def clear_cert: () -> self
-
-        # chain.
-        def chain=: (String value) -> String
-        # Clears <tt>chain</tt>.
-        def clear_chain: () -> self
-
         # crl-file.
         def crl_file=: (String value) -> String
         # Clears <tt>crl-file</tt>.
@@ -9718,11 +9754,6 @@ module BigIP
         def handshake_timeout=: (String value) -> String
         # Clears <tt>handshake-timeout</tt>.
         def clear_handshake_timeout: () -> self
-
-        # key.
-        def key_value=: (String value) -> String
-        # Clears <tt>key</tt>.
-        def clear_key: () -> self
 
         # max-active-handshakes. Default: <tt>0</tt>.
         def max_active_handshakes=: (String value) -> String

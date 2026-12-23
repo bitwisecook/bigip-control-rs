@@ -55,6 +55,7 @@ class ClassificationUrldbFile;
 class ClientsslProxyCachedCerts;
 class ClientsslOcspStaplingResponses;
 class DataGroupExternal;
+class DataGroupExternalEdit;
 class DataGroupInternal;
 class DefaultNodeMonitor;
 class DnsAnalyticsGlobalSettings;
@@ -1449,27 +1450,64 @@ class ClientsslOcspStaplingResponses : public ::bigip::model::Object {
 /**
  * ltm/data-group/external.
  *
- * Kind `ltm/data-group/external`. Access: read.
+ * Kind `ltm/data-group/external`. Access: manage.
  */
 class DataGroupExternal : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/data-group/external";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::manage;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit DataGroupExternal(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "DataGroupExternal") {}
+    /** File. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> external_file_name() const { return text_("external-file-name"); }
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** description. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** external-file-name. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> external_file_name() const { return text_("external-file-name"); }
     /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** type. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> type() const { return text_("type"); }
+};
+
+/**
+ * The changes to one `ltm/data-group/external` in a transaction. Call a field to set it, and its `clear_` function
+ * to give it back its default. It borrows the transaction and the key.
+ */
+class DataGroupExternalEdit : public ::bigip::model::Edit {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/data-group/external";
+    /**
+     * The changes to the object of a key, or with a path, to a part of it.
+     * @throws bigip::invalid_error If the key has another kind.
+     */
+    DataGroupExternalEdit(::bigip::Transaction &transaction, ::bigip::KeyView key,
+                          ::std::vector<::std::string> path = {})
+        : ::bigip::model::Edit(transaction, key, kind, "DataGroupExternalEdit", ::std::move(path)) {}
+    /** Sets `external-file-name`. */
+    void external_file_name(::std::string_view value) { assign_("external-file-name", ::bigip::Value(value)); }
+    /** Gives `external-file-name` back its default. */
+    void clear_external_file_name() { unset_("external-file-name"); }
+    /** Sets `app-service`. */
+    void app_service(::std::string_view value) { assign_("app-service", ::bigip::Value(value)); }
+    /** Gives `app-service` back its default. */
+    void clear_app_service() { unset_("app-service"); }
+    /** Sets `description`. */
+    void description(::std::string_view value) { assign_("description", ::bigip::Value(value)); }
+    /** Gives `description` back its default. */
+    void clear_description() { unset_("description"); }
+    /** Sets `tm-partition`. */
+    void tm_partition(::std::string_view value) { assign_("tm-partition", ::bigip::Value(value)); }
+    /** Gives `tm-partition` back its default. */
+    void clear_tm_partition() { unset_("tm-partition"); }
+    /** Sets `type`. */
+    void type(::std::string_view value) { assign_("type", ::bigip::Value(value)); }
+    /** Gives `type` back its default. */
+    void clear_type() { unset_("type"); }
 };
 
 /**
@@ -6979,10 +7017,16 @@ class ProfileClientSsl : public ::bigip::model::Object {
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit ProfileClientSsl(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "ProfileClientSsl") {}
+    /** Certificate. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> cert() const { return text_("cert"); }
     /** Parent profile. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
     /** Cipher group. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> cipher_group() const { return text_("cipher-group"); }
+    /** Key. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> key_value() const { return text_("key"); }
+    /** Chain. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> chain() const { return text_("chain"); }
     /** Ciphers. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> ciphers() const { return text_("ciphers"); }
     /** Options. @throws bigip::not_loaded_error If the load did not read it. */
@@ -7011,16 +7055,12 @@ class ProfileClientSsl : public ::bigip::model::Object {
     ::std::optional<::std::int64_t> cache_size() const { return integer_("cache-size"); }
     /** cache-timeout. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> cache_timeout() const { return integer_("cache-timeout"); }
-    /** cert. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> cert() const { return text_("cert"); }
     /** cert-extension-includes. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> cert_extension_includes() const { return text_("cert-extension-includes"); }
     /** cert-lifespan. Default: `30`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> cert_lifespan() const { return integer_("cert-lifespan"); }
     /** cert-lookup-by-ipaddr-port. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> cert_lookup_by_ipaddr_port() const { return text_("cert-lookup-by-ipaddr-port"); }
-    /** chain. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> chain() const { return text_("chain"); }
     /** client-cert-ca. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> client_cert_ca() const { return text_("client-cert-ca"); }
     /** crl-file. @throws bigip::not_loaded_error If the load did not read it. */
@@ -7046,8 +7086,6 @@ class ProfileClientSsl : public ::bigip::model::Object {
     ::std::optional<::std::string> hostname_whitelist() const { return text_("hostname-whitelist"); }
     /** inherit-certkeychain. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> inherit_certkeychain() const { return text_("inherit-certkeychain"); }
-    /** key. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> key_value() const { return text_("key"); }
     /** max-active-handshakes. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> max_active_handshakes() const { return text_("max-active-handshakes"); }
     /** max-aggregate-renegotiation-per-minute. Default: `0`. @throws bigip::not_loaded_error If the load did not read
@@ -7147,6 +7185,10 @@ class ProfileClientSslEdit : public ::bigip::model::Edit {
     ProfileClientSslEdit(::bigip::Transaction &transaction, ::bigip::KeyView key,
                          ::std::vector<::std::string> path = {})
         : ::bigip::model::Edit(transaction, key, kind, "ProfileClientSslEdit", ::std::move(path)) {}
+    /** Sets `cert`. */
+    void cert(::std::string_view value) { assign_("cert", ::bigip::Value(value)); }
+    /** Gives `cert` back its default. */
+    void clear_cert() { unset_("cert"); }
     /** Sets `defaults-from`. */
     void defaults_from(::std::string_view value) { assign_("defaults-from", ::bigip::Value(value)); }
     /** Gives `defaults-from` back its default. */
@@ -7155,6 +7197,14 @@ class ProfileClientSslEdit : public ::bigip::model::Edit {
     void cipher_group(::std::string_view value) { assign_("cipher-group", ::bigip::Value(value)); }
     /** Gives `cipher-group` back its default. */
     void clear_cipher_group() { unset_("cipher-group"); }
+    /** Sets `key`. */
+    void key_value(::std::string_view value) { assign_("key", ::bigip::Value(value)); }
+    /** Gives `key` back its default. */
+    void clear_key() { unset_("key"); }
+    /** Sets `chain`. */
+    void chain(::std::string_view value) { assign_("chain", ::bigip::Value(value)); }
+    /** Gives `chain` back its default. */
+    void clear_chain() { unset_("chain"); }
     /** Sets `ciphers`. */
     void ciphers(::std::string_view value) { assign_("ciphers", ::bigip::Value(value)); }
     /** Gives `ciphers` back its default. */
@@ -7217,10 +7267,6 @@ class ProfileClientSslEdit : public ::bigip::model::Edit {
     void cache_timeout(::std::int64_t value) { assign_("cache-timeout", ::bigip::Value(value)); }
     /** Gives `cache-timeout` back its default. */
     void clear_cache_timeout() { unset_("cache-timeout"); }
-    /** Sets `cert`. */
-    void cert(::std::string_view value) { assign_("cert", ::bigip::Value(value)); }
-    /** Gives `cert` back its default. */
-    void clear_cert() { unset_("cert"); }
     /** Sets `cert-extension-includes`. */
     void cert_extension_includes(::std::string_view value) {
         assign_("cert-extension-includes", ::bigip::Value(value));
@@ -7237,10 +7283,6 @@ class ProfileClientSslEdit : public ::bigip::model::Edit {
     }
     /** Gives `cert-lookup-by-ipaddr-port` back its default. */
     void clear_cert_lookup_by_ipaddr_port() { unset_("cert-lookup-by-ipaddr-port"); }
-    /** Sets `chain`. */
-    void chain(::std::string_view value) { assign_("chain", ::bigip::Value(value)); }
-    /** Gives `chain` back its default. */
-    void clear_chain() { unset_("chain"); }
     /** Sets `client-cert-ca`. */
     void client_cert_ca(::std::string_view value) { assign_("client-cert-ca", ::bigip::Value(value)); }
     /** Gives `client-cert-ca` back its default. */
@@ -7291,10 +7333,6 @@ class ProfileClientSslEdit : public ::bigip::model::Edit {
     void inherit_certkeychain(::std::string_view value) { assign_("inherit-certkeychain", ::bigip::Value(value)); }
     /** Gives `inherit-certkeychain` back its default. */
     void clear_inherit_certkeychain() { unset_("inherit-certkeychain"); }
-    /** Sets `key`. */
-    void key_value(::std::string_view value) { assign_("key", ::bigip::Value(value)); }
-    /** Gives `key` back its default. */
-    void clear_key() { unset_("key"); }
     /** Sets `max-active-handshakes`. */
     void max_active_handshakes(::std::string_view value) { assign_("max-active-handshakes", ::bigip::Value(value)); }
     /** Gives `max-active-handshakes` back its default. */
@@ -9375,10 +9413,16 @@ class ProfileServerSsl : public ::bigip::model::Object {
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit ProfileServerSsl(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "ProfileServerSsl") {}
+    /** Certificate. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> cert() const { return text_("cert"); }
     /** Parent profile. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
     /** Cipher group. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> cipher_group() const { return text_("cipher-group"); }
+    /** Key. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> key_value() const { return text_("key"); }
+    /** Chain. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> chain() const { return text_("chain"); }
     /** Ciphers. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> ciphers() const { return text_("ciphers"); }
     /** Options. @throws bigip::not_loaded_error If the load did not read it. */
@@ -9405,10 +9449,6 @@ class ProfileServerSsl : public ::bigip::model::Object {
     ::std::optional<::std::int64_t> cache_size() const { return integer_("cache-size"); }
     /** cache-timeout. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> cache_timeout() const { return integer_("cache-timeout"); }
-    /** cert. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> cert() const { return text_("cert"); }
-    /** chain. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> chain() const { return text_("chain"); }
     /** crl-file. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> crl_file() const { return text_("crl-file"); }
     /** description. @throws bigip::not_loaded_error If the load did not read it. */
@@ -9421,8 +9461,6 @@ class ProfileServerSsl : public ::bigip::model::Object {
     ::std::optional<::std::string> generic_alert() const { return text_("generic-alert"); }
     /** handshake-timeout. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> handshake_timeout() const { return text_("handshake-timeout"); }
-    /** key. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> key_value() const { return text_("key"); }
     /** max-active-handshakes. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> max_active_handshakes() const { return text_("max-active-handshakes"); }
     /** mod-ssl-methods. @throws bigip::not_loaded_error If the load did not read it. */
@@ -9493,6 +9531,10 @@ class ProfileServerSslEdit : public ::bigip::model::Edit {
     ProfileServerSslEdit(::bigip::Transaction &transaction, ::bigip::KeyView key,
                          ::std::vector<::std::string> path = {})
         : ::bigip::model::Edit(transaction, key, kind, "ProfileServerSslEdit", ::std::move(path)) {}
+    /** Sets `cert`. */
+    void cert(::std::string_view value) { assign_("cert", ::bigip::Value(value)); }
+    /** Gives `cert` back its default. */
+    void clear_cert() { unset_("cert"); }
     /** Sets `defaults-from`. */
     void defaults_from(::std::string_view value) { assign_("defaults-from", ::bigip::Value(value)); }
     /** Gives `defaults-from` back its default. */
@@ -9501,6 +9543,14 @@ class ProfileServerSslEdit : public ::bigip::model::Edit {
     void cipher_group(::std::string_view value) { assign_("cipher-group", ::bigip::Value(value)); }
     /** Gives `cipher-group` back its default. */
     void clear_cipher_group() { unset_("cipher-group"); }
+    /** Sets `key`. */
+    void key_value(::std::string_view value) { assign_("key", ::bigip::Value(value)); }
+    /** Gives `key` back its default. */
+    void clear_key() { unset_("key"); }
+    /** Sets `chain`. */
+    void chain(::std::string_view value) { assign_("chain", ::bigip::Value(value)); }
+    /** Gives `chain` back its default. */
+    void clear_chain() { unset_("chain"); }
     /** Sets `ciphers`. */
     void ciphers(::std::string_view value) { assign_("ciphers", ::bigip::Value(value)); }
     /** Gives `ciphers` back its default. */
@@ -9557,14 +9607,6 @@ class ProfileServerSslEdit : public ::bigip::model::Edit {
     void cache_timeout(::std::int64_t value) { assign_("cache-timeout", ::bigip::Value(value)); }
     /** Gives `cache-timeout` back its default. */
     void clear_cache_timeout() { unset_("cache-timeout"); }
-    /** Sets `cert`. */
-    void cert(::std::string_view value) { assign_("cert", ::bigip::Value(value)); }
-    /** Gives `cert` back its default. */
-    void clear_cert() { unset_("cert"); }
-    /** Sets `chain`. */
-    void chain(::std::string_view value) { assign_("chain", ::bigip::Value(value)); }
-    /** Gives `chain` back its default. */
-    void clear_chain() { unset_("chain"); }
     /** Sets `crl-file`. */
     void crl_file(::std::string_view value) { assign_("crl-file", ::bigip::Value(value)); }
     /** Gives `crl-file` back its default. */
@@ -9587,10 +9629,6 @@ class ProfileServerSslEdit : public ::bigip::model::Edit {
     void handshake_timeout(::std::string_view value) { assign_("handshake-timeout", ::bigip::Value(value)); }
     /** Gives `handshake-timeout` back its default. */
     void clear_handshake_timeout() { unset_("handshake-timeout"); }
-    /** Sets `key`. */
-    void key_value(::std::string_view value) { assign_("key", ::bigip::Value(value)); }
-    /** Gives `key` back its default. */
-    void clear_key() { unset_("key"); }
     /** Sets `max-active-handshakes`. */
     void max_active_handshakes(::std::string_view value) { assign_("max-active-handshakes", ::bigip::Value(value)); }
     /** Gives `max-active-handshakes` back its default. */

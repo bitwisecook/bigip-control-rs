@@ -939,21 +939,54 @@ export class ClientsslOcspStaplingResponses extends $kinds.KindObject {
 /**
  * ltm/data-group/external.
  *
- * Kind `ltm/data-group/external`. Access: read.
+ * Kind `ltm/data-group/external`. Access: manage.
  */
 export class DataGroupExternal extends $kinds.KindObject {
   static readonly KIND: "ltm/data-group/external";
-  static readonly ACCESS: "read";
+  static readonly ACCESS: "manage";
+  /** File. */
+  get externalFileName(): string | null;
   /** app-service. */
   get appService(): string | null;
   /** description. */
   get description(): string | null;
-  /** external-file-name. */
-  get externalFileName(): string | null;
   /** tm-partition. Default: `Common`. */
   get tmPartition(): string | null;
   /** type. */
   get type(): string | null;
+}
+
+/**
+ * The changes to one `ltm/data-group/external` in a transaction. Set a field to set it, and call its `clear` method to
+ * clear it.
+ */
+export class DataGroupExternalEdit extends $kinds.KindEdit {
+  static readonly KIND: "ltm/data-group/external";
+  /** File. */
+  get externalFileName(): never;
+  set externalFileName(value: $kinds.LinkInput);
+  /** Clears `external-file-name`. */
+  clearExternalFileName(): void;
+  /** app-service. */
+  get appService(): never;
+  set appService(value: string);
+  /** Clears `app-service`. */
+  clearAppService(): void;
+  /** description. */
+  get description(): never;
+  set description(value: string);
+  /** Clears `description`. */
+  clearDescription(): void;
+  /** tm-partition. Default: `Common`. */
+  get tmPartition(): never;
+  set tmPartition(value: string);
+  /** Clears `tm-partition`. */
+  clearTmPartition(): void;
+  /** type. */
+  get type(): never;
+  set type(value: string);
+  /** Clears `type`. */
+  clearType(): void;
 }
 
 /**
@@ -5595,10 +5628,16 @@ export class ProfileClientLdap extends $kinds.KindObject {
 export class ProfileClientSsl extends $kinds.KindObject {
   static readonly KIND: "ltm/profile/client-ssl";
   static readonly ACCESS: "manage";
+  /** Certificate. */
+  get cert(): string | null;
   /** Parent profile. */
   get defaultsFrom(): string | null;
   /** Cipher group. */
   get cipherGroup(): string | null;
+  /** Key. */
+  get keyValue(): string | null;
+  /** Chain. */
+  get chain(): string | null;
   /** Ciphers. */
   get ciphers(): string | null;
   /** Options. */
@@ -5627,16 +5666,12 @@ export class ProfileClientSsl extends $kinds.KindObject {
   get cacheSize(): bigint | null;
   /** cache-timeout. */
   get cacheTimeout(): bigint | null;
-  /** cert. */
-  get cert(): string | null;
   /** cert-extension-includes. */
   get certExtensionIncludes(): string | null;
   /** cert-lifespan. Default: `30`. */
   get certLifespan(): bigint | null;
   /** cert-lookup-by-ipaddr-port. Default: `disabled`. */
   get certLookupByIpaddrPort(): string | null;
-  /** chain. */
-  get chain(): string | null;
   /** client-cert-ca. */
   get clientCertCa(): string | null;
   /** crl-file. */
@@ -5659,8 +5694,6 @@ export class ProfileClientSsl extends $kinds.KindObject {
   get hostnameWhitelist(): string | null;
   /** inherit-certkeychain. Default: `false`. */
   get inheritCertkeychain(): string | null;
-  /** key. */
-  get keyValue(): string | null;
   /** max-active-handshakes. Default: `0`. */
   get maxActiveHandshakes(): string | null;
   /** max-aggregate-renegotiation-per-minute. Default: `0`. */
@@ -5741,6 +5774,11 @@ export class ProfileClientSsl extends $kinds.KindObject {
  */
 export class ProfileClientSslEdit extends $kinds.KindEdit {
   static readonly KIND: "ltm/profile/client-ssl";
+  /** Certificate. */
+  get cert(): never;
+  set cert(value: $kinds.LinkInput);
+  /** Clears `cert`. */
+  clearCert(): void;
   /** Parent profile. */
   get defaultsFrom(): never;
   set defaultsFrom(value: $kinds.LinkInput);
@@ -5751,6 +5789,16 @@ export class ProfileClientSslEdit extends $kinds.KindEdit {
   set cipherGroup(value: $kinds.LinkInput);
   /** Clears `cipher-group`. */
   clearCipherGroup(): void;
+  /** Key. */
+  get keyValue(): never;
+  set keyValue(value: $kinds.LinkInput);
+  /** Clears `key`. */
+  clearKey(): void;
+  /** Chain. */
+  get chain(): never;
+  set chain(value: $kinds.LinkInput);
+  /** Clears `chain`. */
+  clearChain(): void;
   /** Ciphers. */
   get ciphers(): never;
   set ciphers(value: string);
@@ -5821,11 +5869,6 @@ export class ProfileClientSslEdit extends $kinds.KindEdit {
   set cacheTimeout(value: bigint | number);
   /** Clears `cache-timeout`. */
   clearCacheTimeout(): void;
-  /** cert. */
-  get cert(): never;
-  set cert(value: string);
-  /** Clears `cert`. */
-  clearCert(): void;
   /** cert-extension-includes. */
   get certExtensionIncludes(): never;
   set certExtensionIncludes(value: string);
@@ -5841,11 +5884,6 @@ export class ProfileClientSslEdit extends $kinds.KindEdit {
   set certLookupByIpaddrPort(value: string);
   /** Clears `cert-lookup-by-ipaddr-port`. */
   clearCertLookupByIpaddrPort(): void;
-  /** chain. */
-  get chain(): never;
-  set chain(value: string);
-  /** Clears `chain`. */
-  clearChain(): void;
   /** client-cert-ca. */
   get clientCertCa(): never;
   set clientCertCa(value: string);
@@ -5901,11 +5939,6 @@ export class ProfileClientSslEdit extends $kinds.KindEdit {
   set inheritCertkeychain(value: string);
   /** Clears `inherit-certkeychain`. */
   clearInheritCertkeychain(): void;
-  /** key. */
-  get keyValue(): never;
-  set keyValue(value: string);
-  /** Clears `key`. */
-  clearKey(): void;
   /** max-active-handshakes. Default: `0`. */
   get maxActiveHandshakes(): never;
   set maxActiveHandshakes(value: string);
@@ -7670,10 +7703,16 @@ export class ProfileServerLdap extends $kinds.KindObject {
 export class ProfileServerSsl extends $kinds.KindObject {
   static readonly KIND: "ltm/profile/server-ssl";
   static readonly ACCESS: "manage";
+  /** Certificate. */
+  get cert(): string | null;
   /** Parent profile. */
   get defaultsFrom(): string | null;
   /** Cipher group. */
   get cipherGroup(): string | null;
+  /** Key. */
+  get keyValue(): string | null;
+  /** Chain. */
+  get chain(): string | null;
   /** Ciphers. */
   get ciphers(): string | null;
   /** Options. */
@@ -7700,10 +7739,6 @@ export class ProfileServerSsl extends $kinds.KindObject {
   get cacheSize(): bigint | null;
   /** cache-timeout. */
   get cacheTimeout(): bigint | null;
-  /** cert. */
-  get cert(): string | null;
-  /** chain. */
-  get chain(): string | null;
   /** crl-file. */
   get crlFile(): string | null;
   /** description. */
@@ -7714,8 +7749,6 @@ export class ProfileServerSsl extends $kinds.KindObject {
   get genericAlert(): string | null;
   /** handshake-timeout. */
   get handshakeTimeout(): string | null;
-  /** key. */
-  get keyValue(): string | null;
   /** max-active-handshakes. Default: `0`. */
   get maxActiveHandshakes(): string | null;
   /** mod-ssl-methods. */
@@ -7774,6 +7807,11 @@ export class ProfileServerSsl extends $kinds.KindObject {
  */
 export class ProfileServerSslEdit extends $kinds.KindEdit {
   static readonly KIND: "ltm/profile/server-ssl";
+  /** Certificate. */
+  get cert(): never;
+  set cert(value: $kinds.LinkInput);
+  /** Clears `cert`. */
+  clearCert(): void;
   /** Parent profile. */
   get defaultsFrom(): never;
   set defaultsFrom(value: $kinds.LinkInput);
@@ -7784,6 +7822,16 @@ export class ProfileServerSslEdit extends $kinds.KindEdit {
   set cipherGroup(value: $kinds.LinkInput);
   /** Clears `cipher-group`. */
   clearCipherGroup(): void;
+  /** Key. */
+  get keyValue(): never;
+  set keyValue(value: $kinds.LinkInput);
+  /** Clears `key`. */
+  clearKey(): void;
+  /** Chain. */
+  get chain(): never;
+  set chain(value: $kinds.LinkInput);
+  /** Clears `chain`. */
+  clearChain(): void;
   /** Ciphers. */
   get ciphers(): never;
   set ciphers(value: string);
@@ -7849,16 +7897,6 @@ export class ProfileServerSslEdit extends $kinds.KindEdit {
   set cacheTimeout(value: bigint | number);
   /** Clears `cache-timeout`. */
   clearCacheTimeout(): void;
-  /** cert. */
-  get cert(): never;
-  set cert(value: string);
-  /** Clears `cert`. */
-  clearCert(): void;
-  /** chain. */
-  get chain(): never;
-  set chain(value: string);
-  /** Clears `chain`. */
-  clearChain(): void;
   /** crl-file. */
   get crlFile(): never;
   set crlFile(value: string);
@@ -7884,11 +7922,6 @@ export class ProfileServerSslEdit extends $kinds.KindEdit {
   set handshakeTimeout(value: string);
   /** Clears `handshake-timeout`. */
   clearHandshakeTimeout(): void;
-  /** key. */
-  get keyValue(): never;
-  set keyValue(value: string);
-  /** Clears `key`. */
-  clearKey(): void;
   /** max-active-handshakes. Default: `0`. */
   get maxActiveHandshakes(): never;
   set maxActiveHandshakes(value: string);
