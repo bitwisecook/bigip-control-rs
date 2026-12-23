@@ -641,20 +641,8 @@ fn deployment_exchange(
     })
 }
 
-#[test]
-#[cfg_attr(not(fixture_do), ignore = "needs the DO deployment")]
-fn qualified_deployment_settles_through_the_public_run_api_after_restart() {
-    use bigip_execution::{FileStore, RunState, Store};
-
-    let path = std::env::temp_dir().join(format!("bigip-do-public-run-{}", std::process::id()));
-    let directory = FixtureDirectory(path);
-    // Load the draft, qualify it, requalify at execution, and check again
-    // after resolving the protected document.
-    let mut document = deploy_document();
-    document["Common"]["chunk3_ntp"] = json!({"class": "NTP", "timezone": "Etc/UTC"});
-    let observed = inspection(json!({
-        "currentNTP": {"class": "NTP", "timezone": "Etc/UTC"}
-    }));
+/// The reads of four baselines, of the task, and of the preview after it.
+fn public_run_replies(document: &Json, observed: &Json) -> Vec<ScriptedReply> {
     let mut replies = (0..4).flat_map(|_| empty_baseline()).collect::<Vec<_>>();
     replies.extend([
         (
@@ -677,10 +665,30 @@ fn qualified_deployment_settles_through_the_public_run_api_after_restart() {
                 "declaration": document
             }),
         ),
-        (INSPECT, 200, observed),
+        (INSPECT, 200, observed.clone()),
         (CONFIG, 200, json!([])),
     ]);
     replies.extend(empty_device());
+    replies
+}
+
+#[test]
+#[cfg_attr(not(fixture_do), ignore = "needs the DO deployment")]
+fn qualified_deployment_settles_through_the_public_run_api_after_restart() {
+    use bigip_execution::{FileStore, RunState, Store};
+
+    let path = std::env::temp_dir().join(format!("bigip-do-public-run-{}", std::process::id()));
+    let directory = FixtureDirectory(path);
+    // Load the draft, qualify it, requalify at execution, and check again
+    // after resolving the protected document.
+    let mut document = deploy_document();
+    document["Common"]["chunk3_ntp"] = json!({"class": "NTP", "timezone": "Etc/UTC"});
+    document["Common"][STRINGS[2]] = json!({"class": "SnmpCommunity"});
+    let observed = inspection(json!({
+        "currentNTP": {"class": "NTP", "timezone": "Etc/UTC"},
+        STRINGS[0]: {"class": "SnmpCommunity", "name": STRINGS[0]}
+    }));
+    let replies = public_run_replies(&document, &observed);
     let exchange = deployment_exchange(replies, false, document.clone());
     let open = |providers| {
         let driver = RestDriver::new(Connection::exchange(Arc::clone(&exchange)));
@@ -730,6 +738,7 @@ fn qualified_deployment_settles_through_the_public_run_api_after_restart() {
     let settled = store.get(&id).unwrap().unwrap();
     assert_eq!(settled.state, RunState::Committed);
     assert!(!serde_json::to_string(&settled).unwrap().contains("Etc/UTC"));
+    directory.has_no_community();
 
     let device = adaptor.device("edge").unwrap();
     let preview = device
@@ -743,15 +752,31 @@ fn qualified_deployment_settles_through_the_public_run_api_after_restart() {
     assert_eq!(owned[&ntp], timezone);
     assert_eq!(
         preview.possible_restores.unwrap(),
-        std::collections::BTreeMap::from([(ntp, timezone.clone())])
+        std::collections::BTreeMap::from([
+            (ntp, timezone.clone()),
+            (entry("hidden-1", "SnmpCommunity"), [].into())
+        ])
     );
     let current = entry("currentNTP", "NTP");
-    assert_eq!(preview.observed.unwrap()[&current], timezone);
+    let observed = preview.observed.unwrap();
+    assert_eq!(observed[&current], timezone);
+    // Not the community of the earlier document.
+    assert!(observed.contains_key(&entry("hidden-2", "SnmpCommunity")));
     assert_eq!(exchange.posts.load(SeqCst), 1);
     assert_eq!(exchange.reads.0.lock().unwrap().len(), 0);
 }
 
 struct FixtureDirectory(std::path::PathBuf);
+
+impl FixtureDirectory {
+    fn has_no_community(&self) {
+        for file in std::fs::read_dir(&self.0).unwrap() {
+            let text = std::fs::read(file.unwrap().path()).unwrap_or_default();
+            let text = String::from_utf8_lossy(&text);
+            assert!(!STRINGS.iter().any(|name| text.contains(name)), "{text}");
+        }
+    }
+}
 
 impl Drop for FixtureDirectory {
     fn drop(&mut self) {
@@ -1262,32 +1287,61 @@ fn a_provision_class_turns_off_each_module_that_it_leaves_out() {
     }
 }
 
-#[test]
-fn communities_are_removed_and_put_back() {
-    let community = json!({"class": "SnmpCommunity", "name": "x"});
-    let recorded = |now: &str| {
-        let mut replies = recorded_baseline(&["internal", "removed"]);
-        replies[3] = (INSPECT, 200, inspection(json!({now: community})));
-        replies[4].2[0]["Common"]["SnmpCommunity"] = json!({"comm-public": {}});
-        replies
-    };
-    let in_document = advisory(json!({"new": community}));
-    let note = &notes(&in_document, recorded("comm-public"))[0];
-    assert!(
-        note.contains(" remove SnmpCommunity /Common/comm-public"),
-        "{note}"
+/// The strings of the communities on the device, in the record and in the
+/// document. Nothing that leaves the SDK has them.
+const STRINGS: [&str; 3] = ["dummy-device", "dummy-record", "dummy-document"];
+
+fn community_baseline() -> Vec<ScriptedReply> {
+    let mut replies = recorded_baseline(&["internal", "removed"]);
+    let community = json!({"class": "SnmpCommunity", "name": STRINGS[0]});
+    replies[3] = (
+        INSPECT,
+        200,
+        inspection(json!({STRINGS[0]: community, "both": community})),
     );
-    let note = &notes(&advisory(json!({})), recorded("new"))[0];
-    for effect in ["remove", "create"] {
-        let name = if effect == "remove" {
-            "new"
-        } else {
-            "comm-public"
-        };
-        let text = format!(" {effect} SnmpCommunity /Common/{name}");
-        assert!(note.contains(&text), "{note}");
+    replies[4].2[0]["Common"]["SnmpCommunity"] =
+        json!({STRINGS[1]: {"name": STRINGS[1]}, "both": {}});
+    replies
+}
+
+#[test]
+fn communities_are_counted_and_their_strings_are_hidden() {
+    let empty = advisory(json!({}));
+    let named = advisory(json!({STRINGS[2]: {"class": "SnmpCommunity"}}));
+    for (document, effects) in [
+        (
+            &empty,
+            &[
+                " remove 1 SnmpCommunity with a hidden name",
+                " create 1 SnmpCommunity with a hidden name",
+            ][..],
+        ),
+        (
+            &named,
+            &[
+                " remove each SnmpCommunity that the document does not name (names are hidden; \
+                 the device has 2, and the document names 1)",
+            ],
+        ),
+    ] {
+        let (device, _) = deploy_fixture(community_baseline(), false, document.clone());
+        let mut transaction = device
+            .onboarding_deployment(document, document_token(), None)
+            .unwrap();
+        transaction.load(&Call::new()).unwrap();
+        let preview = transaction.preview();
+        assert!(preview.is_ready(), "{:?}", preview.blockers);
+        let note = &preview.irreversible[1].message;
+        for effect in effects {
+            assert!(note.contains(effect), "{note}");
+        }
+        assert!(!note.contains("possibly"), "{note}");
+        let shown = format!("{preview:?}{}", transaction.stored());
+        assert!(shown.contains("SnmpCommunity"));
+        for text in STRINGS {
+            assert!(!shown.contains(text), "{shown}");
+        }
     }
-    assert!(!note.contains("possibly"), "{note}");
 }
 
 #[test]
