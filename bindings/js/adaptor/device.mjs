@@ -5,7 +5,7 @@
 
 import { io, native, path, unwrap } from "./call.mjs";
 import { claimOf } from "./claim.mjs";
-import { Key, keyBrand, keyOf } from "./key.mjs";
+import { keyBrand, keyFrom, keyOf, keyTexts } from "./key.mjs";
 import { Transaction } from "./transaction.mjs";
 import { View, nativeView } from "./view.mjs";
 import { statisticsFacet } from "./statistics.mjs";
@@ -27,13 +27,12 @@ export class Device {
 
   /** The key of an object of a catalogue kind, such as `ltm/pool`. No I/O. */
   key(kind, objectPath) {
-    const [canonical, name] = unwrap(native().deviceKey(this.#handle, String(kind), String(objectPath)));
-    return new Key(keyBrand, canonical, name);
+    return keyFrom(unwrap(native().deviceKey(this.#handle, [String(kind), String(objectPath)])));
   }
 
   /** Loads objects into an immutable view: every object of `kind`, or the `keys`, and each link of `follow`. */
   load({ kind = null, keys = [], follow = [], whole = false, ...options } = {}) {
-    const names = [...keys].map(key => [keyOf(key).kind, key.name]);
+    const names = [...keys].map(key => keyTexts(keyOf(key)));
     const result = io(this.#sync, options, (sync, call) =>
       native().deviceLoad(sync, call, this.#handle, kind, names, path(follow), whole === true));
     return this.#sync ? new View(result) : result.then(raw => new View(raw));
@@ -74,7 +73,7 @@ export class Device {
    * (`bigip.ownership.other`) for an object of another owner.
    */
   adopt(keys, { owner, actor, approval, managed = [], expected = null, ...options } = {}) {
-    const names = [...keys].map(key => [keyOf(key).kind, key.name]);
+    const names = [...keys].map(key => keyTexts(keyOf(key)));
     let view = null;
     if (expected !== null && expected !== undefined) {
       if (!(expected instanceof View)) throw new TypeError("expected is a View from device.load");
@@ -89,7 +88,7 @@ export class Device {
 
   /** The `Claim` of each key, or null. It reads the journal only, with no I/O on the device. */
   claims(keys) {
-    const names = [...keys].map(key => [keyOf(key).kind, key.name]);
+    const names = [...keys].map(key => keyTexts(keyOf(key)));
     return Object.freeze(unwrap(native().deviceClaims(this.#handle, names)).map(claimOf));
   }
 
@@ -99,7 +98,7 @@ export class Device {
    * journal only, with no I/O on the device.
    */
   relinquish(keys, { owner, actor, approval } = {}) {
-    const names = [...keys].map(key => [keyOf(key).kind, key.name]);
+    const names = [...keys].map(key => keyTexts(keyOf(key)));
     return Object.freeze(unwrap(native().deviceRelinquish(this.#handle, names, owner, actor, approval)).map(claimOf));
   }
 

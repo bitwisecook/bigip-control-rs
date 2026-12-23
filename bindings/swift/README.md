@@ -98,6 +98,7 @@ swift run
 | --- | --- |
 | `Adaptor` | `open(_:providers:) async throws`, with one driver or a list of drivers for each authority, `device(_:)`, `run(_:) async throws`, `recover() async throws` |
 | `Device` | `authority`, `key(kind:path:)`, `load(kind:keys:follow:whole:) async throws`, `statistics(_:kind:) async throws`, `transaction(requestID:owner:)`, `restore(_:)`. Ownership: `adopt(_:owner:managed:actor:approval:expected:)`, `claims(_:)`, `relinquish(_:owner:actor:approval:)`, all `async throws`. |
+| `Key` | `kind`, `name`, `parent`, `part(kind:name:)`, which gives the key of a part, such as a member of a pool, for `add` and `delete`. No I/O. |
 | `Transaction` | Edits: `set`, `clear`, `pending`, `add`, `delete`, `converge`, `secret`, `edit { }`. Pure: `stored()`, `preview()`, `check()`, `acceptIrreversible()`, `forbidIrreversible()`, `acceptOrdered()`, `activation(_:_:)`. I/O: `load`, `qualify`, `submit`, `commit`, `prepare`. `setHoldLimit(_:)`. The property `run`. |
 | `Prepared` | `run`, `preview`, `commit()`, `stop()`, both `async throws`. Commit or stop uses it up. |
 | `Run` | `id`, `status()`, `outcome()`, `stop()`, all `async throws` |

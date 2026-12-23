@@ -117,7 +117,10 @@ for _, part := range observed.Parts() { // the members
 }
 ```
 
-`Device.Key` checks the catalogue kind, and does no I/O. A view never changes,
+`Device.Key` checks the catalogue kind, and does no I/O. `Key.Part` gives the key
+of a part, such as `pool.Part("ltm/pool/members", "/Common/web1:80")`, for
+`Transaction.Add` and `Transaction.Delete`. `Key.Parent` gives the key of its
+object. Compare keys with `==`. A view never changes,
 and access does no I/O. A field has a state: `Known`, `Null`, `Unset`, `Unread` or
 `Opaque`. Examine the state before you use the value. A `Value` is a tagged
 value: text, integer, flag, address, endpoint or list.

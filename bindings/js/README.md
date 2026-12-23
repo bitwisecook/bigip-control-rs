@@ -71,6 +71,8 @@ try {
 }
 ```
 
+- `pool.part("ltm/pool/members", "/Common/web1:80")` gives the key of a part, for
+  `tx.add` and `tx.delete`. `key.parent` is the key of its object.
 - Each call that does I/O gives a Promise, and takes `{ signal }`. An abort
   stops the wait, and the Promise rejects with `signal.reason`. An abort
   before the admission also ends the request: nothing is sent, and there is

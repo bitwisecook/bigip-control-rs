@@ -26,7 +26,7 @@ public final class Device: Sendable {
 
     /// Calls a function with the C handle of a key. No I/O.
     func withKey<R>(_ key: Key, _ body: (OpaquePointer) throws(BigipError) -> R) throws(BigipError) -> R {
-        let c = try make { bigip_device_key(handle.pointer, key.kind, key.name, $0, $1) }
+        let c = try key.make(on: handle.pointer)
         defer { bigip_key_free(c) }
         return try body(c)
     }
@@ -39,7 +39,7 @@ public final class Device: Sendable {
     {
         let handle = self.handle
         let keyHandles = try keys.map { key throws(BigipError) in
-            Handle(try make { bigip_device_key(handle.pointer, key.kind, key.name, $0, $1) }, free: bigip_key_free)
+            Handle(try key.make(on: handle.pointer), free: bigip_key_free)
         }
         return try await offThePool { call in
             let arena = Arena()
@@ -146,7 +146,7 @@ public final class Device: Sendable {
     private func keyHandles(_ keys: [Key]) throws(BigipError) -> [Handle] {
         let handle = self.handle
         return try keys.map { key throws(BigipError) in
-            Handle(try make { bigip_device_key(handle.pointer, key.kind, key.name, $0, $1) }, free: bigip_key_free)
+            Handle(try key.make(on: handle.pointer), free: bigip_key_free)
         }
     }
 

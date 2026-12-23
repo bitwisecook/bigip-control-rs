@@ -9,8 +9,8 @@ import type { Value } from "./view.mjs";
 
 /** One change of a preview. */
 export interface Change {
-  readonly kind: string;
-  readonly name: string;
+  /** The object or the part. */
+  readonly key: Key;
   readonly path: readonly string[];
   /** Such as `managed_change`, `pending` or `no_change`. */
   readonly classification: string;

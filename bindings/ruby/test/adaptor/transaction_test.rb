@@ -26,7 +26,7 @@ class TransactionTest < AdaptorCase
     assert preview.ready?
     assert_equal 1, preview.changes.size
     change = preview.changes.first
-    assert_equal ["managed_change", "ltm/pool", POOL], [change.classification, change.kind, change.name]
+    assert_equal ["managed_change", "ltm/pool", POOL], [change.classification, change.key.kind, change.key.name]
     assert_equal ratio_path, change.path
     assert_equal [2, "set", 5], [change.before, change.operation, change.value]
     assert_equal 64, preview.digest.size
@@ -46,6 +46,33 @@ class TransactionTest < AdaptorCase
     reverted = outcome.revert
     assert reverted.committed?
     assert_equal 2, lab.ratio(POOL, WEB1)
+  end
+
+  def test_a_named_entry_is_added_or_deleted
+    lab = fixture
+    device = device_of(BigIP::RestDriver.new(BigIP::Connection.fixture(lab)))
+    pool = device.key("ltm/pool", POOL)
+    members = "ltm/pool/members"
+    web3 = pool.part(members, "/P/web3:8443")
+    assert_equal [members, "/P/web3:8443", pool], [web3.kind, web3.name, web3.parent]
+    assert_nil pool.parent
+    refute_equal web3, device.key("ltm/pool", "/P/other").part(members, web3.name)
+    assert_raises(TypeError) { pool.part(members, nil) }
+
+    # The key of a part from a view names the same member.
+    web1 = device.load(keys: [pool]).fetch(pool).parts.fetch(WEB1).key
+    assert_equal pool.part(members, WEB1), web1
+    tx = device.transaction(request_id: "members-1")
+    tx.add(web3, { "ratio" => 5 })
+    tx.delete(web1)
+    tx.load
+    preview = tx.preview
+    assert preview.ready?
+    assert_equal [web3, web1], preview.changes.map(&:key)
+    # No lab run has qualified a change of the entries, so nothing is sent.
+    refused = assert_raises(BigIP::Error) { tx.commit }
+    assert_equal "bigip.qualify.capability", refused.code
+    assert_equal [2, 1], [lab.ratio(POOL, WEB1), lab.ratio(POOL, WEB2)]
   end
 
   def test_edits_converge_pending_and_a_stored_preview

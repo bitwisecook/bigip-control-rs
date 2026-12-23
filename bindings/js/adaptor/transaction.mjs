@@ -6,7 +6,7 @@
 import { SecretToken } from "../secret/secret.mjs";
 import { asyncDispose, dispose, io, native, path, unwrap } from "./call.mjs";
 import { makeError } from "./errors.mjs";
-import { keyBrand, keyOf } from "./key.mjs";
+import { keyBrand, keyOf, keyTexts } from "./key.mjs";
 import { Preview } from "./preview.mjs";
 import { Outcome, Run, status } from "./run.mjs";
 
@@ -91,8 +91,7 @@ export class Transaction {
   }
 
   #edit(name, key, ...rest) {
-    const { kind, name: object } = keyOf(key);
-    unwrap(native()[name](this.#handle, this.#device, kind, object, ...rest));
+    unwrap(native()[name](this.#handle, this.#device, keyTexts(keyOf(key)), ...rest));
   }
 
   /** The run, from admission, or null before it. No I/O. */

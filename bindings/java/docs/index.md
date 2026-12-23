@@ -190,6 +190,8 @@ try (var tx = device.transaction()) {
 }
 ```
 
+- **Keys.** `key.part("ltm/pool/members", "/Common/web1:80")` gives the key of a
+  part, for `tx.add` and `tx.delete`, and `parent()` the key of its object.
 - **Read.** A getter gives an empty `Optional` when the field is not set or is
   null. A field that the load did not read throws `NotLoadedException`, with the
   code `bigip.view.not-loaded`, so an absent value never looks empty. Parts, such

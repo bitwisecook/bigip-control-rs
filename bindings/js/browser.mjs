@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 import { bindWebAssembly } from "./adaptor/call.mjs";
-import { Key, keyBrand } from "./adaptor/key.mjs";
+import { keyFrom } from "./adaptor/key.mjs";
 import { statisticsFacet } from "./adaptor/statistics.mjs";
 import { View } from "./adaptor/view.mjs";
 
@@ -49,13 +49,13 @@ function field([name, raw]) {
 
 function observation({ key, source, presence, revision, fields, parts }) {
   return {
-    kind: key.kind, name: key.name, source, presence, revision: revision === null ? null : BigInt(revision),
+    key, source, presence, revision: revision === null ? null : BigInt(revision),
     fields: Object.entries(fields).map(field), parts: parts.map(([name, part]) => [name, observation(part)]),
   };
 }
 
 /** The key of a `NativeKey`, for a loaded view. */
-export function objectKey({ kind, name }) { return new Key(keyBrand, kind, name); }
+export function objectKey(key) { return keyFrom(key); }
 
 /**
  * Copies a `NativeView` into a view that never changes. The view stays usable after `free()` of the native view.

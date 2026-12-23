@@ -88,6 +88,36 @@ class EditsTest(unittest.TestCase):
             tx.qualify()
         self.assertEqual(raised.exception.code, "bigip.preview.pending")
 
+    def test_a_named_entry_is_added_or_deleted(self) -> None:
+        lab = fixture()
+        device = Adaptor.open({"east-a": RestDriver(Connection.exchange(lab))}).device("east-a")
+        key = pool(POOL)
+        members = "ltm/pool/members"
+        web3 = key.part(members, "/P/web3:8443")
+        self.assertEqual(web3.parent, key)
+        self.assertIsNone(key.parent)
+        self.assertNotEqual(web3, pool("/P/other").part(members, web3.name))
+
+        # The key of a part from a view names the same member.
+        web1 = device.load(keys=[key]).get(key).parts[WEB1].key
+        self.assertEqual(web1, key.part(members, WEB1))
+        tx = device.transaction(request_id="members-1")
+        tx.add(web3, {"ratio": 5})
+        tx.delete(web1)
+        tx.load(timeout=10)
+        preview = tx.preview()
+        self.assertTrue(preview.is_ready())
+        owner = {"kind": "ltm/pool", "name": POOL, "parent": None}
+        self.assertEqual(
+            [change["key"] for change in preview.changes],
+            [{"kind": members, "name": name, "parent": owner} for name in (web3.name, WEB1)],
+        )
+        # No lab run has qualified a change of the entries, so nothing is sent.
+        with self.assertRaises(BigipError) as refused:
+            tx.commit(timeout=10)
+        self.assertEqual(refused.exception.code, "bigip.qualify.capability")
+        self.assertEqual((lab.ratio(POOL, WEB1), lab.ratio(POOL, WEB2)), (2, 1))
+
     def test_converge_changes_only_the_managed_fields(self) -> None:
         device = fixture()
         adaptor = Adaptor.open({"east-a": RestDriver(Connection.exchange(device))})

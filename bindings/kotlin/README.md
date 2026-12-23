@@ -73,6 +73,8 @@ device.transaction {
 }
 ```
 
+- `key.part("ltm/pool/members", "/Common/web1:80")` gives the key of a part, for
+  `add` and `delete`.
 - A `val` is null when the field is not set or is null. A field that the load did
   not read throws `NotLoadedException`.
 - A `var` of an edit takes a value that is not null: call its `clear` method to

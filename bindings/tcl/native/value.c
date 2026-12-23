@@ -271,27 +271,41 @@ data_type(const bigip_data *data)
     return data->type <= BIGIP_DATA_LIST ? names[data->type] : "text";
 }
 
-/* The key of an object as a value: {kind name}. */
+/* The key of an object as a value: {kind name}, and for a part {kind name key-of-its-object}. */
 Tcl_Obj *
 key_out(State *state, const bigip_key *key)
 {
-    Tcl_Obj *parts[] = {new_text(state, bigip_key_kind(key)), new_text(state, bigip_key_name(key))};
-    return Tcl_NewListObj(2, parts);
+    Tcl_Obj *parts[] = {new_text(state, bigip_key_kind(key)), new_text(state, bigip_key_name(key)),
+                        NULL};
+    const bigip_key *parent = bigip_key_parent(key);
+    if (parent != NULL) {
+        parts[2] = key_out(state, parent);
+    }
+    return Tcl_NewListObj(parent != NULL ? 3 : 2, parts);
 }
 
-/* Makes the key of a value {kind name} on a device. The caller frees it. */
+/* Makes the key of a value from key_out on a device. The caller frees it. */
 int
 key_in(Tcl_Interp *interp, State *state, const bigip_device *device, Tcl_Obj *value, bigip_key **key)
 {
     Tcl_Obj **parts;
     Tcl_Size count;
-    if (Tcl_ListObjGetElements(NULL, value, &count, &parts) != TCL_OK || count != 2) {
-        return invalid(interp, "a key is a list of a kind and a name, as $device key gives");
+    if (Tcl_ListObjGetElements(NULL, value, &count, &parts) != TCL_OK ||
+        (count != 2 && count != 3)) {
+        return invalid(
+            interp, "a key is a list of a kind and a name, as $device key and ::bigip::part give");
+    }
+    bigip_key *owner = NULL;
+    if (count == 3 && key_in(interp, state, device, parts[2], &owner) != TCL_OK) {
+        return TCL_ERROR;
     }
     Arena arena = {0};
     bigip_error *error = NULL;
-    bigip_result result = bigip_device_key(device, arena_text(&arena, state, parts[0]),
-                                           arena_text(&arena, state, parts[1]), key, &error);
+    const char *kind = arena_text(&arena, state, parts[0]);
+    const char *name = arena_text(&arena, state, parts[1]);
+    bigip_result result = owner != NULL ? bigip_key_part(owner, kind, name, key, &error)
+                                        : bigip_device_key(device, kind, name, key, &error);
+    bigip_key_free(owner);
     arena_free(&arena);
     return result == BIGIP_SUCCEEDED ? TCL_OK : fail(interp, state, error);
 }

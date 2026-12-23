@@ -77,6 +77,8 @@ try {
   error of the command gives `bigip.credentials.failed`; a login without the command gives
   `bigip.credentials.none`.
 - **Key.** The list `{kind name}`, such as `{ltm/pool /Common/checkout}`.
+  `::bigip::part $pool ltm/pool/members /Common/web1:80` gives the key of a part, for
+  `$tx add` and `$tx delete`: the list `{kind name key}` with the key of its object.
 - **View.** A dictionary with `authority`, `objects`, `differences` and `native`. `objects`
   maps each key to an observation: `key`, `source`, `presence`, `revision`, `fields`,
   `sources`, `differences` and `parts`. A field has its `state`, and a known field also has
