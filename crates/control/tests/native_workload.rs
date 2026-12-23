@@ -3218,6 +3218,95 @@ fn a_document_attaches_ltm_policies_and_waits_for_a_record() {
     assert!(problem.message.contains("add-part of ltm/virtual/policies"));
 }
 
+const ROUTING: &str = r"
+version: 1
+application: checkout
+owner: payments
+components:
+  api: {kind: ltm/pool, role: edge, name: /P/api}
+  web: {kind: ltm/pool, role: edge, name: /P/web}
+  routing:
+    kind: ltm/policy
+    role: edge
+    name: /P/a-routing
+    spec:
+      strategy: /Common/first-match
+      rules:
+        api:
+          ordinal: 1
+          conditions:
+            - {http-host: {host: true, values: [api.example.net]}}
+            - http-uri path starts-with values { /v1 /v2 }
+          actions:
+            - {forward: {select: true, pool: {ref: api}}}
+            - {http-header: {insert: true, name: X-Shop, value: a b}}
+        rest:
+          ordinal: 2
+          actions:
+            - {forward: {select: true, pool: /P/web}}
+";
+
+/// The pools that the rules name go first, by reference and by their path.
+#[test]
+fn a_document_gives_the_rules_of_an_ltm_policy() {
+    let (device, _) = fixture();
+    let mut tx = device
+        .workload(&workload(ROUTING), Some("routing"))
+        .unwrap();
+    tx.load(&Call::new()).unwrap();
+    let preview = tx.preview();
+    for (unit, name) in preview
+        .units
+        .iter()
+        .zip(["/P/api", "/P/web", "/P/a-routing"])
+    {
+        assert!(unit.footprint.contains(name), "{}", unit.footprint);
+    }
+    let native = &preview.units[2].native;
+    for text in [
+        r#""subPath":"Drafts""#,
+        r#"{"host":true,"httpHost":true,"name":"0","values":["api.example.net"]}"#,
+        r#""values":["/v1","/v2"]"#,
+        r#""pool":"/P/api""#,
+        r#""tmName":"X-Shop","value":"a b""#,
+    ] {
+        assert!(native.contains(text), "{text} in {native}");
+    }
+    let publish = r#"{"command":"publish","name":"/P/Drafts/a-routing"}"#;
+    assert!(preview.units[3].native.contains(publish));
+    let [problem] = &preview.blockers[..] else {
+        panic!("{:?}", preview.blockers);
+    };
+    assert!(problem.message.contains("add-part of ltm/policy/rules"));
+}
+
+#[test]
+fn a_rule_of_a_document_names_what_is_wrong() {
+    for (before, after, expected) in [
+        ("          ordinal: 2\n", "", "needs its ordinal"),
+        ("{ref: api}", "{ref: missing}", "unknown component missing"),
+        ("{ref: api}", "{ref: routing}", "wrong kind"),
+        (
+            "select: true, pool: /P/web",
+            "chose: true",
+            "has no word chose",
+        ),
+        ("select: true, pool: /P/web", "select: 1", "stands alone"),
+        ("http-uri path", "http-uri path values", "needs braces"),
+        (
+            "        rest:",
+            "        /P/rest:",
+            "needs a name such as api",
+        ),
+    ] {
+        let text = ROUTING.replace(before, after);
+        assert_ne!(text, ROUTING);
+        let document = Document::parse(&text).unwrap();
+        let problem = compile(&document, "east-a", &placement()).unwrap_err();
+        assert!(problem.message.contains(expected), "{expected}: {problem}");
+    }
+}
+
 #[test]
 fn an_https_application_is_made_changed_and_reverted() {
     let call = Call::new();

@@ -9,6 +9,7 @@ mod dimensions;
 mod inputs;
 mod naming;
 mod packs;
+mod rules;
 mod tables;
 
 use std::collections::{BTreeMap, BTreeSet};

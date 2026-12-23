@@ -1092,7 +1092,7 @@ pub fn preview(
     if let Some(codec) = codec {
         preview_with(baselines, edits, codec)
     } else {
-        let (mut plan, warnings, choices) = planned(baselines, edits);
+        let (mut plan, warnings, choices) = planned(baselines, edits, false);
         let change = change(baselines, &plan);
         let units = if change
             .operations
@@ -1121,6 +1121,7 @@ pub fn preview(
 fn planned(
     baselines: &BTreeMap<ObjectRef, Observation>,
     edits: &[Edit],
+    tmsh: bool,
 ) -> (bigip_planner::Plan, Vec<Problem>, crate::cycle::Choices) {
     let edits = crate::full_names::complete(edits);
     let edits = crate::codec::listener::one_translation(&edits, baselines);
@@ -1137,6 +1138,7 @@ fn planned(
     crate::full_names::refuse_short(&mut plan);
     refuse_script_text(&mut plan);
     declare_one_way(&mut plan);
+    declare_lost_rules(&mut plan, tmsh);
     plan.blockers
         .extend(crate::codec::node::refuse_made(&edits, baselines));
     crate::codec::ssl::check(&edits, baselines, &mut plan);
@@ -1248,12 +1250,63 @@ fn declare_one_way(plan: &mut bigip_planner::Plan) {
     }
 }
 
+/// Declares the delete of an LTM policy with rules as one that cannot be undone, as
+/// long as no record permits this driver to make a rule: the revert would be refused.
+fn declare_lost_rules(plan: &mut bigip_planner::Plan, tmsh: bool) {
+    use bigip_planner::{Change, policy_text::RULE};
+    let route = if tmsh {
+        crate::codec::tmsh::ROUTE
+    } else {
+        crate::codec::rest::PART_ROUTE
+    };
+    let is_rule = |op: &bigip_planner::Operation| {
+        op.target.kind.path() == RULE && op.change == Change::Delete
+    };
+    if !plan.operations.iter().any(is_rule) {
+        return;
+    }
+    let need = Need {
+        kind: RULE.into(),
+        operation: "add-part".into(),
+        route: route.into(),
+    };
+    if capabilities().iter().any(|record| record.covers(&need)) {
+        return;
+    }
+    let with_rules: BTreeSet<ObjectRef> = plan
+        .operations
+        .iter()
+        .filter(|op| is_rule(op))
+        .filter_map(|op| op.target.parent.as_deref().cloned())
+        .collect();
+    for op in &mut plan.operations {
+        if op.change != Change::Delete
+            || !with_rules.contains(&op.target)
+            || op.inverse == Change::Irreversible
+        {
+            continue;
+        }
+        op.inverse = Change::Irreversible;
+        plan.irreversible.push(
+            Problem::new(
+                Class::Unsupported,
+                "bigip.preview.irreversible",
+                format!(
+                    "the delete of {} cannot be undone: it has rules, and no capability record permits to make them again through {route}",
+                    op.target
+                ),
+            )
+            .target(op.target.to_string()),
+        );
+    }
+}
+
 fn preview_with(
     baselines: &BTreeMap<ObjectRef, Observation>,
     edits: &[Edit],
     codec: &dyn Transactions,
 ) -> Preview {
-    let (mut plan, warnings, choices) = planned(baselines, edits);
+    let (mut plan, warnings, choices) = planned(baselines, edits, codec.tmsh());
     let units = codec.arrange(baselines, &change(baselines, &plan), &choices);
     let units: Vec<Unit> = match units {
         Ok(units) => units,

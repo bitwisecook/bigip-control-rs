@@ -1,0 +1,410 @@
+ltm policy /P/shop {
+    app-service none
+    controls { forwarding asm }
+    description none
+    draft-copy none
+    hints none
+    last-modified 2026-12-23:14:52:26
+    partition P
+    published-copy none
+    references {
+        acl-rules none
+        ce-profiles none
+        virtual-servers none
+    }
+    requires { http }
+    rules {
+        first {
+            actions {
+                0 {
+                    forward
+                    request
+                    select
+                    app-service none
+                    application none
+                    category none
+                    clone-pool none
+                    code 0
+                    content none
+                    domain none
+                    expiry none
+                    expiry-secs 0
+                    expression none
+                    extension none
+                    facility none
+                    fallback-pool none
+                    from-profile none
+                    host none
+                    ifile none
+                    internal-virtual none
+                    ip-address none
+                    key none
+                    length 0
+                    location none
+                    member none
+                    message none
+                    name none
+                    netmask none
+                    nexthop none
+                    node none
+                    offset 0
+                    path none
+                    policy none
+                    pool /P/shop_pool
+                    port 0
+                    priority none
+                    profile none
+                    protocol none
+                    query-string none
+                    rateclass none
+                    scheme none
+                    script none
+                    snat none
+                    snatpool none
+                    status 0
+                    text none
+                    timeout 0
+                    value none
+                    virtual none
+                    vlan none
+                    vlan-id 0
+                }
+                1 {
+                    http-header
+                    request
+                    insert
+                    app-service none
+                    application none
+                    category none
+                    clone-pool none
+                    code 0
+                    content none
+                    domain none
+                    expiry none
+                    expiry-secs 0
+                    expression none
+                    extension none
+                    facility none
+                    fallback-pool none
+                    from-profile none
+                    host none
+                    ifile none
+                    internal-virtual none
+                    ip-address none
+                    key none
+                    length 0
+                    location none
+                    member none
+                    message none
+                    name X-Shop
+                    netmask none
+                    nexthop none
+                    node none
+                    offset 0
+                    path none
+                    policy none
+                    pool none
+                    port 0
+                    priority none
+                    profile none
+                    protocol none
+                    query-string none
+                    rateclass none
+                    scheme none
+                    script none
+                    snat none
+                    snatpool none
+                    status 0
+                    text none
+                    timeout 0
+                    value yes
+                    virtual none
+                    vlan none
+                    vlan-id 0
+                }
+                2 {
+                    asm
+                    request
+                    enable
+                    app-service none
+                    application none
+                    category none
+                    clone-pool none
+                    code 0
+                    content none
+                    domain none
+                    expiry none
+                    expiry-secs 0
+                    expression none
+                    extension none
+                    facility none
+                    fallback-pool none
+                    from-profile none
+                    host none
+                    ifile none
+                    internal-virtual none
+                    ip-address none
+                    key none
+                    length 0
+                    location none
+                    member none
+                    message none
+                    name none
+                    netmask none
+                    nexthop none
+                    node none
+                    offset 0
+                    path none
+                    policy /P/waf
+                    pool none
+                    port 0
+                    priority none
+                    profile none
+                    protocol none
+                    query-string none
+                    rateclass none
+                    scheme none
+                    script none
+                    snat none
+                    snatpool none
+                    status 0
+                    text none
+                    timeout 0
+                    value none
+                    virtual none
+                    vlan none
+                    vlan-id 0
+                }
+            }
+            app-service none
+            description none
+            ordinal 1
+            conditions {
+                0 {
+                    http-host
+                    request
+                    host
+                    app-service none
+                    case-insensitive
+                    external
+                    index 0
+                    name none
+                    remote
+                    equals
+                    values { shop.example.com }
+                    datagroup none
+                    present
+                }
+                1 {
+                    http-uri
+                    request
+                    path
+                    app-service none
+                    case-insensitive
+                    external
+                    index 0
+                    name none
+                    remote
+                    starts-with
+                    values { /cart /checkout }
+                    datagroup none
+                    present
+                }
+            }
+        }
+        second {
+            actions {
+                0 {
+                    http-reply
+                    request
+                    redirect
+                    app-service none
+                    application none
+                    category none
+                    clone-pool none
+                    code 0
+                    content none
+                    domain none
+                    expiry none
+                    expiry-secs 0
+                    expression none
+                    extension none
+                    facility none
+                    fallback-pool none
+                    from-profile none
+                    host none
+                    ifile none
+                    internal-virtual none
+                    ip-address none
+                    key none
+                    length 0
+                    location https://www.example.com/
+                    member none
+                    message none
+                    name none
+                    netmask none
+                    nexthop none
+                    node none
+                    offset 0
+                    path none
+                    policy none
+                    pool none
+                    port 0
+                    priority none
+                    profile none
+                    protocol none
+                    query-string none
+                    rateclass none
+                    scheme none
+                    script none
+                    snat none
+                    snatpool none
+                    status 0
+                    text none
+                    timeout 0
+                    value none
+                    virtual none
+                    vlan none
+                    vlan-id 0
+                }
+                1 {
+                    asm
+                    request
+                    disable
+                    app-service none
+                    application none
+                    category none
+                    clone-pool none
+                    code 0
+                    content none
+                    domain none
+                    expiry none
+                    expiry-secs 0
+                    expression none
+                    extension none
+                    facility none
+                    fallback-pool none
+                    from-profile none
+                    host none
+                    ifile none
+                    internal-virtual none
+                    ip-address none
+                    key none
+                    length 0
+                    location none
+                    member none
+                    message none
+                    name none
+                    netmask none
+                    nexthop none
+                    node none
+                    offset 0
+                    path none
+                    policy none
+                    pool none
+                    port 0
+                    priority none
+                    profile none
+                    protocol none
+                    query-string none
+                    rateclass none
+                    scheme none
+                    script none
+                    snat none
+                    snatpool none
+                    status 0
+                    text none
+                    timeout 0
+                    value none
+                    virtual none
+                    vlan none
+                    vlan-id 0
+                }
+            }
+            app-service none
+            description none
+            ordinal 2
+            conditions {
+                0 {
+                    http-host
+                    request
+                    host
+                    app-service none
+                    case-insensitive
+                    external
+                    index 0
+                    name none
+                    remote
+                    not
+                    equals
+                    values { shop.example.com }
+                    datagroup none
+                    present
+                }
+            }
+        }
+        third {
+            actions {
+                0 {
+                    asm
+                    request
+                    disable
+                    app-service none
+                    application none
+                    category none
+                    clone-pool none
+                    code 0
+                    content none
+                    domain none
+                    expiry none
+                    expiry-secs 0
+                    expression none
+                    extension none
+                    facility none
+                    fallback-pool none
+                    from-profile none
+                    host none
+                    ifile none
+                    internal-virtual none
+                    ip-address none
+                    key none
+                    length 0
+                    location none
+                    member none
+                    message none
+                    name none
+                    netmask none
+                    nexthop none
+                    node none
+                    offset 0
+                    path none
+                    policy none
+                    pool none
+                    port 0
+                    priority none
+                    profile none
+                    protocol none
+                    query-string none
+                    rateclass none
+                    scheme none
+                    script none
+                    snat none
+                    snatpool none
+                    status 0
+                    text none
+                    timeout 0
+                    value none
+                    virtual none
+                    vlan none
+                    vlan-id 0
+                }
+            }
+            app-service none
+            description none
+            ordinal 3
+            conditions none
+        }
+    }
+    status published
+    strategy first-match
+}

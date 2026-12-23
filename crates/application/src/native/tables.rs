@@ -1,7 +1,7 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-//! Tables: the records of a data group, the members of a pool, the profiles and
+//! Tables: the records of a data group, the rules of an LTM policy, the members of a pool, the profiles and
 //! LTM policies of a virtual server, the devices and the virtual servers of a DNS
 //! server, and the pools of a wide IP. Each of them is one entry with its own edit,
 //! so the entries of other writers stay.
@@ -30,6 +30,7 @@ fn tables(kind: &Kind) -> &'static [&'static str] {
     let path = kind.path();
     match path.split('/').collect::<Vec<_>>()[..] {
         ["ltm", "data-group", "internal"] => &["records"],
+        ["ltm", "policy"] => &["rules"],
         ["ltm", "virtual"] => &[POLICIES, PROFILES],
         ["ltm", "pool"] | ["gtm", "pool", _] => &["members"],
         ["gtm", "server"] => &["devices", "virtual-servers"],
@@ -150,6 +151,7 @@ fn named(kind: &Kind, name: &str) -> (bool, &'static str) {
     };
     let server = |name: &str| full_path(name) || word(name);
     match kind.path().split('/').collect::<Vec<_>>()[..] {
+        ["ltm", "policy", ..] => (word(name), "api"),
         ["ltm", "virtual", ..] => (full_path(name), "/P/https"),
         ["ltm", ..] => (full_path(name) && split_port(name).is_some(), "/P/node:443"),
         ["gtm", "pool", ..] => (
@@ -188,6 +190,7 @@ fn object(
         Json::Object(fields) => fields,
         _ => return Err(invalid(format!("{key} needs a map of fields for {name}"))),
     };
+    super::rules::check(&kind, name, fields)?;
     let mut desired = BTreeMap::new();
     for (field, value) in fields {
         let state = known
@@ -196,6 +199,11 @@ fn object(
             .ok_or_else(|| invalid(format!("{key} {name} has no writable field {field}")))?;
         let value = match value {
             Json::Null => Desired::Null,
+            value if super::rules::is_text(&kind, field) => Desired::Value(
+                super::rules::text(name, field, value, schema)?
+                    .as_str()
+                    .into(),
+            ),
             value if word == "devices" && field == "addresses" => {
                 Desired::Value(addresses(key, name, value)?)
             }
