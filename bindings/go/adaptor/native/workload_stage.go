@@ -154,6 +154,15 @@ type WorkloadStageStatus struct {
 	Participants []WorkloadStageParticipant         `json:"participants"`
 	FirstFailure *WorkloadStageFailure              `json:"first_failure"`
 	ConfigSync   map[string]WorkloadStageSyncStatus `json:"config_sync"`
+	Closed       *StageClosure                      `json:"closed"`
+}
+
+// StageClosure is the decision of a person to end a stage with
+// Estate.CloseStage. At is in seconds since 1970.
+type StageClosure struct {
+	Actor  string `json:"actor"`
+	Reason string `json:"reason"`
+	At     uint64 `json:"at"`
 }
 
 // WorkloadStageSyncStatus reports the writer revision captured before the push,

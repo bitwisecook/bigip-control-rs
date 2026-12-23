@@ -165,6 +165,9 @@ fn status_json(status: EstateStatus) -> Json {
     if !status.sync_groups.is_empty() {
         result["config_sync"] = json!(status.sync_groups);
     }
+    if let Some(closed) = status.closed {
+        result["closed"] = json!(closed);
+    }
     result
 }
 
@@ -839,5 +842,40 @@ pub extern "C" fn bigip_estate_recover(
             .clone();
         let statuses = wait(call, || None, move |call| estate.recover(call))?;
         Ok(Json::Array(statuses.into_iter().map(status_json).collect()))
+    })
+}
+
+/// Ends a decided stage that no recovery can finish, and returns its status as
+/// JSON.
+///
+/// # Safety
+/// The ID, the actor and the reason are readable C strings.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_estate_close(
+    estate: Option<&EstateHandle>,
+    id: *const c_char,
+    actor: *const c_char,
+    reason: *const c_char,
+    call: Option<&CallHandle>,
+    out: Out<'_, *mut c_char>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    json_out(out, error, || {
+        let estate = estate
+            .ok_or_else(|| invalid("missing estate"))?
+            .estate
+            .clone();
+        // SAFETY: the caller promises readable strings.
+        let id = unsafe { text_in(id, "estate transaction ID") }?.to_owned();
+        // SAFETY: as above.
+        let actor = unsafe { text_in(actor, "actor") }?.to_owned();
+        // SAFETY: as above.
+        let reason = unsafe { text_in(reason, "reason") }?.to_owned();
+        wait(
+            call,
+            || None,
+            move |call| estate.close(call, &id, &actor, &reason),
+        )
+        .map(status_json)
     })
 }

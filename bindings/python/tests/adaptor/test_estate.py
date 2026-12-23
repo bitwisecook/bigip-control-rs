@@ -9,6 +9,7 @@ import unittest
 from bigip_control import (
     Adaptor,
     Cohort,
+    ConflictError,
     Estate,
     InDoubtError,
     InvalidError,
@@ -135,6 +136,37 @@ components:
         self.assertEqual([s.state for s in recovered], ["committed"])
         self.assertEqual(recovered[0].epoch, 2)
         self.assertEqual((east.ratio(POOL, WEB1), west.ratio(POOL, WEB1)), (6, 6))
+
+    def test_a_person_ends_a_stage_that_stays_decided(self) -> None:
+        east, west = fixture(), fixture()
+        adaptor = Adaptor.open({"east-a": RestDriver(Connection.exchange(east)), "west-a": RestDriver(Connection.exchange(west))})
+        estate = Estate(adaptor)
+        tx = estate.transaction("r-4", Stage("all", ["east-a", "west-a"]))
+        tx.edit_each(ratio_to(6))
+        prepared = tx.prepare(timeout=10)
+        estate_id = prepared.id
+        east.fault("PATCH", "/mgmt/tm/transaction/", True)
+        with self.assertRaises(InDoubtError):
+            prepared.commit(timeout=10)
+        # The switch of east has no known result yet.
+        with self.assertRaises(ConflictError) as raised:
+            estate.close(estate_id, actor="dana", reason="keep 6 on east", timeout=10)
+        self.assertEqual(raised.exception.code, "bigip.lock.held")
+        self.assertIsNone(estate.status(estate_id).closed)
+
+        # This settles the run of east, and leaves the stage as it is.
+        adaptor.recover(timeout=10)
+        with self.assertRaises(InvalidError):
+            estate.close(estate_id, actor=" ", reason="keep 6 on east")
+        status = estate.close(estate_id, actor="dana", reason="keep 6 on east", timeout=10)
+        self.assertEqual(status.state, "partial")
+        assert status.closed is not None
+        self.assertEqual((status.closed["actor"], status.closed["reason"]), ("dana", "keep 6 on east"))
+        self.assertGreater(status.closed["at"], 0)
+        self.assertEqual(estate.status(estate_id).closed, status.closed)
+        self.assertEqual((east.ratio(POOL, WEB1), west.ratio(POOL, WEB1)), (6, 2))
+        self.assertEqual((east.locks, west.locks), (0, 0))
+        self.assertEqual(estate.recover(timeout=10), [])
 
     def test_a_refusal_after_the_decision_reverts_by_default_and_holds_on_request(self) -> None:
         for policy, expected in (("revert", 2), ("hold", 7)):
