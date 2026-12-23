@@ -9,7 +9,7 @@ use bigip_adaptor::CreationClaims;
 use bigip_adaptor::port::{EngineInstance, Evidence, Guarantee, Outcome, Unit, json_key, key_json};
 use bigip_call::{Class, Problem};
 use bigip_object::ObjectRef;
-use bigip_planner::Change;
+use bigip_planner::{Change, Edit};
 
 use crate::claim::{Claim, Creation, claim_changed, claim_id, no_claims, owned_object};
 use crate::{Executor, RunRecord, now, store_problem};
@@ -39,6 +39,39 @@ fn creates<'a>(
         .map(|(op, guarantee)| (&op.target, guarantee))
 }
 
+fn needs_fence(key: &ObjectRef) -> Problem {
+    Problem::new(
+        Class::Unsupported,
+        "bigip.qualify.capability",
+        format!(
+            "a workload claims each object that it makes, and the route of {key} has no fence for a claim: use REST, or make the object before the workload and declare it as borrowed"
+        ),
+    )
+    .target(key.to_string())
+}
+
+/// One problem for each object that the units make for a workload and that it
+/// could not claim.
+#[must_use]
+pub fn unclaimable(units: &[Unit], edits: &[Edit]) -> Vec<Problem> {
+    let managed = edits
+        .iter()
+        .filter(|edit| {
+            matches!(
+                edit,
+                Edit::Converge { .. } | Edit::Add { .. } | Edit::Ensure { .. }
+            )
+        })
+        .map(|edit| edit.key().clone())
+        .collect();
+    units
+        .iter()
+        .flat_map(|unit| creates(unit, &managed))
+        .filter(|(_, guarantee)| *guarantee != Guarantee::AtomicFenced)
+        .map(|(key, _)| needs_fence(key))
+        .collect()
+}
+
 impl Executor<'_> {
     pub(crate) fn reserve_created_claims(
         &self,
@@ -58,12 +91,7 @@ impl Executor<'_> {
         })?;
         for (key, guarantee) in creates(unit, &managed_keys(&record)) {
             if guarantee != Guarantee::AtomicFenced {
-                return Err(Problem::new(
-                    Class::Unsupported,
-                    "bigip.qualify.capability",
-                    "claiming a new workload object needs a device fence",
-                )
-                .target(key.to_string()));
+                return Err(needs_fence(key));
             }
             // A claim on the object includes each entry in it.
             if key.parent.is_some() {

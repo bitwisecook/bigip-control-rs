@@ -1118,14 +1118,16 @@ fn tmsh_change(
     }
 }
 
-/// The setting that a change of one field writes: its name and its text.
+/// The setting that a change of one field of a new or an old object writes: its
+/// name and its text.
 fn tmsh_setting(
     kind: &Kind,
     key: &ObjectRef,
     name: &str,
     change: &Change,
+    new: bool,
 ) -> Result<String, Problem> {
-    if let Some(setting) = crate::codec::listener::tmsh_setting(kind, key, name, change) {
+    if let Some(setting) = crate::codec::listener::tmsh_setting(kind, key, name, change, new) {
         return setting;
     }
     let value = tmsh_change(kind, key, name, change)?;
@@ -1195,8 +1197,11 @@ fn merge_stanza(object: &Observation, ops: &[&Operation]) -> Result<Option<Strin
     );
     for (name, value) in fields {
         let change = Change::Set(value.clone());
-        if let Some(setting) = crate::codec::listener::tmsh_setting(kind, key, name, &change) {
-            let _ = writeln!(stanza, "    {}", setting?);
+        if let Some(setting) = crate::codec::listener::tmsh_setting(kind, key, name, &change, true)
+        {
+            // A file has a list without the verb of a command.
+            let setting = setting?.replacen(" add {", " {", 1);
+            let _ = writeln!(stanza, "    {setting}");
             continue;
         }
         let text = match value {
@@ -1287,17 +1292,18 @@ fn commands(object: &Observation, ops: &[&Operation]) -> Result<Vec<String>, Pro
     }
     let mut settings = Vec::new();
     let mut verb = "modify";
+    let created = own.iter().any(|op| matches!(op.change, Change::Create(_)));
     for op in &own {
         match (&op.change, op.field.as_deref()) {
             (Change::Create(fields), _) => {
                 verb = "create";
                 for (field_name, value) in fields {
                     let change = Change::Set(value.clone());
-                    settings.push(tmsh_setting(kind, key, field_name, &change)?);
+                    settings.push(tmsh_setting(kind, key, field_name, &change, true)?);
                 }
             }
             (change, Some(field_name)) => {
-                settings.push(tmsh_setting(kind, key, field_name, change)?);
+                settings.push(tmsh_setting(kind, key, field_name, change, created)?);
             }
             (_, None) => {}
         }

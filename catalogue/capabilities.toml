@@ -319,9 +319,8 @@ driver = "rest"
 route = "route:rest-object:1"
 version = "21.1.0.4"
 
-# A change of one field of these objects, with its revert (WB-059). The device
-# clears a field of a node or of an HTTP profile. No record shows it for the
-# monitors and for the client SSL profile.
+# A change of one field of these objects, with its revert (WB-059). No record
+# shows that the device clears a field of a client SSL profile.
 [[capability]]
 id = "ltm/monitor/http#set-field@rest-object"
 operation = "set-field"
@@ -363,6 +362,22 @@ route = "route:rest-object:1"
 version = "21.1.0.4"
 
 [[capability]]
+id = "ltm/monitor/http#clear-field@rest-object"
+operation = "clear-field"
+kind = "ltm/monitor/http"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/monitor/tcp#clear-field@rest-object"
+operation = "clear-field"
+kind = "ltm/monitor/tcp"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+[[capability]]
 id = "ltm/node#clear-field@rest-object"
 operation = "clear-field"
 kind = "ltm/node"
@@ -376,6 +391,31 @@ operation = "clear-field"
 kind = "ltm/profile/http"
 driver = "rest"
 route = "route:rest-object:1"
+version = "21.1.0.4"
+
+# A profile of a virtual server that comes, goes or changes its side (WB-059).
+[[capability]]
+id = "ltm/virtual#add-part@rest-part"
+operation = "add-part"
+kind = "ltm/virtual"
+driver = "rest"
+route = "route:rest-part:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/virtual#remove-part@rest-part"
+operation = "remove-part"
+kind = "ltm/virtual"
+driver = "rest"
+route = "route:rest-part:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/virtual#set-member-field@rest-part"
+operation = "set-member-field"
+kind = "ltm/virtual"
+driver = "rest"
+route = "route:rest-part:1"
 version = "21.1.0.4"
 
 [[capability]]

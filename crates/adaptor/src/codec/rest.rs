@@ -1044,6 +1044,7 @@ fn steps(object: &Observation, ops: &[&Operation]) -> Result<(Vec<Step>, Vec<Nee
             let (word, value) = rest_field(kind, key, name, &op.change)?;
             body.insert(word, value);
         }
+        crate::codec::listener::drop_pool(&mut body);
         out.push(Step::Rest {
             method: "PATCH".into(),
             path: path.clone(),

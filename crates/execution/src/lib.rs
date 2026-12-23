@@ -28,6 +28,7 @@ pub use claim::{
     Claim, Creation, claim_changed, claim_id, claimed_by_other, claims_against, claims_inside,
     no_claims, owned_object,
 };
+pub use created_claims::unclaimable;
 pub use gate::{Gate, PARALLEL, Pass};
 pub use prepare::{LOCK_SECONDS, LockRecord, LockState, arrange};
 pub use writer::{LastWriter, Unproven, last_writer};

@@ -9,6 +9,7 @@ use bigip_control::application::native::{
 };
 use bigip_control::blocking::{Adaptor, Device, Estate, Providers, Stage};
 use bigip_control::driver::rest::RestDriver;
+use bigip_control::driver::tmsh::TmshDriver;
 use bigip_control::transport::Connection;
 use bigip_control::{Adoption, Call, Change, Class, Edit, ObjectRef, Value, pool};
 use bigip_transport_fixture::Device as Fixture;
@@ -3148,20 +3149,6 @@ components:
       profiles: [web, tls]
 ";
 
-/// Only the records for the entries of a virtual server may be missing.
-fn only_profile_records_are_missing(preview: &bigip_control::Preview) {
-    for blocker in &preview.blockers {
-        assert_eq!(blocker.code, "bigip.qualify.capability");
-        assert!(
-            blocker
-                .message
-                .contains("-part of ltm/virtual through route:rest-part:1")
-                || blocker.message.contains("set-member-field of ltm/virtual"),
-            "{blocker}"
-        );
-    }
-}
-
 #[test]
 fn a_document_describes_a_whole_https_application() {
     let (device, _) = fixture();
@@ -3169,7 +3156,8 @@ fn a_document_describes_a_whole_https_application() {
     let mut tx = device.workload(&plan, Some("https")).unwrap();
     tx.load(&Call::new()).unwrap();
     let preview = tx.preview();
-    only_profile_records_are_missing(&preview);
+    assert_eq!(preview.blockers, []);
+    assert!(preview.is_ready());
     let native = |name: &str| {
         let found = preview
             .units
@@ -3197,7 +3185,6 @@ fn a_document_describes_a_whole_https_application() {
 }
 
 #[test]
-#[ignore = "needs BIGIP_PRIVATE_CATALOGUE with add-part, remove-part and set-member-field of ltm/virtual on route:rest-part:1"]
 fn an_https_application_is_made_changed_and_reverted() {
     let call = Call::new();
     let (device, fixture) = fixture();
@@ -3228,7 +3215,7 @@ fn an_https_application_is_made_changed_and_reverted() {
         .replace("snat: automap", "snat: none")
         .replace(
             "{context: all}",
-            "{context: clientside}, /Common/stream: {}",
+            "{}, /Common/tcp: {context: serverside}, /Common/tcp-lan: {context: clientside}",
         );
     let mut changed = run(&text, "https-change");
     assert_eq!(changed.preview().units.len(), 1);
@@ -3238,14 +3225,14 @@ fn an_https_application_is_made_changed_and_reverted() {
         let key = ("/P/shop".to_owned(), profile.to_owned());
         fixture.state().contexts.get(&key).cloned()
     };
-    assert_eq!(side("/Common/websocket").as_deref(), Some("clientside"));
+    assert_eq!(side("/Common/tcp").as_deref(), Some("serverside"));
     assert!(
         fixture
             .virtual_profiles("/P/shop")
-            .contains(&"/Common/stream".to_owned())
+            .contains(&"/Common/tcp-lan".to_owned())
     );
     assert!(changed.revert(&call).unwrap().is_committed());
-    assert_eq!(side("/Common/websocket").as_deref(), Some("all"));
+    assert_eq!(side("/Common/tcp").as_deref(), Some("all"));
     assert_eq!(run(HTTPS_APPLICATION, "https-reverted").preview().units, []);
 
     // The delete also removes the profile that the device added, and no create
@@ -3348,9 +3335,11 @@ fn a_change_that_no_revert_can_undo_says_so_before_the_commit() {
     let (device, _) = fixture();
     let node = ObjectRef::new("ltm/node", "/P/web1");
     let monitor = ObjectRef::new("ltm/monitor/tcp", "/P/tcp");
+    let tls = ObjectRef::new("ltm/profile/client-ssl", "/P/tls");
     let mut tx = device.transaction(None);
     tx.add(&node, [("address".into(), "192.0.2.11".into())]);
     tx.add(&monitor, []);
+    tx.add(&tls, []);
     tx.load(&call).unwrap();
     assert!(tx.commit(&call).unwrap().is_committed());
 
@@ -3375,9 +3364,9 @@ fn a_change_that_no_revert_can_undo_says_so_before_the_commit() {
             .contains("interval cannot be undone")
     );
 
-    // No record shows that this device clears a field of a monitor.
+    // No record shows that this device clears a field of an SSL profile.
     let mut tx = device.transaction(None);
-    tx.set(&monitor, &["description"], "one".into());
+    tx.set(&tls, &["description"], "one".into());
     tx.load(&call).unwrap();
     let preview = tx.preview();
     assert_eq!(preview.irreversible, []);
@@ -3387,4 +3376,69 @@ fn a_change_that_no_revert_can_undo_says_so_before_the_commit() {
             .message
             .contains("the revert would be refused")
     );
+}
+
+#[test]
+fn the_translation_leaves_a_pool_and_comes_back_to_it() {
+    let call = Call::new();
+    let (device, fixture) = fixture();
+    fixture.add_virtual("/P/listener", &["/Common/tcp"]);
+    let key = ObjectRef::new("ltm/virtual", "/P/listener");
+    let set = |snat: &str| {
+        let mut tx = device.transaction(None);
+        tx.set(&key, &["snat"], snat.into());
+        tx.load(&call).unwrap();
+        tx.commit(&call).unwrap()
+    };
+    let native =
+        || fixture.state().virtual_fields["/P/listener"]["sourceAddressTranslation"].clone();
+    let to_pool = set("/P/addresses");
+    assert_eq!(native()["pool"], "/P/addresses");
+    to_pool.revert(&call).unwrap();
+    assert_eq!(
+        native(),
+        serde_json::json!({"type": "none", "pool": "none"})
+    );
+    set("/P/addresses");
+    let away = set("automap");
+    assert_eq!(
+        native(),
+        serde_json::json!({"type": "automap", "pool": "none"})
+    );
+    away.revert(&call).unwrap();
+    assert_eq!(native()["pool"], "/P/addresses");
+}
+
+#[test]
+fn a_workload_with_a_new_rule_over_tmsh_is_refused_before_it_sends_anything() {
+    let fixture = Fixture::with_pool("/P/shared", &[]);
+    let driver = TmshDriver::new(Connection::tmsh(fixture.clone()));
+    let adaptor = Adaptor::open([("east-a", driver)], Providers::in_memory()).unwrap();
+    let device = adaptor.device("east-a").unwrap();
+    let text = r"
+version: 1
+application: shop
+owner: web-team
+components:
+  redirect:
+    kind: ltm/rule
+    role: edge
+    name: /P/shop-rule
+    spec: {code: 'when HTTP_REQUEST { set a 1 }'}
+";
+    let call = Call::new();
+    let mut tx = device.workload(&workload(text), Some("shop")).unwrap();
+    tx.load(&call).unwrap();
+    let preview = tx.preview();
+    let claim = preview
+        .blockers
+        .iter()
+        .find(|b| b.message.contains("no fence for a claim"));
+    assert!(
+        claim.is_some_and(|b| b.message.contains("use REST")),
+        "{:?}",
+        preview.blockers
+    );
+    assert!(tx.commit(&call).is_err());
+    assert_eq!(fixture.state().commits, 0);
 }

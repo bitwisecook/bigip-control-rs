@@ -2466,6 +2466,11 @@ impl Transaction {
                 Ok(baseline) => {
                     let mut preview = appliance.preview(&baseline, &self.edits);
                     preview.blockers.extend(self.claimed.iter().cloned());
+                    if self.creation_claims == Some(bigip_adaptor::CreationClaims::Create) {
+                        let units = preview.units_for_execution();
+                        let unclaimed = bigip_execution::unclaimable(units, &self.edits);
+                        preview.blockers.extend(unclaimed);
+                    }
                     preview
                 }
                 Err(problem) => {
