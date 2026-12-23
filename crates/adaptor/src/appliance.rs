@@ -1126,6 +1126,7 @@ fn planned(
     let mut plan = plan_with(baselines, &edits, Some(crate::schema()));
     refuse_fixed(&mut plan);
     crate::full_names::refuse_short(&mut plan);
+    crate::copy::successor::settle(&mut plan, baselines);
     declare_one_way(&mut plan);
     let warnings = crate::codec::listener::excluded_vlans(&plan.operations, baselines);
     (plan, warnings)
