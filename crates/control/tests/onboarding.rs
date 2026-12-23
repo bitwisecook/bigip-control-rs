@@ -3,7 +3,7 @@
 
 use std::sync::{Arc, Mutex, atomic::Ordering::SeqCst};
 
-use bigip_control::baseline::onboarding::{Entry, History, TaskId, TaskState};
+use bigip_control::baseline::onboarding::{Entry, Footprint, History, TaskId, TaskState};
 use bigip_control::blocking::{Adaptor, Device, Drivers, Providers};
 use bigip_control::driver::rest::RestDriver;
 use bigip_control::transport::Connection;
@@ -117,6 +117,8 @@ fn device_preview_includes_omitted_classes_entries_and_properties() {
     );
     assert!(
         plan.observed
+            .as_ref()
+            .unwrap()
             .contains_key(&entry("currentProvision", "Provision"))
     );
     let debug = format!("{plan:?}");
@@ -297,14 +299,178 @@ fn remote_envelopes_and_remote_targets_are_rejected_before_reading() {
 
 #[test]
 fn does_not_treat_failed_inspection_as_readback() {
-    let mut reply = inspection(json!({}));
-    reply[0]["result"] = json!({ "status": "ERROR", "code": 409 });
-    let (device, _) = fixture(vec![(LATEST, 200, json!([])), (INSPECT, 200, reply)]);
-    let failure = device
-        .onboarding_preview(&Call::new(), &declaration(json!({})))
-        .unwrap_err();
-    assert_eq!(failure.problem().class, Class::Integrity);
-    assert_eq!(failure.problem().delivery, Delivery::Answered);
+    for code in [408, 412] {
+        let (device, _) = fixture(vec![
+            (LATEST, 200, json!([])),
+            (INSPECT, 200, failed_inspection(code)),
+        ]);
+        let preview = device
+            .onboarding_preview(&Call::new(), &declaration(json!({})))
+            .unwrap();
+        assert!(!format!("{preview:?}").contains("fixture"));
+        let failure = preview.observed.unwrap_err();
+        assert_eq!(failure.code, code);
+        assert_eq!(
+            failure.reasons,
+            [
+                "antiVirusProtection.hostname should match format \"hostname\"",
+                "devices[0].addressTranslation should match format \"f5ip\"",
+            ]
+        );
+        assert_eq!(preview.previous, History::Empty);
+        assert_eq!(preview.possible_restores, Some(Footprint::new()));
+    }
+    // The account, a busy service or another server gives no DO result.
+    for (http, reply) in [
+        (200, failed_inspection(403)),
+        (403, failed_inspection(403)),
+        (412, failed_inspection(412)),
+        (500, json!({"message": "fixture-licence"})),
+        (200, json!([{"result": {"status": "OK", "code": 412}}])),
+    ] {
+        let (device, _) = fixture(vec![(LATEST, 200, json!([])), (INSPECT, http, reply)]);
+        let failure = device
+            .onboarding_preview(&Call::new(), &declaration(json!({})))
+            .unwrap_err();
+        assert_eq!(failure.problem().delivery, Delivery::Answered);
+        assert!(!format!("{failure:?}").contains("fixture-licence"));
+    }
+}
+
+/// The refusal of DO 1.47.0 (LAB-07), with both causes in one reply. Text that
+/// starts with `fixture` stands for what must not show.
+fn failed_inspection(code: u16) -> Json {
+    let result = json!({
+        "class": "Result",
+        "code": code,
+        "status": "ERROR",
+        "message": "Precondition failed",
+        "errors": [
+            "Unable to verify declaration from existing state. fixture-licence",
+            {
+                "keyword": "format",
+                "dataPath": ".declaration.Common['currentSecurityWaf'].antiVirusProtection.hostname",
+                "schemaPath": "#/definitions/securityWaf/properties/antiVirusProtection/properties/hostname/format",
+                "params": {"format": "hostname"},
+                "message": "should match format \"hostname\""
+            },
+            {
+                "keyword": "format",
+                "dataPath": ".declaration.Common['fixture.server'].devices[0].addressTranslation",
+                "schemaPath": "#/properties/addressTranslation/format",
+                "params": {"format": "f5ip"},
+                "message": "should match format \"f5ip\""
+            },
+            {
+                "keyword": "additionalProperties",
+                "dataPath": ".declaration.Common['fixture.server']",
+                "params": {"additionalProperty": "fixture-property"},
+                "message": "should NOT have additional properties"
+            },
+            {
+                "keyword": "if",
+                "dataPath": ".declaration.Common['fixture.server']",
+                "schemaPath": "#/allOf/2/if",
+                "params": {"failingKeyword": "then"},
+                "message": "should match \"then\" schema"
+            }
+        ]
+    });
+    let mut reply = json!({
+        "id": 0,
+        "selfLink": "https://localhost/mgmt/shared/declarative-onboarding/inspect",
+        "declaration": {"class": "DO", "declaration": {"fixture": "fixture-licence"}}
+    });
+    for key in ["code", "status", "message", "errors"] {
+        reply[key] = result[key].clone();
+    }
+    reply["result"] = result;
+    json!([reply])
+}
+
+#[test]
+fn a_deployment_does_not_need_an_inspection() {
+    use bigip_adaptor::{
+        codec::rest::RestCodec,
+        port::{Outcome, Proof, Transactions},
+    };
+
+    let baseline = |inspected: Option<u16>| {
+        let mut replies = empty_baseline();
+        if let Some(code) = inspected {
+            *replies.last_mut().unwrap() = (INSPECT, 200, failed_inspection(code));
+        }
+        replies
+    };
+    // The second value is the inspection just before the send.
+    for (first, second, sends) in [
+        (Some(412), Some(412), true),
+        (Some(412), None, false),
+        (None, Some(412), false),
+    ] {
+        let document = deploy_document();
+        let mut replies = baseline(first);
+        replies.extend(baseline(second));
+        if sends {
+            replies.extend([
+                (
+                    TASK,
+                    200,
+                    json!({"id": ID, "result": {"status": "OK", "code": 200}}),
+                ),
+                (INSPECT, 200, failed_inspection(412)),
+            ]);
+        }
+        let (device, exchange) = deploy_fixture(replies, false, document.clone());
+        let call = Call::new();
+        let mut transaction = device
+            .onboarding_deployment(&document, document_token(), None)
+            .unwrap();
+        transaction.load(&call).unwrap();
+        let preview = transaction.preview();
+        assert!(preview.is_ready(), "{:?}", preview.blockers);
+        let notes = &preview.irreversible[1..];
+        assert_eq!(notes.len(), usize::from(first.is_some()));
+        assert!(notes.iter().all(|note| {
+            note.message
+                .contains("could not inspect the device (result 412: antiVirus")
+        }));
+        let codec = RestCodec::with_secrets(Arc::clone(&exchange), document_resolver(document));
+        let unit = &preview.units_for_execution()[0];
+        let outcome = codec.submit(&call, unit, "run", "attempt", &NoJournal);
+        assert!(!format!("{outcome:?}").contains("fixture-licence"));
+        if sends {
+            let Outcome::Committed { readback, .. } = outcome else {
+                panic!("{outcome:?}");
+            };
+            let current = &readback.audit.unwrap().fields[0].current;
+            assert!(
+                current.starts_with("unknown: DO could not inspect"),
+                "{current}"
+            );
+        } else {
+            assert!(
+                matches!(
+                    outcome,
+                    Outcome::NotCommitted {
+                        proof: Proof::Stale,
+                        ..
+                    }
+                ),
+                "{outcome:?}"
+            );
+        }
+        assert_eq!(exchange.posts.load(SeqCst), usize::from(sends));
+        assert_eq!(exchange.reads.0.lock().unwrap().len(), 0);
+    }
+}
+
+struct NoJournal;
+
+impl bigip_adaptor::port::Recorder for NoJournal {
+    fn receipt(&self, _: &str, _: &bigip_adaptor::port::Receipt) -> Result<(), Problem> {
+        Ok(())
+    }
 }
 
 const TASKS: &str = "/mgmt/shared/declarative-onboarding/task";
@@ -547,7 +713,8 @@ fn qualified_deployment_settles_through_the_public_run_api_after_restart() {
         preview.possible_restores.unwrap(),
         std::collections::BTreeMap::from([(ntp, timezone.clone())])
     );
-    assert_eq!(preview.observed[&entry("currentNTP", "NTP")], timezone);
+    let current = entry("currentNTP", "NTP");
+    assert_eq!(preview.observed.unwrap()[&current], timezone);
     assert_eq!(exchange.posts.load(SeqCst), 1);
     assert_eq!(exchange.reads.0.lock().unwrap().len(), 0);
 }
