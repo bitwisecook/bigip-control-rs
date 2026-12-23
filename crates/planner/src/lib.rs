@@ -1174,12 +1174,14 @@ impl Planner<'_> {
                     Err("the observed declaration cannot prove complete restoration".into())
                 } else {
                     // The draft removes each entry too, so its own inverse
-                    // gives the entry back.
+                    // gives the entry back. The device makes its own again.
                     let covered = baseline.parts.values().all(|part| {
-                        self.plan
-                            .operations
-                            .iter()
-                            .any(|op| op.target == part.key && op.change == Change::Delete)
+                        parts::is_made(part)
+                            || self
+                                .plan
+                                .operations
+                                .iter()
+                                .any(|op| op.target == part.key && op.change == Change::Delete)
                     });
                     sealed.map_or_else(|| restorable(baseline, covered, self.schema), Err)
                 };

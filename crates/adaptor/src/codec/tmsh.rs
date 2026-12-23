@@ -1502,6 +1502,7 @@ fn entry_clauses(object: &Observation, parts: &[&Operation]) -> Result<Vec<Strin
                         entry_setting(kind, &op.target, field, &Change::Set(value.clone()), true)
                     })
                     .collect::<Result<_, _>>()?;
+                let settings = crate::codec::node::joined(kind, settings);
                 // The entry of the parent goes away with the first own one.
                 let verb =
                     if crate::codec::ssl::inherits(object) && crate::codec::ssl::is_entry(kind) {
@@ -1592,7 +1593,8 @@ fn entry_setting(
     if let Some(setting) = crate::codec::firewall::tmsh_setting(kind, name, &value) {
         return Ok(setting);
     }
-    Ok(format!("{} {value}", tmsh_name(kind, name)))
+    Ok(crate::codec::node::tmsh_setting(kind, name, &value)
+        .unwrap_or_else(|| format!("{} {value}", tmsh_name(kind, name))))
 }
 
 fn provisioning_step(op: &Operation) -> Option<Step> {
