@@ -11,7 +11,9 @@ use bigip_call::{Call, Class, Delivery, DeviceIdentity, Problem, RetryClass};
 use bigip_driver_tmsh::only_warnings;
 use bigip_object::{Input, ObjectRef, Value};
 use bigip_planner::baseline::step::{self, DeviceStep, Review, incomplete};
-use bigip_planner::baseline::{counters, device_groups, failover, license, network_objects, trust};
+use bigip_planner::baseline::{
+    counters, device_groups, failover, file_objects, license, network_objects, trust,
+};
 use bigip_secrets::zeroize::Zeroizing;
 use bigip_transport::{TmshCarrier, TmshReply, TmshRequest};
 
@@ -51,6 +53,10 @@ macro_rules! for_step {
             }
             counters::KIND => {
                 type $step = counters::CounterReset;
+                $then
+            }
+            file_objects::KIND => {
+                type $step = file_objects::FileStep;
                 $then
             }
             _ => $otherwise,

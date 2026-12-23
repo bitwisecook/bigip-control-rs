@@ -14,6 +14,7 @@ pub mod counters;
 pub mod device_groups;
 pub mod extensions;
 pub mod failover;
+pub mod file_objects;
 pub mod first_contact;
 pub mod license;
 pub mod network;
@@ -115,14 +116,14 @@ pub fn module(key: &ObjectRef) -> Option<&str> {
 pub const WHOLE_DEVICE: &str = "all-partitions";
 
 /// The partition that a key of a device step is in. Its name is not a path of
-/// the device: a network object has its type first, such as
+/// the device: a network object or a file has its type first, such as
 /// `/self/Common/web`, and a setting of the device has one word, such as
 /// `/ntp`. A setting is in no partition, so it needs a role for the whole
 /// device. The value is `None` for a key of another kind.
 #[must_use]
 pub fn partition(key: &ObjectRef) -> Option<&str> {
     let kind = key.kind.path();
-    if kind == network_objects::KIND {
+    if kind == network_objects::KIND || kind == file_objects::KIND {
         let name = key.name.as_deref()?.strip_prefix('/')?;
         return name.split('/').nth(1);
     }

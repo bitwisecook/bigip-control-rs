@@ -22,7 +22,7 @@ The states are:
 | --- | --- | --- |
 | 1. Contracts | Open | There is no check of the native ABI version (G1). |
 | 2. Vertical slice | Fixtures complete | The slice does not run in each installed package. |
-| 3. Operation breadth | Open | Certificate installs, resets of counters, and a direct edit under a declaration have no test (G5, G6, G7). |
+| 3. Operation breadth | Open | The install of a certificate has fixtures only (G5). Resets of counters, and a direct edit under a declaration have no live record (G6, G7). |
 | 4. Mixed-driver policy release | Open | The firewall-rule edit has fixtures only (G8, LAB-89). The staged release passes live in LAB-23, without a check of the serving population. |
 | 5. Customer estate extension | Fixture | Each case has a fixture in Rust and in Python. The drain of an address has no lab check. |
 | 6. Installed languages | Open | The installed checks of chunk 5 come first. Then G1 and the cases in the table below. |
@@ -68,7 +68,7 @@ The rows are the families of the [breadth matrix](api/conformance.md#breadth-of-
 | Patch fields, keyed collections and ordered lists | [entries.rs](../../crates/execution/tests/entries.rs), [adaptor rest.rs](../../crates/adaptor/src/codec/rest.rs) `the_irules_of_a_virtual_server_are_replaced_and_cleared_in_order` | Fixture for pools and DNS. Live qualification is LAB-64 to LAB-69. An ordered firewall rule: [firewall.rs](../../crates/execution/tests/firewall.rs) |
 | Replace, move scope, rename, share a dependency | [draft_order](../../crates/control/tests/draft_order/main.rs) `a_rename_copies_or_moves`, `two_objects_cannot_share_an_address_even_briefly` | Partial. The tests cover the order of the plan. No test commits a rename through a driver |
 | Publish, apply or import a policy or source | [cycle_paths.rs](../../crates/execution/tests/cycle_paths.rs), [copies.rs](../../crates/execution/tests/copies.rs), [cycle_revert.rs](../../crates/control/tests/cycle_revert.rs) | Fixture. Live in LAB-22 and LAB-23 |
-| Install a certificate, a key or a data group file | [device_files.rs](../../crates/control/tests/device_files.rs) covers the upload and the digest | **Gap G5.** No test imports the file and switches a reference to it |
+| Install a certificate, a key or a data group file | [file_objects.rs](../../crates/control/tests/file_objects.rs) `a_new_file_goes_beside_the_old_one_and_a_reference_switches_to_it`, `a_certificate_and_its_key_switch_in_one_command`, [device_files.rs](../../crates/control/tests/device_files.rs) for an upload | Fixture. **Gap G5**: no live record. An install needs an administrator with a shell. A `cert-key-chain` of an SSL profile has no edit |
 | Live traffic and controls | [slice.rs](../../crates/execution/tests/slice.rs) `an_operator_disable_after_admission_is_kept_by_a_new_attempt`, [estate main.rs](../../crates/orchestrator/tests/estate/main.rs) `estate_withdraws_publication_and_waits_for_drain_before_restoring_sites` | Fixture |
 | Save, sync, fail over or restore | [config_sync.rs](../../crates/execution/tests/config_sync.rs), [traffic.rs](../../crates/control/tests/traffic.rs), [device_ha.rs](../../crates/control/tests/device_ha.rs) | Partial. A restore as a boundary for old baselines has no test. Saves of a partition are open in LAB-18, failover in LAB-70 |
 | Run a task, make a snapshot, reset counters | [device_files.rs](../../crates/control/tests/device_files.rs) `encrypted_ucs_over_rest_requires_approval_and_proves_the_file_after_one_save`, [extensions.rs](../../crates/control/tests/extensions.rs) | Partial. A reset of counters: [device_counters.rs](../../crates/control/tests/device_counters.rs). **Gap G6** for a live record |
@@ -143,7 +143,7 @@ manuals state.
 | G2 | Closed. A test delays a commit until its run was cleaned up. | None | Chunks 1 and 2b |
 | G3 | Closed. A test recovers a run in a new process. | None | Chunks 1 and 2b |
 | G4 | The customer extension is complete in Rust and Python. An allocator in Python is sync, because the estate transaction has no async form. No test runs it from the installed wheel. | The run from the wheel, with chunk 5 | 7b |
-| G5 | No install of a certificate, a key or a data group file with a switch of its reference. | Code or a limit, then a lab check | 3b |
+| G5 | The install of a certificate, a key or a data group file, and the switch of its reference, have code and fixtures in Rust, and no live record. | A lab check | 3b |
 | G6 | The reset of counters has code and fixtures over tmsh, and no live record. REST has no route for it. | LAB-90 | Chunks 1 and 2b |
 | G7 | A direct edit of a declared object and a create in the folder of an application are refused. LAB-80 proves the edit and the marker of the folder. The create waits for a repeat. | LAB-80, the last part | 4b |
 | G8 | The firewall-rule edit has code and fixtures, and no live record. | LAB-89, with AFM provisioned | Chunks 1 and 2b |

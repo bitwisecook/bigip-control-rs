@@ -370,6 +370,37 @@ impl Device {
             .map(|tx| Transaction(Arc::new(Mutex::new(tx))))
     }
 
+    /// Reads one certificate, key or data group file: its checksum, and never
+    /// its content.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::file_object`].
+    pub async fn file_object(
+        &self,
+        call: &Call,
+        object: &crate::baseline::file_objects::FileObject,
+    ) -> Result<crate::baseline::file_objects::Observed, Error> {
+        if self.0.place() == Place::Caller {
+            return self.0.file_object(call, object);
+        }
+        let (device, call, object) = (self.0.clone(), call.clone(), object.clone());
+        pool::run(move || device.file_object(&call, &object)).await
+    }
+
+    /// Drafts the install or the removal of one file.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::ensure_file_object`].
+    pub fn ensure_file_object(
+        &self,
+        step: &crate::baseline::file_objects::FileStep,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        self.0
+            .ensure_file_object(step, request_id)
+            .map(|tx| Transaction(Arc::new(Mutex::new(tx))))
+    }
+
     /// Reads the licence evidence that a licence step compares.
     ///
     /// # Errors

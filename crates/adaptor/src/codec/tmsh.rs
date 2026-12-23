@@ -36,6 +36,7 @@ mod counters;
 mod device_groups;
 pub(crate) mod device_step;
 mod failover;
+mod file_objects;
 mod license;
 mod network;
 mod network_objects;

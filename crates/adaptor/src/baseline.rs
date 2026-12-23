@@ -3,6 +3,7 @@
 
 //! Readback of the device baseline.
 
+pub mod file_objects;
 pub mod first_contact;
 pub mod ha;
 pub mod license;

@@ -395,6 +395,7 @@ pub fn schema() -> &'static Schema {
             bigip_planner::baseline::device_groups::KIND,
             bigip_planner::baseline::failover::KIND,
             bigip_planner::baseline::counters::KIND,
+            bigip_planner::baseline::file_objects::KIND,
         ]
         .map(|kind| {
             KindSchema::new(kind)

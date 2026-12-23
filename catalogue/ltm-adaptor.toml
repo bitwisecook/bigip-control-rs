@@ -5,7 +5,7 @@
 
 [source]
 name = "ltm-adaptor"
-origin = "Lab reads of 21.1.0.4: a saved configuration leaves out the session of a member that is user-enabled"
+origin = "Lab reads of 21.1.0.4: a saved configuration leaves out the session of a member that is user-enabled; the public tmsh reference gives the files of an SSL profile and of an external data group as names of file objects"
 scope = "public"
 layer = "reviewed"
 
@@ -18,3 +18,54 @@ form = "text"
 default = "user-enabled"
 display = "Session"
 order = 100
+
+[[kind]]
+id = "ltm/profile/client-ssl"
+
+[[kind.field]]
+name = "cert"
+form = "link"
+to = ["sys/file/ssl-cert"]
+display = "Certificate"
+
+[[kind.field]]
+name = "key"
+form = "link"
+to = ["sys/file/ssl-key"]
+display = "Key"
+
+[[kind.field]]
+name = "chain"
+form = "link"
+to = ["sys/file/ssl-cert"]
+display = "Chain"
+
+[[kind]]
+id = "ltm/profile/server-ssl"
+
+[[kind.field]]
+name = "cert"
+form = "link"
+to = ["sys/file/ssl-cert"]
+display = "Certificate"
+
+[[kind.field]]
+name = "key"
+form = "link"
+to = ["sys/file/ssl-key"]
+display = "Key"
+
+[[kind.field]]
+name = "chain"
+form = "link"
+to = ["sys/file/ssl-cert"]
+display = "Chain"
+
+[[kind]]
+id = "ltm/data-group/external"
+
+[[kind.field]]
+name = "external-file-name"
+form = "link"
+to = ["sys/file/data-group"]
+display = "File"
