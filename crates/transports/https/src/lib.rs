@@ -86,8 +86,9 @@ impl CaCertificates {
     /// [`Error::Ca`], with the path, if the file cannot be read, has no
     /// certificate, or has one that is damaged.
     pub fn from_file(path: impl AsRef<Path>) -> Result<Self, Error> {
-        let path = path.as_ref().display().to_string();
-        let pem = std::fs::read(&path)
+        let file = path.as_ref();
+        let path = file.display().to_string();
+        let pem = std::fs::read(file)
             .map_err(|error| Error::Ca(format!("{path} cannot be read: {error}")))?;
         Self::parse(&pem, &path)
     }

@@ -133,6 +133,10 @@ bindings, put the `bin` directory of the tarball on `PATH`.
 | JavaScript and TypeScript | Run `npm install /path/to/packages/bigip-control-0.1.0.tgz` with the version of your bundle. Import `bigip-control`. It includes TypeScript declarations. |
 | WebAssembly | Install the `bigip-control-wasm-*.tgz` package and import `bigip-control-wasm`. Serve its Wasm file beside the ES module. |
 
+A native library and its binding must come from the same bundle. Each binding
+checks the version of the ABI when it loads the library, and an old library gives
+the error `bigip.abi.version`.
+
 The bundle contains one shared native bridge. The bindings use the Rust code
 in three ways:
 

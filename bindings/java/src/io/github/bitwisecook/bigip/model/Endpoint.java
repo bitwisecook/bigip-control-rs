@@ -8,6 +8,7 @@ import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.util.Optional;
 import java.util.OptionalLong;
+import io.github.bitwisecook.bigip.NativeLibrary;
 import io.github.bitwisecook.bigip.NativeText;
 
 /**
@@ -76,7 +77,7 @@ public record Endpoint(Host host, Optional<String> folder, OptionalLong routeDom
     }
 
     private static final class Native {
-        static { System.loadLibrary("bigip_control_jni"); }
+        static { NativeLibrary.load(); }
 
         private static native Endpoint parse(byte[] source);
         /** Returns null if the endpoint is not known. */

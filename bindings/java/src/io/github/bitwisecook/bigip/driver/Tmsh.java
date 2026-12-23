@@ -8,6 +8,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import io.github.bitwisecook.bigip.NativeLibrary;
 import io.github.bitwisecook.bigip.NativeText;
 import io.github.bitwisecook.bigip.secret.SecretToken;
 
@@ -424,7 +425,7 @@ public final class Tmsh {
     }
 
     static final class Native {
-        static { System.loadLibrary("bigip_control_jni"); }
+        static { NativeLibrary.load(); }
 
         private static native long read(long driver, long providers, int action, boolean withoutDefaults,
                                         byte[][] query, long call);

@@ -1,0 +1,47 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+
+"""An old native library in a new package gives one clear error when it loads.
+
+    test_abi_version.py ROOT FILE -- COMMAND...
+
+The command loads the binding in the current folder. It runs two times in a copy of ROOT: as it
+is, and with the next version of the ABI in FILE, so that the native library is the old one.
+"""
+
+import argparse
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import tempfile
+
+VERSION = re.compile(r"(abi_version\s*(?:=\s*)?)(\d+)", re.IGNORECASE)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("root", type=Path)
+    parser.add_argument("file")
+    parser.add_argument("command", nargs="+")
+    args = parser.parse_args()
+    with tempfile.TemporaryDirectory() as folder:
+        copy = Path(folder, "package")
+        shutil.copytree(args.root, copy, ignore=shutil.ignore_patterns("node_modules", "target", "__pycache__"))
+        result = subprocess.run(args.command, cwd=copy, capture_output=True, text=True, timeout=120, check=False)
+        assert result.returncode == 0, result
+
+        source = copy / args.file
+        text, count = VERSION.subn(lambda found: f"{found[1]}{int(found[2]) + 1}", source.read_text("utf-8"))
+        assert count == 1, f"{args.file} has {count} versions of the ABI"
+        source.write_text(text, encoding="utf-8")
+        result = subprocess.run(args.command, cwd=copy, capture_output=True, text=True, timeout=120, check=False)
+        output = result.stdout + result.stderr
+        assert result.returncode != 0, result
+        for part in ("bigip.abi.version", "has version 1 ", "version 2", "from the same release"):
+            assert part in output, output
+    print("The package refused a native library with another version of the ABI")
+
+
+if __name__ == "__main__":
+    main()

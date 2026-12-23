@@ -65,5 +65,10 @@ static bool adaptor_init(napi_env env, napi_value exports) {
             return false;
         }
     }
-    return napi_set_named_property(env, exports, "adaptor", adaptor) == napi_ok;
+    // The version is 0 if the module and its library do not agree.
+    napi_value version;
+    const uint32_t abi = bigip_abi_version() == BIGIP_ABI_VERSION ? BIGIP_ABI_VERSION : 0;
+    return napi_create_uint32(env, abi, &version) == napi_ok &&
+           napi_set_named_property(env, exports, "abiVersion", version) == napi_ok &&
+           napi_set_named_property(env, exports, "adaptor", adaptor) == napi_ok;
 }

@@ -54,6 +54,9 @@ func newConnection(args *memory, make connectionMaker) (*Connection, error) {
 	if args.err != nil {
 		return nil, args.err
 	}
+	if err := checkABI(); err != nil {
+		return nil, err
+	}
 	var made *C.bigip_connection
 	var problem *C.bigip_error
 	if make(&made, &problem) != C.BIGIP_SUCCEEDED {

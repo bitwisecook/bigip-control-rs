@@ -12,6 +12,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.TreeMap;
+import io.github.bitwisecook.bigip.NativeLibrary;
 import io.github.bitwisecook.bigip.NativeText;
 import io.github.bitwisecook.bigip.driver.Driver;
 import io.github.bitwisecook.bigip.model.ObjectIdentity;
@@ -435,7 +436,7 @@ public final class Estate {
     private record Info(Mode mode, Optional<String> failure, int writes, int pending, int observations) {}
 
     private static final class Native {
-        static { System.loadLibrary("bigip_control_jni"); }
+        static { NativeLibrary.load(); }
 
         private static native long preview(byte[] document);
         private static native long previewDrivers(long drivers, long providers, byte[] manifest, long call);
