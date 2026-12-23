@@ -8,7 +8,7 @@ use bigip_control::blocking::{self, Driver, Drivers, Providers};
 use bigip_control::driver::rest::RestDriver;
 use bigip_control::driver::tmsh::TmshDriver;
 use bigip_control::transport::Connection;
-use bigip_control::{Call, Class, Error, ObjectRef};
+use bigip_control::{Call, Class, Error, ObjectRef, Read};
 use bigip_object::Value;
 use bigip_transport_fixture::Device;
 use serde_json::Value as Json;
@@ -385,13 +385,32 @@ fn the_source_follows_the_destination() -> Result<(), Error> {
     Ok(())
 }
 
+/// tmsh lists the hidden profile of the ACME challenge. It is not one of the
+/// profiles of the program.
+#[test]
+fn the_acme_challenge_is_no_profile_over_tmsh() -> Result<(), Error> {
+    let lab = Lab::new(Route::Tmsh, VIRTUAL)?;
+    lab.create(&[("acmev2-challenge", "enabled".into())])?;
+    let device = lab.adaptor.device("east-a")?;
+    let view = device.load(&lab.call, Read::keys([lab.key.clone()]))?;
+    let found = view.observation(&lab.key).unwrap();
+    let names: Vec<_> = found.parts.keys().collect();
+    assert!(!names.iter().any(|name| name.contains("acme")), "{names:?}");
+    Ok(())
+}
+
 #[test]
 fn a_rate_limit_of_zero_is_no_limit() -> Result<(), Error> {
-    let lab = Lab::new(Route::Tmsh, VIRTUAL)?;
-    lab.create(&[])?;
-    let mut tx = lab.draft(|tx| tx.set(&lab.key, &["rate-limit"], "0".into()));
-    tx.load(&lab.call)?;
-    assert_eq!(tx.preview().to_json()["units"], serde_json::json!([]));
+    for route in [Route::Rest, Route::Tmsh] {
+        for zero in [Value::Integer(0), "0".into()] {
+            let lab = Lab::new(route, VIRTUAL)?;
+            lab.create(&[])?;
+            let mut tx = lab.draft(|tx| tx.set(&lab.key, &["rate-limit"], zero.clone()));
+            tx.load(&lab.call)?;
+            assert_eq!(tx.preview().to_json()["units"], serde_json::json!([]));
+            lab.set("rate-limit", &Value::Integer(100))?;
+        }
+    }
     Ok(())
 }
 
