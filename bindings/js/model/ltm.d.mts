@@ -5108,48 +5108,48 @@ export class Pool extends $kinds.KindObject {
   get loadBalancingMode(): string | null;
   /** Priority group activation. Default: `0`. */
   get minActiveMembers(): bigint | null;
+  /** Allow SNAT. Default: `yes`. */
+  get allowSnat(): string | null;
   /** Health monitors. */
   get monitor(): string | null;
+  /** Autoscale group ID. */
+  get autoscaleGroupId(): string | null;
   /** Members. */
   get members(): $kinds.Parts<PoolMembers>;
-  /** allow-snat. Default: `yes`. */
-  get allowSnat(): string | null;
+  /** Gateway failsafe device. */
+  get gatewayFailsafeDevice(): string | null;
+  /** Ignore persisted weight. Default: `disabled`. */
+  get ignorePersistedWeight(): string | null;
+  /** IP ToS to client. Default: `pass-through`. */
+  get ipTosToClient(): string | null;
+  /** IP ToS to server. Default: `pass-through`. */
+  get ipTosToServer(): string | null;
+  /** Link QoS to client. Default: `pass-through`. */
+  get linkQosToClient(): string | null;
+  /** Link QoS to server. Default: `pass-through`. */
+  get linkQosToServer(): string | null;
+  /** Minimum up members. Default: `0`. */
+  get minUpMembers(): bigint | null;
+  /** Minimum up members action. Default: `failover`. */
+  get minUpMembersAction(): string | null;
+  /** Minimum up members checking. Default: `disabled`. */
+  get minUpMembersChecking(): string | null;
+  /** Queue depth limit. Default: `0`. */
+  get queueDepthLimit(): bigint | null;
+  /** Queue on connection limit. Default: `disabled`. */
+  get queueOnConnectionLimit(): string | null;
+  /** Queue time limit. Default: `0`. */
+  get queueTimeLimit(): bigint | null;
+  /** Reselect tries. Default: `0`. */
+  get reselectTries(): bigint | null;
+  /** Service down action. Default: `none`. */
+  get serviceDownAction(): string | null;
+  /** Slow ramp time. Default: `10`. */
+  get slowRampTime(): bigint | null;
   /** app-service. */
   get appService(): string | null;
-  /** autoscale-group-id. */
-  get autoscaleGroupId(): string | null;
-  /** gateway-failsafe-device. */
-  get gatewayFailsafeDevice(): string | null;
-  /** ignore-persisted-weight. Default: `disabled`. */
-  get ignorePersistedWeight(): string | null;
-  /** ip-tos-to-client. Default: `65535`. */
-  get ipTosToClient(): string | null;
-  /** ip-tos-to-server. Default: `65535`. */
-  get ipTosToServer(): string | null;
-  /** link-qos-to-client. Default: `65535`. */
-  get linkQosToClient(): string | null;
-  /** link-qos-to-server. Default: `65535`. */
-  get linkQosToServer(): string | null;
-  /** min-up-members. Default: `0`. */
-  get minUpMembers(): bigint | null;
-  /** min-up-members-action. Default: `failover`. */
-  get minUpMembersAction(): string | null;
-  /** min-up-members-checking. Default: `disabled`. */
-  get minUpMembersChecking(): string | null;
   /** tm-partition. Default: `Common`. */
   get tmPartition(): string | null;
-  /** queue-depth-limit. Default: `0`. */
-  get queueDepthLimit(): bigint | null;
-  /** queue-on-connection-limit. Default: `disabled`. */
-  get queueOnConnectionLimit(): string | null;
-  /** queue-time-limit. Default: `0`. */
-  get queueTimeLimit(): bigint | null;
-  /** reselect-tries. Default: `0`. */
-  get reselectTries(): bigint | null;
-  /** service-down-action. Default: `none`. */
-  get serviceDownAction(): string | null;
-  /** slow-ramp-time. Default: `10`. */
-  get slowRampTime(): bigint | null;
   /** traffic-acceleration-status. Default: `none`. */
   get trafficAccelerationStatus(): string | null;
   /** profiles. */
@@ -5182,108 +5182,108 @@ export class PoolEdit extends $kinds.KindEdit {
   set minActiveMembers(value: bigint | number);
   /** Clears `min-active-members`. */
   clearMinActiveMembers(): void;
+  /** Allow SNAT. Default: `yes`. */
+  get allowSnat(): never;
+  set allowSnat(value: string);
+  /** Clears `allow-snat`. */
+  clearAllowSnat(): void;
   /** Health monitors. */
   get monitor(): never;
   set monitor(value: string);
   /** Clears `monitor`. */
   clearMonitor(): void;
+  /** Autoscale group ID. */
+  get autoscaleGroupId(): never;
+  set autoscaleGroupId(value: string);
+  /** Clears `autoscale-group-id`. */
+  clearAutoscaleGroupId(): void;
   /** Members. */
   get members(): $kinds.PartsEdit<PoolMembersEdit>;
-  /** allow-snat. Default: `yes`. */
-  get allowSnat(): never;
-  set allowSnat(value: string);
-  /** Clears `allow-snat`. */
-  clearAllowSnat(): void;
+  /** Gateway failsafe device. */
+  get gatewayFailsafeDevice(): never;
+  set gatewayFailsafeDevice(value: $kinds.LinkInput);
+  /** Clears `gateway-failsafe-device`. */
+  clearGatewayFailsafeDevice(): void;
+  /** Ignore persisted weight. Default: `disabled`. */
+  get ignorePersistedWeight(): never;
+  set ignorePersistedWeight(value: string);
+  /** Clears `ignore-persisted-weight`. */
+  clearIgnorePersistedWeight(): void;
+  /** IP ToS to client. Default: `pass-through`. */
+  get ipTosToClient(): never;
+  set ipTosToClient(value: string);
+  /** Clears `ip-tos-to-client`. */
+  clearIpTosToClient(): void;
+  /** IP ToS to server. Default: `pass-through`. */
+  get ipTosToServer(): never;
+  set ipTosToServer(value: string);
+  /** Clears `ip-tos-to-server`. */
+  clearIpTosToServer(): void;
+  /** Link QoS to client. Default: `pass-through`. */
+  get linkQosToClient(): never;
+  set linkQosToClient(value: string);
+  /** Clears `link-qos-to-client`. */
+  clearLinkQosToClient(): void;
+  /** Link QoS to server. Default: `pass-through`. */
+  get linkQosToServer(): never;
+  set linkQosToServer(value: string);
+  /** Clears `link-qos-to-server`. */
+  clearLinkQosToServer(): void;
+  /** Minimum up members. Default: `0`. */
+  get minUpMembers(): never;
+  set minUpMembers(value: bigint | number);
+  /** Clears `min-up-members`. */
+  clearMinUpMembers(): void;
+  /** Minimum up members action. Default: `failover`. */
+  get minUpMembersAction(): never;
+  set minUpMembersAction(value: string);
+  /** Clears `min-up-members-action`. */
+  clearMinUpMembersAction(): void;
+  /** Minimum up members checking. Default: `disabled`. */
+  get minUpMembersChecking(): never;
+  set minUpMembersChecking(value: string);
+  /** Clears `min-up-members-checking`. */
+  clearMinUpMembersChecking(): void;
+  /** Queue depth limit. Default: `0`. */
+  get queueDepthLimit(): never;
+  set queueDepthLimit(value: bigint | number);
+  /** Clears `queue-depth-limit`. */
+  clearQueueDepthLimit(): void;
+  /** Queue on connection limit. Default: `disabled`. */
+  get queueOnConnectionLimit(): never;
+  set queueOnConnectionLimit(value: string);
+  /** Clears `queue-on-connection-limit`. */
+  clearQueueOnConnectionLimit(): void;
+  /** Queue time limit. Default: `0`. */
+  get queueTimeLimit(): never;
+  set queueTimeLimit(value: bigint | number);
+  /** Clears `queue-time-limit`. */
+  clearQueueTimeLimit(): void;
+  /** Reselect tries. Default: `0`. */
+  get reselectTries(): never;
+  set reselectTries(value: bigint | number);
+  /** Clears `reselect-tries`. */
+  clearReselectTries(): void;
+  /** Service down action. Default: `none`. */
+  get serviceDownAction(): never;
+  set serviceDownAction(value: string);
+  /** Clears `service-down-action`. */
+  clearServiceDownAction(): void;
+  /** Slow ramp time. Default: `10`. */
+  get slowRampTime(): never;
+  set slowRampTime(value: bigint | number);
+  /** Clears `slow-ramp-time`. */
+  clearSlowRampTime(): void;
   /** app-service. */
   get appService(): never;
   set appService(value: string);
   /** Clears `app-service`. */
   clearAppService(): void;
-  /** autoscale-group-id. */
-  get autoscaleGroupId(): never;
-  set autoscaleGroupId(value: string);
-  /** Clears `autoscale-group-id`. */
-  clearAutoscaleGroupId(): void;
-  /** gateway-failsafe-device. */
-  get gatewayFailsafeDevice(): never;
-  set gatewayFailsafeDevice(value: string);
-  /** Clears `gateway-failsafe-device`. */
-  clearGatewayFailsafeDevice(): void;
-  /** ignore-persisted-weight. Default: `disabled`. */
-  get ignorePersistedWeight(): never;
-  set ignorePersistedWeight(value: string);
-  /** Clears `ignore-persisted-weight`. */
-  clearIgnorePersistedWeight(): void;
-  /** ip-tos-to-client. Default: `65535`. */
-  get ipTosToClient(): never;
-  set ipTosToClient(value: string);
-  /** Clears `ip-tos-to-client`. */
-  clearIpTosToClient(): void;
-  /** ip-tos-to-server. Default: `65535`. */
-  get ipTosToServer(): never;
-  set ipTosToServer(value: string);
-  /** Clears `ip-tos-to-server`. */
-  clearIpTosToServer(): void;
-  /** link-qos-to-client. Default: `65535`. */
-  get linkQosToClient(): never;
-  set linkQosToClient(value: string);
-  /** Clears `link-qos-to-client`. */
-  clearLinkQosToClient(): void;
-  /** link-qos-to-server. Default: `65535`. */
-  get linkQosToServer(): never;
-  set linkQosToServer(value: string);
-  /** Clears `link-qos-to-server`. */
-  clearLinkQosToServer(): void;
-  /** min-up-members. Default: `0`. */
-  get minUpMembers(): never;
-  set minUpMembers(value: bigint | number);
-  /** Clears `min-up-members`. */
-  clearMinUpMembers(): void;
-  /** min-up-members-action. Default: `failover`. */
-  get minUpMembersAction(): never;
-  set minUpMembersAction(value: string);
-  /** Clears `min-up-members-action`. */
-  clearMinUpMembersAction(): void;
-  /** min-up-members-checking. Default: `disabled`. */
-  get minUpMembersChecking(): never;
-  set minUpMembersChecking(value: string);
-  /** Clears `min-up-members-checking`. */
-  clearMinUpMembersChecking(): void;
   /** tm-partition. Default: `Common`. */
   get tmPartition(): never;
   set tmPartition(value: string);
   /** Clears `tm-partition`. */
   clearTmPartition(): void;
-  /** queue-depth-limit. Default: `0`. */
-  get queueDepthLimit(): never;
-  set queueDepthLimit(value: bigint | number);
-  /** Clears `queue-depth-limit`. */
-  clearQueueDepthLimit(): void;
-  /** queue-on-connection-limit. Default: `disabled`. */
-  get queueOnConnectionLimit(): never;
-  set queueOnConnectionLimit(value: string);
-  /** Clears `queue-on-connection-limit`. */
-  clearQueueOnConnectionLimit(): void;
-  /** queue-time-limit. Default: `0`. */
-  get queueTimeLimit(): never;
-  set queueTimeLimit(value: bigint | number);
-  /** Clears `queue-time-limit`. */
-  clearQueueTimeLimit(): void;
-  /** reselect-tries. Default: `0`. */
-  get reselectTries(): never;
-  set reselectTries(value: bigint | number);
-  /** Clears `reselect-tries`. */
-  clearReselectTries(): void;
-  /** service-down-action. Default: `none`. */
-  get serviceDownAction(): never;
-  set serviceDownAction(value: string);
-  /** Clears `service-down-action`. */
-  clearServiceDownAction(): void;
-  /** slow-ramp-time. Default: `10`. */
-  get slowRampTime(): never;
-  set slowRampTime(value: bigint | number);
-  /** Clears `slow-ramp-time`. */
-  clearSlowRampTime(): void;
   /** traffic-acceleration-status. Default: `none`. */
   get trafficAccelerationStatus(): never;
   set trafficAccelerationStatus(value: string);
@@ -9214,96 +9214,106 @@ export class Virtual extends $kinds.KindObject {
   get addressStatus(): string | null;
   /** Description. Operator-supplied description. */
   get description(): string | null;
+  /** Auto last hop. Controls automatic last-hop selection for return traffic. Default: `default`. */
+  get autoLasthop(): string | null;
   /** Destination. Listener address and service port. A BIG-IP address can include a route-domain suffix. */
   get destination(): string | null;
+  /** CMP enabled. Controls Clustered Multiprocessing acceleration on supported platforms. Default: `yes`. */
+  get cmpEnabled(): string | null;
   /** Protocol. IP protocol matched by the listener, such as TCP or UDP. Default: `any`. */
   get ipProtocol(): string | null;
+  /** Connection limit. Maximum concurrent connections handled by this listener. Default: `0`. */
+  get connectionLimit(): bigint | null;
   /** Source address. Source address or network allowed to match this virtual. Default: `0.0.0.0/0`. */
   get source(): string | null;
   /** State. Allows this listener to accept new connections. Default: `true`. */
   get enabled(): boolean | null;
+  /** Eviction protected. Default: `disabled`. */
+  get evictionProtected(): string | null;
   /** Default pool. Default LTM pool that receives traffic unless policy or an iRule directs it elsewhere. */
   get defaultPool(): string | null;
+  /** Fallback persistence profile. Persistence profile used when the default persistence profile is unavailable. */
+  get fallbackPersistence(): string | null;
+  /** Flow eviction policy. Policy for evicting flows as connection usage approaches its limit. */
+  get flowEvictionPolicy(): string | null;
   /** iRules. */
   get rules(): $kinds.Links | null;
+  /** Enforced firewall policy. Firewall policy actively applied to traffic. */
+  get fwEnforcedPolicy(): string | null;
   /** VLANs and tunnels. */
   get vlans(): $kinds.Links | null;
+  /** Staged firewall policy. Firewall policy evaluated in staged mode. */
+  get fwStagedPolicy(): string | null;
   /** VLAN list is an allow list. Interprets the selected VLAN list as an allow list for this virtual. Default: `false`. */
   get vlansEnabled(): boolean | null;
+  /** GTM score. Score available to BIG-IP DNS load-balancing decisions. Default: `0`. */
+  get gtmScore(): bigint | null;
   /** Traffic matching criteria. */
   get trafficMatchingCriteria(): string | null;
   /** ACME HTTP-01 challenge. Default: `disabled`. */
   get acmev2Challenge(): string | null;
+  /** Last hop pool. Pool of last-hop routers used for reply traffic. */
+  get lastHopPool(): string | null;
+  /** Mask. Address mask for matching a network virtual destination. Default: `ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff`. */
+  get mask(): string | null;
+  /** Connection mirroring. Controls connection state mirroring to the standby member. Default: `disabled`. */
+  get mirror(): string | null;
+  /** NAT64. Controls translation between IPv6 and IPv4 on the virtual. Default: `disabled`. */
+  get nat64(): string | null;
+  /** Per flow request access policy. Per-flow request access policy reference. */
+  get perFlowRequestAccessPolicy(): string | null;
+  /** Rate class. Name of the configured traffic rate class. */
+  get rateClass(): string | null;
+  /** Connection rate limit. Maximum accepted connection rate per second. Default: `disabled`. */
+  get rateLimit(): string | null;
+  /** Rate limit destination mask. Destination prefix length used for address-based rate-limit buckets. The value 0 means the full address. Default: `0`. */
+  get rateLimitDstMask(): bigint | null;
+  /** Rate limit mode. Selects whether rate limits are grouped by virtual, source address, destination address, or a combination. Default: `object`. */
+  get rateLimitMode(): string | null;
+  /** Rate limit source mask. Source prefix length used for address-based rate-limit buckets. The value 0 means the full address. Default: `0`. */
+  get rateLimitSrcMask(): bigint | null;
+  /** Server SSL uses SNI. Default: `disabled`. */
+  get serversslUseSni(): string | null;
+  /** Service down immediate action. Action on a new client SYN while the virtual is unavailable. Default: `none`. */
+  get serviceDownImmediateAction(): string | null;
+  /** Service policy. Attached service policy name. */
+  get servicePolicy(): string | null;
+  /** Source port. Controls whether source ports are preserved or translated. Default: `preserve`. */
+  get sourcePort(): string | null;
+  /** Translate address. Controls destination address translation to a pool member. Default: `enabled`. */
+  get translateAddress(): string | null;
+  /** Translate port. Controls destination port translation to a pool member. Default: `enabled`. */
+  get translatePort(): string | null;
+  /** Transparent next hop. Egress interface for the traffic. It preserves the Layer 2 address, and thus disables Layer 3 address translation. */
+  get transparentNexthop(): string | null;
+  /** DHCP relay. Relays DHCP requests to members of the selected pool. Default: `false`. Only a replacement of the object changes it. */
+  get dhcpRelay(): boolean | null;
+  /** Internal. Identifies a virtual used internally by another virtual, such as for content adaptation. Default: `false`. Only a replacement of the object changes it. */
+  get internal(): boolean | null;
+  /** IP forwarding. Forwards packets to the original destination without selecting a pool member. Default: `false`. Only a replacement of the object changes it. */
+  get ipForward(): boolean | null;
+  /** Layer 2 forwarding. Enables Layer 2 forwarding for the applicable VLAN. Default: `false`. Only a replacement of the object changes it. */
+  get l2Forward(): boolean | null;
+  /** Reject. Rejects traffic addressed to this virtual. Default: `false`. Only a replacement of the object changes it. */
+  get reject(): boolean | null;
   /** app-service. Application service that owns the object. */
   get appService(): string | null;
-  /** auto-lasthop. Controls automatic last-hop selection for return traffic. Default: `default`. */
-  get autoLasthop(): string | null;
   /** bwc-policy. Bandwidth controller policy for inbound traffic. */
   get bwcPolicy(): string | null;
-  /** cmp-enabled. Controls Clustered Multiprocessing acceleration on supported platforms. Default: `yes`. */
-  get cmpEnabled(): string | null;
-  /** connection-limit. Maximum concurrent connections handled by this listener. */
-  get connectionLimit(): bigint | null;
-  /** dhcp-relay. Relays DHCP requests to members of the selected pool. Default: `pool-based`. */
-  get dhcpRelay(): boolean | null;
   /** disabled. Stops accepting new connections while allowing existing connections to finish. Default: `true`. */
   get disabled(): boolean | null;
-  /** fallback-persistence. Persistence profile used when the default persistence profile is unavailable. */
-  get fallbackPersistence(): string | null;
   /** null. The vendor table lists this label without defining a corresponding selector or behaviour. The device sets it. */
   get null(): string | null;
-  /** flow-eviction-policy. Policy for evicting flows as connection usage approaches its limit. */
-  get flowEvictionPolicy(): string | null;
-  /** fw-enforced-policy. Firewall policy actively applied to traffic. */
-  get fwEnforcedPolicy(): string | null;
-  /** fw-staged-policy. Firewall policy evaluated in staged mode. */
-  get fwStagedPolicy(): string | null;
-  /** gtm-score. Score available to BIG-IP DNS load-balancing decisions. */
-  get gtmScore(): bigint | null;
-  /** internal. Identifies a virtual used internally by another virtual, such as for content adaptation. Default: `pool-based`. */
-  get internal(): boolean | null;
-  /** ip-forward. Forwards packets to the original destination without selecting a pool member. Default: `pool-based`. */
-  get ipForward(): boolean | null;
   /** ip-intelligence-policy. Attached IP Intelligence policy. */
   get ipIntelligencePolicy(): string | null;
-  /** l2-forward. Enables Layer 2 forwarding for the applicable VLAN. Default: `pool-based`. */
-  get l2Forward(): boolean | null;
-  /** last-hop-pool. Pool of last-hop routers used for reply traffic. */
-  get lastHopPool(): string | null;
-  /** mask. Address mask for matching a network virtual destination. Default: `ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff`. */
-  get mask(): string | null;
-  /** mirror. Controls connection state mirroring to the standby member. */
-  get mirror(): string | null;
   /** mobile-app-tunnel. Deprecated since version 13.1. Default: `disabled`. */
   get mobileAppTunnel(): string | null;
-  /** nat64. Controls translation between IPv6 and IPv4 on the virtual. Default: `disabled`. */
-  get nat64(): string | null;
   /** tm-partition. Administrative partition indicated by this property. Default: `Common`. */
   get tmPartition(): string | null;
-  /** per-flow-request-access-policy. Per-flow request access policy reference. */
-  get perFlowRequestAccessPolicy(): string | null;
-  /** rate-class. Name of the configured traffic rate class. */
-  get rateClass(): string | null;
-  /** rate-limit. Maximum accepted connection rate per second. Default: `0`. */
-  get rateLimit(): string | null;
-  /** rate-limit-dst-mask. Destination prefix length used for address-based rate-limit buckets. The value 0 means the full address. Default: `0`. */
-  get rateLimitDstMask(): bigint | null;
-  /** rate-limit-mode. Selects whether rate limits are grouped by virtual, source address, destination address, or a combination. Default: `object`. */
-  get rateLimitMode(): string | null;
-  /** rate-limit-src-mask. Source prefix length used for address-based rate-limit buckets. The value 0 means the full address. Default: `0`. */
-  get rateLimitSrcMask(): bigint | null;
-  /** reject. Rejects traffic addressed to this virtual. Default: `pool-based`. */
-  get reject(): boolean | null;
-  /** service-down-immediate-action. Action on a new client SYN while the virtual is unavailable. Default: `none`. */
-  get serviceDownImmediateAction(): string | null;
-  /** service-policy. Attached service policy name. */
-  get servicePolicy(): string | null;
   /** snat. Legacy SNAT automap setting. Use the source address translation group on supported builds. */
   get snat(): string | null;
   /** snatpool. Legacy SNAT pool name. See the source address translation group. */
   get snatpool(): string | null;
-  /** source-port. Controls whether source ports are preserved or translated. Default: `preserve`. */
-  get sourcePort(): string | null;
   /** stateless. Distributes packets without retaining connection state. Default: `pool-based`. */
   get stateless(): boolean | null;
   /** syn-cookie-status. TMM-reported SYN cookie status. Default: `not-activated`. */
@@ -9312,12 +9322,6 @@ export class Virtual extends $kinds.KindObject {
   get throughputCapacity(): bigint | null;
   /** traffic-acceleration-status. Shows whether the virtual uses a traffic acceleration profile. The system sets this value. Default: `none`. */
   get trafficAccelerationStatus(): string | null;
-  /** translate-address. Controls destination address translation to a pool member. Default: `enabled`. */
-  get translateAddress(): string | null;
-  /** translate-port. Controls destination port translation to a pool member. Default: `enabled`. */
-  get translatePort(): string | null;
-  /** transparent-nexthop. Egress interface for the traffic. It preserves the Layer 2 address, and thus disables Layer 3 address translation. */
-  get transparentNexthop(): string | null;
   /** urldb-feed-policy. Legacy attached URL database feed policy. */
   get urldbFeedPolicy(): string | null;
   /** vlans-disabled. Interprets the selected VLAN list as a deny list for this virtual. */
@@ -9362,16 +9366,31 @@ export class VirtualEdit extends $kinds.KindEdit {
   set description(value: string);
   /** Clears `description`. */
   clearDescription(): void;
+  /** Auto last hop. Controls automatic last-hop selection for return traffic. Default: `default`. */
+  get autoLasthop(): never;
+  set autoLasthop(value: string);
+  /** Clears `auto-lasthop`. */
+  clearAutoLasthop(): void;
   /** Destination. Listener address and service port. A BIG-IP address can include a route-domain suffix. */
   get destination(): never;
   set destination(value: string);
   /** Clears `destination`. */
   clearDestination(): void;
+  /** CMP enabled. Controls Clustered Multiprocessing acceleration on supported platforms. Default: `yes`. */
+  get cmpEnabled(): never;
+  set cmpEnabled(value: string);
+  /** Clears `cmp-enabled`. */
+  clearCmpEnabled(): void;
   /** Protocol. IP protocol matched by the listener, such as TCP or UDP. Default: `any`. */
   get ipProtocol(): never;
   set ipProtocol(value: string);
   /** Clears `ip-protocol`. */
   clearIpProtocol(): void;
+  /** Connection limit. Maximum concurrent connections handled by this listener. Default: `0`. */
+  get connectionLimit(): never;
+  set connectionLimit(value: bigint | number);
+  /** Clears `connection-limit`. */
+  clearConnectionLimit(): void;
   /** Source address. Source address or network allowed to match this virtual. Default: `0.0.0.0/0`. */
   get source(): never;
   set source(value: string);
@@ -9382,26 +9401,56 @@ export class VirtualEdit extends $kinds.KindEdit {
   set enabled(value: boolean);
   /** Clears `enabled`. */
   clearEnabled(): void;
+  /** Eviction protected. Default: `disabled`. */
+  get evictionProtected(): never;
+  set evictionProtected(value: string);
+  /** Clears `eviction-protected`. */
+  clearEvictionProtected(): void;
   /** Default pool. Default LTM pool that receives traffic unless policy or an iRule directs it elsewhere. */
   get defaultPool(): never;
   set defaultPool(value: $kinds.LinkInput);
   /** Clears `default-pool`. */
   clearDefaultPool(): void;
+  /** Fallback persistence profile. Persistence profile used when the default persistence profile is unavailable. */
+  get fallbackPersistence(): never;
+  set fallbackPersistence(value: $kinds.LinkInput);
+  /** Clears `fallback-persistence`. */
+  clearFallbackPersistence(): void;
+  /** Flow eviction policy. Policy for evicting flows as connection usage approaches its limit. */
+  get flowEvictionPolicy(): never;
+  set flowEvictionPolicy(value: $kinds.LinkInput);
+  /** Clears `flow-eviction-policy`. */
+  clearFlowEvictionPolicy(): void;
   /** iRules. */
   get rules(): never;
   set rules(value: readonly $kinds.LinkInput[]);
   /** Clears `rules`. */
   clearRules(): void;
+  /** Enforced firewall policy. Firewall policy actively applied to traffic. */
+  get fwEnforcedPolicy(): never;
+  set fwEnforcedPolicy(value: $kinds.LinkInput);
+  /** Clears `fw-enforced-policy`. */
+  clearFwEnforcedPolicy(): void;
   /** VLANs and tunnels. */
   get vlans(): never;
   set vlans(value: readonly $kinds.LinkInput[]);
   /** Clears `vlans`. */
   clearVlans(): void;
+  /** Staged firewall policy. Firewall policy evaluated in staged mode. */
+  get fwStagedPolicy(): never;
+  set fwStagedPolicy(value: $kinds.LinkInput);
+  /** Clears `fw-staged-policy`. */
+  clearFwStagedPolicy(): void;
   /** VLAN list is an allow list. Interprets the selected VLAN list as an allow list for this virtual. Default: `false`. */
   get vlansEnabled(): never;
   set vlansEnabled(value: boolean);
   /** Clears `vlans-enabled`. */
   clearVlansEnabled(): void;
+  /** GTM score. Score available to BIG-IP DNS load-balancing decisions. Default: `0`. */
+  get gtmScore(): never;
+  set gtmScore(value: bigint | number);
+  /** Clears `gtm-score`. */
+  clearGtmScore(): void;
   /** Traffic matching criteria. */
   get trafficMatchingCriteria(): never;
   set trafficMatchingCriteria(value: $kinds.LinkInput);
@@ -9412,161 +9461,146 @@ export class VirtualEdit extends $kinds.KindEdit {
   set acmev2Challenge(value: string);
   /** Clears `acmev2-challenge`. */
   clearAcmev2Challenge(): void;
+  /** Last hop pool. Pool of last-hop routers used for reply traffic. */
+  get lastHopPool(): never;
+  set lastHopPool(value: $kinds.LinkInput);
+  /** Clears `last-hop-pool`. */
+  clearLastHopPool(): void;
+  /** Mask. Address mask for matching a network virtual destination. Default: `ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff`. */
+  get mask(): never;
+  set mask(value: string);
+  /** Clears `mask`. */
+  clearMask(): void;
+  /** Connection mirroring. Controls connection state mirroring to the standby member. Default: `disabled`. */
+  get mirror(): never;
+  set mirror(value: string);
+  /** Clears `mirror`. */
+  clearMirror(): void;
+  /** NAT64. Controls translation between IPv6 and IPv4 on the virtual. Default: `disabled`. */
+  get nat64(): never;
+  set nat64(value: string);
+  /** Clears `nat64`. */
+  clearNat64(): void;
+  /** Per flow request access policy. Per-flow request access policy reference. */
+  get perFlowRequestAccessPolicy(): never;
+  set perFlowRequestAccessPolicy(value: $kinds.LinkInput);
+  /** Clears `per-flow-request-access-policy`. */
+  clearPerFlowRequestAccessPolicy(): void;
+  /** Rate class. Name of the configured traffic rate class. */
+  get rateClass(): never;
+  set rateClass(value: $kinds.LinkInput);
+  /** Clears `rate-class`. */
+  clearRateClass(): void;
+  /** Connection rate limit. Maximum accepted connection rate per second. Default: `disabled`. */
+  get rateLimit(): never;
+  set rateLimit(value: string);
+  /** Clears `rate-limit`. */
+  clearRateLimit(): void;
+  /** Rate limit destination mask. Destination prefix length used for address-based rate-limit buckets. The value 0 means the full address. Default: `0`. */
+  get rateLimitDstMask(): never;
+  set rateLimitDstMask(value: bigint | number);
+  /** Clears `rate-limit-dst-mask`. */
+  clearRateLimitDstMask(): void;
+  /** Rate limit mode. Selects whether rate limits are grouped by virtual, source address, destination address, or a combination. Default: `object`. */
+  get rateLimitMode(): never;
+  set rateLimitMode(value: string);
+  /** Clears `rate-limit-mode`. */
+  clearRateLimitMode(): void;
+  /** Rate limit source mask. Source prefix length used for address-based rate-limit buckets. The value 0 means the full address. Default: `0`. */
+  get rateLimitSrcMask(): never;
+  set rateLimitSrcMask(value: bigint | number);
+  /** Clears `rate-limit-src-mask`. */
+  clearRateLimitSrcMask(): void;
+  /** Server SSL uses SNI. Default: `disabled`. */
+  get serversslUseSni(): never;
+  set serversslUseSni(value: string);
+  /** Clears `serverssl-use-sni`. */
+  clearServersslUseSni(): void;
+  /** Service down immediate action. Action on a new client SYN while the virtual is unavailable. Default: `none`. */
+  get serviceDownImmediateAction(): never;
+  set serviceDownImmediateAction(value: string);
+  /** Clears `service-down-immediate-action`. */
+  clearServiceDownImmediateAction(): void;
+  /** Service policy. Attached service policy name. */
+  get servicePolicy(): never;
+  set servicePolicy(value: $kinds.LinkInput);
+  /** Clears `service-policy`. */
+  clearServicePolicy(): void;
+  /** Source port. Controls whether source ports are preserved or translated. Default: `preserve`. */
+  get sourcePort(): never;
+  set sourcePort(value: string);
+  /** Clears `source-port`. */
+  clearSourcePort(): void;
+  /** Translate address. Controls destination address translation to a pool member. Default: `enabled`. */
+  get translateAddress(): never;
+  set translateAddress(value: string);
+  /** Clears `translate-address`. */
+  clearTranslateAddress(): void;
+  /** Translate port. Controls destination port translation to a pool member. Default: `enabled`. */
+  get translatePort(): never;
+  set translatePort(value: string);
+  /** Clears `translate-port`. */
+  clearTranslatePort(): void;
+  /** Transparent next hop. Egress interface for the traffic. It preserves the Layer 2 address, and thus disables Layer 3 address translation. */
+  get transparentNexthop(): never;
+  set transparentNexthop(value: $kinds.LinkInput);
+  /** Clears `transparent-nexthop`. */
+  clearTransparentNexthop(): void;
+  /** DHCP relay. Relays DHCP requests to members of the selected pool. Default: `false`. Only a replacement of the object changes it. */
+  get dhcpRelay(): never;
+  set dhcpRelay(value: boolean);
+  /** Clears `dhcp-relay`. */
+  clearDhcpRelay(): void;
+  /** Internal. Identifies a virtual used internally by another virtual, such as for content adaptation. Default: `false`. Only a replacement of the object changes it. */
+  get internal(): never;
+  set internal(value: boolean);
+  /** Clears `internal`. */
+  clearInternal(): void;
+  /** IP forwarding. Forwards packets to the original destination without selecting a pool member. Default: `false`. Only a replacement of the object changes it. */
+  get ipForward(): never;
+  set ipForward(value: boolean);
+  /** Clears `ip-forward`. */
+  clearIpForward(): void;
+  /** Layer 2 forwarding. Enables Layer 2 forwarding for the applicable VLAN. Default: `false`. Only a replacement of the object changes it. */
+  get l2Forward(): never;
+  set l2Forward(value: boolean);
+  /** Clears `l2-forward`. */
+  clearL2Forward(): void;
+  /** Reject. Rejects traffic addressed to this virtual. Default: `false`. Only a replacement of the object changes it. */
+  get reject(): never;
+  set reject(value: boolean);
+  /** Clears `reject`. */
+  clearReject(): void;
   /** app-service. Application service that owns the object. */
   get appService(): never;
   set appService(value: string);
   /** Clears `app-service`. */
   clearAppService(): void;
-  /** auto-lasthop. Controls automatic last-hop selection for return traffic. Default: `default`. */
-  get autoLasthop(): never;
-  set autoLasthop(value: string);
-  /** Clears `auto-lasthop`. */
-  clearAutoLasthop(): void;
   /** bwc-policy. Bandwidth controller policy for inbound traffic. */
   get bwcPolicy(): never;
   set bwcPolicy(value: string);
   /** Clears `bwc-policy`. */
   clearBwcPolicy(): void;
-  /** cmp-enabled. Controls Clustered Multiprocessing acceleration on supported platforms. Default: `yes`. */
-  get cmpEnabled(): never;
-  set cmpEnabled(value: string);
-  /** Clears `cmp-enabled`. */
-  clearCmpEnabled(): void;
-  /** connection-limit. Maximum concurrent connections handled by this listener. */
-  get connectionLimit(): never;
-  set connectionLimit(value: bigint | number);
-  /** Clears `connection-limit`. */
-  clearConnectionLimit(): void;
-  /** dhcp-relay. Relays DHCP requests to members of the selected pool. Default: `pool-based`. */
-  get dhcpRelay(): never;
-  set dhcpRelay(value: boolean);
-  /** Clears `dhcp-relay`. */
-  clearDhcpRelay(): void;
   /** disabled. Stops accepting new connections while allowing existing connections to finish. Default: `true`. */
   get disabled(): never;
   set disabled(value: boolean);
   /** Clears `disabled`. */
   clearDisabled(): void;
-  /** fallback-persistence. Persistence profile used when the default persistence profile is unavailable. */
-  get fallbackPersistence(): never;
-  set fallbackPersistence(value: string);
-  /** Clears `fallback-persistence`. */
-  clearFallbackPersistence(): void;
-  /** flow-eviction-policy. Policy for evicting flows as connection usage approaches its limit. */
-  get flowEvictionPolicy(): never;
-  set flowEvictionPolicy(value: string);
-  /** Clears `flow-eviction-policy`. */
-  clearFlowEvictionPolicy(): void;
-  /** fw-enforced-policy. Firewall policy actively applied to traffic. */
-  get fwEnforcedPolicy(): never;
-  set fwEnforcedPolicy(value: string);
-  /** Clears `fw-enforced-policy`. */
-  clearFwEnforcedPolicy(): void;
-  /** fw-staged-policy. Firewall policy evaluated in staged mode. */
-  get fwStagedPolicy(): never;
-  set fwStagedPolicy(value: string);
-  /** Clears `fw-staged-policy`. */
-  clearFwStagedPolicy(): void;
-  /** gtm-score. Score available to BIG-IP DNS load-balancing decisions. */
-  get gtmScore(): never;
-  set gtmScore(value: bigint | number);
-  /** Clears `gtm-score`. */
-  clearGtmScore(): void;
-  /** internal. Identifies a virtual used internally by another virtual, such as for content adaptation. Default: `pool-based`. */
-  get internal(): never;
-  set internal(value: boolean);
-  /** Clears `internal`. */
-  clearInternal(): void;
-  /** ip-forward. Forwards packets to the original destination without selecting a pool member. Default: `pool-based`. */
-  get ipForward(): never;
-  set ipForward(value: boolean);
-  /** Clears `ip-forward`. */
-  clearIpForward(): void;
   /** ip-intelligence-policy. Attached IP Intelligence policy. */
   get ipIntelligencePolicy(): never;
   set ipIntelligencePolicy(value: string);
   /** Clears `ip-intelligence-policy`. */
   clearIpIntelligencePolicy(): void;
-  /** l2-forward. Enables Layer 2 forwarding for the applicable VLAN. Default: `pool-based`. */
-  get l2Forward(): never;
-  set l2Forward(value: boolean);
-  /** Clears `l2-forward`. */
-  clearL2Forward(): void;
-  /** last-hop-pool. Pool of last-hop routers used for reply traffic. */
-  get lastHopPool(): never;
-  set lastHopPool(value: string);
-  /** Clears `last-hop-pool`. */
-  clearLastHopPool(): void;
-  /** mask. Address mask for matching a network virtual destination. Default: `ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff`. */
-  get mask(): never;
-  set mask(value: string);
-  /** Clears `mask`. */
-  clearMask(): void;
-  /** mirror. Controls connection state mirroring to the standby member. */
-  get mirror(): never;
-  set mirror(value: string);
-  /** Clears `mirror`. */
-  clearMirror(): void;
   /** mobile-app-tunnel. Deprecated since version 13.1. Default: `disabled`. */
   get mobileAppTunnel(): never;
   set mobileAppTunnel(value: string);
   /** Clears `mobile-app-tunnel`. */
   clearMobileAppTunnel(): void;
-  /** nat64. Controls translation between IPv6 and IPv4 on the virtual. Default: `disabled`. */
-  get nat64(): never;
-  set nat64(value: string);
-  /** Clears `nat64`. */
-  clearNat64(): void;
   /** tm-partition. Administrative partition indicated by this property. Default: `Common`. */
   get tmPartition(): never;
   set tmPartition(value: string);
   /** Clears `tm-partition`. */
   clearTmPartition(): void;
-  /** per-flow-request-access-policy. Per-flow request access policy reference. */
-  get perFlowRequestAccessPolicy(): never;
-  set perFlowRequestAccessPolicy(value: string);
-  /** Clears `per-flow-request-access-policy`. */
-  clearPerFlowRequestAccessPolicy(): void;
-  /** rate-class. Name of the configured traffic rate class. */
-  get rateClass(): never;
-  set rateClass(value: string);
-  /** Clears `rate-class`. */
-  clearRateClass(): void;
-  /** rate-limit. Maximum accepted connection rate per second. Default: `0`. */
-  get rateLimit(): never;
-  set rateLimit(value: string);
-  /** Clears `rate-limit`. */
-  clearRateLimit(): void;
-  /** rate-limit-dst-mask. Destination prefix length used for address-based rate-limit buckets. The value 0 means the full address. Default: `0`. */
-  get rateLimitDstMask(): never;
-  set rateLimitDstMask(value: bigint | number);
-  /** Clears `rate-limit-dst-mask`. */
-  clearRateLimitDstMask(): void;
-  /** rate-limit-mode. Selects whether rate limits are grouped by virtual, source address, destination address, or a combination. Default: `object`. */
-  get rateLimitMode(): never;
-  set rateLimitMode(value: string);
-  /** Clears `rate-limit-mode`. */
-  clearRateLimitMode(): void;
-  /** rate-limit-src-mask. Source prefix length used for address-based rate-limit buckets. The value 0 means the full address. Default: `0`. */
-  get rateLimitSrcMask(): never;
-  set rateLimitSrcMask(value: bigint | number);
-  /** Clears `rate-limit-src-mask`. */
-  clearRateLimitSrcMask(): void;
-  /** reject. Rejects traffic addressed to this virtual. Default: `pool-based`. */
-  get reject(): never;
-  set reject(value: boolean);
-  /** Clears `reject`. */
-  clearReject(): void;
-  /** service-down-immediate-action. Action on a new client SYN while the virtual is unavailable. Default: `none`. */
-  get serviceDownImmediateAction(): never;
-  set serviceDownImmediateAction(value: string);
-  /** Clears `service-down-immediate-action`. */
-  clearServiceDownImmediateAction(): void;
-  /** service-policy. Attached service policy name. */
-  get servicePolicy(): never;
-  set servicePolicy(value: string);
-  /** Clears `service-policy`. */
-  clearServicePolicy(): void;
   /** snat. Legacy SNAT automap setting. Use the source address translation group on supported builds. */
   get snat(): never;
   set snat(value: string);
@@ -9577,11 +9611,6 @@ export class VirtualEdit extends $kinds.KindEdit {
   set snatpool(value: string);
   /** Clears `snatpool`. */
   clearSnatpool(): void;
-  /** source-port. Controls whether source ports are preserved or translated. Default: `preserve`. */
-  get sourcePort(): never;
-  set sourcePort(value: string);
-  /** Clears `source-port`. */
-  clearSourcePort(): void;
   /** stateless. Distributes packets without retaining connection state. Default: `pool-based`. */
   get stateless(): never;
   set stateless(value: boolean);
@@ -9602,21 +9631,6 @@ export class VirtualEdit extends $kinds.KindEdit {
   set trafficAccelerationStatus(value: string);
   /** Clears `traffic-acceleration-status`. */
   clearTrafficAccelerationStatus(): void;
-  /** translate-address. Controls destination address translation to a pool member. Default: `enabled`. */
-  get translateAddress(): never;
-  set translateAddress(value: string);
-  /** Clears `translate-address`. */
-  clearTranslateAddress(): void;
-  /** translate-port. Controls destination port translation to a pool member. Default: `enabled`. */
-  get translatePort(): never;
-  set translatePort(value: string);
-  /** Clears `translate-port`. */
-  clearTranslatePort(): void;
-  /** transparent-nexthop. Egress interface for the traffic. It preserves the Layer 2 address, and thus disables Layer 3 address translation. */
-  get transparentNexthop(): never;
-  set transparentNexthop(value: string);
-  /** Clears `transparent-nexthop`. */
-  clearTransparentNexthop(): void;
   /** urldb-feed-policy. Legacy attached URL database feed policy. */
   get urldbFeedPolicy(): never;
   set urldbFeedPolicy(value: string);

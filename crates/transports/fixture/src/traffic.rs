@@ -1,0 +1,232 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+//! The plain options of a pool and of a virtual server, in REST and in tmsh.
+
+use std::fmt::Write as _;
+
+use bigip_conf_tree::{objects, tmsh};
+use bigip_transport::TmshReply;
+use serde_json::{Map, Value, json};
+
+use crate::{Device, State};
+
+/// The options that a device shows for a pool with none set.
+pub(crate) fn pool_defaults() -> Value {
+    json!({
+        "allowNat": "yes", "allowSnat": "yes", "ignorePersistedWeight": "disabled",
+        "ipTosToClient": "pass-through", "ipTosToServer": "pass-through",
+        "linkQosToClient": "pass-through", "linkQosToServer": "pass-through",
+        "minActiveMembers": 0, "minUpMembers": 0, "minUpMembersAction": "failover",
+        "minUpMembersChecking": "disabled", "queueDepthLimit": 0,
+        "queueOnConnectionLimit": "disabled", "queueTimeLimit": 0, "reselectTries": 0,
+        "serviceDownAction": "none", "slowRampTime": 10,
+    })
+}
+
+/// The options that a device shows for a virtual server with none set.
+pub(crate) fn virtual_defaults() -> Value {
+    json!({
+        "acmev2Challenge": "disabled", "addressStatus": "yes", "autoLasthop": "default",
+        "cmpEnabled": "yes", "connectionLimit": 0, "evictionProtected": "disabled",
+        "gtmScore": 0, "mask": "255.255.255.255", "mirror": "disabled", "nat64": "disabled",
+        "rateLimit": "disabled", "rateLimitDstMask": 0, "rateLimitMode": "object",
+        "rateLimitSrcMask": 0, "serversslUseSni": "disabled",
+        "serviceDownImmediateAction": "none", "source": "0.0.0.0/0", "sourcePort": "preserve",
+        "translateAddress": "enabled", "translatePort": "enabled",
+    })
+}
+
+pub(crate) fn fields(object: Value) -> Map<String, Value> {
+    match object {
+        Value::Object(fields) => fields,
+        _ => Map::new(),
+    }
+}
+
+/// Keeps the options of a write. The device leaves out a reference that is
+/// `none`, and gives the word of an action.
+pub(crate) fn keep(options: &mut Map<String, Value>, body: &Value) {
+    for (field, value) in body.as_object().into_iter().flatten() {
+        match field.as_str() {
+            "name" | "partition" | "subPath" | "profiles" | "members" | "destination"
+            | "enabled" | "disabled" | "loadBalancingMode" | "monitor" => {}
+            _ if value == "none" && !field.ends_with("Action") => {
+                options.remove(field);
+            }
+            _ => {
+                let mut value = value.clone();
+                if value["pool"] == "none" {
+                    value.as_object_mut().map(|all| all.remove("pool"));
+                }
+                options.insert(field.clone(), value);
+            }
+        }
+    }
+}
+
+/// `slowRampTime` for `slow-ramp-time`.
+fn rest_name(tmsh: &str) -> String {
+    let mut parts = tmsh.split('-');
+    let mut name = parts.next().unwrap_or_default().to_owned();
+    for part in parts {
+        let (first, rest) = part.split_at(1.min(part.len()));
+        name.push_str(&first.to_uppercase());
+        name.push_str(rest);
+    }
+    name
+}
+
+fn tmsh_name(rest: &str) -> String {
+    let mut name = String::new();
+    for c in rest.chars() {
+        if c.is_uppercase() {
+            name.push('-');
+        }
+        name.extend(c.to_lowercase());
+    }
+    name
+}
+
+/// The settings of an object in tmsh, for each option that is not a structure.
+/// In the root folder, tmsh writes a name relative to `/`.
+pub(crate) fn text(object: &Value) -> String {
+    let mut text = String::new();
+    for (field, value) in object.as_object().into_iter().flatten() {
+        let name = tmsh_name(field);
+        let _ = match value {
+            _ if matches!(
+                &**field,
+                "kind" | "name" | "partition" | "fullPath" | "generation"
+            ) =>
+            {
+                Ok(())
+            }
+            Value::Bool(true) => writeln!(text, "    {name}"),
+            Value::Number(number) => writeln!(text, "    {name} {number}"),
+            Value::String(word) => {
+                let word = word.strip_prefix('/').unwrap_or(word);
+                writeln!(text, "    {name} {}", objects::quote(word))
+            }
+            _ => Ok(()),
+        };
+    }
+    text
+}
+
+/// Whether the line gives settings of the object itself, not of its entries.
+pub(crate) fn whole(line: &str, verb: &str) -> bool {
+    let word = tmsh::words(line).get(4).cloned();
+    matches!(verb, "create" | "delete") || verb == "modify" && word.as_deref() == Some("{")
+}
+
+/// The words that take no value.
+const BARE: [&str; 9] = [
+    "dhcp-relay",
+    "disabled",
+    "enabled",
+    "internal",
+    "ip-forward",
+    "l2-forward",
+    "reject",
+    "vlans-disabled",
+    "vlans-enabled",
+];
+
+/// The settings of one block, to its end.
+fn settings<'w>(words: &mut impl Iterator<Item = &'w str>) -> Map<String, Value> {
+    let mut all = Map::new();
+    while let Some(name) = words.next().filter(|word| *word != "}") {
+        let value = if BARE.contains(&name) {
+            json!(true)
+        } else {
+            match words.next().unwrap_or_default() {
+                "{" => Value::Object(settings(words)),
+                word => word
+                    .parse::<i64>()
+                    .map_or_else(|_| json!(word), |n| json!(n)),
+            }
+        };
+        all.insert(rest_name(name), value);
+    }
+    all
+}
+
+/// One `create`, `modify` or `delete` line, as the write that REST has for it.
+pub(crate) fn line(
+    state: &mut State,
+    line: &str,
+    verb: &str,
+    kind: &str,
+    name: &str,
+) -> Result<(), String> {
+    let words = tmsh::words(line);
+    let mut body = json!({});
+    if verb != "delete" {
+        let inside = words.get(5..words.len() - 1).unwrap_or_default();
+        body = Value::Object(settings(&mut inside.iter().map(String::as_str)));
+    }
+    let (method, path) = match verb {
+        "create" => {
+            let (partition, short) = name[1..].split_once('/').unwrap_or(("Common", name));
+            body["partition"] = json!(partition);
+            body["name"] = json!(short);
+            ("POST", format!("/mgmt/tm/ltm/{kind}"))
+        }
+        verb => {
+            let method = if verb == "delete" { "DELETE" } else { "PATCH" };
+            let path = format!("/mgmt/tm/ltm/{kind}/{}", name.replace('/', "~"));
+            (method, path)
+        }
+    };
+    let applied = state.apply(method, &path, &body);
+    applied.map(|_| ()).map_err(|(_, message)| message)
+}
+
+impl Device {
+    /// The tmsh text of one virtual server.
+    pub(crate) fn tmsh_virtual(&self, name: &str) -> TmshReply {
+        let Some(mut object) = self.state().virtual_json(name) else {
+            return TmshReply {
+                stdout: String::new(),
+                stderr: format!("01020036:3: The requested Virtual Server ({name}) was not found."),
+                exit: Some(1),
+            };
+        };
+        let mut blocks = String::new();
+        let snat = object["sourceAddressTranslation"].take();
+        if let Some(kind) = snat["type"].as_str() {
+            let pool = snat["pool"].as_str().map_or("none", |pool| &pool[1..]);
+            let _ = writeln!(
+                blocks,
+                "    source-address-translation {{\n        pool {pool}\n        type {kind}\n    }}"
+            );
+        }
+        let items = object["profilesReference"]["items"].take();
+        let any = items.as_array().is_some_and(|items| !items.is_empty());
+        if any {
+            blocks.push_str("    profiles {\n");
+        }
+        for item in items.as_array().into_iter().flatten() {
+            let profile = item["fullPath"].as_str().unwrap_or_default();
+            let context = item["context"].as_str().unwrap_or("all");
+            let profile = profile.trim_start_matches('/');
+            let _ = writeln!(
+                blocks,
+                "        {profile} {{\n            context {context}\n        }}"
+            );
+        }
+        if any {
+            blocks.push_str("    }\n");
+        }
+        TmshReply {
+            stdout: format!(
+                "ltm virtual {} {{\n{}{blocks}}}\n",
+                &name[1..],
+                text(&object)
+            ),
+            stderr: String::new(),
+            exit: Some(0),
+        }
+    }
+}

@@ -6585,68 +6585,68 @@ class Pool(Object):
     def min_active_members(self) -> int | None:
         """Priority group activation. Default: ``0``."""
     @property
+    def allow_snat(self) -> str | None:
+        """Allow SNAT. Default: ``yes``."""
+    @property
     def monitor(self) -> str | None:
         """Health monitors."""
+    @property
+    def autoscale_group_id(self) -> str | None:
+        """Autoscale group ID."""
     @property
     def members(self) -> Mapping[str, PoolMembers]:
         """Members."""
     @property
-    def allow_snat(self) -> str | None:
-        """allow-snat. Default: ``yes``."""
+    def gateway_failsafe_device(self) -> str | None:
+        """Gateway failsafe device."""
+    @property
+    def ignore_persisted_weight(self) -> str | None:
+        """Ignore persisted weight. Default: ``disabled``."""
+    @property
+    def ip_tos_to_client(self) -> str | None:
+        """IP ToS to client. Default: ``pass-through``."""
+    @property
+    def ip_tos_to_server(self) -> str | None:
+        """IP ToS to server. Default: ``pass-through``."""
+    @property
+    def link_qos_to_client(self) -> str | None:
+        """Link QoS to client. Default: ``pass-through``."""
+    @property
+    def link_qos_to_server(self) -> str | None:
+        """Link QoS to server. Default: ``pass-through``."""
+    @property
+    def min_up_members(self) -> int | None:
+        """Minimum up members. Default: ``0``."""
+    @property
+    def min_up_members_action(self) -> str | None:
+        """Minimum up members action. Default: ``failover``."""
+    @property
+    def min_up_members_checking(self) -> str | None:
+        """Minimum up members checking. Default: ``disabled``."""
+    @property
+    def queue_depth_limit(self) -> int | None:
+        """Queue depth limit. Default: ``0``."""
+    @property
+    def queue_on_connection_limit(self) -> str | None:
+        """Queue on connection limit. Default: ``disabled``."""
+    @property
+    def queue_time_limit(self) -> int | None:
+        """Queue time limit. Default: ``0``."""
+    @property
+    def reselect_tries(self) -> int | None:
+        """Reselect tries. Default: ``0``."""
+    @property
+    def service_down_action(self) -> str | None:
+        """Service down action. Default: ``none``."""
+    @property
+    def slow_ramp_time(self) -> int | None:
+        """Slow ramp time. Default: ``10``."""
     @property
     def app_service(self) -> str | None:
         """app-service."""
     @property
-    def autoscale_group_id(self) -> str | None:
-        """autoscale-group-id."""
-    @property
-    def gateway_failsafe_device(self) -> str | None:
-        """gateway-failsafe-device."""
-    @property
-    def ignore_persisted_weight(self) -> str | None:
-        """ignore-persisted-weight. Default: ``disabled``."""
-    @property
-    def ip_tos_to_client(self) -> str | None:
-        """ip-tos-to-client. Default: ``65535``."""
-    @property
-    def ip_tos_to_server(self) -> str | None:
-        """ip-tos-to-server. Default: ``65535``."""
-    @property
-    def link_qos_to_client(self) -> str | None:
-        """link-qos-to-client. Default: ``65535``."""
-    @property
-    def link_qos_to_server(self) -> str | None:
-        """link-qos-to-server. Default: ``65535``."""
-    @property
-    def min_up_members(self) -> int | None:
-        """min-up-members. Default: ``0``."""
-    @property
-    def min_up_members_action(self) -> str | None:
-        """min-up-members-action. Default: ``failover``."""
-    @property
-    def min_up_members_checking(self) -> str | None:
-        """min-up-members-checking. Default: ``disabled``."""
-    @property
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
-    @property
-    def queue_depth_limit(self) -> int | None:
-        """queue-depth-limit. Default: ``0``."""
-    @property
-    def queue_on_connection_limit(self) -> str | None:
-        """queue-on-connection-limit. Default: ``disabled``."""
-    @property
-    def queue_time_limit(self) -> int | None:
-        """queue-time-limit. Default: ``0``."""
-    @property
-    def reselect_tries(self) -> int | None:
-        """reselect-tries. Default: ``0``."""
-    @property
-    def service_down_action(self) -> str | None:
-        """service-down-action. Default: ``none``."""
-    @property
-    def slow_ramp_time(self) -> int | None:
-        """slow-ramp-time. Default: ``10``."""
     @property
     def traffic_acceleration_status(self) -> str | None:
         """traffic-acceleration-status. Default: ``none``."""
@@ -6689,6 +6689,13 @@ class PoolEdit(Edit):
     def clear_min_active_members(self) -> None:
         """Clears ``min-active-members``."""
     @property
+    def allow_snat(self) -> str | None: ...
+    @allow_snat.setter
+    def allow_snat(self, value: str) -> None:
+        """Allow SNAT. Default: ``yes``."""
+    def clear_allow_snat(self) -> None:
+        """Clears ``allow-snat``."""
+    @property
     def monitor(self) -> str | None: ...
     @monitor.setter
     def monitor(self, value: str) -> None:
@@ -6696,15 +6703,120 @@ class PoolEdit(Edit):
     def clear_monitor(self) -> None:
         """Clears ``monitor``."""
     @property
+    def autoscale_group_id(self) -> str | None: ...
+    @autoscale_group_id.setter
+    def autoscale_group_id(self, value: str) -> None:
+        """Autoscale group ID."""
+    def clear_autoscale_group_id(self) -> None:
+        """Clears ``autoscale-group-id``."""
+    @property
     def members(self) -> PartsEdit[PoolMembersEdit]:
         """Members."""
     @property
-    def allow_snat(self) -> str | None: ...
-    @allow_snat.setter
-    def allow_snat(self, value: str) -> None:
-        """allow-snat. Default: ``yes``."""
-    def clear_allow_snat(self) -> None:
-        """Clears ``allow-snat``."""
+    def gateway_failsafe_device(self) -> str | None: ...
+    @gateway_failsafe_device.setter
+    def gateway_failsafe_device(self, value: Object | str) -> None:
+        """Gateway failsafe device."""
+    def clear_gateway_failsafe_device(self) -> None:
+        """Clears ``gateway-failsafe-device``."""
+    @property
+    def ignore_persisted_weight(self) -> str | None: ...
+    @ignore_persisted_weight.setter
+    def ignore_persisted_weight(self, value: str) -> None:
+        """Ignore persisted weight. Default: ``disabled``."""
+    def clear_ignore_persisted_weight(self) -> None:
+        """Clears ``ignore-persisted-weight``."""
+    @property
+    def ip_tos_to_client(self) -> str | None: ...
+    @ip_tos_to_client.setter
+    def ip_tos_to_client(self, value: str) -> None:
+        """IP ToS to client. Default: ``pass-through``."""
+    def clear_ip_tos_to_client(self) -> None:
+        """Clears ``ip-tos-to-client``."""
+    @property
+    def ip_tos_to_server(self) -> str | None: ...
+    @ip_tos_to_server.setter
+    def ip_tos_to_server(self, value: str) -> None:
+        """IP ToS to server. Default: ``pass-through``."""
+    def clear_ip_tos_to_server(self) -> None:
+        """Clears ``ip-tos-to-server``."""
+    @property
+    def link_qos_to_client(self) -> str | None: ...
+    @link_qos_to_client.setter
+    def link_qos_to_client(self, value: str) -> None:
+        """Link QoS to client. Default: ``pass-through``."""
+    def clear_link_qos_to_client(self) -> None:
+        """Clears ``link-qos-to-client``."""
+    @property
+    def link_qos_to_server(self) -> str | None: ...
+    @link_qos_to_server.setter
+    def link_qos_to_server(self, value: str) -> None:
+        """Link QoS to server. Default: ``pass-through``."""
+    def clear_link_qos_to_server(self) -> None:
+        """Clears ``link-qos-to-server``."""
+    @property
+    def min_up_members(self) -> int | None: ...
+    @min_up_members.setter
+    def min_up_members(self, value: int) -> None:
+        """Minimum up members. Default: ``0``."""
+    def clear_min_up_members(self) -> None:
+        """Clears ``min-up-members``."""
+    @property
+    def min_up_members_action(self) -> str | None: ...
+    @min_up_members_action.setter
+    def min_up_members_action(self, value: str) -> None:
+        """Minimum up members action. Default: ``failover``."""
+    def clear_min_up_members_action(self) -> None:
+        """Clears ``min-up-members-action``."""
+    @property
+    def min_up_members_checking(self) -> str | None: ...
+    @min_up_members_checking.setter
+    def min_up_members_checking(self, value: str) -> None:
+        """Minimum up members checking. Default: ``disabled``."""
+    def clear_min_up_members_checking(self) -> None:
+        """Clears ``min-up-members-checking``."""
+    @property
+    def queue_depth_limit(self) -> int | None: ...
+    @queue_depth_limit.setter
+    def queue_depth_limit(self, value: int) -> None:
+        """Queue depth limit. Default: ``0``."""
+    def clear_queue_depth_limit(self) -> None:
+        """Clears ``queue-depth-limit``."""
+    @property
+    def queue_on_connection_limit(self) -> str | None: ...
+    @queue_on_connection_limit.setter
+    def queue_on_connection_limit(self, value: str) -> None:
+        """Queue on connection limit. Default: ``disabled``."""
+    def clear_queue_on_connection_limit(self) -> None:
+        """Clears ``queue-on-connection-limit``."""
+    @property
+    def queue_time_limit(self) -> int | None: ...
+    @queue_time_limit.setter
+    def queue_time_limit(self, value: int) -> None:
+        """Queue time limit. Default: ``0``."""
+    def clear_queue_time_limit(self) -> None:
+        """Clears ``queue-time-limit``."""
+    @property
+    def reselect_tries(self) -> int | None: ...
+    @reselect_tries.setter
+    def reselect_tries(self, value: int) -> None:
+        """Reselect tries. Default: ``0``."""
+    def clear_reselect_tries(self) -> None:
+        """Clears ``reselect-tries``."""
+    @property
+    def service_down_action(self) -> str | None: ...
+    @service_down_action.setter
+    def service_down_action(self, value: str) -> None:
+        """Service down action. Default: ``none``."""
+    def clear_service_down_action(self) -> None:
+        """Clears ``service-down-action``."""
+    @property
+    def slow_ramp_time(self) -> int | None: ...
+    @slow_ramp_time.setter
+    def slow_ramp_time(self, value: int) -> None:
+        """Slow ramp time. Default: ``10``."""
+    def clear_slow_ramp_time(self) -> None:
+        """Clears ``slow-ramp-time``."""
     @property
     def app_service(self) -> str | None: ...
     @app_service.setter
@@ -6713,124 +6825,12 @@ class PoolEdit(Edit):
     def clear_app_service(self) -> None:
         """Clears ``app-service``."""
     @property
-    def autoscale_group_id(self) -> str | None: ...
-    @autoscale_group_id.setter
-    def autoscale_group_id(self, value: str) -> None:
-        """autoscale-group-id."""
-    def clear_autoscale_group_id(self) -> None:
-        """Clears ``autoscale-group-id``."""
-    @property
-    def gateway_failsafe_device(self) -> str | None: ...
-    @gateway_failsafe_device.setter
-    def gateway_failsafe_device(self, value: str) -> None:
-        """gateway-failsafe-device."""
-    def clear_gateway_failsafe_device(self) -> None:
-        """Clears ``gateway-failsafe-device``."""
-    @property
-    def ignore_persisted_weight(self) -> str | None: ...
-    @ignore_persisted_weight.setter
-    def ignore_persisted_weight(self, value: str) -> None:
-        """ignore-persisted-weight. Default: ``disabled``."""
-    def clear_ignore_persisted_weight(self) -> None:
-        """Clears ``ignore-persisted-weight``."""
-    @property
-    def ip_tos_to_client(self) -> str | None: ...
-    @ip_tos_to_client.setter
-    def ip_tos_to_client(self, value: str) -> None:
-        """ip-tos-to-client. Default: ``65535``."""
-    def clear_ip_tos_to_client(self) -> None:
-        """Clears ``ip-tos-to-client``."""
-    @property
-    def ip_tos_to_server(self) -> str | None: ...
-    @ip_tos_to_server.setter
-    def ip_tos_to_server(self, value: str) -> None:
-        """ip-tos-to-server. Default: ``65535``."""
-    def clear_ip_tos_to_server(self) -> None:
-        """Clears ``ip-tos-to-server``."""
-    @property
-    def link_qos_to_client(self) -> str | None: ...
-    @link_qos_to_client.setter
-    def link_qos_to_client(self, value: str) -> None:
-        """link-qos-to-client. Default: ``65535``."""
-    def clear_link_qos_to_client(self) -> None:
-        """Clears ``link-qos-to-client``."""
-    @property
-    def link_qos_to_server(self) -> str | None: ...
-    @link_qos_to_server.setter
-    def link_qos_to_server(self, value: str) -> None:
-        """link-qos-to-server. Default: ``65535``."""
-    def clear_link_qos_to_server(self) -> None:
-        """Clears ``link-qos-to-server``."""
-    @property
-    def min_up_members(self) -> int | None: ...
-    @min_up_members.setter
-    def min_up_members(self, value: int) -> None:
-        """min-up-members. Default: ``0``."""
-    def clear_min_up_members(self) -> None:
-        """Clears ``min-up-members``."""
-    @property
-    def min_up_members_action(self) -> str | None: ...
-    @min_up_members_action.setter
-    def min_up_members_action(self, value: str) -> None:
-        """min-up-members-action. Default: ``failover``."""
-    def clear_min_up_members_action(self) -> None:
-        """Clears ``min-up-members-action``."""
-    @property
-    def min_up_members_checking(self) -> str | None: ...
-    @min_up_members_checking.setter
-    def min_up_members_checking(self, value: str) -> None:
-        """min-up-members-checking. Default: ``disabled``."""
-    def clear_min_up_members_checking(self) -> None:
-        """Clears ``min-up-members-checking``."""
-    @property
     def tm_partition(self) -> str | None: ...
     @tm_partition.setter
     def tm_partition(self, value: str) -> None:
         """tm-partition. Default: ``Common``."""
     def clear_tm_partition(self) -> None:
         """Clears ``tm-partition``."""
-    @property
-    def queue_depth_limit(self) -> int | None: ...
-    @queue_depth_limit.setter
-    def queue_depth_limit(self, value: int) -> None:
-        """queue-depth-limit. Default: ``0``."""
-    def clear_queue_depth_limit(self) -> None:
-        """Clears ``queue-depth-limit``."""
-    @property
-    def queue_on_connection_limit(self) -> str | None: ...
-    @queue_on_connection_limit.setter
-    def queue_on_connection_limit(self, value: str) -> None:
-        """queue-on-connection-limit. Default: ``disabled``."""
-    def clear_queue_on_connection_limit(self) -> None:
-        """Clears ``queue-on-connection-limit``."""
-    @property
-    def queue_time_limit(self) -> int | None: ...
-    @queue_time_limit.setter
-    def queue_time_limit(self, value: int) -> None:
-        """queue-time-limit. Default: ``0``."""
-    def clear_queue_time_limit(self) -> None:
-        """Clears ``queue-time-limit``."""
-    @property
-    def reselect_tries(self) -> int | None: ...
-    @reselect_tries.setter
-    def reselect_tries(self, value: int) -> None:
-        """reselect-tries. Default: ``0``."""
-    def clear_reselect_tries(self) -> None:
-        """Clears ``reselect-tries``."""
-    @property
-    def service_down_action(self) -> str | None: ...
-    @service_down_action.setter
-    def service_down_action(self, value: str) -> None:
-        """service-down-action. Default: ``none``."""
-    def clear_service_down_action(self) -> None:
-        """Clears ``service-down-action``."""
-    @property
-    def slow_ramp_time(self) -> int | None: ...
-    @slow_ramp_time.setter
-    def slow_ramp_time(self, value: int) -> None:
-        """slow-ramp-time. Default: ``10``."""
-    def clear_slow_ramp_time(self) -> None:
-        """Clears ``slow-ramp-time``."""
     @property
     def traffic_acceleration_status(self) -> str | None: ...
     @traffic_acceleration_status.setter
@@ -12021,11 +12021,20 @@ class Virtual(Object):
     def description(self) -> str | None:
         """Description. Operator-supplied description."""
     @property
+    def auto_lasthop(self) -> str | None:
+        """Auto last hop. Controls automatic last-hop selection for return traffic. Default: ``default``."""
+    @property
     def destination(self) -> addresses.Destination | None:
         """Destination. Listener address and service port. A BIG-IP address can include a route-domain suffix."""
     @property
+    def cmp_enabled(self) -> str | None:
+        """CMP enabled. Controls Clustered Multiprocessing acceleration on supported platforms. Default: ``yes``."""
+    @property
     def ip_protocol(self) -> str | None:
         """Protocol. IP protocol matched by the listener, such as TCP or UDP. Default: ``any``."""
+    @property
+    def connection_limit(self) -> int | None:
+        """Connection limit. Maximum concurrent connections handled by this listener. Default: ``0``."""
     @property
     def source(self) -> str | None:
         """Source address. Source address or network allowed to match this virtual. Default: ``0.0.0.0/0``."""
@@ -12033,17 +12042,35 @@ class Virtual(Object):
     def enabled(self) -> bool | None:
         """State. Allows this listener to accept new connections. Default: ``true``."""
     @property
+    def eviction_protected(self) -> str | None:
+        """Eviction protected. Default: ``disabled``."""
+    @property
     def default_pool(self) -> str | None:
         """Default pool. Default LTM pool that receives traffic unless policy or an iRule directs it elsewhere."""
+    @property
+    def fallback_persistence(self) -> str | None:
+        """Fallback persistence profile. Persistence profile used when the default persistence profile is unavailable."""
+    @property
+    def flow_eviction_policy(self) -> str | None:
+        """Flow eviction policy. Policy for evicting flows as connection usage approaches its limit."""
     @property
     def rules(self) -> list[str] | None:
         """iRules."""
     @property
+    def fw_enforced_policy(self) -> str | None:
+        """Enforced firewall policy. Firewall policy actively applied to traffic."""
+    @property
     def vlans(self) -> list[str] | None:
         """VLANs and tunnels."""
     @property
+    def fw_staged_policy(self) -> str | None:
+        """Staged firewall policy. Firewall policy evaluated in staged mode."""
+    @property
     def vlans_enabled(self) -> bool | None:
         """VLAN list is an allow list. Interprets the selected VLAN list as an allow list for this virtual. Default: ``false``."""
+    @property
+    def gtm_score(self) -> int | None:
+        """GTM score. Score available to BIG-IP DNS load-balancing decisions. Default: ``0``."""
     @property
     def traffic_matching_criteria(self) -> str | None:
         """Traffic matching criteria."""
@@ -12051,110 +12078,98 @@ class Virtual(Object):
     def acmev2_challenge(self) -> str | None:
         """ACME HTTP-01 challenge. Default: ``disabled``."""
     @property
+    def last_hop_pool(self) -> str | None:
+        """Last hop pool. Pool of last-hop routers used for reply traffic."""
+    @property
+    def mask(self) -> str | None:
+        """Mask. Address mask for matching a network virtual destination. Default: ``ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff``."""
+    @property
+    def mirror(self) -> str | None:
+        """Connection mirroring. Controls connection state mirroring to the standby member. Default: ``disabled``."""
+    @property
+    def nat64(self) -> str | None:
+        """NAT64. Controls translation between IPv6 and IPv4 on the virtual. Default: ``disabled``."""
+    @property
+    def per_flow_request_access_policy(self) -> str | None:
+        """Per flow request access policy. Per-flow request access policy reference."""
+    @property
+    def rate_class(self) -> str | None:
+        """Rate class. Name of the configured traffic rate class."""
+    @property
+    def rate_limit(self) -> str | None:
+        """Connection rate limit. Maximum accepted connection rate per second. Default: ``disabled``."""
+    @property
+    def rate_limit_dst_mask(self) -> int | None:
+        """Rate limit destination mask. Destination prefix length used for address-based rate-limit buckets. The value 0 means the full address. Default: ``0``."""
+    @property
+    def rate_limit_mode(self) -> str | None:
+        """Rate limit mode. Selects whether rate limits are grouped by virtual, source address, destination address, or a combination. Default: ``object``."""
+    @property
+    def rate_limit_src_mask(self) -> int | None:
+        """Rate limit source mask. Source prefix length used for address-based rate-limit buckets. The value 0 means the full address. Default: ``0``."""
+    @property
+    def serverssl_use_sni(self) -> str | None:
+        """Server SSL uses SNI. Default: ``disabled``."""
+    @property
+    def service_down_immediate_action(self) -> str | None:
+        """Service down immediate action. Action on a new client SYN while the virtual is unavailable. Default: ``none``."""
+    @property
+    def service_policy(self) -> str | None:
+        """Service policy. Attached service policy name."""
+    @property
+    def source_port(self) -> str | None:
+        """Source port. Controls whether source ports are preserved or translated. Default: ``preserve``."""
+    @property
+    def translate_address(self) -> str | None:
+        """Translate address. Controls destination address translation to a pool member. Default: ``enabled``."""
+    @property
+    def translate_port(self) -> str | None:
+        """Translate port. Controls destination port translation to a pool member. Default: ``enabled``."""
+    @property
+    def transparent_nexthop(self) -> str | None:
+        """Transparent next hop. Egress interface for the traffic. It preserves the Layer 2 address, and thus disables Layer 3 address translation."""
+    @property
+    def dhcp_relay(self) -> bool | None:
+        """DHCP relay. Relays DHCP requests to members of the selected pool. Default: ``false``. Only a replacement of the object changes it."""
+    @property
+    def internal(self) -> bool | None:
+        """Internal. Identifies a virtual used internally by another virtual, such as for content adaptation. Default: ``false``. Only a replacement of the object changes it."""
+    @property
+    def ip_forward(self) -> bool | None:
+        """IP forwarding. Forwards packets to the original destination without selecting a pool member. Default: ``false``. Only a replacement of the object changes it."""
+    @property
+    def l2_forward(self) -> bool | None:
+        """Layer 2 forwarding. Enables Layer 2 forwarding for the applicable VLAN. Default: ``false``. Only a replacement of the object changes it."""
+    @property
+    def reject(self) -> bool | None:
+        """Reject. Rejects traffic addressed to this virtual. Default: ``false``. Only a replacement of the object changes it."""
+    @property
     def app_service(self) -> str | None:
         """app-service. Application service that owns the object."""
-    @property
-    def auto_lasthop(self) -> str | None:
-        """auto-lasthop. Controls automatic last-hop selection for return traffic. Default: ``default``."""
     @property
     def bwc_policy(self) -> str | None:
         """bwc-policy. Bandwidth controller policy for inbound traffic."""
     @property
-    def cmp_enabled(self) -> str | None:
-        """cmp-enabled. Controls Clustered Multiprocessing acceleration on supported platforms. Default: ``yes``."""
-    @property
-    def connection_limit(self) -> int | None:
-        """connection-limit. Maximum concurrent connections handled by this listener."""
-    @property
-    def dhcp_relay(self) -> bool | None:
-        """dhcp-relay. Relays DHCP requests to members of the selected pool. Default: ``pool-based``."""
-    @property
     def disabled(self) -> bool | None:
         """disabled. Stops accepting new connections while allowing existing connections to finish. Default: ``true``."""
-    @property
-    def fallback_persistence(self) -> str | None:
-        """fallback-persistence. Persistence profile used when the default persistence profile is unavailable."""
     @property
     def null(self) -> str | None:
         """null. The vendor table lists this label without defining a corresponding selector or behaviour. The device sets it."""
     @property
-    def flow_eviction_policy(self) -> str | None:
-        """flow-eviction-policy. Policy for evicting flows as connection usage approaches its limit."""
-    @property
-    def fw_enforced_policy(self) -> str | None:
-        """fw-enforced-policy. Firewall policy actively applied to traffic."""
-    @property
-    def fw_staged_policy(self) -> str | None:
-        """fw-staged-policy. Firewall policy evaluated in staged mode."""
-    @property
-    def gtm_score(self) -> int | None:
-        """gtm-score. Score available to BIG-IP DNS load-balancing decisions."""
-    @property
-    def internal(self) -> bool | None:
-        """internal. Identifies a virtual used internally by another virtual, such as for content adaptation. Default: ``pool-based``."""
-    @property
-    def ip_forward(self) -> bool | None:
-        """ip-forward. Forwards packets to the original destination without selecting a pool member. Default: ``pool-based``."""
-    @property
     def ip_intelligence_policy(self) -> str | None:
         """ip-intelligence-policy. Attached IP Intelligence policy."""
-    @property
-    def l2_forward(self) -> bool | None:
-        """l2-forward. Enables Layer 2 forwarding for the applicable VLAN. Default: ``pool-based``."""
-    @property
-    def last_hop_pool(self) -> str | None:
-        """last-hop-pool. Pool of last-hop routers used for reply traffic."""
-    @property
-    def mask(self) -> str | None:
-        """mask. Address mask for matching a network virtual destination. Default: ``ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff``."""
-    @property
-    def mirror(self) -> str | None:
-        """mirror. Controls connection state mirroring to the standby member."""
     @property
     def mobile_app_tunnel(self) -> str | None:
         """mobile-app-tunnel. Deprecated since version 13.1. Default: ``disabled``."""
     @property
-    def nat64(self) -> str | None:
-        """nat64. Controls translation between IPv6 and IPv4 on the virtual. Default: ``disabled``."""
-    @property
     def tm_partition(self) -> str | None:
         """tm-partition. Administrative partition indicated by this property. Default: ``Common``."""
-    @property
-    def per_flow_request_access_policy(self) -> str | None:
-        """per-flow-request-access-policy. Per-flow request access policy reference."""
-    @property
-    def rate_class(self) -> str | None:
-        """rate-class. Name of the configured traffic rate class."""
-    @property
-    def rate_limit(self) -> str | None:
-        """rate-limit. Maximum accepted connection rate per second. Default: ``0``."""
-    @property
-    def rate_limit_dst_mask(self) -> int | None:
-        """rate-limit-dst-mask. Destination prefix length used for address-based rate-limit buckets. The value 0 means the full address. Default: ``0``."""
-    @property
-    def rate_limit_mode(self) -> str | None:
-        """rate-limit-mode. Selects whether rate limits are grouped by virtual, source address, destination address, or a combination. Default: ``object``."""
-    @property
-    def rate_limit_src_mask(self) -> int | None:
-        """rate-limit-src-mask. Source prefix length used for address-based rate-limit buckets. The value 0 means the full address. Default: ``0``."""
-    @property
-    def reject(self) -> bool | None:
-        """reject. Rejects traffic addressed to this virtual. Default: ``pool-based``."""
-    @property
-    def service_down_immediate_action(self) -> str | None:
-        """service-down-immediate-action. Action on a new client SYN while the virtual is unavailable. Default: ``none``."""
-    @property
-    def service_policy(self) -> str | None:
-        """service-policy. Attached service policy name."""
     @property
     def snat(self) -> str | None:
         """snat. Legacy SNAT automap setting. Use the source address translation group on supported builds."""
     @property
     def snatpool(self) -> str | None:
         """snatpool. Legacy SNAT pool name. See the source address translation group."""
-    @property
-    def source_port(self) -> str | None:
-        """source-port. Controls whether source ports are preserved or translated. Default: ``preserve``."""
     @property
     def stateless(self) -> bool | None:
         """stateless. Distributes packets without retaining connection state. Default: ``pool-based``."""
@@ -12167,15 +12182,6 @@ class Virtual(Object):
     @property
     def traffic_acceleration_status(self) -> str | None:
         """traffic-acceleration-status. Shows whether the virtual uses a traffic acceleration profile. The system sets this value. Default: ``none``."""
-    @property
-    def translate_address(self) -> str | None:
-        """translate-address. Controls destination address translation to a pool member. Default: ``enabled``."""
-    @property
-    def translate_port(self) -> str | None:
-        """translate-port. Controls destination port translation to a pool member. Default: ``enabled``."""
-    @property
-    def transparent_nexthop(self) -> str | None:
-        """transparent-nexthop. Egress interface for the traffic. It preserves the Layer 2 address, and thus disables Layer 3 address translation."""
     @property
     def urldb_feed_policy(self) -> str | None:
         """urldb-feed-policy. Legacy attached URL database feed policy."""
@@ -12237,6 +12243,13 @@ class VirtualEdit(Edit):
     def clear_description(self) -> None:
         """Clears ``description``."""
     @property
+    def auto_lasthop(self) -> str | None: ...
+    @auto_lasthop.setter
+    def auto_lasthop(self, value: str) -> None:
+        """Auto last hop. Controls automatic last-hop selection for return traffic. Default: ``default``."""
+    def clear_auto_lasthop(self) -> None:
+        """Clears ``auto-lasthop``."""
+    @property
     def destination(self) -> addresses.Destination | None: ...
     @destination.setter
     def destination(self, value: addresses.Destination | str) -> None:
@@ -12244,12 +12257,26 @@ class VirtualEdit(Edit):
     def clear_destination(self) -> None:
         """Clears ``destination``."""
     @property
+    def cmp_enabled(self) -> str | None: ...
+    @cmp_enabled.setter
+    def cmp_enabled(self, value: str) -> None:
+        """CMP enabled. Controls Clustered Multiprocessing acceleration on supported platforms. Default: ``yes``."""
+    def clear_cmp_enabled(self) -> None:
+        """Clears ``cmp-enabled``."""
+    @property
     def ip_protocol(self) -> str | None: ...
     @ip_protocol.setter
     def ip_protocol(self, value: str) -> None:
         """Protocol. IP protocol matched by the listener, such as TCP or UDP. Default: ``any``."""
     def clear_ip_protocol(self) -> None:
         """Clears ``ip-protocol``."""
+    @property
+    def connection_limit(self) -> int | None: ...
+    @connection_limit.setter
+    def connection_limit(self, value: int) -> None:
+        """Connection limit. Maximum concurrent connections handled by this listener. Default: ``0``."""
+    def clear_connection_limit(self) -> None:
+        """Clears ``connection-limit``."""
     @property
     def source(self) -> str | None: ...
     @source.setter
@@ -12265,12 +12292,33 @@ class VirtualEdit(Edit):
     def clear_enabled(self) -> None:
         """Clears ``enabled``."""
     @property
+    def eviction_protected(self) -> str | None: ...
+    @eviction_protected.setter
+    def eviction_protected(self, value: str) -> None:
+        """Eviction protected. Default: ``disabled``."""
+    def clear_eviction_protected(self) -> None:
+        """Clears ``eviction-protected``."""
+    @property
     def default_pool(self) -> str | None: ...
     @default_pool.setter
     def default_pool(self, value: Object | str) -> None:
         """Default pool. Default LTM pool that receives traffic unless policy or an iRule directs it elsewhere."""
     def clear_default_pool(self) -> None:
         """Clears ``default-pool``."""
+    @property
+    def fallback_persistence(self) -> str | None: ...
+    @fallback_persistence.setter
+    def fallback_persistence(self, value: Object | str) -> None:
+        """Fallback persistence profile. Persistence profile used when the default persistence profile is unavailable."""
+    def clear_fallback_persistence(self) -> None:
+        """Clears ``fallback-persistence``."""
+    @property
+    def flow_eviction_policy(self) -> str | None: ...
+    @flow_eviction_policy.setter
+    def flow_eviction_policy(self, value: Object | str) -> None:
+        """Flow eviction policy. Policy for evicting flows as connection usage approaches its limit."""
+    def clear_flow_eviction_policy(self) -> None:
+        """Clears ``flow-eviction-policy``."""
     @property
     def rules(self) -> list[str] | None: ...
     @rules.setter
@@ -12279,6 +12327,13 @@ class VirtualEdit(Edit):
     def clear_rules(self) -> None:
         """Clears ``rules``."""
     @property
+    def fw_enforced_policy(self) -> str | None: ...
+    @fw_enforced_policy.setter
+    def fw_enforced_policy(self, value: Object | str) -> None:
+        """Enforced firewall policy. Firewall policy actively applied to traffic."""
+    def clear_fw_enforced_policy(self) -> None:
+        """Clears ``fw-enforced-policy``."""
+    @property
     def vlans(self) -> list[str] | None: ...
     @vlans.setter
     def vlans(self, value: Sequence[Object | str]) -> None:
@@ -12286,12 +12341,26 @@ class VirtualEdit(Edit):
     def clear_vlans(self) -> None:
         """Clears ``vlans``."""
     @property
+    def fw_staged_policy(self) -> str | None: ...
+    @fw_staged_policy.setter
+    def fw_staged_policy(self, value: Object | str) -> None:
+        """Staged firewall policy. Firewall policy evaluated in staged mode."""
+    def clear_fw_staged_policy(self) -> None:
+        """Clears ``fw-staged-policy``."""
+    @property
     def vlans_enabled(self) -> bool | None: ...
     @vlans_enabled.setter
     def vlans_enabled(self, value: bool) -> None:
         """VLAN list is an allow list. Interprets the selected VLAN list as an allow list for this virtual. Default: ``false``."""
     def clear_vlans_enabled(self) -> None:
         """Clears ``vlans-enabled``."""
+    @property
+    def gtm_score(self) -> int | None: ...
+    @gtm_score.setter
+    def gtm_score(self, value: int) -> None:
+        """GTM score. Score available to BIG-IP DNS load-balancing decisions. Default: ``0``."""
+    def clear_gtm_score(self) -> None:
+        """Clears ``gtm-score``."""
     @property
     def traffic_matching_criteria(self) -> str | None: ...
     @traffic_matching_criteria.setter
@@ -12307,19 +12376,166 @@ class VirtualEdit(Edit):
     def clear_acmev2_challenge(self) -> None:
         """Clears ``acmev2-challenge``."""
     @property
+    def last_hop_pool(self) -> str | None: ...
+    @last_hop_pool.setter
+    def last_hop_pool(self, value: Object | str) -> None:
+        """Last hop pool. Pool of last-hop routers used for reply traffic."""
+    def clear_last_hop_pool(self) -> None:
+        """Clears ``last-hop-pool``."""
+    @property
+    def mask(self) -> str | None: ...
+    @mask.setter
+    def mask(self, value: str) -> None:
+        """Mask. Address mask for matching a network virtual destination. Default: ``ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff``."""
+    def clear_mask(self) -> None:
+        """Clears ``mask``."""
+    @property
+    def mirror(self) -> str | None: ...
+    @mirror.setter
+    def mirror(self, value: str) -> None:
+        """Connection mirroring. Controls connection state mirroring to the standby member. Default: ``disabled``."""
+    def clear_mirror(self) -> None:
+        """Clears ``mirror``."""
+    @property
+    def nat64(self) -> str | None: ...
+    @nat64.setter
+    def nat64(self, value: str) -> None:
+        """NAT64. Controls translation between IPv6 and IPv4 on the virtual. Default: ``disabled``."""
+    def clear_nat64(self) -> None:
+        """Clears ``nat64``."""
+    @property
+    def per_flow_request_access_policy(self) -> str | None: ...
+    @per_flow_request_access_policy.setter
+    def per_flow_request_access_policy(self, value: Object | str) -> None:
+        """Per flow request access policy. Per-flow request access policy reference."""
+    def clear_per_flow_request_access_policy(self) -> None:
+        """Clears ``per-flow-request-access-policy``."""
+    @property
+    def rate_class(self) -> str | None: ...
+    @rate_class.setter
+    def rate_class(self, value: Object | str) -> None:
+        """Rate class. Name of the configured traffic rate class."""
+    def clear_rate_class(self) -> None:
+        """Clears ``rate-class``."""
+    @property
+    def rate_limit(self) -> str | None: ...
+    @rate_limit.setter
+    def rate_limit(self, value: str) -> None:
+        """Connection rate limit. Maximum accepted connection rate per second. Default: ``disabled``."""
+    def clear_rate_limit(self) -> None:
+        """Clears ``rate-limit``."""
+    @property
+    def rate_limit_dst_mask(self) -> int | None: ...
+    @rate_limit_dst_mask.setter
+    def rate_limit_dst_mask(self, value: int) -> None:
+        """Rate limit destination mask. Destination prefix length used for address-based rate-limit buckets. The value 0 means the full address. Default: ``0``."""
+    def clear_rate_limit_dst_mask(self) -> None:
+        """Clears ``rate-limit-dst-mask``."""
+    @property
+    def rate_limit_mode(self) -> str | None: ...
+    @rate_limit_mode.setter
+    def rate_limit_mode(self, value: str) -> None:
+        """Rate limit mode. Selects whether rate limits are grouped by virtual, source address, destination address, or a combination. Default: ``object``."""
+    def clear_rate_limit_mode(self) -> None:
+        """Clears ``rate-limit-mode``."""
+    @property
+    def rate_limit_src_mask(self) -> int | None: ...
+    @rate_limit_src_mask.setter
+    def rate_limit_src_mask(self, value: int) -> None:
+        """Rate limit source mask. Source prefix length used for address-based rate-limit buckets. The value 0 means the full address. Default: ``0``."""
+    def clear_rate_limit_src_mask(self) -> None:
+        """Clears ``rate-limit-src-mask``."""
+    @property
+    def serverssl_use_sni(self) -> str | None: ...
+    @serverssl_use_sni.setter
+    def serverssl_use_sni(self, value: str) -> None:
+        """Server SSL uses SNI. Default: ``disabled``."""
+    def clear_serverssl_use_sni(self) -> None:
+        """Clears ``serverssl-use-sni``."""
+    @property
+    def service_down_immediate_action(self) -> str | None: ...
+    @service_down_immediate_action.setter
+    def service_down_immediate_action(self, value: str) -> None:
+        """Service down immediate action. Action on a new client SYN while the virtual is unavailable. Default: ``none``."""
+    def clear_service_down_immediate_action(self) -> None:
+        """Clears ``service-down-immediate-action``."""
+    @property
+    def service_policy(self) -> str | None: ...
+    @service_policy.setter
+    def service_policy(self, value: Object | str) -> None:
+        """Service policy. Attached service policy name."""
+    def clear_service_policy(self) -> None:
+        """Clears ``service-policy``."""
+    @property
+    def source_port(self) -> str | None: ...
+    @source_port.setter
+    def source_port(self, value: str) -> None:
+        """Source port. Controls whether source ports are preserved or translated. Default: ``preserve``."""
+    def clear_source_port(self) -> None:
+        """Clears ``source-port``."""
+    @property
+    def translate_address(self) -> str | None: ...
+    @translate_address.setter
+    def translate_address(self, value: str) -> None:
+        """Translate address. Controls destination address translation to a pool member. Default: ``enabled``."""
+    def clear_translate_address(self) -> None:
+        """Clears ``translate-address``."""
+    @property
+    def translate_port(self) -> str | None: ...
+    @translate_port.setter
+    def translate_port(self, value: str) -> None:
+        """Translate port. Controls destination port translation to a pool member. Default: ``enabled``."""
+    def clear_translate_port(self) -> None:
+        """Clears ``translate-port``."""
+    @property
+    def transparent_nexthop(self) -> str | None: ...
+    @transparent_nexthop.setter
+    def transparent_nexthop(self, value: Object | str) -> None:
+        """Transparent next hop. Egress interface for the traffic. It preserves the Layer 2 address, and thus disables Layer 3 address translation."""
+    def clear_transparent_nexthop(self) -> None:
+        """Clears ``transparent-nexthop``."""
+    @property
+    def dhcp_relay(self) -> bool | None: ...
+    @dhcp_relay.setter
+    def dhcp_relay(self, value: bool) -> None:
+        """DHCP relay. Relays DHCP requests to members of the selected pool. Default: ``false``. Only a replacement of the object changes it."""
+    def clear_dhcp_relay(self) -> None:
+        """Clears ``dhcp-relay``."""
+    @property
+    def internal(self) -> bool | None: ...
+    @internal.setter
+    def internal(self, value: bool) -> None:
+        """Internal. Identifies a virtual used internally by another virtual, such as for content adaptation. Default: ``false``. Only a replacement of the object changes it."""
+    def clear_internal(self) -> None:
+        """Clears ``internal``."""
+    @property
+    def ip_forward(self) -> bool | None: ...
+    @ip_forward.setter
+    def ip_forward(self, value: bool) -> None:
+        """IP forwarding. Forwards packets to the original destination without selecting a pool member. Default: ``false``. Only a replacement of the object changes it."""
+    def clear_ip_forward(self) -> None:
+        """Clears ``ip-forward``."""
+    @property
+    def l2_forward(self) -> bool | None: ...
+    @l2_forward.setter
+    def l2_forward(self, value: bool) -> None:
+        """Layer 2 forwarding. Enables Layer 2 forwarding for the applicable VLAN. Default: ``false``. Only a replacement of the object changes it."""
+    def clear_l2_forward(self) -> None:
+        """Clears ``l2-forward``."""
+    @property
+    def reject(self) -> bool | None: ...
+    @reject.setter
+    def reject(self, value: bool) -> None:
+        """Reject. Rejects traffic addressed to this virtual. Default: ``false``. Only a replacement of the object changes it."""
+    def clear_reject(self) -> None:
+        """Clears ``reject``."""
+    @property
     def app_service(self) -> str | None: ...
     @app_service.setter
     def app_service(self, value: str) -> None:
         """app-service. Application service that owns the object."""
     def clear_app_service(self) -> None:
         """Clears ``app-service``."""
-    @property
-    def auto_lasthop(self) -> str | None: ...
-    @auto_lasthop.setter
-    def auto_lasthop(self, value: str) -> None:
-        """auto-lasthop. Controls automatic last-hop selection for return traffic. Default: ``default``."""
-    def clear_auto_lasthop(self) -> None:
-        """Clears ``auto-lasthop``."""
     @property
     def bwc_policy(self) -> str | None: ...
     @bwc_policy.setter
@@ -12328,82 +12544,12 @@ class VirtualEdit(Edit):
     def clear_bwc_policy(self) -> None:
         """Clears ``bwc-policy``."""
     @property
-    def cmp_enabled(self) -> str | None: ...
-    @cmp_enabled.setter
-    def cmp_enabled(self, value: str) -> None:
-        """cmp-enabled. Controls Clustered Multiprocessing acceleration on supported platforms. Default: ``yes``."""
-    def clear_cmp_enabled(self) -> None:
-        """Clears ``cmp-enabled``."""
-    @property
-    def connection_limit(self) -> int | None: ...
-    @connection_limit.setter
-    def connection_limit(self, value: int) -> None:
-        """connection-limit. Maximum concurrent connections handled by this listener."""
-    def clear_connection_limit(self) -> None:
-        """Clears ``connection-limit``."""
-    @property
-    def dhcp_relay(self) -> bool | None: ...
-    @dhcp_relay.setter
-    def dhcp_relay(self, value: bool) -> None:
-        """dhcp-relay. Relays DHCP requests to members of the selected pool. Default: ``pool-based``."""
-    def clear_dhcp_relay(self) -> None:
-        """Clears ``dhcp-relay``."""
-    @property
     def disabled(self) -> bool | None: ...
     @disabled.setter
     def disabled(self, value: bool) -> None:
         """disabled. Stops accepting new connections while allowing existing connections to finish. Default: ``true``."""
     def clear_disabled(self) -> None:
         """Clears ``disabled``."""
-    @property
-    def fallback_persistence(self) -> str | None: ...
-    @fallback_persistence.setter
-    def fallback_persistence(self, value: str) -> None:
-        """fallback-persistence. Persistence profile used when the default persistence profile is unavailable."""
-    def clear_fallback_persistence(self) -> None:
-        """Clears ``fallback-persistence``."""
-    @property
-    def flow_eviction_policy(self) -> str | None: ...
-    @flow_eviction_policy.setter
-    def flow_eviction_policy(self, value: str) -> None:
-        """flow-eviction-policy. Policy for evicting flows as connection usage approaches its limit."""
-    def clear_flow_eviction_policy(self) -> None:
-        """Clears ``flow-eviction-policy``."""
-    @property
-    def fw_enforced_policy(self) -> str | None: ...
-    @fw_enforced_policy.setter
-    def fw_enforced_policy(self, value: str) -> None:
-        """fw-enforced-policy. Firewall policy actively applied to traffic."""
-    def clear_fw_enforced_policy(self) -> None:
-        """Clears ``fw-enforced-policy``."""
-    @property
-    def fw_staged_policy(self) -> str | None: ...
-    @fw_staged_policy.setter
-    def fw_staged_policy(self, value: str) -> None:
-        """fw-staged-policy. Firewall policy evaluated in staged mode."""
-    def clear_fw_staged_policy(self) -> None:
-        """Clears ``fw-staged-policy``."""
-    @property
-    def gtm_score(self) -> int | None: ...
-    @gtm_score.setter
-    def gtm_score(self, value: int) -> None:
-        """gtm-score. Score available to BIG-IP DNS load-balancing decisions."""
-    def clear_gtm_score(self) -> None:
-        """Clears ``gtm-score``."""
-    @property
-    def internal(self) -> bool | None: ...
-    @internal.setter
-    def internal(self, value: bool) -> None:
-        """internal. Identifies a virtual used internally by another virtual, such as for content adaptation. Default: ``pool-based``."""
-    def clear_internal(self) -> None:
-        """Clears ``internal``."""
-    @property
-    def ip_forward(self) -> bool | None: ...
-    @ip_forward.setter
-    def ip_forward(self, value: bool) -> None:
-        """ip-forward. Forwards packets to the original destination without selecting a pool member. Default: ``pool-based``."""
-    def clear_ip_forward(self) -> None:
-        """Clears ``ip-forward``."""
     @property
     def ip_intelligence_policy(self) -> str | None: ...
     @ip_intelligence_policy.setter
@@ -12412,34 +12558,6 @@ class VirtualEdit(Edit):
     def clear_ip_intelligence_policy(self) -> None:
         """Clears ``ip-intelligence-policy``."""
     @property
-    def l2_forward(self) -> bool | None: ...
-    @l2_forward.setter
-    def l2_forward(self, value: bool) -> None:
-        """l2-forward. Enables Layer 2 forwarding for the applicable VLAN. Default: ``pool-based``."""
-    def clear_l2_forward(self) -> None:
-        """Clears ``l2-forward``."""
-    @property
-    def last_hop_pool(self) -> str | None: ...
-    @last_hop_pool.setter
-    def last_hop_pool(self, value: str) -> None:
-        """last-hop-pool. Pool of last-hop routers used for reply traffic."""
-    def clear_last_hop_pool(self) -> None:
-        """Clears ``last-hop-pool``."""
-    @property
-    def mask(self) -> str | None: ...
-    @mask.setter
-    def mask(self, value: str) -> None:
-        """mask. Address mask for matching a network virtual destination. Default: ``ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff``."""
-    def clear_mask(self) -> None:
-        """Clears ``mask``."""
-    @property
-    def mirror(self) -> str | None: ...
-    @mirror.setter
-    def mirror(self, value: str) -> None:
-        """mirror. Controls connection state mirroring to the standby member."""
-    def clear_mirror(self) -> None:
-        """Clears ``mirror``."""
-    @property
     def mobile_app_tunnel(self) -> str | None: ...
     @mobile_app_tunnel.setter
     def mobile_app_tunnel(self, value: str) -> None:
@@ -12447,82 +12565,12 @@ class VirtualEdit(Edit):
     def clear_mobile_app_tunnel(self) -> None:
         """Clears ``mobile-app-tunnel``."""
     @property
-    def nat64(self) -> str | None: ...
-    @nat64.setter
-    def nat64(self, value: str) -> None:
-        """nat64. Controls translation between IPv6 and IPv4 on the virtual. Default: ``disabled``."""
-    def clear_nat64(self) -> None:
-        """Clears ``nat64``."""
-    @property
     def tm_partition(self) -> str | None: ...
     @tm_partition.setter
     def tm_partition(self, value: str) -> None:
         """tm-partition. Administrative partition indicated by this property. Default: ``Common``."""
     def clear_tm_partition(self) -> None:
         """Clears ``tm-partition``."""
-    @property
-    def per_flow_request_access_policy(self) -> str | None: ...
-    @per_flow_request_access_policy.setter
-    def per_flow_request_access_policy(self, value: str) -> None:
-        """per-flow-request-access-policy. Per-flow request access policy reference."""
-    def clear_per_flow_request_access_policy(self) -> None:
-        """Clears ``per-flow-request-access-policy``."""
-    @property
-    def rate_class(self) -> str | None: ...
-    @rate_class.setter
-    def rate_class(self, value: str) -> None:
-        """rate-class. Name of the configured traffic rate class."""
-    def clear_rate_class(self) -> None:
-        """Clears ``rate-class``."""
-    @property
-    def rate_limit(self) -> str | None: ...
-    @rate_limit.setter
-    def rate_limit(self, value: str) -> None:
-        """rate-limit. Maximum accepted connection rate per second. Default: ``0``."""
-    def clear_rate_limit(self) -> None:
-        """Clears ``rate-limit``."""
-    @property
-    def rate_limit_dst_mask(self) -> int | None: ...
-    @rate_limit_dst_mask.setter
-    def rate_limit_dst_mask(self, value: int) -> None:
-        """rate-limit-dst-mask. Destination prefix length used for address-based rate-limit buckets. The value 0 means the full address. Default: ``0``."""
-    def clear_rate_limit_dst_mask(self) -> None:
-        """Clears ``rate-limit-dst-mask``."""
-    @property
-    def rate_limit_mode(self) -> str | None: ...
-    @rate_limit_mode.setter
-    def rate_limit_mode(self, value: str) -> None:
-        """rate-limit-mode. Selects whether rate limits are grouped by virtual, source address, destination address, or a combination. Default: ``object``."""
-    def clear_rate_limit_mode(self) -> None:
-        """Clears ``rate-limit-mode``."""
-    @property
-    def rate_limit_src_mask(self) -> int | None: ...
-    @rate_limit_src_mask.setter
-    def rate_limit_src_mask(self, value: int) -> None:
-        """rate-limit-src-mask. Source prefix length used for address-based rate-limit buckets. The value 0 means the full address. Default: ``0``."""
-    def clear_rate_limit_src_mask(self) -> None:
-        """Clears ``rate-limit-src-mask``."""
-    @property
-    def reject(self) -> bool | None: ...
-    @reject.setter
-    def reject(self, value: bool) -> None:
-        """reject. Rejects traffic addressed to this virtual. Default: ``pool-based``."""
-    def clear_reject(self) -> None:
-        """Clears ``reject``."""
-    @property
-    def service_down_immediate_action(self) -> str | None: ...
-    @service_down_immediate_action.setter
-    def service_down_immediate_action(self, value: str) -> None:
-        """service-down-immediate-action. Action on a new client SYN while the virtual is unavailable. Default: ``none``."""
-    def clear_service_down_immediate_action(self) -> None:
-        """Clears ``service-down-immediate-action``."""
-    @property
-    def service_policy(self) -> str | None: ...
-    @service_policy.setter
-    def service_policy(self, value: str) -> None:
-        """service-policy. Attached service policy name."""
-    def clear_service_policy(self) -> None:
-        """Clears ``service-policy``."""
     @property
     def snat(self) -> str | None: ...
     @snat.setter
@@ -12537,13 +12585,6 @@ class VirtualEdit(Edit):
         """snatpool. Legacy SNAT pool name. See the source address translation group."""
     def clear_snatpool(self) -> None:
         """Clears ``snatpool``."""
-    @property
-    def source_port(self) -> str | None: ...
-    @source_port.setter
-    def source_port(self, value: str) -> None:
-        """source-port. Controls whether source ports are preserved or translated. Default: ``preserve``."""
-    def clear_source_port(self) -> None:
-        """Clears ``source-port``."""
     @property
     def stateless(self) -> bool | None: ...
     @stateless.setter
@@ -12572,27 +12613,6 @@ class VirtualEdit(Edit):
         """traffic-acceleration-status. Shows whether the virtual uses a traffic acceleration profile. The system sets this value. Default: ``none``."""
     def clear_traffic_acceleration_status(self) -> None:
         """Clears ``traffic-acceleration-status``."""
-    @property
-    def translate_address(self) -> str | None: ...
-    @translate_address.setter
-    def translate_address(self, value: str) -> None:
-        """translate-address. Controls destination address translation to a pool member. Default: ``enabled``."""
-    def clear_translate_address(self) -> None:
-        """Clears ``translate-address``."""
-    @property
-    def translate_port(self) -> str | None: ...
-    @translate_port.setter
-    def translate_port(self, value: str) -> None:
-        """translate-port. Controls destination port translation to a pool member. Default: ``enabled``."""
-    def clear_translate_port(self) -> None:
-        """Clears ``translate-port``."""
-    @property
-    def transparent_nexthop(self) -> str | None: ...
-    @transparent_nexthop.setter
-    def transparent_nexthop(self, value: str) -> None:
-        """transparent-nexthop. Egress interface for the traffic. It preserves the Layer 2 address, and thus disables Layer 3 address translation."""
-    def clear_transparent_nexthop(self) -> None:
-        """Clears ``transparent-nexthop``."""
     @property
     def urldb_feed_policy(self) -> str | None: ...
     @urldb_feed_policy.setter

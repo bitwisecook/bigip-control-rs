@@ -15,7 +15,7 @@ import io.github.bitwisecook.bigip.kotlin.model.kind
 import io.github.bitwisecook.bigip.kotlin.model.ltm.edit
 import io.github.bitwisecook.bigip.kotlin.model.ltm.loadBalancingMode
 import io.github.bitwisecook.bigip.kotlin.model.ltm.description
-import io.github.bitwisecook.bigip.kotlin.model.ltm.allowSnat
+import io.github.bitwisecook.bigip.kotlin.model.ltm.trafficAccelerationStatus
 import io.github.bitwisecook.bigip.kotlin.model.ltm.members
 import io.github.bitwisecook.bigip.kotlin.model.ltm.node
 import io.github.bitwisecook.bigip.kotlin.model.ltm.ratio
@@ -73,8 +73,8 @@ suspend fun aClassReadsTypedProperties() = withDevice { _, device ->
 
 suspend fun aFieldThatTheLoadDidNotReadIsAnErrorNotNull() = withDevice { _, device ->
     val pool = checkout(device)
-    check(pool.fieldState("allow-snat") == FieldState.UNREAD)
-    val error = expect<NotLoadedException> { pool.allowSnat }
+    check(pool.fieldState("traffic-acceleration-status") == FieldState.UNREAD)
+    val error = expect<NotLoadedException> { pool.trafficAccelerationStatus }
     check(error.code() == "bigip.view.not-loaded")
 }
 

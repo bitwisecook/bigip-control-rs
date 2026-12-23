@@ -49,8 +49,8 @@ test("a class reads typed fields of an observation", async () => {
 
 test("a field that the load did not read is an error, not null", async () => {
   const { adaptor, checkout } = await loaded();
-  assert.equal(checkout.fieldState("allow-snat").state, "unread");
-  assert.throws(() => checkout.allowSnat, error => {
+  assert.equal(checkout.fieldState("traffic-acceleration-status").state, "unread");
+  assert.throws(() => checkout.trafficAccelerationStatus, error => {
     assert.ok(error instanceof NotLoadedError);
     assert.equal(error.code, "bigip.view.not-loaded");
     return true;

@@ -13670,9 +13670,18 @@ static inline bigip_got bigip_ltm_pool_get_min_active_members(bigip_ltm_pool obj
                                                               int64_t *value) {
     return bigip_model_integer(object.observation, "min-active-members", value);
 }
+/** Allow SNAT. Default: `yes`. */
+static inline bigip_got bigip_ltm_pool_get_allow_snat(bigip_ltm_pool object, const char **value) {
+    return bigip_model_text(object.observation, "allow-snat", value);
+}
 /** Health monitors. */
 static inline bigip_got bigip_ltm_pool_get_monitor(bigip_ltm_pool object, const char **value) {
     return bigip_model_text(object.observation, "monitor", value);
+}
+/** Autoscale group ID. */
+static inline bigip_got bigip_ltm_pool_get_autoscale_group_id(bigip_ltm_pool object,
+                                                              const char **value) {
+    return bigip_model_text(object.observation, "autoscale-group-id", value);
 }
 /** Members. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_ltm_pool_get_members(bigip_ltm_pool object, const char *name,
@@ -13685,93 +13694,84 @@ static inline bool bigip_ltm_pool_next_members(bigip_ltm_pool object, size_t *cu
     return bigip_model_next_part(object.observation, "ltm/pool/members", cursor, name,
                                  &part->observation);
 }
-/** allow-snat. Default: `yes`. */
-static inline bigip_got bigip_ltm_pool_get_allow_snat(bigip_ltm_pool object, const char **value) {
-    return bigip_model_text(object.observation, "allow-snat", value);
+/** Gateway failsafe device. */
+static inline bigip_got bigip_ltm_pool_get_gateway_failsafe_device(bigip_ltm_pool object,
+                                                                   const char **value) {
+    return bigip_model_text(object.observation, "gateway-failsafe-device", value);
+}
+/** Ignore persisted weight. Default: `disabled`. */
+static inline bigip_got bigip_ltm_pool_get_ignore_persisted_weight(bigip_ltm_pool object,
+                                                                   const char **value) {
+    return bigip_model_text(object.observation, "ignore-persisted-weight", value);
+}
+/** IP ToS to client. Default: `pass-through`. */
+static inline bigip_got bigip_ltm_pool_get_ip_tos_to_client(bigip_ltm_pool object,
+                                                            const char **value) {
+    return bigip_model_text(object.observation, "ip-tos-to-client", value);
+}
+/** IP ToS to server. Default: `pass-through`. */
+static inline bigip_got bigip_ltm_pool_get_ip_tos_to_server(bigip_ltm_pool object,
+                                                            const char **value) {
+    return bigip_model_text(object.observation, "ip-tos-to-server", value);
+}
+/** Link QoS to client. Default: `pass-through`. */
+static inline bigip_got bigip_ltm_pool_get_link_qos_to_client(bigip_ltm_pool object,
+                                                              const char **value) {
+    return bigip_model_text(object.observation, "link-qos-to-client", value);
+}
+/** Link QoS to server. Default: `pass-through`. */
+static inline bigip_got bigip_ltm_pool_get_link_qos_to_server(bigip_ltm_pool object,
+                                                              const char **value) {
+    return bigip_model_text(object.observation, "link-qos-to-server", value);
+}
+/** Minimum up members. Default: `0`. */
+static inline bigip_got bigip_ltm_pool_get_min_up_members(bigip_ltm_pool object, int64_t *value) {
+    return bigip_model_integer(object.observation, "min-up-members", value);
+}
+/** Minimum up members action. Default: `failover`. */
+static inline bigip_got bigip_ltm_pool_get_min_up_members_action(bigip_ltm_pool object,
+                                                                 const char **value) {
+    return bigip_model_text(object.observation, "min-up-members-action", value);
+}
+/** Minimum up members checking. Default: `disabled`. */
+static inline bigip_got bigip_ltm_pool_get_min_up_members_checking(bigip_ltm_pool object,
+                                                                   const char **value) {
+    return bigip_model_text(object.observation, "min-up-members-checking", value);
+}
+/** Queue depth limit. Default: `0`. */
+static inline bigip_got bigip_ltm_pool_get_queue_depth_limit(bigip_ltm_pool object,
+                                                             int64_t *value) {
+    return bigip_model_integer(object.observation, "queue-depth-limit", value);
+}
+/** Queue on connection limit. Default: `disabled`. */
+static inline bigip_got bigip_ltm_pool_get_queue_on_connection_limit(bigip_ltm_pool object,
+                                                                     const char **value) {
+    return bigip_model_text(object.observation, "queue-on-connection-limit", value);
+}
+/** Queue time limit. Default: `0`. */
+static inline bigip_got bigip_ltm_pool_get_queue_time_limit(bigip_ltm_pool object, int64_t *value) {
+    return bigip_model_integer(object.observation, "queue-time-limit", value);
+}
+/** Reselect tries. Default: `0`. */
+static inline bigip_got bigip_ltm_pool_get_reselect_tries(bigip_ltm_pool object, int64_t *value) {
+    return bigip_model_integer(object.observation, "reselect-tries", value);
+}
+/** Service down action. Default: `none`. */
+static inline bigip_got bigip_ltm_pool_get_service_down_action(bigip_ltm_pool object,
+                                                               const char **value) {
+    return bigip_model_text(object.observation, "service-down-action", value);
+}
+/** Slow ramp time. Default: `10`. */
+static inline bigip_got bigip_ltm_pool_get_slow_ramp_time(bigip_ltm_pool object, int64_t *value) {
+    return bigip_model_integer(object.observation, "slow-ramp-time", value);
 }
 /** app-service. */
 static inline bigip_got bigip_ltm_pool_get_app_service(bigip_ltm_pool object, const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
 }
-/** autoscale-group-id. */
-static inline bigip_got bigip_ltm_pool_get_autoscale_group_id(bigip_ltm_pool object,
-                                                              const char **value) {
-    return bigip_model_text(object.observation, "autoscale-group-id", value);
-}
-/** gateway-failsafe-device. */
-static inline bigip_got bigip_ltm_pool_get_gateway_failsafe_device(bigip_ltm_pool object,
-                                                                   const char **value) {
-    return bigip_model_text(object.observation, "gateway-failsafe-device", value);
-}
-/** ignore-persisted-weight. Default: `disabled`. */
-static inline bigip_got bigip_ltm_pool_get_ignore_persisted_weight(bigip_ltm_pool object,
-                                                                   const char **value) {
-    return bigip_model_text(object.observation, "ignore-persisted-weight", value);
-}
-/** ip-tos-to-client. Default: `65535`. */
-static inline bigip_got bigip_ltm_pool_get_ip_tos_to_client(bigip_ltm_pool object,
-                                                            const char **value) {
-    return bigip_model_text(object.observation, "ip-tos-to-client", value);
-}
-/** ip-tos-to-server. Default: `65535`. */
-static inline bigip_got bigip_ltm_pool_get_ip_tos_to_server(bigip_ltm_pool object,
-                                                            const char **value) {
-    return bigip_model_text(object.observation, "ip-tos-to-server", value);
-}
-/** link-qos-to-client. Default: `65535`. */
-static inline bigip_got bigip_ltm_pool_get_link_qos_to_client(bigip_ltm_pool object,
-                                                              const char **value) {
-    return bigip_model_text(object.observation, "link-qos-to-client", value);
-}
-/** link-qos-to-server. Default: `65535`. */
-static inline bigip_got bigip_ltm_pool_get_link_qos_to_server(bigip_ltm_pool object,
-                                                              const char **value) {
-    return bigip_model_text(object.observation, "link-qos-to-server", value);
-}
-/** min-up-members. Default: `0`. */
-static inline bigip_got bigip_ltm_pool_get_min_up_members(bigip_ltm_pool object, int64_t *value) {
-    return bigip_model_integer(object.observation, "min-up-members", value);
-}
-/** min-up-members-action. Default: `failover`. */
-static inline bigip_got bigip_ltm_pool_get_min_up_members_action(bigip_ltm_pool object,
-                                                                 const char **value) {
-    return bigip_model_text(object.observation, "min-up-members-action", value);
-}
-/** min-up-members-checking. Default: `disabled`. */
-static inline bigip_got bigip_ltm_pool_get_min_up_members_checking(bigip_ltm_pool object,
-                                                                   const char **value) {
-    return bigip_model_text(object.observation, "min-up-members-checking", value);
-}
 /** tm-partition. Default: `Common`. */
 static inline bigip_got bigip_ltm_pool_get_tm_partition(bigip_ltm_pool object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
-}
-/** queue-depth-limit. Default: `0`. */
-static inline bigip_got bigip_ltm_pool_get_queue_depth_limit(bigip_ltm_pool object,
-                                                             int64_t *value) {
-    return bigip_model_integer(object.observation, "queue-depth-limit", value);
-}
-/** queue-on-connection-limit. Default: `disabled`. */
-static inline bigip_got bigip_ltm_pool_get_queue_on_connection_limit(bigip_ltm_pool object,
-                                                                     const char **value) {
-    return bigip_model_text(object.observation, "queue-on-connection-limit", value);
-}
-/** queue-time-limit. Default: `0`. */
-static inline bigip_got bigip_ltm_pool_get_queue_time_limit(bigip_ltm_pool object, int64_t *value) {
-    return bigip_model_integer(object.observation, "queue-time-limit", value);
-}
-/** reselect-tries. Default: `0`. */
-static inline bigip_got bigip_ltm_pool_get_reselect_tries(bigip_ltm_pool object, int64_t *value) {
-    return bigip_model_integer(object.observation, "reselect-tries", value);
-}
-/** service-down-action. Default: `none`. */
-static inline bigip_got bigip_ltm_pool_get_service_down_action(bigip_ltm_pool object,
-                                                               const char **value) {
-    return bigip_model_text(object.observation, "service-down-action", value);
-}
-/** slow-ramp-time. Default: `10`. */
-static inline bigip_got bigip_ltm_pool_get_slow_ramp_time(bigip_ltm_pool object, int64_t *value) {
-    return bigip_model_integer(object.observation, "slow-ramp-time", value);
 }
 /** traffic-acceleration-status. Default: `none`. */
 static inline bigip_got bigip_ltm_pool_get_traffic_acceleration_status(bigip_ltm_pool object,
@@ -13831,23 +13831,6 @@ static inline bigip_result bigip_ltm_pool_clear_min_active_members(bigip_ltm_poo
                                                                    bigip_error **error) {
     return bigip_model_clear(&edit.edit, "min-active-members", error);
 }
-/** Sets `monitor`. */
-static inline bigip_result bigip_ltm_pool_set_monitor(bigip_ltm_pool_edit edit, const char *value,
-                                                      bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "monitor", value, error);
-}
-/** Gives `monitor` back its default. */
-static inline bigip_result bigip_ltm_pool_clear_monitor(bigip_ltm_pool_edit edit,
-                                                        bigip_error **error) {
-    return bigip_model_clear(&edit.edit, "monitor", error);
-}
-/** The edit of the part of a name in `members`. The edit borrows the name. */
-static inline bigip_ltm_pool_members_edit bigip_ltm_pool_edit_members(bigip_ltm_pool_edit edit,
-                                                                      const char *name) {
-    bigip_ltm_pool_members_edit part;
-    part.edit = bigip_model_edit_part(edit.edit, "members", name);
-    return part;
-}
 /** Sets `allow-snat`. */
 static inline bigip_result bigip_ltm_pool_set_allow_snat(bigip_ltm_pool_edit edit,
                                                          const char *value, bigip_error **error) {
@@ -13858,15 +13841,15 @@ static inline bigip_result bigip_ltm_pool_clear_allow_snat(bigip_ltm_pool_edit e
                                                            bigip_error **error) {
     return bigip_model_clear(&edit.edit, "allow-snat", error);
 }
-/** Sets `app-service`. */
-static inline bigip_result bigip_ltm_pool_set_app_service(bigip_ltm_pool_edit edit,
-                                                          const char *value, bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "app-service", value, error);
+/** Sets `monitor`. */
+static inline bigip_result bigip_ltm_pool_set_monitor(bigip_ltm_pool_edit edit, const char *value,
+                                                      bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "monitor", value, error);
 }
-/** Gives `app-service` back its default. */
-static inline bigip_result bigip_ltm_pool_clear_app_service(bigip_ltm_pool_edit edit,
-                                                            bigip_error **error) {
-    return bigip_model_clear(&edit.edit, "app-service", error);
+/** Gives `monitor` back its default. */
+static inline bigip_result bigip_ltm_pool_clear_monitor(bigip_ltm_pool_edit edit,
+                                                        bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "monitor", error);
 }
 /** Sets `autoscale-group-id`. */
 static inline bigip_result bigip_ltm_pool_set_autoscale_group_id(bigip_ltm_pool_edit edit,
@@ -13878,6 +13861,13 @@ static inline bigip_result bigip_ltm_pool_set_autoscale_group_id(bigip_ltm_pool_
 static inline bigip_result bigip_ltm_pool_clear_autoscale_group_id(bigip_ltm_pool_edit edit,
                                                                    bigip_error **error) {
     return bigip_model_clear(&edit.edit, "autoscale-group-id", error);
+}
+/** The edit of the part of a name in `members`. The edit borrows the name. */
+static inline bigip_ltm_pool_members_edit bigip_ltm_pool_edit_members(bigip_ltm_pool_edit edit,
+                                                                      const char *name) {
+    bigip_ltm_pool_members_edit part;
+    part.edit = bigip_model_edit_part(edit.edit, "members", name);
+    return part;
 }
 /** Sets `gateway-failsafe-device`. */
 static inline bigip_result bigip_ltm_pool_set_gateway_failsafe_device(bigip_ltm_pool_edit edit,
@@ -13977,16 +13967,6 @@ static inline bigip_result bigip_ltm_pool_clear_min_up_members_checking(bigip_lt
                                                                         bigip_error **error) {
     return bigip_model_clear(&edit.edit, "min-up-members-checking", error);
 }
-/** Sets `tm-partition`. */
-static inline bigip_result bigip_ltm_pool_set_tm_partition(bigip_ltm_pool_edit edit,
-                                                           const char *value, bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "tm-partition", value, error);
-}
-/** Gives `tm-partition` back its default. */
-static inline bigip_result bigip_ltm_pool_clear_tm_partition(bigip_ltm_pool_edit edit,
-                                                             bigip_error **error) {
-    return bigip_model_clear(&edit.edit, "tm-partition", error);
-}
 /** Sets `queue-depth-limit`. */
 static inline bigip_result
 bigip_ltm_pool_set_queue_depth_limit(bigip_ltm_pool_edit edit, int64_t value, bigip_error **error) {
@@ -14048,6 +14028,26 @@ static inline bigip_result bigip_ltm_pool_set_slow_ramp_time(bigip_ltm_pool_edit
 static inline bigip_result bigip_ltm_pool_clear_slow_ramp_time(bigip_ltm_pool_edit edit,
                                                                bigip_error **error) {
     return bigip_model_clear(&edit.edit, "slow-ramp-time", error);
+}
+/** Sets `app-service`. */
+static inline bigip_result bigip_ltm_pool_set_app_service(bigip_ltm_pool_edit edit,
+                                                          const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "app-service", value, error);
+}
+/** Gives `app-service` back its default. */
+static inline bigip_result bigip_ltm_pool_clear_app_service(bigip_ltm_pool_edit edit,
+                                                            bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "app-service", error);
+}
+/** Sets `tm-partition`. */
+static inline bigip_result bigip_ltm_pool_set_tm_partition(bigip_ltm_pool_edit edit,
+                                                           const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "tm-partition", value, error);
+}
+/** Gives `tm-partition` back its default. */
+static inline bigip_result bigip_ltm_pool_clear_tm_partition(bigip_ltm_pool_edit edit,
+                                                             bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "tm-partition", error);
 }
 /** Sets `traffic-acceleration-status`. */
 static inline bigip_result bigip_ltm_pool_set_traffic_acceleration_status(bigip_ltm_pool_edit edit,
@@ -22761,16 +22761,32 @@ static inline bigip_got bigip_ltm_virtual_get_description(bigip_ltm_virtual obje
                                                           const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
+/** Auto last hop. Controls automatic last-hop selection for return traffic. Default: `default`. */
+static inline bigip_got bigip_ltm_virtual_get_auto_lasthop(bigip_ltm_virtual object,
+                                                           const char **value) {
+    return bigip_model_text(object.observation, "auto-lasthop", value);
+}
 /** Destination. Listener address and service port. A BIG-IP address can include a route-domain
  * suffix. */
 static inline bigip_got bigip_ltm_virtual_get_destination(bigip_ltm_virtual object,
                                                           const char **value) {
     return bigip_model_text(object.observation, "destination", value);
 }
+/** CMP enabled. Controls Clustered Multiprocessing acceleration on supported platforms. Default:
+ * `yes`. */
+static inline bigip_got bigip_ltm_virtual_get_cmp_enabled(bigip_ltm_virtual object,
+                                                          const char **value) {
+    return bigip_model_text(object.observation, "cmp-enabled", value);
+}
 /** Protocol. IP protocol matched by the listener, such as TCP or UDP. Default: `any`. */
 static inline bigip_got bigip_ltm_virtual_get_ip_protocol(bigip_ltm_virtual object,
                                                           const char **value) {
     return bigip_model_text(object.observation, "ip-protocol", value);
+}
+/** Connection limit. Maximum concurrent connections handled by this listener. Default: `0`. */
+static inline bigip_got bigip_ltm_virtual_get_connection_limit(bigip_ltm_virtual object,
+                                                               int64_t *value) {
+    return bigip_model_integer(object.observation, "connection-limit", value);
 }
 /** Source address. Source address or network allowed to match this virtual. Default: `0.0.0.0/0`.
  */
@@ -22781,24 +22797,54 @@ static inline bigip_got bigip_ltm_virtual_get_source(bigip_ltm_virtual object, c
 static inline bigip_got bigip_ltm_virtual_get_enabled(bigip_ltm_virtual object, bool *value) {
     return bigip_model_flag(object.observation, "enabled", value);
 }
+/** Eviction protected. Default: `disabled`. */
+static inline bigip_got bigip_ltm_virtual_get_eviction_protected(bigip_ltm_virtual object,
+                                                                 const char **value) {
+    return bigip_model_text(object.observation, "eviction-protected", value);
+}
 /** Default pool. Default LTM pool that receives traffic unless policy or an iRule directs it
  * elsewhere. */
 static inline bigip_got bigip_ltm_virtual_get_default_pool(bigip_ltm_virtual object,
                                                            const char **value) {
     return bigip_model_text(object.observation, "default-pool", value);
 }
+/** Fallback persistence profile. Persistence profile used when the default persistence profile is
+ * unavailable. */
+static inline bigip_got bigip_ltm_virtual_get_fallback_persistence(bigip_ltm_virtual object,
+                                                                   const char **value) {
+    return bigip_model_text(object.observation, "fallback-persistence", value);
+}
+/** Flow eviction policy. Policy for evicting flows as connection usage approaches its limit. */
+static inline bigip_got bigip_ltm_virtual_get_flow_eviction_policy(bigip_ltm_virtual object,
+                                                                   const char **value) {
+    return bigip_model_text(object.observation, "flow-eviction-policy", value);
+}
 /** iRules. */
 static inline bigip_got bigip_ltm_virtual_get_rules(bigip_ltm_virtual object, bigip_links *value) {
     return bigip_model_links(object.observation, "rules", value);
+}
+/** Enforced firewall policy. Firewall policy actively applied to traffic. */
+static inline bigip_got bigip_ltm_virtual_get_fw_enforced_policy(bigip_ltm_virtual object,
+                                                                 const char **value) {
+    return bigip_model_text(object.observation, "fw-enforced-policy", value);
 }
 /** VLANs and tunnels. */
 static inline bigip_got bigip_ltm_virtual_get_vlans(bigip_ltm_virtual object, bigip_links *value) {
     return bigip_model_links(object.observation, "vlans", value);
 }
+/** Staged firewall policy. Firewall policy evaluated in staged mode. */
+static inline bigip_got bigip_ltm_virtual_get_fw_staged_policy(bigip_ltm_virtual object,
+                                                               const char **value) {
+    return bigip_model_text(object.observation, "fw-staged-policy", value);
+}
 /** VLAN list is an allow list. Interprets the selected VLAN list as an allow list for this virtual.
  * Default: `false`. */
 static inline bigip_got bigip_ltm_virtual_get_vlans_enabled(bigip_ltm_virtual object, bool *value) {
     return bigip_model_flag(object.observation, "vlans-enabled", value);
+}
+/** GTM score. Score available to BIG-IP DNS load-balancing decisions. Default: `0`. */
+static inline bigip_got bigip_ltm_virtual_get_gtm_score(bigip_ltm_virtual object, int64_t *value) {
+    return bigip_model_integer(object.observation, "gtm-score", value);
 }
 /** Traffic matching criteria. */
 static inline bigip_got bigip_ltm_virtual_get_traffic_matching_criteria(bigip_ltm_virtual object,
@@ -22810,165 +22856,155 @@ static inline bigip_got bigip_ltm_virtual_get_acmev2_challenge(bigip_ltm_virtual
                                                                const char **value) {
     return bigip_model_text(object.observation, "acmev2-challenge", value);
 }
+/** Last hop pool. Pool of last-hop routers used for reply traffic. */
+static inline bigip_got bigip_ltm_virtual_get_last_hop_pool(bigip_ltm_virtual object,
+                                                            const char **value) {
+    return bigip_model_text(object.observation, "last-hop-pool", value);
+}
+/** Mask. Address mask for matching a network virtual destination. Default:
+ * `ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff`. */
+static inline bigip_got bigip_ltm_virtual_get_mask(bigip_ltm_virtual object, const char **value) {
+    return bigip_model_text(object.observation, "mask", value);
+}
+/** Connection mirroring. Controls connection state mirroring to the standby member. Default:
+ * `disabled`. */
+static inline bigip_got bigip_ltm_virtual_get_mirror(bigip_ltm_virtual object, const char **value) {
+    return bigip_model_text(object.observation, "mirror", value);
+}
+/** NAT64. Controls translation between IPv6 and IPv4 on the virtual. Default: `disabled`. */
+static inline bigip_got bigip_ltm_virtual_get_nat64(bigip_ltm_virtual object, const char **value) {
+    return bigip_model_text(object.observation, "nat64", value);
+}
+/** Per flow request access policy. Per-flow request access policy reference. */
+static inline bigip_got
+bigip_ltm_virtual_get_per_flow_request_access_policy(bigip_ltm_virtual object, const char **value) {
+    return bigip_model_text(object.observation, "per-flow-request-access-policy", value);
+}
+/** Rate class. Name of the configured traffic rate class. */
+static inline bigip_got bigip_ltm_virtual_get_rate_class(bigip_ltm_virtual object,
+                                                         const char **value) {
+    return bigip_model_text(object.observation, "rate-class", value);
+}
+/** Connection rate limit. Maximum accepted connection rate per second. Default: `disabled`. */
+static inline bigip_got bigip_ltm_virtual_get_rate_limit(bigip_ltm_virtual object,
+                                                         const char **value) {
+    return bigip_model_text(object.observation, "rate-limit", value);
+}
+/** Rate limit destination mask. Destination prefix length used for address-based rate-limit
+ * buckets. The value 0 means the full address. Default: `0`. */
+static inline bigip_got bigip_ltm_virtual_get_rate_limit_dst_mask(bigip_ltm_virtual object,
+                                                                  int64_t *value) {
+    return bigip_model_integer(object.observation, "rate-limit-dst-mask", value);
+}
+/** Rate limit mode. Selects whether rate limits are grouped by virtual, source address, destination
+ * address, or a combination. Default: `object`. */
+static inline bigip_got bigip_ltm_virtual_get_rate_limit_mode(bigip_ltm_virtual object,
+                                                              const char **value) {
+    return bigip_model_text(object.observation, "rate-limit-mode", value);
+}
+/** Rate limit source mask. Source prefix length used for address-based rate-limit buckets. The
+ * value 0 means the full address. Default: `0`. */
+static inline bigip_got bigip_ltm_virtual_get_rate_limit_src_mask(bigip_ltm_virtual object,
+                                                                  int64_t *value) {
+    return bigip_model_integer(object.observation, "rate-limit-src-mask", value);
+}
+/** Server SSL uses SNI. Default: `disabled`. */
+static inline bigip_got bigip_ltm_virtual_get_serverssl_use_sni(bigip_ltm_virtual object,
+                                                                const char **value) {
+    return bigip_model_text(object.observation, "serverssl-use-sni", value);
+}
+/** Service down immediate action. Action on a new client SYN while the virtual is unavailable.
+ * Default: `none`. */
+static inline bigip_got
+bigip_ltm_virtual_get_service_down_immediate_action(bigip_ltm_virtual object, const char **value) {
+    return bigip_model_text(object.observation, "service-down-immediate-action", value);
+}
+/** Service policy. Attached service policy name. */
+static inline bigip_got bigip_ltm_virtual_get_service_policy(bigip_ltm_virtual object,
+                                                             const char **value) {
+    return bigip_model_text(object.observation, "service-policy", value);
+}
+/** Source port. Controls whether source ports are preserved or translated. Default: `preserve`. */
+static inline bigip_got bigip_ltm_virtual_get_source_port(bigip_ltm_virtual object,
+                                                          const char **value) {
+    return bigip_model_text(object.observation, "source-port", value);
+}
+/** Translate address. Controls destination address translation to a pool member. Default:
+ * `enabled`. */
+static inline bigip_got bigip_ltm_virtual_get_translate_address(bigip_ltm_virtual object,
+                                                                const char **value) {
+    return bigip_model_text(object.observation, "translate-address", value);
+}
+/** Translate port. Controls destination port translation to a pool member. Default: `enabled`. */
+static inline bigip_got bigip_ltm_virtual_get_translate_port(bigip_ltm_virtual object,
+                                                             const char **value) {
+    return bigip_model_text(object.observation, "translate-port", value);
+}
+/** Transparent next hop. Egress interface for the traffic. It preserves the Layer 2 address, and
+ * thus disables Layer 3 address translation. */
+static inline bigip_got bigip_ltm_virtual_get_transparent_nexthop(bigip_ltm_virtual object,
+                                                                  const char **value) {
+    return bigip_model_text(object.observation, "transparent-nexthop", value);
+}
+/** DHCP relay. Relays DHCP requests to members of the selected pool. Default: `false`. Only a
+ * replacement of the object changes it. */
+static inline bigip_got bigip_ltm_virtual_get_dhcp_relay(bigip_ltm_virtual object, bool *value) {
+    return bigip_model_flag(object.observation, "dhcp-relay", value);
+}
+/** Internal. Identifies a virtual used internally by another virtual, such as for content
+ * adaptation. Default: `false`. Only a replacement of the object changes it. */
+static inline bigip_got bigip_ltm_virtual_get_internal(bigip_ltm_virtual object, bool *value) {
+    return bigip_model_flag(object.observation, "internal", value);
+}
+/** IP forwarding. Forwards packets to the original destination without selecting a pool member.
+ * Default: `false`. Only a replacement of the object changes it. */
+static inline bigip_got bigip_ltm_virtual_get_ip_forward(bigip_ltm_virtual object, bool *value) {
+    return bigip_model_flag(object.observation, "ip-forward", value);
+}
+/** Layer 2 forwarding. Enables Layer 2 forwarding for the applicable VLAN. Default: `false`. Only a
+ * replacement of the object changes it. */
+static inline bigip_got bigip_ltm_virtual_get_l2_forward(bigip_ltm_virtual object, bool *value) {
+    return bigip_model_flag(object.observation, "l2-forward", value);
+}
+/** Reject. Rejects traffic addressed to this virtual. Default: `false`. Only a replacement of the
+ * object changes it. */
+static inline bigip_got bigip_ltm_virtual_get_reject(bigip_ltm_virtual object, bool *value) {
+    return bigip_model_flag(object.observation, "reject", value);
+}
 /** app-service. Application service that owns the object. */
 static inline bigip_got bigip_ltm_virtual_get_app_service(bigip_ltm_virtual object,
                                                           const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
-}
-/** auto-lasthop. Controls automatic last-hop selection for return traffic. Default: `default`. */
-static inline bigip_got bigip_ltm_virtual_get_auto_lasthop(bigip_ltm_virtual object,
-                                                           const char **value) {
-    return bigip_model_text(object.observation, "auto-lasthop", value);
 }
 /** bwc-policy. Bandwidth controller policy for inbound traffic. */
 static inline bigip_got bigip_ltm_virtual_get_bwc_policy(bigip_ltm_virtual object,
                                                          const char **value) {
     return bigip_model_text(object.observation, "bwc-policy", value);
 }
-/** cmp-enabled. Controls Clustered Multiprocessing acceleration on supported platforms. Default:
- * `yes`. */
-static inline bigip_got bigip_ltm_virtual_get_cmp_enabled(bigip_ltm_virtual object,
-                                                          const char **value) {
-    return bigip_model_text(object.observation, "cmp-enabled", value);
-}
-/** connection-limit. Maximum concurrent connections handled by this listener. */
-static inline bigip_got bigip_ltm_virtual_get_connection_limit(bigip_ltm_virtual object,
-                                                               int64_t *value) {
-    return bigip_model_integer(object.observation, "connection-limit", value);
-}
-/** dhcp-relay. Relays DHCP requests to members of the selected pool. Default: `pool-based`. */
-static inline bigip_got bigip_ltm_virtual_get_dhcp_relay(bigip_ltm_virtual object, bool *value) {
-    return bigip_model_flag(object.observation, "dhcp-relay", value);
-}
 /** disabled. Stops accepting new connections while allowing existing connections to finish.
  * Default: `true`. */
 static inline bigip_got bigip_ltm_virtual_get_disabled(bigip_ltm_virtual object, bool *value) {
     return bigip_model_flag(object.observation, "disabled", value);
-}
-/** fallback-persistence. Persistence profile used when the default persistence profile is
- * unavailable. */
-static inline bigip_got bigip_ltm_virtual_get_fallback_persistence(bigip_ltm_virtual object,
-                                                                   const char **value) {
-    return bigip_model_text(object.observation, "fallback-persistence", value);
 }
 /** null. The vendor table lists this label without defining a corresponding selector or behaviour.
  * The device sets it. */
 static inline bigip_got bigip_ltm_virtual_get_null(bigip_ltm_virtual object, const char **value) {
     return bigip_model_text(object.observation, "null", value);
 }
-/** flow-eviction-policy. Policy for evicting flows as connection usage approaches its limit. */
-static inline bigip_got bigip_ltm_virtual_get_flow_eviction_policy(bigip_ltm_virtual object,
-                                                                   const char **value) {
-    return bigip_model_text(object.observation, "flow-eviction-policy", value);
-}
-/** fw-enforced-policy. Firewall policy actively applied to traffic. */
-static inline bigip_got bigip_ltm_virtual_get_fw_enforced_policy(bigip_ltm_virtual object,
-                                                                 const char **value) {
-    return bigip_model_text(object.observation, "fw-enforced-policy", value);
-}
-/** fw-staged-policy. Firewall policy evaluated in staged mode. */
-static inline bigip_got bigip_ltm_virtual_get_fw_staged_policy(bigip_ltm_virtual object,
-                                                               const char **value) {
-    return bigip_model_text(object.observation, "fw-staged-policy", value);
-}
-/** gtm-score. Score available to BIG-IP DNS load-balancing decisions. */
-static inline bigip_got bigip_ltm_virtual_get_gtm_score(bigip_ltm_virtual object, int64_t *value) {
-    return bigip_model_integer(object.observation, "gtm-score", value);
-}
-/** internal. Identifies a virtual used internally by another virtual, such as for content
- * adaptation. Default: `pool-based`. */
-static inline bigip_got bigip_ltm_virtual_get_internal(bigip_ltm_virtual object, bool *value) {
-    return bigip_model_flag(object.observation, "internal", value);
-}
-/** ip-forward. Forwards packets to the original destination without selecting a pool member.
- * Default: `pool-based`. */
-static inline bigip_got bigip_ltm_virtual_get_ip_forward(bigip_ltm_virtual object, bool *value) {
-    return bigip_model_flag(object.observation, "ip-forward", value);
-}
 /** ip-intelligence-policy. Attached IP Intelligence policy. */
 static inline bigip_got bigip_ltm_virtual_get_ip_intelligence_policy(bigip_ltm_virtual object,
                                                                      const char **value) {
     return bigip_model_text(object.observation, "ip-intelligence-policy", value);
-}
-/** l2-forward. Enables Layer 2 forwarding for the applicable VLAN. Default: `pool-based`. */
-static inline bigip_got bigip_ltm_virtual_get_l2_forward(bigip_ltm_virtual object, bool *value) {
-    return bigip_model_flag(object.observation, "l2-forward", value);
-}
-/** last-hop-pool. Pool of last-hop routers used for reply traffic. */
-static inline bigip_got bigip_ltm_virtual_get_last_hop_pool(bigip_ltm_virtual object,
-                                                            const char **value) {
-    return bigip_model_text(object.observation, "last-hop-pool", value);
-}
-/** mask. Address mask for matching a network virtual destination. Default:
- * `ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff`. */
-static inline bigip_got bigip_ltm_virtual_get_mask(bigip_ltm_virtual object, const char **value) {
-    return bigip_model_text(object.observation, "mask", value);
-}
-/** mirror. Controls connection state mirroring to the standby member. */
-static inline bigip_got bigip_ltm_virtual_get_mirror(bigip_ltm_virtual object, const char **value) {
-    return bigip_model_text(object.observation, "mirror", value);
 }
 /** mobile-app-tunnel. Deprecated since version 13.1. Default: `disabled`. */
 static inline bigip_got bigip_ltm_virtual_get_mobile_app_tunnel(bigip_ltm_virtual object,
                                                                 const char **value) {
     return bigip_model_text(object.observation, "mobile-app-tunnel", value);
 }
-/** nat64. Controls translation between IPv6 and IPv4 on the virtual. Default: `disabled`. */
-static inline bigip_got bigip_ltm_virtual_get_nat64(bigip_ltm_virtual object, const char **value) {
-    return bigip_model_text(object.observation, "nat64", value);
-}
 /** tm-partition. Administrative partition indicated by this property. Default: `Common`. */
 static inline bigip_got bigip_ltm_virtual_get_tm_partition(bigip_ltm_virtual object,
                                                            const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
-}
-/** per-flow-request-access-policy. Per-flow request access policy reference. */
-static inline bigip_got
-bigip_ltm_virtual_get_per_flow_request_access_policy(bigip_ltm_virtual object, const char **value) {
-    return bigip_model_text(object.observation, "per-flow-request-access-policy", value);
-}
-/** rate-class. Name of the configured traffic rate class. */
-static inline bigip_got bigip_ltm_virtual_get_rate_class(bigip_ltm_virtual object,
-                                                         const char **value) {
-    return bigip_model_text(object.observation, "rate-class", value);
-}
-/** rate-limit. Maximum accepted connection rate per second. Default: `0`. */
-static inline bigip_got bigip_ltm_virtual_get_rate_limit(bigip_ltm_virtual object,
-                                                         const char **value) {
-    return bigip_model_text(object.observation, "rate-limit", value);
-}
-/** rate-limit-dst-mask. Destination prefix length used for address-based rate-limit buckets. The
- * value 0 means the full address. Default: `0`. */
-static inline bigip_got bigip_ltm_virtual_get_rate_limit_dst_mask(bigip_ltm_virtual object,
-                                                                  int64_t *value) {
-    return bigip_model_integer(object.observation, "rate-limit-dst-mask", value);
-}
-/** rate-limit-mode. Selects whether rate limits are grouped by virtual, source address, destination
- * address, or a combination. Default: `object`. */
-static inline bigip_got bigip_ltm_virtual_get_rate_limit_mode(bigip_ltm_virtual object,
-                                                              const char **value) {
-    return bigip_model_text(object.observation, "rate-limit-mode", value);
-}
-/** rate-limit-src-mask. Source prefix length used for address-based rate-limit buckets. The value 0
- * means the full address. Default: `0`. */
-static inline bigip_got bigip_ltm_virtual_get_rate_limit_src_mask(bigip_ltm_virtual object,
-                                                                  int64_t *value) {
-    return bigip_model_integer(object.observation, "rate-limit-src-mask", value);
-}
-/** reject. Rejects traffic addressed to this virtual. Default: `pool-based`. */
-static inline bigip_got bigip_ltm_virtual_get_reject(bigip_ltm_virtual object, bool *value) {
-    return bigip_model_flag(object.observation, "reject", value);
-}
-/** service-down-immediate-action. Action on a new client SYN while the virtual is unavailable.
- * Default: `none`. */
-static inline bigip_got
-bigip_ltm_virtual_get_service_down_immediate_action(bigip_ltm_virtual object, const char **value) {
-    return bigip_model_text(object.observation, "service-down-immediate-action", value);
-}
-/** service-policy. Attached service policy name. */
-static inline bigip_got bigip_ltm_virtual_get_service_policy(bigip_ltm_virtual object,
-                                                             const char **value) {
-    return bigip_model_text(object.observation, "service-policy", value);
 }
 /** snat. Legacy SNAT automap setting. Use the source address translation group on supported builds.
  */
@@ -22979,11 +23015,6 @@ static inline bigip_got bigip_ltm_virtual_get_snat(bigip_ltm_virtual object, con
 static inline bigip_got bigip_ltm_virtual_get_snatpool(bigip_ltm_virtual object,
                                                        const char **value) {
     return bigip_model_text(object.observation, "snatpool", value);
-}
-/** source-port. Controls whether source ports are preserved or translated. Default: `preserve`. */
-static inline bigip_got bigip_ltm_virtual_get_source_port(bigip_ltm_virtual object,
-                                                          const char **value) {
-    return bigip_model_text(object.observation, "source-port", value);
 }
 /** stateless. Distributes packets without retaining connection state. Default: `pool-based`. */
 static inline bigip_got bigip_ltm_virtual_get_stateless(bigip_ltm_virtual object, bool *value) {
@@ -23004,23 +23035,6 @@ static inline bigip_got bigip_ltm_virtual_get_throughput_capacity(bigip_ltm_virt
 static inline bigip_got bigip_ltm_virtual_get_traffic_acceleration_status(bigip_ltm_virtual object,
                                                                           const char **value) {
     return bigip_model_text(object.observation, "traffic-acceleration-status", value);
-}
-/** translate-address. Controls destination address translation to a pool member. Default:
- * `enabled`. */
-static inline bigip_got bigip_ltm_virtual_get_translate_address(bigip_ltm_virtual object,
-                                                                const char **value) {
-    return bigip_model_text(object.observation, "translate-address", value);
-}
-/** translate-port. Controls destination port translation to a pool member. Default: `enabled`. */
-static inline bigip_got bigip_ltm_virtual_get_translate_port(bigip_ltm_virtual object,
-                                                             const char **value) {
-    return bigip_model_text(object.observation, "translate-port", value);
-}
-/** transparent-nexthop. Egress interface for the traffic. It preserves the Layer 2 address, and
- * thus disables Layer 3 address translation. */
-static inline bigip_got bigip_ltm_virtual_get_transparent_nexthop(bigip_ltm_virtual object,
-                                                                  const char **value) {
-    return bigip_model_text(object.observation, "transparent-nexthop", value);
 }
 /** urldb-feed-policy. Legacy attached URL database feed policy. */
 static inline bigip_got bigip_ltm_virtual_get_urldb_feed_policy(bigip_ltm_virtual object,
@@ -23115,6 +23129,17 @@ static inline bigip_result bigip_ltm_virtual_clear_description(bigip_ltm_virtual
                                                                bigip_error **error) {
     return bigip_model_clear(&edit.edit, "description", error);
 }
+/** Sets `auto-lasthop`. */
+static inline bigip_result bigip_ltm_virtual_set_auto_lasthop(bigip_ltm_virtual_edit edit,
+                                                              const char *value,
+                                                              bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "auto-lasthop", value, error);
+}
+/** Gives `auto-lasthop` back its default. */
+static inline bigip_result bigip_ltm_virtual_clear_auto_lasthop(bigip_ltm_virtual_edit edit,
+                                                                bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "auto-lasthop", error);
+}
 /** Sets `destination`. */
 static inline bigip_result bigip_ltm_virtual_set_destination(bigip_ltm_virtual_edit edit,
                                                              const char *value,
@@ -23126,6 +23151,17 @@ static inline bigip_result bigip_ltm_virtual_clear_destination(bigip_ltm_virtual
                                                                bigip_error **error) {
     return bigip_model_clear(&edit.edit, "destination", error);
 }
+/** Sets `cmp-enabled`. */
+static inline bigip_result bigip_ltm_virtual_set_cmp_enabled(bigip_ltm_virtual_edit edit,
+                                                             const char *value,
+                                                             bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "cmp-enabled", value, error);
+}
+/** Gives `cmp-enabled` back its default. */
+static inline bigip_result bigip_ltm_virtual_clear_cmp_enabled(bigip_ltm_virtual_edit edit,
+                                                               bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "cmp-enabled", error);
+}
 /** Sets `ip-protocol`. */
 static inline bigip_result bigip_ltm_virtual_set_ip_protocol(bigip_ltm_virtual_edit edit,
                                                              const char *value,
@@ -23136,6 +23172,17 @@ static inline bigip_result bigip_ltm_virtual_set_ip_protocol(bigip_ltm_virtual_e
 static inline bigip_result bigip_ltm_virtual_clear_ip_protocol(bigip_ltm_virtual_edit edit,
                                                                bigip_error **error) {
     return bigip_model_clear(&edit.edit, "ip-protocol", error);
+}
+/** Sets `connection-limit`. */
+static inline bigip_result bigip_ltm_virtual_set_connection_limit(bigip_ltm_virtual_edit edit,
+                                                                  int64_t value,
+                                                                  bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "connection-limit", value, error);
+}
+/** Gives `connection-limit` back its default. */
+static inline bigip_result bigip_ltm_virtual_clear_connection_limit(bigip_ltm_virtual_edit edit,
+                                                                    bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "connection-limit", error);
 }
 /** Sets `source`. */
 static inline bigip_result bigip_ltm_virtual_set_source(bigip_ltm_virtual_edit edit,
@@ -23157,6 +23204,17 @@ static inline bigip_result bigip_ltm_virtual_clear_enabled(bigip_ltm_virtual_edi
                                                            bigip_error **error) {
     return bigip_model_clear(&edit.edit, "enabled", error);
 }
+/** Sets `eviction-protected`. */
+static inline bigip_result bigip_ltm_virtual_set_eviction_protected(bigip_ltm_virtual_edit edit,
+                                                                    const char *value,
+                                                                    bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "eviction-protected", value, error);
+}
+/** Gives `eviction-protected` back its default. */
+static inline bigip_result bigip_ltm_virtual_clear_eviction_protected(bigip_ltm_virtual_edit edit,
+                                                                      bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "eviction-protected", error);
+}
 /** Sets `default-pool`. */
 static inline bigip_result bigip_ltm_virtual_set_default_pool(bigip_ltm_virtual_edit edit,
                                                               const char *value,
@@ -23167,136 +23225,6 @@ static inline bigip_result bigip_ltm_virtual_set_default_pool(bigip_ltm_virtual_
 static inline bigip_result bigip_ltm_virtual_clear_default_pool(bigip_ltm_virtual_edit edit,
                                                                 bigip_error **error) {
     return bigip_model_clear(&edit.edit, "default-pool", error);
-}
-/** Sets `rules`. */
-static inline bigip_result bigip_ltm_virtual_set_rules(bigip_ltm_virtual_edit edit,
-                                                       const char *const *names, size_t count,
-                                                       bigip_error **error) {
-    return bigip_model_set_links(&edit.edit, "rules", names, count, error);
-}
-/** Gives `rules` back its default. */
-static inline bigip_result bigip_ltm_virtual_clear_rules(bigip_ltm_virtual_edit edit,
-                                                         bigip_error **error) {
-    return bigip_model_clear(&edit.edit, "rules", error);
-}
-/** Sets `vlans`. */
-static inline bigip_result bigip_ltm_virtual_set_vlans(bigip_ltm_virtual_edit edit,
-                                                       const char *const *names, size_t count,
-                                                       bigip_error **error) {
-    return bigip_model_set_links(&edit.edit, "vlans", names, count, error);
-}
-/** Gives `vlans` back its default. */
-static inline bigip_result bigip_ltm_virtual_clear_vlans(bigip_ltm_virtual_edit edit,
-                                                         bigip_error **error) {
-    return bigip_model_clear(&edit.edit, "vlans", error);
-}
-/** Sets `vlans-enabled`. */
-static inline bigip_result bigip_ltm_virtual_set_vlans_enabled(bigip_ltm_virtual_edit edit,
-                                                               bool value, bigip_error **error) {
-    return bigip_model_set_flag(&edit.edit, "vlans-enabled", value, error);
-}
-/** Gives `vlans-enabled` back its default. */
-static inline bigip_result bigip_ltm_virtual_clear_vlans_enabled(bigip_ltm_virtual_edit edit,
-                                                                 bigip_error **error) {
-    return bigip_model_clear(&edit.edit, "vlans-enabled", error);
-}
-/** Sets `traffic-matching-criteria`. */
-static inline bigip_result
-bigip_ltm_virtual_set_traffic_matching_criteria(bigip_ltm_virtual_edit edit, const char *value,
-                                                bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "traffic-matching-criteria", value, error);
-}
-/** Gives `traffic-matching-criteria` back its default. */
-static inline bigip_result
-bigip_ltm_virtual_clear_traffic_matching_criteria(bigip_ltm_virtual_edit edit,
-                                                  bigip_error **error) {
-    return bigip_model_clear(&edit.edit, "traffic-matching-criteria", error);
-}
-/** Sets `acmev2-challenge`. */
-static inline bigip_result bigip_ltm_virtual_set_acmev2_challenge(bigip_ltm_virtual_edit edit,
-                                                                  const char *value,
-                                                                  bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "acmev2-challenge", value, error);
-}
-/** Gives `acmev2-challenge` back its default. */
-static inline bigip_result bigip_ltm_virtual_clear_acmev2_challenge(bigip_ltm_virtual_edit edit,
-                                                                    bigip_error **error) {
-    return bigip_model_clear(&edit.edit, "acmev2-challenge", error);
-}
-/** Sets `app-service`. */
-static inline bigip_result bigip_ltm_virtual_set_app_service(bigip_ltm_virtual_edit edit,
-                                                             const char *value,
-                                                             bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "app-service", value, error);
-}
-/** Gives `app-service` back its default. */
-static inline bigip_result bigip_ltm_virtual_clear_app_service(bigip_ltm_virtual_edit edit,
-                                                               bigip_error **error) {
-    return bigip_model_clear(&edit.edit, "app-service", error);
-}
-/** Sets `auto-lasthop`. */
-static inline bigip_result bigip_ltm_virtual_set_auto_lasthop(bigip_ltm_virtual_edit edit,
-                                                              const char *value,
-                                                              bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "auto-lasthop", value, error);
-}
-/** Gives `auto-lasthop` back its default. */
-static inline bigip_result bigip_ltm_virtual_clear_auto_lasthop(bigip_ltm_virtual_edit edit,
-                                                                bigip_error **error) {
-    return bigip_model_clear(&edit.edit, "auto-lasthop", error);
-}
-/** Sets `bwc-policy`. */
-static inline bigip_result bigip_ltm_virtual_set_bwc_policy(bigip_ltm_virtual_edit edit,
-                                                            const char *value,
-                                                            bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "bwc-policy", value, error);
-}
-/** Gives `bwc-policy` back its default. */
-static inline bigip_result bigip_ltm_virtual_clear_bwc_policy(bigip_ltm_virtual_edit edit,
-                                                              bigip_error **error) {
-    return bigip_model_clear(&edit.edit, "bwc-policy", error);
-}
-/** Sets `cmp-enabled`. */
-static inline bigip_result bigip_ltm_virtual_set_cmp_enabled(bigip_ltm_virtual_edit edit,
-                                                             const char *value,
-                                                             bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "cmp-enabled", value, error);
-}
-/** Gives `cmp-enabled` back its default. */
-static inline bigip_result bigip_ltm_virtual_clear_cmp_enabled(bigip_ltm_virtual_edit edit,
-                                                               bigip_error **error) {
-    return bigip_model_clear(&edit.edit, "cmp-enabled", error);
-}
-/** Sets `connection-limit`. */
-static inline bigip_result bigip_ltm_virtual_set_connection_limit(bigip_ltm_virtual_edit edit,
-                                                                  int64_t value,
-                                                                  bigip_error **error) {
-    return bigip_model_set_integer(&edit.edit, "connection-limit", value, error);
-}
-/** Gives `connection-limit` back its default. */
-static inline bigip_result bigip_ltm_virtual_clear_connection_limit(bigip_ltm_virtual_edit edit,
-                                                                    bigip_error **error) {
-    return bigip_model_clear(&edit.edit, "connection-limit", error);
-}
-/** Sets `dhcp-relay`. */
-static inline bigip_result bigip_ltm_virtual_set_dhcp_relay(bigip_ltm_virtual_edit edit, bool value,
-                                                            bigip_error **error) {
-    return bigip_model_set_flag(&edit.edit, "dhcp-relay", value, error);
-}
-/** Gives `dhcp-relay` back its default. */
-static inline bigip_result bigip_ltm_virtual_clear_dhcp_relay(bigip_ltm_virtual_edit edit,
-                                                              bigip_error **error) {
-    return bigip_model_clear(&edit.edit, "dhcp-relay", error);
-}
-/** Sets `disabled`. */
-static inline bigip_result bigip_ltm_virtual_set_disabled(bigip_ltm_virtual_edit edit, bool value,
-                                                          bigip_error **error) {
-    return bigip_model_set_flag(&edit.edit, "disabled", value, error);
-}
-/** Gives `disabled` back its default. */
-static inline bigip_result bigip_ltm_virtual_clear_disabled(bigip_ltm_virtual_edit edit,
-                                                            bigip_error **error) {
-    return bigip_model_clear(&edit.edit, "disabled", error);
 }
 /** Sets `fallback-persistence`. */
 static inline bigip_result bigip_ltm_virtual_set_fallback_persistence(bigip_ltm_virtual_edit edit,
@@ -23320,6 +23248,17 @@ static inline bigip_result bigip_ltm_virtual_clear_flow_eviction_policy(bigip_lt
                                                                         bigip_error **error) {
     return bigip_model_clear(&edit.edit, "flow-eviction-policy", error);
 }
+/** Sets `rules`. */
+static inline bigip_result bigip_ltm_virtual_set_rules(bigip_ltm_virtual_edit edit,
+                                                       const char *const *names, size_t count,
+                                                       bigip_error **error) {
+    return bigip_model_set_links(&edit.edit, "rules", names, count, error);
+}
+/** Gives `rules` back its default. */
+static inline bigip_result bigip_ltm_virtual_clear_rules(bigip_ltm_virtual_edit edit,
+                                                         bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "rules", error);
+}
 /** Sets `fw-enforced-policy`. */
 static inline bigip_result bigip_ltm_virtual_set_fw_enforced_policy(bigip_ltm_virtual_edit edit,
                                                                     const char *value,
@@ -23330,6 +23269,17 @@ static inline bigip_result bigip_ltm_virtual_set_fw_enforced_policy(bigip_ltm_vi
 static inline bigip_result bigip_ltm_virtual_clear_fw_enforced_policy(bigip_ltm_virtual_edit edit,
                                                                       bigip_error **error) {
     return bigip_model_clear(&edit.edit, "fw-enforced-policy", error);
+}
+/** Sets `vlans`. */
+static inline bigip_result bigip_ltm_virtual_set_vlans(bigip_ltm_virtual_edit edit,
+                                                       const char *const *names, size_t count,
+                                                       bigip_error **error) {
+    return bigip_model_set_links(&edit.edit, "vlans", names, count, error);
+}
+/** Gives `vlans` back its default. */
+static inline bigip_result bigip_ltm_virtual_clear_vlans(bigip_ltm_virtual_edit edit,
+                                                         bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "vlans", error);
 }
 /** Sets `fw-staged-policy`. */
 static inline bigip_result bigip_ltm_virtual_set_fw_staged_policy(bigip_ltm_virtual_edit edit,
@@ -23342,6 +23292,16 @@ static inline bigip_result bigip_ltm_virtual_clear_fw_staged_policy(bigip_ltm_vi
                                                                     bigip_error **error) {
     return bigip_model_clear(&edit.edit, "fw-staged-policy", error);
 }
+/** Sets `vlans-enabled`. */
+static inline bigip_result bigip_ltm_virtual_set_vlans_enabled(bigip_ltm_virtual_edit edit,
+                                                               bool value, bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "vlans-enabled", value, error);
+}
+/** Gives `vlans-enabled` back its default. */
+static inline bigip_result bigip_ltm_virtual_clear_vlans_enabled(bigip_ltm_virtual_edit edit,
+                                                                 bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "vlans-enabled", error);
+}
 /** Sets `gtm-score`. */
 static inline bigip_result bigip_ltm_virtual_set_gtm_score(bigip_ltm_virtual_edit edit,
                                                            int64_t value, bigip_error **error) {
@@ -23352,46 +23312,28 @@ static inline bigip_result bigip_ltm_virtual_clear_gtm_score(bigip_ltm_virtual_e
                                                              bigip_error **error) {
     return bigip_model_clear(&edit.edit, "gtm-score", error);
 }
-/** Sets `internal`. */
-static inline bigip_result bigip_ltm_virtual_set_internal(bigip_ltm_virtual_edit edit, bool value,
-                                                          bigip_error **error) {
-    return bigip_model_set_flag(&edit.edit, "internal", value, error);
-}
-/** Gives `internal` back its default. */
-static inline bigip_result bigip_ltm_virtual_clear_internal(bigip_ltm_virtual_edit edit,
-                                                            bigip_error **error) {
-    return bigip_model_clear(&edit.edit, "internal", error);
-}
-/** Sets `ip-forward`. */
-static inline bigip_result bigip_ltm_virtual_set_ip_forward(bigip_ltm_virtual_edit edit, bool value,
-                                                            bigip_error **error) {
-    return bigip_model_set_flag(&edit.edit, "ip-forward", value, error);
-}
-/** Gives `ip-forward` back its default. */
-static inline bigip_result bigip_ltm_virtual_clear_ip_forward(bigip_ltm_virtual_edit edit,
-                                                              bigip_error **error) {
-    return bigip_model_clear(&edit.edit, "ip-forward", error);
-}
-/** Sets `ip-intelligence-policy`. */
-static inline bigip_result bigip_ltm_virtual_set_ip_intelligence_policy(bigip_ltm_virtual_edit edit,
-                                                                        const char *value,
-                                                                        bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "ip-intelligence-policy", value, error);
-}
-/** Gives `ip-intelligence-policy` back its default. */
+/** Sets `traffic-matching-criteria`. */
 static inline bigip_result
-bigip_ltm_virtual_clear_ip_intelligence_policy(bigip_ltm_virtual_edit edit, bigip_error **error) {
-    return bigip_model_clear(&edit.edit, "ip-intelligence-policy", error);
+bigip_ltm_virtual_set_traffic_matching_criteria(bigip_ltm_virtual_edit edit, const char *value,
+                                                bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "traffic-matching-criteria", value, error);
 }
-/** Sets `l2-forward`. */
-static inline bigip_result bigip_ltm_virtual_set_l2_forward(bigip_ltm_virtual_edit edit, bool value,
-                                                            bigip_error **error) {
-    return bigip_model_set_flag(&edit.edit, "l2-forward", value, error);
+/** Gives `traffic-matching-criteria` back its default. */
+static inline bigip_result
+bigip_ltm_virtual_clear_traffic_matching_criteria(bigip_ltm_virtual_edit edit,
+                                                  bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "traffic-matching-criteria", error);
 }
-/** Gives `l2-forward` back its default. */
-static inline bigip_result bigip_ltm_virtual_clear_l2_forward(bigip_ltm_virtual_edit edit,
-                                                              bigip_error **error) {
-    return bigip_model_clear(&edit.edit, "l2-forward", error);
+/** Sets `acmev2-challenge`. */
+static inline bigip_result bigip_ltm_virtual_set_acmev2_challenge(bigip_ltm_virtual_edit edit,
+                                                                  const char *value,
+                                                                  bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "acmev2-challenge", value, error);
+}
+/** Gives `acmev2-challenge` back its default. */
+static inline bigip_result bigip_ltm_virtual_clear_acmev2_challenge(bigip_ltm_virtual_edit edit,
+                                                                    bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "acmev2-challenge", error);
 }
 /** Sets `last-hop-pool`. */
 static inline bigip_result bigip_ltm_virtual_set_last_hop_pool(bigip_ltm_virtual_edit edit,
@@ -23424,17 +23366,6 @@ static inline bigip_result bigip_ltm_virtual_clear_mirror(bigip_ltm_virtual_edit
                                                           bigip_error **error) {
     return bigip_model_clear(&edit.edit, "mirror", error);
 }
-/** Sets `mobile-app-tunnel`. */
-static inline bigip_result bigip_ltm_virtual_set_mobile_app_tunnel(bigip_ltm_virtual_edit edit,
-                                                                   const char *value,
-                                                                   bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "mobile-app-tunnel", value, error);
-}
-/** Gives `mobile-app-tunnel` back its default. */
-static inline bigip_result bigip_ltm_virtual_clear_mobile_app_tunnel(bigip_ltm_virtual_edit edit,
-                                                                     bigip_error **error) {
-    return bigip_model_clear(&edit.edit, "mobile-app-tunnel", error);
-}
 /** Sets `nat64`. */
 static inline bigip_result bigip_ltm_virtual_set_nat64(bigip_ltm_virtual_edit edit,
                                                        const char *value, bigip_error **error) {
@@ -23444,17 +23375,6 @@ static inline bigip_result bigip_ltm_virtual_set_nat64(bigip_ltm_virtual_edit ed
 static inline bigip_result bigip_ltm_virtual_clear_nat64(bigip_ltm_virtual_edit edit,
                                                          bigip_error **error) {
     return bigip_model_clear(&edit.edit, "nat64", error);
-}
-/** Sets `tm-partition`. */
-static inline bigip_result bigip_ltm_virtual_set_tm_partition(bigip_ltm_virtual_edit edit,
-                                                              const char *value,
-                                                              bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "tm-partition", value, error);
-}
-/** Gives `tm-partition` back its default. */
-static inline bigip_result bigip_ltm_virtual_clear_tm_partition(bigip_ltm_virtual_edit edit,
-                                                                bigip_error **error) {
-    return bigip_model_clear(&edit.edit, "tm-partition", error);
 }
 /** Sets `per-flow-request-access-policy`. */
 static inline bigip_result
@@ -23523,15 +23443,16 @@ static inline bigip_result bigip_ltm_virtual_clear_rate_limit_src_mask(bigip_ltm
                                                                        bigip_error **error) {
     return bigip_model_clear(&edit.edit, "rate-limit-src-mask", error);
 }
-/** Sets `reject`. */
-static inline bigip_result bigip_ltm_virtual_set_reject(bigip_ltm_virtual_edit edit, bool value,
-                                                        bigip_error **error) {
-    return bigip_model_set_flag(&edit.edit, "reject", value, error);
+/** Sets `serverssl-use-sni`. */
+static inline bigip_result bigip_ltm_virtual_set_serverssl_use_sni(bigip_ltm_virtual_edit edit,
+                                                                   const char *value,
+                                                                   bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "serverssl-use-sni", value, error);
 }
-/** Gives `reject` back its default. */
-static inline bigip_result bigip_ltm_virtual_clear_reject(bigip_ltm_virtual_edit edit,
-                                                          bigip_error **error) {
-    return bigip_model_clear(&edit.edit, "reject", error);
+/** Gives `serverssl-use-sni` back its default. */
+static inline bigip_result bigip_ltm_virtual_clear_serverssl_use_sni(bigip_ltm_virtual_edit edit,
+                                                                     bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "serverssl-use-sni", error);
 }
 /** Sets `service-down-immediate-action`. */
 static inline bigip_result
@@ -23556,6 +23477,165 @@ static inline bigip_result bigip_ltm_virtual_clear_service_policy(bigip_ltm_virt
                                                                   bigip_error **error) {
     return bigip_model_clear(&edit.edit, "service-policy", error);
 }
+/** Sets `source-port`. */
+static inline bigip_result bigip_ltm_virtual_set_source_port(bigip_ltm_virtual_edit edit,
+                                                             const char *value,
+                                                             bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "source-port", value, error);
+}
+/** Gives `source-port` back its default. */
+static inline bigip_result bigip_ltm_virtual_clear_source_port(bigip_ltm_virtual_edit edit,
+                                                               bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "source-port", error);
+}
+/** Sets `translate-address`. */
+static inline bigip_result bigip_ltm_virtual_set_translate_address(bigip_ltm_virtual_edit edit,
+                                                                   const char *value,
+                                                                   bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "translate-address", value, error);
+}
+/** Gives `translate-address` back its default. */
+static inline bigip_result bigip_ltm_virtual_clear_translate_address(bigip_ltm_virtual_edit edit,
+                                                                     bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "translate-address", error);
+}
+/** Sets `translate-port`. */
+static inline bigip_result bigip_ltm_virtual_set_translate_port(bigip_ltm_virtual_edit edit,
+                                                                const char *value,
+                                                                bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "translate-port", value, error);
+}
+/** Gives `translate-port` back its default. */
+static inline bigip_result bigip_ltm_virtual_clear_translate_port(bigip_ltm_virtual_edit edit,
+                                                                  bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "translate-port", error);
+}
+/** Sets `transparent-nexthop`. */
+static inline bigip_result bigip_ltm_virtual_set_transparent_nexthop(bigip_ltm_virtual_edit edit,
+                                                                     const char *value,
+                                                                     bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "transparent-nexthop", value, error);
+}
+/** Gives `transparent-nexthop` back its default. */
+static inline bigip_result bigip_ltm_virtual_clear_transparent_nexthop(bigip_ltm_virtual_edit edit,
+                                                                       bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "transparent-nexthop", error);
+}
+/** Sets `dhcp-relay`. */
+static inline bigip_result bigip_ltm_virtual_set_dhcp_relay(bigip_ltm_virtual_edit edit, bool value,
+                                                            bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "dhcp-relay", value, error);
+}
+/** Gives `dhcp-relay` back its default. */
+static inline bigip_result bigip_ltm_virtual_clear_dhcp_relay(bigip_ltm_virtual_edit edit,
+                                                              bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "dhcp-relay", error);
+}
+/** Sets `internal`. */
+static inline bigip_result bigip_ltm_virtual_set_internal(bigip_ltm_virtual_edit edit, bool value,
+                                                          bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "internal", value, error);
+}
+/** Gives `internal` back its default. */
+static inline bigip_result bigip_ltm_virtual_clear_internal(bigip_ltm_virtual_edit edit,
+                                                            bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "internal", error);
+}
+/** Sets `ip-forward`. */
+static inline bigip_result bigip_ltm_virtual_set_ip_forward(bigip_ltm_virtual_edit edit, bool value,
+                                                            bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "ip-forward", value, error);
+}
+/** Gives `ip-forward` back its default. */
+static inline bigip_result bigip_ltm_virtual_clear_ip_forward(bigip_ltm_virtual_edit edit,
+                                                              bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "ip-forward", error);
+}
+/** Sets `l2-forward`. */
+static inline bigip_result bigip_ltm_virtual_set_l2_forward(bigip_ltm_virtual_edit edit, bool value,
+                                                            bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "l2-forward", value, error);
+}
+/** Gives `l2-forward` back its default. */
+static inline bigip_result bigip_ltm_virtual_clear_l2_forward(bigip_ltm_virtual_edit edit,
+                                                              bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "l2-forward", error);
+}
+/** Sets `reject`. */
+static inline bigip_result bigip_ltm_virtual_set_reject(bigip_ltm_virtual_edit edit, bool value,
+                                                        bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "reject", value, error);
+}
+/** Gives `reject` back its default. */
+static inline bigip_result bigip_ltm_virtual_clear_reject(bigip_ltm_virtual_edit edit,
+                                                          bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "reject", error);
+}
+/** Sets `app-service`. */
+static inline bigip_result bigip_ltm_virtual_set_app_service(bigip_ltm_virtual_edit edit,
+                                                             const char *value,
+                                                             bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "app-service", value, error);
+}
+/** Gives `app-service` back its default. */
+static inline bigip_result bigip_ltm_virtual_clear_app_service(bigip_ltm_virtual_edit edit,
+                                                               bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "app-service", error);
+}
+/** Sets `bwc-policy`. */
+static inline bigip_result bigip_ltm_virtual_set_bwc_policy(bigip_ltm_virtual_edit edit,
+                                                            const char *value,
+                                                            bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "bwc-policy", value, error);
+}
+/** Gives `bwc-policy` back its default. */
+static inline bigip_result bigip_ltm_virtual_clear_bwc_policy(bigip_ltm_virtual_edit edit,
+                                                              bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "bwc-policy", error);
+}
+/** Sets `disabled`. */
+static inline bigip_result bigip_ltm_virtual_set_disabled(bigip_ltm_virtual_edit edit, bool value,
+                                                          bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "disabled", value, error);
+}
+/** Gives `disabled` back its default. */
+static inline bigip_result bigip_ltm_virtual_clear_disabled(bigip_ltm_virtual_edit edit,
+                                                            bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "disabled", error);
+}
+/** Sets `ip-intelligence-policy`. */
+static inline bigip_result bigip_ltm_virtual_set_ip_intelligence_policy(bigip_ltm_virtual_edit edit,
+                                                                        const char *value,
+                                                                        bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "ip-intelligence-policy", value, error);
+}
+/** Gives `ip-intelligence-policy` back its default. */
+static inline bigip_result
+bigip_ltm_virtual_clear_ip_intelligence_policy(bigip_ltm_virtual_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "ip-intelligence-policy", error);
+}
+/** Sets `mobile-app-tunnel`. */
+static inline bigip_result bigip_ltm_virtual_set_mobile_app_tunnel(bigip_ltm_virtual_edit edit,
+                                                                   const char *value,
+                                                                   bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "mobile-app-tunnel", value, error);
+}
+/** Gives `mobile-app-tunnel` back its default. */
+static inline bigip_result bigip_ltm_virtual_clear_mobile_app_tunnel(bigip_ltm_virtual_edit edit,
+                                                                     bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "mobile-app-tunnel", error);
+}
+/** Sets `tm-partition`. */
+static inline bigip_result bigip_ltm_virtual_set_tm_partition(bigip_ltm_virtual_edit edit,
+                                                              const char *value,
+                                                              bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "tm-partition", value, error);
+}
+/** Gives `tm-partition` back its default. */
+static inline bigip_result bigip_ltm_virtual_clear_tm_partition(bigip_ltm_virtual_edit edit,
+                                                                bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "tm-partition", error);
+}
 /** Sets `snat`. */
 static inline bigip_result bigip_ltm_virtual_set_snat(bigip_ltm_virtual_edit edit,
                                                       const char *value, bigip_error **error) {
@@ -23575,17 +23655,6 @@ static inline bigip_result bigip_ltm_virtual_set_snatpool(bigip_ltm_virtual_edit
 static inline bigip_result bigip_ltm_virtual_clear_snatpool(bigip_ltm_virtual_edit edit,
                                                             bigip_error **error) {
     return bigip_model_clear(&edit.edit, "snatpool", error);
-}
-/** Sets `source-port`. */
-static inline bigip_result bigip_ltm_virtual_set_source_port(bigip_ltm_virtual_edit edit,
-                                                             const char *value,
-                                                             bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "source-port", value, error);
-}
-/** Gives `source-port` back its default. */
-static inline bigip_result bigip_ltm_virtual_clear_source_port(bigip_ltm_virtual_edit edit,
-                                                               bigip_error **error) {
-    return bigip_model_clear(&edit.edit, "source-port", error);
 }
 /** Sets `stateless`. */
 static inline bigip_result bigip_ltm_virtual_set_stateless(bigip_ltm_virtual_edit edit, bool value,
@@ -23630,39 +23699,6 @@ static inline bigip_result
 bigip_ltm_virtual_clear_traffic_acceleration_status(bigip_ltm_virtual_edit edit,
                                                     bigip_error **error) {
     return bigip_model_clear(&edit.edit, "traffic-acceleration-status", error);
-}
-/** Sets `translate-address`. */
-static inline bigip_result bigip_ltm_virtual_set_translate_address(bigip_ltm_virtual_edit edit,
-                                                                   const char *value,
-                                                                   bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "translate-address", value, error);
-}
-/** Gives `translate-address` back its default. */
-static inline bigip_result bigip_ltm_virtual_clear_translate_address(bigip_ltm_virtual_edit edit,
-                                                                     bigip_error **error) {
-    return bigip_model_clear(&edit.edit, "translate-address", error);
-}
-/** Sets `translate-port`. */
-static inline bigip_result bigip_ltm_virtual_set_translate_port(bigip_ltm_virtual_edit edit,
-                                                                const char *value,
-                                                                bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "translate-port", value, error);
-}
-/** Gives `translate-port` back its default. */
-static inline bigip_result bigip_ltm_virtual_clear_translate_port(bigip_ltm_virtual_edit edit,
-                                                                  bigip_error **error) {
-    return bigip_model_clear(&edit.edit, "translate-port", error);
-}
-/** Sets `transparent-nexthop`. */
-static inline bigip_result bigip_ltm_virtual_set_transparent_nexthop(bigip_ltm_virtual_edit edit,
-                                                                     const char *value,
-                                                                     bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "transparent-nexthop", value, error);
-}
-/** Gives `transparent-nexthop` back its default. */
-static inline bigip_result bigip_ltm_virtual_clear_transparent_nexthop(bigip_ltm_virtual_edit edit,
-                                                                       bigip_error **error) {
-    return bigip_model_clear(&edit.edit, "transparent-nexthop", error);
 }
 /** Sets `urldb-feed-policy`. */
 static inline bigip_result bigip_ltm_virtual_set_urldb_feed_policy(bigip_ltm_virtual_edit edit,

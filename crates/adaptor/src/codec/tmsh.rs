@@ -1176,7 +1176,8 @@ fn tmsh_change(
 }
 
 /// The word of a flag with two keywords, such as `vlans-enabled` and
-/// `vlans-disabled`. Neither takes a value.
+/// `vlans-disabled`, or of a flag that only a create sets, such as `ip-forward`.
+/// None of them takes a value.
 fn flag_word(
     kind: &Kind,
     key: &ObjectRef,
@@ -1184,6 +1185,9 @@ fn flag_word(
     change: &Change,
 ) -> Option<Result<String, Problem>> {
     let known = field(kind, name)?;
+    if known.fixed && *change == Change::Set(Value::Flag(true)) {
+        return Some(Ok(known.tmsh.to_string()));
+    }
     let (opposite, _) = known.opposite.as_ref()?;
     let on = match change {
         Change::Set(Value::Flag(on)) => *on,

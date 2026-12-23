@@ -23,6 +23,7 @@ use serde_json::{Value, json};
 pub mod access;
 pub mod firewall;
 pub mod gtm;
+mod traffic;
 pub mod waf;
 
 /// One pool member.
@@ -73,6 +74,8 @@ pub struct Pool {
     pub monitored: bool,
     /// The monitor rule that a create gave.
     pub monitor: Option<String>,
+    /// The other options that a write gave, with their REST names.
+    pub options: serde_json::Map<String, Value>,
 }
 
 impl Pool {
@@ -165,6 +168,7 @@ impl Default for Pool {
             generation: 0,
             monitored: false,
             monitor: None,
+            options: serde_json::Map::new(),
         }
     }
 }
@@ -704,7 +708,10 @@ impl Device {
     /// The tmsh text of one pool, as `list ltm pool` gives it.
     #[must_use]
     pub fn tmsh_pool(&self, pool: &str) -> Option<String> {
+        let options = traffic::text(&self.state().pool_json(pool)?);
+        let header = format!("ltm pool {pool} {{\n");
         let text = self.saved_pool(pool)?;
+        let text = text.replacen(&header, &format!("{header}{options}"), 1);
         // After `cd /`, tmsh writes the name of the object relative to `/`.
         Some(text.replacen(
             &format!("ltm pool {pool}"),
@@ -944,6 +951,18 @@ impl State {
         )
     }
 
+    /// The REST form of a pool.
+    #[must_use]
+    pub fn pool(&self, name: &str) -> Option<Value> {
+        self.pool_json(name)
+    }
+
+    /// The REST form of a virtual server.
+    #[must_use]
+    pub fn virtual_server(&self, name: &str) -> Option<Value> {
+        self.virtual_json(name)
+    }
+
     fn pool_json(&self, name: &str) -> Option<Value> {
         let pool = self.pools.get(name)?;
         let items: Vec<Value> = pool
@@ -959,9 +978,12 @@ impl State {
             })
             .collect();
         let (partition, short) = name.trim_start_matches('/').split_once('/').unwrap();
-        let mut json = json!({"kind": "tm:ltm:pool:poolstate", "name": short, "partition": partition, "fullPath": name,
+        let mut json = traffic::pool_defaults();
+        let own = json!({"kind": "tm:ltm:pool:poolstate", "name": short, "partition": partition, "fullPath": name,
                     "generation": pool.generation, "loadBalancingMode": pool.mode,
                     "membersReference": {"isSubcollection": true, "items": items}});
+        json.as_object_mut()?.extend(traffic::fields(own));
+        json.as_object_mut()?.extend(pool.options.clone());
         if let Some(monitor) = &pool.monitor {
             json["monitor"] = json!(monitor);
         }
@@ -1366,11 +1388,7 @@ impl State {
                         "01071753:3: The source address translation type cannot support pool";
                     return Err((400, text.into()));
                 }
-                for field in ["description", native] {
-                    if let Some(value) = body.get(field) {
-                        fields.insert(field.into(), value.clone());
-                    }
-                }
+                traffic::keep(fields, body);
             }
             _ => return Err((400, format!("unsupported {method} on {name}/{tail}"))),
         }
@@ -1401,17 +1419,8 @@ impl State {
         if text("ipProtocol") == "tcp" && !profiles.iter().any(|name| name.contains("tcp")) {
             profiles.push("/Common/tcp".into());
         }
-        let mut fields = body.as_object().cloned().unwrap_or_default();
-        for field in [
-            "name",
-            "partition",
-            "subPath",
-            "profiles",
-            "destination",
-            "enabled",
-        ] {
-            fields.remove(field);
-        }
+        let mut fields = serde_json::Map::new();
+        traffic::keep(&mut fields, body);
         fields
             .entry("sourceAddressTranslation")
             .or_insert_with(|| json!({"type": "none"}));
@@ -1492,12 +1501,13 @@ impl State {
             .collect();
         let listener = self.listeners.get(name);
         let destination = listener.map_or("10.0.0.1:80", |listener| &listener.destination);
-        let mut object = json!({
+        let mut object = traffic::virtual_defaults();
+        object.as_object_mut()?.extend(traffic::fields(json!({
             "kind": "tm:ltm:virtual:virtualstate", "name": short, "partition": partition,
             "fullPath": name, "generation": self.generation,
             "destination": format!("/{partition}/{destination}"), "ipProtocol": "tcp",
             "profilesReference": {"link": "x", "isSubcollection": true, "items": items},
-        });
+        })));
         if let Some(listener) = listener {
             let state = if listener.enabled {
                 "enabled"
@@ -1582,6 +1592,7 @@ impl State {
                 monitor: body["monitor"].as_str().map(str::to_owned),
                 ..Pool::default()
             };
+            traffic::keep(&mut pool.options, body);
             if body.get("members").is_some() {
                 pool.replace_members(&name, body, generation)?;
             }
@@ -1638,10 +1649,13 @@ impl State {
                     pool.add_member(&pool_name, body, generation)?;
                 }
                 ("PATCH", None) if body.get("members").is_none() => {
-                    let mode = body["loadBalancingMode"]
-                        .as_str()
-                        .ok_or((400, "loadBalancingMode must be a string".to_owned()))?;
-                    pool.mode = mode.into();
+                    if let Some(mode) = body.get("loadBalancingMode") {
+                        let mode = mode
+                            .as_str()
+                            .ok_or((400, "loadBalancingMode must be a string".to_owned()))?;
+                        pool.mode = mode.into();
+                    }
+                    traffic::keep(&mut pool.options, body);
                 }
                 ("PATCH" | "PUT", None) => pool.replace_members(&pool_name, body, generation)?,
                 _ => return Err((400, format!("unsupported {method} {route}"))),
@@ -2325,6 +2339,9 @@ impl Device {
             state.monitors.clone(),
             state.firewall.clone(),
             state.generation,
+            state.virtuals.clone(),
+            state.listeners.clone(),
+            state.virtual_fields.clone(),
         );
         let mut folder = "/Common".to_owned();
         let mut inside = false;
@@ -2349,6 +2366,11 @@ impl Device {
                 }
                 [verb, "ltm", "data-group", "internal", name, rest @ ..] if inside => {
                     tmsh_group_line(&mut state, &folder, line, verb, name, rest)
+                }
+                [verb, "ltm", "pool" | "virtual", name, ..]
+                    if inside && traffic::whole(line, verb) =>
+                {
+                    traffic::line(&mut state, line, verb, words[2], name)
                 }
                 ["modify", "ltm", "pool", name, rest @ ..] if inside => {
                     tmsh_pool_line(&mut state, &folder, line, name, rest)
@@ -2391,6 +2413,9 @@ impl Device {
                 state.monitors,
                 state.firewall,
                 state.generation,
+                state.virtuals,
+                state.listeners,
+                state.virtual_fields,
             ) = saved;
         }
         if let Some(message) = failure.filter(|_| submitted) {
@@ -2575,6 +2600,9 @@ impl Device {
         }
         if let Some((_, name)) = command.split_once("list ltm rule ") {
             return self.tmsh_rule(name.split(' ').next().unwrap_or_default());
+        }
+        if let Some((_, rest)) = command.split_once("list ltm virtual ") {
+            return self.tmsh_virtual(rest.split(' ').next().unwrap_or_default());
         }
         if command.contains("list ltm pool") {
             return match self.tmsh_pool(&name) {

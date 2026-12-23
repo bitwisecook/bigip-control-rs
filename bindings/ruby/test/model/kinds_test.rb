@@ -45,8 +45,8 @@ class KindsTest < Minitest::Test
 
   def test_a_field_that_the_load_did_not_read_is_an_error_not_nil
     _, _, checkout = loaded
-    assert_equal :unread, checkout.field_state("allow-snat").state
-    raised = assert_raises(BigIP::NotLoadedError) { checkout.allow_snat }
+    assert_equal :unread, checkout.field_state("traffic-acceleration-status").state
+    raised = assert_raises(BigIP::NotLoadedError) { checkout.traffic_acceleration_status }
     assert_equal "bigip.view.not-loaded", raised.code
     assert_kind_of KeyError, raised
   end

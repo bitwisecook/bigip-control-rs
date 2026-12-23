@@ -57,10 +57,10 @@ func code(of body: () throws -> Void) -> String? {
         let (_, device) = try await opened()
         let (key, view) = try await loaded(device)
         let checkout = try Ltm.Pool(try #require(view[key]))
-        #expect(checkout.fieldState("allow-snat") == .unread)
-        #expect(code { _ = try checkout.allowSnat } == "bigip.view.not-loaded")
+        #expect(checkout.fieldState("traffic-acceleration-status") == .unread)
+        #expect(code { _ = try checkout.trafficAccelerationStatus } == "bigip.view.not-loaded")
         do {
-            _ = try checkout.allowSnat
+            _ = try checkout.trafficAccelerationStatus
         } catch .notLoaded(let detail) {
             #expect(detail.retry == "refresh")
         }

@@ -1415,6 +1415,13 @@ extension Asm {
             }
         }
 
+        /// Behavioural enforcement.
+        public var enableBehavioralEnforcement: Swift.Bool? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.flag(observation, Self.kind, "enable-behavioral-enforcement")
+            }
+        }
+
         /// Maximum cookie header length.
         public var maximumCookieHeaderLength: Swift.String? {
             get throws(BigipErrors.BigipError) {
@@ -1426,6 +1433,27 @@ extension Asm {
         public var maximumHttpHeaderLength: Swift.String? {
             get throws(BigipErrors.BigipError) {
                 try BigipModel._Read.text(observation, Self.kind, "maximum-http-header-length")
+            }
+        }
+
+        /// Database protection.
+        public var databaseProtectionEnabled: Swift.Bool? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.flag(observation, Self.kind, "database-protection-enabled")
+            }
+        }
+
+        /// Source of the user for database protection.
+        public var databaseProtectionUserSource: Swift.String? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "database-protection-user-source")
+            }
+        }
+
+        /// Inspect file uploads for viruses.
+        public var inspectHttpUploads: Swift.Bool? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.flag(observation, Self.kind, "inspect-http-uploads")
             }
         }
 
@@ -1453,6 +1481,95 @@ extension Asm {
             get throws(BigipErrors.BigipError) {
                 try BigipModel._Read.flag(observation, Self.kind, "signature-staging")
             }
+        }
+
+        /// Data guard.
+        public var dataGuardEnabled: Swift.Bool? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.flag(observation, Self.kind, "data-guard-enabled")
+            }
+        }
+
+        /// Data guard: credit card numbers.
+        public var dataGuardCreditCardNumbers: Swift.Bool? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.flag(observation, Self.kind, "data-guard-credit-card-numbers")
+            }
+        }
+
+        /// Data guard: US social security numbers.
+        public var dataGuardUsSocialSecurityNumbers: Swift.Bool? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.flag(observation, Self.kind, "data-guard-us-social-security-numbers")
+            }
+        }
+
+        /// Data guard: custom patterns.
+        public var dataGuardCustomPatterns: Swift.Bool? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.flag(observation, Self.kind, "data-guard-custom-patterns")
+            }
+        }
+
+        /// Data guard: exception patterns.
+        public var dataGuardExceptionPatterns: Swift.Bool? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.flag(observation, Self.kind, "data-guard-exception-patterns")
+            }
+        }
+
+        /// Data guard: file content detection.
+        public var dataGuardFileContentDetection: Swift.Bool? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.flag(observation, Self.kind, "data-guard-file-content-detection")
+            }
+        }
+
+        /// Data guard: mask the data.
+        public var dataGuardMaskData: Swift.Bool? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.flag(observation, Self.kind, "data-guard-mask-data")
+            }
+        }
+
+        /// Data guard: URLs that it applies to.
+        public var dataGuardEnforcementMode: Swift.String? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "data-guard-enforcement-mode")
+            }
+        }
+
+        /// Data guard: last digits of a card number to show.
+        public var dataGuardLastCcnDigitsToExpose: Swift.Int64? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "data-guard-last-ccn-digits-to-expose")
+            }
+        }
+
+        /// Data guard: last digits of a social security number to show.
+        public var dataGuardLastSsnDigitsToExpose: Swift.Int64? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "data-guard-last-ssn-digits-to-expose")
+            }
+        }
+
+        /// CSRF protection.
+        public var csrfProtectionEnabled: Swift.Bool? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.flag(observation, Self.kind, "csrf-protection-enabled")
+            }
+        }
+
+        /// CSRF token expiration, in seconds.
+        public var csrfExpirationTime: Swift.Int64? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "csrf-expiration-time")
+            }
+        }
+
+        /// CSRF protection for HTTPS only.
+        public var csrfSslOnly: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.flag(observation, Self.kind, "csrf-ssl-only") }
         }
 
         /// URLs.
@@ -1624,6 +1741,15 @@ extension Asm {
             try _target.clear("enable-event-correlation")
         }
 
+        /// Sets `enable-behavioral-enforcement`.
+        public func set(enableBehavioralEnforcement value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("enable-behavioral-enforcement", .flag(value))
+        }
+        /// Gives `enable-behavioral-enforcement` back its default.
+        public func clearEnableBehavioralEnforcement() throws(BigipErrors.BigipError) {
+            try _target.clear("enable-behavioral-enforcement")
+        }
+
         /// Sets `maximum-cookie-header-length`.
         public func set(maximumCookieHeaderLength value: Swift.String) throws(BigipErrors.BigipError) {
             try _target.set("maximum-cookie-header-length", .text(value))
@@ -1640,6 +1766,33 @@ extension Asm {
         /// Gives `maximum-http-header-length` back its default.
         public func clearMaximumHttpHeaderLength() throws(BigipErrors.BigipError) {
             try _target.clear("maximum-http-header-length")
+        }
+
+        /// Sets `database-protection-enabled`.
+        public func set(databaseProtectionEnabled value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("database-protection-enabled", .flag(value))
+        }
+        /// Gives `database-protection-enabled` back its default.
+        public func clearDatabaseProtectionEnabled() throws(BigipErrors.BigipError) {
+            try _target.clear("database-protection-enabled")
+        }
+
+        /// Sets `database-protection-user-source`.
+        public func set(databaseProtectionUserSource value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("database-protection-user-source", .text(value))
+        }
+        /// Gives `database-protection-user-source` back its default.
+        public func clearDatabaseProtectionUserSource() throws(BigipErrors.BigipError) {
+            try _target.clear("database-protection-user-source")
+        }
+
+        /// Sets `inspect-http-uploads`.
+        public func set(inspectHttpUploads value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("inspect-http-uploads", .flag(value))
+        }
+        /// Gives `inspect-http-uploads` back its default.
+        public func clearInspectHttpUploads() throws(BigipErrors.BigipError) {
+            try _target.clear("inspect-http-uploads")
         }
 
         /// Sets `fully-automatic-learning`.
@@ -1673,6 +1826,119 @@ extension Asm {
         }
         /// Gives `signature-staging` back its default.
         public func clearSignatureStaging() throws(BigipErrors.BigipError) { try _target.clear("signature-staging") }
+
+        /// Sets `data-guard-enabled`.
+        public func set(dataGuardEnabled value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("data-guard-enabled", .flag(value))
+        }
+        /// Gives `data-guard-enabled` back its default.
+        public func clearDataGuardEnabled() throws(BigipErrors.BigipError) { try _target.clear("data-guard-enabled") }
+
+        /// Sets `data-guard-credit-card-numbers`.
+        public func set(dataGuardCreditCardNumbers value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("data-guard-credit-card-numbers", .flag(value))
+        }
+        /// Gives `data-guard-credit-card-numbers` back its default.
+        public func clearDataGuardCreditCardNumbers() throws(BigipErrors.BigipError) {
+            try _target.clear("data-guard-credit-card-numbers")
+        }
+
+        /// Sets `data-guard-us-social-security-numbers`.
+        public func set(dataGuardUsSocialSecurityNumbers value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("data-guard-us-social-security-numbers", .flag(value))
+        }
+        /// Gives `data-guard-us-social-security-numbers` back its default.
+        public func clearDataGuardUsSocialSecurityNumbers() throws(BigipErrors.BigipError) {
+            try _target.clear("data-guard-us-social-security-numbers")
+        }
+
+        /// Sets `data-guard-custom-patterns`.
+        public func set(dataGuardCustomPatterns value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("data-guard-custom-patterns", .flag(value))
+        }
+        /// Gives `data-guard-custom-patterns` back its default.
+        public func clearDataGuardCustomPatterns() throws(BigipErrors.BigipError) {
+            try _target.clear("data-guard-custom-patterns")
+        }
+
+        /// Sets `data-guard-exception-patterns`.
+        public func set(dataGuardExceptionPatterns value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("data-guard-exception-patterns", .flag(value))
+        }
+        /// Gives `data-guard-exception-patterns` back its default.
+        public func clearDataGuardExceptionPatterns() throws(BigipErrors.BigipError) {
+            try _target.clear("data-guard-exception-patterns")
+        }
+
+        /// Sets `data-guard-file-content-detection`.
+        public func set(dataGuardFileContentDetection value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("data-guard-file-content-detection", .flag(value))
+        }
+        /// Gives `data-guard-file-content-detection` back its default.
+        public func clearDataGuardFileContentDetection() throws(BigipErrors.BigipError) {
+            try _target.clear("data-guard-file-content-detection")
+        }
+
+        /// Sets `data-guard-mask-data`.
+        public func set(dataGuardMaskData value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("data-guard-mask-data", .flag(value))
+        }
+        /// Gives `data-guard-mask-data` back its default.
+        public func clearDataGuardMaskData() throws(BigipErrors.BigipError) {
+            try _target.clear("data-guard-mask-data")
+        }
+
+        /// Sets `data-guard-enforcement-mode`.
+        public func set(dataGuardEnforcementMode value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("data-guard-enforcement-mode", .text(value))
+        }
+        /// Gives `data-guard-enforcement-mode` back its default.
+        public func clearDataGuardEnforcementMode() throws(BigipErrors.BigipError) {
+            try _target.clear("data-guard-enforcement-mode")
+        }
+
+        /// Sets `data-guard-last-ccn-digits-to-expose`.
+        public func set(dataGuardLastCcnDigitsToExpose value: Swift.Int64) throws(BigipErrors.BigipError) {
+            try _target.set("data-guard-last-ccn-digits-to-expose", .integer(value))
+        }
+        /// Gives `data-guard-last-ccn-digits-to-expose` back its default.
+        public func clearDataGuardLastCcnDigitsToExpose() throws(BigipErrors.BigipError) {
+            try _target.clear("data-guard-last-ccn-digits-to-expose")
+        }
+
+        /// Sets `data-guard-last-ssn-digits-to-expose`.
+        public func set(dataGuardLastSsnDigitsToExpose value: Swift.Int64) throws(BigipErrors.BigipError) {
+            try _target.set("data-guard-last-ssn-digits-to-expose", .integer(value))
+        }
+        /// Gives `data-guard-last-ssn-digits-to-expose` back its default.
+        public func clearDataGuardLastSsnDigitsToExpose() throws(BigipErrors.BigipError) {
+            try _target.clear("data-guard-last-ssn-digits-to-expose")
+        }
+
+        /// Sets `csrf-protection-enabled`.
+        public func set(csrfProtectionEnabled value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("csrf-protection-enabled", .flag(value))
+        }
+        /// Gives `csrf-protection-enabled` back its default.
+        public func clearCsrfProtectionEnabled() throws(BigipErrors.BigipError) {
+            try _target.clear("csrf-protection-enabled")
+        }
+
+        /// Sets `csrf-expiration-time`.
+        public func set(csrfExpirationTime value: Swift.Int64) throws(BigipErrors.BigipError) {
+            try _target.set("csrf-expiration-time", .integer(value))
+        }
+        /// Gives `csrf-expiration-time` back its default.
+        public func clearCsrfExpirationTime() throws(BigipErrors.BigipError) {
+            try _target.clear("csrf-expiration-time")
+        }
+
+        /// Sets `csrf-ssl-only`.
+        public func set(csrfSslOnly value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("csrf-ssl-only", .flag(value))
+        }
+        /// Gives `csrf-ssl-only` back its default.
+        public func clearCsrfSslOnly() throws(BigipErrors.BigipError) { try _target.clear("csrf-ssl-only") }
 
         /// The edits of the parts of `urls`, by name.
         public var urls: BigipModel.PartsEdit<BigipModel.Asm.PolicyUrlEdit> { BigipModel.PartsEdit(_target, "urls") }
@@ -1854,6 +2120,20 @@ extension Asm {
                 try BigipModel._Read.flag(observation, Self.kind, "accessible-only-through-the-http-protocol")
             }
         }
+
+        /// Base64 decoding of the value.
+        public var decodeValueAsBase64: Swift.String? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "decode-value-as-base64")
+            }
+        }
+
+        /// Mask value in logs.
+        public var maskValueInLogs: Swift.Bool? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.flag(observation, Self.kind, "mask-value-in-logs")
+            }
+        }
     }
 
     /// The changes to one `asm/policy/cookie` in a transaction. Each `set` sets a field, and each `clear`
@@ -1934,6 +2214,22 @@ extension Asm {
         public func clearAccessibleOnlyThroughTheHttpProtocol() throws(BigipErrors.BigipError) {
             try _target.clear("accessible-only-through-the-http-protocol")
         }
+
+        /// Sets `decode-value-as-base64`.
+        public func set(decodeValueAsBase64 value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("decode-value-as-base64", .text(value))
+        }
+        /// Gives `decode-value-as-base64` back its default.
+        public func clearDecodeValueAsBase64() throws(BigipErrors.BigipError) {
+            try _target.clear("decode-value-as-base64")
+        }
+
+        /// Sets `mask-value-in-logs`.
+        public func set(maskValueInLogs value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("mask-value-in-logs", .flag(value))
+        }
+        /// Gives `mask-value-in-logs` back its default.
+        public func clearMaskValueInLogs() throws(BigipErrors.BigipError) { try _target.clear("mask-value-in-logs") }
     }
 
     /// File type.
@@ -2196,6 +2492,46 @@ extension Asm {
                 try BigipModel._Read.flag(observation, Self.kind, "mask-value-in-logs")
             }
         }
+
+        /// Detect a binary value.
+        public var autoDetectBinaryValue: Swift.Bool? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.flag(observation, Self.kind, "auto-detect-binary-value")
+            }
+        }
+
+        /// Base64 decoding of the value.
+        public var decodeValueAsBase64: Swift.String? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "decode-value-as-base64")
+            }
+        }
+
+        /// HTML normalisation.
+        public var htmlNormalization: Swift.Bool? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.flag(observation, Self.kind, "html-normalization")
+            }
+        }
+
+        /// Violations of normalisation.
+        public var normalizationViolations: Swift.Bool? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.flag(observation, Self.kind, "normalization-violations")
+            }
+        }
+
+        /// Percent decoding.
+        public var percentDecoding: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.flag(observation, Self.kind, "percent-decoding") }
+        }
+
+        /// URL normalisation.
+        public var urlNormalization: Swift.Bool? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.flag(observation, Self.kind, "url-normalization")
+            }
+        }
     }
 
     /// The changes to one `asm/policy/header` in a transaction. Each `set` sets a field, and each `clear`
@@ -2256,6 +2592,54 @@ extension Asm {
         }
         /// Gives `mask-value-in-logs` back its default.
         public func clearMaskValueInLogs() throws(BigipErrors.BigipError) { try _target.clear("mask-value-in-logs") }
+
+        /// Sets `auto-detect-binary-value`.
+        public func set(autoDetectBinaryValue value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("auto-detect-binary-value", .flag(value))
+        }
+        /// Gives `auto-detect-binary-value` back its default.
+        public func clearAutoDetectBinaryValue() throws(BigipErrors.BigipError) {
+            try _target.clear("auto-detect-binary-value")
+        }
+
+        /// Sets `decode-value-as-base64`.
+        public func set(decodeValueAsBase64 value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("decode-value-as-base64", .text(value))
+        }
+        /// Gives `decode-value-as-base64` back its default.
+        public func clearDecodeValueAsBase64() throws(BigipErrors.BigipError) {
+            try _target.clear("decode-value-as-base64")
+        }
+
+        /// Sets `html-normalization`.
+        public func set(htmlNormalization value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("html-normalization", .flag(value))
+        }
+        /// Gives `html-normalization` back its default.
+        public func clearHtmlNormalization() throws(BigipErrors.BigipError) { try _target.clear("html-normalization") }
+
+        /// Sets `normalization-violations`.
+        public func set(normalizationViolations value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("normalization-violations", .flag(value))
+        }
+        /// Gives `normalization-violations` back its default.
+        public func clearNormalizationViolations() throws(BigipErrors.BigipError) {
+            try _target.clear("normalization-violations")
+        }
+
+        /// Sets `percent-decoding`.
+        public func set(percentDecoding value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("percent-decoding", .flag(value))
+        }
+        /// Gives `percent-decoding` back its default.
+        public func clearPercentDecoding() throws(BigipErrors.BigipError) { try _target.clear("percent-decoding") }
+
+        /// Sets `url-normalization`.
+        public func set(urlNormalization value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("url-normalization", .flag(value))
+        }
+        /// Gives `url-normalization` back its default.
+        public func clearUrlNormalization() throws(BigipErrors.BigipError) { try _target.clear("url-normalization") }
     }
 
     /// Host name.

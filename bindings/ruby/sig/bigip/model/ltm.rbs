@@ -6348,68 +6348,68 @@ module BigIP
         # Priority group activation. Default: <tt>0</tt>.
         def min_active_members: () -> Integer?
 
+        # Allow SNAT. Default: <tt>yes</tt>.
+        def allow_snat: () -> String?
+
         # Health monitors.
         def monitor: () -> String?
+
+        # Autoscale group ID.
+        def autoscale_group_id: () -> String?
 
         # Members.
         def members: () -> Hash[String, ::BigIP::Model::Ltm::PoolMembers]
 
-        # allow-snat. Default: <tt>yes</tt>.
-        def allow_snat: () -> String?
+        # Gateway failsafe device.
+        def gateway_failsafe_device: () -> String?
+
+        # Ignore persisted weight. Default: <tt>disabled</tt>.
+        def ignore_persisted_weight: () -> String?
+
+        # IP ToS to client. Default: <tt>pass-through</tt>.
+        def ip_tos_to_client: () -> String?
+
+        # IP ToS to server. Default: <tt>pass-through</tt>.
+        def ip_tos_to_server: () -> String?
+
+        # Link QoS to client. Default: <tt>pass-through</tt>.
+        def link_qos_to_client: () -> String?
+
+        # Link QoS to server. Default: <tt>pass-through</tt>.
+        def link_qos_to_server: () -> String?
+
+        # Minimum up members. Default: <tt>0</tt>.
+        def min_up_members: () -> Integer?
+
+        # Minimum up members action. Default: <tt>failover</tt>.
+        def min_up_members_action: () -> String?
+
+        # Minimum up members checking. Default: <tt>disabled</tt>.
+        def min_up_members_checking: () -> String?
+
+        # Queue depth limit. Default: <tt>0</tt>.
+        def queue_depth_limit: () -> Integer?
+
+        # Queue on connection limit. Default: <tt>disabled</tt>.
+        def queue_on_connection_limit: () -> String?
+
+        # Queue time limit. Default: <tt>0</tt>.
+        def queue_time_limit: () -> Integer?
+
+        # Reselect tries. Default: <tt>0</tt>.
+        def reselect_tries: () -> Integer?
+
+        # Service down action. Default: <tt>none</tt>.
+        def service_down_action: () -> String?
+
+        # Slow ramp time. Default: <tt>10</tt>.
+        def slow_ramp_time: () -> Integer?
 
         # app-service.
         def app_service: () -> String?
 
-        # autoscale-group-id.
-        def autoscale_group_id: () -> String?
-
-        # gateway-failsafe-device.
-        def gateway_failsafe_device: () -> String?
-
-        # ignore-persisted-weight. Default: <tt>disabled</tt>.
-        def ignore_persisted_weight: () -> String?
-
-        # ip-tos-to-client. Default: <tt>65535</tt>.
-        def ip_tos_to_client: () -> String?
-
-        # ip-tos-to-server. Default: <tt>65535</tt>.
-        def ip_tos_to_server: () -> String?
-
-        # link-qos-to-client. Default: <tt>65535</tt>.
-        def link_qos_to_client: () -> String?
-
-        # link-qos-to-server. Default: <tt>65535</tt>.
-        def link_qos_to_server: () -> String?
-
-        # min-up-members. Default: <tt>0</tt>.
-        def min_up_members: () -> Integer?
-
-        # min-up-members-action. Default: <tt>failover</tt>.
-        def min_up_members_action: () -> String?
-
-        # min-up-members-checking. Default: <tt>disabled</tt>.
-        def min_up_members_checking: () -> String?
-
         # tm-partition. Default: <tt>Common</tt>.
         def tm_partition: () -> String?
-
-        # queue-depth-limit. Default: <tt>0</tt>.
-        def queue_depth_limit: () -> Integer?
-
-        # queue-on-connection-limit. Default: <tt>disabled</tt>.
-        def queue_on_connection_limit: () -> String?
-
-        # queue-time-limit. Default: <tt>0</tt>.
-        def queue_time_limit: () -> Integer?
-
-        # reselect-tries. Default: <tt>0</tt>.
-        def reselect_tries: () -> Integer?
-
-        # service-down-action. Default: <tt>none</tt>.
-        def service_down_action: () -> String?
-
-        # slow-ramp-time. Default: <tt>10</tt>.
-        def slow_ramp_time: () -> Integer?
 
         # traffic-acceleration-status. Default: <tt>none</tt>.
         def traffic_acceleration_status: () -> String?
@@ -6443,108 +6443,108 @@ module BigIP
         # Clears <tt>min-active-members</tt>.
         def clear_min_active_members: () -> self
 
+        # Allow SNAT. Default: <tt>yes</tt>.
+        def allow_snat=: (String value) -> String
+        # Clears <tt>allow-snat</tt>.
+        def clear_allow_snat: () -> self
+
         # Health monitors.
         def monitor=: (String value) -> String
         # Clears <tt>monitor</tt>.
         def clear_monitor: () -> self
 
+        # Autoscale group ID.
+        def autoscale_group_id=: (String value) -> String
+        # Clears <tt>autoscale-group-id</tt>.
+        def clear_autoscale_group_id: () -> self
+
         # Members.
         def members: () -> ::BigIP::Model::PartsEdit[::BigIP::Model::Ltm::PoolMembersEdit]
 
-        # allow-snat. Default: <tt>yes</tt>.
-        def allow_snat=: (String value) -> String
-        # Clears <tt>allow-snat</tt>.
-        def clear_allow_snat: () -> self
+        # Gateway failsafe device.
+        def gateway_failsafe_device=: ((::BigIP::Model::KindObject | String) value) -> (::BigIP::Model::KindObject | String)
+        # Clears <tt>gateway-failsafe-device</tt>.
+        def clear_gateway_failsafe_device: () -> self
+
+        # Ignore persisted weight. Default: <tt>disabled</tt>.
+        def ignore_persisted_weight=: (String value) -> String
+        # Clears <tt>ignore-persisted-weight</tt>.
+        def clear_ignore_persisted_weight: () -> self
+
+        # IP ToS to client. Default: <tt>pass-through</tt>.
+        def ip_tos_to_client=: (String value) -> String
+        # Clears <tt>ip-tos-to-client</tt>.
+        def clear_ip_tos_to_client: () -> self
+
+        # IP ToS to server. Default: <tt>pass-through</tt>.
+        def ip_tos_to_server=: (String value) -> String
+        # Clears <tt>ip-tos-to-server</tt>.
+        def clear_ip_tos_to_server: () -> self
+
+        # Link QoS to client. Default: <tt>pass-through</tt>.
+        def link_qos_to_client=: (String value) -> String
+        # Clears <tt>link-qos-to-client</tt>.
+        def clear_link_qos_to_client: () -> self
+
+        # Link QoS to server. Default: <tt>pass-through</tt>.
+        def link_qos_to_server=: (String value) -> String
+        # Clears <tt>link-qos-to-server</tt>.
+        def clear_link_qos_to_server: () -> self
+
+        # Minimum up members. Default: <tt>0</tt>.
+        def min_up_members=: (Integer value) -> Integer
+        # Clears <tt>min-up-members</tt>.
+        def clear_min_up_members: () -> self
+
+        # Minimum up members action. Default: <tt>failover</tt>.
+        def min_up_members_action=: (String value) -> String
+        # Clears <tt>min-up-members-action</tt>.
+        def clear_min_up_members_action: () -> self
+
+        # Minimum up members checking. Default: <tt>disabled</tt>.
+        def min_up_members_checking=: (String value) -> String
+        # Clears <tt>min-up-members-checking</tt>.
+        def clear_min_up_members_checking: () -> self
+
+        # Queue depth limit. Default: <tt>0</tt>.
+        def queue_depth_limit=: (Integer value) -> Integer
+        # Clears <tt>queue-depth-limit</tt>.
+        def clear_queue_depth_limit: () -> self
+
+        # Queue on connection limit. Default: <tt>disabled</tt>.
+        def queue_on_connection_limit=: (String value) -> String
+        # Clears <tt>queue-on-connection-limit</tt>.
+        def clear_queue_on_connection_limit: () -> self
+
+        # Queue time limit. Default: <tt>0</tt>.
+        def queue_time_limit=: (Integer value) -> Integer
+        # Clears <tt>queue-time-limit</tt>.
+        def clear_queue_time_limit: () -> self
+
+        # Reselect tries. Default: <tt>0</tt>.
+        def reselect_tries=: (Integer value) -> Integer
+        # Clears <tt>reselect-tries</tt>.
+        def clear_reselect_tries: () -> self
+
+        # Service down action. Default: <tt>none</tt>.
+        def service_down_action=: (String value) -> String
+        # Clears <tt>service-down-action</tt>.
+        def clear_service_down_action: () -> self
+
+        # Slow ramp time. Default: <tt>10</tt>.
+        def slow_ramp_time=: (Integer value) -> Integer
+        # Clears <tt>slow-ramp-time</tt>.
+        def clear_slow_ramp_time: () -> self
 
         # app-service.
         def app_service=: (String value) -> String
         # Clears <tt>app-service</tt>.
         def clear_app_service: () -> self
 
-        # autoscale-group-id.
-        def autoscale_group_id=: (String value) -> String
-        # Clears <tt>autoscale-group-id</tt>.
-        def clear_autoscale_group_id: () -> self
-
-        # gateway-failsafe-device.
-        def gateway_failsafe_device=: (String value) -> String
-        # Clears <tt>gateway-failsafe-device</tt>.
-        def clear_gateway_failsafe_device: () -> self
-
-        # ignore-persisted-weight. Default: <tt>disabled</tt>.
-        def ignore_persisted_weight=: (String value) -> String
-        # Clears <tt>ignore-persisted-weight</tt>.
-        def clear_ignore_persisted_weight: () -> self
-
-        # ip-tos-to-client. Default: <tt>65535</tt>.
-        def ip_tos_to_client=: (String value) -> String
-        # Clears <tt>ip-tos-to-client</tt>.
-        def clear_ip_tos_to_client: () -> self
-
-        # ip-tos-to-server. Default: <tt>65535</tt>.
-        def ip_tos_to_server=: (String value) -> String
-        # Clears <tt>ip-tos-to-server</tt>.
-        def clear_ip_tos_to_server: () -> self
-
-        # link-qos-to-client. Default: <tt>65535</tt>.
-        def link_qos_to_client=: (String value) -> String
-        # Clears <tt>link-qos-to-client</tt>.
-        def clear_link_qos_to_client: () -> self
-
-        # link-qos-to-server. Default: <tt>65535</tt>.
-        def link_qos_to_server=: (String value) -> String
-        # Clears <tt>link-qos-to-server</tt>.
-        def clear_link_qos_to_server: () -> self
-
-        # min-up-members. Default: <tt>0</tt>.
-        def min_up_members=: (Integer value) -> Integer
-        # Clears <tt>min-up-members</tt>.
-        def clear_min_up_members: () -> self
-
-        # min-up-members-action. Default: <tt>failover</tt>.
-        def min_up_members_action=: (String value) -> String
-        # Clears <tt>min-up-members-action</tt>.
-        def clear_min_up_members_action: () -> self
-
-        # min-up-members-checking. Default: <tt>disabled</tt>.
-        def min_up_members_checking=: (String value) -> String
-        # Clears <tt>min-up-members-checking</tt>.
-        def clear_min_up_members_checking: () -> self
-
         # tm-partition. Default: <tt>Common</tt>.
         def tm_partition=: (String value) -> String
         # Clears <tt>tm-partition</tt>.
         def clear_tm_partition: () -> self
-
-        # queue-depth-limit. Default: <tt>0</tt>.
-        def queue_depth_limit=: (Integer value) -> Integer
-        # Clears <tt>queue-depth-limit</tt>.
-        def clear_queue_depth_limit: () -> self
-
-        # queue-on-connection-limit. Default: <tt>disabled</tt>.
-        def queue_on_connection_limit=: (String value) -> String
-        # Clears <tt>queue-on-connection-limit</tt>.
-        def clear_queue_on_connection_limit: () -> self
-
-        # queue-time-limit. Default: <tt>0</tt>.
-        def queue_time_limit=: (Integer value) -> Integer
-        # Clears <tt>queue-time-limit</tt>.
-        def clear_queue_time_limit: () -> self
-
-        # reselect-tries. Default: <tt>0</tt>.
-        def reselect_tries=: (Integer value) -> Integer
-        # Clears <tt>reselect-tries</tt>.
-        def clear_reselect_tries: () -> self
-
-        # service-down-action. Default: <tt>none</tt>.
-        def service_down_action=: (String value) -> String
-        # Clears <tt>service-down-action</tt>.
-        def clear_service_down_action: () -> self
-
-        # slow-ramp-time. Default: <tt>10</tt>.
-        def slow_ramp_time=: (Integer value) -> Integer
-        # Clears <tt>slow-ramp-time</tt>.
-        def clear_slow_ramp_time: () -> self
 
         # traffic-acceleration-status. Default: <tt>none</tt>.
         def traffic_acceleration_status=: (String value) -> String
@@ -11333,11 +11333,20 @@ module BigIP
         # Description. Operator-supplied description.
         def description: () -> String?
 
+        # Auto last hop. Controls automatic last-hop selection for return traffic. Default: <tt>default</tt>.
+        def auto_lasthop: () -> String?
+
         # Destination. Listener address and service port. A BIG-IP address can include a route-domain suffix.
         def destination: () -> String?
 
+        # CMP enabled. Controls Clustered Multiprocessing acceleration on supported platforms. Default: <tt>yes</tt>.
+        def cmp_enabled: () -> String?
+
         # Protocol. IP protocol matched by the listener, such as TCP or UDP. Default: <tt>any</tt>.
         def ip_protocol: () -> String?
+
+        # Connection limit. Maximum concurrent connections handled by this listener. Default: <tt>0</tt>.
+        def connection_limit: () -> Integer?
 
         # Source address. Source address or network allowed to match this virtual. Default: <tt>0.0.0.0/0</tt>.
         def source: () -> String?
@@ -11345,17 +11354,35 @@ module BigIP
         # State. Allows this listener to accept new connections. Default: <tt>true</tt>.
         def enabled: () -> bool?
 
+        # Eviction protected. Default: <tt>disabled</tt>.
+        def eviction_protected: () -> String?
+
         # Default pool. Default LTM pool that receives traffic unless policy or an iRule directs it elsewhere.
         def default_pool: () -> String?
+
+        # Fallback persistence profile. Persistence profile used when the default persistence profile is unavailable.
+        def fallback_persistence: () -> String?
+
+        # Flow eviction policy. Policy for evicting flows as connection usage approaches its limit.
+        def flow_eviction_policy: () -> String?
 
         # iRules.
         def rules: () -> Array[String]?
 
+        # Enforced firewall policy. Firewall policy actively applied to traffic.
+        def fw_enforced_policy: () -> String?
+
         # VLANs and tunnels.
         def vlans: () -> Array[String]?
 
+        # Staged firewall policy. Firewall policy evaluated in staged mode.
+        def fw_staged_policy: () -> String?
+
         # VLAN list is an allow list. Interprets the selected VLAN list as an allow list for this virtual. Default: <tt>false</tt>.
         def vlans_enabled: () -> bool?
+
+        # GTM score. Score available to BIG-IP DNS load-balancing decisions. Default: <tt>0</tt>.
+        def gtm_score: () -> Integer?
 
         # Traffic matching criteria.
         def traffic_matching_criteria: () -> String?
@@ -11363,110 +11390,98 @@ module BigIP
         # ACME HTTP-01 challenge. Default: <tt>disabled</tt>.
         def acmev2_challenge: () -> String?
 
+        # Last hop pool. Pool of last-hop routers used for reply traffic.
+        def last_hop_pool: () -> String?
+
+        # Mask. Address mask for matching a network virtual destination. Default: <tt>ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff</tt>.
+        def mask: () -> String?
+
+        # Connection mirroring. Controls connection state mirroring to the standby member. Default: <tt>disabled</tt>.
+        def mirror: () -> String?
+
+        # NAT64. Controls translation between IPv6 and IPv4 on the virtual. Default: <tt>disabled</tt>.
+        def nat64: () -> String?
+
+        # Per flow request access policy. Per-flow request access policy reference.
+        def per_flow_request_access_policy: () -> String?
+
+        # Rate class. Name of the configured traffic rate class.
+        def rate_class: () -> String?
+
+        # Connection rate limit. Maximum accepted connection rate per second. Default: <tt>disabled</tt>.
+        def rate_limit: () -> String?
+
+        # Rate limit destination mask. Destination prefix length used for address-based rate-limit buckets. The value 0 means the full address. Default: <tt>0</tt>.
+        def rate_limit_dst_mask: () -> Integer?
+
+        # Rate limit mode. Selects whether rate limits are grouped by virtual, source address, destination address, or a combination. Default: <tt>object</tt>.
+        def rate_limit_mode: () -> String?
+
+        # Rate limit source mask. Source prefix length used for address-based rate-limit buckets. The value 0 means the full address. Default: <tt>0</tt>.
+        def rate_limit_src_mask: () -> Integer?
+
+        # Server SSL uses SNI. Default: <tt>disabled</tt>.
+        def serverssl_use_sni: () -> String?
+
+        # Service down immediate action. Action on a new client SYN while the virtual is unavailable. Default: <tt>none</tt>.
+        def service_down_immediate_action: () -> String?
+
+        # Service policy. Attached service policy name.
+        def service_policy: () -> String?
+
+        # Source port. Controls whether source ports are preserved or translated. Default: <tt>preserve</tt>.
+        def source_port: () -> String?
+
+        # Translate address. Controls destination address translation to a pool member. Default: <tt>enabled</tt>.
+        def translate_address: () -> String?
+
+        # Translate port. Controls destination port translation to a pool member. Default: <tt>enabled</tt>.
+        def translate_port: () -> String?
+
+        # Transparent next hop. Egress interface for the traffic. It preserves the Layer 2 address, and thus disables Layer 3 address translation.
+        def transparent_nexthop: () -> String?
+
+        # DHCP relay. Relays DHCP requests to members of the selected pool. Default: <tt>false</tt>. Only a replacement of the object changes it.
+        def dhcp_relay: () -> bool?
+
+        # Internal. Identifies a virtual used internally by another virtual, such as for content adaptation. Default: <tt>false</tt>. Only a replacement of the object changes it.
+        def internal: () -> bool?
+
+        # IP forwarding. Forwards packets to the original destination without selecting a pool member. Default: <tt>false</tt>. Only a replacement of the object changes it.
+        def ip_forward: () -> bool?
+
+        # Layer 2 forwarding. Enables Layer 2 forwarding for the applicable VLAN. Default: <tt>false</tt>. Only a replacement of the object changes it.
+        def l2_forward: () -> bool?
+
+        # Reject. Rejects traffic addressed to this virtual. Default: <tt>false</tt>. Only a replacement of the object changes it.
+        def reject: () -> bool?
+
         # app-service. Application service that owns the object.
         def app_service: () -> String?
-
-        # auto-lasthop. Controls automatic last-hop selection for return traffic. Default: <tt>default</tt>.
-        def auto_lasthop: () -> String?
 
         # bwc-policy. Bandwidth controller policy for inbound traffic.
         def bwc_policy: () -> String?
 
-        # cmp-enabled. Controls Clustered Multiprocessing acceleration on supported platforms. Default: <tt>yes</tt>.
-        def cmp_enabled: () -> String?
-
-        # connection-limit. Maximum concurrent connections handled by this listener.
-        def connection_limit: () -> Integer?
-
-        # dhcp-relay. Relays DHCP requests to members of the selected pool. Default: <tt>pool-based</tt>.
-        def dhcp_relay: () -> bool?
-
         # disabled. Stops accepting new connections while allowing existing connections to finish. Default: <tt>true</tt>.
         def disabled: () -> bool?
-
-        # fallback-persistence. Persistence profile used when the default persistence profile is unavailable.
-        def fallback_persistence: () -> String?
 
         # null. The vendor table lists this label without defining a corresponding selector or behaviour. The device sets it.
         def null: () -> String?
 
-        # flow-eviction-policy. Policy for evicting flows as connection usage approaches its limit.
-        def flow_eviction_policy: () -> String?
-
-        # fw-enforced-policy. Firewall policy actively applied to traffic.
-        def fw_enforced_policy: () -> String?
-
-        # fw-staged-policy. Firewall policy evaluated in staged mode.
-        def fw_staged_policy: () -> String?
-
-        # gtm-score. Score available to BIG-IP DNS load-balancing decisions.
-        def gtm_score: () -> Integer?
-
-        # internal. Identifies a virtual used internally by another virtual, such as for content adaptation. Default: <tt>pool-based</tt>.
-        def internal: () -> bool?
-
-        # ip-forward. Forwards packets to the original destination without selecting a pool member. Default: <tt>pool-based</tt>.
-        def ip_forward: () -> bool?
-
         # ip-intelligence-policy. Attached IP Intelligence policy.
         def ip_intelligence_policy: () -> String?
-
-        # l2-forward. Enables Layer 2 forwarding for the applicable VLAN. Default: <tt>pool-based</tt>.
-        def l2_forward: () -> bool?
-
-        # last-hop-pool. Pool of last-hop routers used for reply traffic.
-        def last_hop_pool: () -> String?
-
-        # mask. Address mask for matching a network virtual destination. Default: <tt>ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff</tt>.
-        def mask: () -> String?
-
-        # mirror. Controls connection state mirroring to the standby member.
-        def mirror: () -> String?
 
         # mobile-app-tunnel. Deprecated since version 13.1. Default: <tt>disabled</tt>.
         def mobile_app_tunnel: () -> String?
 
-        # nat64. Controls translation between IPv6 and IPv4 on the virtual. Default: <tt>disabled</tt>.
-        def nat64: () -> String?
-
         # tm-partition. Administrative partition indicated by this property. Default: <tt>Common</tt>.
         def tm_partition: () -> String?
-
-        # per-flow-request-access-policy. Per-flow request access policy reference.
-        def per_flow_request_access_policy: () -> String?
-
-        # rate-class. Name of the configured traffic rate class.
-        def rate_class: () -> String?
-
-        # rate-limit. Maximum accepted connection rate per second. Default: <tt>0</tt>.
-        def rate_limit: () -> String?
-
-        # rate-limit-dst-mask. Destination prefix length used for address-based rate-limit buckets. The value 0 means the full address. Default: <tt>0</tt>.
-        def rate_limit_dst_mask: () -> Integer?
-
-        # rate-limit-mode. Selects whether rate limits are grouped by virtual, source address, destination address, or a combination. Default: <tt>object</tt>.
-        def rate_limit_mode: () -> String?
-
-        # rate-limit-src-mask. Source prefix length used for address-based rate-limit buckets. The value 0 means the full address. Default: <tt>0</tt>.
-        def rate_limit_src_mask: () -> Integer?
-
-        # reject. Rejects traffic addressed to this virtual. Default: <tt>pool-based</tt>.
-        def reject: () -> bool?
-
-        # service-down-immediate-action. Action on a new client SYN while the virtual is unavailable. Default: <tt>none</tt>.
-        def service_down_immediate_action: () -> String?
-
-        # service-policy. Attached service policy name.
-        def service_policy: () -> String?
 
         # snat. Legacy SNAT automap setting. Use the source address translation group on supported builds.
         def snat: () -> String?
 
         # snatpool. Legacy SNAT pool name. See the source address translation group.
         def snatpool: () -> String?
-
-        # source-port. Controls whether source ports are preserved or translated. Default: <tt>preserve</tt>.
-        def source_port: () -> String?
 
         # stateless. Distributes packets without retaining connection state. Default: <tt>pool-based</tt>.
         def stateless: () -> bool?
@@ -11479,15 +11494,6 @@ module BigIP
 
         # traffic-acceleration-status. Shows whether the virtual uses a traffic acceleration profile. The system sets this value. Default: <tt>none</tt>.
         def traffic_acceleration_status: () -> String?
-
-        # translate-address. Controls destination address translation to a pool member. Default: <tt>enabled</tt>.
-        def translate_address: () -> String?
-
-        # translate-port. Controls destination port translation to a pool member. Default: <tt>enabled</tt>.
-        def translate_port: () -> String?
-
-        # transparent-nexthop. Egress interface for the traffic. It preserves the Layer 2 address, and thus disables Layer 3 address translation.
-        def transparent_nexthop: () -> String?
 
         # urldb-feed-policy. Legacy attached URL database feed policy.
         def urldb_feed_policy: () -> String?
@@ -11544,15 +11550,30 @@ module BigIP
         # Clears <tt>description</tt>.
         def clear_description: () -> self
 
+        # Auto last hop. Controls automatic last-hop selection for return traffic. Default: <tt>default</tt>.
+        def auto_lasthop=: (String value) -> String
+        # Clears <tt>auto-lasthop</tt>.
+        def clear_auto_lasthop: () -> self
+
         # Destination. Listener address and service port. A BIG-IP address can include a route-domain suffix.
         def destination=: (String value) -> String
         # Clears <tt>destination</tt>.
         def clear_destination: () -> self
 
+        # CMP enabled. Controls Clustered Multiprocessing acceleration on supported platforms. Default: <tt>yes</tt>.
+        def cmp_enabled=: (String value) -> String
+        # Clears <tt>cmp-enabled</tt>.
+        def clear_cmp_enabled: () -> self
+
         # Protocol. IP protocol matched by the listener, such as TCP or UDP. Default: <tt>any</tt>.
         def ip_protocol=: (String value) -> String
         # Clears <tt>ip-protocol</tt>.
         def clear_ip_protocol: () -> self
+
+        # Connection limit. Maximum concurrent connections handled by this listener. Default: <tt>0</tt>.
+        def connection_limit=: (Integer value) -> Integer
+        # Clears <tt>connection-limit</tt>.
+        def clear_connection_limit: () -> self
 
         # Source address. Source address or network allowed to match this virtual. Default: <tt>0.0.0.0/0</tt>.
         def source=: (String value) -> String
@@ -11564,25 +11585,55 @@ module BigIP
         # Clears <tt>enabled</tt>.
         def clear_enabled: () -> self
 
+        # Eviction protected. Default: <tt>disabled</tt>.
+        def eviction_protected=: (String value) -> String
+        # Clears <tt>eviction-protected</tt>.
+        def clear_eviction_protected: () -> self
+
         # Default pool. Default LTM pool that receives traffic unless policy or an iRule directs it elsewhere.
         def default_pool=: ((::BigIP::Model::KindObject | String) value) -> (::BigIP::Model::KindObject | String)
         # Clears <tt>default-pool</tt>.
         def clear_default_pool: () -> self
+
+        # Fallback persistence profile. Persistence profile used when the default persistence profile is unavailable.
+        def fallback_persistence=: ((::BigIP::Model::KindObject | String) value) -> (::BigIP::Model::KindObject | String)
+        # Clears <tt>fallback-persistence</tt>.
+        def clear_fallback_persistence: () -> self
+
+        # Flow eviction policy. Policy for evicting flows as connection usage approaches its limit.
+        def flow_eviction_policy=: ((::BigIP::Model::KindObject | String) value) -> (::BigIP::Model::KindObject | String)
+        # Clears <tt>flow-eviction-policy</tt>.
+        def clear_flow_eviction_policy: () -> self
 
         # iRules.
         def rules=: (Array[::BigIP::Model::KindObject | String] value) -> Array[::BigIP::Model::KindObject | String]
         # Clears <tt>rules</tt>.
         def clear_rules: () -> self
 
+        # Enforced firewall policy. Firewall policy actively applied to traffic.
+        def fw_enforced_policy=: ((::BigIP::Model::KindObject | String) value) -> (::BigIP::Model::KindObject | String)
+        # Clears <tt>fw-enforced-policy</tt>.
+        def clear_fw_enforced_policy: () -> self
+
         # VLANs and tunnels.
         def vlans=: (Array[::BigIP::Model::KindObject | String] value) -> Array[::BigIP::Model::KindObject | String]
         # Clears <tt>vlans</tt>.
         def clear_vlans: () -> self
 
+        # Staged firewall policy. Firewall policy evaluated in staged mode.
+        def fw_staged_policy=: ((::BigIP::Model::KindObject | String) value) -> (::BigIP::Model::KindObject | String)
+        # Clears <tt>fw-staged-policy</tt>.
+        def clear_fw_staged_policy: () -> self
+
         # VLAN list is an allow list. Interprets the selected VLAN list as an allow list for this virtual. Default: <tt>false</tt>.
         def vlans_enabled=: (bool value) -> bool
         # Clears <tt>vlans-enabled</tt>.
         def clear_vlans_enabled: () -> self
+
+        # GTM score. Score available to BIG-IP DNS load-balancing decisions. Default: <tt>0</tt>.
+        def gtm_score=: (Integer value) -> Integer
+        # Clears <tt>gtm-score</tt>.
+        def clear_gtm_score: () -> self
 
         # Traffic matching criteria.
         def traffic_matching_criteria=: ((::BigIP::Model::KindObject | String) value) -> (::BigIP::Model::KindObject | String)
@@ -11594,160 +11645,145 @@ module BigIP
         # Clears <tt>acmev2-challenge</tt>.
         def clear_acmev2_challenge: () -> self
 
+        # Last hop pool. Pool of last-hop routers used for reply traffic.
+        def last_hop_pool=: ((::BigIP::Model::KindObject | String) value) -> (::BigIP::Model::KindObject | String)
+        # Clears <tt>last-hop-pool</tt>.
+        def clear_last_hop_pool: () -> self
+
+        # Mask. Address mask for matching a network virtual destination. Default: <tt>ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff</tt>.
+        def mask=: (String value) -> String
+        # Clears <tt>mask</tt>.
+        def clear_mask: () -> self
+
+        # Connection mirroring. Controls connection state mirroring to the standby member. Default: <tt>disabled</tt>.
+        def mirror=: (String value) -> String
+        # Clears <tt>mirror</tt>.
+        def clear_mirror: () -> self
+
+        # NAT64. Controls translation between IPv6 and IPv4 on the virtual. Default: <tt>disabled</tt>.
+        def nat64=: (String value) -> String
+        # Clears <tt>nat64</tt>.
+        def clear_nat64: () -> self
+
+        # Per flow request access policy. Per-flow request access policy reference.
+        def per_flow_request_access_policy=: ((::BigIP::Model::KindObject | String) value) -> (::BigIP::Model::KindObject | String)
+        # Clears <tt>per-flow-request-access-policy</tt>.
+        def clear_per_flow_request_access_policy: () -> self
+
+        # Rate class. Name of the configured traffic rate class.
+        def rate_class=: ((::BigIP::Model::KindObject | String) value) -> (::BigIP::Model::KindObject | String)
+        # Clears <tt>rate-class</tt>.
+        def clear_rate_class: () -> self
+
+        # Connection rate limit. Maximum accepted connection rate per second. Default: <tt>disabled</tt>.
+        def rate_limit=: (String value) -> String
+        # Clears <tt>rate-limit</tt>.
+        def clear_rate_limit: () -> self
+
+        # Rate limit destination mask. Destination prefix length used for address-based rate-limit buckets. The value 0 means the full address. Default: <tt>0</tt>.
+        def rate_limit_dst_mask=: (Integer value) -> Integer
+        # Clears <tt>rate-limit-dst-mask</tt>.
+        def clear_rate_limit_dst_mask: () -> self
+
+        # Rate limit mode. Selects whether rate limits are grouped by virtual, source address, destination address, or a combination. Default: <tt>object</tt>.
+        def rate_limit_mode=: (String value) -> String
+        # Clears <tt>rate-limit-mode</tt>.
+        def clear_rate_limit_mode: () -> self
+
+        # Rate limit source mask. Source prefix length used for address-based rate-limit buckets. The value 0 means the full address. Default: <tt>0</tt>.
+        def rate_limit_src_mask=: (Integer value) -> Integer
+        # Clears <tt>rate-limit-src-mask</tt>.
+        def clear_rate_limit_src_mask: () -> self
+
+        # Server SSL uses SNI. Default: <tt>disabled</tt>.
+        def serverssl_use_sni=: (String value) -> String
+        # Clears <tt>serverssl-use-sni</tt>.
+        def clear_serverssl_use_sni: () -> self
+
+        # Service down immediate action. Action on a new client SYN while the virtual is unavailable. Default: <tt>none</tt>.
+        def service_down_immediate_action=: (String value) -> String
+        # Clears <tt>service-down-immediate-action</tt>.
+        def clear_service_down_immediate_action: () -> self
+
+        # Service policy. Attached service policy name.
+        def service_policy=: ((::BigIP::Model::KindObject | String) value) -> (::BigIP::Model::KindObject | String)
+        # Clears <tt>service-policy</tt>.
+        def clear_service_policy: () -> self
+
+        # Source port. Controls whether source ports are preserved or translated. Default: <tt>preserve</tt>.
+        def source_port=: (String value) -> String
+        # Clears <tt>source-port</tt>.
+        def clear_source_port: () -> self
+
+        # Translate address. Controls destination address translation to a pool member. Default: <tt>enabled</tt>.
+        def translate_address=: (String value) -> String
+        # Clears <tt>translate-address</tt>.
+        def clear_translate_address: () -> self
+
+        # Translate port. Controls destination port translation to a pool member. Default: <tt>enabled</tt>.
+        def translate_port=: (String value) -> String
+        # Clears <tt>translate-port</tt>.
+        def clear_translate_port: () -> self
+
+        # Transparent next hop. Egress interface for the traffic. It preserves the Layer 2 address, and thus disables Layer 3 address translation.
+        def transparent_nexthop=: ((::BigIP::Model::KindObject | String) value) -> (::BigIP::Model::KindObject | String)
+        # Clears <tt>transparent-nexthop</tt>.
+        def clear_transparent_nexthop: () -> self
+
+        # DHCP relay. Relays DHCP requests to members of the selected pool. Default: <tt>false</tt>. Only a replacement of the object changes it.
+        def dhcp_relay=: (bool value) -> bool
+        # Clears <tt>dhcp-relay</tt>.
+        def clear_dhcp_relay: () -> self
+
+        # Internal. Identifies a virtual used internally by another virtual, such as for content adaptation. Default: <tt>false</tt>. Only a replacement of the object changes it.
+        def internal=: (bool value) -> bool
+        # Clears <tt>internal</tt>.
+        def clear_internal: () -> self
+
+        # IP forwarding. Forwards packets to the original destination without selecting a pool member. Default: <tt>false</tt>. Only a replacement of the object changes it.
+        def ip_forward=: (bool value) -> bool
+        # Clears <tt>ip-forward</tt>.
+        def clear_ip_forward: () -> self
+
+        # Layer 2 forwarding. Enables Layer 2 forwarding for the applicable VLAN. Default: <tt>false</tt>. Only a replacement of the object changes it.
+        def l2_forward=: (bool value) -> bool
+        # Clears <tt>l2-forward</tt>.
+        def clear_l2_forward: () -> self
+
+        # Reject. Rejects traffic addressed to this virtual. Default: <tt>false</tt>. Only a replacement of the object changes it.
+        def reject=: (bool value) -> bool
+        # Clears <tt>reject</tt>.
+        def clear_reject: () -> self
+
         # app-service. Application service that owns the object.
         def app_service=: (String value) -> String
         # Clears <tt>app-service</tt>.
         def clear_app_service: () -> self
-
-        # auto-lasthop. Controls automatic last-hop selection for return traffic. Default: <tt>default</tt>.
-        def auto_lasthop=: (String value) -> String
-        # Clears <tt>auto-lasthop</tt>.
-        def clear_auto_lasthop: () -> self
 
         # bwc-policy. Bandwidth controller policy for inbound traffic.
         def bwc_policy=: (String value) -> String
         # Clears <tt>bwc-policy</tt>.
         def clear_bwc_policy: () -> self
 
-        # cmp-enabled. Controls Clustered Multiprocessing acceleration on supported platforms. Default: <tt>yes</tt>.
-        def cmp_enabled=: (String value) -> String
-        # Clears <tt>cmp-enabled</tt>.
-        def clear_cmp_enabled: () -> self
-
-        # connection-limit. Maximum concurrent connections handled by this listener.
-        def connection_limit=: (Integer value) -> Integer
-        # Clears <tt>connection-limit</tt>.
-        def clear_connection_limit: () -> self
-
-        # dhcp-relay. Relays DHCP requests to members of the selected pool. Default: <tt>pool-based</tt>.
-        def dhcp_relay=: (bool value) -> bool
-        # Clears <tt>dhcp-relay</tt>.
-        def clear_dhcp_relay: () -> self
-
         # disabled. Stops accepting new connections while allowing existing connections to finish. Default: <tt>true</tt>.
         def disabled=: (bool value) -> bool
         # Clears <tt>disabled</tt>.
         def clear_disabled: () -> self
-
-        # fallback-persistence. Persistence profile used when the default persistence profile is unavailable.
-        def fallback_persistence=: (String value) -> String
-        # Clears <tt>fallback-persistence</tt>.
-        def clear_fallback_persistence: () -> self
-
-        # flow-eviction-policy. Policy for evicting flows as connection usage approaches its limit.
-        def flow_eviction_policy=: (String value) -> String
-        # Clears <tt>flow-eviction-policy</tt>.
-        def clear_flow_eviction_policy: () -> self
-
-        # fw-enforced-policy. Firewall policy actively applied to traffic.
-        def fw_enforced_policy=: (String value) -> String
-        # Clears <tt>fw-enforced-policy</tt>.
-        def clear_fw_enforced_policy: () -> self
-
-        # fw-staged-policy. Firewall policy evaluated in staged mode.
-        def fw_staged_policy=: (String value) -> String
-        # Clears <tt>fw-staged-policy</tt>.
-        def clear_fw_staged_policy: () -> self
-
-        # gtm-score. Score available to BIG-IP DNS load-balancing decisions.
-        def gtm_score=: (Integer value) -> Integer
-        # Clears <tt>gtm-score</tt>.
-        def clear_gtm_score: () -> self
-
-        # internal. Identifies a virtual used internally by another virtual, such as for content adaptation. Default: <tt>pool-based</tt>.
-        def internal=: (bool value) -> bool
-        # Clears <tt>internal</tt>.
-        def clear_internal: () -> self
-
-        # ip-forward. Forwards packets to the original destination without selecting a pool member. Default: <tt>pool-based</tt>.
-        def ip_forward=: (bool value) -> bool
-        # Clears <tt>ip-forward</tt>.
-        def clear_ip_forward: () -> self
 
         # ip-intelligence-policy. Attached IP Intelligence policy.
         def ip_intelligence_policy=: (String value) -> String
         # Clears <tt>ip-intelligence-policy</tt>.
         def clear_ip_intelligence_policy: () -> self
 
-        # l2-forward. Enables Layer 2 forwarding for the applicable VLAN. Default: <tt>pool-based</tt>.
-        def l2_forward=: (bool value) -> bool
-        # Clears <tt>l2-forward</tt>.
-        def clear_l2_forward: () -> self
-
-        # last-hop-pool. Pool of last-hop routers used for reply traffic.
-        def last_hop_pool=: (String value) -> String
-        # Clears <tt>last-hop-pool</tt>.
-        def clear_last_hop_pool: () -> self
-
-        # mask. Address mask for matching a network virtual destination. Default: <tt>ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff</tt>.
-        def mask=: (String value) -> String
-        # Clears <tt>mask</tt>.
-        def clear_mask: () -> self
-
-        # mirror. Controls connection state mirroring to the standby member.
-        def mirror=: (String value) -> String
-        # Clears <tt>mirror</tt>.
-        def clear_mirror: () -> self
-
         # mobile-app-tunnel. Deprecated since version 13.1. Default: <tt>disabled</tt>.
         def mobile_app_tunnel=: (String value) -> String
         # Clears <tt>mobile-app-tunnel</tt>.
         def clear_mobile_app_tunnel: () -> self
 
-        # nat64. Controls translation between IPv6 and IPv4 on the virtual. Default: <tt>disabled</tt>.
-        def nat64=: (String value) -> String
-        # Clears <tt>nat64</tt>.
-        def clear_nat64: () -> self
-
         # tm-partition. Administrative partition indicated by this property. Default: <tt>Common</tt>.
         def tm_partition=: (String value) -> String
         # Clears <tt>tm-partition</tt>.
         def clear_tm_partition: () -> self
-
-        # per-flow-request-access-policy. Per-flow request access policy reference.
-        def per_flow_request_access_policy=: (String value) -> String
-        # Clears <tt>per-flow-request-access-policy</tt>.
-        def clear_per_flow_request_access_policy: () -> self
-
-        # rate-class. Name of the configured traffic rate class.
-        def rate_class=: (String value) -> String
-        # Clears <tt>rate-class</tt>.
-        def clear_rate_class: () -> self
-
-        # rate-limit. Maximum accepted connection rate per second. Default: <tt>0</tt>.
-        def rate_limit=: (String value) -> String
-        # Clears <tt>rate-limit</tt>.
-        def clear_rate_limit: () -> self
-
-        # rate-limit-dst-mask. Destination prefix length used for address-based rate-limit buckets. The value 0 means the full address. Default: <tt>0</tt>.
-        def rate_limit_dst_mask=: (Integer value) -> Integer
-        # Clears <tt>rate-limit-dst-mask</tt>.
-        def clear_rate_limit_dst_mask: () -> self
-
-        # rate-limit-mode. Selects whether rate limits are grouped by virtual, source address, destination address, or a combination. Default: <tt>object</tt>.
-        def rate_limit_mode=: (String value) -> String
-        # Clears <tt>rate-limit-mode</tt>.
-        def clear_rate_limit_mode: () -> self
-
-        # rate-limit-src-mask. Source prefix length used for address-based rate-limit buckets. The value 0 means the full address. Default: <tt>0</tt>.
-        def rate_limit_src_mask=: (Integer value) -> Integer
-        # Clears <tt>rate-limit-src-mask</tt>.
-        def clear_rate_limit_src_mask: () -> self
-
-        # reject. Rejects traffic addressed to this virtual. Default: <tt>pool-based</tt>.
-        def reject=: (bool value) -> bool
-        # Clears <tt>reject</tt>.
-        def clear_reject: () -> self
-
-        # service-down-immediate-action. Action on a new client SYN while the virtual is unavailable. Default: <tt>none</tt>.
-        def service_down_immediate_action=: (String value) -> String
-        # Clears <tt>service-down-immediate-action</tt>.
-        def clear_service_down_immediate_action: () -> self
-
-        # service-policy. Attached service policy name.
-        def service_policy=: (String value) -> String
-        # Clears <tt>service-policy</tt>.
-        def clear_service_policy: () -> self
 
         # snat. Legacy SNAT automap setting. Use the source address translation group on supported builds.
         def snat=: (String value) -> String
@@ -11758,11 +11794,6 @@ module BigIP
         def snatpool=: (String value) -> String
         # Clears <tt>snatpool</tt>.
         def clear_snatpool: () -> self
-
-        # source-port. Controls whether source ports are preserved or translated. Default: <tt>preserve</tt>.
-        def source_port=: (String value) -> String
-        # Clears <tt>source-port</tt>.
-        def clear_source_port: () -> self
 
         # stateless. Distributes packets without retaining connection state. Default: <tt>pool-based</tt>.
         def stateless=: (bool value) -> bool
@@ -11783,21 +11814,6 @@ module BigIP
         def traffic_acceleration_status=: (String value) -> String
         # Clears <tt>traffic-acceleration-status</tt>.
         def clear_traffic_acceleration_status: () -> self
-
-        # translate-address. Controls destination address translation to a pool member. Default: <tt>enabled</tt>.
-        def translate_address=: (String value) -> String
-        # Clears <tt>translate-address</tt>.
-        def clear_translate_address: () -> self
-
-        # translate-port. Controls destination port translation to a pool member. Default: <tt>enabled</tt>.
-        def translate_port=: (String value) -> String
-        # Clears <tt>translate-port</tt>.
-        def clear_translate_port: () -> self
-
-        # transparent-nexthop. Egress interface for the traffic. It preserves the Layer 2 address, and thus disables Layer 3 address translation.
-        def transparent_nexthop=: (String value) -> String
-        # Clears <tt>transparent-nexthop</tt>.
-        def clear_transparent_nexthop: () -> self
 
         # urldb-feed-policy. Legacy attached URL database feed policy.
         def urldb_feed_policy=: (String value) -> String

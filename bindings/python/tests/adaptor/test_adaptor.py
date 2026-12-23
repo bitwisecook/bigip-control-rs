@@ -49,6 +49,28 @@ def fixture() -> FixtureDevice:
     return FixtureDevice.with_pool(POOL, [(WEB1, 2), (WEB2, 1)])
 
 
+# What the device shows for a pool with no option set.
+POOL_OPTIONS = {
+    "allow-nat": "yes",
+    "allow-snat": "yes",
+    "ignore-persisted-weight": "disabled",
+    "ip-tos-to-client": "pass-through",
+    "ip-tos-to-server": "pass-through",
+    "link-qos-to-client": "pass-through",
+    "link-qos-to-server": "pass-through",
+    "min-active-members": 0,
+    "min-up-members": 0,
+    "min-up-members-action": "failover",
+    "min-up-members-checking": "disabled",
+    "queue-depth-limit": 0,
+    "queue-on-connection-limit": "disabled",
+    "queue-time-limit": 0,
+    "reselect-tries": 0,
+    "service-down-action": "none",
+    "slow-ramp-time": 10,
+}
+
+
 class Inventory:
     """A source of the customer. It gives the pool from the fixture as canonical observations."""
 
@@ -69,8 +91,10 @@ class Inventory:
             observation = Observation(key, source=self.name, revision=revision, complete=self.complete)
             if self.complete:
                 # The inventory keeps every field of the catalogue, as the device has it.
-                observation.set("allow-nat", FieldState.explicit("yes"))
-                observation.set("min-active-members", FieldState.explicit(0))
+                for name, value in POOL_OPTIONS.items():
+                    observation.set(name, FieldState.explicit(value))
+                observation.set("autoscale-group-id", FieldState.unset())
+                observation.set("gateway-failsafe-device", FieldState.unset())
                 observation.set("description", FieldState.unset())
                 observation.set("load-balancing-mode", FieldState.explicit("round-robin"))
                 # The member list is a fact: the names of the members.

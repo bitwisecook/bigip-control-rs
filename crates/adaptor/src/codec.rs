@@ -147,7 +147,7 @@ pub(crate) fn clears_with_none(kind: &Kind, field: &str) -> bool {
         "description" => true,
         "fallback-host" => kind.path() == "ltm/profile/http",
         "recv" => kind.path() == "ltm/monitor/tcp",
-        _ => false,
+        _ => bigip_planner::rule_text::takes_none(kind, field),
     }
 }
 
