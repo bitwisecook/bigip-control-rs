@@ -121,19 +121,6 @@ controls = [
 
 [[gap]]
 verdict = "setting"
-part = "header"
-page = "http-header-modal"
-controls = [
-  "httpHeader.autoDetectBinaryValue",
-  "httpHeader.decodeValueAsBase64",
-  "httpHeader.htmlNormalization",
-  "httpHeader.normalizationViolations",
-  "httpHeader.percentDecoding",
-  "httpHeader.urlNormalization",
-]
-
-[[gap]]
-verdict = "setting"
 part = "inheritance"
 page = "inheritanceSettings"
 controls = [

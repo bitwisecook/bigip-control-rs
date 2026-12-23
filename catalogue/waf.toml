@@ -461,6 +461,42 @@ default = "false"
 rest = "maskValueInLogs"
 display = "Mask value in logs"
 
+[[kind.field]]
+name = "auto-detect-binary-value"
+form = "flag"
+rest = "autoDetectBinaryValue"
+display = "Detect a binary value"
+
+[[kind.field]]
+name = "decode-value-as-base64"
+form = "text"
+rest = "decodeValueAsBase64"
+display = "Base64 decoding of the value"
+
+[[kind.field]]
+name = "html-normalization"
+form = "flag"
+rest = "htmlNormalization"
+display = "HTML normalisation"
+
+[[kind.field]]
+name = "normalization-violations"
+form = "flag"
+rest = "normalizationViolations"
+display = "Violations of normalisation"
+
+[[kind.field]]
+name = "percent-decoding"
+form = "flag"
+rest = "percentDecoding"
+display = "Percent decoding"
+
+[[kind.field]]
+name = "url-normalization"
+form = "flag"
+rest = "urlNormalization"
+display = "URL normalisation"
+
 [[kind]]
 id = "asm/policy/cookie"
 display = "Cookie"
