@@ -28,6 +28,12 @@ mod session;
 
 pub use session::{Credentials, Session};
 
+/// Accepts or refuses the value of a secret before the send: the JSON pointer
+/// of its field in the body, its token and its value. The problem must not
+/// have the value in it.
+pub type SecretCheck<'a> =
+    &'a dyn Fn(&str, &bigip_call::secret::SecretToken, &str) -> Result<(), Problem>;
+
 /// Removes each value of a secret from the text of a problem.
 fn hide(mut problem: Problem, values: &[bigip_secrets::SecretValue]) -> Problem {
     for value in values {
@@ -453,7 +459,7 @@ impl<E: HttpExchange> RestDriver<E> {
             "command": "save", "name": name,
             "options": [{"passphrase": passphrase}],
         });
-        let (body, _) = self.filled(&body)?;
+        let (body, _) = self.filled(&body, &|_, _, _| Ok(()))?;
         let body = zeroize::Zeroizing::new(body);
         let mut request = HttpRequest::new("POST", "/mgmt/tm/sys/ucs").json(&body);
         let result = self.send_raw(call, &request, RetryClass::Once);
@@ -938,13 +944,30 @@ impl<E: HttpExchange> RestDriver<E> {
         path: &str,
         body: &Value,
     ) -> Result<Queued, Problem> {
+        self.queue_checked(call, transaction, method, path, body, &|_, _, _| Ok(()))
+    }
+
+    /// Queues one request in a transaction, after `check` accepts the value of
+    /// each secret token in its body.
+    ///
+    /// # Errors
+    /// As [`Self::queue`], or the problem of `check`, with nothing queued.
+    pub fn queue_checked(
+        &self,
+        call: &Call,
+        transaction: u64,
+        method: &str,
+        path: &str,
+        body: &Value,
+        check: SecretCheck<'_>,
+    ) -> Result<Queued, Problem> {
         let request = HttpRequest::new(method, path).header(COORDINATION, transaction.to_string());
         // A DELETE has no body.
         if body.is_null() {
             let reply = self.send(call, &request, steps::STEP.class)?;
             return Ok(Queued { reply });
         }
-        let reply = self.send_filled(call, request, body, steps::STEP.class)?;
+        let reply = self.send_checked(call, request, body, steps::STEP.class, check)?;
         Ok(Queued { reply })
     }
 
@@ -960,7 +983,18 @@ impl<E: HttpExchange> RestDriver<E> {
         body: &Value,
         class: RetryClass,
     ) -> Result<Value, Problem> {
-        let (mut text, values) = self.filled(body)?;
+        self.send_checked(call, request, body, class, &|_, _, _| Ok(()))
+    }
+
+    fn send_checked(
+        &self,
+        call: &Call,
+        request: HttpRequest,
+        body: &Value,
+        class: RetryClass,
+        check: SecretCheck<'_>,
+    ) -> Result<Value, Problem> {
+        let (mut text, values) = self.filled(body, check)?;
         if !values.is_empty() {
             self.sent_secret
                 .store(true, std::sync::atomic::Ordering::SeqCst);
@@ -974,7 +1008,11 @@ impl<E: HttpExchange> RestDriver<E> {
 
     /// The body as text, with the value of each secret token in its place,
     /// and the values, so a problem can hide them.
-    fn filled(&self, body: &Value) -> Result<(String, Vec<bigip_secrets::SecretValue>), Problem> {
+    fn filled(
+        &self,
+        body: &Value,
+        check: SecretCheck<'_>,
+    ) -> Result<(String, Vec<bigip_secrets::SecretValue>), Problem> {
         let refuse = |reason: &str, message: String| {
             bigip_call::secret::problem(reason, message).delivered(Delivery::NotSent)
         };
@@ -999,6 +1037,7 @@ impl<E: HttpExchange> RestDriver<E> {
                     format!("the value for {token} is not text"),
                 )
             })?;
+            check(&pointer, &token, text)?;
             if let Some(place) = filled.pointer_mut(&pointer) {
                 *place = Value::String(text.to_owned());
             }

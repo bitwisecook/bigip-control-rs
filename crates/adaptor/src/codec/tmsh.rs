@@ -1552,13 +1552,13 @@ impl<C: TmshCarrier> TmshCodec<C> {
         attempt: &str,
     ) -> Result<Zeroizing<Vec<String>>, Problem> {
         let mut lines = Zeroizing::new(Vec::new());
-        let tmsh = |step: &Step| match step {
+        let tmsh = |key: &ObjectRef, step: &Step| match step {
             Step::Tmsh { command } => Ok(command.clone()),
             Step::TmshSecret {
                 command,
                 option,
                 token,
-            } => self.secret_line(command, option, token),
+            } => self.secret_line(key, command, option, token),
             _ => Err(Problem::new(
                 Class::Invalid,
                 "bigip.units.step",
@@ -1566,12 +1566,12 @@ impl<C: TmshCarrier> TmshCodec<C> {
             )),
         };
         for step in &unit.guard {
-            lines.push(tmsh(step)?);
+            lines.push(tmsh(&unit.key, step)?);
         }
         for one in unit.each() {
             lines.extend(Self::fence_line(one, run, attempt));
             for step in &one.steps {
-                lines.push(tmsh(step)?);
+                lines.push(tmsh(&one.key, step)?);
             }
         }
         Ok(lines)
@@ -1580,6 +1580,7 @@ impl<C: TmshCarrier> TmshCodec<C> {
     /// The command that sets a secret field, with the value of its token.
     fn secret_line(
         &self,
+        key: &ObjectRef,
         command: &str,
         option: &str,
         token: &SecretToken,
@@ -1602,6 +1603,7 @@ impl<C: TmshCarrier> TmshCodec<C> {
                     format!("tmsh cannot take the value for {token} on one line"),
                 )
             })?;
+        super::exact::check(key, option, token, text)?;
         let text = Zeroizing::new(quote(text).into_owned());
         Ok(format!("{command} {{ {option} {} }}", text.as_str()))
     }

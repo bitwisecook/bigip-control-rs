@@ -1323,6 +1323,68 @@ fn a_secret_is_not_sent_without_a_verified_transport_or_a_resolver() -> Result<(
     Ok(())
 }
 
+/// The answer of 21.1.0.4 build 0.0.3 to a value that no codec checks: the
+/// monitored service gets one more backslash before each of them.
+#[test]
+fn the_device_adds_a_backslash_to_a_quote_and_a_backslash_of_a_password() {
+    let sent = r#"a"b\c"#;
+    let kept = r#"a\"b\\c"#;
+    let call = Call::new();
+
+    let device = monitor_device();
+    let driver = bigip_driver_rest::RestDriver::new(device.clone()).with_secrets(Arc::new(
+        move |_: &bigip_control::secret::SecretLookup| Ok(Some(sent.to_owned().into())),
+    ));
+    let transaction = driver.begin(&call).unwrap();
+    let path = "/mgmt/tm/ltm/monitor/http/~P~probe";
+    let body = serde_json::json!({"password": {"secret": "probe-v1"}});
+    driver
+        .queue(&call, transaction, "PATCH", path, &body)
+        .unwrap();
+    driver.commit(&call, transaction).unwrap();
+    assert_eq!(password(&device).as_deref(), Some(kept));
+
+    let device = monitor_device();
+    let driver = bigip_driver_tmsh::TmshDriver::new(device.clone());
+    let value = bigip_conf_tree::tmsh::quote(sent);
+    let line = format!("modify ltm monitor http {PROBE} {{ password {value} }}");
+    driver.secret_transaction(&call, "/P", &[line]).unwrap();
+    assert_eq!(password(&device).as_deref(), Some(kept));
+}
+
+#[test]
+fn a_secret_that_the_device_would_change_is_not_sent() -> Result<(), Error> {
+    let probe = bigip_control::ObjectRef::new("ltm/monitor/http", PROBE);
+    for value in [r#"dummy"one"#, r"dummy\one"] {
+        let device = monitor_device();
+        let adaptor = blocking::Adaptor::open(
+            [(
+                "east-a",
+                RestDriver::new(Connection::exchange(device.clone())),
+            )],
+            Providers::in_memory().secrets(Arc::new(
+                move |_: &bigip_control::secret::SecretLookup| Ok(Some(value.to_owned().into())),
+            )),
+        )?;
+        let mut tx = adaptor.device("east-a")?.transaction(None);
+        tx.secret(&probe, &["password"], token("probe-v1"));
+        tx.accept_irreversible();
+        let error = tx.commit(&Call::new()).expect_err("a refusal");
+        let problem = error.problem();
+        assert_eq!(problem.code, "bigip.secret.invalid-value");
+        assert_eq!(problem.class, Class::Invalid);
+        assert_eq!(problem.delivery, bigip_control::Delivery::NotSent);
+        assert!(problem.message.contains("double quote or a backslash"));
+        let shown = format!("{error} {error:?}");
+        assert!(!shown.contains(value) && !shown.contains(&value.escape_debug().to_string()));
+        assert_eq!(password(&device), None);
+        let state = device.state();
+        assert_eq!(state.commits, 0);
+        assert!(!format!("{:?}", state.log).contains("dummy"));
+    }
+    Ok(())
+}
+
 fn secret_adaptor(device: &Device) -> Result<blocking::Adaptor, Error> {
     blocking::Adaptor::open(
         [(
