@@ -6,6 +6,7 @@
 //! operation gets it back, removes it, or opens it as a source.
 
 use std::sync::Arc;
+use std::time::Duration;
 
 use bigip_call::secret::SecretToken;
 use bigip_call::{Advice, Call, Class, Delivery, Problem, RetryClass};
@@ -57,6 +58,10 @@ pub enum Artefact {
         filter: Option<Box<str>>,
     },
 }
+
+/// The time to make or get an artefact, for a call with no deadline. A UCS can
+/// take longer than the limit of one exchange.
+pub(super) const LIMIT: Duration = Duration::from_hours(1);
 
 /// What an artefact operation does, before it runs.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -189,6 +194,19 @@ impl Artefact {
         })
     }
 
+    /// The names that `save sys config file` can give the archive of the files
+    /// of the configuration, which it writes beside the text.
+    fn beside(&self) -> Vec<String> {
+        let Self::Scf { name, .. } = self else {
+            return Vec::new();
+        };
+        let name = name.as_str();
+        let stem = name.strip_suffix(".scf").unwrap_or(name);
+        [stem, &format!("{stem}.scf")]
+            .map(|name| format!("/var/local/scf/{name}.tar"))
+            .into()
+    }
+
     fn name(&self) -> &FileName {
         match self {
             Self::Ucs { name, .. }
@@ -202,7 +220,8 @@ impl Artefact {
 /// Makes an artefact through tmsh, and gives its reference.
 ///
 /// A UCS saves the running configuration first, so it runs only with
-/// `permit_save`.
+/// `permit_save`. tmsh writes an archive beside an SCF, which can be large. It
+/// is removed through the device shell, unless a file had its name before.
 ///
 /// # Errors
 /// `denied`, code `bigip.access.utility`, when no role of the account can
@@ -217,6 +236,7 @@ pub fn make(
     resolver: Option<&dyn SecretResolver>,
     permit_save: bool,
 ) -> Result<ArtefactRef, Problem> {
+    let call = &call.or_within(LIMIT);
     make_with(call, artefact, transfer, access, permit_save, |plan| {
         save_tmsh(call, tmsh, resolver, plan)
     })
@@ -231,6 +251,7 @@ pub(super) fn make_with<T>(
     permit_save: bool,
     save: impl FnOnce(&Plan) -> Result<T, Problem>,
 ) -> Result<(ArtefactRef, T), Problem> {
+    let call = &call.or_within(LIMIT);
     let plan = artefact.plan()?;
     if !access.grants.utility(plan.utility) {
         let mut problem = Problem::new(
@@ -257,7 +278,9 @@ pub(super) fn make_with<T>(
     if transfer.area(&plan.area)?.read.is_empty() {
         return Err(super::no_carrier(&file, "read"));
     }
+    let beside = transfer.absent(call, &artefact.beside())?;
     let evidence = save(&plan)?;
+    transfer.discard(call, &beside)?;
     let (size, digest) = transfer.describe(call, &file).map_err(|cause| {
         super::never(
             Problem::new(
@@ -320,7 +343,7 @@ pub fn fetch(
     artefact: &ArtefactRef,
     limit: u64,
 ) -> Result<Fetched, FileError> {
-    let fetched = transfer.download(call, &artefact.file, limit)?;
+    let fetched = transfer.download(&call.or_within(LIMIT), &artefact.file, limit)?;
     if fetched.digest != artefact.digest {
         return Err(Problem::new(
             Class::Integrity,

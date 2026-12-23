@@ -109,6 +109,14 @@ impl Call {
             .map(|deadline| deadline.saturating_duration_since(Instant::now()))
     }
 
+    /// This call, with this time as its limit if it has no deadline.
+    #[must_use]
+    pub fn or_within(&self, limit: Duration) -> Self {
+        let mut call = self.clone();
+        call.deadline = call.deadline.or_else(|| Instant::now().checked_add(limit));
+        call
+    }
+
     /// Stops the call at its next check. Every clone sees it.
     pub fn cancel(&self) {
         self.cancelled.store(true, Ordering::SeqCst);
@@ -793,6 +801,22 @@ impl fmt::Debug for SecretToken {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_limit_for_a_call_without_a_deadline_keeps_an_earlier_one() {
+        let hour = Duration::from_secs(3600);
+        let call = Call::new();
+        let limited = call.or_within(hour);
+        assert!(limited.remaining().is_some_and(|left| left <= hour));
+        call.cancel();
+        assert!(limited.check().is_err());
+        let short = Call::within(Duration::from_secs(5)).or_within(hour);
+        assert!(
+            short
+                .remaining()
+                .is_some_and(|left| left <= Duration::from_secs(5))
+        );
+    }
 
     #[test]
     fn in_doubt_is_never_retryable() {

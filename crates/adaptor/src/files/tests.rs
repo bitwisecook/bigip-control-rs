@@ -170,8 +170,18 @@ impl ShellCarrier for Disk {
             let end = (start + SHELL_PART).min(file.len());
             ok(&base64::engine::general_purpose::STANDARD.encode(&file[start..end]))
         } else if command.starts_with("rm -f -- ") {
-            files.remove(&path);
+            for path in command.split('\'').skip(1).step_by(2) {
+                files.remove(path);
+            }
             ok("")
+        } else if command.starts_with("[ -e ") {
+            let mut absent = String::new();
+            for path in command.split('\'').skip(1).step_by(4) {
+                if !files.contains_key(path) {
+                    absent.extend([path, "\n"]);
+                }
+            }
+            ok(&absent)
         } else {
             panic!("the fixture shell has no {command}");
         }
@@ -194,6 +204,7 @@ impl TmshCarrier for Disk {
             (Some("save"), Some("sys"), Some("config")) => {
                 let name = words.nth(1).unwrap();
                 files.insert(format!("/var/local/scf/{name}"), b"scf text".to_vec());
+                files.insert(format!("/var/local/scf/{name}.tar"), b"files".to_vec());
             }
             (Some("run"), Some("util"), Some("tcpdump")) => {
                 let path = input.split("-w ").nth(1).unwrap().split_whitespace().next();
@@ -590,7 +601,29 @@ fn an_artefact_gives_its_file_size_and_digest() {
     )
     .unwrap();
     assert_eq!(made.file.path.as_ref(), "/var/local/scf/c");
-    let (input, secret) = disk.inputs.lock().unwrap().last().cloned().unwrap();
+    // The archive beside the text is gone, and a file that was there stays.
+    let names = |disk: &Disk| {
+        disk.files
+            .lock()
+            .unwrap()
+            .keys()
+            .cloned()
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(names(&disk), ["/var/local/scf/c"]);
+    let mine = "/var/local/scf/mine.scf.tar";
+    disk.files.lock().unwrap().insert(mine.into(), vec![]);
+    let scf = Artefact::Scf {
+        name: FileName::new("mine.scf").unwrap(),
+        passphrase: None,
+    };
+    let made = run(&scf, &admin, false).unwrap();
+    assert_eq!(
+        names(&disk),
+        ["/var/local/scf/c", made.file.path.as_ref(), mine]
+    );
+    disk.files.lock().unwrap().clear();
+    let (input, secret) = disk.inputs.lock().unwrap()[1].clone();
     assert_eq!(input, "save sys config file c passphrase \"dummy pass\"\n");
     assert!(secret);
 

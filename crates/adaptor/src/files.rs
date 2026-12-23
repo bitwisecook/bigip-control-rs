@@ -111,6 +111,7 @@ impl FileSession {
         permit_save: bool,
     ) -> Result<artefact::ArtefactRef, Problem> {
         let transfer = self.transfer(access);
+        let call = &call.or_within(artefact::LIMIT);
         if let Some(exchange) = &self.rest
             && let artefact::Artefact::Ucs {
                 name,
@@ -1124,6 +1125,39 @@ impl Transfer {
         }
         let fetched = self.download(call, file, u64::MAX)?;
         Ok((fetched.bytes.len() as u64, fetched.digest))
+    }
+
+    /// The paths that have no file now. None without a device shell.
+    fn absent(&self, call: &Call, paths: &[String]) -> Result<Vec<String>, FileError> {
+        let Some(shell) = self.shell().filter(|_| !paths.is_empty()) else {
+            return Ok(Vec::new());
+        };
+        let tests: Vec<String> = paths
+            .iter()
+            .map(|path| format!("[ -e {0} ] || echo {0}", quote(path)))
+            .collect();
+        let out = Self::run_shell(&**shell, call, &ShellRequest::new(tests.join("; ")))?;
+        let absent = |path: &&String| out.lines().any(|line| line == path.as_str());
+        Ok(paths.iter().filter(absent).cloned().collect())
+    }
+
+    /// Removes files that a command of this session made.
+    fn discard(&self, call: &Call, paths: &[String]) -> Result<(), FileError> {
+        let Some(shell) = self.shell().filter(|_| !paths.is_empty()) else {
+            return Ok(());
+        };
+        let quoted: Vec<String> = paths.iter().map(|path| quote(path)).collect();
+        let command = format!("rm -f -- {}", quoted.join(" "));
+        Self::run_shell(&**shell, call, &ShellRequest::new(command))
+            .map(drop)
+            .map_err(|mut problem| {
+                let paths = paths.join(" or ");
+                problem.message = format!(
+                    "{}; the artefact was made, but {paths} can still be on the device and needs a clean-up",
+                    problem.message
+                );
+                never(problem.target(paths))
+            })
     }
 
     /// Removes a partial or wrong file after a failed upload. If the removal

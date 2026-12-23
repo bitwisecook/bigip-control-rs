@@ -1419,7 +1419,7 @@ An **area** is a named folder of the device, such as the upload folder, the arch
 | A source URL | The device gets the content from a URL. tmsh and REST can do this for file objects. | | Each role that can make the object |
 | A field | The content is the value of a field | The value of a field | Each role that can change the field |
 | REST file transfer | The routes for uploads, archives, bulk files and WAF files, in parts | The archive and bulk routes | Administrator |
-| SFTP and SCP | Any folder | Any folder | Administrator with a bash login |
+| SFTP and SCP | Any folder | Any folder but the archive and SCF folders, where BIG-IP 21.1.0.4 refuses each read. The SSH transport then reads the file through the shell of the same session. | Administrator with a bash login |
 | A device shell | Base64 in parts, through `run util bash` or REST `util/bash`, then a digest on the device | Base64 or a digest | Administrator |
 
 - **The default is a source URL.** The device gets file content from a URL outside the device, or from the agent. The agent serves the content of one operation at a URL with a token for one use, and checks the digest. The device must be able to reach that URL from its management address. Only when no URL is possible does the adaptor upload through the best carrier that the account has.
@@ -1438,6 +1438,8 @@ An **area** is a named folder of the device, such as the upload folder, the arch
 
 - Each artefact operation returns a reference to the file, its size and its digest. A second operation gets it back, removes it, or opens it as a source, for example a UCS as an archive source.
 - `save sys ucs` first saves the running configuration, with the unsaved changes of all partitions. Thus `qualify` treats it as a save. A change of provisioning can also save the configuration.
+- `save sys config file` also writes a `.tar` file with the files that the configuration refers to, which can be large. The adaptor removes it through the device shell, but not when a file with that name was there before. The reference is only for the text.
+- A call with no deadline gives an artefact one hour, because a UCS can take longer than the 30 seconds of one exchange.
 - A passphrase is a secret reference, as for other secrets.
 
 ### Statistics

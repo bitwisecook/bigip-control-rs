@@ -159,6 +159,18 @@ impl Disk {
             self.bytes = SCF.to_vec();
             return (String::new(), 0);
         }
+        if script.contains("[ -e ") {
+            let paths = script
+                .lines()
+                .flat_map(|line| line.split("|| echo ").skip(1));
+            let path = |rest: &str| rest.split('\'').nth(1).unwrap().to_owned() + "\n";
+            return (paths.map(path).collect(), 0);
+        }
+        if script
+            .contains("rm -f -- '/var/local/scf/checkout.tar' '/var/local/scf/checkout.scf.tar'")
+        {
+            return (String::new(), 0);
+        }
         let path = if script.contains("'/var/config/rest/downloads/review.txt'") {
             "/var/config/rest/downloads/review.txt"
         } else if script.contains("'/var/local/ucs/checkout.ucs'") {
