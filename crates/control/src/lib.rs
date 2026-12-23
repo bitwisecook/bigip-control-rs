@@ -92,8 +92,8 @@ pub use bigip_planner::{
     Activation, Change, Desired, Edit, FieldPath, Operation, Proposed, Requirement,
 };
 pub use blocking::{
-    Adoption, Cohort, EstateGuarantee, EstateState, EstateStatus, Phase, ReleasePolicy, Rule,
-    ServingPath, Stage, TrafficPlan,
+    Adoption, Closure, Cohort, EstateGuarantee, EstateState, EstateStatus, Phase, ReleasePolicy,
+    Rule, ServingPath, Stage, TrafficPlan,
 };
 
 /// The key of a pool, such as `/Payments/checkout`.
