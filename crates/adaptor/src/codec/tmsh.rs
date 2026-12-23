@@ -268,7 +268,7 @@ impl<C: TmshCarrier> TmshCodec<C> {
         }
         let sent = self.driver.merge(call, stanza);
         match sent.map_err(crate::port::commit_error) {
-            Ok(_) => crate::port::verify(self, call, unit, attempt),
+            Ok(_) => self.acknowledged(call, unit, "", attempt),
             Err(cause) if cause.delivery == Delivery::NotSent => Outcome::NotCommitted {
                 proof: Proof::NotSent,
                 cause,
@@ -1590,6 +1590,38 @@ impl<C: TmshCarrier> TmshCodec<C> {
         })
     }
 
+    /// The outcome of tmsh input that ended with no sign of a failure. tmsh
+    /// gives exit status 0 for any input, so when the readback does not show
+    /// the change, the fence or the content decides.
+    fn acknowledged(&self, call: &Call, unit: &Unit, run: &str, attempt: &str) -> Outcome {
+        let outcome = crate::port::verify(self, call, unit, attempt);
+        let Outcome::Committed { readback, .. } = &outcome else {
+            return outcome;
+        };
+        if readback.drift.is_empty() {
+            return outcome;
+        }
+        if unit.fence_form() == Fence::None {
+            return crate::audit::audit(self, call, unit, attempt, crate::audit::Settled::Unfenced);
+        }
+        match self.read_fence(call, unit) {
+            Ok(Some((winner, winner_run))) if winner == attempt || winner_run == run => outcome,
+            Ok(Some((winner, _))) => Outcome::LostRace { winner },
+            fence => Outcome::InDoubt {
+                next_check: next_check(),
+                receipt: Some(Receipt::Tmsh { submit_sent: true }),
+                cause: fence.err().unwrap_or_else(|| {
+                    Problem::new(
+                        Class::Unavailable,
+                        "bigip.commit.unknown",
+                        "tmsh reported no failure, and the device shows neither the change nor its fence",
+                    )
+                    .delivered(Delivery::MaybeDelivered)
+                }),
+            },
+        }
+    }
+
     fn by_fence(
         &self,
         call: &Call,
@@ -2124,7 +2156,7 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
         };
         drop(lines);
         match sent.map_err(crate::port::commit_error) {
-            Ok(()) => crate::port::verify(self, call, unit, attempt),
+            Ok(()) => self.acknowledged(call, unit, run, attempt),
             Err(cause) if cause.delivery == Delivery::NotSent => Outcome::NotCommitted {
                 proof: Proof::NotSent,
                 cause,
@@ -2475,7 +2507,7 @@ mod write_tests {
 
     /// tmsh that fails each merge, and then holds what `store` gives.
     struct FailedMerge {
-        failure: Problem,
+        failure: Result<bigip_transport::TmshReply, Problem>,
         store: Store,
         rule: std::sync::Mutex<Option<String>>,
         merges: std::sync::atomic::AtomicUsize,
@@ -2493,7 +2525,7 @@ mod write_tests {
                 self.merges
                     .fetch_add(1, std::sync::atomic::Ordering::SeqCst);
                 *rule = (self.store)(stanza);
-                return Err(self.failure.clone());
+                return self.failure.clone();
             }
             let found = rule.is_some();
             Ok(bigip_transport::TmshReply {
@@ -2545,16 +2577,21 @@ mod write_tests {
             (|_| None, false),
             (|stanza| Some(stanza.replace("hit", "other")), false),
         ];
+        let lost = bigip_transport::lost_reply("the connection closed before the reply");
+        let failed =
+            bigip_driver_rest::native_error(500, b"internal error", bigip_call::RetryClass::Once);
         let failures = [
-            bigip_driver_rest::native_error(500, b"internal error", bigip_call::RetryClass::Once),
-            bigip_transport::lost_reply("the connection closed before the reply"),
+            (failed.code.clone(), Err(failed)),
+            (lost.code.clone(), Err(lost.clone())),
+            // A cut connection: no output and no exit status.
+            (lost.code, Ok(bigip_transport::TmshReply::default())),
         ];
-        for ((store, committed), failure) in stores
+        for ((store, committed), (code, failure)) in stores
             .into_iter()
             .flat_map(|store| failures.clone().map(|failure| (store, failure)))
         {
             let device = FailedMerge {
-                failure: failure.clone(),
+                failure,
                 store,
                 rule: std::sync::Mutex::default(),
                 merges: std::sync::atomic::AtomicUsize::default(),
@@ -2563,9 +2600,9 @@ mod write_tests {
             let receipts = Receipts(std::sync::Mutex::default());
             let sent = codec.submit(&call, &unit, "run", "attempt", &receipts);
             let Outcome::InDoubt { cause, .. } = sent else {
-                panic!("{} does not prove a refusal: {sent:?}", failure.code);
+                panic!("{code} does not prove a refusal: {sent:?}");
             };
-            assert_eq!(cause.code, failure.code);
+            assert_eq!(cause.code, code);
             assert_eq!(cause.delivery, Delivery::MaybeDelivered);
             let receipt = receipts.0.lock().unwrap().clone();
             match codec.resolve(&call, &unit, "run", "attempt", receipt.as_ref()) {
@@ -2579,7 +2616,7 @@ mod write_tests {
                     assert_eq!(cause.code, "bigip.audit.in-doubt");
                     assert!(cause.message.contains("/P/redirect"), "{}", cause.message);
                 }
-                other => panic!("{}: {other:?}", failure.code),
+                other => panic!("{code}: {other:?}"),
             }
             assert_eq!(device.merges.load(std::sync::atomic::Ordering::SeqCst), 1);
         }

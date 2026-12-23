@@ -140,7 +140,8 @@ impl<S: ShellCarrier> HttpExchange for AsmShell<S> {
         }
         let reply = self
             .shell
-            .run(call, &ShellRequest::new(command(&self.user)).input(input))?;
+            .run(call, &ShellRequest::new(command(&self.user)).input(input))?
+            .finished()?;
         if reply.exit != Some(0) && reply.stdout.is_empty() {
             let text = String::from_utf8_lossy(if reply.stderr.is_empty() {
                 &reply.stdout

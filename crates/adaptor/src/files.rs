@@ -750,7 +750,7 @@ impl Transfer {
         call: &Call,
         request: &ShellRequest,
     ) -> Result<String, FileError> {
-        let reply = shell.run(call, request)?;
+        let reply = shell.run(call, request)?.finished()?;
         if reply.exit.is_some_and(|code| code != 0) {
             return Err(Problem::new(
                 Class::Invalid,

@@ -224,6 +224,21 @@ pub struct TmshReply {
     pub exit: Option<i32>,
 }
 
+impl TmshReply {
+    /// The reply, if it has an exit status. Without one the exchange ended
+    /// early, such as in a cut connection: the output is not complete and the
+    /// command possibly ran.
+    ///
+    /// # Errors
+    /// `bigip.transport.lost-reply`, maybe delivered.
+    pub fn finished(self) -> Result<Self, Problem> {
+        if self.exit.is_none() {
+            return Err(lost_reply("the exchange ended without an exit status"));
+        }
+        Ok(self)
+    }
+}
+
 impl fmt::Debug for TmshReply {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         formatter
@@ -347,6 +362,21 @@ pub struct ShellReply {
     pub stderr: Vec<u8>,
     /// The exit status, where the carrier gives one.
     pub exit: Option<i32>,
+}
+
+impl ShellReply {
+    /// The reply, if it has an exit status. Without one the exchange ended
+    /// early, such as in a cut connection: the output is not complete and the
+    /// command possibly ran.
+    ///
+    /// # Errors
+    /// `bigip.transport.lost-reply`, maybe delivered.
+    pub fn finished(self) -> Result<Self, Problem> {
+        if self.exit.is_none() {
+            return Err(lost_reply("the exchange ended without an exit status"));
+        }
+        Ok(self)
+    }
 }
 
 /// Runs one command line in the shell of the device: SSH with a bash login,
