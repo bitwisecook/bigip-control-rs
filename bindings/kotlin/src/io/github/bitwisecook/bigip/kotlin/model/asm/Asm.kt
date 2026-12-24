@@ -2900,6 +2900,14 @@ val PolicyUrl.flowsToThisUrlCheck: Boolean?
 val PolicyUrl.isEntryPoint: Boolean?
     get() = isEntryPoint().orElse(null)
 
+/** URL is a referrer. */
+val PolicyUrl.isReferrer: Boolean?
+    get() = isReferrer().orElse(null)
+
+/** URL can change the domain cookie. */
+val PolicyUrl.canChangeDomainCookie: Boolean?
+    get() = canChangeDomainCookie().orElse(null)
+
 /**
  * Dynamic flows. One flow on each line: the prefix, the regular expression and the suffix. A space
  * in a value is %20, and a quote is %22. The order has no meaning.
@@ -3096,6 +3104,16 @@ var PolicyUrlEdit.flowsToThisUrlCheck: Boolean
 var PolicyUrlEdit.isEntryPoint: Boolean
     get() = writeOnly("is-entry-point")
     set(value) = setIsEntryPoint(value)
+
+/** URL is a referrer. */
+var PolicyUrlEdit.isReferrer: Boolean
+    get() = writeOnly("is-referrer")
+    set(value) = setIsReferrer(value)
+
+/** URL can change the domain cookie. */
+var PolicyUrlEdit.canChangeDomainCookie: Boolean
+    get() = writeOnly("can-change-domain-cookie")
+    set(value) = setCanChangeDomainCookie(value)
 
 /**
  * Dynamic flows. One flow on each line: the prefix, the regular expression and the suffix. A space

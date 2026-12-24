@@ -7050,6 +7050,22 @@ impl<'v> PolicyUrl<'v> {
         self.0.flag("is-entry-point")
     }
 
+    /// URL is a referrer.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn is_referrer(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-referrer")
+    }
+
+    /// URL can change the domain cookie.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn can_change_domain_cookie(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("can-change-domain-cookie")
+    }
+
     /// Dynamic flows. One flow on each line: the prefix, the regular expression and the suffix. A space in a value is %20, and a quote is %22. The order has no meaning.
     ///
     /// # Errors
@@ -7493,6 +7509,34 @@ impl PolicyUrlEdit<'_> {
     /// Clears `is-entry-point`.
     pub fn clear_is_entry_point(&mut self) -> &mut Self {
         self.0.clear("is-entry-point");
+        self
+    }
+
+    /// Sets `is-referrer`.
+    ///
+    /// URL is a referrer.
+    pub fn set_is_referrer(&mut self, value: bool) -> &mut Self {
+        self.0.set("is-referrer", Value::Flag(value));
+        self
+    }
+
+    /// Clears `is-referrer`.
+    pub fn clear_is_referrer(&mut self) -> &mut Self {
+        self.0.clear("is-referrer");
+        self
+    }
+
+    /// Sets `can-change-domain-cookie`.
+    ///
+    /// URL can change the domain cookie.
+    pub fn set_can_change_domain_cookie(&mut self, value: bool) -> &mut Self {
+        self.0.set("can-change-domain-cookie", Value::Flag(value));
+        self
+    }
+
+    /// Clears `can-change-domain-cookie`.
+    pub fn clear_can_change_domain_cookie(&mut self) -> &mut Self {
+        self.0.clear("can-change-domain-cookie");
         self
     }
 

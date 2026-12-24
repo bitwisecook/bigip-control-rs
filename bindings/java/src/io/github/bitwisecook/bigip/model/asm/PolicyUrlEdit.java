@@ -368,6 +368,34 @@ public final class PolicyUrlEdit extends Edit {
     }
 
     /**
+     * Sets: URL is a referrer.
+     *
+     * @param value the value
+     */
+    public void setIsReferrer(boolean value) {
+        change("is-referrer", Value.of(value));
+    }
+
+    /** Clears <code>is-referrer</code>: the field takes its default. */
+    public void clearIsReferrer() {
+        clearField("is-referrer");
+    }
+
+    /**
+     * Sets: URL can change the domain cookie.
+     *
+     * @param value the value
+     */
+    public void setCanChangeDomainCookie(boolean value) {
+        change("can-change-domain-cookie", Value.of(value));
+    }
+
+    /** Clears <code>can-change-domain-cookie</code>: the field takes its default. */
+    public void clearCanChangeDomainCookie() {
+        clearField("can-change-domain-cookie");
+    }
+
+    /**
      * Sets: Dynamic flows. One flow on each line: the prefix, the regular expression and the
      * suffix. A space in a value is %20, and a quote is %22. The order has no meaning.
      *

@@ -3687,6 +3687,12 @@ class PolicyUrl(Object):
     def is_entry_point(self) -> bool | None:
         """Entry point."""
     @property
+    def is_referrer(self) -> bool | None:
+        """URL is a referrer."""
+    @property
+    def can_change_domain_cookie(self) -> bool | None:
+        """URL can change the domain cookie."""
+    @property
     def dynamic_flows(self) -> str | None:
         """Dynamic flows. One flow on each line: the prefix, the regular expression and the suffix. A space in a value is %20, and a quote is %22. The order has no meaning."""
     @property
@@ -3896,6 +3902,20 @@ class PolicyUrlEdit(Edit):
         """Entry point."""
     def clear_is_entry_point(self) -> None:
         """Clears ``is-entry-point``."""
+    @property
+    def is_referrer(self) -> bool | None: ...
+    @is_referrer.setter
+    def is_referrer(self, value: bool) -> None:
+        """URL is a referrer."""
+    def clear_is_referrer(self) -> None:
+        """Clears ``is-referrer``."""
+    @property
+    def can_change_domain_cookie(self) -> bool | None: ...
+    @can_change_domain_cookie.setter
+    def can_change_domain_cookie(self, value: bool) -> None:
+        """URL can change the domain cookie."""
+    def clear_can_change_domain_cookie(self) -> None:
+        """Clears ``can-change-domain-cookie``."""
     @property
     def dynamic_flows(self) -> str | None: ...
     @dynamic_flows.setter

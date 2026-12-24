@@ -282,6 +282,26 @@ public final class PolicyUrl extends TypedObject {
     }
 
     /**
+     * URL is a referrer.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<Boolean> isReferrer() {
+        return readFlag("is-referrer");
+    }
+
+    /**
+     * URL can change the domain cookie.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<Boolean> canChangeDomainCookie() {
+        return readFlag("can-change-domain-cookie");
+    }
+
+    /**
      * Dynamic flows. One flow on each line: the prefix, the regular expression and the suffix. A
      * space in a value is %20, and a quote is %22. The order has no meaning.
      *

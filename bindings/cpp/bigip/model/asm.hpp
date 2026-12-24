@@ -3937,6 +3937,10 @@ class PolicyUrl : public ::bigip::model::Object {
     ::std::optional<bool> flows_to_this_url_check() const { return flag_("flows-to-this-url-check"); }
     /** Entry point. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<bool> is_entry_point() const { return flag_("is-entry-point"); }
+    /** URL is a referrer. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<bool> is_referrer() const { return flag_("is-referrer"); }
+    /** URL can change the domain cookie. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<bool> can_change_domain_cookie() const { return flag_("can-change-domain-cookie"); }
     /** Dynamic flows. One flow on each line: the prefix, the regular expression and the suffix. A space in a value is
      * %20, and a quote is %22. The order has no meaning. @throws bigip::not_loaded_error If the load did not read it.
      */
@@ -4102,6 +4106,16 @@ class PolicyUrlEdit : public ::bigip::model::Edit {
     void is_entry_point(const char *) = delete;
     /** Gives `is-entry-point` back its default. */
     void clear_is_entry_point() { unset_("is-entry-point"); }
+    /** Sets `is-referrer`. */
+    void is_referrer(bool value) { assign_("is-referrer", ::bigip::Value(value)); }
+    void is_referrer(const char *) = delete;
+    /** Gives `is-referrer` back its default. */
+    void clear_is_referrer() { unset_("is-referrer"); }
+    /** Sets `can-change-domain-cookie`. */
+    void can_change_domain_cookie(bool value) { assign_("can-change-domain-cookie", ::bigip::Value(value)); }
+    void can_change_domain_cookie(const char *) = delete;
+    /** Gives `can-change-domain-cookie` back its default. */
+    void clear_can_change_domain_cookie() { unset_("can-change-domain-cookie"); }
     /** Sets `dynamic-flows`. */
     void dynamic_flows(::std::string_view value) { assign_("dynamic-flows", ::bigip::Value(value)); }
     /** Gives `dynamic-flows` back its default. */

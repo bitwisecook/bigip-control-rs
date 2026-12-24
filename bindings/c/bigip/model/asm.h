@@ -7624,6 +7624,16 @@ static inline bigip_got bigip_asm_policy_url_get_is_entry_point(bigip_asm_policy
                                                                 bool *value) {
     return bigip_model_flag(object.observation, "is-entry-point", value);
 }
+/** URL is a referrer. */
+static inline bigip_got bigip_asm_policy_url_get_is_referrer(bigip_asm_policy_url object,
+                                                             bool *value) {
+    return bigip_model_flag(object.observation, "is-referrer", value);
+}
+/** URL can change the domain cookie. */
+static inline bigip_got
+bigip_asm_policy_url_get_can_change_domain_cookie(bigip_asm_policy_url object, bool *value) {
+    return bigip_model_flag(object.observation, "can-change-domain-cookie", value);
+}
 /** Dynamic flows. One flow on each line: the prefix, the regular expression and the suffix. A space
  * in a value is %20, and a quote is %22. The order has no meaning. */
 static inline bigip_got bigip_asm_policy_url_get_dynamic_flows(bigip_asm_policy_url object,
@@ -7966,6 +7976,28 @@ static inline bigip_result bigip_asm_policy_url_set_is_entry_point(bigip_asm_pol
 static inline bigip_result bigip_asm_policy_url_clear_is_entry_point(bigip_asm_policy_url_edit edit,
                                                                      bigip_error **error) {
     return bigip_model_clear(&edit.edit, "is-entry-point", error);
+}
+/** Sets `is-referrer`. */
+static inline bigip_result bigip_asm_policy_url_set_is_referrer(bigip_asm_policy_url_edit edit,
+                                                                bool value, bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "is-referrer", value, error);
+}
+/** Gives `is-referrer` back its default. */
+static inline bigip_result bigip_asm_policy_url_clear_is_referrer(bigip_asm_policy_url_edit edit,
+                                                                  bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "is-referrer", error);
+}
+/** Sets `can-change-domain-cookie`. */
+static inline bigip_result
+bigip_asm_policy_url_set_can_change_domain_cookie(bigip_asm_policy_url_edit edit, bool value,
+                                                  bigip_error **error) {
+    return bigip_model_set_flag(&edit.edit, "can-change-domain-cookie", value, error);
+}
+/** Gives `can-change-domain-cookie` back its default. */
+static inline bigip_result
+bigip_asm_policy_url_clear_can_change_domain_cookie(bigip_asm_policy_url_edit edit,
+                                                    bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "can-change-domain-cookie", error);
 }
 /** Sets `dynamic-flows`. */
 static inline bigip_result bigip_asm_policy_url_set_dynamic_flows(bigip_asm_policy_url_edit edit,

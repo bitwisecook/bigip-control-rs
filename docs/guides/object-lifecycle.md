@@ -43,6 +43,12 @@ fixture data. A managed driver must get it from the configuration authority.
 
 [Rust example](../../crates/control/docs/stack-examples.md#checked-object-lifecycle)
 
+A client SSL profile with TLS 1.3 needs a cipher group. BIG-IP refuses a clear of
+`cipher-group` while `options` has no `no-tlsv1.3`, and a clear of `options` that
+removes `no-tlsv1.3` from a profile without a cipher group. The run is then
+`refused`, with the message `01b40001:3`, and nothing changes. Set
+`cipher-group` in the same transaction, or keep `no-tlsv1.3`.
+
 ## Fences and before-images
 
 `cooperative_fence()` derives an identity from the object and its
@@ -103,6 +109,13 @@ unit with a policy that has default values, which blocks other requests. Disable
 `asm-sync` in the device group first, and keep it disabled while traffic uses a
 copy. If the setting cannot be read, the blocker is `bigip.copy.sync-unread`, and
 its message has the reason.
+
+A WAF policy that traffic uses cannot change with the activation `in-place` there
+either, also not in a stage of all units. The blockers are
+`bigip.activation.synchronised` and `bigip.activation.sync-unread`. BIG-IP can load
+the old policy of another unit minutes after a commit that read back right. A revert
+of a change in place also goes in place, and is not refused if `asm-sync` was enabled
+after the change. Read the policy on each unit again after the synchronisation.
 
 `adaptor.recover()` also removes the fences of each ended run, 300 seconds after
 its last unit committed. This includes a run that was refused or stopped after

@@ -403,12 +403,13 @@ pub fn classify(problem: &mut Problem) {
 }
 
 /// The kinds whose one field is the state of a device step.
-const STEPS: [&str; 7] = [
+const STEPS: [&str; 8] = [
     bigip_planner::baseline::network_objects::KIND,
     bigip_planner::baseline::license::KIND,
     bigip_planner::baseline::trust::KIND,
     bigip_planner::baseline::device_groups::KIND,
     bigip_planner::baseline::failover::KIND,
+    bigip_planner::baseline::traffic_groups::KIND,
     bigip_planner::baseline::counters::KIND,
     bigip_planner::baseline::file_objects::KIND,
 ];
@@ -457,7 +458,8 @@ pub fn schema() -> &'static Schema {
                 .field(Field::new(bigip_planner::baseline::step::STATE, Form::Text))
         });
         let records = KindSchema::new("ltm/data-group/internal/records")
-            .field(Field::new("data", Form::Text));
+            // A record without data has an empty text, and `none` is a word there.
+            .field(Field::new("data", Form::Text).omitted(""));
         let mut schema = Schema::new(
             catalogue
                 .kinds()

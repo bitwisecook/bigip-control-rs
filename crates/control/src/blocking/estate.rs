@@ -1459,7 +1459,7 @@ fn finish_group(
             .expect("group reservation");
         entry.expected = Some(expected.clone());
         // Recovery uses the reviewed revision even if the writer changes later.
-        adaptor.0.store.put_estate(record).map_err(&hold)?;
+        adaptor.0.store.put_estate(record).map_err(hold)?;
     }
     if target.expected != sync.before.expected {
         let intent = GroupSync {
@@ -2066,7 +2066,7 @@ fn restore_group_push(
             .ok_or_else(|| hold(stale()))?;
         // The revision can also hold a later change of another writer. The
         // push must not carry that change as the revert.
-        check_inverse_stays(adaptor, &record.participants[index], call).map_err(&hold)?;
+        check_inverse_stays(adaptor, &record.participants[index], call).map_err(hold)?;
         group.expected = Some(expected.clone());
         record.participants[index].revert_sync = Some(group.clone());
         adaptor.0.store.put_estate(record)?;

@@ -2951,6 +2951,10 @@ export class PolicyUrl extends $kinds.KindObject {
   get flowsToThisUrlCheck(): boolean | null;
   /** Entry point. */
   get isEntryPoint(): boolean | null;
+  /** URL is a referrer. */
+  get isReferrer(): boolean | null;
+  /** URL can change the domain cookie. */
+  get canChangeDomainCookie(): boolean | null;
   /** Dynamic flows. One flow on each line: the prefix, the regular expression and the suffix. A space in a value is %20, and a quote is %22. The order has no meaning. */
   get dynamicFlows(): string | null;
   /** Access profile. */
@@ -3102,6 +3106,16 @@ export class PolicyUrlEdit extends $kinds.KindEdit {
   set isEntryPoint(value: boolean);
   /** Clears `is-entry-point`. */
   clearIsEntryPoint(): void;
+  /** URL is a referrer. */
+  get isReferrer(): never;
+  set isReferrer(value: boolean);
+  /** Clears `is-referrer`. */
+  clearIsReferrer(): void;
+  /** URL can change the domain cookie. */
+  get canChangeDomainCookie(): never;
+  set canChangeDomainCookie(value: boolean);
+  /** Clears `can-change-domain-cookie`. */
+  clearCanChangeDomainCookie(): void;
   /** Dynamic flows. One flow on each line: the prefix, the regular expression and the suffix. A space in a value is %20, and a quote is %22. The order has no meaning. */
   get dynamicFlows(): never;
   set dynamicFlows(value: string);

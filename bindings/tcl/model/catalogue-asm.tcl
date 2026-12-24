@@ -710,6 +710,8 @@
             positional_parameters {positional-parameters text 1 clear_positional_parameters {} {}}
             flows_to_this_url_check {flows-to-this-url-check flag 1 clear_flows_to_this_url_check {} {}}
             is_entry_point {is-entry-point flag 1 clear_is_entry_point {} {}}
+            is_referrer {is-referrer flag 1 clear_is_referrer {} {}}
+            can_change_domain_cookie {can-change-domain-cookie flag 1 clear_can_change_domain_cookie {} {}}
             dynamic_flows {dynamic-flows text 1 clear_dynamic_flows {} {}}
             access_profile {access-profile text 1 clear_access_profile {} {}}
             cors_allow_origins_mode {cors-allow-origins-mode text 1 clear_cors_allow_origins_mode {} {}}

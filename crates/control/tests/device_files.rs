@@ -26,11 +26,15 @@ enum UcsReply {
     Confirm,
     Lost,
     Refused,
+    /// The program that packs the UCS stops, as with a socket in a home folder.
+    Stopped,
     WrongName,
     PeerChanged,
 }
 
-const PASSPHRASE: &str = "fixture-value-with-quote\"";
+const PASSPHRASE: &str = "fixture value; partitions {x} #1";
+/// The passphrase as one word of a command.
+const WORD: &str = "\"fixture value; partitions {x} #1\"";
 const UCS: &[u8] = b"fixture saved UCS";
 
 struct Disk {
@@ -79,7 +83,7 @@ impl HttpExchange for Exchange {
                 assert_eq!(
                     serde_json::from_slice::<Json>(&request.body).unwrap(),
                     json!({
-                        "command": "save", "name": "checkout.ucs", "options": [{"passphrase": PASSPHRASE}],
+                        "command": "save", "name": "checkout.ucs", "options": [{"passphrase": WORD}],
                     })
                 );
                 disk.saves += 1;
@@ -93,11 +97,16 @@ impl HttpExchange for Exchange {
                         )
                         .delivered(Delivery::MaybeDelivered));
                     }
-                    UcsReply::Refused => {
+                    UcsReply::Refused | UcsReply::Stopped => {
+                        let text = if disk.ucs_reply == UcsReply::Stopped {
+                            "UCS saving process failed."
+                        } else {
+                            "unknown property"
+                        };
                         return Ok(HttpReply {
                             status: 400,
                             headers: vec![],
-                            body: json!({"code": 400, "message": PASSPHRASE})
+                            body: json!({"code": 400, "message": format!("{WORD} {PASSPHRASE} {text}")})
                                 .to_string()
                                 .into_bytes(),
                         });
@@ -109,7 +118,7 @@ impl HttpExchange for Exchange {
                 } else {
                     "checkout.ucs"
                 };
-                json!({"kind": "tm:sys:ucs:savestate", "command": "save", "name": name})
+                json!({"kind": "tm:sys:ucs:savestate", "command": "save", "name": name, "options": [{"passphrase": WORD}]})
             }
             ("POST", "/mgmt/tm/util/bash") => {
                 disk.commands += 1;
@@ -411,15 +420,25 @@ fn encrypted_ucs_over_rest_requires_approval_and_proves_the_file_after_one_save(
         assert_eq!(exchange.0.lock().unwrap().saves, 0);
         assert_eq!(lookups.load(Ordering::Relaxed), 0);
     }
-    let (device, exchange) = fixture_with(
-        "admin",
-        true,
-        UcsReply::Confirm,
-        Providers::in_memory().secrets(resolver("")),
-    );
-    let error = device.make_artefact(&call, &ucs, true).unwrap_err();
-    assert_eq!(error.problem().code, "bigip.secret.invalid-value");
-    assert_eq!(exchange.0.lock().unwrap().saves, 0);
+    let artefact = "bigip.artefact.passphrase";
+    for (value, code) in [
+        ("", "bigip.secret.invalid-value"),
+        ("fixture\"value", artefact),
+        ("fixture'value", artefact),
+        ("fixture\\value", artefact),
+        ("fixture$value", artefact),
+        ("fixture`value", artefact),
+        ("fixture\nvalue", artefact),
+        ("fixture value ", artefact),
+    ] {
+        let secrets = Providers::in_memory().secrets(resolver(value));
+        let (device, exchange) = fixture_with("admin", true, UcsReply::Confirm, secrets);
+        let error = device.make_artefact(&call, &ucs, true).unwrap_err();
+        assert_eq!(error.problem().code, code);
+        assert_eq!(error.problem().delivery, Delivery::NotSent);
+        assert!(!format!("{error:?} {error}").contains("fixture"));
+        assert_eq!(exchange.0.lock().unwrap().saves, 0);
+    }
 
     let (device, exchange) = fixture_with("admin", true, UcsReply::Confirm, providers());
     let made = device.make_artefact(&call, &ucs, true).unwrap();
@@ -431,6 +450,7 @@ fn encrypted_ucs_over_rest_requires_approval_and_proves_the_file_after_one_save(
     for (reply, class, delivery) in [
         (UcsReply::Lost, Class::Unavailable, Delivery::MaybeDelivered),
         (UcsReply::Refused, Class::Refused, Delivery::Answered),
+        (UcsReply::Stopped, Class::Refused, Delivery::Answered),
         (UcsReply::WrongName, Class::Integrity, Delivery::Answered),
         (UcsReply::PeerChanged, Class::Integrity, Delivery::Answered),
     ] {
@@ -438,7 +458,9 @@ fn encrypted_ucs_over_rest_requires_approval_and_proves_the_file_after_one_save(
         let error = device.make_artefact(&call, &ucs, true).unwrap_err();
         assert_eq!(error.problem().delivery, delivery);
         assert_eq!(error.problem().class, class);
-        assert!(!format!("{error:?}").contains("fixture-value"));
+        assert!(!format!("{error:?} {error}").contains("fixture value"));
+        let names_the_socket = error.problem().message.contains("S.gpg-agent");
+        assert_eq!(names_the_socket, reply == UcsReply::Stopped);
         assert!(!error.retryable());
         assert_eq!(exchange.0.lock().unwrap().saves, 1);
     }

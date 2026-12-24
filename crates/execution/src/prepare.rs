@@ -147,6 +147,20 @@ pub fn arrange(units: &[Unit]) -> Result<(Vec<Unit>, Option<usize>), Problem> {
     Ok((out, Some(at)))
 }
 
+/// [`arrange`] for a request. The undo of a stage can have apply cycles of more
+/// than one owner alone, because the change that attaches them never ran. Traffic
+/// already uses each owner, so its cycles run one after the other.
+pub(crate) fn arrange_request(
+    request: &str,
+    units: &[Unit],
+) -> Result<(Vec<Unit>, Option<usize>), Problem> {
+    let is_undo = crate::reverted_run(request).is_some();
+    if is_undo && !units.iter().any(bigip_adaptor::port::in_switch) {
+        return Ok((units.to_vec(), None));
+    }
+    arrange(units)
+}
+
 /// The token of the `n`th acquisition of a run: letters and digits only.
 #[must_use]
 pub fn token(run: &str, n: usize) -> String {

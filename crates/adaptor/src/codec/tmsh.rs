@@ -44,6 +44,7 @@ mod network_objects;
 mod services;
 mod software;
 mod software_boot;
+mod traffic_groups;
 mod trust;
 
 /// The route of a fenced `cli transaction`.

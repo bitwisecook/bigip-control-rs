@@ -1144,6 +1144,32 @@ impl Device {
         self.draft_step(step, request_id)
     }
 
+    /// Reads the settings of each floating traffic group, and the devices that
+    /// can take one.
+    ///
+    /// # Errors
+    /// The problem of the driver, or an incomplete list.
+    pub fn traffic_groups(
+        &self,
+        call: &Call,
+    ) -> Result<crate::baseline::traffic_groups::Observed, Error> {
+        use bigip_planner::baseline::traffic_groups;
+        self.step_state::<traffic_groups::TrafficGroupStep>(call, &traffic_groups::key())
+    }
+
+    /// Drafts the creation, change or removal of one traffic group with its HA
+    /// order. The step does not sync the group or save the configuration.
+    ///
+    /// # Errors
+    /// A name or a setting outside the reviewed form.
+    pub fn change_traffic_group(
+        &self,
+        step: &crate::baseline::traffic_groups::TrafficGroupStep,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        self.draft_step(step, request_id)
+    }
+
     /// Reads the failover mode and the state of each traffic group.
     ///
     /// # Errors
@@ -3306,14 +3332,22 @@ impl CommitOutcome {
         for (key, copy) in copies {
             tx.push(Edit::SwitchBack { key, copy });
         }
-        // The revert of a switch back gives traffic to the copy again.
-        let edits = record.edits.iter().filter(|_| switched);
-        for edit in edits.filter_map(bigip_execution::json_edit) {
-            if let Edit::SwitchBack { key, copy } = edit {
-                tx.push(Edit::SwitchBack {
+        for edit in record.edits.iter().filter_map(bigip_execution::json_edit) {
+            match edit {
+                // The revert of a switch back gives traffic to the copy again.
+                Edit::SwitchBack { key, copy } if switched => tx.push(Edit::SwitchBack {
                     key: copy,
                     copy: key,
-                });
+                }),
+                // A change that went in place goes back in place.
+                Edit::Activation {
+                    ref key,
+                    mode: crate::Activation::InPlace,
+                } => {
+                    tx.push(Edit::AsNamed { key: key.clone() });
+                    tx.push(edit);
+                }
+                _ => {}
             }
         }
         tx.creation_claims = match record.creation_claims {

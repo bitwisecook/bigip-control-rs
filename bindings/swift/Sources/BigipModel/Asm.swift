@@ -5953,6 +5953,18 @@ extension Asm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.flag(observation, Self.kind, "is-entry-point") }
         }
 
+        /// URL is a referrer.
+        public var isReferrer: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.flag(observation, Self.kind, "is-referrer") }
+        }
+
+        /// URL can change the domain cookie.
+        public var canChangeDomainCookie: Swift.Bool? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.flag(observation, Self.kind, "can-change-domain-cookie")
+            }
+        }
+
         /// Dynamic flows. One flow on each line: the prefix, the regular expression and the suffix. A space in a value is %20, and a quote is %22. The order has no meaning.
         public var dynamicFlows: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "dynamic-flows") }
@@ -6239,6 +6251,22 @@ extension Asm {
         }
         /// Gives `is-entry-point` back its default.
         public func clearIsEntryPoint() throws(BigipErrors.BigipError) { try _target.clear("is-entry-point") }
+
+        /// Sets `is-referrer`.
+        public func set(isReferrer value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("is-referrer", .flag(value))
+        }
+        /// Gives `is-referrer` back its default.
+        public func clearIsReferrer() throws(BigipErrors.BigipError) { try _target.clear("is-referrer") }
+
+        /// Sets `can-change-domain-cookie`.
+        public func set(canChangeDomainCookie value: Swift.Bool) throws(BigipErrors.BigipError) {
+            try _target.set("can-change-domain-cookie", .flag(value))
+        }
+        /// Gives `can-change-domain-cookie` back its default.
+        public func clearCanChangeDomainCookie() throws(BigipErrors.BigipError) {
+            try _target.clear("can-change-domain-cookie")
+        }
 
         /// Sets `dynamic-flows`.
         public func set(dynamicFlows value: Swift.String) throws(BigipErrors.BigipError) {

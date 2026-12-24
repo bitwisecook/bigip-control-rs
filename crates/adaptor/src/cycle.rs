@@ -28,6 +28,7 @@ use std::collections::BTreeMap;
 use std::sync::OnceLock;
 
 use bigip_call::{Class, Problem};
+use bigip_conf_tree::objects::quote;
 use bigip_object::{
     Activation, Applier, FieldState, Form, Kind, ObjectRef, Observation, Presence, Unapplied,
     Value, catalogue::Part,
@@ -1084,7 +1085,7 @@ fn drafted(
             body: json!({"command": "publish", "name": draft_name}),
         },
         Driver::Tmsh => Step::Tmsh {
-            command: format!("publish {} {draft_name}", owner.kind.as_str()),
+            command: format!("publish {} {}", owner.kind.as_str(), quote(&draft_name)),
         },
     });
     unit.needs.push(Need {
@@ -1137,7 +1138,11 @@ fn create_draft(unit: &Unit, driver: Driver, owner_name: &str) -> Unit {
             body: json!({}),
         },
         Driver::Tmsh => Step::Tmsh {
-            command: format!("modify {} {owner_name} create-draft", owner.kind.as_str()),
+            command: format!(
+                "modify {} {} create-draft",
+                owner.kind.as_str(),
+                quote(owner_name)
+            ),
         },
     };
     let digest = format!("create-draft {}", unit.baseline_digest);
@@ -1185,11 +1190,11 @@ fn to_draft(step: &mut Step, owner: &ObjectRef, owner_name: &str, draft_name: &s
             }
         }
         Step::Tmsh { command } | Step::TmshSecret { command, .. } => {
-            let words = format!(" {owner_name}");
+            let words = format!(" {}", quote(owner_name));
             if let Some(at) = command.find(&words) {
                 let end = at + words.len();
                 if command[end..].is_empty() || command[end..].starts_with(' ') {
-                    command.replace_range(at + 1..end, draft_name);
+                    command.replace_range(at + 1..end, &quote(draft_name));
                 }
             }
         }
@@ -1209,8 +1214,9 @@ fn tmsh_increment(owner: ObjectRef, active: Option<u64>) -> Unit {
         footprint: vec![owner.to_string()],
         steps: vec![Step::Tmsh {
             command: format!(
-                "modify {} {name} generation-action increment",
-                owner.kind.as_str()
+                "modify {} {} generation-action increment",
+                owner.kind.as_str(),
+                quote(&name)
             ),
         }],
         route: crate::codec::tmsh::ROUTE.into(),
