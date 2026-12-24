@@ -2031,3 +2031,12 @@ driver = "tmsh"
 route = "route:tmsh-transaction:1"
 version = "21.1.0.4"
 build = "0.0.3"
+
+[[capability]]
+id = "ltm/profile/server-ssl#clear-field@rest-object"
+operation = "clear-field"
+kind = "ltm/profile/server-ssl"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+build = "0.0.3"
