@@ -28,7 +28,7 @@ use std::{
 use bigip_adaptor::codec::text_entries;
 use bigip_call::secret::is_secret_field;
 use bigip_object::{
-    Form as Planned, KindSchema,
+    Form as Planned, Item, KindSchema,
     catalogue::{Catalogue, FieldEntry, KindEntry},
 };
 
@@ -81,6 +81,8 @@ pub enum Form {
     Link,
     /// Links to objects.
     Links,
+    /// A list of words that name no object. The field says what each one is.
+    List,
     /// The monitor rule of a pool or a member.
     Monitors,
     /// The parts of the object, such as the members of a pool.
@@ -102,6 +104,7 @@ impl Form {
             "network" => Self::Network,
             "link" => Self::Link,
             "links" => Self::Links,
+            "list" => Self::List,
             "monitors" => Self::Monitors,
             "parts" => Self::Parts,
             "code" => Self::Code,
@@ -122,6 +125,7 @@ impl Form {
             Self::Network => "network",
             Self::Link => "link",
             Self::Links => "links",
+            Self::List => "list",
             Self::Monitors => "monitors",
             Self::Parts => "parts",
             Self::Code => "code",
@@ -135,21 +139,13 @@ impl Form {
 pub struct Words {
     /// Each word, in the order of the catalogue.
     pub known: Vec<Box<str>>,
-    /// The field accepts no other value. A read can still give a new word of a
-    /// later version, so only an edit is limited to the known words.
+    /// The catalogue says that the field accepts no other value. A read can still
+    /// give a new word of a later version, so only an edit is limited to the
+    /// known words.
     pub closed: bool,
 }
 
 impl Words {
-    fn of(form: Form, known: Vec<Box<str>>, default: Option<&str>) -> Self {
-        // `any` and `any6` of a mask are short forms of two of its values. The
-        // default of such a field is a value and not one of the words.
-        let closed = form == Form::Text
-            && known.len() > 1
-            && default.is_none_or(|default| known.iter().any(|word| **word == *default));
-        Self { known, closed }
-    }
-
     /// The word that means true and the word that means false, if the field is
     /// a switch. Each language gives it as its boolean.
     #[must_use]
@@ -184,6 +180,8 @@ pub struct Field {
     /// `profile` of an entry in the profiles of a virtual server. A class then
     /// gives the profiles themselves, and has the entries with its links.
     pub through: Option<Box<str>>,
+    /// What each word of a [`Form::List`] is.
+    pub items: Item,
     /// The words that the field accepts, such as `indefinite` beside an
     /// integer.
     pub words: Words,
@@ -215,6 +213,7 @@ impl Field {
             form,
             to: vec![],
             through: None,
+            items: Item::Text,
             words: Words::default(),
             default: None,
             display: None,
@@ -238,6 +237,7 @@ impl Field {
             Planned::Network => (Form::Network, &[]),
             Planned::Link(to) => (Form::Link, to),
             Planned::Links(to) => (Form::Links, to),
+            Planned::List(_) => (Form::List, &[]),
             Planned::Monitors(to) => (Form::Monitors, to),
             Planned::Parts(to) => (Form::Parts, std::slice::from_ref(to)),
         };
@@ -245,7 +245,14 @@ impl Field {
         let known: Vec<Box<str>> = field.keywords.iter().map(|word| (**word).into()).collect();
         Self {
             to: family(&to, kinds),
-            words: Words::of(form, known, field.omitted.as_deref()),
+            items: match field.form {
+                Planned::List(items) => items,
+                _ => Item::Text,
+            },
+            words: Words {
+                known,
+                closed: field.closed,
+            },
             default: field.omitted.as_deref().map(Into::into),
             device: field.device,
             replace_only: field.fixed,
@@ -268,7 +275,15 @@ impl Field {
             form,
             to: family(&entry.to, kinds),
             through: None,
-            words: Words::of(form, entry.keywords.clone(), entry.default.as_deref()),
+            items: entry
+                .items
+                .as_deref()
+                .and_then(Item::named)
+                .unwrap_or_default(),
+            words: Words {
+                known: entry.keywords.clone(),
+                closed: entry.closed,
+            },
             default: entry.default.clone(),
             display: entry.display.clone(),
             summary: entry.summary.clone(),

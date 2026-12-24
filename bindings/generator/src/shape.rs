@@ -4,6 +4,8 @@
 //! What a field gives a program: its form with its words and its unit. Each
 //! language has one type for each shape.
 
+use bigip_object::Item;
+
 use crate::{Field, Form, Kind, Language, Module, class_name};
 
 /// The unit of a field that holds a point in time.
@@ -38,6 +40,8 @@ pub enum Shape {
     LinkOrWord,
     /// Links to objects.
     Links,
+    /// A list of words that name no object, with what each word is.
+    List(Item),
     /// Links to objects, each with settings: the objects, and the entries.
     Attachments,
     /// The parts of the object, such as the members of a pool.
@@ -64,6 +68,7 @@ impl Shape {
             Self::Link => "link",
             Self::LinkOrWord => "link-or-word",
             Self::Links => "links",
+            Self::List(_) => "list",
             Self::Attachments => "attachments",
             Self::Parts => "parts",
             Self::Monitors => "monitors",
@@ -88,6 +93,7 @@ impl Field {
             Form::Link if words.known.iter().any(|word| **word != *"none") => Shape::LinkOrWord,
             Form::Link => Shape::Link,
             Form::Links => Shape::Links,
+            Form::List => Shape::List(self.items),
             Form::Parts if self.through.is_some() => Shape::Attachments,
             Form::Parts => Shape::Parts,
             Form::Text => match words.switch() {

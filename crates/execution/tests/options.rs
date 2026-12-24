@@ -107,6 +107,7 @@ fn required(kind: &str) -> Vec<(&'static str, Value)> {
 /// Two values that differ and that the field takes.
 fn values(field: &Field) -> [Value; 2] {
     match (&field.form, &field.keywords[..]) {
+        (Form::List(_), _) => [field.form.read("a b"), Value::List(vec!["c".into()])],
         (Form::Integer, _) => [Value::Integer(7), Value::Integer(9)],
         (_, [one, other, ..]) => [Value::from(&**one), Value::from(&**other)],
         (Form::Link(_), [word]) => ["/Common/a".into(), Value::from(&**word)],
@@ -138,7 +139,17 @@ fn round(kind: &str, name: &str, [first, second]: &[Value; 2]) {
             path: FieldPath::new([name]),
             value: value.clone(),
         };
-        for (name, value) in &fields {
+        // An edit can give the words of a list as one text.
+        let list = |items: &Vec<Value>| {
+            let words: Vec<_> = items.iter().map(ToString::to_string).collect();
+            Value::from(&*words.join(" "))
+        };
+        let as_text = match first {
+            Value::List(items) => vec![(name.into(), list(items))],
+            _ => vec![],
+        };
+        for (name, value) in fields.clone().into_iter().chain(as_text) {
+            let (name, value) = (&name, &value);
             let (units, blockers) = plan(codec, set(name, value));
             assert_eq!(blockers, [], "{what}: second preview of {name}");
             assert_eq!(units.len(), 0, "{what}: second preview of {name}");

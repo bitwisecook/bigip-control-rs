@@ -1326,7 +1326,8 @@ fn tmsh_change(
             let known = field(kind, name)
                 .ok_or_else(|| unsupported(key, format!("the catalogue does not know {name}")))?;
             match (&known.form, known.omitted.as_deref()) {
-                (Form::Links(_), _) => Ok("none".into()),
+                (Form::Links(_), _) | (Form::List(_), None) => Ok("none".into()),
+                (Form::List(_), Some(text)) => tmsh_value(kind, key, name, &known.form.read(text)),
                 (_, Some(text)) => Ok(quote_field(kind.as_str(), name, text).into_owned()),
                 _ if known.keywords.iter().any(|k| &**k == "none")
                     || crate::codec::clears_with_none(kind, name) =>
