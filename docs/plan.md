@@ -70,7 +70,9 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
   - [x] In the lab, attach and detach the LTM policies of a virtual server (LAB-121), change the rules of an LTM policy under traffic (LAB-122), and use the managed bridge of a WAF policy with real requests (LAB-123). Each revert gives the objects back as before, over REST and tmsh.
   - [x] In fixtures and in the lab, a recovery removes the draft of an LTM policy that a lost connection left, unless another writer changed it.
   - [x] Add the public records for the rules of an LTM policy.
-  - [ ] Correct the address records of a data group (WB-097), and add the public records for data groups (LAB-124) and the managed DNS bridge (LAB-125, which passes). LAB-75 and LAB-76 show only the raw forms.
+  - [x] Refuse an entry whose name BIG-IP writes in another form: a record of an address data group, or a pool member with a service name as its port. Add the public records for data groups and the managed DNS bridge (LAB-125).
+  - [x] In the lab, a preview refuses these names over REST and tmsh and gives the form to use (WB-097, WB-098). A record without data gets data and goes back.
+  - [ ] Add the public record for the write that removes the data of a record.
 - [x] **Classic iApps**
   - [x] Preview creation, reconfiguration and retirement from a reviewed template or service. Keep protected inputs out of previews and journals. Verify that creation recovery requires the exact acknowledged service, template and generation, and never repeats the POST.
   - [x] Verify in fixtures that creation and reconfiguration require the installed reviewed template generation, the exact acknowledged service generation and readiness flags. Recovery sends one write and keeps protected values out of the evidence.
@@ -186,6 +188,7 @@ Use the [acceptance evidence matrix](design/acceptance-evidence.md) to review mi
 - [ ] **Milestone 2.** Record complete vertical-slice fault and installed-binding evidence.
 - [ ] **Milestone 3.** Complete all operation shapes in the breadth matrix, including overlapping declarations and mixed-driver refusal.
 - [ ] **Milestone 4.** Qualify a mixed-driver policy release and verify the serving population.
+  - [ ] Verify that a failover serves the changed WAF and Access policies. This needs an HA pair in which both guests have LTM, ASM and APM.
 - [ ] **Milestone 5.** Prove the customer estate extension with placement, allocation and naming in Rust and one binding.
 - [ ] **Milestone 6.** Complete installed-language qualification and its shared runtime checks.
 - [ ] **Milestone 7.** Prove both boundaries at estate scale, including independent peers, sync, delegated traffic and coordinator recovery.
